@@ -59,7 +59,7 @@ html:root:root,
 html:root:root * {
   scrollbar-width: auto !important;
   scrollbar-color: auto !important;
-  scrollbar-gutter: auto !important;
+  scrollbar-gutter: auto;
 }
 
 html:root:root::-webkit-scrollbar,

@@ -91,7 +91,8 @@
     "css:root-merge:apply": "node scripts/css-root-merge.mjs --apply",
     "css:dedupe": "node scripts/css-dedupe.mjs",
     "css:dedupe:apply": "node scripts/css-dedupe.mjs --apply",
-    "css:dupes": "node scripts/css-dupes-report.mjs"
+    "css:dupes": "node scripts/css-dupes-report.mjs",
+    "css:priority": "node scripts/css-priority-prune.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

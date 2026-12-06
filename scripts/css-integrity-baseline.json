@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T17:22:09.253Z",
+ "generatedAt": "2026-12-06T17:31:40.727Z",
  "brokenVars": [],
  "conflicts": [],
  "duplicateSelectors": [
@@ -127,6 +127,6 @@
   ".bravo-stat-card-value",
   ".bravo-stat-card-heading"
  ],
- "importantTotal": 5022,
+ "importantTotal": 5021,
  "specificityTotal": 444
 }
