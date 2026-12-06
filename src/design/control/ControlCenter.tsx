@@ -230,7 +230,7 @@ export default function ControlCenter() {
             <div className="cc-note">
               العملة الأساسية = <strong>{String(policy.currency_units?.baseCurrency?.value ?? 'EGP')}</strong> · الخانات
               العشرية = <strong>{String(policy.currency_units?.moneyDecimals?.value ?? 2)}</strong> · تحديث الأسعار كل{' '}
-              <strong>{String(policy.currency_units?.fxRefreshHours?.value ?? 12)}</strong> ساعة.
+              <strong>{String(policy.currency_units?.fxRefreshHours?.value ?? 1)}</strong> ساعة.
             </div>
             <CurrenciesManagerView />
             <UnitsManagerView />
