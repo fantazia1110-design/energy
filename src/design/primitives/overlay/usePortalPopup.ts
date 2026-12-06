@@ -168,6 +168,8 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
       window.cancelAnimationFrame(raf);
       ro?.disconnect();
     };
+    // reposition/naturalHeight يقرآن refs فقط (هوية ثابتة سلوكيًا) — إضافتهما للتبعيات تعيد التشغيل كل رندر
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
@@ -183,6 +185,7 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {

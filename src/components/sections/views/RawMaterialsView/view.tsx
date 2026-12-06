@@ -59,6 +59,7 @@ import {
 import { RMV_COLORS } from '@/design/rmv-palette';
 import { cssFontName } from '@/lib/font-stack';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import { Img } from '@/design/primitives/Image';
 
 /* أدوات الأسماء/التنسيق → RawMaterialsView.utils.ts */
 
@@ -1202,7 +1203,7 @@ render: (item: RawMaterial) => {
                 return (
                   <article key={m.id} className="rmv-card" onClick={() => setDetailsId(m.id)}>
                     <div className="rmv-head">
-                      <div className="rmv-thumb">{img ? <img src={img} alt="" /> : <span>{m.emoji || '🧪'}</span>}</div>
+                      <div className="rmv-thumb">{img ? <Img src={img} alt="" /> : <span>{m.emoji || '🧪'}</span>}</div>
                       <div className="rmv-body">
                       <p className="rmv-name" title={getLocalizedName(m.name)}>{getLocalizedName(m.name)}</p>
                       <p className="rmv-code" lang="en" dir="ltr">{formatDigits(m.code)}</p>

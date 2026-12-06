@@ -39,8 +39,12 @@ export default function ManualEntryModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setError('');
-    setSaved(null);
+    /* تصفير رسائل الجلسة السابقة + تحميل دليل الحسابات: التنفيذ في ميكروتاسك حتى
+       تفضل الكتابة في الحالة خارج مسار الـeffect المتزامن. */
+    queueMicrotask(() => {
+      setError('');
+      setSaved(null);
+    });
     fetch('/api/accounting/accounts', { cache: 'no-store' })
       .then((r) => r.json())
       .then((j: { success?: boolean; data?: { roots?: AccountNode[] } | AccountNode[] }) => {

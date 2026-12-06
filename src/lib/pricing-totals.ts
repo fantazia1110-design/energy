@@ -178,5 +178,10 @@ export function usePricingTotals(input: {
   sellPrice: string;
   unitGrams: number;
 }) {
-  return useMemo(() => computePricingTotals(input), [input.materials, input.opRows, input.pieces, input.sellPrice, input.unitGrams]);
+  /* نفكّك الحقول في التبعيات — الهوية الجديدة لكائن input كل رندر ما تعملش حساب زايد */
+  const { materials, opRows, pieces, sellPrice, unitGrams } = input;
+  return useMemo(
+    () => computePricingTotals({ materials, opRows, pieces, sellPrice, unitGrams }),
+    [materials, opRows, pieces, sellPrice, unitGrams],
+  );
 }

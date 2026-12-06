@@ -26,7 +26,6 @@ export default function IncomeStatementView() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/income-statement?from=${from}&to=${to}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -38,7 +37,15 @@ export default function IncomeStatementView() {
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -73,7 +80,7 @@ export default function IncomeStatementView() {
           />
           <DateField value={from} onChange={setFrom} label="is-from" />
           <DateField value={to} onChange={setTo} label="is-to" />
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoading(true); void load(); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>

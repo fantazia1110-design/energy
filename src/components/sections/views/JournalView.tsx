@@ -54,7 +54,6 @@ export default function JournalView() {
   const [savedMsg, setSavedMsg] = useState('');
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/accounting/journal', { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: EntryRow[] };
@@ -66,7 +65,15 @@ export default function JournalView() {
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const toggle = async (id: string) => {
@@ -102,7 +109,7 @@ export default function JournalView() {
             <Button type="button" className="h-9 rounded-[var(--p-px-10)] px-3 text-xs" onClick={() => setManualOpen(true)}>
               قيد يدوي
             </Button>
-            <Button bare type="button" className="h-9 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] px-3 text-xs font-semibold text-[color:var(--sys-text)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-9 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] px-3 text-xs font-semibold text-[color:var(--sys-text)]" onClick={() => { setLoading(true); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>
@@ -187,7 +194,7 @@ export default function JournalView() {
         </div>
         </>
       )}
-      <ManualEntryModal isOpen={manualOpen} onClose={() => setManualOpen(false)} onSaved={(n) => { setSavedMsg(n); void load(); }} />
+      <ManualEntryModal isOpen={manualOpen} onClose={() => setManualOpen(false)} onSaved={(n) => { setSavedMsg(n); setLoading(true); void load(); }} />
     </div>
   );
 }

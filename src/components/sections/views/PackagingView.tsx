@@ -430,9 +430,13 @@ export default function PackagingView({
 
   useEffect(() => {
     if (!openNew) return;
-    setEditing(null);
-    setForm(emptyForm);
-    setModalOpen(true);
+    /* فتح النموذج بناءً على طلب الصفحة الأب — التنفيذ في ميكروتاسك حتى لا نكتب الحالة
+       بشكل متزامن داخل الـeffect (نفس نمط WarehousesView). */
+    queueMicrotask(() => {
+      setEditing(null);
+      setForm(emptyForm);
+      setModalOpen(true);
+    });
   }, [openNew]);
 
   const openEdit = (p: PackagingItem) => {

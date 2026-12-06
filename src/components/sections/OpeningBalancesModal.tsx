@@ -40,8 +40,12 @@ export default function OpeningBalancesModal({
   useEffect(() => {
     if (!isOpen) return;
     let alive = true;
-    setLoading(true);
-    setError('');
+    /* حالة التحميل والتصفير في ميكروتاسك — لا setState متزامن داخل effect */
+    queueMicrotask(() => {
+      if (!alive) return;
+      setLoading(true);
+      setError('');
+    });
     fetch('/api/accounting/opening', { cache: 'no-store' })
       .then((r) => r.json())
       .then((j: { success?: boolean; data?: Preview; error?: string }) => {

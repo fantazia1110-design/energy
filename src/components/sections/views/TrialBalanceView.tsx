@@ -21,11 +21,12 @@ const money = (v: string | number) => formatMoney(v as string | number);
 
 export default function TrialBalanceView() {
   const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(true);
   const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = asOf;
+  const loading = loadedKey !== requestKey;
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/trial-balance?asOf=${asOf}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -33,11 +34,19 @@ export default function TrialBalanceView() {
     } catch {
       setData(null);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asOf]);
 
@@ -68,7 +77,7 @@ export default function TrialBalanceView() {
               totalsRow={data ? { code: '', name: 'الإجمالي', debit: data.totals.debit, credit: data.totals.credit } : undefined}
             />
             <DateField value={asOf} onChange={setAsOf} label="tb-asof" />
-            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>

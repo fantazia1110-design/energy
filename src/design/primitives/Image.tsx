@@ -26,9 +26,10 @@ function withBasePath(src?: string | Blob): string | Blob | undefined {
   return `${BASE_PATH}${src}`;
 }
 
-export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img({ src, ...props }, ref) {
+export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img({ src, alt = '', ...props }, ref) {
+  /* alt افتراضي = '' (صورة زخرفية) — يمنع تحذير a11y ويسمح بالتمرير الصريح فوقه. */
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={withBasePath(src)} {...props} />;
+  return <img ref={ref} src={withBasePath(src)} alt={alt} {...props} />;
 });
 
 export default Img;

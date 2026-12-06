@@ -74,7 +74,7 @@ function UnitMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const place = () => {
+  const place = React.useCallback(() => {
     const el = wrapRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -86,7 +86,7 @@ function UnitMenu({
     const w = r.width;
     const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
     setBox({ top: upNow ? r.top - 8 : r.bottom + 6, left, width: w });
-  };
+  }, [options.length]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -114,7 +114,7 @@ function UnitMenu({
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onScroll);
     };
-  }, [open ]);
+  }, [open, place]);
 
   const toggle = (e: React.MouseEvent) => {
     e.stopPropagation();

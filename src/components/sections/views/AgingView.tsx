@@ -20,11 +20,13 @@ const money = (v: string | number) => formatMoney(v as string | number);
 
 export default function AgingView() {
   const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
   const [party, setParty] = useState<'customer' | 'supplier'>('customer');
+  /* التحميل مشتق: أي مفتاح طلب لم يكتمل بعد = جاري التحميل (مفيش setState متزامن داخل effect) */
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = party;
+  const loading = loadedKey !== requestKey;
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/aging?party=${party}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: { rows: Row[] } };
@@ -32,11 +34,19 @@ export default function AgingView() {
     } catch {
       setRows([]);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [party]);
 
@@ -90,7 +100,7 @@ export default function AgingView() {
               ]}
               rows={rows.map((r) => ({ name: partyName(r.name), b0_30: r.b0_30, b31_60: r.b31_60, b61_90: r.b61_90, b90p: r.b90p, total: r.total }))}
             />
-            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>

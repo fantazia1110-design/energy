@@ -10,8 +10,12 @@ import { createPortal } from 'react-dom';
 export default function TabsDock({ children }: { children: React.ReactNode }) {
   const [slot, setSlot] = React.useState<Element | null>(null);
   React.useLayoutEffect(() => {
-    const el = document.querySelector('.main-content [data-tabs-slot]');
-    if (el !== slot) setSlot(el);
+    /* نلقط مكان التبويبات بعد تخطيط الصفحة؛ التنفيذ في ميكروتاسك حتى لا نكتب الحالة
+       بشكل متزامن داخل effect (ولا ندخل في سلسلة تحديثات)، والحرس الوظيفي يمنع أي لوب. */
+    queueMicrotask(() => {
+      const el = document.querySelector('.main-content [data-tabs-slot]');
+      setSlot((prev) => (prev === el ? prev : el));
+    });
   });
   return slot ? createPortal(children, slot) : <>{children}</>;
 }

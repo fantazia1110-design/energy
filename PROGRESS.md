@@ -457,3 +457,20 @@ Last updated: 2026-11-06
 - **بدون حذف أي محتوى**: كل ملف مصدر محتواه موجود حرفيًا داخل الملف المدموج بنفس الترتيب.
 - **القياس**: `مكرر 123 → 118` (أفضل)، و`!important 5021` و`اختراق 444` **زي ما هما**، `0 مكسور · 0 تعارض · 0 تعريف مكرَّر · 0 قاعدة فارغة`.
 - **التحقق**: `design-guard` ✓ 1021 ملف · `css:check` ✓ · `css-dedupe` ✓ · `template-guard` ✓ · `design-surfaces --ratchet` ✓ · `/` `/detergents` `/detergents/products` `/settings/control` **200**.
+
+## Batch 37 — تصفير تحذيرات ESLint (0 خطأ و0 تحذير) بلا تغيير سلوك
+**الهدف**: آخر 28 تحذير كانت كلها `react-hooks` + تحذيرين a11y/خط، وكلها بتتكلم عن أنماط «حالة متزامنة داخل effect» وتبعيات ناقصة — دي اللي بتسبب رندرات متسلسلة وستيل-كلوجر.
+
+**ما اتغيّر:**
+
+| الملف | قبل | بعد |
+|---|---|---|
+| `app/layout.tsx` + `design/fonts/arabic.css` | `<link>` لخط Tajawal ⇒ تحذير `no-page-custom-font` | `@import` في أول ملف الخطوط (نفس التحميل، مثبت في CSS المبني) |
+| `design/primitives/Image.tsx` | `alt` جاي من spread ⇒ تحذير `alt-text` | `alt = ''` افتراضي صريح + تمرير فوقه |
+| `sections/views/RawMaterialsView/view.tsx` | `<img>` خام | `<Img>` الموحّد (بيضيف `withBasePath`) |
+| 6 شاشات محاسبية (Aging · BalanceSheet · TrialBalance · Ledger · Income · Journal) | `setLoading(true)` جوه effect | **حالة مشتقة**: `loadedKey !== requestKey` + بدء الطلب في ميكروتاسك، فمفيش رندر متسلسل ولا وميض |
+| `ManualEntryModal` · `OpeningBalancesModal` · `PackagingView` · `ColorSourceSection` · `TabsDock` | setState متزامن في effect | ميكروتاسك + حرس `alive`/وظيفي (نفس التوقيت للمستخدم) |
+| `FormulaLabView` · `WarehousesView` · `MaterialPickerModal` | تبعيات ناقصة/زائدة | تبعيات صح (`effective*Unit` · `initialTab` · `place` بـ`useCallback`) |
+| `badgeTone` · `pricing-totals` · `usePortalPopup` | `ref` ناقص · `input` كتبعية · `reposition` | `ref` ضمن التبعية · تفكيك الحقول · تعليق موثّق للتوابع التي تقرأ refs فقط |
+
+**النتيجة**: `npx eslint src` ⇒ **0 مشاكل** (كان 28) · `tsc` 0 · كل البوابات ✓ · المسارات `/` `/detergents` `/accounting/{journal,trial-balance,ledger,aging,balance-sheet,income-statement}` **200**.

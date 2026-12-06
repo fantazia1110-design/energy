@@ -131,13 +131,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" data-ambient="on" suppressHydrationWarning>
-      <head>
-        <meta charSet="utf-8" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+      {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
+          بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
       <body className="antialiased">
         <ClientVersionSync />
         <SettingsProvider>

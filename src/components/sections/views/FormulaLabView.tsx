@@ -512,7 +512,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       const g = Math.max(0, (parseFloat(v) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
       setProductPcs(String(g > 0 ? Math.max(1, Math.round(orderWeightGrams / g)) : 1));
     },
-    [autoPieces, orderWeightGrams, productWeightUnit],
+    /* effectiveProductWeightUnit مشتق من productWeightUnit — نعتمد عليه مباشرة */
+    [autoPieces, orderWeightGrams, effectiveProductWeightUnit],
   );
 
   // تغيير حجم الطلبية وإعادة حساب الكميات
@@ -541,7 +542,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       }
       if (autoPieces) setAutoPieces(false);
     },
-    [autoPieces, applyBatchSize, batchUnit, productWeight, productWeightUnit],
+    [autoPieces, applyBatchSize, effectiveBatchUnit, productWeight, effectiveProductWeightUnit],
   );
 
   // تغيير حجم الطلبية أو وحدة القياس: لو العدد تلقائي بيتحسب من جديد على طول
@@ -806,8 +807,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // حقل «حجم الطلبية» في تسعير المنتج — نص بيتحول لرقم، والوحدة بتتمشي مع الوزن
   const handleBatchSizeInput = useCallback((v: string) => {
     applyBatchSize(parseFloat(v) || 0);
-    if (!batchUnit) { /* الاشتقاق عند الحاجة */ }
-  }, [applyBatchSize, batchUnit, primaryUnitSymbol]);
+  }, [applyBatchSize]);
 
   // حفظ/تحديث التركيبة مع بيانات التسعير كاملة
   const handleSaveNewFormula = () => {

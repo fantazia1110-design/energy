@@ -81,7 +81,7 @@ export function useBadgeTone(accent: string | undefined, ref: React.RefObject<HT
     /* تأجيل التحديث لرسمة الإطار التالي حتى لا نُحدّث الحالة داخل الـeffect مباشرة */
     const raf = requestAnimationFrame(apply);
     return () => cancelAnimationFrame(raf);
-  }, [accent]);
+  }, [accent, ref]);
 
   return tone;
 }

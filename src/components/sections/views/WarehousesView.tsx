@@ -361,7 +361,7 @@ export default function WarehousesView({
       }
       if (openFromUrl) openCreate();
     });
-  }, [params, openCreate]);
+  }, [params, openCreate, initialTab]);
 
   const openEdit = (w: WarehouseRow) => {
     setForm({

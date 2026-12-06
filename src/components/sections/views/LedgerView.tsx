@@ -31,10 +31,11 @@ const day = (v: string) => (v ? new Date(v).toLocaleDateString('ar-EG-u-nu-latn'
 export default function LedgerView() {
   const [account, setAccount] = useState('ar_customers');
   const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = account;
+  const loading = loadedKey !== requestKey;
 
   const load = async (ref: string) => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/ledger?account=${encodeURIComponent(ref)}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -42,11 +43,19 @@ export default function LedgerView() {
     } catch {
       setData(null);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load(account);
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load(account);
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account]);
 
@@ -84,7 +93,7 @@ export default function LedgerView() {
             <option value="cogs">تكلفة البضاعة المباعة (5100)</option>
             <option value="tax_payable">ضريبة مبيعات مستحقة (2200)</option>
           </select>
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load(account)}>
+          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(account); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>
