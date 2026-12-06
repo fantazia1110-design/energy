@@ -320,3 +320,13 @@ Last updated: 2026-11-06
 - **التزام البوابات**: الملف **بلا `!important` وبلا `:not(#_)` وبلا ألوان/مقاسات خام** (استخدم `--p-rgb-255-255-255-0-9` و`--p-rgba-255-255-255-0`) — عشان `css-integrity --ratchet` و`design-guard` يفضلوا زي ما هم.
 - **التحقق**: `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-guard` ✓ 1041 ملف · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `css:priority` قابل للإزالة 0 · CSS المخدوم من السيرفر فيه `@keyframes bravo-currency-gleam` و`data-curr-gleam='off'` · `/` 200.
 - **مفتاح «شارة العملة بجانب كل سعر»**: `[data-curr-chips='off']` يخفي شارة العملة داخل `.money` (الافتراضي `on` ⇒ صفر تغيير).
+
+## Batch 28 — استوديو أسعار الصرف (FX Studio) داخل «العملات والدول»
+- **مكوّن جديد** `src/design/control/FxStudio.tsx` (داخل `src/design/` ⇒ معفى من `template-guard` و`design-surfaces`، ومفحوص بـ`design-guard` بلا أي قيمة خام).
+- **المبدأ**: كل الأسعار مخزَّنة كـ «كم وحدة مقابل 1 USD» (quotes)، وسعر العملة مقابل عملة البرنامج = `quotes[البرنامج] ÷ quotes[العملة]` — نفس تعريف `rate` في جدول `currencies`، فالربط بالدولار ما بيكسرش أي حساب قديم.
+- **مكوّنات الشاشة الأربعة**: لوحة حالة (مرجع USD · 14 عملة · فترة التحديث من `fxRefreshHours` · آخر مزامنة) · **محوّل مباشر** (مبلغ + من/إلى + زر تبديل + نتيجة 4 خانات) · **شبكة الـ14 عملة** (الكود، رمز الدولة، الاسم العربي من `CURRENCY_META`، `1 USD =`، `1 CODE =` بعملة البرنامج) · **سجل أسعار (fxHistory)** بمنحنى SVG بسيط + آخر 8 لقطات.
+- **المزامنة**: `GET /api/rates?base=USD` (المزوّد الموجود أصلًا) → سجل جديد في `localStorage['bravo_fx_history_v1']` (حد 40 لقطة) → «تطبيق على عملات البرنامج» يحوّل الأسعار لمرجع عملة البرنامج ثم `saveCurrencies` + `syncCurrenciesToDb` (نفس مسار الحفظ الموجود) مع حدث `bravo:currency-changed`.
+- **ربط Politik**: `autoSyncFx` + `fxRefreshHours` بيتحكموا في المزامنة التلقائية (تعمل لو آخر لقطة أقدم من الفترة، وصامتة عند فشل الشبكة).
+- **الشكل**: 20 كلاس `.cc-fx-*` جديد داخل `src/design/system/control/control.css` (المكان المسموح فيه القيم الخام) + تلوين `.cc-kpi[data-tone]` من ألوان المحركات — **صفر قيم خام في TSX**.
+- **القيود المحترمة**: `formatNumber`/`formatDateTime` بدل `toLocaleString`/`toFixed` (قاعدة eslint)، بلا `Intl.NumberFormat`، بلا رموز عملات مكتوبة يدويًا.
+- **التحقق**: `tsc` 0 · `eslint` نظيف على الملفين · `design-guard` ✓ 1042 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200.

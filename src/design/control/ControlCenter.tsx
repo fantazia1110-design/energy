@@ -18,6 +18,7 @@ import { SettingRow } from '@/design/control/controls';
 import ThemeStudio from '@/design/control/ThemeStudio';
 import FontStudio from '@/design/control/FontStudio';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
+import FxStudio from './FxStudio';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import BackupHistoryView from '@/components/settings/BackupHistoryView';
@@ -232,6 +233,7 @@ export default function ControlCenter() {
               العشرية = <strong>{String(policy.currency_units?.moneyDecimals?.value ?? 2)}</strong> · تحديث الأسعار كل{' '}
               <strong>{String(policy.currency_units?.fxRefreshHours?.value ?? 1)}</strong> ساعة.
             </div>
+            <FxStudio />
             <CurrenciesManagerView />
             <UnitsManagerView />
           </div>

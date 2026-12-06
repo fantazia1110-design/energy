@@ -970,3 +970,156 @@ html[data-page-anim='off'] #bravo-workspace::before {
     width: 100%;
   }
 }
+
+/* ── استوديو أسعار الصرف (FX Studio) ──────────────────────────────
+   الشكل الوحيد لتبويب «العملات والدول»: لوحة حالة، محوّل، شبكة 14 عملة،
+   وسجل أسعار بمنحنى بسيط. كل القيم من توكنات --ct-* ومن محركات الألوان. */
+.cc-kpi[data-tone='a'] {
+  --kpi-a: var(--ct-engine-currency);
+  --kpi-b: var(--ct-engine-theme);
+}
+
+.cc-kpi[data-tone='b'] {
+  --kpi-a: var(--ct-engine-table);
+  --kpi-b: var(--ct-engine-visual);
+}
+
+.cc-kpi[data-tone='c'] {
+  --kpi-a: var(--ct-engine-animation);
+  --kpi-b: var(--ct-engine-media);
+}
+
+.cc-kpi[data-tone='d'] {
+  --kpi-a: var(--ct-engine-workflow);
+  --kpi-b: var(--ct-engine-security);
+}
+
+.cc-fx-ts {
+  font-size: 0.82rem;
+  letter-spacing: 0;
+}
+
+.cc-fx-error {
+  color: var(--ct-text);
+  background: color-mix(in srgb, var(--ct-engine-security) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ct-engine-security) 42%, transparent);
+}
+
+.cc-fx-convert {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+}
+
+.cc-fx-field,
+.cc-fx-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.cc-fx-swap {
+  justify-self: start;
+}
+
+.cc-fx-amount {
+  font-family: var(--font-num, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ct-accent);
+  letter-spacing: var(--font-num-tracking, 0);
+}
+
+.cc-fx-code {
+  font-weight: 800;
+}
+
+.cc-fx-grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+}
+
+.cc-fx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  text-align: start;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.85rem;
+  color: var(--ct-text);
+  background: color-mix(in srgb, var(--ct-bg-surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ct-border) 88%, transparent);
+  transition: transform var(--anim-ms) cubic-bezier(0.22, 1, 0.36, 1), border-color var(--anim-ms), box-shadow var(--anim-ms);
+  cursor: pointer;
+}
+
+html[data-hover='on'] .cc-fx-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ct-accent) 50%, transparent);
+}
+
+.cc-fx-card[data-active='true'] {
+  border-color: color-mix(in srgb, var(--ct-accent) 72%, transparent);
+  box-shadow: 0 14px 30px -24px var(--ct-accent);
+}
+
+.cc-fx-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.cc-fx-country {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--ct-text-2);
+}
+
+.cc-fx-name {
+  font-size: 0.7rem;
+  color: var(--ct-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-fx-rate {
+  font-family: var(--font-num, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.66rem;
+  color: var(--ct-text);
+  white-space: nowrap;
+}
+
+.cc-fx-rate-label {
+  margin-inline-end: 0.25rem;
+  color: var(--ct-text-2);
+}
+
+.cc-fx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.cc-spark {
+  width: 100%;
+  height: 4.5rem;
+  margin-bottom: 0.6rem;
+  display: block;
+}
+
+.cc-spark-line {
+  fill: none;
+  stroke: var(--ct-accent);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
