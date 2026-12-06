@@ -68,8 +68,6 @@ body {
 .table-container {
   -webkit-overflow-scrolling: touch;
 }
-/* iOS 17+ Keyboard-safe: لا يُخفى زر الحفظ خلف الكيبورد (visualViewport) */
-.modal-overlay {}
 
 /* ---------- 3) اللمس والكيبورد وإمكانية الوصول ---------- */
 @media (hover: none), (pointer: coarse) {
@@ -206,9 +204,6 @@ body {
   /* أزرار الحفظ/الإلغاء تملأ العرض وسهلة الوصول */
   .modal-footer { padding: calc(0.95rem * var(--density)) !important; }
   .modal-footer > * { flex: 1 1 100% !important; justify-content: center !important;}
-  /* منع تداخل Keyboards: فوتر النوافذ ثابت أسفل الشاشة */
-  .modal-overlay {}
-  .modal {}
   .modal.max-w-sm, .modal.max-w-md, .modal.max-w-lg, .modal.max-w-xl, .modal.max-w-4xl { max-width: 100% !important; }
 }
 /* Tablet — توزيع عمودين للنماذج عند ملاءمته */

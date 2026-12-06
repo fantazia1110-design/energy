@@ -38,7 +38,6 @@
         [data-section="formula-lab"] .card-header h3, [data-section="formula-lab"] .card-header h2 {font-weight: 900!important; }
         [data-section="formula-lab"] .table th {padding-top: calc(0.85rem * var(--density)); padding-bottom: calc(0.85rem * var(--density)); font-weight: 900!important; color: var(--sc)!important; }
         [data-section="formula-lab"] .table th, [data-section="formula-lab"] .table td { border-bottom: 2px solid var(--sc-22); }
-        [data-section="formula-lab"] .table td {}
         [data-section="formula-lab"] .lab-rows .input { font-size: var(--fs-r125); }
         [data-section="formula-lab"] .input:focus { box-shadow: 0 0 0 4px var(--sc-55)!important; border-color: var(--sc)!important; }
 
@@ -465,14 +464,10 @@
           border-color: var(--flab-c-dc2626);
           color: var(--flab-c-991b1b);
         }
-        [data-section="formula-lab"] .lab-step-locked-gate-list li.is-missing svg {
-        }
         [data-section="formula-lab"] .lab-step-locked-gate-list li.is-met {
           background: var(--flab-c-d1fae5);
           border-color: var(--flab-c-059669);
           color: var(--flab-c-065f46);
-        }
-        [data-section="formula-lab"] .lab-step-locked-gate-list li.is-met svg {
         }
         /* ── شيبس الشروط: ألوان صلبة ثابتة (أحمر/أخضر) — بدون أي شفافية ── */
         [data-section="formula-lab"] .lab-step-guide-body li.is-missing,
@@ -850,8 +845,7 @@
         }
 
         [data-section="formula-lab"] .lab-box, [data-section="formula-lab"] .lab-chip { border-width: 3px !important; }
-        [data-section="formula-lab"] .lab-box { transition: var(--ds-fx-fast-ease); box-shadow: 0 10px 28px -10px var(--flab-c-d97706); background: linear-gradient(135deg, var(--flab-c-fff8e1), var(--flab-c-ffe082), var(--flab-c-ffd54f)); border: 3px solid var(--flab-c-d97706); color: var(--flab-c-5d2906); font-weight: 900; border-radius: calc(1.1rem * var(--ds-radius-scale, 1)); padding: calc(0.75rem * var(--density)); }
-        [data-section="formula-lab"] .lab-box:hover {}
+        [data-section="formula-lab"] .lab-box { transition: var(--ds-fx-fast-ease);color: var(--flab-c-5d2906); font-weight: 900; border-radius: calc(1.1rem * var(--ds-radius-scale, 1)); padding: calc(0.75rem * var(--density)); }
         [data-section="formula-lab"] .lab-box p.text-xl { font-size: var(--fs-r155) !important; }
         [data-section="formula-lab"] .lab-box .text-sm { font-size: var(--fs-r100) !important; }
         [data-section="formula-lab"] .lab-pick { flex: 1 1 200px; }

@@ -1213,9 +1213,7 @@
 }
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-value,
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-placeholder {
-  flex: 1 1 auto;
   min-width: 0;
-  text-align: center;
 }
 
 /* ترويسة معلومات التركيبة (نفس السلوك القياسي لكروت الفورم) */

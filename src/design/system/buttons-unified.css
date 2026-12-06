@@ -206,8 +206,6 @@ html body .modal-close:not(#_):not(#__):not(#___) {
   background: var(--ds-color-white) !important;
   padding: 0 !important;
 }
-html body .modal-close:not(#_):not(#__):not(#___):hover {
-}
 /* زر الإغلاق (×) داخل أي نافذة: أحمر بالأصل — رمز أحمر وظل أحمر وهافر أحمر،
    زي أزرار الإلغاء والحذف بالظبط، ولا ياخد لون القسم. */
 html body .modal-close:not(#_):not(#__):not(#___) {

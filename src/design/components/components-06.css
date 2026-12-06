@@ -97,17 +97,8 @@
 }
 .sidebar::before { display: none !important; }
 
-/* — الهيدر: لوح على الداكن — */
-.sidebar .sidebar-header {
-}
 .sidebar .sidebar-header::before { display: none !important; }
-.sidebar-brand-mark {
-}
-.sidebar-brand-mark svg {}
 .sidebar-brand-name { color: var(--ds-color-white) !important; }
-.sidebar-brand-subtitle {}
-.sidebar-section-badge {
-}
 
 /* — زر الطي — */
 .sidebar-collapse {
@@ -263,14 +254,6 @@
 .sidebar-collapse { transition: background var(--ds-t-0p22) ease, border-color var(--ds-t-0p22) ease, color var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease, transform var(--ds-t-0p22) ease !important; }
 .sidebar-collapse:active { transform: translateY(0) scale(0.98) !important; }
 
-/* — السهم داخل مربع الصف — */
-.sidebar .nav-row-pair > .nav-caret {}
-.sidebar .nav-row-pair > .nav-caret:hover {
-}
-.sidebar .nav-row-pair > .nav-caret.is-open {
-}
-.sidebar .nav-row-pair > .nav-caret.is-open:hover {
-}
 .sidebar .nav-row-pair > .nav-caret.on-active {
   background: var(--ds-white-a24) !important;
   border-color: var(--ds-white-a45) !important;

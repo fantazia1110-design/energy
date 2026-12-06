@@ -699,9 +699,6 @@
   filter: brightness(1.1);
 }
 
-/* أيقونة كتاب / صورة المنتج في رأس "طريقة العمل": تأثير وقوف قوي ومضمون عبر CSS مباشر */
-.wm-product-icon {
-}
 .category-filter-card::before {
   display: none !important;
 }

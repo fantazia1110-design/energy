@@ -15,7 +15,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseCss, ruleDeclarations } from './lib/css-parse.mjs';
+import { cascadeOrder, parseCss, ruleDeclarations } from './lib/css-parse.mjs';
 
 const root = process.cwd();
 const srcDir = path.join(root, 'src');
@@ -26,12 +26,7 @@ const ALL = argv.includes('--all');
 
 const rel = (p) => path.relative(root, p).replaceAll('\\', '/');
 
-const order = new Map();
-let idx = 0;
-for (const m of readFileSync(layoutPath, 'utf8').matchAll(/import\s+'([^']+\.css)'/g)) {
-  const abs = path.resolve(path.dirname(layoutPath), m[1]);
-  if (!order.has(abs)) order.set(abs, idx++);
-}
+const order = cascadeOrder(layoutPath);
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -76,13 +71,19 @@ for (const [, list] of groups) {
     }
   }
   const conflicts = [];
+  const shared = [];
   for (const [prop, entries] of props) {
+    if (entries.length < 2) continue;
+    // خاصية مكتوبة في أكثر من نسخة: إمّا بنفس القيمة (تكرار) أو بقيم مختلفة (تعارض)
+    shared.push(prop);
     const uniq = new Set(entries.map((e) => `${e.value}|${e.important ? '!' : ''}`));
     if (uniq.size < 2) continue;
     const winner = entries.reduce((a, b) => (b.important && !a.important ? b : a), entries[0]);
     conflicts.push({ prop, entries, winner });
   }
   groups_.push({
+    kind: conflicts.length ? 'conflict' : shared.length ? 'repeat' : 'distributed',
+    sharedCount: shared.length,
     selector: sorted[0].selector,
     ctx: sorted[0].ctx,
     files: [...files],
@@ -92,7 +93,10 @@ for (const [, list] of groups) {
   });
 }
 
-groups_.sort((a, b) => b.conflicts.length - a.conflicts.length || b.declCount - a.declCount);
+const KIND_ORDER = { conflict: 0, repeat: 1, distributed: 2 };
+groups_.sort(
+  (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.conflicts.length - a.conflicts.length || b.declCount - a.declCount,
+);
 
 const totalConflicts = groups_.reduce((n, g) => n + g.conflicts.length, 0);
 const shown = ALL ? groups_ : groups_.slice(0, LIMIT);
@@ -106,7 +110,10 @@ lines.push('');
 lines.push('## الملخّص');
 lines.push('');
 lines.push(`- سلوكيات ظاهرة في أكثر من ملف: **${groups_.length}**`);
-lines.push(`- خصائص تختلف قيمتها بين النسخ (تمنع الدمج الآلي): **${totalConflicts}**`);
+lines.push(`- منها **${groups_.filter((g) => g.kind === 'conflict').length}** فيها خاصية بقيم مختلفة (تعارض حقيقي)`);
+lines.push(`- ومنها **${groups_.filter((g) => g.kind === 'repeat').length}** تُعيد كتابة نفس الخاصية بنفس القيمة (تكرار صافٍ)`);
+lines.push(`- ومنها **${groups_.filter((g) => g.kind === 'distributed').length}** كل نسخة تضيف خصائص مختلفة (توزيع تعريف)`);
+lines.push(`- خصائص متعارضة إجمالًا (تمنع الدمج الآلي): **${totalConflicts}**`);
 lines.push('- التصريحات التي كانت _ميتة_ بالكامل أُزيلت في B2a، فما بقي هنا **فعّال ومؤثّر**.');
 lines.push('');
 lines.push('## كيف تُقرأ القائمة');
@@ -131,7 +138,8 @@ for (const g of shown) {
   lines.push(`### ${title}`);
   lines.push('');
   lines.push(`- النسخ: **${g.copies}** في ${g.files.map((f) => `\`${f}\``).join(' · ')}`);
-  lines.push(`- خصائص متعارضة: **${g.conflicts.length}** من ${g.declCount} تصريحًا`);
+  const kindLabel = { conflict: 'تعارض', repeat: 'تكرار', distributed: 'توزيع' }[g.kind];
+  lines.push(`- النوع: **${kindLabel}** · خصائص متعارضة: **${g.conflicts.length}** · خصائص مكتوبة أكثر من مرة: **${g.sharedCount}** · إجمالي التصريحات: ${g.declCount}`);
   lines.push('');
   if (g.conflicts.length) {
     lines.push('| الخاصية | القيم عبر النسخ | الفائز اليوم |');

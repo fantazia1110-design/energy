@@ -276,7 +276,6 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-.animate-float {}
 .animate-slide-up { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1); }
 .animate-scale-in { animation: scale-in var(--ds-t-0p35) cubic-bezier(0.68, -0.55, 0.265, 1.55); }
 

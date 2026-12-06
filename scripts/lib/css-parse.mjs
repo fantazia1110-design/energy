@@ -14,6 +14,9 @@
  * لا يعدّل أي ملف.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 /** تخطّي تعليق أو نص مُقتبس بدءًا من i، وإرجاع الفهرس التالي. */
 function skipAtomic(src, i) {
   const c = src[i];
@@ -82,7 +85,7 @@ function walkBlock(src, start, end, ctx, out) {
       if (selector.startsWith('@')) {
         if (!OPAQUE_AT.test(selector)) walkBlock(src, i + 1, close, [...ctx, selector], out);
       } else if (selector) {
-        out.push({ selector, ctx: ctx.join(' | '), bodyStart: i + 1, bodyEnd: close });
+        out.push({ selector, ctx: ctx.join(' | '), start: selStart, bodyStart: i + 1, bodyEnd: close });
       }
       i = close + 1;
       selStart = i;
@@ -186,4 +189,28 @@ export function ruleDeclarations(src, rule) {
     out.push({ name, value, important, start: decl.start, end: decl.end });
   }
   return out;
+}
+
+/**
+ * ترتيب الشلال الفعلي: استيرادات `layout.tsx` بالترتيب، مع حلّ سلاسل `@import`
+ * داخل كل ملف (الملف المستورد يُدرَج في موضع الاستيراد، أي قبل قواعد الملف المستورِد).
+ * بدون ذلك تُعدّ ملفات مثل `dropdown-unified.css` «مجهولة الترتيب» فتضيع قرارات مهمة.
+ * @returns {Map<string, number>} مسار مطلق → رقم الترتيب
+ */
+export function cascadeOrder(layoutPath, readFile = (p) => readFileSync(p, 'utf8')) {
+  const order = new Map();
+  let counter = 0;
+  const visit = (file, depth = 0) => {
+    if (order.has(file) || depth > 8 || !existsSync(file)) return;
+    order.set(file, -1); // حماية من الحلقات
+    for (const m of readFile(file).matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s]+)['"]?\s*\)?\s*;?/g)) {
+      if (/^(https?:|data:|\/\/)/.test(m[1])) continue;
+      visit(path.resolve(path.dirname(file), m[1]), depth + 1);
+    }
+    order.set(file, counter++);
+  };
+  for (const m of readFile(layoutPath).matchAll(/import\s+'([^']+\.css)'/g)) {
+    visit(path.resolve(path.dirname(layoutPath), m[1]));
+  }
+  return order;
 }

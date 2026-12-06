@@ -372,8 +372,6 @@
   color: var(--ds-color-white);
   animation: ppUp var(--ds-t-0p32) ease-out both;
 }
-.pp-res-bar.is-loss {
-}
 
 /* --- الكارد الكبير: أفضل مربع — رقم ضخم + شرح كامل للربح --- */
 .pp-res-hero {
@@ -383,7 +381,6 @@
   min-width: 0;
   transition: var(--ds-fx-quick-filter);
 }
-.pp-res-bar.is-loss .pp-res-hero {}
 /* أيقونة الكارد الكبير: أخضر 3D في الربح، أحمر 3D في الخسارة */
 .pp-res-hero-ic {
   position: relative;
@@ -392,8 +389,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-.pp-res-bar.is-loss .pp-res-hero-ic {
 }
 .pp-res-hero-lb {
   opacity: 1;
@@ -419,8 +414,6 @@
   opacity: .72;
 }
 
-/* --- المربعات: صف التكلفة وصف الربح --- */
-.pp-res-grp {}
 /* عنوان الصف — كبير وواضح، ولونه أخضر في الربح والخسارة زي ما هو */
 .pp-res-grp-h {
   display: inline-flex;
@@ -453,8 +446,6 @@
   transition: var(--ds-fx-quick-filter);
   cursor: default;
 }
-.pp-res-bar.is-loss .pp-res-tile {
-}
 /* لمعان يمرّ فوق المربع عند الوقوف — زي أزرار الاقتراحات */
 .pp-res-tile::after,
 .pp-res-hero::after {
@@ -478,11 +469,6 @@
 [dir="rtl"] .pp-res-hero::after { --pp-shine-from: 160%; --pp-shine-to: -160%; }
 [dir="ltr"] .pp-res-tile::after,
 [dir="ltr"] .pp-res-hero::after { --pp-shine-from: -160%; --pp-shine-to: 160%; }
-.pp-res-tile:hover,
-.pp-res-hero:hover {
-}
-.pp-res-bar.is-loss .pp-res-tile:hover,
-.pp-res-bar.is-loss .pp-res-hero:hover {}
 .pp-res-tile:hover::after,
 .pp-res-hero:hover::after { opacity: 1; animation: ppShine var(--ds-shine-dur) ease-out; }
 @keyframes ppShine {
@@ -496,8 +482,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-.pp-res-bar.is-loss .pp-res-tile-ic {
 }
 .pp-res-tile-lb {
   opacity: 1;
@@ -1282,19 +1266,11 @@
   opacity: .9;
 }
 
-/* عناصر القائمة النزلة — بحركة الوقف الأصلية */
-.sidebar-nav .nav-sub-item {
-}
-.sidebar-nav .nav-sub-item:hover {
-}
 .sidebar-nav .nav-sub-item:hover svg {
   transform: scale(1.15) rotate(5deg);
   transition: transform var(--ds-t-0p25) ease;
 }
 .sidebar-nav .nav-sub-item svg { transition: transform var(--ds-t-0p25) ease; }
-.sidebar-nav .nav-sub-item.active,
-.sidebar-nav .nav-sub-item.active:hover {
-}
 
 /* أزرار الصفحة الرئيسية ولوحة التحكم — نفس المسطّح عشان يبقى الشكل واحد */
 .sidebar-nav .nav-flat,
@@ -1334,8 +1310,6 @@
   background: var(--hov-rgba-255-255-255-62) !important;
   border-color: var(--hov-rgba-255-255-255-8) !important;
 }
-.sidebar-nav .nav-caret.is-open {
-}
 .sidebar-nav .nav-caret.on-active {
   color: var(--ds-color-white) !important;
   background: var(--hov-rgba-255-255-255-22) !important;
@@ -1361,17 +1335,12 @@
 .sidebar-nav .nav-item.active:not(.nav-logout):hover .nav-item-icon {
   color: var(--ds-color-white) !important;
 }
-/* عناصر النزلة كمان — نفس المعالجة */
-.sidebar-nav .nav-sub-item:hover span {
-}
 
 /* وووقفة أوضح: رفع خفيف + توهج بلون القسم */
 .sidebar-nav .nav-item:not(.nav-logout):hover {
   background: var(--hov-rgba-255-255-255-78) !important;
   border-color: var(--section-color-border) !important;
   box-shadow: 0 10px 24px -12px var(--section-color), inset 0 1px 0 var(--hov-rgba-255-255-255-9) !important;
-}
-.sidebar-nav .nav-sub-item:hover {
 }
 
 /* ══════════════════════════════════════════════════════════════════════

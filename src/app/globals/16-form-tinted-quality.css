@@ -1144,10 +1144,5 @@
   color: var(--ds-color-transparent) !important;
 }
 
-/* أيقونة صفحة سجل التسعير بنفس تدرّج الأزرار */
-[data-section="formula-lab"].pd-page .page-header .w-14,
-[data-section="formula-lab"].pd-page .page-header .w-16,
-[data-section="formula-lab"].pd-page .page-header-icon {
-}
 
 

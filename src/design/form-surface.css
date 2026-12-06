@@ -320,8 +320,6 @@
   white-space: normal;
   line-height: 1.5;
 }
-[data-section="formula-lab"] .formula-lab-info-card .form-card-head {
-}
 [data-section="formula-lab"] #lab-step-3 .form-card-head,
 [data-section="formula-lab"] #lab-step-4 .form-card-head,
 [data-section="formula-lab"] #lab-step-5 .form-card-head {
@@ -332,12 +330,6 @@
   background: var(--grad-12) !important;
 }
 
-/* ============================================================
-   شكل كروت فورم التركيبات (.card / .card-header) — كان في 09-suppliers-formulas.css
-   نُقل هنا مع باقي قواعد شكل الفورم. قواعد الحقول والأزرار بقت في مكانها.
-   ============================================================ */
-[data-section="formulas"] .card:not(.warn-card):not(.tip-card):hover {
-}
 [data-section="formulas"] .card {
   transition:
     transform var(--smooth-med) var(--smooth-ease),

@@ -45,13 +45,8 @@
   max-width: var(--sizing-content-max-width, none);
 }
 
-/* العناوين والنصوص — Fluid بالحدود نفسها (لا تغيير لوني) */
-.page-title {
-}
 .page-subtitle {
   font-size: var(--sizing-fluid-small);
-}
-body {
 }
 
 /* الأحجام الأساسية للعناصر */
@@ -105,8 +100,6 @@ body {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-}
-.table-container > .table {
 }
 .table-container .table {
   min-width: 560px;

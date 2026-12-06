@@ -31,8 +31,6 @@
 .rm-line-del:active {
   transform: scale(0.96);
 }
-.rm-line-del svg {
-}
 
 .rm-line-del {
   background: var(--pnt-c-fee2e2);

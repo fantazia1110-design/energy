@@ -1,30 +1,3 @@
-/* ============================================================
-   إصلاحات المواد الخام التراكمية
-   مصدره الأصلي: src/app/globals.css
-   ============================================================ */
-/* ============================================================
-   v3 — الهيدر بلون القسم كاملًا + الأسهم: لون القسم عادي، أبيض عند الوقوف
-============================================================ */
-
-/* ============================================================
-   المواد الخام — تصغير بسيط للنصوص + عملة بلون القسم
-   ------------------------------------------------------------
-   1)reduced العمود «م» حُذف من RawMaterialsView، فاستُرجعت
-      مساحته.
-   2) العملة (ج.م) كانت باهتة جداً تكاد لا تُقرأ — صارت بلون
-      القسم (var(--section-color)) بوزن واضح.
-   3) تصغير بسيط للنصوص فقط (85%) من غير لمس الحشو ولا الحد
-      حتى تظهر كل الأعمدة والقائمة مفتوحة.
-   ============================================================ */
-
-[data-section="raw-materials"] .rm-table-card .table {
-}
-[data-section="raw-materials"] .rm-table-card .table th {
-}
-[data-section="raw-materials"] .rm-table-card .table td {
-}
-[data-section="raw-materials"] .rm-table-card .rm-name-main {
-}
 
 /* — العملة بلون القسم — */
 [data-section="raw-materials"] .rm-table-card .table .rm-currency,
@@ -44,11 +17,7 @@
   padding: calc(0.6rem * var(--density)) calc(0.4rem * var(--density));
 }
 [data-section="raw-materials"] .rm-table-card .table td {
-  padding: calc(0.55rem * var(--density)) calc(0.35rem * var(--density));
   overflow-wrap: anywhere;
-}
-[data-section="raw-materials"] .rm-table-card .rm-name-main {}
-[data-section="raw-materials"] .rm-table-card .rm-action-btn {
 }
 
 /* ============================================================
@@ -126,23 +95,7 @@
   min-width: 0 !important;
 }
 
-/* ============================================================
-   عمود الإجراءات أوسع قليلاً — أزراره لا تتجاوز
-   ============================================================ */
 
-[data-section="raw-materials"] .rm-table-card .table th:last-child,
-[data-section="raw-materials"] .rm-table-card .table td:last-child {
-}
-[data-section="raw-materials"] .rm-table-card .rm-action-btn {
-}
-
-/* ============================================================
-   عمود الكود أصغر وعمود الاسم أوسع — كل الأسماء تظهر كاملة
-   ============================================================ */
-
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(1),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(1) {
-}
 
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
@@ -152,14 +105,6 @@
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
   width: 11% !important;   /* السعر والكمية */
 }
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {/* الحالة */
-}
-[data-section="raw-materials"] .rm-table-card .table th:last-child,
-[data-section="raw-materials"] .rm-table-card .table td:last-child {
-}
-/* الاسم واسمه الإنجليزي يظهران كاملين */
-[data-section="raw-materials"] .rm-table-card .rm-name-main {}
 [data-section="raw-materials"] .rm-table-card .rm-name-cell,
 [data-section="raw-materials"] .rm-table-card .rm-name-cell * {
   overflow-wrap: anywhere !important;
@@ -187,33 +132,7 @@
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {
   width: 13% !important;
 }
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {
-}
 
-/* ============================================================
-   تثبيت عمود الكود بالبكسل — النسب المئوية كانت تكبّره
-   ============================================================ */
-
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(1),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(1) {
-}
-/* وبقية الأعمدة تأخذ المتبقي بالتناسب */
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {}
-[data-section="raw-materials"] .rm-table-card .table th:last-child,
-[data-section="raw-materials"] .rm-table-card .table td:last-child {
-}
 
 /* ============================================================
    شارة العملة داخل عمود السعر — بلا حد أدنى
@@ -228,9 +147,6 @@
 }
 [data-section="raw-materials"] .rm-table-card .table td .rm-measure-value {
   font-size: var(--fs-r85);
-}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {
 }
 
 /* ============================================================
@@ -279,13 +195,6 @@
   justify-self: stretch;
 }
 
-/* الأرقام كاملة — لا تُقص من اليسار */
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {}
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
 
 /* الأرقام لا تُقص — نتركها تُقسم على سطرين بدل البتر */
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
@@ -296,9 +205,6 @@
   white-space: normal !important;
   word-break: break-all;
   min-width: 0 !important;
-}
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
 }
 
 /* ============================================================
@@ -327,8 +233,6 @@
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
   width: 15% !important;
 }
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
 /* التصنيف: 15% + عرض أدنى 170px — النص يقعد جوّه المربع مقطوعش */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {
@@ -340,8 +244,6 @@
   max-width: 0;
   overflow-wrap: anywhere;
 }
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(7) { width: 10% !important; }
 
@@ -353,10 +255,6 @@
 [data-section="raw-materials"] .rm-table-card .table {
   table-layout: fixed;
 }
-/* اسم المادة يأخذ الباقي (20%) والباقي ثابت — فبتطلع أعمدة ثابتة */
-[data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {
-}
 /* لا تقص الأرقام: خلّيها تخرج بره لو ضاقت بدل ما تختفي */
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5),
@@ -367,12 +265,6 @@
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number {
   overflow: visible !important;
-}
-/* الأرقام الكبيرة عايزة سطر واحد — متقسّمش ولا يتحوّل لعمود */
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number {
-  white-space: nowrap;
-  word-break: normal;
 }
 
 /* ============================================================

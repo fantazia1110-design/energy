@@ -490,9 +490,7 @@ textarea.lab-gold-input:focus-visible {
 }
 .select-empty {
   padding: calc(0.7rem * var(--density)) calc(0.95rem * var(--density));
-  color: var(--text-muted);
   font-size: var(--fs-r90);
-  text-align: center;
 }
 .select-search {
   position: sticky;
@@ -522,7 +520,6 @@ textarea.lab-gold-input:focus-visible {
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
   outline: none !important;
-  color: var(--select-search-fg, var(--fdd-c-0f172a)) !important;
   font-family: inherit !important;
   font-size: var(--fs-r90) !important;
   font-weight: 700 !important;
@@ -530,7 +527,6 @@ textarea.lab-gold-input:focus-visible {
   transition: background var(--ds-t-0p15) ease, border-color var(--ds-t-0p15) ease;
 }
 .select-search-input::placeholder {
-  color: var(--select-search-ph, var(--fdd-c-94a3b8)) !important;
   font-weight: 600 !important;
 }
 .select-search-input:focus {

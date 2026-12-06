@@ -69,12 +69,8 @@
 [data-section="formula-lab"] .lab-wizard-steps {
   list-style: none;
 }
-[data-section="formula-lab"] .lab-wizard-step-item {
-}
 [data-section="formula-lab"] .lab-wizard-step-btn {
   cursor: pointer;
-}
-[data-section="formula-lab"] .lab-wizard-step-btn:hover:not(:disabled) {
 }
 [data-section="formula-lab"] .lab-wizard-step-btn:disabled {
   cursor: not-allowed;
@@ -86,8 +82,6 @@
   border-color: var(--pwz-c-a7f3d0);
   background: linear-gradient(145deg, var(--pwz-c-ffffff), var(--pwz-c-ecfdf5));
   color: var(--pwz-c-065f46);
-}
-[data-section="formula-lab"] .lab-wizard-step-btn.is-open {
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-locked {
   background: var(--ds-color-orange-50);
@@ -149,8 +143,6 @@
   margin: 0 calc(0.15rem * var(--density));
   border-radius: var(--rad-pill);
 }
-[data-section="formula-lab"] .lab-wizard-connector.is-done {
-}
 
 [data-section="formula-lab"] .lab-wizard-nav {
   position: sticky;
@@ -211,8 +203,6 @@
   font-weight: 900;
   cursor: pointer;
 }
-[data-section="formula-lab"] .lab-wizard-btn:hover:not(:disabled) {
-}
 [data-section="formula-lab"] .lab-wizard-btn:disabled {
   cursor: not-allowed;
   opacity: .5;
@@ -229,8 +219,6 @@
   background: var(--grad-5);
   color: var(--pwz-c-ffffff);
   box-shadow: 0 10px 20px -14px var(--pwz-rgba-124-58-237-9);
-}
-[data-section="formula-lab"] .lab-wizard-btn.is-ghost {
 }
 
 [data-section="formula-lab"] .lab-step {
@@ -633,8 +621,6 @@
   color: var(--pwz-c-ffffff);
   box-shadow: 0 8px 16px -10px var(--pwz-rgba-21-128-61-95), inset 0 1px 0 var(--pwz-rgba-255-255-255-22);
 }
-[data-section="formula-lab"] .lab-step-guide-body li.is-met > span:first-child {
-}
 [data-section="formula-lab"] .lab-step-guide-body li.is-met:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.015);
   border-color: var(--pwz-c-166534);
@@ -646,8 +632,6 @@
   background: var(--pwz-c-dc2626);
   color: var(--pwz-c-ffffff);
   box-shadow: 0 8px 16px -10px var(--pwz-rgba-153-27-27-95), inset 0 1px 0 var(--pwz-rgba-255-255-255-22);
-}
-[data-section="formula-lab"] .lab-step-guide-body li.is-missing > span:first-child {
 }
 [data-section="formula-lab"] .lab-step-guide-body li.is-missing:hover {
   border-color: var(--pwz-c-991b1b);
@@ -667,10 +651,6 @@
 [data-section="formula-lab"] .lab-step.is-current .lab-step-content {
   box-shadow: none;
 }
-[data-section="formula-lab"] .lab-step.is-locked .lab-step-content {
-}
-[data-section="formula-lab"] .lab-step-locked {
-}
 [data-section="formula-lab"] .lab-step-locked-icon {
   display: inline-flex;
   align-items: center;
@@ -683,8 +663,6 @@
   border: 1.5px solid var(--pwz-c-fcd34d);
   color: var(--ds-color-amber-600);
   box-shadow: inset 0 1px 0 var(--pwz-rgba-255-255-255-8);
-}
-[data-section="formula-lab"] .lab-step-locked strong {
 }
 [data-section="formula-lab"] .lab-step-locked p {
   max-width: 28rem;
@@ -852,8 +830,6 @@
   isolation: isolate;
 }
 
-[data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current) .lab-wizard-step-text small {
-}
 [data-section="formula-lab"] .lab-wizard-header-shine {
   position: absolute;
   z-index: 1;
@@ -937,26 +913,11 @@
   }
 }
 
-/* ألوان وتأثيرات معالج الخطوات مطابقة لأزرار هيدر المعمل */
-[data-section="formula-lab"] .lab-wizard-eyebrow,
-[data-section="formula-lab"] .lab-wizard-nav-step {
-}
-[data-section="formula-lab"] .lab-wizard-stepper-copy,
-[data-section="formula-lab"] .lab-wizard-nav-info small {
-}
-[data-section="formula-lab"] .lab-wizard-count {
-}
-[data-section="formula-lab"] .lab-wizard-progress {
-}
-[data-section="formula-lab"] .lab-wizard-progress > span {
-}
 [data-section="formula-lab"] .lab-wizard-step-btn {
   transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
 }
 [data-section="formula-lab"] .lab-wizard-step-btn:hover:not(:disabled) {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
-}
-[data-section="formula-lab"] .lab-wizard-step-btn.is-current {
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-done,
 [data-section="formula-lab"] .lab-wizard-step-btn.is-open {
@@ -968,8 +929,6 @@
   border-color: var(--pwz-c-fed7aa);
   background: var(--ds-color-orange-50);
   color: var(--ds-color-amber-600);
-}
-[data-section="formula-lab"] .lab-wizard-step-btn.is-current .lab-wizard-step-dot {
 }
 [data-section="formula-lab"] .lab-wizard-nav-info strong {
   color: var(--pwz-c-431407);
@@ -1043,16 +1002,9 @@
   }
 }
 
-/* Keep completed steps visibly green after all legacy wizard styles. */
-[data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current) {
-}
-[data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current) .lab-wizard-step-dot {
-}
 [data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current) .lab-wizard-step-text small,
 [data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current) .lab-wizard-step-status {
   color: var(--pwz-c-ffffff);
-}
-[data-section="formula-lab"] .lab-wizard-step-btn.is-done:not(.is-current):hover:not(:disabled) {
 }
 
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current {
@@ -1110,8 +1062,6 @@
 [data-section="formula-lab"].pd-page .page-header-icon {
   background: var(--grad-2) !important;
 }
-[data-section="formula-lab"] .lab-wizard-stepper::before {
-}
 [data-section="formula-lab"] .lab-wizard-progress > span {
   box-shadow: 0 0 12px var(--pwz-rgba-217-119-6-45) !important;
 }
@@ -1127,9 +1077,6 @@
   background: linear-gradient(135deg, var(--ds-color-amber-600), var(--pwz-c-b45309)) !important;
   border-color: var(--pwz-c-b45309) !important;
 }
-[data-section="formula-lab"] .lab-wizard-step-btn.is-open,
-[data-section="formula-lab"] .lab-wizard-step-btn.is-locked {
-}
 [data-section="formula-lab"] .lab-wizard-step-btn.is-open .lab-wizard-step-dot,
 [data-section="formula-lab"] .lab-wizard-step-btn.is-locked .lab-wizard-step-dot {
   background: var(--pwz-c-fef3c7) !important;
@@ -1137,9 +1084,6 @@
   color: var(--pwz-c-b45309) !important;
 }
 
-[data-section="formula-lab"] .lab-step-card-index,
-[data-section="formula-lab"] .lab-step-index {
-}
 [data-section="formula-lab"] .lab-step:not(.is-integrated) .lab-step-card-head {
   background: var(--grad-2) !important;
 }
@@ -1177,8 +1121,6 @@
 
 [data-section="formula-lab"] .lab-wizard-stepper {
   box-shadow: 0 22px 46px -40px var(--pwz-rgba-146-64-14-5), inset 0 1px 0 var(--pwz-c-ffffff) !important;
-}
-[data-section="formula-lab"] .lab-wizard-stepper::before {
 }
 [data-section="formula-lab"] .lab-wizard-progress {
   display: none !important;

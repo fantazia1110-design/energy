@@ -255,9 +255,6 @@ a.btn:hover:not(:disabled) {
   border-radius: var(--radius-lg);
 }
 
-/* زر الإغلاق X: الشكل الأساسي في src/design/components.css */
-.modal-close svg {
-}
 /* في فورم الحذف: دايرة بيضا بعلامة حمرا (الخلفية/اللون فقط — التأثير من badge-unified) */
 .modal-overlay[data-tone="dark"] .modal-close,
 .modal-overlay[data-tone="danger"] .modal-close {

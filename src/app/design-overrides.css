@@ -69,7 +69,7 @@ html[data-reduce="on"] *, html[data-reduce="on"] *::before, html[data-reduce="on
 /* ——— Sidebar / SectionSidebar / nav-item (استعمال: .sidebar و .nav-item) ——— */
 .sidebar, .section-sidebar { background-color: var(--ds-nav-bg); }
 .nav-item { transition-duration: var(--ds-duration-fast); }
-.nav-item:hover { background-color: var(--ds-nav-active); border-color: var(--ds-nav-active); }
+.nav-item:hover { background-color: var(--ds-nav-active);}
 .nav-item[aria-current="page"], .nav-item.is-active { background-color: var(--ds-nav-active); }
 
 /* ——— PageHeader ——— */

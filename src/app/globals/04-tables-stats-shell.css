@@ -105,8 +105,6 @@
   transition: transform var(--transition-normal);
 }
 
-.stat-card:hover {
-}
 
 .stat-card:hover::before {
   transform: scale(1.5);
@@ -247,8 +245,6 @@
   opacity: 0;
 }
 
-.nav-item:hover .nav-item-icon {
-}
 
 .nav-item.active {
   color: var(--04tablesstatsshell-c-ffffff) !important;

@@ -289,18 +289,6 @@ html[data-screen-w] .rm-action-btn svg {
   width: calc(14px * var(--sizing-element-scale, 1));
   height: calc(14px * var(--sizing-element-scale, 1));
 }
-/* الشارات (rm-status-pill / unit-badge / currency-badge):
-   عيب سابق مستقل عن المقاسات — النص يُقصّ لأن الصف .rm-name-row يمدّ
-   الشارة بعرض أضيق من محتواها (تحقّقنا: بإزالة data-screen-w يبقى
-   scrollWidth 90px مقابل width 50px). لا نُصلحه هنا (خارج نطاق المقاسات)
-   لكن نمنع طبقة المقاسات من تكبيره. */
-
-/* ---------- C7) منع تمدد الأسطر على الشاشات فائقة الاتساع ---------- */
-html[data-computer-density="spacious"] .main-content > *,
-html[data-computer-density="roomy"] .main-content > * {
-  max-width: var(--sizing-content-max, none);
-  margin-inline: auto;
-}
 html[data-computer-density="spacious"] .table-container .table,
 html[data-computer-density="roomy"] .table-container .table {
   table-layout: auto;
@@ -414,9 +402,6 @@ select.input option {
     transform: translateX(0);
   }
 
-.main-content {
-    margin-right: 0;
-  }
 }
 
 

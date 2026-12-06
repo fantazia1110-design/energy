@@ -214,11 +214,6 @@ html[data-density='expanded'] {
   flex-shrink: 0;
 }
 
-/* ------------------------------------------------------------
-   8) الجدول ما يفيضش على الحاوية — تمرير أفقي ناعم لو لزم
-   ------------------------------------------------------------ */
-.table-container {
-}
 .table-container > .table {
   width: 100%;
   margin-inline: 0;
@@ -296,15 +291,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 }
    
 
-/* ============================================================
-   12) جدول المواد الخام = نفس جدول المخزون بالحرف
-   (نفس الإطار والحواف العلوية المدوّرة والحشو والهيدر والخلايا
-    وتأثيرات المرور تأتي من الطبقة العامة المشتركة)
-   ============================================================ */
-[data-section="raw-materials"] .rm-table-card {
-}
-[data-section="raw-materials"] .rm-table-card .table-container {
-}
 /* الهيدر: لون الوحدة الصريح بنفس قياسات المخزون */
 [data-section="raw-materials"] .rm-table-card .table thead tr th {
   background: var(--sc, var(--tbl-c-3b82f6)) !important;
@@ -334,8 +320,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-}
-[data-section="raw-materials"] .rm-table-card .table tbody tr:last-child > td {
 }
 
 /* ============================================================
@@ -428,10 +412,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   text-overflow: clip !important;
   overflow-wrap: anywhere !important;
 }
-[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main {
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
-}
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-extra {
   flex: 0 0 auto !important;
   font-size: var(--fs-r60) !important;
@@ -504,12 +484,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn svg {
   flex-shrink: 0 !important;
 }
-/* ============================================================
-   14) الجدول كامل للحواف + حدود الهيدر وبين الخانات + مقاسات أكبر
-   ============================================================ */
-/* الحواف مع الحواف: الجدول يلزق في إطار الكارت بدون فراغ */
-[data-section="raw-materials"] .rm-table-card .table-container {
-}
 [data-section="raw-materials"] .rm-table-card .table-container > .table,
 [data-section="raw-materials"] .rm-table-card .table {
   width: 100% !important;
@@ -557,11 +531,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   border-radius: var(--r-base-24) 0 0 0 !important;
 }
 
-/* نصوص الأسماء والكود بمقاس أوضح */
-[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main {
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
-}
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip {
   width: 2.7rem !important;
   min-width: 2.7rem !important;
@@ -583,16 +552,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   height: 16px !important;
 }
 
-/* حدود الهيدر بين العناوين — أولوية أعلى (الطبقات القديمة كانت بتصفّرها) */
-[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:not(:first-child) {
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th {
-}
-/* حدود بين كل الخانات في الجسم */
-[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:not(:first-child) {
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td {
-}
 
 /* ============================================================
    15) شكل عصري للحواف: إطار رقيق يلزق في الجدول من كل الجهات
@@ -652,11 +611,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   border-inline-start: 1px solid var(--tbl-c-e4ebf5) !important;
 }
 
-/* 16) ضبط نهائي لألوان الفواصل (أولوية أعلى من قواعد سابقة بنفس الشكل) */
-[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:not(:first-child) {
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:not(:first-child) {
-}
 
 /* ============================================================
    17) توضيح الحدود بين الخانات وبين أسماء المادة
@@ -682,8 +636,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row {
   padding-block: calc(0.16rem * var(--density)) !important;
-}
-[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row + .rm-name-row {
 }
 
 /* الاسم الأساسي: أكبر وأوضح من باقي الأسماء */

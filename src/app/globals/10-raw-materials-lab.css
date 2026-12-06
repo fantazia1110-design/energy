@@ -9,8 +9,6 @@
 [data-section="raw-materials"] .rm-table-card {
   position: relative;
 }
-[data-section="raw-materials"] .rm-table-card .table-container {
-}
 [data-section="raw-materials"] .rm-table-card .table {
   border-collapse: collapse !important;
   border-spacing: 0 !important;
@@ -627,8 +625,6 @@ input[type="number"] {
 .frm-card[aria-pressed="true"] .frm-card-d {
   color: var(--rml-c-7c2d12) !important;
   text-shadow: none !important;
-}
-.frm-swatch {
 }
 .frm-swatch:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.06);

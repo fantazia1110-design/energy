@@ -331,9 +331,6 @@
   overflow-wrap: anywhere;
 }
 
-/* الجداول: تمرير أفقي سلس بدل تكسير التخطيط */
-.table-container {
-}
 
 .table {
   min-width: 0;
@@ -679,9 +676,7 @@
 /* ===== إصلاح تأثيرات الإجراءات السريعة ===== */
 .card-body .grid > a,
 .card-body .grid > a:hover {
-  color: inherit;
   position: relative;
-  transition: transform var(--ds-t-0p35) ease, box-shadow var(--ds-t-0p35) ease, border-color var(--ds-t-0p35) ease, background var(--ds-t-0p35) ease;
 }
 
 /* ============================================================
