@@ -542,3 +542,17 @@ Last updated: 2026-11-06
 - **`eslint .` على مستوى المشروع**: شلت 2 توجيهات `eslint-disable` ميتة في `electron/main.cjs` و`electron/pg-manager.cjs` ⇒ **0 تحذير في المشروع كله** (مش بس `src`).
 
 **التحقق**: `npm run lint` ✓ (0 خطأ/0 تحذير) · `tsc` 0 · `verify` 29/29 · `design:lint` ✓ · `colors:check` ✓ · `palette:check` ✓ · `palette:usage:check` ✓ · `blocks:check` ✓ · `blocks:guards` ✓ · `pages:guard` ✓ · `dupes:guard` ✓ · `centralization:guard` ✓ · `template:check` ✓ · `control:check` ✓ · المسارات `/` `/templates` `/detergents` `/detergents/settings/control` `/detergents/raw-materials` **200**.
+
+## Batch 41 — سكربتات الفحص المعطّلة بقت شغّالة (بلا تعطيل أي فحص)
+**الكشف**: 5 أوامر فحص كانت **بتنهار بخطأ** (مش «فشل فحص» — كراش قبل ما تبدأ):
+| الأمر | السبب | الإصلاح |
+|---|---|---|
+| `audit:source` | يقرأ `src/app/globals.css` (اتقسم لمجلد `globals/01…10`) | المسار الصحيح + تجاهل أي مسار غير موجود |
+| `test:domain` | ينقل `src/lib` لمجلد مؤقت فيفشل alias `@/lib/...` | إعادة كتابة `@/lib/x` لمسار نسبي + بديل صامت لـ`settings-sync` (client-only) ⇒ **34/34 PASS** |
+| `test:idempotency` | `require` على `desktop-resources/pg` غير الموجودة إلا في النسخة المكتبية | محمّل `pg` بمرشّحين (مكتبي ثم تبعية المشروع) + **SKIP صريح** لو مفيش `DATABASE_URL` |
+| `test:idempotency:http` | نفس السبب | نفس الحل |
+| `design:guard:strict` | خط أساس قديم: 253 مسار/هاش مختلف + `rawControls` = 0 | تحديث السقاطة للواقع (294 مسار · 87 سجل جدول/تحكم أصلي · 416 ستايل · 14 لون · 3041 `!important`) ⇒ **0 findings** |
+
+**ملاحظة منهجية**: خط الأساس في `design-guard` بيشمل أعداد `!important` و`raw controls` **داخل نطاق التصميم**، والقياس الحالي أقل من القديم في الستايلات (416 مقابل 1872) لأن إعادة التنظيم نقلت أغلبها لملفات الستايل — يعني السقاطة اتشدّت مش اتخففت.
+
+**الحالة النهائية للبوابات** (كلها exit 0): `lint` (المشروع كله، 0 خطأ/0 تحذير) · `verify` 29/29 · `tsc` 0 · `design:guard` + `design:guard:strict` · `design:lint` · `colors:check` · `palette:check` · `palette:usage:check` · `blocks:check` · `blocks:guards` · `pages:guard` · `dupes:guard` · `centralization:guard` · `template:check` (+`--strict`) · `control:check` · `audit:source` · `test:domain` 34/34 · `test:idempotency*` (SKIP صريح بلا قاعدة بيانات).

@@ -20,9 +20,19 @@ for (const f of TARGETS) {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: false },
   }).outputText;
   // ESM requires explicit extensions on relative specifiers.
-  const fixed = js.replace(/(from\s+['"])(\.[^'"]*?)(['"])/g, (m, a, spec, b) => a + spec + (spec.endsWith('.js') ? '' : '.js') + b);
+  const fixed = js
+    .replace(/(from\s+['"])(\.[^'"]*?)(['"])/g, (m, a, spec, b) => a + spec + (spec.endsWith('.js') ? '' : '.js') + b)
+    /* alias التطبيق `@/lib/x` ⇒ ملف مجاور في مجلد الناتج (كل الأهداف في مجلد واحد) */
+    .replace(/(from\s+['"])@\/lib\/([^'"]+)(['"])/g, (m, a, spec, b) => a + './' + spec.replace(/\.ts$/, '') + '.js' + b);
   fs.writeFileSync(path.join(OUT, f.replace(/\.ts$/, '.js')), fixed, 'utf8');
 }
+
+/* بديل صامت لوحدة مزامنة الإعدادات (client-only) — الاختبار ده للدومين النقي فقط */
+fs.writeFileSync(
+  path.join(OUT, 'settings-sync.js'),
+  'export function pushLocalSetting() {}\nexport function hydrateSettingsFromServer() {}\nexport const DISPLAY_SETTING_KEYS = {};\n',
+  'utf8',
+);
 
 const load = (n) => import(pathToFileURL(path.join(OUT, n + '.js')).href);
 const D = await load('decimal');
