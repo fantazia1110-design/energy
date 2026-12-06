@@ -9,11 +9,12 @@ import {
   settingsChangelog,
   exchangeRateHistory,
   centralAuditLogs,
+  roles,
 } from '@/db/schema';
 import { and, eq, sql } from 'drizzle-orm';
 import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
 import { requireUserPermission } from '@/lib/user-admin-guard';
-import type { Permission } from '@/lib/permissions';
+import { isPermission, type Permission } from '@/lib/permissions';
 import { buildDefaultPolicy } from '@/design/system/control/policy';
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currency-code';
 import { sanitizeCurrencySymbol } from '@/lib/currency-symbol';
@@ -421,16 +422,50 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: true, userId, active, cap });
       }
 
-      /* ── إنشاء دور جديد ── */
+      /* ── إنشاء دور جديد (جدول roles + users.role_key) ── */
       case 'create_role': {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              'الأدوار تُخزَّن كـ enum في users.role؛ إنشاء دور جديد يحتاج جدول roles قبل التنفيذ (البند القادم في خطة الدفعات).',
-          },
-          { status: 501 },
-        );
+        const rawKey = String(body.key ?? '').trim().toLowerCase();
+        const key = rawKey.replace(/[^a-z0-9_]/g, '_').slice(0, 40);
+        const nameInput = body.name;
+        const nameAr = isObject(nameInput) ? String(nameInput.ar ?? '').trim() : String(nameInput ?? '').trim();
+        if (!/^[a-z][a-z0-9_]{2,39}$/.test(key) || !nameAr) {
+          return NextResponse.json(
+            { success: false, error: 'مفتاح الدور (حروف إنجليزية صغيرة/أرقام/_) والاسم العربي مطلوبان' },
+            { status: 400 },
+          );
+        }
+        const list = Array.isArray(body.permissions) ? body.permissions : [];
+        const permissions = [...new Set(list.filter(isPermission))];
+        if (permissions.length === 0) {
+          return NextResponse.json(
+            { success: false, error: 'اختر صلاحية واحدة على الأقل من كتالوج الصلاحيات' },
+            { status: 400 },
+          );
+        }
+        const [dup] = await db
+          .select({ id: roles.id })
+          .from(roles)
+          .where(and(eq(roles.organizationId, ctx.organizationId), eq(roles.key, key)))
+          .limit(1);
+        if (dup) {
+          return NextResponse.json({ success: false, error: `الدور ${key} موجود بالفعل` }, { status: 409 });
+        }
+        const [created] = await db
+          .insert(roles)
+          .values({
+            organizationId: ctx.organizationId,
+            key,
+            name: {
+              ar: nameAr,
+              en: isObject(nameInput) && nameInput.en ? String(nameInput.en) : undefined,
+              fr: isObject(nameInput) && nameInput.fr ? String(nameInput.fr) : undefined,
+            },
+            permissions,
+            isSystem: false,
+          })
+          .returning({ id: roles.id, key: roles.key });
+        await logCentral(ctx, 'create_role', key, { permissions: permissions.length });
+        return NextResponse.json({ success: true, id: created?.id ?? null, key, permissions });
       }
 
       default:

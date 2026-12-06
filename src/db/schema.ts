@@ -106,6 +106,19 @@ export const organizations = pgTable('organizations', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+/** الأدوار — الأدوار الجاهزة presets في الكود، وهذا الجدول للأدوار المُنشأة من التحكم المركزي. */
+export const roles = pgTable('roles', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  /** مفتاح الدور (slug) — يُربط بـ users.role_key */
+  key: varchar('key', { length: 40 }).notNull(),
+  name: jsonb('name').$type<{ ar: string; en?: string; fr?: string }>().notNull(),
+  permissions: jsonb('permissions').$type<string[]>().default([]).notNull(),
+  isSystem: boolean('is_system').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   organizationId: uuid('organization_id').references(() => organizations.id),
@@ -114,6 +127,8 @@ export const users = pgTable('users', {
   name: jsonb('name').$type<{ ar: string; en?: string; fr?: string }>().notNull(),
   phone: varchar('phone', { length: 50 }),
   role: userRoleEnum('role').default('user').notNull(),
+  /** دور مُنشأ من جدول roles (اختياري) — يتقدّم على الدور الجاهز عند وجوده */
+  roleKey: varchar('role_key', { length: 40 }),
   permissions: jsonb('permissions').$type<string[]>().default([]),
   isActive: boolean('is_active').default(true).notNull(),
   lastLogin: timestamp('last_login'),

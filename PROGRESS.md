@@ -354,3 +354,11 @@ Last updated: 2026-11-06
 - **`CentralAuditPanel.tsx`**: يعرض سجل التدقيق المركزي (تسمية عربية لكل action) فوق سجل التغييرات المحلي في تبويب «سجل التدقيق» — الاتنين مكمّلين: المحلي فوري بلا شبكة، والخادم هو المرجع الدائم.
 - **الشكل**: كلاسات `.cc-fx-ok` و`.cc-fx-verify-head` في `control.css` فقط ⇒ **صفر قيم خام في TSX**؛ والمكوّنان داخل `src/design/` فمعفيان من `template-guard`/`design-surfaces` وخاضعان لـ`design-guard`.
 - **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1046 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · عمليًا: `/api/backups/verify` → **401** بلا جلسة، `GET /api/v1/audit` → **401**، والمسارات الأخرى **405** كما هو متوقع.
+
+## Batch 31 — جدول `roles` + `create_role` حقيقي + منشئ الأدوار
+- **المخطط (+1 جدول، 60 → 61)**: `roles` (organizationId · key · name jsonb{ar,en,fr} · permissions jsonb[] · isSystem) و**عمود إضافي** `users.role_key` — إضافي فقط، ولم يُمس `users.role` (الـ enum) ولا أي صف قائم.
+- **`POST /api/v1/settings { action:'create_role' }`** (كان 501): يتحقق من مفتاح slug (`^[a-z][a-z0-9_]{2,39}$`) ومن اسم عربي، يفلتر الصلاحيات عبر `isPermission` (نفس كتالوج `lib/permissions.ts`)، يرفض التكرار **409**، يُدرج الدور، ويكتب `central_audit_logs`. الاستجابة: `{ id, key, permissions }`.
+- **تحقق الصلاحيات بقى يفهم الأدوار المُنشأة**: `requireUserPermission` يقرأ `users.role_key`، ولو موجود يجيب صلاحيات الدور من `roles` ويضمّها فوق صلاحيات المستخدم قبل `hasPermission` — يعني الأدوار الجديدة فعّالة في كل مسار API يستخدم الحارس، **بدون تغيير في توقيع `hasPermission`**.
+- **`RoleComposer.tsx`**: نموذج إنشاء دور (اسم عربي + مفتاح لاتيني تلقائي من الاسم) + **شبكة 15 وحدة × 4 إجراءات** من نفس الكتالوج مع تحديد/إلغاء وحدة كاملة + عدّاد الصلاحيات + رسائل نجاح/خطأ مقروءة. تظهر في تبويب «المستخدمون والمقاعد وRBAC».
+- **الشكل**: `.cc-role-grid` / `.cc-role-module` / `.cc-role-head` / `.cc-role-perms` / `.cc-role-perm[data-on]` في `control.css`.
+- **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1047 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200.

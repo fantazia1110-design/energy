@@ -1137,3 +1137,56 @@ html[data-hover='on'] .cc-fx-card:hover {
   gap: 0.35rem;
   margin-bottom: 0.3rem;
 }
+
+/* ── منشئ الأدوار (RBAC) ── */
+.cc-role-grid {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  margin: 0.9rem 0 0.5rem;
+  max-height: 20rem;
+  overflow: auto;
+  padding-inline-end: 0.2rem;
+}
+
+.cc-role-module {
+  border-radius: 0.7rem;
+  padding: 0.45rem 0.5rem;
+  background: color-mix(in srgb, var(--ct-bg-surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ct-border) 80%, transparent);
+}
+
+.cc-role-head {
+  width: 100%;
+  text-align: start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ct-text);
+  background: none;
+  border: 0;
+  padding: 0 0 0.3rem;
+  cursor: pointer;
+}
+
+.cc-role-perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cc-role-perm {
+  font-size: 0.64rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--ct-text-2);
+  background: color-mix(in srgb, var(--ct-bg-elevated) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ct-border) 90%, transparent);
+  transition: color var(--anim-ms), border-color var(--anim-ms), background var(--anim-ms);
+}
+
+.cc-role-perm[data-on='true'] {
+  color: var(--ct-text);
+  border-color: color-mix(in srgb, var(--ct-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--ct-accent) 24%, transparent);
+}

@@ -21,6 +21,7 @@ import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSect
 import FxStudio from './FxStudio';
 import BackupVerifyPanel from './BackupVerifyPanel';
 import CentralAuditPanel from './CentralAuditPanel';
+import RoleComposer from './RoleComposer';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import BackupHistoryView from '@/components/settings/BackupHistoryView';
@@ -212,6 +213,7 @@ export default function ControlCenter() {
             </div>
             <UsersSection />
             <RolesSection />
+            <RoleComposer />
           </div>
         ) : null}
 

@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { users } from '@/db/schema';
+import { roles, users } from '@/db/schema';
 import { checkMutationOriginAndCsrf, getSessionFromRequest } from '@/lib/auth';
 import { hasPermission, type Permission } from '@/lib/permissions';
 import type { SessionRecord } from '@/lib/session';
@@ -32,13 +32,31 @@ export async function requireUserPermission(
     return { ok: false, response: NextResponse.json({ success: false, error: 'طلب مرفوض — Origin/CSRF غير صالح' }, { status: 403 }) };
   }
   const [row] = await db
-    .select({ role: users.role, permissions: users.permissions, organizationId: users.organizationId })
+    .select({
+      role: users.role,
+      roleKey: users.roleKey,
+      permissions: users.permissions,
+      organizationId: users.organizationId,
+    })
     .from(users)
     .where(eq(users.id, session.userId));
   if (!row || !row.organizationId) {
     return { ok: false, response: NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 }) };
   }
-  if (!hasPermission(row.role, row.permissions, permission)) {
+  /* دور مُنشأ من جدول roles (users.role_key) ⇒ صلاحياته تُضاف لصلاحيات المستخدم */
+  let effectiveExtra: unknown = row.permissions;
+  if (row.roleKey) {
+    const [custom] = await db
+      .select({ permissions: roles.permissions })
+      .from(roles)
+      .where(and(eq(roles.organizationId, row.organizationId), eq(roles.key, row.roleKey)))
+      .limit(1);
+    if (custom && Array.isArray(custom.permissions)) {
+      const base = Array.isArray(row.permissions) ? row.permissions : [];
+      effectiveExtra = [...base, ...custom.permissions];
+    }
+  }
+  if (!hasPermission(row.role, effectiveExtra, permission)) {
     return { ok: false, response: NextResponse.json({ success: false, error: 'ليست لديك صلاحية لهذا الإجراء' }, { status: 403 }) };
   }
   return {
