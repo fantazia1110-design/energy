@@ -17,13 +17,9 @@ const BASELINE = 'scripts/design-lint.baseline.json';
 const ALLOW = 'scripts/design-lint.allow.json';
 
 // ملفات تعريف التوكنز نفسها: القيم الحرفية فيها هي المصدر، فتُستثنى.
-const DEFINITION_FILES = new Set([
-  'src/design/palette.css',
-  'src/design/tokens.css',
-  'src/app/globals/01-theme-tokens.css',
-  'src/design/foundations.css',
-  'src/design/cards.css',
-]);
+// نظام الستايل v2: كل تعريفات التوكنات (لوحة --p-* والمقاييس والمسافات) بقت في
+// الطبقة الأولى src/design/styles/01-tokens.css — عليها تُبنى بقية الطبقات الـ12.
+const DEFINITION_FILES = new Set(['src/design/styles/01-tokens.css']);
 
 const CATEGORIES = {
   'radius-percent': {

@@ -33,7 +33,7 @@
     "restart": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && eslint . && npm run css:check --silent",
+    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && node scripts/css-system.mjs --check && eslint . && npm run css:check --silent",
     "lint:scope": "node scripts/central-button-guard.mjs && node scripts/lint-scope.mjs",
     "buttons:guard": "node scripts/central-button-guard.mjs",
     "agents:parallel": "node scripts/agents-parallel.mjs",
@@ -94,7 +94,11 @@
     "css:dedupe:apply": "node scripts/css-dedupe.mjs --apply",
     "css:dupes": "node scripts/css-dupes-report.mjs",
     "css:priority": "node scripts/css-priority-prune.mjs",
-    "css:check": "node scripts/css-integrity.mjs --ratchet && node scripts/css-dedupe.mjs --check --prune-empty"
+    "css:check": "node scripts/css-integrity.mjs --ratchet && node scripts/css-dedupe.mjs --check --prune-empty",
+    "css:system:build": "node scripts/css-system.mjs --build",
+    "css:system:check": "node scripts/css-system.mjs --check",
+    "css:system:list": "node scripts/css-system.mjs --list",
+    "css:system:compare": "node scripts/css-system.mjs --compare HEAD"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

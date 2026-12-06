@@ -587,3 +587,50 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 - `npm run test:e2e:list` ⇒ **593 اختبارًا في 13 ملفًا** (كان 0).
 - `routes.json` اتولّد: **294 مسارًا** (نفس الرقم الذي يقيسه `design-guard`) — أصبح مرجعًا مرفوعًا مع المشروع.
 - تشغيل الاختبارات نفسها محتاج متصفحات Playwright (`npx playwright install chromium`) ودي **غير مثبتة في بيئة العمل الحالية** — الفشل هنا بيئي وليس كودًا؛ السْبِك بقى سليم ويشتغل على أي جهاز فيه المتصفحات.
+
+## Batch 44 — نظام CSS جديد من الصفر: 74 ملف ⇒ 13 طبقة + ملف شاشات واحد (بصفر تغيير بصري)
+
+**الطلب**: «ابني سيستم CSS من جديد». البناء من جديد بدون كسر الشكل معناه إعادة
+تنظيم **بإثبات تكافؤ**، مش حذف وكتابة يدوية.
+
+**الوضع قبل**: 70 ملف CSS في شلال `layout.tsx` (توكنات + `globals/01…19` +
+`legacy-formula-lab` + `tables/production/packaging` + `design-overrides` +
+~35 ملف تصحيح فوق بعض) + 5 ملفات تُستورد من المكوّنات = **75 ورقة**،
+و`design-overrides.css` نفسها بتتغلب عليها ملفات أحدث منها ⇒ تعديل شكل واحد
+كان محتاج تعديل 3–4 ملفات بأعلى `!important`.
+
+**النظام الجديد** (`docs/architecture/BRAVO-CSS-SYSTEM.md`):
+- `src/design/styles/01-tokens.css … 13-control-system.css` — **13 طبقة مرقّمة**،
+  كل طبقة ملف شامل واحد، وترتيب الاستيراد في `layout.tsx` = ترتيب الشلال حرفيًا.
+- `src/design/screens/views.css` — ستايل الشاشات (كان 4 ملفات) لمدير التصنيفات
+  ومدير الجودة وكروت/شارات الفورمات.
+- `scripts/css-system.manifest.json` — السجل الرسمي: كل طبقة، دورها، ومصادرها.
+- `scripts/css-system.mjs` — `--list` / `--check` / `--build` / `--compare <ref>`.
+- **حراسة جديدة داخل `npm run lint`**: أي ملف CSS خارج الطبقات يوقف الـlint،
+  وأي استيراد CSS في `layout.tsx` خارج الطبقات الـ13 يوقفه كذلك.
+
+**إثبات صفر تغيير بصري** (`npm run css:system:compare` على الشلال القديم في `HEAD`):
+- نص القواعد (بدون تعليقات/مسافات) = **1,303,291 حرفًا قبل و1,303,291 بعد** — متطابق حرفيًا وبالترتيب نفسه.
+- `palette.ts` byte-identical مع بلوك `--p-*` في `01-tokens.css` (`palette:check` ✓).
+- ألوان خام **1338 ⇒ 1338** · `!important` **5074 ⇒ 5074** · تغيّر قيمة أي توكن = **0**.
+- `css-integrity`: المكرر **118 ⇒ 88** (ملفات المدموجة كشفت تكرارات كانت متخفية) بلا أي زيادة في المكسور/التعارض.
+- عدد ملفات CSS: **74 ⇒ 14**.
+
+**تصحيحات الحرّاس لتتبع البنية الجديدة** (بلا أي تعطيل فحص):
+| الحارس | قبل | بعد |
+|---|---|---|
+| `design-guard` | مسارات توكنات ثابتة (`design/system/palette.css` …) و`layout` لازم يستوردها | يقرأ المانيفست: التوكنات في الطبقة الأولى، وترتيب الطبقات في `layout` لازم يطابق المانيفست |
+| `design-lint` | `DEFINITION_FILES` = 5 ملفات ملونة | ملف واحد: `01-tokens.css` (بقية الطبقات ما زالت محسوبة ⇒ 48 لونًا في `13` مكشوفة) |
+| `colors:check` | «آخر تعريف» = ترتيب **أبجدي** للملفات | ترتيب **الشلال الحقيقي** من `layout.tsx` ثم CSS المكوّنات ⇒ القيمة المحسوبة = قيمة المتصفح |
+| `gen-palette-ts` | يقرأ `design/system/palette.css` | يقرأ الطبقة الأولى `01-tokens.css` |
+| `design-guard-legacy` | 79 مدخلًا (72 منها لملفات اتدمجت) | 21 مدخلًا: 13 طبقة + `views.css` + 7 ملفات shell (السقاطة اتشدّت) |
+| `centralization` | C5 مبعثر على 22 ملفًا | C5 مجمّع على الطبقات (frozen=78، findings=0) |
+
+**التحقق**: `lint` 0/0 (بما فيه `css:system:check`) · `tsc` 0 · `verify` 29/29 ·
+`test:domain` 34/34 · `control:check` ✓ · `design:guard` + `--strict` ✓ (0 findings) ·
+`design:lint` ✓ · `colors:check` ✓ · `palette:check` ✓ · `css:check` ✓ (مكرر 88) ·
+`centralization:guard:strict` ✓ (0 findings) · `dupes:guard` ✓ · `pages:guard` ✓ ·
+`template:check:strict` ✓ · المسارات `/` `/detergents` `/detergents/production`
+`/detergents/settings/control` `/detergents/formulas` `/detergents/packaging` **200**.
+
+**الرجوع للخلف**: `git revert <commit>` — كل الملفات القديمة محفوظة في تاريخ Git.

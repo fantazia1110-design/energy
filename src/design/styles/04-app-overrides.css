@@ -1,0 +1,340 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 04-app-overrides.css
+ * تجاوزات التطبيق العامة
+ * ----------------------------------------------------------------------------
+ * ⚠️ ملف مُولَّد آليًا — لا تُحرّره يدويًا.
+ * المصدر: scripts/css-system.manifest.json  ·  البناء: npm run css:system:build
+ * المصادر: app/design-overrides.css
+ * ========================================================================== */
+/* ── src/app/design-overrides.css ─────────────────────────────────────────────── */
+/* Design Studio — طبقة تأثيرات قابلة للتخصيص فوق globals.css فقط.
+   كل القيم تقرأ متغيرات --ds-*؛ بدون حقن المتغيرات تسقط القيم الحالية كما هي. */
+
+/* القيم الافتراضية لـ --ds-* انتقلت إلى المصدر الوحيد: src/design/tokens.css
+   (يُحمّل في layout.tsx قبل هذه الطبقة). لا تُعرَّف هنا قيم حركة محلية. */
+
+/* —————.radius العام للبطاقات والأزرار————— */
+.card { border-radius: var(--ds-radius); }
+
+/* —————Hover lift قابل للتعطيل————— */
+html[data-design-hover="off"] .btn:hover:not(:disabled),
+html[data-design-hover="off"] .rm-action-btn:hover,
+html[data-design-hover="off"] .card:hover { transform: none !important; }
+html[data-design-hover="on"] .btn:hover:not(:disabled),
+html[data-design-hover="on"] .rm-action-btn:hover { transform: var(--ds-hover-lift, translateY(calc(-4px * var(--ds-hover-lift-scale, 1)))) !important; }
+
+/* —————تقليل الحركة الشامل (عند تعطيل الحركة من الاستوديو)————— */
+html[data-design-motion="off"] *, html[data-design-motion="off"] *::before, html[data-design-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-name: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+/* ——— Reduce Motion من النظام:
+   احترام حقيقي للمستخدم: تقييد الحركية فقط (رفع/انزلاق/لمعان) مع الحفاظ
+/* ——— Reduce Motion: لا حذف كامل للتأثيرات أبدًا — نفس الرفعة بالحرف:
+ * الرفع يبقى translateY(-4px) في كل الأوضاع عشان الشكل يتطابق مع الشارات
+ * (المصدر الوحيد src/design/badge-unified.css يفرض -4px حتى مع تقليل الحركة).
+ * اللي يتغيّر هو سرعة اللمعة فقط: 0.75s → 0.2s (تبقى شغّالة).
+ * data-reduce يأتي من اختيار الاستوديو (نظام/مفعّل/معطّل) — والإيقاف الكامل
+ * لا يحدث إلا عند اختيار المستخدم صراحة "إيقاف الحركة" في الاستوديو. */
+:root[data-reduce="on"] { --ds-hover-lift: translateY(-4px); }
+html[data-reduce="on"] .btn:hover:not(:disabled), html[data-reduce="on"] .rm-action-btn:hover,
+html[data-reduce="on"] .card:hover, html[data-reduce="on"] .nav-item:hover,
+html[data-reduce="on"] .modal-close:hover, html[data-reduce="on"] .toast-close:hover,
+html[data-reduce="on"] .rm-action-btn.btn-light:hover, html[data-reduce="on"] [data-vc-id]:hover,
+html[data-reduce="on"] .hdr-action-btn:hover, html[data-reduce="on"] .hdr-io-btn:hover { transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1))) !important; }
+html[data-reduce="on"] *, html[data-reduce="on"] *::before, html[data-reduce="on"] *::after {
+  animation-duration: var(--ds-t-0p2) !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: var(--ds-t-0p2) !important;
+}
+
+/* ——— قبل تهيئة JS: احترام prefers-reduced-motion لكن بنفس التخفيف — لا إطفاءً */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce="off"]) { --ds-hover-lift: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce="off"]) .btn:hover:not(:disabled), html:not([data-reduce="off"]) .rm-action-btn:hover,
+  html:not([data-reduce="off"]) .card:hover, html:not([data-reduce="off"]) .nav-item:hover,
+  html:not([data-reduce="off"]) .modal-close:hover, html:not([data-reduce="off"]) .toast-close:hover,
+  html:not([data-reduce="off"]) .rm-action-btn.btn-light:hover, html:not([data-reduce="off"]) [data-vc-id]:hover,
+  html:not([data-reduce="off"]) .hdr-action-btn:hover, html:not([data-reduce="off"]) .hdr-io-btn:hover { transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1))) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce="off"]) *, html:not([data-reduce="off"]) *::before, html:not([data-reduce="off"]) *::after {
+    animation-duration: var(--ds-t-0p2) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--ds-t-0p2) !important;
+  }
+}
+
+/* ============================================================
+   Phase-2: قواعد مكونات إضافية — لا تحذف ولا تستبدل globals.css.
+   كل قاعدة تضيف تعليقًا على العناصر الرئيسية لتتبع التوكنات.
+   ============================================================ */
+
+/* ——— Sidebar / SectionSidebar / nav-item (استعمال: .sidebar و .nav-item) ——— */
+.sidebar, .section-sidebar { background-color: var(--ds-nav-bg); }
+.nav-item { transition-duration: var(--ds-duration-fast); }
+.nav-item:hover { background-color: var(--ds-nav-active);}
+.nav-item[aria-current="page"], .nav-item.is-active { background-color: var(--ds-nav-active); }
+
+/* ——— PageHeader ——— */
+.page-header-icon { border-radius: var(--ds-radius); }
+
+/* ——— Modal / DeleteConfirm / overlay ——— الشكل المركزي: src/design/components.css */
+
+/* ——— Toast ——— */
+.toast-item { border-radius: var(--ds-radius); box-shadow: var(--ds-shadow); }
+
+/* ——— Select / ActionMenu / popups (portal)
+   الشكل كامل (زوايا/حدود/ظل/حشو) من المصدر الوحيد --ds-shape-* في tokens.css —
+   عدّل متغير واحد هناك ويتغيّر شكل كل القوائم والفلاتر هنا وفي كل طبقة تانية. ——— */
+.select-trigger, .unit-select-trigger, .select-popup, .action-menu-popup {
+  background-color: var(--ds-select-bg);
+  border-radius: calc(var(--ds-shape-radius) * var(--ds-popup-radius-scale, 1));
+}
+.select-popup { box-shadow: var(--ds-shape-popup-shadow); }
+
+/* ——— Inputs / Fields (Field, FieldAddon, MeasureField, NumberField داخل .input *) ——— */
+.input, .field-addon, .measure-field, .fa-input { background-color: var(--ds-input-bg); }
+.input:hover, .field-addon:hover { transition-duration: var(--ds-duration-normal); }
+.field-addon:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border));
+  background: var(--grad-8);
+  box-shadow:
+    inset 0 1px 0 var(--designoverrides-rgba-255-255-255-0-85),
+    inset 0 -2px 6px color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--ds-color-transparent));
+  transform: none;
+}
+
+/* ——— DataTable / rm-table ——— */
+.table th { background-color: var(--surface); border-bottom-color: var(--border); }
+.table-container { border-radius: var(--ds-radius); }
+
+/* ——— FormCard / Card (body/header/footer) ——— */
+.card { border-color: var(--ds-card-border); box-shadow: var(--ds-card-shadow); }
+.card-header, .card-footer { border-color: var(--border); }
+
+/* ——— Buttons (ActionButton .rm-action-btn / HeaderActionButton / .btn*) ———
+   الشكل والتأثير كاملين (radius/حدود/ظل/لمعة/رفع/سرعة/حالات) من المصدر
+   الوحيد: src/design/badge-unified.css — يُحمّل آخرًا ويفوز على كل الطبقات.
+   مفيش filter على الأزرار خالص (لا brightness ولا blur): التغذية البصرية
+   بالظل الملوّن + اللمعة بس. */
+.btn:hover:not(:disabled), .rm-action-btn:hover { transition-duration: var(--ds-duration-fast); }
+
+/* ——— Badges / StatusBadge / RMStatusPill / Currency/Unit Badge ——— */
+
+/* ——— StatCard / ProductCard / SupplierCard ——— */
+.stat-card { box-shadow: var(--ds-card-shadow); border-radius: var(--ds-radius); }
+.stat-card:hover { box-shadow: var(--ds-shadow); }
+
+/* ============================================================
+   إصلاح المربع البنفسجي نهائيًا:
+   المصدر الحقيقي = box-shadow توهج كبير (0 0 0 4px --primary-glow)
+   + outline المتصفح الافتراضي على :focus.
+   الاستبدال: Focus مرسوم بالثيم (لون القسم --sc / --primary)،
+   ring رفيعة 2px، outline واضح لـ Keyboard، بدون إلغاء الإتاحة.
+   ============================================================ */
+
+/* كل العناصر التفاعلية: إلغاء التوهج البنفسجي الكبير */
+.btn:focus, .rm-action-btn:focus, .select-trigger:focus,
+.input:focus, .field-addon:focus-within, .measure-field:focus-within,
+button:focus, a:focus, .nav-item:focus, .toast-close:focus,
+.modal-close:focus, .stat-card:focus {
+  outline: none;
+}
+
+/* Focus مرئي واحترافي بالثيم: ring رفيعة 2px بلون القسم + outline للوحة المفاتيح — مع إلغاء التوهج البنفسجي الكبير
+   ملاحظة: !important هنا لضمان الظهور مقابل قواعد `*:focus {outline:none !important}` الشاملة في adaptive.css */
+.btn:focus-visible, .rm-action-btn:focus-visible, .select-trigger:focus-visible,
+.input:focus-visible, button:focus-visible, a:focus-visible,
+.nav-item:focus-visible, .toast-close:focus-visible, .modal-close:focus-visible,
+input:focus-visible, textarea:focus-visible, select:focus-visible,
+[tabindex]:focus-visible, .stat-card:focus-visible, .card:focus-visible {
+  outline: 2px solid var(--sc, var(--primary)) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc, var(--primary)) 14%, var(--ds-color-transparent)) !important;
+}
+
+/* الحقول: حلقة رفيعة themed بدل التوهج البنفسجي */
+.field-addon:focus-within, .measure-field:focus-within,
+.select-trigger:focus, .unit-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--sc, var(--primary));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc, var(--primary)) 14%, var(--ds-color-transparent));
+}
+
+/* منع الرنين الافتراضي الكبير من Tailwind/المتصفح على الأزرار */
+button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
+
+/* ضمان تباين التركيز على الخلفيات الداكنة */
+.modal-overlay[data-tone="dark"] button:focus-visible,
+.modal-overlay[data-tone="danger"] button:focus-visible { outline-color: var(--designoverrides-c-ffffff); }
+
+/* ============================================================
+   Visual Control bridge — ربط overrides المولّدة.
+   القواعد الفعلية تُحقن في <style id="vc-overrides-style">
+   بواسطة DesignProvider؛ هنا فقط قواعد مساعدة عامة:
+   ============================================================ */
+/* عناصر تحمل data-vc-id (معرّف مستقر لعنصر فردي) — تحافظ على تطبيقها */
+[data-vc-id] { scroll-margin: 8px; }
+
+/* معاينة مؤقتة داخل DesignStudio: لا تُحفظ إلا عند Apply */
+/* أيقونات: تحكم بالحجم/المسافة حيثما مناسب دون تغيير الدلالة */
+.btn svg, .rm-action-btn svg { flex-shrink: 0; }
+/* ────────── المحتوى بعرض الشاشة كاملًا (2026-11-10 بأمر المالك) ────────── */
+/* إلغاء الحد الأقصى --sizing-content-max والتوسيط margin-inline:auto عند الكثافة roomy/spacious فقط:
+   المحتوى يملأ كل المساحة المتاحة من حافة القائمة الجانبية إلى حافة الشاشة — في كل الصفحات وفي كل المقاسات،
+   سواء أكانت القائمة الجانبية مفتوحة أم مطوية. هذه القاعدة تملك !important لأن adaptive.css محمي ولا تُلمس. */
+html[data-computer-density="spacious"] .main-content > *,
+html[data-computer-density="roomy"] .main-content > * {
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+/* ────────── حقول كارت بيانات التركيبة: بلا خلفية بيضاء عند المرور/التركيز ────────── */
+/* adaptive.css يفرض background var(--ds-color-white) على كل input عند المرور/التركيز — يكسر النص الأبيض فوق الكهرمان.
+   هنا نفس سلسلة الفئات scoped بكارد المعلومات فقط وب specificity أعلى. */
+[data-section="formula-lab"] .formula-lab-info-card .lab-box input[type="text"]:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):hover,
+[data-section="formula-lab"] .formula-lab-info-card .lab-box input[type="text"]:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+[data-section="formula-lab"] .formula-lab-info-card .lab-box input[type="text"]:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus-visible {
+  background: none !important;
+  background-image: none !important;
+}
+/* قواعد لمعة أزرار هيدر الفورم نُقلت إلى form-surface.css */
+
+/* ────────── جدول المكونات والكميات: حقول الكمية/النسبة/السعر لا تُبيض عند المرور/التركيز ────────── */
+/* نفس قاعدة adaptive.css العامة — هنا تُبطل سبيفكيتي الخاصة بالصناديق الملونة لجدول المكونات
+   (ingredient-box المستخدمة للقيم الرقمية فقط): تحتفظ الصناديق بتأثيرها الخاص (الحِلف/التوهج). */
+.ingredient-box.ingredient-box :is(input, textarea):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):hover,
+.ingredient-box.ingredient-box :is(input, textarea):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+.ingredient-box.ingredient-box :is(input, textarea):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus-visible {
+  background: none !important;
+  background-image: none !important;
+}
+
+/* ────────── استرجاع مقاسات «النظام الأصلي» (2026-11-10 بطلب المالك) ────────── */
+/* نظام التحكم في المقاسات (SizingProvider) كان يعيد حساب كل المقاسات بالبكسل ويفرضها
+   عبر inline styles في كل إقلاع — تم تعطيل التطبيق نفسه (بلا حذف أي ملف/لوحة/متغيرات).
+   هنا تُثبت القيم الأصلية المؤكدة من globals.css قبل إضافة النظام (5bc59e3^)، فتعود
+   الصفحات إلى «المقاسات التي كانت موجودة فقط» دون إنشاء أي Breakpoints جديدة: */
+/* الأصل: بلا حجم خط معلن على body ⇒ افتراضي المتصفح */
+body { font-size: var(--fs-r100) !important; }
+/* الأصل: .page-title { font-size: var(--fs-r200) } */
+.page-title.page-title { font-size: var(--fs-r200) !important; }
+/* الأصل: .page-header { gap: calc(1rem * var(--density)) calc(1.5rem * var(--density))} — adaptive.css يقلّص صف الفجوة إلى .75rem */
+.page-header.page-header { row-gap: calc(1rem * var(--density)) !important; }
+/* الأصل: .main-content { padding: calc(1.5rem * var(--density)) calc(2rem * var(--density)) calc(2.5rem * var(--density))} — على ≤640 الأصل 0.85rem 0.9rem 1.75rem،
+   والهامش السفلي يُضبط الآن من مصدر المقاسات دون مساحة محجوزة لشريط سفلي */
+/* الأصل: .table th/td { padding: calc(1.125rem * var(--density)) calc(1.5rem * var(--density))} */
+.table.table th,
+.table.table td { padding: calc(1.125rem * var(--density)) calc(1.5rem * var(--density)) !important; }
+/* الأصل: .table td { font-size: var(--fs-r95) } */
+.table.table td { font-size: var(--fs-r95) !important; }
+/* الأصل: .stat-value { font-size: 2.5rem } و @slide 640: 1.6rem — adaptive يفرض 1.45rem على كل ≤767 */
+/* الأصل: .stat-card { padding: calc(1.75rem * var(--density))} — adaptive يفرض 1.05rem على ≤767 */
+
+/* ────────── مودال «استيراد تركيبة جاهزة»: بعرض الفورم كامل (2026-11-10 بطلب المالك) ────────── */
+/* كان المودال مقفول على 980px — التركيبات الجاهزة كانت أضيق من الفورم الخلفي.
+   المودال يتمدد لعرض الفورم (بحد أقصى 1400px، وعلى الشاشات الأصغر على كامل المساحة المتاحة)،
+   وقائمة التركيبات (inline maxWidth: 980) تُفتح بالكامل. فئات مضاعفة لتتفوق على قواعد FormulaLabView. */
+[data-section="formula-lab"] .modal.modal.form-picker-wide {
+  max-width: min(1400px, calc(100vw - 1rem)) !important;
+}
+[data-section="formula-lab"] .lab-formula-list {
+  max-width: none !important;
+}
+
+/* ────────── استرجاع مقاسات «النظام الأصلي» — استكمال لما في 48ddad2 (2026-11-11 بطلب المالك، إصلاحان فقط) ────────── */
+/* الإصلاح ١: العنوان الفرعي كان يمُر عبر --sizing-fluid-small (≈13.6px) بينما الأصل 1.1rem (موثق من globals.css قبل إضافة نظام التحكم).
+   فئة مضاعفة + !important للفوز على القاعدة الأساسية في globals.css دون التأثير على h1 أو h2 أو غيرها. */
+.page-subtitle.page-subtitle { font-size: var(--fs-r110) !important; }
+/* الحشو الأفقي الثابت 2rem عند 641–900 أُلغي: نظام المقاسات الموحّد
+   (src/app/responsive-system.css) يضبط الهامش لكل مقاس من مصدر واحد،
+   بدون مضاعفة الفئات ولا سباق !important مع adaptive.css. */
+
+/* ============================================================
+   تعتيم خلفية النوافذ (الإعدادات ← التصميم ← النوافذ والقوائم)
+   يعمل فقط بعد أن يغيّر المستخدم اللون: html[data-ds-overlay="custom"].
+   بدون ذلك لا يوجد أي أثر، فالافتراضي هو المظهر الحالي بالحرف.
+   ============================================================ */
+html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-overlay, .popup-overlay):not(#_):not(#__):not(#___) {
+  background-color: var(--ds-modal-overlay) !important;
+}
+
+/* ============================================================
+   الجداول (الإعدادات ← التصميم ← الجداول)
+   كل قاعدة هنا مقيّدة بـ data-ds-table / data-ds-thead،
+   فالمظهر الافتراضي لا يتغير إطلاقًا حتى يغيّر المستخدم الاختيار.
+   ============================================================ */
+html[data-ds-table="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+  border-bottom-color: var(--ds-table-border) !important;
+}
+html[data-ds-table="none"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+  border-bottom: 0 !important;
+}
+html[data-ds-thead="custom"] body :is(.table, table) th:not(#_):not(#__):not(#___) {
+  font-weight: var(--ds-table-head-weight) !important;
+}
+
+/* ارتفاع صف الجدول — يعمل فقط بعد تحريك المؤشر (data-ds-table-rows="custom").
+   0.7rem هو الحشو الرأسي الحالي، فـ100% = المظهر الحالي بالحرف. */
+html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+  padding-block: var(--sizing-table-cell-py) !important;
+}
+
+/* ============================================================
+   القائمة الجانبية (الإعدادات ← التصميم ← القوائم)
+   كل قاعدة مقيّدة بـ data-ds-nav-radius / data-ds-nav-hover،
+   فلا أثر قبل أن يغيّر المستخدم القيمة.
+   ============================================================ */
+html[data-ds-nav-radius="custom"] body .nav-item:not(#_):not(#__):not(#___) {
+  border-radius: var(--ds-nav-radius) !important;
+}
+html[data-ds-nav-hover="custom"] body .nav-item:hover:not(#_):not(#__):not(#___) {
+  background-color: var(--ds-nav-hover) !important;
+  background-image: none !important;
+}
+
+
+/* لون العنصر النشط في القائمة — مقيّد بـ data-ds-nav-active.
+   القاعدة الغالبة اليوم: .sidebar .nav-item { background: var(--ds-color-white) !important } في 13-pricing-result-sidebar.css */
+html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-current="page"]):not(#_):not(#__):not(#___) {
+  background: var(--ds-nav-active) !important;
+  background-color: var(--ds-nav-active) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+/* ============================================================
+   حالات كل زرار بلون الزرار نفسه (hover / active / focus / ظل)
+   مش لون ثابت تاني. الأحمر يفضل أحمر، والأيقونة بلون القسم.
+   ============================================================ */
+.btn { --btn-own: var(--sc, var(--primary)); }
+.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid { --btn-own: var(--ds-color-red-600); }
+.btn-ghost, .btn-neutral { --btn-own: var(--ds-color-slate-500); }
+.btn-success, .btn-secondary, .btn-primary, .btn-outline, .btn-copy-solid, .btn-violet-solid { --btn-own: var(--sc, var(--primary)); }
+
+html body :is(.btn, .btn-secondary, .btn-primary, .btn-success, .btn-outline, .btn-copy-solid, .btn-violet-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--btn-own, var(--sc, var(--primary)));
+}
+html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--ds-color-red-600);
+}
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--btn-own) 32%, var(--ds-color-transparent)),
+    0 8px 16px -4px color-mix(in srgb, var(--btn-own) 45%, var(--ds-color-transparent)) !important;
+}
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):active:not(:disabled) {
+  box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--btn-own) 55%, var(--ds-color-transparent)) !important;
+}
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):focus-visible {
+  outline: 2px solid var(--btn-own) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-own) 22%, var(--ds-color-transparent)) !important;
+}
+html body .btn svg:first-child { filter: none !important; }

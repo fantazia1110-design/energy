@@ -1,0 +1,2052 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 05-motion.css
+ * محرك الحركة (مرور · وقوف · انتقالات)
+ * ----------------------------------------------------------------------------
+ * ⚠️ ملف مُولَّد آليًا — لا تُحرّره يدويًا.
+ * المصدر: scripts/css-system.manifest.json  ·  البناء: npm run css:system:build
+ * المصادر: design/motion/motion-01.css
+ * ========================================================================== */
+/* ── src/design/motion/motion-01.css ─────────────────────────────────────────────── */
+/* BRAVO — محرك الحركة الكامل (كان 5 ملفات، دُمجت بالترتيب نفسه). */
+/* ============================================================
+   BRAVO — المصدر الوحيد لحالات المرور/الوقوف (hover/idle) للمكوّنات
+   المركزية. كل مدة/منحنى/رفع يُقرأ من --ds-* في tokens.css؛
+   لا قيم حركية مكتوبة يدويًا هنا ولا useState في المكوّنات.
+   ============================================================ */
+
+/* ——— القوائم المنسدلة ومنتقيات التاريخ — حركة فتح واحدة لكلهم ———
+   إزاحة صغيرة + تلاشٍ بس، بدون scale (كان بيعمل رعشة مع إعادة التموضع)،
+   والمدة والمنحنى من التوكنات المركزية. */
+@keyframes popup-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) {
+  animation: popup-in var(--ds-duration-fast) ease-out both;
+}
+
+/* ——— HeaderActionButton (Button.tsx) ——— */
+.hdr-action-btn {
+  transform: translateY(0); /* الحالة الافتراضية — تحفظ matrix(1,0,0,1,0,0) بعد انتهاء slide-up */
+  will-change: transform, box-shadow;
+  --ds-shadow-header-soft: 0 4px 12px -6px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 55%, var(--ds-color-transparent));
+  --ds-shadow-header: 0 8px 16px -4px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 40%, var(--ds-color-transparent));
+}
+/* قواعد globals.css العامة `[data-section] button` (خصوصية 0,2,1) تُخفيه؛
+   نرفع الخصوصية محليًا فقط لتثبيت البصمة الحركية دون لمس بقية الأزرار. */
+html body .hdr-action-btn.hdr-action-btn--solid,
+html body .hdr-action-btn.hdr-action-btn--compact {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--ds-duration-fast);
+  transition-timing-function: ease-out;
+  will-change: transform, box-shadow;
+}
+
+.hdr-action-btn--solid {
+  box-shadow: var(--ds-shadow-header-soft);
+  transition: var(--ds-fx-header);
+}
+.hdr-action-btn--solid:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  box-shadow: var(--ds-shadow-header);
+}
+
+.hdr-action-btn--compact {
+  background: var(--ds-color-white);
+  color: var(--mot-c-475569);
+  border: 1.5px solid color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 24%, var(--ds-color-transparent));
+  box-shadow: var(--ds-shadow-header-soft);
+  transition: var(--ds-fx-header);
+}
+.hdr-action-btn--compact:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  background: var(--mot-c-f8fafc);
+  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  box-shadow: var(--ds-shadow-header);
+}
+.hdr-action-btn--compact[data-active='true'],
+.hdr-action-btn--compact[data-active='true']:not(:disabled):hover {
+  background: color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 12%, var(--ds-color-transparent));
+  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+}
+
+.hdr-action-btn--danger {
+  background: var(--ds-color-red-600);
+  color: var(--ds-color-white);
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-45);
+}
+.hdr-action-btn--danger:not(:disabled):hover {
+  background: var(--mot-c-b91c1c);
+  color: var(--ds-color-white);
+}
+
+/* أيقونات الأزرار: بلا تكبير/دوران/فلتر — الرفع الرأسي للزر هو التأثير الوحيد،
+   مطابق للشارات والشرائح في المصدر الوحيد badge-unified.css. */
+.hdr-mini-icon, .hdr-solid-icon {
+  transform: none;
+  filter: none;
+  transition: transform var(--ds-duration-fast) ease-out;
+}
+
+/* لمعة المرور: تُرسم دائمًا ويُتحكّم بها بـ opacity في CSS */
+.hdr-shine { opacity: 0; }
+.hdr-action-btn:not(:disabled):hover .hdr-shine {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— StatCard (Card.tsx) ———
+   ألوان كل كارت تصل كمتغيرات CSS من الجذّ (--sc / --sc-light /
+   --icon-bg / --icon-color). الحركة والمرور هنا فقط، بلا useState.
+   توهّج المرور مشتق من --sc عبر color-mix، فيعمل مع الألوان الثابتة
+   ومع متغيرات بالِتة البرنامج على حد سواء. */
+.bravo-stat-card {
+  /* خلفية مسطحة بلون القسم — بدون أي تدرج أبيض أو لمعة (طلب صاحب المشروع) */
+  background: var(--sc);
+  box-shadow: 0 8px 18px -6px var(--sc);
+  color: var(--ds-color-white);
+  transform: translateY(0);
+  transition: var(--ds-fx-surface);
+  will-change: transform, box-shadow;
+}
+.bravo-stat-card:hover {
+  background: var(--ds-color-white);
+  box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--sc) 40%, var(--ds-color-transparent));
+  color: var(--sc);
+  transform: var(--ds-hover-lift);
+}
+
+.bravo-stat-card-icon {
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal),
+    background-color var(--ds-transition-normal), color var(--ds-transition-normal),
+    box-shadow var(--ds-transition-normal), border-color var(--ds-transition-normal);
+  will-change: transform;
+}
+.bravo-stat-card:hover .bravo-stat-card-icon {
+  border-color: color-mix(in srgb, var(--sc) 58%, var(--ds-color-white));
+  box-shadow: var(--ds-pkg-icon-3d-shadow-hover);
+  color: var(--icon-color, var(--ds-pkg-icon-3d-ink));
+  transform: scale(1.05);
+  filter: none;
+}
+
+.bravo-stat-card-value {
+  color: var(--ds-color-white);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-value { color: var(--sc); }
+
+.bravo-stat-card-heading {
+  color: var(--mot-rgba-255-255-255-0-92);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-heading { color: var(--mot-c-475569); }
+
+.bravo-stat-card-subtitle--text {
+  color: var(--mot-rgba-255-255-255-0-95);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-subtitle--text {
+  color: var(--mot-c-334155);
+}
+
+.bravo-stat-card-trend {
+  background: var(--mot-rgba-0-0-0-0-22);
+  border: 1px solid var(--mot-rgba-255-255-255-0-3);
+  transition: background-color var(--ds-transition-normal), border-color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-trend {
+  background: var(--mot-rgba-16-185-129-0-12);
+  border-color: var(--mot-rgba-16-185-129-0-4);
+}
+
+/* ——— DataTable row (DataTable.tsx) ———
+   الحالة الافتراضية والحالة الواقفة في طبقة واحدة. الألوان الثابتة للجداول
+   (design-overrides.css) تظل أعلى أولوية لمنع انتشار التوهج للخلية المجاورة. */
+.bravo-dt-row {
+  background-color: var(--ds-color-transparent);
+  transform: translateY(0) scale(1);
+  box-shadow: none;
+  z-index: 0;
+  border-left: 4px solid var(--ds-color-transparent);
+  transition: transform var(--ds-transition-fast), box-shadow var(--ds-transition-fast),
+    border-color var(--ds-transition-fast), background-color var(--ds-transition-fast);
+}
+
+/* ——— HeaderImportExport (HeaderImportExport.tsx) ———
+   القاعدة العامة `[data-section] button:not(:disabled)` (خصوصية 0,2,1) تفرض
+   will-change:transform؛ نرفع الخصوصية محليًا فقط لاستعادة بصمة الزر الأصلية. */
+html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
+  will-change: transform, box-shadow;
+}
+
+.bravo-hdr-io-btn {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px -2px rgba(var(--io-rgb), 0.25);
+  will-change: transform, box-shadow;
+  transition: var(--ds-fx-surface);
+}
+.bravo-hdr-io-btn:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  box-shadow: 0 8px 16px -4px rgba(var(--io-rgb), 0.4);
+}
+.bravo-hdr-io-icon {
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  will-change: transform;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal);
+}
+.bravo-hdr-io-btn:not(:disabled):hover .bravo-hdr-io-icon {
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 4px 8px rgba(var(--io-rgb), 0.3));
+}
+.bravo-hdr-io-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-hdr-io-btn:not(:disabled):hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— SupplierCard (SupplierCard.tsx) ———
+   الظل/الإطار يُمرَّر كمتغيرات CSS من المكوّن لأنه مشتق من لون القسم،
+   أما الحركة فمن توكنات --ds-* هنا فقط. */
+.bravo-sup-card {
+  transform: none;
+  box-shadow: var(--sup-idle-shadow);
+  border: var(--sup-idle-border);
+  transition: transform var(--ds-transition-bounce), box-shadow var(--ds-transition-slow),
+    border-color var(--ds-transition-normal);
+}
+.bravo-sup-card:hover {
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--sup-hover-shadow);
+  border: var(--sup-hover-border);
+}
+.bravo-sup-card[data-selected='true'],
+.bravo-sup-card[data-selected='true']:hover {
+  box-shadow: var(--sup-selected-shadow);
+  border: var(--sup-selected-border);
+}
+.bravo-sup-card-visual {
+  transform: scale(1);
+  transition: transform var(--ds-transition-normal);
+}
+.bravo-sup-card:hover .bravo-sup-card-visual {
+  transform: scale(1.08) translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-sup-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.bravo-sup-card:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— SectionPage.parts.tsx ———
+   كل القيم المشتقة من لون القسم تُمرَّر كمتغيرات CSS من المكوّن،
+   والحركة/الحالات في هذه الطبقة وحدها. */
+
+/* QuickActionLink */
+.bravo-quick-action {
+  /* زر فعلي: خلفيته لونه هو ونصه أبيض — مش كارت بيضا بحد ملوّن */
+  background: linear-gradient(145deg, var(--qa-color-light), var(--qa-color));
+  transform: translateY(0);
+  box-shadow: var(--qa-idle-shadow, 0 4px 14px -4px var(--mot-rgba-0-0-0-0-15));
+  border: 1.5px solid color-mix(in srgb, var(--qa-color) 45%, var(--ds-color-transparent));
+  color: var(--ds-color-white);
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    border-color var(--ds-transition-normal), background var(--ds-transition-normal);
+}
+.bravo-quick-action:hover {
+  background: linear-gradient(145deg, var(--qa-color), var(--qa-color-light));
+  transform: translateY(calc(-6px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--qa-hover-shadow);
+  border-color: color-mix(in srgb, var(--qa-color) 80%, var(--ds-color-transparent));
+  color: var(--ds-color-white);
+}
+.bravo-quick-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-quick-action:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-quick-action-icon {
+  background: color-mix(in srgb, var(--ds-color-white) 20%, var(--ds-color-transparent));
+  border: 1.5px solid color-mix(in srgb, var(--ds-color-white) 28%, var(--ds-color-transparent));
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal), background var(--ds-transition-normal);
+}
+.bravo-quick-action:hover .bravo-quick-action-icon {
+  background: color-mix(in srgb, var(--ds-color-white) 32%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--ds-color-white) 42%, var(--ds-color-transparent));
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 6px 12px var(--mot-rgba-0-0-0-0-3));
+}
+.bravo-quick-action-label {
+  color: var(--ds-color-white);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--qa-color) 35%, var(--ds-color-transparent));
+  transition: color var(--ds-transition-normal), text-shadow var(--ds-transition-normal);
+}
+.bravo-quick-action:hover .bravo-quick-action-label {
+  color: var(--ds-color-white);
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--qa-color) 55%, var(--ds-color-transparent));
+}
+
+/* AddButton */
+.bravo-add-btn {
+  background: var(--ab-color);
+  box-shadow: var(--ab-idle-shadow);
+  transform: translateY(0);
+  will-change: transform, box-shadow;
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    background-color var(--ds-transition-normal);
+}
+.bravo-add-btn:hover {
+  background: var(--ab-hover-bg);
+  box-shadow: var(--ab-hover-shadow);
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-add-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-add-btn:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-add-btn-icon {
+  transform: scale(1) rotate(0deg);
+  transition: transform var(--ds-transition-normal);
+  will-change: transform;
+}
+.bravo-add-btn:hover .bravo-add-btn-icon {
+  transform: scale(1.1) rotate(6deg);
+}
+
+/* ListItem */
+.bravo-list-item {
+  background: var(--ds-color-transparent);
+  transform: translateX(0);
+  box-shadow: none;
+  border-radius: 0;
+}
+.bravo-list-item:hover {
+  background: var(--li-hover-bg);
+  transform: translateX(8px);
+  box-shadow: var(--li-hover-shadow);
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1)) 0 0 calc(0.75rem * var(--ds-radius-scale, 1));
+}
+.bravo-list-item-visual {
+  background: var(--li-visual-idle-bg);
+  transform: scale(1) rotate(0deg);
+  box-shadow: none;
+  color: inherit;
+  transition: transform var(--ds-transition-bounce), background var(--ds-transition-bounce),
+    box-shadow var(--ds-transition-normal), color var(--ds-transition-normal);
+}
+.bravo-list-item:hover .bravo-list-item-visual {
+  background: var(--li-visual-hover-bg);
+  transform: scale(1.15) rotate(8deg);
+  box-shadow: var(--li-visual-hover-shadow);
+  color: var(--ds-color-white);
+}
+.bravo-list-item-title {
+  transform: translateY(0);
+  transition: transform var(--ds-transition-fast), color var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-title {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-list-item-subtitle {
+  color: var(--mot-c-64748b);
+  transition: color var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-subtitle {
+  color: var(--mot-c-475569);
+}
+.bravo-list-item-value {
+  background: var(--ds-color-transparent);
+  padding: 0;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  transition: background-color var(--ds-transition-fast), padding var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-value {
+  background: var(--li-color-soft);
+  padding: calc(0.25rem * var(--density)) calc(0.6rem * var(--density));
+}
+
+/* ——— Landing page (page.tsx) ——— */
+/* بطاقات الدخول روابط حقيقية (<a>) — نمنع تنسيق الروابط الافتراضي */
+a.bravo-landing-section,
+a.si-hpg-15,
+a.si-hpg-17 {
+  text-decoration: none;
+  color: inherit;
+}
+a.bravo-landing-section:focus-visible,
+a.si-hpg-15:focus-visible,
+a.si-hpg-17:focus-visible {
+  outline: 2px solid var(--lc-color, var(--primary));
+  outline-offset: 2px;
+}
+
+.bravo-landing-section {
+  border: 2.5px solid var(--mot-c-e2e8f0);
+  box-shadow: 0 6px 24px -4px var(--mot-rgba-0-0-0-0-08);
+  transform: translateY(0) scale(1);
+}
+.bravo-landing-section:hover {
+  border-color: var(--lc-color);
+  box-shadow: var(--lc-hover-shadow);
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1))) scale(1.02);
+}
+.bravo-landing-image {
+  transform: scale(1);
+  filter: brightness(0.95);
+  transition: transform var(--ds-transition-slow), filter var(--ds-transition-normal);
+}
+.bravo-landing-section:hover .bravo-landing-image {
+  transform: scale(1.08);
+  filter: brightness(1.05);
+}
+.bravo-landing-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.bravo-landing-section:hover .bravo-landing-media::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-landing-stat {
+  transform: translateY(0);
+  box-shadow: none;
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal);
+}
+.bravo-landing-section:hover .bravo-landing-stat {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--lc-stat-hover-shadow);
+}
+.bravo-landing-cta {
+  background: var(--lc-cta-idle-bg);
+  border: 2.5px solid var(--lc-cta-idle-border);
+  color: var(--lc-color);
+  box-shadow: none;
+  transform: scale(1);
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    background var(--ds-transition-normal), color var(--ds-transition-normal), border-color var(--ds-transition-normal);
+}
+.bravo-landing-section:hover .bravo-landing-cta {
+  background: var(--lc-cta-hover-bg);
+  border-color: var(--lc-color);
+  color: var(--ds-color-white);
+  box-shadow: var(--lc-cta-hover-shadow);
+  transform: scale(1.02);
+}
+.bravo-landing-settings {
+  background: var(--mot-rgba-109-40-217-0-08);
+  color: var(--mot-c-7c3aed);
+  box-shadow: none;
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    background-color var(--ds-transition-normal), color var(--ds-transition-normal);
+}
+.bravo-landing-settings:hover {
+  background: var(--mot-c-7c3aed);
+  color: var(--ds-color-white);
+  transform: scale(1.1) rotate(30deg);
+  box-shadow: 0 4px 14px -2px var(--mot-rgba-109-40-217-0-4);
+}
+/* ==== Batch B1: formula CostTable / IngredientTemplate / LinesNote / MaterialPicker / LabWizard ==== */
+/* ============================================================
+   BRAVO — طبقة hover بـ CSS فقط لمكوّنات formula (الدفعة B1).
+   الألوان/الأحجام المشتقة من الـ props تُمرَّر كمتغيرات CSS من المكوّن
+   (inline style)، أمّا التوقيتات فمن --ds-* في tokens.css.
+   لا تعديل على motion.css أو tokens.css.
+   ============================================================ */
+
+/* ——— CostTable.tsx ——— */
+
+/* CostStaticLabel */
+.bravo-cost-static {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: var(--bravo-cost-static-shadow-idle);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+.bravo-cost-static:hover {
+  border: var(--bravo-cost-static-border-hover);
+  box-shadow: var(--bravo-cost-static-shadow-hover);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+
+/* CostPickBox */
+.bravo-cost-pick {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: var(--bravo-cost-pick-shadow-idle);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+.bravo-cost-pick:hover {
+  border: var(--bravo-cost-pick-border-hover);
+  box-shadow: var(--bravo-cost-pick-shadow-hover);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+
+/* لمعة المرور — عنصر شبهي بدل div مشروط (نفس التدرّج والزمن) */
+.bravo-cost-pick::after,
+.bravo-ing-value-box::after,
+.bravo-ing-pick-box::after,
+.bravo-ing-summary-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-cost-pick:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* خطوط الحافة الأربعة — الارتفاع/العرض من CSS، التوقيت من التوكنات */
+.bravo-cost-pick-edge-top { height: 0; transition: height var(--ds-transition-normal) 0s; }
+.bravo-cost-pick-edge-bottom { height: 0; transition: height var(--ds-transition-normal) var(--ds-t-0p05); }
+.bravo-cost-pick-edge-right { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p1); }
+.bravo-cost-pick-edge-left { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p15); }
+.bravo-cost-pick:hover .bravo-cost-pick-edge-top,
+.bravo-cost-pick:hover .bravo-cost-pick-edge-bottom { height: 2px; }
+.bravo-cost-pick:hover .bravo-cost-pick-edge-right,
+.bravo-cost-pick:hover .bravo-cost-pick-edge-left { width: 2px; }
+
+/* CostCard */
+.bravo-cost-card {
+  box-shadow: 0 8px 24px -14px var(--mot-rgba-0-0-0-1), inset 0 1px 0 var(--mot-rgba-255-255-255-6);
+}
+.bravo-cost-card:hover {
+  transform: translateY(calc(-8px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--bravo-cost-card-shadow-hover);
+}
+
+/* CostCard header pills */
+.bravo-cost-head-pill { box-shadow: var(--bravo-cost-head-shadow-idle); }
+.bravo-cost-head-pill:hover { box-shadow: var(--bravo-cost-head-shadow-hover); }
+
+/* CostRow */
+.bravo-cost-row {
+  border-color: var(--bravo-cost-row-border-idle);
+  box-shadow: var(--bravo-cost-row-shadow-idle);
+}
+.bravo-cost-row:hover {
+  border-color: var(--bravo-cost-row-border-hover);
+  box-shadow: var(--bravo-cost-row-shadow-hover);
+}
+
+/* ——— IngredientTemplate.tsx ——— */
+
+/* IngValueBox: act = hov && !foc (عادي) / hov || foc (issue) */
+.bravo-ing-value-box {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: var(--bravo-ing-v-shadow-idle);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+.bravo-ing-value-box:hover:not(:focus-within),
+.bravo-ing-value-box.is-issue:hover,
+.bravo-ing-value-box.is-issue:focus-within {
+  border: var(--bravo-ing-v-border-hover);
+  box-shadow: var(--bravo-ing-v-shadow-hover);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+/* اللمعة كانت مشروطة بـ hov && !foc لكل الحالات */
+.bravo-ing-value-box:hover:not(:focus-within)::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-ing-v-edge-top { height: 0; transition: height var(--ds-transition-normal) 0s; }
+.bravo-ing-v-edge-bottom { height: 0; transition: height var(--ds-transition-normal) var(--ds-t-0p05); }
+.bravo-ing-v-edge-right { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p1); }
+.bravo-ing-v-edge-left { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p15); }
+.bravo-ing-value-box:hover:not(:focus-within) .bravo-ing-v-edge-top,
+.bravo-ing-value-box.is-issue:hover .bravo-ing-v-edge-top,
+.bravo-ing-value-box.is-issue:focus-within .bravo-ing-v-edge-top,
+.bravo-ing-value-box:hover:not(:focus-within) .bravo-ing-v-edge-bottom,
+.bravo-ing-value-box.is-issue:hover .bravo-ing-v-edge-bottom,
+.bravo-ing-value-box.is-issue:focus-within .bravo-ing-v-edge-bottom { height: 2px; }
+.bravo-ing-value-box:hover:not(:focus-within) .bravo-ing-v-edge-right,
+.bravo-ing-value-box.is-issue:hover .bravo-ing-v-edge-right,
+.bravo-ing-value-box.is-issue:focus-within .bravo-ing-v-edge-right,
+.bravo-ing-value-box:hover:not(:focus-within) .bravo-ing-v-edge-left,
+.bravo-ing-value-box.is-issue:hover .bravo-ing-v-edge-left,
+.bravo-ing-value-box.is-issue:focus-within .bravo-ing-v-edge-left { width: 2px; }
+
+/* IngPickBox: act = hov (عادي) / hov || foc (issue) */
+.bravo-ing-pick-box {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: var(--bravo-ing-p-shadow-idle);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+.bravo-ing-pick-box:hover,
+.bravo-ing-pick-box.is-issue:focus-within {
+  border: var(--bravo-ing-p-border-hover);
+  box-shadow: var(--bravo-ing-p-shadow-hover);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+/* اللمعة كانت مشروطة بـ hov فقط */
+.bravo-ing-pick-box:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-ing-p-edge-top { height: 0; transition: height var(--ds-transition-normal) 0s; }
+.bravo-ing-p-edge-bottom { height: 0; transition: height var(--ds-transition-normal) var(--ds-t-0p05); }
+.bravo-ing-p-edge-right { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p1); }
+.bravo-ing-p-edge-left { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p15); }
+.bravo-ing-pick-box:hover .bravo-ing-p-edge-top,
+.bravo-ing-pick-box.is-issue:focus-within .bravo-ing-p-edge-top,
+.bravo-ing-pick-box:hover .bravo-ing-p-edge-bottom,
+.bravo-ing-pick-box.is-issue:focus-within .bravo-ing-p-edge-bottom { height: 2px; }
+.bravo-ing-pick-box:hover .bravo-ing-p-edge-right,
+.bravo-ing-pick-box.is-issue:focus-within .bravo-ing-p-edge-right,
+.bravo-ing-pick-box:hover .bravo-ing-p-edge-left,
+.bravo-ing-pick-box.is-issue:focus-within .bravo-ing-p-edge-left { width: 2px; }
+
+/* IngUnitPill */
+.bravo-ing-unit-pill {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: var(--bravo-ing-pill-shadow-idle);
+  filter: var(--ds-filter-normal);
+}
+.bravo-ing-unit-pill:hover {
+  border: var(--bravo-ing-pill-border-hover);
+  box-shadow: var(--bravo-ing-pill-shadow-hover);
+  filter: var(--ds-filter-bright);
+}
+
+/* IngSummaryCard */
+.bravo-ing-summary-card {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: 0 2px 8px -2px var(--mot-rgba-0-0-0-0-18);
+  z-index: 1;
+}
+.bravo-ing-summary-card:hover {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-35);
+  box-shadow: 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  z-index: 10;
+}
+.bravo-ing-summary-card:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-ing-sum-edge-top { height: 0; transition: height var(--ds-transition-normal) 0s; }
+.bravo-ing-sum-edge-bottom { height: 0; transition: height var(--ds-transition-normal) var(--ds-t-0p05); }
+.bravo-ing-sum-edge-right { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p1); }
+.bravo-ing-sum-edge-left { width: 0; transition: width var(--ds-transition-normal) var(--ds-t-0p15); }
+.bravo-ing-summary-card:hover .bravo-ing-sum-edge-top,
+.bravo-ing-summary-card:hover .bravo-ing-sum-edge-bottom { height: 2px; }
+.bravo-ing-summary-card:hover .bravo-ing-sum-edge-right,
+.bravo-ing-summary-card:hover .bravo-ing-sum-edge-left { width: 2px; }
+
+/* ——— LinesNoteCard.tsx ——— */
+
+.bravo-lines-note { box-shadow: var(--bravo-note-shadow-idle); }
+.bravo-lines-note:hover { box-shadow: var(--bravo-note-shadow-hover); }
+
+/* ——— MaterialPickerModal.tsx ——— */
+
+/* خيارات قائمة الوحدة — الخلفيةidle/thover تُمرَّر كمتغيرين من المكوّن.
+   خصوصية أعلى لتفادي قواعد `[data-section] button` العامة. */
+html body .bravo-unit-option.bravo-unit-option {
+  background: var(--bravo-unit-option-bg-idle);
+}
+html body .bravo-unit-option.bravo-unit-option:hover {
+  background: var(--bravo-unit-option-bg-hover);
+}
+
+/* ——— LabWizard.tsx (LabStepper) ———
+   الحالة كانت hoveredStep = hover || focus؛ تُقابل بـ :hover, :focus-within.
+   الخصوصية مرفوعة محليًا لتفادي `[data-section] .lab-wizard-step-btn:hover:not(:disabled)`.
+   القواعد العامة صاحبة !important تظل منتصرة كما كانت في النسخة الأصلية. */
+
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:hover:not(:disabled),
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:focus-within:not(:disabled) {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--bravo-lab-step-hover-solid);
+  background: var(--bravo-lab-step-hover-solid);
+  box-shadow: 0 14px 28px -12px rgba(var(--bravo-lab-step-rgb), .7), inset 0 1px 0 var(--mot-rgba-255-255-255-4);
+  filter: brightness(1.06) saturate(1.08);
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled),
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) {
+  color: var(--ds-color-white);
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:hover:not(:disabled) .lab-wizard-step-dot,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:focus-within:not(:disabled) .lab-wizard-step-dot {
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 4px 8px rgba(var(--bravo-lab-step-rgb), .3));
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-dot,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) .lab-wizard-step-dot {
+  border-color: var(--mot-rgba-255-255-255-7);
+  background: var(--mot-rgba-255-255-255-22);
+  color: var(--ds-color-white);
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-text,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) .lab-wizard-step-text,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-text small,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) .lab-wizard-step-text small {
+  color: var(--ds-color-white);
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-text small,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) .lab-wizard-step-text small {
+  opacity: .92;
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:hover:not(:disabled) .lab-wizard-step-status,
+html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:focus-within:not(:disabled) .lab-wizard-step-status {
+  color: var(--ds-color-white);
+}
+
+/* لمعة زر الخطوة — بدل الـ span المشروط (كان مخفيًا بـ display:none في globals) */
+html body .lab-wizard-step-btn.bravo-lab-step-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+}
+html body .lab-wizard-step-btn.bravo-lab-step-btn:hover:not(:disabled)::after,
+html body .lab-wizard-step-btn.bravo-lab-step-btn:focus-within:not(:disabled)::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* عند التركيز كان الكود يضيف class `.is-hovered`؛ نُعيد إنتاج قواعد
+   globals ذات !important للتركيز فقط (الوقوف مغطّى بـ :hover:not(:disabled)). */
+[data-section="formula-lab"] .lab-wizard-step-btn.is-current:focus-within:not(:disabled) {
+  background: var(--ds-gradient-amber-deep) !important;
+  border-color: var(--ds-color-amber-deep) !important;
+}
+[data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) {
+  background: var(--mot-c-c2410c) !important;
+  border-color: var(--mot-c-9a3412) !important;
+  color: var(--ds-color-white) !important;
+  box-shadow: 0 14px 24px -8px var(--mot-rgba-146-64-14-68), inset 0 1px 0 var(--mot-rgba-255-255-255-42) !important;
+}
+[data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) .lab-wizard-step-dot {
+  border-color: var(--mot-rgba-255-255-255-75) !important;
+  background: var(--mot-c-f97316) !important;
+  color: var(--ds-color-white) !important;
+  transform: scale(1.1) rotate(6deg) !important;
+  filter: drop-shadow(0 4px 8px var(--mot-rgba-124-45-18-3)) !important;
+}
+[data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) .lab-wizard-step-text b {
+  text-shadow: 0 1px 4px var(--mot-rgba-124-45-18-35) !important;
+}
+[data-section="formula-lab"] .lab-wizard-step-item .lab-wizard-step-btn.is-current:not(.is-locked):focus-within:not(:disabled) {
+  border-color: var(--ds-color-transparent) !important;
+  background: var(--mot-rgba-251-191-36-13) !important;
+  box-shadow: 0 14px 26px -26px var(--mot-rgba-217-119-6-55) !important;
+}
+/* ==== Batch B2: formula CostEntryTables / ProductPricingSection ==== */
+/* ============================================================
+ *  _scratch-b2.css — طبقة hover بحتة (CSS-only) لـ CostEntryTables
+ *  و ProductPricingSection.
+ *
+ *  القواعد هنا تحافظ بالظبط على قيم idle / hover المحسوبة اللي كانت
+ *  بتتكتب في JS عبر onMouseEnter / onMouseLeave. أي قيمة جاية من props
+ *  بتوصل كـ CSS custom property من الـ JSX ويُشار إليها بـ var(--x).
+ *  لا توجد حالات JS ولا useState بعد الآن لهذه العناصر.
+ * ============================================================ */
+
+/* ------------------------------------------------------------
+ *  CostEntryTables.tsx
+ * ------------------------------------------------------------ */
+
+/* ModePills —_idle background كان inline ومش بيتغير مع أكتيف النمط,
+   بس لازم يبقى في CSS عشان قاعدة الـhover للـinactive تقدر تكتبه. */
+html body .bravo-mode-pill {
+  background: var(--ds-color-transparent);
+}
+html body .bravo-mode-pill.bravo-mode-pill--active {
+  background: linear-gradient(160deg, var(--mot-c-ffffff) 0%, var(--mot-c-fff7ed) 55%, var(--mot-c-fde68a) 100%);
+}
+html body .bravo-mode-pill:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.04);
+}
+html body .bravo-mode-pill:not(.bravo-mode-pill--active):hover {
+  background: var(--mot-rgba-255-255-255-09);
+}
+html body .bravo-mode-pill:active {
+  transform: scale(0.96);
+}
+
+/* زر تعديل الفئة داخل مربع البند — الظل فيه لون الفئة (موروث كـ custom prop). */
+html body .bravo-op-edit {
+  box-shadow: var(--op-edit-sh);
+}
+html body .bravo-op-edit:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.1);
+  box-shadow: var(--op-edit-sh-hover);
+}
+html body .bravo-op-edit:active {
+  transform: scale(0.9);
+}
+
+/* زر تكرار البند. */
+html body .bravo-op-dup {
+  box-shadow: 0 4px 10px -4px var(--mot-rgba-251-191-36-5);
+}
+html body .bravo-op-dup:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.1);
+  box-shadow: 0 8px 16px -6px var(--mot-rgba-251-191-36-7);
+}
+html body .bravo-op-dup:active {
+  transform: scale(0.9);
+}
+
+/* زر حذف البند — الخلفية نفسها بتتغير مع الـhover، فاتولت للـcustom prop. */
+.bravo-op-del {
+  --op-del-bg: linear-gradient(135deg, var(--mot-c-dc2626), var(--mot-c-991b1b));
+}
+html body .bravo-op-del:hover {
+  --op-del-bg: linear-gradient(135deg, var(--mot-c-b91c1c), var(--mot-c-7f1d1d));
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.1);
+  box-shadow: 0 10px 18px -6px var(--mot-rgba-127-29-29-9);
+}
+html body .bravo-op-del:active {
+  transform: scale(0.9);
+}
+
+/* شريحة مقياس (MetricChip). */
+html body .bravo-metric-chip {
+  border: 1.5px solid var(--mot-rgba-255-255-255-4);
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-18), 0 4px 10px -6px var(--mot-rgba-0-0-0-4);
+}
+html body .bravo-metric-chip:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--mot-rgba-255-255-255-75);
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-28), 0 8px 16px -8px var(--mot-rgba-0-0-0-55);
+  filter: var(--ds-filter-bright);
+}
+
+/* كارت إحصائيات الفئة (StatBox). */
+html body .bravo-cost-stat-box {
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+}
+html body .bravo-cost-stat-box:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-45);
+}
+
+/* زر تعديل الفئة جوّه كارت الإحصائيات — ألوانه من الفئة. */
+.bravo-stat-edit {
+  --sb-fg: var(--sb-c);
+  --sb-bg: var(--mot-rgba-255-255-255-96);
+  box-shadow: var(--sb-sh);
+}
+html body .bravo-stat-edit:hover {
+  --sb-fg: var(--mot-c-ffffff);
+  --sb-bg: linear-gradient(145deg, var(--sb-c), var(--sb-deep));
+  transform: scale(1.1);
+  box-shadow: var(--sb-sh-hover);
+}
+
+/* زر حذف الفئة جوّه كارت الإحصائيات — كان مخفي بـ opacity:0. */
+.bravo-stat-remove {
+  --sb-rm-op: 0;
+  --sb-rm-bg: linear-gradient(145deg, var(--mot-c-dc2626), var(--mot-c-991b1b));
+}
+html body .bravo-stat-remove:hover {
+  --sb-rm-op: 1;
+  --sb-rm-bg: linear-gradient(145deg, var(--mot-c-b91c1c), var(--mot-c-7f1d1d));
+  transform: scale(1.12);
+}
+
+/* زر «إضافة بند» جوّه كارت الإحصائيات. */
+html body .bravo-stat-add {
+  box-shadow: 0 4px 10px -5px var(--mot-rgba-0-0-0-4);
+}
+html body .bravo-stat-add:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 8px 16px -6px var(--mot-rgba-0-0-0-5);
+}
+
+/* أزرار طبيعة التكلفة في فورم الفئة — الـhover للـغير مختار بس. */
+html body .bravo-kind-btn {
+  box-shadow: 0 2px 8px -4px var(--mot-rgba-0-0-0-15), inset 0 1px 0 var(--mot-rgba-255-255-255-15);
+}
+html body .bravo-kind-btn.bravo-kind-btn--active {
+  box-shadow: var(--kb-sh-active);
+}
+html body .bravo-kind-btn:not(.bravo-kind-btn--active):hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 6px 16px -6px var(--mot-rgba-0-0-0-2), inset 0 1px 0 var(--mot-rgba-255-255-255-25);
+}
+
+/* مربع إجمالي تكاليف التشغيل. */
+html body .bravo-op-total-box:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.06);
+}
+
+/* زرا «إضافة فئة» / «تعديل فئة» — يتغلّبوا على .form-card-action:hover العامة. */
+
+/* ------------------------------------------------------------
+ *  ProductPricingSection.tsx
+ * ------------------------------------------------------------ */
+
+/* مربع نتيجة (Out) — الظل واللمعة. */
+html body .bravo-pp-out {
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-5), 0 6px 14px -8px var(--pp-shadow, var(--mot-rgba-120-53-15-55));
+}
+html body .bravo-pp-out:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.015);
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-6), 0 14px 24px -10px var(--pp-shadow-hover, var(--mot-rgba-120-53-15-75));
+  filter: brightness(1.07);
+}
+.bravo-pp-out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+.bravo-pp-out:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* لمعة سطر التوزيع — كانت <Shine/> جوّه .pp-dist-row-in.
+   onHover(id)/onHover(null) لسه JS لأنه بيعمل تنسيق مع القطعة في الشريط. */
+.bravo-pp-dist-row-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+.pp-dist-row:hover .bravo-pp-dist-row-in::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* أزرار اقتراح البيع — ::before لأن ::after محجوز لنجمة «مُختار». */
+html body [data-section] .pp-sugg-btn.bravo-pp-sugg-btn:not(.bravo-pp-sugg-btn--best):hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  filter: var(--ds-filter-bright);
+  box-shadow: 0 18px 32px -12px var(--mot-rgba-21-128-61-9);
+}
+html body [data-section] .pp-sugg-btn.bravo-pp-sugg-btn.bravo-pp-sugg-btn--best:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  filter: var(--ds-filter-bright);
+}
+.bravo-pp-sugg-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+.bravo-pp-sugg-btn:not(:disabled):hover::before {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* مجموعة نتائج (Group). */
+html body .bravo-pp-group {
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-4), 0 10px 22px -10px var(--mot-rgba-0-0-0-55);
+}
+html body .bravo-pp-group:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-5), 0 20px 32px -12px var(--mot-rgba-0-0-0-7);
+  filter: brightness(1.05);
+}
+
+/* صفوف جدول الملخص (مواد + بنود تشغيل). */
+html body .bravo-pp-row {
+  background: var(--pp-row-bg, var(--mot-c-ffffff));
+  box-shadow: none;
+}
+html body .bravo-pp-row:hover {
+  background: var(--pp-row-bg-hover);
+  box-shadow: inset 3px 0 0 var(--pp-row-accent);
+}
+
+/* الغلاف الخارجي لجدول الملخص — الوهج لونه من tone. */
+html body .bravo-pp-summary {
+  box-shadow: 0 10px 24px -18px var(--pp-glow);
+}
+html body .bravo-pp-summary:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 18px 34px -18px var(--pp-glow);
+}
+
+
+/* ============================================================
+   BRAVO — الدفعة C: حالات hover/idle لمكوّنات sections/views
+   (نُقلت من useState/معالجات DOM مباشرة إلى CSS فقط.)
+   ============================================================ */
+
+
+/* ——— _scratch-c1.css ——— */
+/* ============================================================
+   BRAVO — _scratch-c1.css
+   طبقة hover بحتة (CSS-only) لمكوّن FormulaLabView.tsx (الدفعة C1).
+
+   القيم اللي كانت بتتكتب في JS عبر onMouseEnter / onMouseLeave
+   انتقلت هنا كما هي بالظبط: حالة الوقوف (idle) وحالة المرور (:hover).
+   كل القيم هنا ثابتة (لا قيم مشتقة من props)، لذلك لا يحتاج الملف
+   إلى CSS custom properties. التوقيتات الأصلية بقيت inline في JSX.
+
+   لا تعديل على motion.css أو tokens.css.
+   ============================================================ */
+
+/* ① بطاقة «تركيبة جاهزة مستوردة» — الحاوية */
+html body .bravo-fl-import-card {
+  box-shadow: 0 4px 12px -9px var(--mot-rgba-4-120-87-55);
+}
+html body .bravo-fl-import-card:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 12px 24px -10px var(--mot-rgba-4-120-87-75);
+  filter: brightness(1.03);
+}
+
+/* ② شارة التحقق داخل البطاقة */
+html body .bravo-fl-import-badge {
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-35), 0 6px 14px -7px var(--mot-rgba-4-120-87-85);
+}
+html body .bravo-fl-import-badge:hover {
+  transform: scale(1.09) rotate(-4deg);
+  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-45), 0 10px 20px -8px var(--mot-rgba-4-120-87-95);
+}
+
+/* ③ وسم «تركيبة جاهزة مستوردة» */
+html body .bravo-fl-import-tag {
+  background: var(--mot-c-d1fae5);
+  box-shadow: 0 3px 8px -5px var(--mot-rgba-4-120-87-7);
+}
+html body .bravo-fl-import-tag:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
+  background: var(--mot-c-a7f3d0);
+  box-shadow: 0 6px 12px -5px var(--mot-rgba-4-120-87-8);
+}
+
+/* ④ وسم القسم */
+html body .bravo-fl-import-cat {
+  background: var(--ds-color-white);
+  box-shadow: 0 3px 8px -5px var(--mot-rgba-4-120-87-55);
+}
+html body .bravo-fl-import-cat:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
+  background: var(--mot-c-ecfdf5);
+  box-shadow: 0 6px 12px -5px var(--mot-rgba-4-120-87-7);
+}
+
+/* ⑤ كارت بيانات التركيبة (.mt-4) */
+html body .bravo-fl-info-card {
+  box-shadow: 0 8px 24px -14px var(--mot-rgba-217-119-6-3), inset 0 1px 0 var(--mot-rgba-255-255-255-7);
+}
+html body .bravo-fl-info-card:hover {
+  transform: translateY(calc(-8px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 32px 64px -18px var(--mot-c-d9770644), 0 0 0 1px var(--mot-c-d9770622), inset 0 1px 0 var(--mot-rgba-255-255-255-8);
+}
+
+/* ⑥ شريط بحث مودال الاستيراد (.lab-search-wrap)
+   القواعد العامة في globals.css لها الأولوية (box-shadow بـ !important،
+   و:focus-within أخص عند تركيز حقل البحث). قاعدتنا تُطابق قيمة الـ JS
+   بدون !important حتى تظل قواعد globals منتصرة كما كانت في النسخة الأصلية. */
+html body .bravo-fl-search {
+  box-shadow: 0 8px 20px -10px var(--mot-rgba-217-119-6-55), inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+}
+html body [data-section="formula-lab"] .modal .lab-search-wrap.bravo-fl-search:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 14px 28px -10px var(--mot-rgba-217-119-6-7), inset 0 1px 0 var(--mot-rgba-255-255-255-4);
+}
+
+/* ⑦ صفّ التركيبة في قائمة الاستيراد (.lab-pick)
+   قاعدة `[data-section] .lab-pick:hover` العامة تضع translateY(calc(-3px * var(--ds-hover-lift-scale, 1)))؛
+   الخصوصية الأعلى هنا تستعيد قيمة الـ JS الأصلية translateY(-2px). */
+html body [data-section="formula-lab"] .modal .lab-pick.bravo-fl-pick {
+  box-shadow: 0 10px 24px -12px var(--mot-rgba-217-119-6-0-45);
+}
+html body [data-section="formula-lab"] .modal .lab-pick.bravo-fl-pick:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 18px 36px -14px var(--mot-rgba-217-119-6-0-6);
+}
+
+/* ⑧ مربعات معاينة محتويات التركيبة (ستة مربعات متطابقة الحركة) */
+html body .bravo-fl-pick-stat {
+  box-shadow: 0 10px 22px -10px var(--mot-rgba-217-119-6-6), inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+}
+html body .bravo-fl-pick-stat:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 14px 26px -8px var(--mot-rgba-217-119-6-65);
+}
+
+
+/* ——— _scratch-c2.css ——— */
+/* ============================================================
+   BRAVO — Batch C scratch: FormulaLabView.parts.tsx
+   Pure-CSS hover (and focus) states converted from JS useState.
+   Prop-derived colors arrive as inline CSS custom properties;
+   idle transitions/style values are preserved exactly as inline.
+   لا تعديل على motion.css أو tokens.css.
+   ============================================================ */
+
+/* ——— WarnStat ——— */
+html body .bravo-warn-stat-parts.bravo-warn-stat-parts {
+  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
+  z-index: 1;
+}
+html body .bravo-warn-stat-parts.bravo-warn-stat-parts:hover {
+  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-85), 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  z-index: 10;
+}
+.bravo-warn-stat-parts::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-warn-stat-parts:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— ValueBox ——— */
+html body .bravo-vbox.bravo-vbox {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: 0 4px 12px -4px rgba(var(--bravo-vbox-rgb), 0.45);
+  z-index: 1;
+}
+html body .bravo-vbox.bravo-vbox:hover {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-4);
+  box-shadow: 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  z-index: 10;
+}
+.bravo-vbox::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-vbox:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-vbox-edge-top { height: 0; }
+.bravo-vbox-edge-bottom { height: 0; }
+.bravo-vbox-edge-right { width: 0; }
+.bravo-vbox-edge-left { width: 0; }
+.bravo-vbox:hover .bravo-vbox-edge-top,
+.bravo-vbox:hover .bravo-vbox-edge-bottom { height: 2px; }
+.bravo-vbox:hover .bravo-vbox-edge-right,
+.bravo-vbox:hover .bravo-vbox-edge-left { width: 2px; }
+
+/* ——— LabIngBox ———
+   act = hov && !foc  ⇒  :hover:not(:focus-within).
+   التركيز هنا بصري فقط (يمنع توهج المرور)، لذلك :focus-within كافٍ بلا JS. */
+html body .bravo-lab-ing.bravo-lab-ing {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: 0 4px 12px -4px rgba(var(--bravo-lab-ing-rgb), 0.45);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+html body .bravo-lab-ing.bravo-lab-ing:hover:not(:focus-within) {
+  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-ing-rgb), 0.65);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+.bravo-lab-ing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-lab-ing:hover:not(:focus-within)::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-lab-ing-edge-top { height: 0; }
+.bravo-lab-ing-edge-bottom { height: 0; }
+.bravo-lab-ing-edge-right { width: 0; }
+.bravo-lab-ing-edge-left { width: 0; }
+.bravo-lab-ing:hover:not(:focus-within) .bravo-lab-ing-edge-top,
+.bravo-lab-ing:hover:not(:focus-within) .bravo-lab-ing-edge-bottom { height: 2px; }
+.bravo-lab-ing:hover:not(:focus-within) .bravo-lab-ing-edge-right,
+.bravo-lab-ing:hover:not(:focus-within) .bravo-lab-ing-edge-left { width: 2px; }
+
+/* ——— LabPickBox ——— */
+html body .bravo-lab-pick.bravo-lab-pick {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: 0 4px 12px -4px rgba(var(--bravo-lab-pick-rgb), 0.45);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+html body .bravo-lab-pick.bravo-lab-pick:hover {
+  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-pick-rgb), 0.65);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+.bravo-lab-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-lab-pick:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-lab-pick-edge-top { height: 0; }
+.bravo-lab-pick-edge-bottom { height: 0; }
+.bravo-lab-pick-edge-right { width: 0; }
+.bravo-lab-pick-edge-left { width: 0; }
+.bravo-lab-pick:hover .bravo-lab-pick-edge-top,
+.bravo-lab-pick:hover .bravo-lab-pick-edge-bottom { height: 2px; }
+.bravo-lab-pick:hover .bravo-lab-pick-edge-right,
+.bravo-lab-pick:hover .bravo-lab-pick-edge-left { width: 2px; }
+
+/* ——— LabOrangePickBox ——— */
+html body .bravo-orange-pick.bravo-orange-pick {
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  box-shadow: 0 4px 12px -4px rgba(var(--bravo-orange-pick-rgb), 0.45);
+  filter: var(--ds-filter-normal);
+  z-index: 1;
+}
+html body .bravo-orange-pick.bravo-orange-pick:hover {
+  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-orange-pick-rgb), 0.65);
+  filter: var(--ds-filter-bright);
+  z-index: 10;
+}
+.bravo-orange-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-orange-pick:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-orange-pick-edge-top { height: 0; }
+.bravo-orange-pick-edge-bottom { height: 0; }
+.bravo-orange-pick-edge-right { width: 0; }
+.bravo-orange-pick-edge-left { width: 0; }
+.bravo-orange-pick:hover .bravo-orange-pick-edge-top,
+.bravo-orange-pick:hover .bravo-orange-pick-edge-bottom { height: 2px; }
+.bravo-orange-pick:hover .bravo-orange-pick-edge-right,
+.bravo-orange-pick:hover .bravo-orange-pick-edge-left { width: 2px; }
+
+
+/* ——— _scratch-c3.css ——— */
+/* ============================================================
+   BRAVO Batch C — WarnStat (FormulaFormView.tsx)
+   hover → CSS فقط. القيم المشتقة من لون القسم (hexToRgb) تُمرَّر
+   كمتغير CSS من الـ JSX (--bravo-warn-rgb)، والتوقيتات من التوكنات.
+   ============================================================ */
+
+/* الحالة الافتراضية: الظل الخافت + z-index منخفض (كانت inline في JS). */
+.bravo-warn-stat {
+  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
+  z-index: 1;
+}
+.bravo-warn-stat:hover {
+  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-85), 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  z-index: 10;
+}
+
+/* لمعة المرور — تُرسَم دائمًا ويُتحكّم بها بـ opacity (بدل div مشروط).
+   العنصر زخرفي بحت: بلا marker class، aria-hidden و pointer-events:none. */
+.warn-stat-shine {
+  opacity: 0;
+}
+.bravo-warn-stat:hover .warn-stat-shine {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+
+/* ——— _scratch-c4.css ——— */
+/* ==== Batch C4 — FormulaDetailView.tsx / TopActionButton ====
+ * كان «hov» من useState يكتب transform/filter/boxShadow مباشرة على العنصر.
+ * القيم المشتقة من لون الزر تصل كمتغير --bravo-ta-rgb من المكوّن (inline)،
+ * والحالات (idle/hover) هنا فقط. اللمعة عنصر دائم مخفي بـ opacity في idle.
+ * الـ transition الأصلي ترك inline كما هو (لا تغيير في transitionProperty/Duration).
+ * ============================================================ */
+
+/* العنصر الأب: <Link> أو <button> الذي يحمل الصنف group relative … overflow-hidden */
+.bravo-top-action {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px -2px rgba(var(--bravo-ta-rgb), 0.25);
+}
+.bravo-top-action:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 8px 16px -4px rgba(var(--bravo-ta-rgb), 0.4);
+}
+
+/* غلاف الأيقونة: div الذي يحمل w-9 h-9 rounded-lg … transition-all duration-300 */
+.bravo-top-action-icon {
+  transform: scale(1) rotate(0deg);
+  filter: none;
+}
+.bravo-top-action:hover .bravo-top-action-icon {
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 4px 8px rgba(var(--bravo-ta-rgb), 0.3));
+}
+
+/* لمعة المرور — عنصر دائم (بلا صنف Marker)، مخفي في الحالة الافتراضية */
+[data-bravo-shine] {
+  opacity: 0;
+}
+.bravo-top-action:hover [data-bravo-shine] {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+
+/* ——— _scratch-c5.css ——— */
+/* ============================================================
+   BRAVO — _scratch-c5.css
+   طبقة hover بحتة (CSS-only) لـ FormulasView.tsx (الدفعة C5).
+
+   كل قيم idle/hover اللي كانت بتتكتب في JS عبر useState + inline
+   style نقلت هنا كما هي بالظبط. القيم المشتقة من لون القسم (sc)
+   تُمرَّر كمتغيرات CSS من المكوّن، والتوقيتات الأصلية بقيت inline
+   في JSX عشان بصمة transitionProperty / transitionDuration ما تتغيرش.
+
+   لا تعديل على motion.css أو tokens.css.
+   ============================================================ */
+
+/* ⑦ شارة عدد التركيبات في رأس «تصفية حسب القسم» (hovCount سابقًا). */
+html body .bravo-fm-count-badge.bravo-fm-count-badge {
+  transform: translateY(0);
+  box-shadow: 0 5px 14px -6px var(--mot-rgba-124-58-237-5);
+}
+html body .bravo-fm-count-badge.bravo-fm-count-badge:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 12px 24px -8px var(--mot-rgba-124-58-237-7);
+}
+
+/* ——— _scratch-c7.css ——— */
+/* ============================================================
+   BRAVO Batch C — PackagingView.tsx (PackageCard)
+   ------------------------------------------------------------
+   الحالة كانت useState (hov) مع onMouseEnter / onMouseLeave.
+   القيم المشتقة من لون القسم تُمرَّر كمتغيرات CSS من المكوّن،
+   والحركة/الوقوف هنا فقط. الخصائص الانتقالية تُترك inline في JSX
+   كما كانت تمامًا حتى تتطابق transitionProperty / transitionDuration.
+   ============================================================ */
+
+/* الكارت — transform/box-shadow/border كانوا يتكتبوا في JS عند المرور. */
+.bravo-pkg-card {
+  transform: none;
+  box-shadow: var(--pkg-idle-shadow);
+  border: var(--pkg-idle-border);
+}
+.bravo-pkg-card:hover {
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--pkg-hover-shadow);
+  border: var(--pkg-hover-border);
+}
+
+/* حاوية صورة/أيقونة العبوة — التكبير كان transform على الابن عند مرور الكارت. */
+.bravo-pkg-card-visual {
+  transform: scale(1);
+}
+.bravo-pkg-card:hover .bravo-pkg-card-visual {
+  transform: scale(1.08) translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+
+/* لمعة المرور — div دائم الوجود بلا صنف مقارنة، يُخفى بالـ opacity في السكون. */
+.bravo-pkg-card > [data-shine] {
+  opacity: 0;
+}
+.bravo-pkg-card:hover > [data-shine] {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+
+/* ——— _scratch-c8.css ——— */
+/* ============================================================
+   BRAVO — Batch C: SupplierDetailsView.tsx (ContactBox)
+   ------------------------------------------------------------
+   طبقة hover بـ CSS فقط بدل حالة useState (hov) القديمة. قيم
+   idle/hover المحسوبة مطابقة بالظبط للكود الأصلي. الألوان
+   المشتقّة من prop (c / hexToRgb(c)) تصل كمتغيرات CSS من المكوّن،
+   أمّا القيم الثابتة والحركة ف هنا. لا تعديل على motion.css/tokens.css.
+   ============================================================ */
+
+/* ——— parent: bravo-contact-box ———
+   الخلفية/الظل/الإطار/الإزاحة كانوا يتكتبوا في style مباشرة حسب hov. */
+html body .bravo-contact-box.bravo-contact-box {
+  background: var(--mot-c-f8fafc);
+  box-shadow: 0 1px 3px var(--mot-rgba-0-0-0-0-04);
+  border: 1.5px solid var(--mot-c-cbd5e1);
+  transform: translateY(0);
+}
+html body .bravo-contact-box.bravo-contact-box:hover {
+  background: var(--ds-color-white);
+  box-shadow: 0 14px 28px -8px rgba(var(--bravo-contact-rgb), 0.35);
+  border: 2px solid var(--bravo-contact-c);
+  transform: translateY(calc(-6px * var(--ds-hover-lift-scale, 1)));
+}
+
+/* ——— shine overlay (زخرفي، بلا marker) ———
+   كان <div> مشروط بـ {hov && ...}؛ صار دائمًا مع opacity 0 في السكون. */
+html body .bravo-contact-box .bravo-contact-shine {
+  opacity: 0;
+}
+html body .bravo-contact-box:hover .bravo-contact-shine {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— icon wrapper: bravo-contact-box-icon ——— */
+html body .bravo-contact-box .bravo-contact-box-icon.bravo-contact-box-icon {
+  background: var(--bravo-contact-icon-bg);
+  color: var(--bravo-contact-c);
+  box-shadow: none;
+  transform: scale(1) rotate(0deg);
+}
+html body .bravo-contact-box:hover .bravo-contact-box-icon.bravo-contact-box-icon {
+  background: var(--bravo-contact-c);
+  color: var(--ds-color-white);
+  box-shadow: 0 6px 14px -4px rgba(var(--bravo-contact-rgb), 0.45);
+  transform: scale(1.1) rotate(6deg);
+}
+
+/* ——— title: bravo-contact-box-title ——— */
+html body .bravo-contact-box .bravo-contact-box-title.bravo-contact-box-title {
+  color: var(--mot-c-334155);
+}
+html body .bravo-contact-box:hover .bravo-contact-box-title.bravo-contact-box-title {
+  color: var(--bravo-contact-c);
+}
+
+
+/* ——— _scratch-c9.css ——— */
+/* ============================================================
+   BRAVO — Batch C9: PricingDraftsView / LogToggle
+   ------------------------------------------------------------
+   حالة المرور (hov) كانت useState وتتكتب مباشرة على ستايل الزر.
+   القيم المشتقة من حالة `open` تُمرَّر كخاصيات CSS من المكوّن،
+   وهنا نختار قيمة idle / hover بنفس القيم المحسوبة بالظبط عبر
+   :hover بدون أي JS. إعلانات الخاصيات نفسها تظل inline في JSX
+   (كـ var()) فلا تتأثر بقواعد الأزرار العامة.
+   ============================================================ */
+
+/* الحالة الافتراضية (idle) — translateY(0) و filter:none ثابتان،
+   والخلفية/الظل يُقرآن من قيم الـ idle اللي بعتها JS. */
+html body .bravo-pd-log-toggle.bravo-pd-log-toggle {
+  --bravo-pd-lt-bg: var(--bravo-pd-lt-bg-idle);
+  --bravo-pd-lt-shadow: var(--bravo-pd-lt-shadow-idle);
+  --bravo-pd-lt-transform: translateY(0);
+  --bravo-pd-lt-filter: none;
+}
+
+/* حالة المرور — نفس قيم `hov` اللي كانت في JS بالضبط:
+   • transform: translateY(-2px)  (يتغلّب عليه الـ !important العام
+     للbuttons زي ما كان يحدث في النسخة الأصلية — نفس الناتج المحسوب)
+   • filter: brightness(1.06) فقط إذا كان مغلقًا، وإلا none
+   • الخلفية تتغيّر فقط إذا كان مفتوحًا (المغلق يفضّل خلفيته) */
+html body .bravo-pd-log-toggle.bravo-pd-log-toggle:hover {
+  --bravo-pd-lt-bg: var(--bravo-pd-lt-bg-hover);
+  --bravo-pd-lt-shadow: var(--bravo-pd-lt-shadow-hover);
+  --bravo-pd-lt-transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  --bravo-pd-lt-filter: var(--bravo-pd-lt-filter-hover);
+}
+
+
+/* ——— _scratch-c10.css ——— */
+/* ============================================================
+   BRAVO — Batch C10: CategoryManagerView.tsx
+   `hovChip` hover state → pure CSS. Idle/hover values below are
+   reproduced exactly from the original JS (no value drift).
+   ============================================================ */
+
+
+/* ——— _scratch-c12.css ——— */
+/* ============================================================
+   BRAVO — Batch C12: InvoicesView.tsx row hover → CSS only.
+   converted from the direct-DOM onMouseEnter/onMouseLeave on the
+   <tr> inside `rowWrapper` (原来 يكتب e.currentTarget.style.*).
+
+   The idle/hover values are kept byte-for-byte as CSS custom
+   properties. `data-selected` carries the only state input
+   (`selected`) so both selected and unselected rows keep their
+   exact original values.
+
+   Note on the cascade (verified against globals.css / tables.css):
+   - transform / position / z-index are pinned by global table rules
+     (`.rm-table-card .table tbody tr:hover` and the `:is(...)` rules
+     in tables.css, the latter with `transform: ... !important`), so
+     they are intentionally NOT re-declared here — leaving them to
+     those rules reproduces the original computed values exactly
+     (idle transform `none`, hover `translateY(-2px)`, position
+     `relative`, z-index `auto`/`2`).
+   - background-color for a SELECTED row must stay untouched on hover
+     (the old handler skipped it when `selected`), so it is only set
+     for unselected rows.
+   - Specificity is raised locally so our :hover rules win over
+     `.rm-table-card .table tbody tr:hover` (0,3,2) without !important.
+   ============================================================ */
+
+/* Neutral marker: values only, no direct visual effect on its own. */
+.bravo-inv-row {
+  --bravo-inv-shadow-selected-idle: inset 0 0 0 1px var(--mot-rgba-37-99-235-0-35);
+  --bravo-inv-shadow-selected-hover: inset 0 0 0 1px var(--mot-rgba-37-99-235-0-35), var(--shadow-md);
+  --bravo-inv-shadow-hover: var(--shadow-md);
+  --bravo-inv-border-selected: 4px solid var(--mot-c-2563eb);
+  --bravo-inv-border-hover: 4px solid var(--sc, var(--mot-c-4f46e5));
+  --bravo-inv-bg-hover: var(--surface-hover);
+}
+
+/* Selected idle — was the inline style on the <tr>. */
+html body .bravo-inv-row.bravo-inv-row[data-selected='true'] {
+  border-left: var(--bravo-inv-border-selected);
+  box-shadow: var(--bravo-inv-shadow-selected-idle);
+}
+
+/* Unselected hover — was the !selected branch of onMouseEnter. */
+html body .bravo-inv-row.bravo-inv-row[data-selected='false']:hover {
+  background-color: var(--bravo-inv-bg-hover);
+  border-left: var(--bravo-inv-border-hover);
+  box-shadow: var(--bravo-inv-shadow-hover);
+}
+
+/* Selected hover — box-shadow only; bg/border keep their idle values. */
+html body .bravo-inv-row.bravo-inv-row[data-selected='true']:hover {
+  box-shadow: var(--bravo-inv-shadow-selected-hover);
+}
+
+
+/* ——— _scratch-c13.css ——— */
+/* ============================================================
+   BRAVO — Batch C13: ProductionView.tsx (row hover)
+   ------------------------------------------------------------
+   طبقة hover بـ CSS فقط بدل معالجات onMouseEnter/onMouseLeave
+   التي كانت تكتب القيم مباشرة على e.currentTarget.style.
+   القيم المحسوبة في السكون (idle) وفي المرور (hover) مطابقة
+   بالظبط للأصل، لكلٍّ من الصفوف المُحدَّدة وغير المُحدَّدة.
+
+   • الصف المُحدَّد يحتفظ بخلفيته عبر الـ inline style الأصلي
+     (var(--mot-rgba-13-148-136-0-08)) — لذلك لا نلمس background-color له.
+   • الصف غير المُحدَّد يأخذ var(--surface-hover) عند المرور.
+   • باقي القيم (transform / box-shadow / border-left / position /
+     z-index) متطابقة للحالتين وتُضبط هنا عبر :hover.
+   • كل الألوان قيم ثابتة أو متغيرات CSS جاهزة (--shadow-md,
+     --sc, --surface-hover) فلا حاجة لتمرير خصائص مخصصة من JSX.
+   لا تعديل على motion.css / tokens.css.
+   ============================================================ */
+
+
+/* خلفية المرور للصفوف غير المُحدَّدة فقط.
+   المُحدَّدة تظل بخلفيتها المُحدَّدة (inline style) كما كانت. */
+html body .table tbody tr.bravo-prod-row.bravo-prod-row[data-selected='false']:hover {
+  background-color: var(--surface-hover);
+}
+
+
+/* ——— _scratch-c14.css ——— */
+/* ============================================================
+   _scratch-c14.css — طبقة hover بـ CSS فقط لـ UnitChips في
+   RawMaterialForm.tsx (نموذج إضافة/تعديل وحدة قياس).
+
+   قيمة المرور مشتقة من UNIT_SC (main/light) فتُمرَّر من المكوّن
+   كمتغيرات CSS مخصّصة؛ قيمة الوضع الافتراضى تُعرَّف هنا. الحالة
+   الافتراضية والحالة الواقفة متطابقتان حسابيًا مع النسخة الأصلية
+   اللي كانت تكتب borderColor/background مباشرة عبر DOM.
+   لا useState ولا onMouseEnter/onMouseLeave لهذا العنصر.
+   ============================================================ */
+
+/* خيارات الوحدة — الخصوصية مرفوعة لتفادي قواعد `[data-section] button`
+   العامة. المتغيرات --bg/--border تُقرأ من inline style على الزر، فيبقى
+   التعريف الافتراضي هنا ويتبدّل قيمة عند المرور فقط للخيار غير المختار
+   (الخيار المختار يملك قيم inline مباشرة فلا يتأثر بالمرور). */
+html body .bravo-rm-unit-chip.bravo-rm-unit-chip {
+  --bravo-rm-unit-chip-bg: var(--mot-c-ffffff);
+  --bravo-rm-unit-chip-border: var(--mot-c-93c5fd);
+}
+html body .bravo-rm-unit-chip.bravo-rm-unit-chip:hover {
+  --bravo-rm-unit-chip-bg: var(--bravo-rm-unit-chip-light);
+  --bravo-rm-unit-chip-border: var(--bravo-rm-unit-chip-main);
+}
+
+
+/* ============================================================
+   BRAVO — الدفعة D: حالات hover/idle للمكوّنات المتبقية
+   (UnitsManager / CurrenciesManager / SectionPage / ProductCard)
+   نُقلت من useState/معالجات DOM مباشرة إلى CSS فقط.
+   ============================================================ */
+
+
+/* ——— _scratch-d1.css ——— */
+/* ============================================================
+   BRAVO — _scratch-d1.css (الدفعة D1)
+   حالات hover/idle لـ UnitsManagerView.tsx بـ CSS فقط.
+   الألوان المشتقة من ثابت SC تُمرَّر من المكوّن كمتغيرات CSS
+   مخصّصة inline، ومنطق الحالات كله هنا. لا تعديل على motion.css.
+   ============================================================ */
+
+/* ——— أزرار اختيار فئة الوحدة ———
+   الزر النشط يحتفظ بنمطه inline كما هو ويُستبعد من المرور عبر
+   data-um-active='true'. الزر غير النشط يقرأ bg/border من
+   المتغيرين --um-cat-* فيتبدّلان هنا إلى --um-light / --um-main. */
+html body .bravo-um-cat-btn.bravo-um-cat-btn {
+  --um-cat-bg: var(--um-idle-bg, var(--mot-c-ffffff));
+  --um-cat-border: var(--um-idle-border, var(--mot-c-93c5fd));
+}
+html body .bravo-um-cat-btn.bravo-um-cat-btn:not([data-um-active='true']):hover {
+  --um-cat-bg: var(--um-light, var(--mot-c-eff6ff));
+  --um-cat-border: var(--um-main, var(--mot-c-3b82f6));
+}
+
+/* ——— صفوف الجدول ———
+   data-um-drag-active='true' يُوضع على كل الصفوف طوال مدة السحب،
+   فيُكبت المرور تمامًا كما كانت حالة `if (dragId) return`.
+   الخلفية الأساسية تقرأ --um-idle-bg (تتغير مع idx % 2) والمرور
+   يقرأ --um-softer مع شريط --um-bright. */
+html body .bravo-um-row.bravo-um-row {
+  background: var(--um-idle-bg, var(--mot-c-ffffff));
+  box-shadow: none;
+}
+html body .bravo-um-row.bravo-um-row:not([data-um-drag-active='true']):hover {
+  background: var(--um-softer, var(--mot-c-dbeafe));
+  box-shadow: inset 3px 0 0 0 var(--um-bright, var(--mot-c-60a5fa));
+}
+
+/* ——— زرا «تعديل» و«حذف» ———
+   الخلفية مثبّتة في الحالتين (كان onMouseEnter/Leave يعيدان كتابة
+   نفس القيمة inline). --btn-c يبقى كما هو لظل .rm-action-btn. */
+html body .bravo-um-edit.bravo-um-edit {
+  background: var(--um-action-bg, var(--mot-c-2563eb));
+}
+html body .bravo-um-edit.bravo-um-edit:hover {
+  background: var(--um-action-bg, var(--mot-c-2563eb));
+}
+html body .bravo-um-delete.bravo-um-delete {
+  background: var(--um-action-bg, var(--mot-c-dc2626));
+}
+html body .bravo-um-delete.bravo-um-delete:hover {
+  background: var(--um-action-bg, var(--mot-c-dc2626));
+}
+
+
+/* ——— _scratch-d2.css ——— */
+/* ============================================================
+   BRAVO — الدفعة D2: حالات hover/idle لـ CurrenciesManagerView
+   ------------------------------------------------------------
+   المنطق كله هنا في CSS؛ المكوّن يمرّر فقط الألوان المشتقة من SC
+   كـ CSS custom properties inline. لا لمس لـ motion.css.
+   الخصوصية مرفوعة بـ html body محليًا لهذه الـ markers فقط.
+   ============================================================ */
+
+/* 1) أزرار اختيار العملة/الفئة (Chips)
+   الحالة active تبقى بأسلوبها Inline كما هي — تُستبعد هنا صراحةً. */
+html body .bravo-cm-cat-btn:not(.bravo-cm-cat-btn--active) {
+  background: var(--cm-idle-bg, var(--mot-c-ffffff));
+  border-color: var(--cm-idle-border, var(--cm-soft, var(--mot-c-fde68a)));
+}
+
+html body .bravo-cm-cat-btn:not(.bravo-cm-cat-btn--active):hover {
+  background: var(--cm-light, var(--mot-c-fffbeb));
+  border-color: var(--cm-main, var(--mot-c-d97706));
+}
+
+/* 2) صفوف الجدول أثناء السحب/الوقوف
+   --cm-idle-bg يحمل لون idx % 2 (فردي = SC.light، زوجي = أبيض).
+   وجود .bravo-cm-row--dragging يمنع أي تأثير hover أثناء السحب،
+   تمامًا كما كان يفعل «if (dragId) return» في المعالج القديم،
+   وظلّ السحب (overId/dragId) يظل inline في المكوّن ولا يتأثر هنا. */
+html body .bravo-cm-row {
+  background: var(--cm-idle-bg, var(--mot-c-ffffff));
+  box-shadow: none;
+}
+
+html body .bravo-cm-row:not(.bravo-cm-row--dragging):hover {
+  background: var(--cm-softer, var(--mot-c-fef3c7));
+  box-shadow: inset 3px 0 0 0 var(--cm-bright, var(--mot-c-f59e0b));
+}
+
+/* 3) زر «تعيين كعملة البرنامج»: SC.bright → SC.main عند الوقوف */
+html body .bravo-cm-default-btn {
+  background: var(--cm-bright, var(--mot-c-f59e0b));
+}
+
+html body .bravo-cm-default-btn:hover {
+  background: var(--cm-main, var(--mot-c-d97706));
+}
+
+
+/* ——— _scratch-d3.css ——— */
+/* D3 — hover/idle لأزرار SectionPage (استيراد / تصدير / فلترة) بـ CSS فقط.
+   يُدمج لاحقًا في motion.css من قِبل المُشرف. لا يلمس lab-shine نفسه. */
+
+.bravo-sp-lab-action {
+  background: var(--mot-c-fff);
+  color: var(--mot-c-000);
+  transform: translateY(0);
+  box-shadow: none;
+  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, color var(--ds-t-0p3) ease-out;
+}
+
+.bravo-sp-lab-action:hover {
+  background: var(--sp-action-color);
+  color: var(--mot-c-fff);
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--sp-action-shadow);
+}
+
+
+/* ——— _scratch-d4.css ——— */
+/* ════════════════════════════════════════════════════════════════════
+   D4 — كارت المنتج (ProductCard.tsx)
+   كل تأثيرات المرور (hover) نُقلت من React إلى هذه الطبقة فقط.
+   القيم المشتقة من لون القسم تُمرَّر من المكوّن كـ CSS custom properties.
+   لا تعديل على motion.css — يُدمج هذا الملف يدويًا.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ——— الـ shell (كل التصاميم ١–١٤) ———
+   selected له أولوية على hover؛ transform يظل من قاعدة hover حتى في حالة selected. */
+html body .bravo-pc-card {
+  transform: none;
+  box-shadow: var(--pc-idle-shadow);
+  border: var(--pc-idle-border);
+  transition: transform var(--ds-t-0p45) cubic-bezier(.34, 1.56, .64, 1), box-shadow var(--ds-t-0p45),
+    border-color var(--ds-t-0p35);
+}
+html body .bravo-pc-card:hover {
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--pc-hover-shadow);
+  border: var(--pc-hover-border);
+}
+html body .bravo-pc-card[data-selected='true'],
+html body .bravo-pc-card[data-selected='true']:hover {
+  box-shadow: var(--pc-selected-shadow);
+  border: var(--pc-selected-border);
+}
+
+/* ——— طبقة اللمعة ———
+   عنصر زخرفي دائم الوجود (بدون marker): يُستهدف عبر aria-hidden + كونه أول ابن مباشر.
+   opacity: 0 في idle، ومع المرور تظهر الحركة shineSweep. */
+html body .bravo-pc-card > div[aria-hidden='true'] {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+html body .bravo-pc-card:hover > div[aria-hidden='true'] {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— تصميم ١: التركيبات الفاخرة ——— */
+
+/* الهالة الأرضية الضبابية خلف المنتج */
+html body .bravo-pc-card .bravo-pc-ground {
+  background: var(--pc-ground-idle);
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  transition: opacity var(--ds-duration-slow) ease, transform var(--ds-duration-slow) ease, filter var(--ds-duration-slow) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-ground {
+  background: var(--pc-ground-hover);
+  opacity: .7;
+  transform: translateX(-50%) scale(.9);
+}
+
+/* المنتج العائم — القيم تطابق السابق (الأنيميشن productFloat يظل كما هو) */
+html body .bravo-pc-card .bravo-pc-product {
+  filter: var(--pc-product-filter-idle);
+  transform: scale(1);
+  transition: filter var(--ds-duration-slow) ease, transform var(--ds-duration-slow) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-product {
+  filter: var(--pc-product-filter-hover);
+  transform: scale(1.08) translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+
+/* توهّج أرضي ملوّن بلون القسم */
+html body .bravo-pc-card .bravo-pc-ground-glow {
+  background: linear-gradient(180deg, var(--pc-glow-color), var(--ds-color-transparent));
+  width: 52%;
+  opacity: .5;
+  transition: opacity var(--ds-duration-slow) ease, width var(--ds-duration-bounce) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-ground-glow {
+  width: 60%;
+  opacity: .7;
+}
+
+/* الانعكاس الأول */
+html body .bravo-pc-card .bravo-pc-reflection {
+  transform: translateX(-50%) scale(1);
+  width: 46%;
+  opacity: .9;
+  transition: transform var(--ds-duration-bounce) ease, opacity var(--ds-duration-bounce) ease, width var(--ds-duration-bounce) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-reflection {
+  transform: translateX(-50%) scale(.7);
+  width: 34%;
+  opacity: .6;
+}
+
+/* الانعكاس الثاني (النواة) */
+html body .bravo-pc-card .bravo-pc-reflection-inner {
+  transform: translateX(-50%) scale(1);
+  opacity: .85;
+  transition: opacity var(--ds-duration-bounce) ease, transform var(--ds-duration-bounce) ease, width var(--ds-duration-bounce) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-reflection-inner {
+  transform: translateX(-50%) scale(.7);
+  opacity: .45;
+}
+
+/* ——— تصميم ٢: الموردين ——— حامل الأيقونة الدائري */
+html body .bravo-pc-card .bravo-pc-icon {
+  transform: scale(1);
+  transition: transform var(--ds-t-0p35) cubic-bezier(.34, 1.56, .64, 1);
+}
+html body .bravo-pc-card:hover .bravo-pc-icon {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+/* ——— تصميم ٣: البسيط النظيف ——— حاوية الإيموجي */
+html body .bravo-pc-card .bravo-pc-emoji {
+  transform: none;
+  transition: transform var(--ds-t-0p3) ease;
+}
+html body .bravo-pc-card:hover .bravo-pc-emoji {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+/* ملاحظة: حدود التصميمين ٤ و١٤ تُمرَّر كمتغيرات خاصة على الـ shell
+   (--pc-idle-border / --pc-hover-border / --pc-selected-border)،
+   فتُطبَّق عليها نفس قواعد الـ shell أعلاه دون قواعد إضافية. */
+
+/* ============================================================
+   New component states (ColorField / Chips / Tooltip)
+   Static styles live in components.css. Only states here.
+   ============================================================ */
+@media (hover: hover) {
+  .bravo-chip:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border));
+    transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  }
+  .bravo-color-tile:hover:not(:disabled) {
+    transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+  }
+  .bravo-tip:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.bravo-tip:focus-within::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bravo-chip:focus-visible,
+.bravo-color-tile:focus-visible {
+  outline: 2px solid var(--sc, var(--primary));
+  outline-offset: 2px;
+}
+/* ============================================================
+   حالات حقول الفورم — المصدر المركزي الوحيد
+   ------------------------------------------------------------
+   نُقلت من responsive-system.css (حيث كانت مكرّرة مع design-overrides).
+   أي تعديل هنا ينعكس على كل الحقول في كل الأقسام والصفحات.
+   الألوان تقرأ --sc فيُحدَّث التلقائيًا لكل قسم.
+   ============================================================ */
+/* التأثير على عنصر الإدخال الفعلي فقط */
+.input:hover, textarea.input:hover, select.input:hover,
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.lab-search-input):hover,
+textarea:not(.lab-search-input):hover, select:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 35%, var(--border)) !important;
+  /* بدون !important حتى تحافظ الخلفيات inline/المخصصة (شفاف أو ملون) على نفسها */
+  background: var(--grad-11);
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* Search fields on colored gradient bars are var(--ds-color-transparent) by design — never paint them var(--ds-color-white) */
+input.lab-search-input:hover, input.lab-search-input:focus, input.lab-search-input:focus-visible, input.lab-search-input:active {
+  background: var(--ds-color-transparent) !important;
+  border-color: var(--ds-color-transparent) !important;
+  color: var(--ds-color-white) !important;
+}
+/* التركيز على عنصر الإدخال الفعلي فقط — بحافة الخانة فقط */
+.input:focus, .input:focus-visible, textarea.input:focus, select.input:focus,
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.lab-search-input):focus,
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.lab-search-input):focus-visible,
+textarea:not(.lab-search-input):focus, textarea:focus-visible, select:focus, select:focus-visible {
+  outline: none !important;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--border)) !important;
+  /* بدون !important حتى تحافظ الخلفيات inline/المخصصة على نفسها */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--primary)) 6%, var(--ds-color-white)), var(--ds-color-white));
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* الضغط على الخانة الفعلية فقط: انكماش خفيف بدون ظل براني */
+.input:active, textarea.input:active, select.input:active,
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.lab-search-input):active,
+textarea:not(.lab-search-input):active, select:active {
+  transform: scale(0.995) !important;
+  box-shadow: none !important;
+}
+.input.input-error:focus, .input.input-error:focus-visible,
+input.input-error:focus, input.input-error:focus-visible,
+textarea.input-error:focus, textarea.input-error:focus-visible,
+select.input-error:focus, select.input-error:focus-visible {
+  border-color: var(--error, var(--ds-tone-out)) !important;
+  background: var(--ds-color-white) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* ============================================================
+   المصدر المركزي الوحيد لتأثير الوقوف العام لكل أزرار البرنامج
+   ------------------------------------------------------------
+   نُقلت هذه القواعد نصّيًا من src/app/globals/12-hover-unified.css.
+   عائلة الأزرار المُنسَّقة (.btn / .rm-action-btn / .hdr-action-btn …)
+   يبقى مصدر شكلها وتأثيرها src/design/badge-unified.css،
+   وهي تُحمَّل بعد هذا الملف وتفوز على القواعد العامة هنا.
+   ============================================================ */
+
+/* ===== توحيد تأثير الوقوف لكل أزرار البرنامج مثل أزرار المعمل (نسخ التركيبة / تصدير PDF / حفظ التركيبة) بالظبط =====
+   التأثير المرجعي: translateY(-4px) + ظل 0 8px 16px -4px بلون الزر + لمعة shineSweep + الأيقونة scale(1.1) rotate(6deg) */
+[data-section] button:not(:disabled),
+.btn:not(:disabled),
+.rm-action-btn:not(:disabled) {
+  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, color var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
+  will-change: transform;
+}
+[data-section] button:not(:disabled):hover,
+[data-section] a.sq-add-btn:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1))) !important;
+  filter: brightness(1.06);
+}
+[data-section] a.sq-add-btn {
+  transition: var(--ds-fx-lift-filter);
+  will-change: transform;
+}
+[data-section] button:not(:disabled):hover svg:first-child,
+[data-section] a.sq-add-btn:hover svg:first-child,
+[data-section] button:not(:disabled):hover .hdr-mini-icon,
+.btn:not(:disabled):hover svg:first-child,
+.rm-action-btn:not(:disabled):hover svg {
+  transform: scale(1.1) rotate(6deg);
+}
+[data-section] button:not(:disabled):active,
+.btn:not(:disabled):active,
+.rm-action-btn:not(:disabled):active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* لمعة shine خالصة بـ CSS لأي عنصر (أزرار div مثل استيراد/تصدير/فلترة في SectionPage):
+   أضف class="lab-shine" مع position/overflow وستظهر نفس لمعة أزرار المعمل عند الوقوف */
+.lab-shine { position: relative; overflow: hidden; }
+.lab-shine:hover::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--ds-shine-gradient);
+  animation: var(--ds-fx-shine);
+  pointer-events: none;
+  z-index: 1;
+}
+.lab-shine:hover svg {
+  transform: scale(1.1) rotate(6deg);
+}
+.lab-shine svg {
+  transition: transform var(--ds-t-0p3) ease-out;
+  will-change: transform;
+}
+
+/* ——— لوحة التحليلات: حالات المرور كلها هنا، بلا أنماط داخل المكوّن ——— */
+.bravo-analytics-bar:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  filter: var(--ds-filter-bright);
+}
+
+.bravo-analytics-rank li:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent));
+}

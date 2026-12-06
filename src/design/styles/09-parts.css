@@ -1,0 +1,4194 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 09-parts.css
+ * الأجزاء الموحّدة: القوائم · أسطح النماذج · الشارات · العملات · الأرقام · التمرير
+ * ----------------------------------------------------------------------------
+ * ⚠️ ملف مُولَّد آليًا — لا تُحرّره يدويًا.
+ * المصدر: scripts/css-system.manifest.json  ·  البناء: npm run css:system:build
+ * المصادر: design/dropdown-unified.css · design/extracted.css · design/form-surface.css · design/badge-unified.css · design/currency-gleam.css · design/numbers.css · design/scrollbar-unified.css
+ * ========================================================================== */
+/* ── src/design/dropdown-unified.css ─────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════
+   الطبقة الموحّدة لكل القوائم المنسدلة
+   ------------------------------------------------------------------
+   كل القوائم (Select / UnitSelect / ActionMenu / استيراد-تصدير /
+   منتقي المواد / منتقي التاريخ) اتولدت في document.body عبر portal،
+   فقواعدها لازم تكون عامة. الملف ده último ما يتحمّل في layout عشان
+   يفوز على 18-responsive-scrollbars والقواعد القديمة المتفرّقة.
+
+   الهدف: اسكرول بلون مختلف عن خلفية القائمة + نص أبيض في المنتصف
+   ومسافات منتظمة في كل القوائم من غير استثناءات.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---------- (1) خلفية القائمة: لون القسم، يخلي النص الأبيض مقروء ----------
+   شكل الاسكرول وتأثيراته بقوا في scrollbar-unified.css — المصدر الوحيد. */
+.select-popup.select-popup,
+.dtp-popup.dtp-popup {
+  --popup-accent: var(--sc, var(--primary, var(--dropdownunified-c-2563eb)));
+  background: linear-gradient(
+    180deg,
+    var(--popup-accent),
+    color-mix(in srgb, var(--popup-accent) 74%, var(--dropdownunified-c-0f172a))
+  ) !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  direction: rtl;
+}
+
+/* ---------- (3) نصوص الخيارات: بيضاء، في المنتصف، بتباعد واحد ---------- */
+.select-option.select-option,
+.bravo-unit-option.bravo-unit-option {
+  color: var(--dropdownunified-c-ffffff) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+  padding: var(--ds-shape-option-pad-y) var(--ds-shape-option-pad-x) !important;
+}
+.select-option-label {
+  text-align: center !important;
+}
+.select-option:hover,
+.select-option.selected,
+.select-option:disabled:hover,
+.select-option .select-option-label {
+  color: var(--dropdownunified-c-ffffff) !important;
+}
+/* الخيارات الخطرة تفضل مميزة بدرجة وردية فاتحة بدل الأحمر الداكن القديم */
+.select-option.action-menu-danger {
+  color: var(--dropdownunified-c-fecaca) !important;
+}
+.select-empty {
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-align: center !important;
+}
+.select-search-input {
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-align: center !important;
+}
+.select-search-input::placeholder {
+  color: var(--dropdownunified-rgba-255-255-255-0-75) !important;
+}
+
+/* ---------- (4) زر وحدة القياس: نص أبيض متوسط قبل الضغط وبعده ----------
+   قاعدة 15-template-gallery-fields.css كانت بفرض `color: var(--text-primary)
+   !important` و`justify-content: space-between` على الزر، فكان النص أسود
+   ومزاح.هنا بنغلبها بنفس الـspecificity + ترتيب التحميل، وبنستخدم grid
+   (عمود فاضي | النص | السهم) عشان النص يتوسط فعليًا جوه الزر مش بس text-align. */
+.unit-select.unit-select > .unit-select-trigger.unit-select-trigger {
+  --unit-trigger-accent: var(--sc, var(--primary, var(--dropdownunified-c-2563eb)));
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  justify-items: center !important;
+  text-align: center !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  background: linear-gradient(
+    180deg,
+    var(--unit-trigger-accent),
+    color-mix(in srgb, var(--unit-trigger-accent) 74%, var(--dropdownunified-c-0f172a))
+  ) !important;
+  border-color: color-mix(in srgb, var(--unit-trigger-accent) 70%, var(--dropdownunified-c-ffffff)) !important;
+  text-shadow: 0 1px 2px var(--dropdownunified-rgba-0-0-0-0-28) !important;
+}
+.unit-select.unit-select .unit-select-value.unit-select-value {
+  grid-column: 2;
+  justify-self: center !important;
+  text-align: center !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-shadow: 0 1px 2px var(--dropdownunified-rgba-0-0-0-0-28) !important;
+}
+.unit-select.unit-select .unit-select-chevron.unit-select-chevron {
+  grid-column: 3;
+  justify-self: end !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- (5) البحث المثبّت: ما يتداخلش مع الخيارات عند النزول ----------
+   .tinted-popup كان بيحط للبحث خلفية شفافة var(--dropdownunified-rgba-255-255-255-12)، فلما
+   القائمة تتنزّل الخيارات كانت تظهر من جوه حقل البحث وتتداخل مع كلماته.
+   خلفية صلبة بلون القائمة + حد سفلي وظل خفيف بيخلي البحث سطح مستقل:
+   الخيارات تطلع تحته بس ما تبانش من خلاله. */
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.select-search {
+  background: var(--popup-accent, var(--sc, var(--primary, var(--dropdownunified-c-2563eb)))) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--dropdownunified-rgba-255-255-255-0-32) !important;
+  border-radius: var(--ds-shape-radius) var(--ds-shape-radius) 0 0 !important;
+  box-shadow: 0 10px 16px -12px var(--dropdownunified-rgba-15-23-42-0-55) !important;
+  z-index: 5 !important;
+}
+
+/* ── src/design/extracted.css ─────────────────────────────────────────────── */
+/* classes مستخرجة آليًا من style={{...}} الثابتة — القيم منقولة حرفيًا. */
+/* الطبقة الموحّدة للقوائم المنسدلة — ملف مستقل ومستورد من هنا عشان يتحمّل
+   بعد كل طبقات globals/screens ويفوز على قواعد الاسكرول القديمة. */
+
+.si-supplier-card-1.si-supplier-card-1.si-supplier-card-1 {
+  position: absolute;
+  top: -30px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-full);
+  background: var(--suc-white-06);
+}
+
+.si-supplier-card-2.si-supplier-card-2.si-supplier-card-2 {
+  position: absolute;
+  bottom: -40px;
+  left: -15px;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--suc-white-04);
+}
+
+.si-supplier-card-3.si-supplier-card-3.si-supplier-card-3 {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r85);
+  width: 100%;
+}
+
+.si-supplier-card-4.si-supplier-card-4.si-supplier-card-4 {
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-r280);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.si-supplier-card-5.si-supplier-card-5.si-supplier-card-5 {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(1.02);
+}
+
+.si-supplier-card-6.si-supplier-card-6.si-supplier-card-6 {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.si-supplier-card-7.si-supplier-card-7.si-supplier-card-7 {
+  font-weight: 900;
+  font-size: var(--fs-r115);
+  color: var(--suc-white);
+  margin: 0;
+  line-height: 1.4;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.si-supplier-card-8.si-supplier-card-8.si-supplier-card-8 {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-r78);
+  color: var(--suc-white-70);
+  margin: calc(0.3rem * var(--density)) 0 0;
+}
+
+.si-supplier-card-9.si-supplier-card-9.si-supplier-card-9 {
+  padding: calc(0.9rem * var(--density)) calc(1.15rem * var(--density)) calc(1rem * var(--density));
+  border-top: 1.5px solid var(--suc-slate-200);
+}
+
+.si-supplier-card-10.si-supplier-card-10.si-supplier-card-10 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r50);
+  padding: calc(0.85rem * var(--density)) calc(1rem * var(--density));
+  border-top: 1.5px solid var(--suc-line);
+  background: linear-gradient(180deg, var(--suc-slate-50), var(--suc-surface-tint));
+}
+
+.si-tbv-1.si-tbv-1.si-tbv-1 {
+  margin: 0;
+}
+
+.si-tbv-2.si-tbv-2.si-tbv-2 {
+  font-weight: 900;
+  font-size: var(--fs-r92);
+  color: var(--tbv-black);
+  margin: 0;
+}
+
+.si-tbv-3.si-tbv-3.si-tbv-3 {
+  font-weight: 700;
+  color: var(--tbv-black);
+  line-height: 1.9;
+}
+
+.si-tbv-4.si-tbv-4.si-tbv-4 {
+  color: var(--ds-theme-text-secondary);
+}
+
+.si-tbv-5.si-tbv-5.si-tbv-5 {
+  color: var(--tbv-red-600);
+}
+
+.si-tbv-6.si-tbv-6.si-tbv-6 {
+  color: var(--tbv-amber-700);
+}
+
+.si-pkgv-1.si-pkgv-1.si-pkgv-1 {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.si-pkgv-2.si-pkgv-2.si-pkgv-2 {
+  position: absolute;
+  top: -30px;
+  right: -20px;
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-full);
+  background: var(--pkg-white-06);
+}
+
+.si-pkgv-3.si-pkgv-3.si-pkgv-3 {
+  position: absolute;
+  bottom: -40px;
+  left: -15px;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: var(--pkg-white-04);
+}
+
+.si-pkgv-4.si-pkgv-4.si-pkgv-4 {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r85);
+  width: 100%;
+}
+
+.si-pkgv-5.si-pkgv-5.si-pkgv-5 {
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: var(--ds-fx-transform);
+}
+
+.si-pkgv-6.si-pkgv-6.si-pkgv-6 {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(1.02) drop-shadow(0 6px 12px var(--pkg-slate-900-28));
+}
+
+.si-pkgv-7.si-pkgv-7.si-pkgv-7 {
+  color: var(--pkg-white);
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 8px var(--pkg-black-30));
+}
+
+.si-pkgv-8.si-pkgv-8.si-pkgv-8 {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.si-pkgv-9.si-pkgv-9.si-pkgv-9 {
+  font-weight: 900;
+  font-size: var(--fs-r115);
+  color: var(--pkg-white);
+  margin: 0;
+  line-height: 1.4;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.si-pkgv-10.si-pkgv-10.si-pkgv-10 {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-r78);
+  color: var(--pkg-white-70);
+  margin: calc(0.3rem * var(--density)) 0 0;
+}
+
+.si-pkgv-11.si-pkgv-11.si-pkgv-11 {
+  padding: calc(0.9rem * var(--density)) calc(1.15rem * var(--density)) calc(1rem * var(--density));
+  border-top: 1.5px solid var(--pkg-slate-200);
+}
+
+.si-pkgv-12.si-pkgv-12.si-pkgv-12 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r50);
+  padding: calc(0.85rem * var(--density)) calc(1rem * var(--density));
+  border-top: 1.5px solid var(--pkg-line);
+  background: linear-gradient(180deg, var(--pkg-slate-50), var(--pkg-surface-tint));
+}
+
+.si-pkgv-13.si-pkgv-13.si-pkgv-13 {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+}
+
+.si-pkgv-14.si-pkgv-14.si-pkgv-14 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.si-pkgv-15.si-pkgv-15.si-pkgv-15 {
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+
+.si-pdv-1.si-pdv-1.si-pdv-1 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r55);
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.si-pdv-2.si-pdv-2.si-pdv-2 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r45);
+  flex-wrap: wrap;
+}
+
+.si-pdv-3.si-pdv-3.si-pdv-3 {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--rad-12);
+  object-fit: contain;
+  background: var(--pdv-white);
+  border: 2px solid var(--pdv-amber-400);
+  flex-shrink: 0;
+}
+
+.si-pdv-4.si-pdv-4.si-pdv-4 {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--rad-12);
+  display: grid;
+  place-items: center;
+  background: var(--pdv-white);
+  border: 2px solid var(--pdv-amber-400);
+  font-size: var(--fs-r130);
+  flex-shrink: 0;
+}
+
+.si-pdv-5.si-pdv-5.si-pdv-5 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r40);
+  width: 100%;
+}
+
+.si-pdv-6.si-pdv-6.si-pdv-6 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r15);
+  padding: calc(.55rem * var(--density)) calc(.7rem * var(--density));
+  border-radius: calc(.8rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(145deg,var(--pdv-cream),var(--pdv-amber-50));
+  border: 1.5px dashed var(--pdv-amber-300);
+}
+
+.si-pdv-7.si-pdv-7.si-pdv-7 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r50);
+  padding: calc(.85rem * var(--density)) calc(1rem * var(--density));
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  border: 2px solid var(--pdv-amber-300);
+  background: linear-gradient(145deg,var(--pdv-amber-50),var(--pdv-amber-100));
+}
+
+.si-pdv-8.si-pdv-8.si-pdv-8 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r75);
+  font-size: var(--fs-r80);
+  font-weight: 800;
+  color: var(--pdv-c-78350f);
+  border-bottom: 1px dashed var(--pdv-amber-600-25);
+  padding-bottom: calc(0.25rem * var(--density));
+}
+
+.si-pdv-9.si-pdv-9.si-pdv-9 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+}
+
+.si-pdv-10.si-pdv-10.si-pdv-10 {
+  color: var(--pdv-amber-700);
+}
+
+.si-pdv-11.si-pdv-11.si-pdv-11 {
+  margin: calc(0.25rem * var(--density)) 0 0;
+  font-weight: 900;
+  font-size: var(--fs-r80);
+  color: var(--pdv-amber-700);
+}
+
+.si-pdv-12.si-pdv-12.si-pdv-12 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r75);
+  font-size: var(--fs-r78);
+  font-weight: 800;
+  color: var(--pdv-c-78350f);
+}
+
+.si-pdv-13.si-pdv-13.si-pdv-13 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r125);
+}
+
+.si-pdv-14.si-pdv-14.si-pdv-14 {
+  flex-wrap: wrap;
+}
+
+.si-pdv-15.si-pdv-15.si-pdv-15 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--rad-9);
+  background: var(--pdv-white);
+}
+
+.si-pdv-16.si-pdv-16.si-pdv-16 {
+  font-size: var(--fs-r135);
+  line-height: 1;
+}
+
+.si-pdv-17.si-pdv-17.si-pdv-17 {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.si-pdv-18.si-pdv-18.si-pdv-18 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r65);
+}
+
+.si-pdv-19.si-pdv-19.si-pdv-19 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  flex-wrap: wrap;
+}
+
+.si-pdv-20.si-pdv-20.si-pdv-20 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r60);
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.si-pdv-21.si-pdv-21.si-pdv-21 {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rad-13);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg,var(--pdv-amber-400),var(--pdv-amber-600));
+  border: 2px solid var(--pdv-amber-300);
+  color: var(--pdv-white);
+  flex-shrink: 0;
+}
+
+.si-pdv-22.si-pdv-22.si-pdv-22 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.si-pdv-23.si-pdv-23.si-pdv-23 {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  flex-wrap: wrap;
+}
+
+.si-pdv-24.si-pdv-24.si-pdv-24 {
+  margin-inline-start: auto;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.si-psd-1.si-psd-1.si-psd-1 {
+  text-align: left;
+}
+
+.si-psd-2.si-psd-2.si-psd-2 {
+  font-size: var(--fs-r95);
+}
+
+.si-psd-3.si-psd-3.si-psd-3 {
+  color: var(--pr-white-85);
+  margin-top: calc(0.125rem * var(--density));
+}
+
+.si-psd-4.si-psd-4.si-psd-4 {
+  font-size: var(--fs-r60);
+  color: var(--muted);
+}
+
+.si-psd-5.si-psd-5.si-psd-5 {
+  color: var(--sc-deep);
+}
+
+.si-pod-1.si-pod-1.si-pod-1 {
+  text-align: left;
+  flex: 0 0 auto;
+}
+
+.si-pod-2.si-pod-2.si-pod-2 {
+  font-size: var(--fs-r82);
+  font-weight: 900;
+  color: var(--sc);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.si-pod-3.si-pod-3.si-pod-3 {
+  text-align: right;
+}
+
+.si-hpg-1.si-hpg-1.si-hpg-1 {
+  height: 360px;
+  position: relative;
+  overflow: hidden;
+}
+
+.si-hpg-2.si-hpg-2.si-hpg-2 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.si-hpg-3.si-hpg-3.si-hpg-3 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, var(--hp-black-30), var(--ds-color-transparent));
+  pointer-events: none;
+}
+
+.si-hpg-4.si-hpg-4.si-hpg-4 {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 4;
+}
+
+.si-hpg-5.si-hpg-5.si-hpg-5 {
+  font-weight: 900;
+  font-size: var(--fs-r220);
+  color: var(--hp-white);
+  margin: 0;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px var(--hp-black-40);
+  letter-spacing: -0.02em;
+}
+
+.si-hpg-6.si-hpg-6.si-hpg-6 {
+  font-weight: 600;
+  font-size: var(--fs-r100);
+  color: var(--hp-white-85);
+  margin: calc(0.3rem * var(--density)) 0 0 0;
+  text-shadow: 0 1px 6px var(--hp-black-30);
+}
+
+.si-hpg-7.si-hpg-7.si-hpg-7 {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: var(--hp-white-20);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--hp-white-30);
+  border-radius: var(--rad-pill);
+  padding: calc(0.5rem * var(--density)) calc(1.2rem * var(--density));
+  color: var(--hp-white);
+  font-weight: 800;
+  font-size: var(--fs-r90);
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  z-index: 4;
+}
+
+.si-hpg-8.si-hpg-8.si-hpg-8 {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--hp-white-20);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--hp-white-30);
+  border-radius: var(--rad-pill);
+  padding: calc(0.5rem * var(--density)) calc(1rem * var(--density));
+  color: var(--hp-green-400);
+  font-weight: 900;
+  font-size: var(--fs-r90);
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  z-index: 4;
+}
+
+.si-hpg-9.si-hpg-9.si-hpg-9 {
+  padding: calc(2rem * var(--density));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.2rem * var(--density));
+}
+
+.si-hpg-10.si-hpg-10.si-hpg-10 {
+  font-weight: 600;
+  font-size: var(--fs-r100);
+  color: var(--hp-slate-600);
+  line-height: 1.8;
+  margin: 0;
+}
+
+.si-hpg-11.si-hpg-11.si-hpg-11 {
+  display: flex;
+  gap: var(--gap-r100);
+}
+
+.si-hpg-12.si-hpg-12.si-hpg-12 {
+  font-weight: 700;
+  font-size: var(--fs-r85);
+  color: var(--hp-slate-500);
+}
+
+.si-hpg-13.si-hpg-13.si-hpg-13 {
+  margin-top: calc(0.5rem * var(--density));
+  padding: calc(1rem * var(--density));
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  font-weight: 800;
+  font-size: var(--fs-r115);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r75);
+}
+
+.si-hpg-14.si-hpg-14.si-hpg-14 {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(1rem * var(--density)) calc(2rem * var(--density));
+  background: var(--hp-white-70);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--hp-violet-700-10);
+}
+
+.si-hpg-15.si-hpg-15.si-hpg-15 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r80);
+  padding: calc(0.5rem * var(--density)) calc(1.2rem * var(--density));
+  border-radius: var(--rad-pill);
+  background: linear-gradient(135deg, var(--hp-violet-600), var(--hp-violet-700));
+  color: var(--hp-white);
+  font-weight: 800;
+  font-size: var(--fs-r100);
+  box-shadow: 0 4px 14px -2px var(--hp-violet-700-30);
+  cursor: pointer;
+}
+
+.si-hpg-16.si-hpg-16.si-hpg-16 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r100);
+}
+
+.si-hpg-17.si-hpg-17.si-hpg-17 {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rad-12);
+  border: 1.5px solid var(--hp-violet-700-15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.si-hpg-18.si-hpg-18.si-hpg-18 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(2rem * var(--density)) calc(2rem * var(--density)) calc(1rem * var(--density)) calc(2rem * var(--density));
+  gap: calc(2.5rem * var(--density));
+}
+
+.si-hpg-19.si-hpg-19.si-hpg-19 {
+  text-align: center;
+  max-width: 700px;
+}
+
+.si-hpg-20.si-hpg-20.si-hpg-20 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r100);
+  margin-bottom: calc(1rem * var(--density));
+  padding: calc(0.7rem * var(--density)) calc(1.8rem * var(--density));
+  border-radius: var(--rad-pill);
+  background: linear-gradient(135deg, var(--hp-violet-600), var(--hp-violet-700));
+  color: var(--hp-white);
+  font-weight: 800;
+  font-size: var(--fs-r100);
+  box-shadow: 0 4px 14px -2px var(--hp-violet-700-30);
+}
+
+.si-hpg-21.si-hpg-21.si-hpg-21 {
+  font-weight: 900;
+  font-size: var(--fs-r320);
+  line-height: 1.2;
+  background: linear-gradient(135deg, var(--hp-violet-700), var(--hp-violet-600), var(--hp-violet-500));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: var(--ds-color-transparent);
+  margin: 0 0 calc(0.75rem * var(--density)) 0;
+}
+
+.si-hpg-22.si-hpg-22.si-hpg-22 {
+  font-weight: 600;
+  font-size: var(--fs-r120);
+  color: var(--ds-theme-text-secondary);
+  margin: 0;
+}
+
+.si-hpg-23.si-hpg-23.si-hpg-23 {
+  display: grid;
+  gap: calc(2rem * var(--density));
+  max-width: 1400px;
+  width: 100%;
+}
+
+.si-hpg-24.si-hpg-24.si-hpg-24 {
+  text-align: center;
+  padding: calc(1.5rem * var(--density)) calc(2rem * var(--density));
+  border-top: 1px solid var(--hp-violet-700-08);
+}
+
+.si-hpg-25.si-hpg-25.si-hpg-25 {
+  font-weight: 600;
+  font-size: var(--fs-r90);
+  color: color-mix(in srgb, var(--ds-theme-text-secondary) 78%, var(--ds-theme-text-muted));
+  margin: 0;
+}
+
+.si-formula-lab-1.si-formula-lab-1.si-formula-lab-1 {
+  background: var(--grad-7);
+}
+
+.si-formula-lab-2.si-formula-lab-2.si-formula-lab-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  align-items: stretch;
+  gap: calc(1rem * var(--density)) calc(1.1rem * var(--density));
+  padding: calc(.25rem * var(--density)) 0 calc(1.1rem * var(--density));
+  margin-bottom: calc(1.1rem * var(--density));
+  border-bottom: 1px solid var(--fl-stone-200);
+}
+
+.si-formula-lab-3.si-formula-lab-3.si-formula-lab-3 {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-r90);
+  min-width: 0;
+  padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
+  border-radius: var(--rad-18);
+  background: var(--grad-13);
+  border: 1.5px solid var(--fl-amber-200);
+  box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
+}
+
+.si-formula-lab-4.si-formula-lab-4.si-formula-lab-4 {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--rad-18);
+  flex-shrink: 0;
+  align-self: center;
+  background: var(--fl-white);
+  border: 2px solid var(--fl-amber-400);
+  box-shadow: 0 8px 18px -10px var(--fl-amber-600-55);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.si-formula-lab-5.si-formula-lab-5.si-formula-lab-5 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: calc(5px * var(--density));
+}
+
+.si-formula-lab-6.si-formula-lab-6.si-formula-lab-6 {
+  font-size: var(--fs-r220);
+}
+
+.si-formula-lab-7.si-formula-lab-7.si-formula-lab-7 {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.si-formula-lab-8.si-formula-lab-8.si-formula-lab-8 {
+  margin: 0;
+  font-weight: 900;
+  font-size: var(--fs-r95);
+  color: var(--fl-orange-800);
+}
+
+.si-formula-lab-9.si-formula-lab-9.si-formula-lab-9 {
+  margin: calc(0.125rem * var(--density)) 0 calc(0.5rem * var(--density));
+  font-weight: 700;
+  font-size: var(--fs-r76);
+  line-height: 1.5;
+  color: var(--fl-amber-700);
+}
+
+.si-formula-lab-10.si-formula-lab-10.si-formula-lab-10 {
+  display: flex;
+  gap: var(--gap-r45);
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: calc(0.15rem * var(--density));
+}
+
+.si-formula-lab-11.si-formula-lab-11.si-formula-lab-11 {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-r85);
+  min-width: 0;
+  padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
+  border-radius: var(--rad-18);
+  background: var(--grad-13);
+  border: 1.5px solid var(--fl-amber-200);
+  box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
+}
+
+.si-formula-lab-12.si-formula-lab-12.si-formula-lab-12 {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rad-13);
+  background: var(--fl-orange-100);
+  border: 1.5px solid var(--fl-amber-200);
+  color: var(--fl-amber-700);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.si-formula-lab-13.si-formula-lab-13.si-formula-lab-13 {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap-r60);
+  min-width: 0;
+  padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
+  border-radius: var(--rad-18);
+  background: var(--grad-13);
+  border: 1.5px solid var(--fl-amber-200);
+  box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
+}
+
+.si-formula-lab-14.si-formula-lab-14.si-formula-lab-14 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r60);
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: calc(.55rem * var(--density)) calc(.65rem * var(--density));
+  border-radius: var(--rad-16);
+  background: linear-gradient(145deg, var(--fl-green-50), var(--fl-green-100));
+  border: 1.5px solid var(--fl-c-a7f3d0);
+  cursor: default;
+  transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease;
+}
+
+.si-formula-lab-15.si-formula-lab-15.si-formula-lab-15 {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--rad-14);
+  background: linear-gradient(145deg, var(--fl-emerald-500), var(--fl-emerald-700));
+  border: 1.5px solid var(--fl-white);
+  color: var(--fl-white);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p25) ease;
+}
+
+.si-formula-lab-16.si-formula-lab-16.si-formula-lab-16 {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r30);
+  align-items: flex-start;
+}
+
+.si-formula-lab-17.si-formula-lab-17.si-formula-lab-17 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r30);
+  padding: calc(.18rem * var(--density)) calc(.6rem * var(--density));
+  border-radius: var(--rad-pill);
+  border: 1.5px solid var(--fl-emerald-300);
+  color: var(--fl-emerald-800);
+  font-size: var(--fs-r70);
+  font-weight: 900;
+  white-space: nowrap;
+  transition: var(--ds-fx-quick-bg);
+}
+
+.si-formula-lab-18.si-formula-lab-18.si-formula-lab-18 {
+  margin: 0;
+  max-width: 100%;
+  font-weight: 900;
+  font-size: var(--fs-r98);
+  line-height: 1.4;
+  color: var(--fl-emerald-800);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.si-formula-lab-19.si-formula-lab-19.si-formula-lab-19 {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: calc(.12rem * var(--density)) calc(.55rem * var(--density));
+  border-radius: var(--rad-pill);
+  border: 1.5px solid var(--fl-c-a7f3d0);
+  color: var(--fl-emerald-700);
+  font-size: var(--fs-r72);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: var(--ds-fx-quick-bg);
+}
+
+.si-formula-lab-20.si-formula-lab-20.si-formula-lab-20 {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--rad-12);
+  background: var(--fl-orange-50);
+  border: 1.5px solid var(--fl-amber-200);
+  color: var(--fl-amber-700);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.si-formula-lab-21.si-formula-lab-21.si-formula-lab-21 {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r35);
+  align-items: flex-start;
+  flex: 1 1 auto;
+}
+
+.si-formula-lab-22.si-formula-lab-22.si-formula-lab-22 {
+  margin: 0;
+  font-weight: 900;
+  font-size: var(--fs-r85);
+  color: var(--fl-orange-800);
+}
+
+.si-formula-lab-23.si-formula-lab-23.si-formula-lab-23 {
+  border-radius: var(--r-base-22);
+  overflow: hidden;
+  background: var(--fl-orange-50);
+  border: 1.5px solid var(--fl-sand);
+  border-top: 4px solid var(--fl-amber-600);
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--ds-t-0p45) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p45), border-color var(--ds-t-0p35);
+}
+
+.si-formula-lab-24.si-formula-lab-24.si-formula-lab-24 {
+  order: 1;
+  padding: calc(1.1rem * var(--density)) calc(1.1rem * var(--density)) calc(.5rem * var(--density));
+  border-bottom: 1.5px dashed var(--fl-sand);
+}
+
+.si-formula-lab-25.si-formula-lab-25.si-formula-lab-25 {
+  font-size: var(--fs-r100);
+  color: var(--fl-orange-800);
+  font-weight: 900;
+}
+
+.si-formula-lab-26.si-formula-lab-26.si-formula-lab-26 {
+  height: 6.2rem;
+  display: flex;
+}
+
+.si-formula-lab-27.si-formula-lab-27.si-formula-lab-27 {
+  min-width: 0;
+  order: 3;
+}
+
+.si-formula-lab-28.si-formula-lab-28.si-formula-lab-28 {
+  height: 5.6rem;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.si-formula-lab-29.si-formula-lab-29.si-formula-lab-29 {
+  min-width: 0;
+  order: 2;
+}
+
+.si-formula-lab-30.si-formula-lab-30.si-formula-lab-30 {
+  height: 5.6rem;
+  display: flex;
+}
+
+.si-formula-lab-31.si-formula-lab-31.si-formula-lab-31 {
+  min-width: 0;
+  order: 1;
+}
+
+.si-formula-lab-32.si-formula-lab-32.si-formula-lab-32 {
+  min-width: 0;
+  order: 4;
+}
+
+.si-formula-lab-33.si-formula-lab-33.si-formula-lab-33 {
+  grid-column: 1 / -1;
+  order: 5;
+  padding-top: calc(0.15rem * var(--density));
+}
+
+.si-formula-lab-34.si-formula-lab-34.si-formula-lab-34 {
+  order: 3;
+  margin: calc(1.2rem * var(--density)) calc(1.1rem * var(--density)) calc(1.5rem * var(--density));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r50);
+  padding: calc(.7rem * var(--density)) calc(.85rem * var(--density));
+}
+
+.si-formula-lab-35.si-formula-lab-35.si-formula-lab-35 {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--fs-r90);
+  color: var(--fl-white);
+  line-height: 1.7;
+  text-align: center;
+  text-shadow: 0 1px 2px var(--fl-c-78350f-40);
+}
+
+.si-formula-lab-36.si-formula-lab-36.si-formula-lab-36 {
+  display: flex;
+  height: 6px;
+  background: var(--fl-amber-600);
+}
+
+.si-formula-lab-37.si-formula-lab-37.si-formula-lab-37 {
+  background: linear-gradient(145deg,var(--fl-red-500),var(--fl-red-700));
+  color: var(--fl-white);
+  border: 1.5px solid var(--fl-white-25);
+  box-shadow: 0 14px 36px -14px var(--fl-red-700-85);
+  transition: box-shadow var(--ds-t-0p35) ease, border var(--ds-t-0p35) ease;
+}
+
+.si-formula-lab-38.si-formula-lab-38.si-formula-lab-38 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  box-shadow: 0 4px 10px -3px var(--fl-black-30);
+}
+
+.si-formula-lab-39.si-formula-lab-39.si-formula-lab-39 {
+  text-shadow: 0 1px 3px var(--fl-black-30);
+}
+
+.si-formula-lab-40.si-formula-lab-40.si-formula-lab-40 {
+  text-shadow: 0 1px 2px var(--fl-black-30);
+}
+
+.si-formula-lab-41.si-formula-lab-41.si-formula-lab-41 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  border-radius: calc(.9rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--fl-amber-250);
+  background: var(--grad-7);
+  padding: 0 calc(.9rem * var(--density));
+  transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease;
+}
+
+.si-formula-lab-42.si-formula-lab-42.si-formula-lab-42 {
+  color: var(--fl-orange-800);
+}
+
+.si-formula-lab-43.si-formula-lab-43.si-formula-lab-43 {
+  max-width: 980px;
+  max-height: min(560px, 55vh);
+  overflow-y: auto;
+  padding: calc(2px * var(--density)) calc(4px * var(--density)) calc(18px * var(--density));
+  scroll-padding-bottom: 18px;
+}
+
+.si-formula-lab-44.si-formula-lab-44.si-formula-lab-44 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r85);
+  flex-wrap: wrap;
+  width: 100%;
+  padding: calc(0.9rem * var(--density)) calc(1rem * var(--density));
+  background: var(--fl-white);
+  border: 2px solid var(--fl-amber-600);
+  border-radius: var(--rad-18);
+  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.si-formula-lab-45.si-formula-lab-45.si-formula-lab-45 {
+  background: linear-gradient(135deg, var(--fl-amber-400), var(--fl-amber-600));
+  border: 1.5px solid var(--fl-amber-200);
+  box-shadow: 0 4px 10px -4px var(--fl-c-78350f-50);
+  font-size: var(--fs-r150);
+  overflow: hidden;
+}
+
+.si-formula-lab-46.si-formula-lab-46.si-formula-lab-46 {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--fl-white);
+}
+
+.si-formula-lab-47.si-formula-lab-47.si-formula-lab-47 {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.si-formula-lab-48.si-formula-lab-48.si-formula-lab-48 {
+  font-weight: 900;
+  font-size: var(--fs-r135);
+  color: var(--fl-c-78350f);
+  margin: 0;
+  white-space: normal;
+  line-height: 1.6;
+}
+
+.si-formula-lab-49.si-formula-lab-49.si-formula-lab-49 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r45);
+  flex-wrap: wrap;
+  margin-top: calc(0.3rem * var(--density));
+  width: fit-content;
+}
+
+.si-formula-lab-50.si-formula-lab-50.si-formula-lab-50 {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-weight: 900;
+  font-size: var(--fs-r80);
+  color: var(--fl-white);
+  background: var(--grad-7);
+  border: 1.5px solid var(--fl-amber-250);
+  border-radius: var(--rad-full);
+  padding: calc(.15rem * var(--density)) calc(.75rem * var(--density));
+  text-shadow: 0 1px 2px var(--fl-c-78350f-40);
+  box-shadow: 0 4px 10px -4px var(--fl-amber-600-55);
+}
+
+.si-formula-lab-51.si-formula-lab-51.si-formula-lab-51 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r50);
+  flex: 1 1 100%;
+}
+
+.si-formula-lab-52.si-formula-lab-52.si-formula-lab-52 {
+  flex: 1 1 100%;
+  font-size: var(--fs-r78);
+  font-weight: 900;
+  color: var(--fl-orange-800);
+}
+
+.si-formula-lab-53.si-formula-lab-53.si-formula-lab-53 {
+  display: flex;
+  gap: var(--gap-r50);
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.si-formula-lab-54.si-formula-lab-54.si-formula-lab-54 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  background: var(--grad-7);
+  border-radius: var(--rad-12);
+  padding: calc(.45rem * var(--density)) calc(.65rem * var(--density));
+  border: 1.5px solid var(--fl-amber-250);
+  transition: transform var(--ds-t-0p3) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p3);
+  min-height: 50px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.si-formula-lab-55.si-formula-lab-55.si-formula-lab-55 {
+  background: var(--fl-white);
+  color: var(--fl-amber-600);
+  box-shadow: 0 2px 8px -3px var(--fl-slate-900-40);
+}
+
+.si-formula-lab-56.si-formula-lab-56.si-formula-lab-56 {
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.si-formula-lab-57.si-formula-lab-57.si-formula-lab-57 {
+  font-weight: 800;
+  font-size: var(--fs-r80);
+  color: var(--fl-white-92);
+  margin: 0;
+}
+
+.si-formula-lab-58.si-formula-lab-58.si-formula-lab-58 {
+  font-weight: 900;
+  font-size: var(--fs-r95);
+  color: var(--fl-white);
+  margin: 0;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px var(--fl-black-30);
+}
+
+.si-formula-lab-59.si-formula-lab-59.si-formula-lab-59 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r55);
+  background: var(--grad-7);
+  border-radius: var(--rad-12);
+  padding: calc(.45rem * var(--density)) calc(.65rem * var(--density));
+  border: 1.5px solid var(--fl-amber-250);
+  transition: transform var(--ds-t-0p3) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p3), border-color var(--ds-t-0p3);
+  min-height: 50px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.si-formula-lab-parts-1.si-formula-lab-parts-1.si-formula-lab-parts-1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  box-shadow: 0 3px 10px -2px var(--flp-black-40), inset 0 0 0 1.5px var(--flp-black-05);
+}
+
+.si-formula-lab-parts-2.si-formula-lab-parts-2.si-formula-lab-parts-2 {
+  color: var(--flp-white-98);
+  text-shadow: 0 1px 3px var(--flp-black-35);
+}
+
+.si-formula-lab-parts-3.si-formula-lab-parts-3.si-formula-lab-parts-3 {
+  text-shadow: 0 1px 4px var(--flp-black-40);
+}
+
+.si-formula-lab-parts-4.si-formula-lab-parts-4.si-formula-lab-parts-4 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--flp-white-10), var(--flp-white-70), var(--flp-white-10));
+}
+
+.si-formula-lab-parts-5.si-formula-lab-parts-5.si-formula-lab-parts-5 {
+  text-shadow: 0 1px 3px var(--flp-black-30);
+}
+
+.si-cost-entry-1.si-cost-entry-1.si-cost-entry-1 {
+  display: flex;
+  gap: var(--gap-r35);
+  padding: calc(.35rem * var(--density));
+  border-radius: var(--rad-18);
+  width: 100%;
+  background: linear-gradient(165deg, var(--ce-black-36), var(--ce-black-22));
+  border: 1.5px solid var(--ce-white-32);
+  box-shadow: inset 0 2px 4px var(--ce-black-35);
+}
+
+.si-cost-entry-2.si-cost-entry-2.si-cost-entry-2 {
+  font-size: var(--fs-r88);
+  line-height: 1.05;
+  font-weight: 900;
+  text-align: center;
+}
+
+.si-cost-entry-3.si-cost-entry-3.si-cost-entry-3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r50);
+  width: 100%;
+}
+
+.si-cost-entry-4.si-cost-entry-4.si-cost-entry-4 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r50);
+  width: 100%;
+}
+
+.si-cost-entry-5.si-cost-entry-5.si-cost-entry-5 {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.si-cost-entry-6.si-cost-entry-6.si-cost-entry-6 {
+  font-size: var(--fs-r82);
+  font-weight: 900;
+  color: var(--ce-white);
+  text-align: center;
+  width: 100%;
+  display: block;
+  margin-bottom: calc(0.15rem * var(--density));
+}
+
+.si-cost-entry-7.si-cost-entry-7.si-cost-entry-7 {
+  display: flex;
+  gap: var(--gap-r35);
+  justify-content: center;
+}
+
+.si-cost-entry-8.si-cost-entry-8.si-cost-entry-8 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r10);
+}
+
+.si-cost-entry-9.si-cost-entry-9.si-cost-entry-9 {
+  font-size: var(--fs-r62);
+  font-weight: 800;
+  color: var(--ce-white);
+  text-shadow: 0 1px 2px var(--ce-black-35);
+}
+
+.si-cost-entry-10.si-cost-entry-10.si-cost-entry-10 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  width: 100%;
+}
+
+.si-cost-entry-11.si-cost-entry-11.si-cost-entry-11 {
+  width: 100%;
+}
+
+.si-cost-entry-12.si-cost-entry-12.si-cost-entry-12 {
+  color: var(--ce-white);
+  font-size: var(--fs-r82);
+  font-weight: 900;
+  display: block;
+  text-align: center;
+  margin-bottom: calc(0.15rem * var(--density));
+}
+
+.si-cost-entry-13.si-cost-entry-13.si-cost-entry-13 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-r40);
+  margin-bottom: calc(0.2rem * var(--density));
+}
+
+.si-cost-entry-14.si-cost-entry-14.si-cost-entry-14 {
+  font-size: var(--fs-r82);
+  font-weight: 900;
+}
+
+.si-cost-entry-15.si-cost-entry-15.si-cost-entry-15 {
+  font-size: var(--fs-r68);
+}
+
+.si-cost-entry-16.si-cost-entry-16.si-cost-entry-16 {
+  background: none;
+  border: none;
+  padding: 0;
+  min-width: 0;
+  left: .35rem;
+}
+
+.si-cost-entry-17.si-cost-entry-17.si-cost-entry-17 {
+  margin-top: calc(0.15rem * var(--density));
+  font-size: var(--fs-r78);
+  font-weight: 800;
+}
+
+.si-cost-entry-18.si-cost-entry-18.si-cost-entry-18 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r55);
+  min-height: 4.35rem;
+  min-width: 0;
+  width: 100%;
+  padding: calc(.35rem * var(--density)) calc(.5rem * var(--density));
+  border-radius: var(--rad-12);
+  background: linear-gradient(165deg, var(--ce-black-34), var(--ce-black-18));
+  transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), border-color var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease;
+}
+
+.si-cost-entry-19.si-cost-entry-19.si-cost-entry-19 {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.05rem * var(--density));
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  text-align: center;
+}
+
+.si-cost-entry-20.si-cost-entry-20.si-cost-entry-20 {
+  font-size: var(--fs-r66);
+  font-weight: 900;
+  color: var(--ce-white-78);
+  letter-spacing: .02em;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px var(--ce-black-40);
+  white-space: nowrap;
+}
+
+.si-cost-entry-21.si-cost-entry-21.si-cost-entry-21 {
+  font-size: var(--fs-r102);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ce-white);
+  white-space: nowrap;
+}
+
+.si-cost-entry-22.si-cost-entry-22.si-cost-entry-22 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  font-size: var(--fs-r105);
+  font-weight: 900;
+  color: var(--ce-white);
+  text-shadow: 0 1px 3px var(--ce-black-40);
+}
+
+.si-cost-entry-23.si-cost-entry-23.si-cost-entry-23 {
+  display: inline-flex;
+}
+
+.si-cost-entry-24.si-cost-entry-24.si-cost-entry-24 {
+  margin: 0;
+  font-size: var(--fs-r170);
+  font-weight: 900;
+  color: var(--ce-white);
+  line-height: 1.2;
+  text-shadow: 0 2px 5px var(--ce-black-45);
+}
+
+.si-cost-entry-25.si-cost-entry-25.si-cost-entry-25 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-r30);
+  width: 100%;
+  margin-top: calc(0.15rem * var(--density));
+}
+
+.si-cost-entry-26.si-cost-entry-26.si-cost-entry-26 {
+  font-size: var(--fs-r68);
+  font-weight: 900;
+  color: var(--ce-white-90);
+  text-shadow: 0 1px 2px var(--ce-black-40);
+  display: block;
+  text-align: center;
+  margin-bottom: calc(0.1rem * var(--density));
+}
+
+.si-cost-entry-27.si-cost-entry-27.si-cost-entry-27 {
+  font-size: var(--fs-r150);
+  font-weight: 900;
+  color: var(--ce-white);
+  text-shadow: 0 2px 6px var(--ce-black-55);
+  display: block;
+  text-align: center;
+}
+
+.si-cost-entry-28.si-cost-entry-28.si-cost-entry-28 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-r30);
+  width: 100%;
+}
+
+.si-cost-entry-29.si-cost-entry-29.si-cost-entry-29 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r90);
+}
+
+.si-cost-entry-30.si-cost-entry-30.si-cost-entry-30 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r25);
+}
+
+.si-cost-entry-32.si-cost-entry-32.si-cost-entry-32 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--gap-r55);
+}
+
+.si-cost-entry-33.si-cost-entry-33.si-cost-entry-33 {
+  margin-top: calc(0.5rem * var(--density));
+  padding: calc(.5rem * var(--density)) calc(.75rem * var(--density));
+  border-radius: var(--rad-10);
+  background: var(--ce-white-06);
+  border: 1px solid var(--ce-white-12);
+  font-size: var(--fs-r78);
+  color: var(--ce-white-80);
+}
+
+.si-cost-entry-34.si-cost-entry-34.si-cost-entry-34 {
+  padding: 0 calc(1.1rem * var(--density)) calc(1rem * var(--density));
+  color: var(--ce-white-88);
+  font-size: var(--fs-r86);
+  line-height: 1.7;
+  margin-bottom: calc(0.4rem * var(--density));
+}
+
+.si-cost-entry-35.si-cost-entry-35.si-cost-entry-35 {
+  margin: 0;
+  font-weight: 900;
+  color: var(--ce-white);
+  margin-bottom: calc(0.3rem * var(--density));
+}
+
+.si-cost-entry-36.si-cost-entry-36.si-cost-entry-36 {
+  color: var(--ce-amber-200);
+}
+
+.si-cost-entry-37.si-cost-entry-37.si-cost-entry-37 {
+  margin: calc(0.3rem * var(--density)) 0 0;
+  padding: 0 calc(1.1rem * var(--density)) 0 0;
+  line-height: 1.7;
+  list-style-type: disc;
+}
+
+.si-cost-entry-38.si-cost-entry-38.si-cost-entry-38 {
+  margin: calc(0.35rem * var(--density)) 0 0;
+  font-size: var(--fs-r80);
+  color: var(--ce-white-72);
+}
+
+.si-cost-entry-39.si-cost-entry-39.si-cost-entry-39 {
+  padding: calc(1.1rem * var(--density)) calc(1.1rem * var(--density)) 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--gap-r100);
+  align-items: stretch;
+}
+
+.si-cost-entry-40.si-cost-entry-40.si-cost-entry-40 {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: calc(1.6rem * var(--density)) calc(1rem * var(--density));
+  border-radius: var(--rad-16);
+  border: 1.5px dashed var(--ce-amber-600-55);
+  background: linear-gradient(160deg,var(--ce-c-fffdf7),var(--ce-orange-50));
+  color: var(--ce-amber-800);
+}
+
+.si-cost-entry-41.si-cost-entry-41.si-cost-entry-41 {
+  margin: 0;
+  font-weight: 900;
+  font-size: var(--fs-r100);
+}
+
+.si-cost-entry-42.si-cost-entry-42.si-cost-entry-42 {
+  margin: calc(0.3rem * var(--density)) 0 0;
+  font-weight: 700;
+  font-size: var(--fs-r84);
+  line-height: 1.6;
+}
+
+.si-cost-entry-43.si-cost-entry-43.si-cost-entry-43 {
+  padding: calc(1.1rem * var(--density)) calc(1.1rem * var(--density)) 0;
+}
+
+.si-cost-entry-44.si-cost-entry-44.si-cost-entry-44 {
+  padding: calc(1rem * var(--density)) calc(1.1rem * var(--density));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r70);
+}
+
+.si-cost-entry-45.si-cost-entry-45.si-cost-entry-45 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+}
+
+.si-cost-entry-46.si-cost-entry-46.si-cost-entry-46 {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: var(--rad-12);
+  background: var(--ce-white-22);
+  border: 1.5px solid var(--ce-white-50);
+  color: var(--ce-white);
+  flex-shrink: 0;
+}
+
+.si-cost-entry-47.si-cost-entry-47.si-cost-entry-47 {
+  margin: 0;
+  font-weight: 900;
+  font-size: var(--fs-r115);
+  color: var(--ce-white);
+  text-shadow: 0 1px 3px var(--ce-c-78350f-50);
+}
+
+.si-cost-entry-48.si-cost-entry-48.si-cost-entry-48 {
+  margin: calc(0.1rem * var(--density)) 0 0;
+  font-weight: 800;
+  font-size: var(--fs-r80);
+  color: var(--ce-white-92);
+  text-shadow: 0 1px 2px var(--ce-c-78350f-50);
+}
+
+.si-cost-entry-49.si-cost-entry-49.si-cost-entry-49 {
+  font-weight: 900;
+  font-size: var(--fs-r95);
+  color: var(--ce-white);
+  text-shadow: 0 1px 3px var(--ce-c-78350f-55);
+}
+
+.si-cost-entry-50.si-cost-entry-50.si-cost-entry-50 {
+  font-weight: 900;
+  font-size: var(--fs-r185);
+  color: var(--ce-white);
+  line-height: 1.15;
+  text-shadow: 0 2px 5px var(--ce-c-78350f-55);
+}
+
+.si-cost-entry-51.si-cost-entry-51.si-cost-entry-51 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  margin-top: calc(0.35rem * var(--density));
+  padding-top: calc(0.35rem * var(--density));
+  border-top: 1px solid var(--ce-white-40);
+  font-weight: 800;
+  font-size: var(--fs-r78);
+  color: var(--ce-white);
+  text-shadow: 0 1px 2px var(--ce-c-78350f-50);
+}
+
+.si-cost-entry-52.si-cost-entry-52.si-cost-entry-52 {
+  opacity: 0.9;
+}
+
+.si-cost-entry-53.si-cost-entry-53.si-cost-entry-53 {
+  padding: calc(1rem * var(--density)) calc(1.1rem * var(--density)) 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--gap-r100);
+}
+
+.si-cost-entry-54.si-cost-entry-54.si-cost-entry-54 {
+  padding: calc(1rem * var(--density)) calc(1.1rem * var(--density)) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r60);
+}
+
+.si-cost-entry-55.si-cost-entry-55.si-cost-entry-55 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--gap-r55);
+}
+
+.si-cost-entry-56.si-cost-entry-56.si-cost-entry-56 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r45);
+}
+
+.si-cost-entry-57.si-cost-entry-57.si-cost-entry-57 {
+  padding: calc(1.1rem * var(--density)) calc(1.1rem * var(--density)) calc(1.2rem * var(--density));
+}
+
+/* ── src/design/form-surface.css ─────────────────────────────────────────────── */
+/* ============================================================
+   المصدر المركزي الوحيد لشكل كروت الفورمات وحوافها
+   ------------------------------------------------------------
+   كان شكل الفورم (الكارت + الهيدر + الجسم + التوهّج) مكرّر في
+   07 و 15 و 16 و design-overrides و tables.css. أي كارت فورم
+   فيه جدول (زي سجل التعديلات) كانت قواعد الجداول بـ !important
+   بتمنحه شكل مختلف: 18px وحدّ رمادي وخلفية بيضاء و padding صفر.
+
+   كل القواعد دي دلوقتي في مكان واحد، وهي آخر ملف يتحمّل في
+   layout.tsx عشان تفوز على القواعد القديمة. القواعد دي بتستثني
+   dashboard و formula-lab (لكلٍّ هويته الخاصة).
+   ============================================================ */
+
+:root {
+  /* نصف قطر الفورم الموحّد — مرجعه فورم المواد الخام (2rem). */
+  --form-card-radius: var(--radius-2xl);
+}
+
+/* الهيكل الخارجي: حد متدرّج بلون القسم + حواف الفورم + ظل موحّد */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card {
+  padding: 0 !important;
+  border: 2px solid var(--ds-color-transparent) !important;
+  background:
+    linear-gradient(var(--fsf-c-ffffff), var(--fsf-c-ffffff)) padding-box,
+    linear-gradient(
+      135deg,
+      var(--sc, var(--fsf-c-2563eb)),
+      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 42%, var(--fsf-c-ffffff)) 38%,
+      var(--sc, var(--fsf-c-2563eb)) 68%,
+      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 68%, var(--fsf-c-000000))
+    ) border-box !important;
+  border-radius: var(--form-card-radius) !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 24px 50px -22px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--ds-color-transparent)),
+    0 2px 6px var(--fsf-rgba-15-23-42-0-06) !important;
+  /* transform فقط في الـ transition — compositor friendly. الظل واللمعة
+     بيتغيروا لحظيًا من غير ما المتصفح يعيد رسم الكارت كل فريم (120fps). */
+  transition: transform var(--ds-t-0p35) ease;
+}
+
+/* رفعة الفورم كلها عند الوقوف — نفس التأثير في كل الأقسام */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  background:
+    linear-gradient(var(--fsf-c-ffffff), var(--fsf-c-ffffff)) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 80%, var(--fsf-c-ffffff)),
+      var(--sc, var(--fsf-c-2563eb)) 42%,
+      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--fsf-c-ffffff)) 60%,
+      var(--sc, var(--fsf-c-2563eb))
+    ) border-box !important;
+  box-shadow:
+    0 30px 55px -20px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 60%, var(--ds-color-transparent)),
+    0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 30%, var(--ds-color-transparent)) !important;
+}
+
+/* جسم الكارت: نفس تدرّج القسم ونفس الانحناء السفلي في كل الفورمات */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card-body {
+  padding: calc(28px * var(--density)) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 7%, var(--fsf-c-ffffff)), var(--fsf-c-ffffff) 32%) !important;
+  border-radius: 0 0 var(--form-card-radius) var(--form-card-radius) !important;
+}
+
+/* هيدر الكارت: تدرّج القسم + حافة بيضاء + انحناء وراثي من الكارت */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head {
+  border: 0 !important;
+  border-bottom: 2px solid var(--fsf-rgba-255-255-255-0-55) !important;
+  border-radius: var(--form-card-radius) var(--form-card-radius) 0 0 !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-000000)),
+    var(--sc, var(--fsf-c-2563eb)) 58%,
+    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 82%, var(--fsf-c-ffffff))
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 var(--fsf-rgba-255-255-255-0-4),
+    inset 0 -3px 8px var(--fsf-rgba-0-0-0-0-18),
+    0 2px 0 color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--ds-color-transparent)) !important;
+  overflow: hidden !important;
+}
+
+/* توهّج الوقوف على الهيدر — نفس القيمة لكل الفورمات */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head:hover {
+  border-color: var(--fsf-rgba-255-255-255-0-9) !important;
+  box-shadow:
+    inset 0 1px 0 var(--fsf-rgba-255-255-255-0-65),
+    inset 0 -3px 8px var(--fsf-rgba-0-0-0-0-18),
+    0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--ds-color-transparent)),
+    0 2px 0 color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--ds-color-transparent)) !important;
+}
+
+/* أيقونة هيدر الفورم 3D — شكل واحد في كل الأقسام */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head-icon {
+  width: var(--ds-size-46);
+  height: var(--ds-size-46);
+  border-radius: var(--rad-14);
+  background: linear-gradient(145deg, var(--fsf-c-ffffff), color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff)));
+  border: 1.5px solid var(--fsf-rgba-255-255-255-0-9);
+  box-shadow:
+    inset 0 2px 3px var(--fsf-rgba-255-255-255-0-95),
+    inset 0 -3px 6px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 28%, var(--ds-color-transparent)),
+    0 8px 16px -6px var(--fsf-rgba-0-0-0-0-5);
+}
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head-icon svg {
+  color: var(--sc, var(--fsf-c-2563eb));
+  filter: drop-shadow(0 1px 1px var(--fsf-rgba-255-255-255-0-9));
+}
+
+/* ============================================================
+   قواعد src/app/globals/02-typography-buttons-cards.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+.field-3d-icon:hover,
+.modal-head-icon:hover,
+.del-head-icon:hover,
+.form-card-head-icon:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.08);
+  filter: brightness(1.1);
+}
+
+/* ============================================================
+   قواعد src/app/globals/15-template-gallery-fields.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+.form-card-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  width: 100%;
+  background: var(--sc, var(--primary)) !important;
+  background-image: none !important;
+  border-bottom: none;
+  /* inherit من .card بالظبط — الكارت ممكن تكون radius تتغير حسب design-overrides
+     (var(--ds-radius))، ولو الهيدر فضل var(--radius-2xl) الثابتة تطلع الفراغ الأبيض في الزاوية */
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  /* بدون انتقال ظل/فلتر — لمعة الـ ::after والظل بيظهروا لحظيًا بدل إعادة رسم
+     الهيدر كل فريم. الحركة الوحيدة المتحرّكة هي الـ shine على compositor. */
+}
+.form-card-head::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: 0;
+  width: 55%;
+  background: var(--ds-shine-gradient);
+  transform: translateX(-135%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.form-card-head > * { position: relative; z-index: 2; }
+.form-card-head:hover {
+  border-color: var(--fsf-rgba-255-255-255-0-9);
+  box-shadow:
+    inset 0 1px 0 var(--fsf-rgba-255-255-255-0-65),
+    0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--ds-color-transparent));
+}
+.form-card-head:hover::after {
+  animation: var(--ds-fx-pill-shine);
+}
+.form-card-head-text {
+  min-width: 0;
+}
+.form-card-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--rad-12);
+  flex-shrink: 0;
+  color: var(--fsf-c-fff);
+  /* أيقونة 3D بتدرج لون الكارت نفسه — إبراز علوي + ظل داخلي سفلي + ظل خارجي */
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--fsf-c-ffffff)) 0%,
+    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 82%, var(--fsf-c-ffffff)) 45%,
+    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 78%, var(--fsf-c-000000)) 100%
+  );
+  border: 1.5px solid var(--fsf-rgba-255-255-255-0-6);
+  box-shadow:
+    inset 0 1.5px 0 var(--fsf-rgba-255-255-255-0-7),
+    inset 0 -2px 5px var(--fsf-rgba-0-0-0-0-28),
+    0 6px 14px -4px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 70%, var(--ds-color-transparent));
+  transition: transform var(--ds-t-0p35) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p35) ease, filter var(--ds-t-0p35) ease;
+}
+/* أيقونة هيدر النوافذ المنبثقة — نفس لمسة أيقونة الفورم:
+   خلفية فاتحة ورمز بلون القسم (--sc)، لا لون ثابت. */
+.modal .form-card-head-icon {
+  color: var(--sc, var(--fsf-c-2563eb));
+  background: linear-gradient(145deg, var(--fsf-c-ffffff), color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff)));
+  border: 1.5px solid var(--fsf-rgba-255-255-255-0-9);
+  box-shadow:
+    inset 0 2px 3px var(--fsf-rgba-255-255-255-0-95),
+    inset 0 -3px 6px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 28%, var(--ds-color-transparent)),
+    0 8px 16px -6px var(--fsf-rgba-0-0-0-0-5);
+}
+.modal .form-card-head-icon svg {
+  color: var(--sc, var(--fsf-c-2563eb));
+  filter: drop-shadow(0 1px 1px var(--fsf-rgba-255-255-255-0-9));
+}
+.form-card-head:hover .form-card-head-icon {
+  transform: scale(1.1) rotate(6deg);
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1.5px 0 var(--fsf-rgba-255-255-255-0-7),
+    inset 0 -2px 5px var(--fsf-rgba-0-0-0-0-28),
+    0 10px 20px -5px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 80%, var(--ds-color-transparent));
+}
+.form-card-head-title {
+  margin: 0;
+  font-size: var(--fs-r120);
+  font-weight: 900;
+  color: var(--fsf-c-ffffff);
+  text-shadow: 0 1px 3px var(--fsf-rgba-0-0-0-0-3);
+}
+.form-card-head-sub {
+  margin: calc(0.15rem * var(--density)) 0 0;
+  font-size: var(--fs-r83);
+  font-weight: 600;
+  color: var(--fsf-rgba-255-255-255-0-88);
+}
+.form-card-head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+.form-card-count {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ds-badge-pad);
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--fsf-rgba-255-255-255-0-22);
+  border: 1.5px solid var(--fsf-rgba-255-255-255-0-55);
+  color: var(--fsf-c-ffffff);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.form-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(0.45rem * var(--density)) calc(0.9rem * var(--density));
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--fsf-rgba-0-0-0-0-22);
+  border: 1.5px solid var(--fsf-rgba-255-255-255-0-5);
+  color: var(--fsf-c-ffffff);
+  font-size: var(--fs-r85);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out;
+}
+.form-card-action:hover {
+  background: var(--fsf-rgba-0-0-0-0-34);
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 6px 14px -4px var(--fsf-rgba-0-0-0-0-5);
+}
+.form-card-count:hover {
+  background: var(--fsf-rgba-255-255-255-0-3);
+}
+
+/* ============================================================
+   قواعد src/app/globals/16-form-tinted-quality.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+.form-card-head-actions .form-card-action,
+.form-card-head-actions .form-card-action svg,
+.form-card-head-actions .action-menu-trigger,
+.form-card-head-actions .action-menu-trigger svg {
+  color: var(--fsf-c-ffffff) !important;
+}
+.form-card-head-actions .action-menu-trigger {
+  background: var(--fsf-rgba-255-255-255-0-14);
+  border-color: var(--fsf-rgba-255-255-255-0-45);
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+}
+.form-card-head-actions .action-menu-trigger:hover,
+.form-card-head-actions .action-menu-trigger[aria-expanded="true"] {
+  background: var(--fsf-rgba-255-255-255-0-28);
+  border-color: var(--fsf-rgba-255-255-255-0-8);
+  color: var(--fsf-c-ffffff) !important;
+  box-shadow: inset 0 0 0 1px var(--fsf-rgba-255-255-255-0-55);
+}
+.form-card-head-actions .pd-head-del:hover {
+  background: var(--fsf-c-b91c1c);
+  box-shadow: 0 10px 20px -6px var(--fsf-rgba-185-28-28-0-9);
+}
+
+/* ============================================================
+   قواعد src/app/globals/17-pricing-wizard.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head {
+  align-items: center;
+  gap: var(--gap-r100);
+  padding: calc(1.1rem * var(--density)) calc(1.35rem * var(--density));
+}
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-text {
+  flex: 1 1 auto;
+}
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-title {
+  overflow: visible;
+  white-space: normal;
+  font-size: var(--fs-r130);
+  line-height: 1.35;
+}
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-sub {
+  white-space: normal;
+  line-height: 1.5;
+}
+[data-section="formula-lab"] #lab-step-3 .form-card-head,
+[data-section="formula-lab"] #lab-step-4 .form-card-head,
+[data-section="formula-lab"] #lab-step-5 .form-card-head {
+  background: var(--grad-12) !important;
+}
+[data-section="formula-lab"] #lab-step-4 .lab-step-card-head,
+[data-section="formula-lab"] #lab-step-4 .form-card-head {
+  background: var(--grad-12) !important;
+}
+
+[data-section="formulas"] .card {
+  transition:
+    transform var(--smooth-med) var(--smooth-ease),
+    box-shadow var(--smooth-med) var(--smooth-ease),
+    background var(--smooth-med) var(--smooth-ease),
+    border-color var(--smooth-med) var(--smooth-ease) !important;
+  will-change: transform;
+}
+[data-section="formulas"] .card:not(.warn-card):not(.tip-card):hover {
+  box-shadow: 0 26px 55px -18px var(--sec-glow-strong) !important;
+  border-color: var(--sec-border) !important;
+}
+[data-section="formulas"] .card.steps-card:not(.warn-card):not(.tip-card):hover {
+  box-shadow: 0 26px 55px -18px var(--fsf-rgba-124-58-237-0-45) !important;
+  border-color: var(--fsf-c-7c3aed) !important;
+}
+[data-section="formulas"] .card.ingredients-card {
+  border-top: 4px solid var(--fsf-c-7c3aed) !important;
+}
+[data-section="formulas"] .card.ingredients-card:not(.warn-card):not(.tip-card):hover {
+  box-shadow: 0 26px 55px -18px var(--fsf-rgba-124-58-237-0-45) !important;
+  border-color: var(--fsf-c-7c3aed) !important;
+}
+[data-section="formulas"] .card.ingredients-card .card-header {
+  background: linear-gradient(to bottom, var(--fsf-rgba-237-233-254-0-6), var(--fsf-rgba-248-250-252-0-9)) !important;
+  border-bottom: 1px solid var(--fsf-rgba-124-58-237-0-25) !important;
+}
+[data-section="formulas"] .card.ingredients-card .card-header h3,
+[data-section="formulas"] .card.ingredients-card .card-header h3 * {
+  color: var(--fsf-c-7c3aed) !important;
+}
+[data-section="formulas"] .card:has(input[type="range"]) {
+  border: 2px solid color-mix(in srgb, var(--sc, var(--fsf-c-7c3aed)) 33%, var(--ds-color-transparent)) !important;
+  border-top: 4px solid var(--sc, var(--fsf-c-7c3aed)) !important;
+}
+[data-section="formulas"] .card.steps-card {
+  border-top: 4px solid var(--fsf-c-7c3aed) !important;
+}
+[data-section="formulas"] .card.steps-card :is(.group.card, .card):hover {
+  border-color: var(--fsf-c-7c3aed) !important;
+  box-shadow: 0 14px 34px -12px var(--fsf-c-7c3aed99) !important;
+}
+[data-section="formulas"] .card.steps-card div.group:hover {
+  border-color: var(--fsf-c-7c3aed) !important;
+  box-shadow: 0 14px 34px -12px var(--fsf-c-7c3aed99) !important;
+}
+[data-section="formulas"] .card.prod-section {
+  border-top: 4px solid var(--sc, var(--fsf-c-7c3aed)) !important;
+}
+[data-section="formulas"] .prod-section .card-header {
+  background: color-mix(in srgb, var(--sc, var(--fsf-c-7c3aed)) 12%, var(--ds-color-white)) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--sc, var(--fsf-c-7c3aed)) 25%, var(--ds-color-transparent)) !important;
+}
+[data-section="formulas"] .prod-section .card-header h3 {
+  color: var(--sc, var(--fsf-c-7c3aed)) !important;
+}
+[data-section="formulas"] .card:has(input[type="range"]):not(.warn-card):not(.tip-card):hover {
+  box-shadow: 0 32px 64px -20px color-mix(in srgb, var(--sc, var(--fsf-c-7c3aed)) 45%, var(--ds-color-transparent)) !important;
+  border-color: color-mix(in srgb, var(--sc, var(--fsf-c-7c3aed)) 55%, var(--ds-color-transparent)) !important;
+}
+[data-section="formulas"] .card .card-header,
+[data-section="formulas"] .card .card-body,
+[data-section="formulas"] .card-header,
+[data-section="formulas"] .card-body {
+  transition:
+    transform var(--smooth-fast) var(--smooth-ease),
+    padding var(--smooth-fast) var(--smooth-ease);
+}
+
+/* ============================================================
+   قواعد src/app/design-overrides.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions,
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions *,
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions *::after {
+  animation: none !important;
+}
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions *::after {
+  content: none !important;
+}
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions .form-card-count.form-card-count:hover::after {
+  animation: none !important;
+  content: none !important;
+}
+[data-section="formula-lab"] .form-card-head-actions.form-card-head-actions span[style*="shineSweep"] {
+  display: none !important;
+}
+[data-section="formula-lab"] .ingredients-card.ingredients-card .form-card-head-actions.form-card-head-actions,
+[data-section="formula-lab"] .ingredients-card.ingredients-card .form-card-head-actions.form-card-head-actions *,
+[data-section="formula-lab"] .ingredients-card.ingredients-card .form-card-head-actions.form-card-head-actions *::after {
+  animation: none !important;
+}
+[data-section="formula-lab"] .ingredients-card.ingredients-card .form-card-head-actions.form-card-head-actions *::after {
+  content: none !important;
+}
+
+/* ============================================================
+   قواعد src/design/motion.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+html body .form-card-action.bravo-op-header-action {
+  box-shadow: 0 4px 10px -5px var(--fsf-rgba-120-53-15-5);
+}
+html body .form-card-action.bravo-op-header-action:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 8px 16px -6px var(--fsf-rgba-120-53-15-6);
+}
+
+/* ============================================================
+   قواعد src/design/screens/formula-lab.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head { background: var(--ds-gradient-amber) !important; color: var(--ds-color-white) !important; }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-title,
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-sub { color: var(--ds-color-white) !important; }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-icon { background: var(--ds-color-white) !important; color: var(--ds-color-amber-600) !important; }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-icon svg { color: var(--ds-color-amber-600); }
+[data-section="formula-lab"] .ingredients-card .form-card-head { background: linear-gradient(135deg, var(--fsf-c-7c3aed), var(--fsf-c-a78bfa)) !important; color: var(--ds-color-white) !important; border: none !important; }
+[data-section="formula-lab"] .ingredients-card .form-card-head-title,
+        [data-section="formula-lab"] .ingredients-card .form-card-head-sub { color: var(--ds-color-white) !important; }
+[data-section="formula-lab"] .ingredients-card .form-card-head-actions { align-items: center; justify-content: flex-end; gap: var(--gap-r45); flex-wrap: nowrap; }
+[data-section="formula-lab"] .ingredients-card .form-card-head-actions > .lab-step-form-actions { display: contents; }
+[data-section="formula-lab"] .form-card-action,
+        [data-section="formula-lab"] .form-card-head-actions button,
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button,
+        [data-section="formula-lab"] .ingredients-card .form-card-head-actions button,
+        [data-section="formula-lab"] .op-main .form-card-head-actions button,
+        [data-section="formula-lab"] .lab-step-guide-toggle {
+          box-sizing: border-box !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: var(--gap-r40) !important;
+          height: 2.55rem !important;
+          min-height: 2.55rem !important;
+          padding: 0 calc(.95rem * var(--density)) !important;
+          border-radius: var(--rad-full) !important;
+          font-size: var(--fs-r82) !important;
+          font-weight: 900 !important;
+          line-height: 1 !important;
+          white-space: nowrap !important;
+          color: var(--ds-color-white) !important;
+          border: 1.5px solid var(--fsf-rgba-255-255-255-62) !important;
+          text-shadow: 0 1px 2px var(--fsf-rgba-15-23-42-22) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-42), 0 8px 18px -10px var(--fsf-rgba-15-23-42-45) !important;
+          transition: transform var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, background var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease !important;
+        }
+[data-section="formula-lab"] .form-card-action:hover:not(:disabled),
+        [data-section="formula-lab"] .form-card-head-actions button:hover:not(:disabled),
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button:hover:not(:disabled),
+        [data-section="formula-lab"] .ingredients-card .form-card-head-actions button:hover:not(:disabled),
+        [data-section="formula-lab"] .op-main .form-card-head-actions button:hover:not(:disabled),
+        [data-section="formula-lab"] .lab-step-guide-toggle:hover:not(:disabled) {
+          border-color: var(--ds-color-white) !important;
+          color: var(--ds-color-white) !important;
+          transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -12px var(--fsf-rgba-15-23-42-55) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button,
+        [data-section="formula-lab"] .formula-lab-info-card .card-body .form-card-action {
+          background: var(--ds-gradient-amber-145) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button.is-danger {
+          background: linear-gradient(145deg, var(--fsf-c-ef4444), var(--fsf-c-b91c1c)) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-45), 0 8px 18px -10px var(--fsf-rgba-185-28-28-9) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button.is-danger:hover {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -10px var(--fsf-rgba-185-28-28-1) !important;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-head-actions button,
+        [data-section="formula-lab"] .ingredients-card .card-body .form-card-action {
+          background: linear-gradient(145deg, var(--fsf-c-8b5cf6), var(--fsf-c-5b21b6)) !important;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-head-actions .form-card-action {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-45), 0 9px 20px -10px var(--fsf-rgba-76-29-149-95) !important;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-head-actions .form-card-action:hover:not(:disabled) {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -10px var(--fsf-rgba-76-29-149-1) !important;
+        }
+[data-section="formula-lab"] .form-card-action:focus-visible,
+        [data-section="formula-lab"] .form-card-head-actions button:focus-visible,
+        [data-section="formula-lab"] .ingredients-card .form-card-head-actions button:focus-visible,
+        [data-section="formula-lab"] .op-main .form-card-head-actions button:focus-visible,
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions button:focus-visible {
+          outline: 3px solid var(--fsf-rgba-124-58-237-4);
+          outline-offset: 2px;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-count {
+          position: relative;
+          overflow: hidden;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          min-height: var(--ds-badge-min-height) !important;
+          padding: var(--ds-badge-pad) !important;
+          border-radius: var(--rad-full) !important;
+          background: var(--fsf-rgba-76-29-149-26) !important;
+          border: 1.5px solid var(--fsf-rgba-255-255-255-55) !important;
+          color: var(--ds-color-white) !important;
+          font-size: var(--ds-badge-font-size) !important;
+          font-weight: 900 !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-22) !important;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-count::after {
+          content: '';
+          position: absolute;
+          inset: -40% auto -40% 0;
+          width: 55%;
+          background: var(--ds-shine-gradient);
+          transform: translateX(-135%) skewX(-20deg);
+          pointer-events: none;
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-count:hover {
+          background: var(--fsf-rgba-76-29-149-4) !important;
+          transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+          border-color: var(--ds-color-white) !important;
+          box-shadow: 0 10px 20px -7px var(--fsf-rgba-76-29-149-75) !important;
+          filter: brightness(1.08) saturate(1.08);
+        }
+[data-section="formula-lab"] .ingredients-card .form-card-count:hover::after {
+          animation: rmPillShine var(--ds-shine-dur) ease-out forwards;
+        }
+[data-section="formula-lab"] .form-card-action {
+          background: linear-gradient(145deg, color-mix(in srgb, var(--sc, var(--fsf-c-d97706)) 55%, var(--fsf-c-ffffff)), var(--sc, var(--fsf-c-d97706))) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .card-body .form-card-action.is-danger,
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions .form-card-action.is-danger {
+          background: var(--ds-color-red-600) !important;
+          background-image: none !important;
+          border-color: var(--ds-color-white) !important;
+          color: var(--ds-color-white) !important;
+          text-shadow: 0 1px 2px var(--fsf-rgba-127-29-29-35) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-3), 0 8px 18px -10px var(--fsf-rgba-185-28-28-95) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .card-body .form-card-action.is-danger:hover:not(:disabled),
+        [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions .form-card-action.is-danger:hover:not(:disabled) {
+          background: var(--fsf-c-b91c1c) !important;
+          background-image: none !important;
+          border-color: var(--ds-color-white) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-35), 0 14px 26px -12px var(--fsf-rgba-127-29-29-95) !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .form-card-action.is-danger svg {
+          color: var(--ds-color-white) !important;
+          opacity: 1 !important;
+        }
+[data-section="formula-lab"] .formula-lab-info-card .card-body .form-card-action.is-outline-danger {
+          background: var(--ds-color-white) !important;
+          border-color: var(--fsf-c-fecaca) !important;
+          color: var(--fsf-c-b91c1c) !important;
+          text-shadow: none !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-9), 0 6px 14px -10px var(--fsf-rgba-185-28-28-55) !important;
+        }
+[data-section="formula-lab"] .form-card-head-actions button[class*="group relative inline-flex"] {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-42), 0 8px 18px -10px color-mix(in srgb, var(--step-accent, var(--fsf-c-d97706)) 78%, var(--ds-color-transparent)) !important;
+        }
+[data-section="formula-lab"] .form-card-head-actions button[class*="group relative inline-flex"]:hover:not(:disabled) {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -12px color-mix(in srgb, var(--step-accent, var(--fsf-c-d97706)) 90%, var(--ds-color-transparent)) !important;
+        }
+[data-section="formula-lab"] #lab-step-5 .form-card-head {
+          background: linear-gradient(135deg, var(--fsf-c-34d399), var(--fsf-c-047857)) !important;
+        }
+[data-section="formula-lab"] .op-main .form-card-head-actions button,
+        [data-section="formula-lab"] .op-main .form-card-action {
+          background: var(--ds-gradient-amber-145) !important;
+        }
+[data-section="formula-lab"] .op-main .form-card-head-actions button {
+          box-shadow: var(--ds-shadow-amber-pill) !important;
+        }
+[data-section="formula-lab"] .op-main .form-card-action {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-42), 0 8px 18px -10px var(--fsf-rgba-180-83-9-75) !important;
+        }
+[data-section="formula-lab"] .op-main .form-card-head-actions button:hover:not(:disabled) {
+          box-shadow: var(--ds-shadow-amber-strong) !important;
+        }
+[data-section="formula-lab"] .op-main .form-card-action:hover:not(:disabled) {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -10px var(--fsf-rgba-180-83-9-95) !important;
+        }
+[data-section="formula-lab"] #lab-step-4 .form-card-head-actions button {
+          background: var(--ds-gradient-amber-145) !important;
+          box-shadow: var(--ds-shadow-amber-pill) !important;
+        }
+[data-section="formula-lab"] #lab-step-4 .form-card-head-actions button:hover:not(:disabled) {
+          box-shadow: var(--ds-shadow-amber-strong) !important;
+        }
+[data-section="formula-lab"] #lab-step-5 .form-card-head-actions button {
+          background: linear-gradient(145deg, var(--fsf-c-34d399), var(--fsf-c-047857)) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-45), 0 8px 18px -10px var(--fsf-rgba-4-120-87-9) !important;
+        }
+[data-section="formula-lab"] #lab-step-5 .form-card-head-actions button:hover:not(:disabled) {
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -10px var(--fsf-rgba-4-120-87-1) !important;
+        }
+[data-section="formula-lab"] .form-card-head-actions .lab-step-form-actions {
+          display: flex !important;
+          align-items: center !important;
+          gap: var(--gap-r45) !important;
+        }
+[data-section="formula-lab"] .form-card-head-actions .lab-step-form-actions > .rm-status-pill,
+        [data-section="formula-lab"] .form-card-head-actions .lab-step-form-actions > .lab-step-card-status {
+          box-sizing: border-box !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          min-height: var(--ds-badge-min-height) !important;
+          padding: var(--ds-badge-pad) !important;
+          border-radius: var(--rad-full) !important;
+          font-size: var(--ds-badge-font-size) !important;
+          font-weight: 900 !important;
+          line-height: var(--ds-badge-line-height) !important;
+          white-space: nowrap !important;
+        }
+[data-section="formula-lab"] .ingredients-card > .form-card-head,
+        [data-section="formula-lab"] #lab-step-3 .op-main > .form-card-head,
+        [data-section="formula-lab"] #lab-step-4 .pp-stack > .card > .form-card-head,
+        [data-section="formula-lab"] #lab-step-5 .pp-stack > .card > .form-card-head,
+        [data-section="formula-lab"] .lab-locked-card > .form-card-head {
+          border: 0 !important;
+          border-radius: var(--r-base-30) var(--r-base-30) 0 0 !important;
+          padding: calc(1.1rem * var(--density)) calc(1.35rem * var(--density)) !important;
+          align-items: center !important;
+          gap: var(--gap-r100) !important;
+          min-height: 0 !important;
+        }
+[data-section="formula-lab"] .ingredients-card > .form-card-head .form-card-head-title,
+        [data-section="formula-lab"] #lab-step-3 .op-main > .form-card-head .form-card-head-title,
+        [data-section="formula-lab"] #lab-step-4 .pp-stack > .card > .form-card-head .form-card-head-title,
+        [data-section="formula-lab"] #lab-step-5 .pp-stack > .card > .form-card-head .form-card-head-title,
+        [data-section="formula-lab"] .lab-locked-card > .form-card-head .form-card-head-title {
+          font-size: var(--fs-r130) !important;
+          line-height: 1.35 !important;
+          white-space: normal !important;
+          overflow: visible !important;
+        }
+[data-section="formula-lab"] .ingredients-card > .form-card-head .form-card-head-sub,
+        [data-section="formula-lab"] #lab-step-3 .op-main > .form-card-head .form-card-head-sub,
+        [data-section="formula-lab"] #lab-step-4 .pp-stack > .card > .form-card-head .form-card-head-sub,
+        [data-section="formula-lab"] #lab-step-5 .pp-stack > .card > .form-card-head .form-card-head-sub,
+        [data-section="formula-lab"] .lab-locked-card > .form-card-head .form-card-head-sub {
+          line-height: 1.5 !important;
+          white-space: normal !important;
+        }
+[data-section="formula-lab"] .lab-locked-card .form-card-head-actions button {
+          background: linear-gradient(145deg, var(--step-accent-light, var(--fsf-c-fbbf24)), var(--step-accent-deep, var(--fsf-c-b45309))) !important;
+          color: var(--ds-color-white) !important;
+          border-color: var(--fsf-rgba-255-255-255-62) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-45), 0 8px 18px -10px var(--step-accent-deep, var(--fsf-c-b45309)) !important;
+        }
+[data-section="formula-lab"] .lab-locked-card .form-card-head-actions button:hover:not(:disabled) {
+          background: linear-gradient(145deg, var(--step-accent-light, var(--fsf-c-fbbf24)), var(--step-accent-deep, var(--fsf-c-b45309))) !important;
+          color: var(--ds-color-white) !important;
+          border-color: var(--ds-color-white) !important;
+          box-shadow: inset 0 1px 0 var(--fsf-rgba-255-255-255-55), 0 14px 26px -10px var(--step-accent-deep, var(--fsf-c-b45309)) !important;
+        }
+
+/* ============================================================
+   قواعد src/design/badge-unified.css — نُقلت هنا لتكون هذه الصفحة
+   المصدر الوحيد لكل ما يخص شكل كروت الفورم وهيدراتها وشاراتها.
+   الترتيب هو نفسه ترتيب التحميل القديم فالـ cascade ما اتغيرش.
+   ============================================================ */
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--pill-bg, currentColor);
+  position: relative !important;
+  border-radius: var(--ds-badge-radius) !important;
+  border-width: var(--ds-badge-border-width) !important;
+  border-color: var(--ds-badge-border-color) !important;
+  /* الحجم الموحّد — مصدره الوحيد --ds-badge-* في tokens.css.
+     بيغلب أي مقاس قديم متفرّق في الجداول/الأقسام من غير ما نلمس ملفاتها. */
+  font-size: var(--ds-badge-font-size) !important;
+  padding: var(--ds-badge-pad) !important;
+  line-height: var(--ds-badge-line-height) !important;
+  font-weight: var(--ds-badge-font-weight) !important;
+  letter-spacing: var(--ds-badge-letter-spacing) !important;
+  min-height: 0 !important;
+  height: var(--ds-badge-height) !important;
+  max-height: var(--ds-badge-height) !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  /* النص الطويل يتقصّ بنقاط بدل القطع المفاجئ ( RTL يعمل بشكل صحيح ) */
+  text-overflow: ellipsis !important;
+  /* بتقصّ طبقة اللمعة وقت ما تعدّي برّه حدود الشارة (زي overflow-hidden
+     على أزرار الهيدر) عشان الشريط مايبانش خارج الاستدارة */
+  --badge-glow-size: var(--ds-badge-glow-size);
+  /* ظلال الشارة على العنصر نفسه، مش :root. */
+  --ds-badge-idle-shadow: 0 calc(4px * var(--ds-glow-scale, 1)) calc(12px * var(--ds-glow-scale, 1)) calc(-6px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 55%, var(--ds-color-transparent));
+  --ds-badge-hover-shadow: inset 0 calc(1px * var(--ds-glow-scale, 1)) 0 color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
+    inset 0 calc(-2px * var(--ds-glow-scale, 1)) calc(5px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 24%, var(--ds-color-transparent)),
+    0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
+    0 calc(18px * var(--ds-glow-scale, 1)) calc(32px * var(--ds-glow-scale, 1)) calc(-12px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
+  --ds-badge-active-shadow: inset 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-2px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 70%, var(--ds-color-transparent));
+  --ds-badge-disabled-shadow: 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-4px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent));
+  overflow: hidden !important;
+  /* الظل في حالة الراحة كمان بلون الشارة فقط (بدل الظل الأسود القديم) */
+  box-shadow: var(--ds-badge-idle-shadow) !important;
+  transform-origin: center !important;
+  isolation: isolate;
+  /* رفع رأسي ثابت بدون scale — الـ scale هو اللي كان بيعمل بلور للنص */
+  transition: var(--ds-fx-badge) !important;
+}
+:is(.form-card-count):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-6d28d9)); }
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b)::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  z-index: -1 !important;
+  border-radius: inherit !important;
+  background-image: var(--ds-shine-gradient) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  /* بدون !important: أي إعلان مهم بيغلب الـ @keyframes، فالحركة كانت بتتجمّد */
+  transform: none;
+}
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
+  opacity: 1 !important;
+  animation: var(--ds-fx-shine) !important;
+}
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  transform: var(--ds-hover-lift) !important;
+  /* Tailwind v4 بيستخدم خصائص مستقلة scale/translate مش transform — لازم تتعادل
+     هنا عشان شارات الكود والقسم ما تكبرش زي باقي الشارات وقت المرور */
+  /* var() يمنع الـ minifier من دمجها جوّه transform — لازم تفضل خصائص
+     مستقلة عشان تتغلب على hover:scale-110 بتاع Tailwind v4 */
+  scale: var(--bu-s, 1) !important;
+  translate: var(--bu-t, none) !important;
+  rotate: var(--bu-r, none) !important;
+  border-color: var(--ds-badge-border-color) !important;
+  filter: none !important;
+  box-shadow: var(--ds-badge-hover-shadow) !important;
+  z-index: 2 !important;
+}
+:is(
+  .calc-badge,
+  .quality-badge,
+  .sup-pill,
+  .bravo-ing-unit-pill,
+  .bravo-cost-head-pill,
+  .bravo-fl-import-tag,
+  .bravo-fl-import-cat,
+  .op-cat-badge,
+  .prod-pricing-chip,
+  .prod-chip,
+  .pp-res-chip,
+  .pp-sugg-chip,
+  .pd-chip,
+  .dtp-time-chip,
+  .badge,
+  .bravo-metric-chip,
+  .lab-step-card-status,
+  .bravo-badge,
+  .wm-chip-label,
+  .wm-step-badge,
+  .ing-head-pill,
+  .ing-num-badge,
+  .form-card-count,
+  .bravo-fm-count-badge,
+  .rm-name-extra,
+  .lab-step-locked-tag,
+  .lab-wizard-count,
+  .rm-code,
+  .quality-pill,
+  .rm-unit-pill,
+  .rm-qty-chip,
+  .rm-name-chip,
+  .rm-class-badge,
+  .rm-badge-pill,
+  .rm-chip-available,
+  .rm-chip-reserved,
+  .op-mini-chip,
+  .sfg-hero-badge,
+  .sfg-count,
+  .fcd-count,
+  .lab-chip,
+  .bravo-mode-pill,
+  .bravo-rm-unit-chip,
+  .bravo-chip-count,
+  .pkg-filter-count,
+  .pkg-detail-shortage,
+  .po-quick-chip,
+  .sidebar-section-badge,
+  .pp-unit-tag,
+  .rm-code-badge,
+  .prod-block-count,
+  .rm-cat-badge,
+  .lab-step-badge,
+  .bravo-fl-import-badge,
+  .pp-fi-status,
+  .pkg-status,
+  .pkg-type,
+  .pkg-code,
+  .pkg-cat,
+  .badge-primary,
+  .badge-success,
+  .badge-warning,
+  .badge-error,
+  .badge-info
+):not(#bravo-badge-a):not(#bravo-badge-b):hover > * {
+  filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover,
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover,
+  :is(
+    .calc-badge,
+    .quality-badge,
+    .sup-pill,
+    .bravo-ing-unit-pill,
+    .bravo-cost-head-pill,
+    .bravo-fl-import-tag,
+    .bravo-fl-import-cat,
+    .op-cat-badge,
+    .prod-pricing-chip,
+    .prod-chip,
+    .pp-res-chip,
+    .pp-sugg-chip,
+    .pd-chip,
+    .dtp-time-chip,
+    .badge,
+    .bravo-metric-chip,
+    .lab-step-card-status,
+    .bravo-badge,
+    .wm-chip-label,
+    .wm-step-badge,
+    .ing-head-pill,
+    .ing-num-badge,
+    .form-card-count,
+    .bravo-fm-count-badge,
+    .rm-name-extra,
+    .lab-step-locked-tag,
+    .lab-wizard-count,
+    .rm-code
+  ):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  transform: var(--ds-hover-lift) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover::before,
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover::before,
+  :is(
+    .calc-badge,
+    .quality-badge,
+    .sup-pill,
+    .bravo-ing-unit-pill,
+    .bravo-cost-head-pill,
+    .bravo-fl-import-tag,
+    .bravo-fl-import-cat,
+    .op-cat-badge,
+    .prod-pricing-chip,
+    .prod-chip,
+    .pp-res-chip,
+    .pp-sugg-chip,
+    .pd-chip,
+    .dtp-time-chip,
+    .badge,
+    .bravo-metric-chip,
+    .lab-step-card-status,
+    .bravo-badge,
+    .wm-chip-label,
+    .wm-step-badge,
+    .ing-head-pill,
+    .ing-num-badge,
+    .form-card-count,
+    .bravo-fm-count-badge,
+    .rm-name-extra,
+    .lab-step-locked-tag,
+    .lab-wizard-count,
+    .rm-code
+  ):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
+    opacity: 1 !important;
+    animation: var(--ds-fx-shine) !important;
+  }
+}
+@media print {
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b),
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b),
+  :is(
+    .calc-badge,
+    .quality-badge,
+    .sup-pill,
+    .bravo-ing-unit-pill,
+    .bravo-cost-head-pill,
+    .bravo-fl-import-tag,
+    .bravo-fl-import-cat,
+    .op-cat-badge,
+    .prod-pricing-chip,
+    .prod-chip,
+    .pp-res-chip,
+    .pp-sugg-chip,
+    .pd-chip,
+    .dtp-time-chip,
+    .badge,
+    .bravo-metric-chip,
+    .lab-step-card-status,
+    .bravo-badge,
+    .wm-chip-label,
+    .wm-step-badge,
+    .ing-head-pill,
+    .ing-num-badge,
+    .form-card-count,
+    .bravo-fm-count-badge,
+    .rm-name-extra,
+    .lab-step-locked-tag,
+    .lab-wizard-count,
+    .rm-code
+  ):not(#bravo-badge-a):not(#bravo-badge-b) {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   هيدر كروت الفورم (.card-header) — كان في 07-layout-spacing-colors.css
+   نُقل هنا مع نسخة المعمل عشان ما يبقى ولا تعريف لهيدر فورم برّه الملف ده.
+   ============================================================ */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header {
+  background: linear-gradient(
+    135deg,
+    var(--sc) 0%,
+    color-mix(in srgb, var(--sc) 72%, var(--fsf-c-000000)) 100%
+  );
+  border-bottom: none;
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--sc) 80%, var(--ds-color-transparent));
+}
+
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header h2,
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header h3,
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header h2 *,
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header h3 * {
+  color: var(--fsf-c-ffffff);
+  text-shadow: 0 1px 3px var(--fsf-rgba-0-0-0-0-28);
+}
+
+/* أي هيدر كارت قديم (بدون form-card-head) ياخد نفس هوية الكارت الموحّدة:
+   تدرّج وظل من لون العنصر نفسه (--sc على الكارت، وإلا لون القسم)،
+   وعنوان أبيض ولمعة وقوف — من غير أي نسخة يدوية في صفحة أو مكوّن. */
+.card-header:not(.form-card-head) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 0;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    var(--sc, var(--primary, var(--fsf-c-2563eb))),
+    color-mix(in srgb, var(--sc, var(--primary, var(--fsf-c-2563eb))) 72%, var(--fsf-c-000000))
+  );
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--sc, var(--primary, var(--fsf-c-2563eb))) 80%, var(--ds-color-transparent));
+}
+.card-header:not(.form-card-head) > :is(h1, h2, h3, h4, .card-title) {
+  color: var(--fsf-c-ffffff);
+  text-shadow: 0 1px 3px var(--fsf-rgba-0-0-0-0-28);
+}
+.card-header:not(.form-card-head)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.card-header:not(.form-card-head):hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-pill-shine);
+}
+
+/* كروت القوائم/الجداول في صفحات الأقسام: نفس هيدر الفورم الموحّد،
+   لكن جسمها لازم يفضل ملاصق للصفوف بدل حشو الـ 28px بتاع الفورمات. */
+[data-section].form-tinted.sp-page .card > .card-body.p-0,
+[data-section].form-tinted.sp-page .card > .card-body.space-y-1 {
+  padding: 0 !important;
+}
+
+[data-section="formula-lab"] .card-header {
+  background: linear-gradient(135deg, var(--fsf-c-d97706), var(--fsf-c-f59e0b));
+  border-bottom: none;
+}
+
+[data-section="formula-lab"] .card-header h2,
+[data-section="formula-lab"] .card-header h3,
+[data-section="formula-lab"] .card-header h2 *,
+[data-section="formula-lab"] .card-header h3 * {
+  color: var(--fsf-c-ffffff);
+}
+
+/* ============================================================
+   الألوان الدلالية لكل وسم (--bu-c) — نُقلت من badge-unified.css
+   لازم تكون بعد المجموعة العامة (اللي بتدي currentColor) عشان تفضل
+   تفوز عليها، وإلا الشارة تطلع بيضاء على بيضاء (زي كود المواد الخام).
+   ============================================================ */
+:is(.calc-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--chip-bg, var(--sc, var(--fsf-c-7c3aed))); }
+:is(.quality-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--qc, var(--fsf-c-7c3aed)); }
+:is(.sup-pill):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--pill-c, currentColor); }
+:is(.dtp-time-chip):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
+:is(.bravo-ing-unit-pill):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ing-accent, var(--sc, currentColor)); }
+:is(.bravo-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, currentColor); }
+:is(.ing-head-pill, .ing-num-badge, .wm-step-badge, .bravo-fm-count-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--fsf-c-7c3aed); }
+:is(.lab-wizard-count):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--fsf-c-f59e0b); }
+:is(.rm-code):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--pill-bg, var(--fsf-c-2563eb))); }
+/* شارات نافذة تفاصيل العبوة: الحالة دلالية، والباقي لون القسم (--sc).
+   الشكل/اللمعة/الظل كلها من المصدر الموحّد — هنا بس اللون الدلالي. */
+:is(.pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
+:is(.pkg-status):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-ok); }
+:is(.pkg-status[data-tone='ok']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-ok); }
+:is(.pkg-status[data-tone='low']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-low); }
+:is(.pkg-status[data-tone='out']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-out); }
+
+/* الموبايل: عنوان كارت الفورم ياخد السطر كامل قبل عدّاد الإكمال/Actions —
+   بدل ما ينكمش لعرض حرف واحد ويتكتب عموديًا. */
+@media (max-width: 640px) {
+  .form-tinted .card .form-card-head {
+    flex-wrap: wrap !important;
+    row-gap: calc(0.6rem * var(--density)) !important;
+  }
+  .form-tinted .card .form-card-head-text {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+  .form-tinted .card .form-card-head-actions {
+    flex: 1 1 100% !important;
+    margin-inline-start: 0 !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+  }
+}
+
+/* تلميح الحقل: لون نص واحد من التوكنات المركزية (يعدّي AA على سطح الفورم). */
+.field-hint {
+  color: var(--ds-theme-text-secondary);
+}
+
+/* ===== هيدر كارت فيه أزرار فوق جدول: ممنوع يزاحم أو يغطي رؤوس الأعمدة ===== */
+.card > .form-card-head {
+  height: auto !important;
+  min-height: 0 !important;
+  flex-wrap: wrap !important;
+  row-gap: calc(0.5rem * var(--density));
+  overflow: visible !important;
+  position: relative;
+  z-index: 2;
+}
+.card > .form-card-head .form-card-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(0.5rem * var(--density));
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.card > .form-card-head .form-card-head-actions .btn {
+  max-width: 100%;
+  white-space: nowrap;
+}
+/* الجدول جوه الكارت: يتمرر أفقيًا بدل ما أعمدة تتقص */
+.card > .card-body > div:has(> table),
+.card > .card-body > .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ── src/design/badge-unified.css ─────────────────────────────────────────────── */
+/* ==========================================================================
+   BRAVO — الشارات الموحّدة (Badge Unified)
+   --------------------------------------------------------------------------
+   المرجع البصري: شارة العملة داخل الجداول —
+   • استدارة موحّدة من --ds-radius (24px) في كل الشاشات.
+   • لمعة المرور (::before) مطابقة حرفيًا للمعة أزرار الهيدر: نفس التدرّج،
+     نفس الظهور (opacity 0 → 1)، ونفس shineSweep var(--ds-shine-dur) ease-out مرة واحدة.
+   • رفعة ثلاثية الأبعاد + توهّج وظل بلون الشارة (--bu-c).
+   • «بوب» الوقوف = سطوع 1.08 وتشبّع 1.14 (نفس اللي كان في شارة العملة
+     داخل الجداول) — قيمة واحدة على كل الشارات.
+   • الحافة عند الوقوف = لون الشارة ممزوج 45% أبيض (زي الجداول).
+
+   ملاحظات مهمة:
+   • الملف ده بيتحمّل آخر ملف في layout.tsx عشان يفوز على كل الطبقات.
+   • بنستخدم :not(#...) مرتين لرفع الخصوصية فوق أي قاعدة موجودة
+     (بعض قواعد الجداول/المختبر بتستخدم !important وخصوصية عالية).
+     الـ IDs الوهمية دي مش موجودة في أي عنصر، فالمحدد بيطابق دايمًا.
+   • !important هنا مسموح: scripts/guard-design.mjs لا يحتسب
+     أي !important داخل src/design/.
+   • كل وسم محتفظ بلونه الدلالي؛ اللي بيتوحّد هو الشكل والحركة واللمعة
+     والتوهّج — مش الألوان.
+   • أي شارة جديدة: ضيف كلاس bravo-badge وخلاص، بتدخل العيلة تلقائيًا.
+   • الأزرار والشرائح (.btn / .rm-action-btn / .hdr-action-btn / .hdr-io-btn /
+     .bravo-chip / أزرار الأيقونة والإغلاق / مربّعات الألوان) ليها بند خاص
+     برقم (5) في نفس الملف بنفس الثوابت — مفيش مصدر تاني للشكل أو التأثير.
+
+   خارج النطاق عن قصد:
+   • شارات الطباعة (.psc-badge, .po-pill).
+   • عدّادات جوّه شارة تانية (شارة داخل شارة) عشان مايحصلش رفع مزدوج.
+   • نقاط/أرقام الخطوات الدائرية (.lab-wizard-step-dot, .form-tab-state,
+     .lab-step-locked-tag-num) وأشرطة التقدّم.
+   • شارة كود الحذف (.rm-code-badge) في نافذة تأكيد الحذف.
+   ========================================================================== */
+
+/* ---------- (1) عيلة الشارات الأساسية: حالة / عملة / وحدة ---------- */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--pill-bg, var(--sc, var(--badgeunified-c-3b82f6)));
+  /* ظلال الشارة بتقرأ --bu-c؛ لازم تتعرّف على العنصر نفسه، لأن تعريفها على
+     :root بيخليها invalid هناك (مفيش --bu-c) فبيطلع box-shadow: none. */
+  --ds-badge-idle-shadow: 0 calc(4px * var(--ds-glow-scale, 1)) calc(12px * var(--ds-glow-scale, 1)) calc(-6px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 55%, var(--ds-color-transparent));
+  --ds-badge-hover-shadow: inset 0 calc(1px * var(--ds-glow-scale, 1)) 0 color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
+    inset 0 calc(-2px * var(--ds-glow-scale, 1)) calc(5px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 24%, var(--ds-color-transparent)),
+    0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
+    0 calc(18px * var(--ds-glow-scale, 1)) calc(32px * var(--ds-glow-scale, 1)) calc(-12px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
+  --ds-badge-active-shadow: inset 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-2px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 70%, var(--ds-color-transparent));
+  --ds-badge-disabled-shadow: 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-4px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent));
+  position: relative !important;
+  border-radius: var(--ds-badge-radius) !important;
+  border-width: var(--ds-badge-border-width) !important;
+  border-color: var(--ds-badge-border-color) !important;
+  border-style: solid !important;
+  will-change: transform, box-shadow, filter, border-color !important;
+  /* الحجم والخط الموحّد — مصدره الوحيد --ds-badge-* و--font-ar في
+     tokens.css/foundations.css. الشارة نص عربي، فخطها زي باقي النصوص
+     العربية مش خط الأرقام، من غير ما يتأثر بخط الحاوية (كارت/جدول/قائمة). */
+  font-family: var(--font-ar) !important;
+  font-size: var(--ds-badge-font-size) !important;
+  padding: var(--ds-badge-pad) !important;
+  line-height: var(--ds-badge-line-height) !important;
+  font-weight: var(--ds-badge-font-weight) !important;
+  letter-spacing: var(--ds-badge-letter-spacing) !important;
+  min-height: 0 !important;
+  height: var(--ds-badge-height) !important;
+  max-height: var(--ds-badge-height) !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  /* بتقصّ طبقة اللمعة وقت ما تعدّي برّه حدود الشارة (زي overflow-hidden
+     على أزرار الهيدر) عشان الشريط مايبانش خارج الاستدارة */
+  --badge-glow-size: var(--ds-badge-glow-size);
+  overflow: hidden !important;
+  /* الظل في حالة الراحة كمان بلون الشارة فقط (بدل الظل الأسود القديم) */
+  box-shadow: var(--ds-badge-idle-shadow) !important;
+  transform-origin: center !important;
+  isolation: isolate;
+  /* رفع رأسي ثابت بدون scale — الـ scale هو اللي كان بيعمل بلور للنص */
+  transition: var(--ds-fx-badge) !important;
+}
+
+/* مقاس واحد للكل: الارتفاع الثابت --ds-badge-height (30px) في tokens.css
+   بيغلب أي فرق قديم بين xs/sm/md أو بين شارة حالة وعملة ووحدة. */
+
+/* المحتوى جوّه الشارة فوق طبقة اللمعة — مصدره الوحيد هنا */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b) > * {
+  position: relative !important;
+  z-index: 2 !important;
+}
+/* توسيط شارتي العملة والوحدة فقط — كان مكرّرًا في 03-toasts-badges.css */
+:is(.currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b) {
+  text-align: center !important;
+}
+.currency-badge-label,
+.unit-badge-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  line-height: 1;
+}
+
+/* المبلغ الموحّد في كل الأقسام: الشارة قبل الرقم، والرقم بخط الأرقام نفسه.
+   المصدر الوحيد للتخطيط والمقاس — أي نسخة في ملف قسم تُحذف. */
+:is(.money, .rm-money):not(#bravo-badge-a):not(#bravo-badge-b) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-money-gap);
+  white-space: nowrap;
+  direction: ltr;
+}
+:is(.money > .currency-badge):not(#bravo-badge-a):not(#bravo-badge-b) { order: -1; }
+:is(.money > *):not(#bravo-badge-a):not(#bravo-badge-b) { direction: rtl; }
+/* رقم المبلغ ووزن كل الأرقام انتقلوا للمصدر الوحيد: src/design/numbers.css */
+
+/* قاعدة الوزن/التباعد الحاسمة للأرقام انتقلت إلى src/design/numbers.css
+   وتُحمّل بعد هذه الطبقة بنفس الخصوصية حتى تفوز على قواعد الجداول. */
+
+/* ضغطة الشارة: نزول خفيف سريع — مصدرها الوحيد هنا */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):active {
+  transform: translateY(-1px) scale(0.97) !important;
+  box-shadow:
+    inset 0 1px 0 var(--03toastsbadges-rgba-255-255-255-0-6),
+    inset 0 -2px 5px color-mix(in srgb, var(--pill-border) 60%, var(--ds-color-transparent)),
+    0 8px 18px -6px var(--03toastsbadges-rgba-0-0-0-0-4) !important;
+}
+
+/* شارة «الخطوة مقفولة مؤقتًا» جوّها رقم دائري (1.5rem) كان أطول من الشارة،
+   فبيحصل قصّ لجزء منه بعد تثبيت الارتفاع 30px. النقطة الداخلية مش شارة،
+   فبنصغّرها شوية ونقلّل الحشو الرأسي عشان الشارة تفضل 30px من غير قصّ. */
+:is(.lab-step-locked-tag):not(#bravo-badge-a):not(#bravo-badge-b) {
+  padding-block: calc(0.1rem * var(--density)) !important;
+  flex-wrap: nowrap !important;
+}
+:is(.lab-step-locked-tag-num):not(#bravo-badge-a):not(#bravo-badge-b) {
+  width: 1.3rem !important;
+  height: 1.3rem !important;
+}
+
+/* اللمعة القديمة (مسحة واحدة ::after) ملغية — لمعة الهيدر الموحّدة بدالها */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b)::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* لمعة الهيدر نفسها — محصورة داخل استدارة الشارة بفضل overflow: hidden */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  z-index: -1 !important;
+  border-radius: inherit !important;
+  background-image: var(--ds-shine-gradient) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  /* بدون !important: أي إعلان مهم بيغلب الـ @keyframes، فالحركة كانت بتتجمّد */
+  transform: none;
+}
+
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
+  opacity: 1 !important;
+  animation: var(--ds-fx-shine) !important;
+}
+
+/* مرور الماوس: نفس تأثير شارة العملة في الجداول بالحرف */
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  transform: var(--ds-hover-lift) !important;
+  /* Tailwind v4 بيستخدم خصائص مستقلة scale/translate مش transform — لازم تتعادل
+     هنا عشان شارات الكود والقسم ما تكبرش زي باقي الشارات وقت المرور */
+  /* var() يمنع الـ minifier من دمجها جوّه transform — لازم تفضل خصائص
+     مستقلة عشان تتغلب على hover:scale-110 بتاع Tailwind v4 */
+  scale: var(--bu-s, 1) !important;
+  translate: var(--bu-t, none) !important;
+  rotate: var(--bu-r, none) !important;
+  border-color: var(--ds-badge-border-color) !important;
+  filter: none !important;
+  box-shadow: var(--ds-badge-hover-shadow) !important;
+  z-index: 2 !important;
+}
+
+:is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover > * {
+  filter: none !important;
+}
+
+/* لون النص جوّه الشارة وقت المرور يفضل موروث — نُقل حرفيًا من tables.css (بند 35) */
+td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover * {
+  color: inherit;
+}
+
+/* ---------- (2) الوسوم الزخرفية (Chips / Tags / Badges) ---------- */
+
+/* الألوان الدلالية (--bu-c) لكل وسم نُقلت إلى form-surface.css بعد المجموعة العامة */
+/* شارة الجودة: النص الطويل (زي «جودة شعبية تجارية») ما يلتفّش سطرين، وإلا
+   الشارة تكبر والأيقونة تفضل واقفة جنب أول سطر. مصدر الحجم/Aيقونة واحد. */
+:is(.quality-badge, .quality-pill):not(#bravo-badge-a):not(#bravo-badge-b) {
+  white-space: nowrap !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+}
+:is(.quality-badge-icon):not(#bravo-badge-a):not(#bravo-badge-b) {
+  width: var(--ds-badge-icon-size) !important;
+  height: var(--ds-badge-icon-size) !important;
+  flex: 0 0 var(--ds-badge-icon-size) !important;
+}
+/* اللمعة القديمة (::after) ملغية في كل الوسوم كمان — لمعة واحدة موحّدة */
+
+/* نفس لمعة الهيدر بالحرف */
+
+/* نفس حركة المرور — مع حافة مصبوغة بلون الوسم (الخلفيات الفاتحة تفضل مقروءة) */
+
+/* ---------- (2b) شكل شارة الكود بالحرف لكل عيلة الشارات ---------- */
+/* شارة الكود في الجداول هي المرجع البصري: تدرّج 140deg، حافة بيضاء،
+   ظل ملوّن، بلا text-shadow. كل شارات الصف (حالة / عملة / وحدة / كود)
+   ووسوم الكروت (.sup-pill: نشط / نوع / عدد المواد / متوفر ...) وشارات
+   نافذة تفاصيل العبوة (.pkg-status / .pkg-type / .pkg-code / .pkg-cat)
+   تاخد نفس الوصفة بالحرف، واللي بيختلف بس هو --bu-c (لون القسم أو الحالة). */
+:is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b) {
+  /* المتغيرات على :root بتفقد --bu-c (مش معرّف هناك) فالظل كان بيطلع none.
+     هنا اتعرّفت على العنصر نفسه، فكل شارة بتاخد ظلها بلونها الدلالي. */
+  --bu-shadow-idle:
+    0 2px 6px color-mix(in srgb, var(--bu-c) 52%, var(--ds-color-transparent)),
+    inset 0 1px 0 color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent));
+  --bu-shadow-hover:
+    inset 0 1px 0 color-mix(in srgb, var(--bu-c) 65%, var(--ds-color-transparent)),
+    inset 0 -2px 5px color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
+    0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
+    0 18px 32px -12px color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  vertical-align: middle !important;
+  cursor: default !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--badgeunified-c-ffffff) !important;
+  text-shadow: none !important;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--bu-c) 52%, var(--badgeunified-c-ffffff)) 0%,
+    var(--bu-c) 55%,
+    color-mix(in srgb, var(--bu-c) 88%, var(--badgeunified-c-000000)) 100%
+  ) !important;
+  box-shadow: var(--bu-shadow-idle) !important;
+}
+
+:is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  box-shadow: var(--bu-shadow-hover) !important;
+}
+
+/* شارة «عرض كل البيانات» داخل ملخّص قابل للفتح — تظل شارة موحّدة مع مؤشر ضغط. */
+.pkg-detail-extra > summary .pkg-type {
+  gap: var(--gap-r35);
+  cursor: pointer !important;
+}
+
+/* ---------- (2ج) شارة الكود داخل خلايا الجداول (نُقلت من tables.css بند 30أ) ----------
+   `.font-mono` جوّه الخلية ياخد شكل حبة الكود. النفي بالمعرفين الوهميين
+   بيضمن فوز القاعدة على أي نسخة قديمة في tables.css — مصدر واحد للشكل. */
+:is(.table, .data-table) tbody td .font-mono:not(#bravo-badge-a):not(#bravo-badge-b):not(.rm-status-pill):not(.currency-badge):not(.unit-badge) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: var(--gap-r35) !important;
+  padding: calc(0.25rem * var(--density)) calc(0.4rem * var(--density)) !important;
+  border-radius: var(--ds-shape-radius) !important;
+  font-size: var(--ds-badge-font-size) !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  color: var(--badgeunified-c-ffffff) !important;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 52%, var(--tbl-c-ffffff)) 0%,
+    var(--sc, var(--tbl-c-3b82f6)) 55%,
+    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 88%, var(--tbl-c-000000)) 100%
+  ) !important;
+  border: 1px solid var(--badgeunified-c-ffffff) !important;
+  /* الظل والحركة من المصدر الواحد (2b + --ds-fx-badge) — لا نسخة محلية هنا */
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  transform-origin: center !important;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+/* اللمعة القديمة (::after) ملغية زي المواد الخام — نُقلت من tables.css بند 30 */
+:is(.table, .data-table) tbody td .font-mono:not(#bravo-badge-a):not(#bravo-badge-b):not(.rm-status-pill):not(.currency-badge):not(.unit-badge)::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* ---------- (3) الأنيميشن الموحّد ---------- */
+/* لمعة كل العيلة من وصفة واحدة: var(--ds-fx-shine) في tokens.css.
+   نفس keyframes ونفس السرعة ونفس الشكل — مفيش متغير سرعة خاص بالشارات. */
+
+/* ---------- (4) تقليل الحركة: نفس الحركة بالحرف عشان الشكل يفضل واحد ---------- */
+@media (prefers-reduced-motion: reduce) {
+
+  /* اللمعة تفضل شغّالة حتى لو النظام طالب «تقليل الحركة»: هي أخف تأثير
+     في الواجهة (شريط إضاءة جوّه الشارة نفسها) والمستخدم طلبها صراحة.
+     قبل كده كانت بتتلغى هنا (animation: none + opacity: 0) فكانت بتختفي
+     خالص على أي جهاز مفعّل فيه تقليل الحركة. */
+}
+
+/* ---------- (5) الأزرار والشرائح: نفس الشكل والتأثير بالحرف ---------- */
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--sc, var(--primary, var(--badgeunified-c-2563eb)));
+  /* نفس ظلال العيلة الموحّدة — معرّفة هنا عشان تقرأ --bu-c على العنصر نفسه */
+  --ds-badge-idle-shadow: 0 calc(4px * var(--ds-glow-scale, 1)) calc(12px * var(--ds-glow-scale, 1)) calc(-6px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 55%, var(--ds-color-transparent));
+  --ds-badge-hover-shadow: inset 0 calc(1px * var(--ds-glow-scale, 1)) 0 color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
+    inset 0 calc(-2px * var(--ds-glow-scale, 1)) calc(5px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 24%, var(--ds-color-transparent)),
+    0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
+    0 calc(18px * var(--ds-glow-scale, 1)) calc(32px * var(--ds-glow-scale, 1)) calc(-12px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
+  --ds-badge-active-shadow: inset 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-2px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 70%, var(--ds-color-transparent));
+  --ds-badge-disabled-shadow: 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-4px * var(--ds-glow-scale, 1)) color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent));
+  position: relative !important;
+   border-radius: calc(var(--ds-badge-radius) * var(--ds-popup-radius-scale, 1)) !important;
+   border-style: solid !important;
+   border-width: var(--ds-badge-border-width) !important;
+   border-color: color-mix(in srgb, var(--bu-c) 24%, var(--ds-color-transparent)) !important;
+   --badge-glow-size: var(--ds-badge-glow-size);
+   overflow: hidden !important;
+   transform-origin: center !important;
+   isolation: isolate;
+   /* ظل الراحة بلون العنصر نفسه فقط — مفيش أسود/أبيض/لون تاني */
+   box-shadow: var(--ds-badge-idle-shadow) !important;
+   transition: var(--ds-fx-badge) !important;
+}
+/* زر «عرض الكل» / «إدارة المخازن» في كروت لوحة التحكم:
+   نفس عيلة أزرار الموقع (الشكل واللمعة والرفعة من البند 5)،
+   لكن لونه الخاص --sl-color هو اللي بيغذّي الظل والهافر — مش لون القسم. */
+:is(.bravo-section-link):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--sl-color, var(--sc, var(--primary, var(--badgeunified-c-2563eb))));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r35);
+  padding: var(--ds-badge-pad);
+  font-size: var(--ds-badge-font-size);
+  font-weight: var(--ds-badge-font-weight);
+  letter-spacing: var(--ds-badge-letter-spacing);
+  line-height: var(--ds-badge-line-height);
+  white-space: nowrap;
+  color: var(--ds-color-white) !important;
+  background: var(--sl-color, var(--sc, var(--primary)));
+}
+:is(.bravo-section-link):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  color: var(--ds-color-white) !important;
+  background: var(--sl-color, var(--sc, var(--primary)));
+}
+:is(.rm-action-btn):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--btn-c, var(--sc, var(--primary, var(--badgeunified-c-2563eb)))); }
+/* أزرار الفورم (حفظ / أساسي / حدودي) لونها لون زر الموقع الموحّد — مش لون الفورم،
+   عشان ما يطلعوش «طبقة فوق نفس اللون»؛ كل التأثيرات تتبع لون الزر نفسه.
+   زر الإلغاء مستثنى: لونه الأحمر الدلالي محفوظ في القاعدة اللي بعدها. */
+:is(.btn-save, .btn-primary, .btn-outline):not(.btn-cancel):not(.btn-danger):not(.btn-success):not(.btn-secondary):not(.btn-del-confirm):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --btn-c: var(--btn-save-fallback, var(--btn-primary, var(--badgeunified-c-2563eb)));
+  --bu-c: var(--btn-c);
+}
+/* حفظ / أساسي: لون الوحدة (--sc) لو موجود، وإلا لون الموقع الموحّد */
+:is(.btn-save, .btn-primary):not(.btn-cancel):not(.btn-danger):not(.btn-success):not(.btn-secondary):not(.btn-del-confirm):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --btn-c: var(--sc, var(--btn-save-fallback, var(--btn-primary, var(--badgeunified-c-2563eb))));
+  --bu-c: var(--btn-c);
+}
+/* كل زر دلالي يأخذ ظله وهافره من لونه هو — لا من لون القسم.
+   دي القاعدة الوحيدة اللي بتربط التأثير بالهوية الدلالية للزر. */
+:is(.btn-danger, .btn-red-solid, .btn-red-outline, .btn-cancel, .btn-close-red):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--btn-danger, var(--error, var(--02typographybuttonscards-c-dc2626)));
+}
+:is(.btn-success, .btn-secondary):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--success, var(--02typographybuttonscards-c-059669));
+}
+:is(.btn-copy-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--02typographybuttonscards-c-3b82f6);
+}
+:is(.btn-violet-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--primary, var(--badgeunified-c-7c3aed));
+}
+:is(.btn-dark-ghost):not(#bravo-badge-a):not(#bravo-badge-b) {
+  --bu-c: var(--badgeunified-c-ffffff);
+}
+:is(.hdr-action-btn, .btn-back):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--hdr-accent, var(--btn-c, var(--sc, var(--badgeunified-c-2563eb)))); }
+/* قاعدة لون التأثير: كل زر/شارة ياخد ظله وهافره من لونه هو،
+   حتى أزرار أذيل النوافذ (حفظ/حذف/إغلاق) — لون الفورم ما يسرّبش هنا. */
+:is(.bravo-chip):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--primary, var(--badgeunified-c-2563eb))); }
+:is(.bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--swatch-color, var(--sc, var(--badgeunified-c-7c3aed))); }
+:is(.toast-close):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--section-color, var(--sc, var(--badgeunified-c-2563eb))); }
+:is(.btn-icon, .icon-btn, .hdr-search-btn):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--btn-c, var(--sc, var(--section-color, var(--primary, var(--badgeunified-c-ffffff))))); }
+/* زر إغلاق النافذة أبيض بالتعريف — ظله وهالته أبيضين كمان، لا بنفسجيين. */
+:is(.modal-close):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--badgeunified-c-ffffff); }
+
+/* لمعة واحدة فقط: لمعة زر الهيدر القديمة (<span class="hdr-shine">) تُخفى
+   عشان ما تظهرش لمعتين فوق بعض — كل اللمعة دلوقتي من ::before الموحّد. */
+.hdr-action-btn > .hdr-shine { display: none !important; }
+
+/* اللمعة القديمة (::after بزاوية 100deg / 135deg وتوهج أبيض) ملغية في كل الأزرار */
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b)::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  z-index: -1 !important;
+  border-radius: inherit !important;
+  background-image: var(--ds-shine-gradient) !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  animation: none !important;
+  /* بدون !important: أي إعلان مهم بيغلب الـ @keyframes، فالحركة كانت بتتجمّد */
+  transform: none;
+}
+
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
+  opacity: 1 !important;
+  animation: var(--ds-fx-shine) !important;
+}
+
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+  transform: var(--ds-hover-lift) !important;
+  /* خصائص مستقلة بـ var() عشان الـminifier ما يدمجش في transform،
+     وبكده نتغلب على hover:scale-110 بتاع Tailwind v4 في كل مكان. */
+  scale: var(--bu-s, 1) !important;
+  translate: var(--bu-t, none) !important;
+  rotate: var(--bu-r, none) !important;
+  border-color: var(--ds-badge-border-color) !important;
+  filter: none !important;
+  box-shadow: var(--ds-badge-hover-shadow) !important;
+  z-index: 2 !important;
+}
+
+/* الأيقونات جوّه الزر/الشريحة ما تكبرش ولا تلفّ ولا تاخد فلتر —
+   الارتفاع الرأسي للعنصر نفسه هو التأثير الوحيد (منع أي blur/scale/rotate). */
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover > :not(.loading-spinner),
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover svg {
+  transform: none !important;
+  filter: none !important;
+}
+
+/* الحالة النشطة — نفس السلوك لكل الأزرار والشرائح */
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):active:not(:disabled) {
+  transform: translateY(0) !important;
+   scale: var(--bu-s, 1) !important;
+   translate: var(--bu-t, none) !important;
+   rotate: var(--bu-r, none) !important;
+   filter: none !important;
+   box-shadow: var(--ds-badge-active-shadow) !important;
+}
+
+/* الحالة المُعطلة / قيد التحميل — بلا حركة وبلا فلتر */
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):disabled,
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b)[aria-disabled="true"],
+:is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b)[aria-busy="true"] {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: var(--ds-badge-disabled-shadow) !important;
+  cursor: not-allowed !important;
+}
+
+/* التركيز له مصدر واحد في نهاية الملف (القسم 7) — لا نسخة محلية هنا. */
+
+/* الشريحة المختارة/الشارة النشطة تحتفظ بهالتها داخل نفس الظل الملوّن */
+:is(.bravo-chip.is-active, .bravo-color-tile.is-selected, .bravo-color-family-tile.is-selected):not(#bravo-badge-a):not(#bravo-badge-b) {
+  border-color: var(--bu-c) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--bu-c) 28%, var(--ds-color-transparent)),
+    var(--ds-badge-idle-shadow) !important;
+}
+
+/* ---------- (5ب) أزرار الإجراءات: مربّعة أكتر من باقي الأزرار ----------
+   عرض / تعديل / الأسعار / حذف — سواء في الجداول أو في كروت الموردين والمنتجات
+   والعبوات والمستودعات — ياخدوا استدارة 8px بدل استدارة الشارة (24px).
+   الـ:not(#id) موجودة عشان تفوز على قاعدة الأزرار العامة اللي فوق في نفس الملف
+   (وهو آخر ملف بيتحمّل). باقي الأزرار والشرائح ما اتغيرش. */
+.rm-action-btn:not(#bravo-badge-a):not(#bravo-badge-b) {
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
+}
+
+/* ---------- (5ج) توحيد ارتفاع أزرار رأس الصفحة ----------
+   كل زر/رابط inside .page-header أو .page-header-actions ياخد نفس ارتفاع
+   زر «فلترة / تحديد / إضافة مادة خام» (53px): أزرار الترويسة القياسية،
+   زر استيراد/تصدير (52px)، زر الرجوع .btn-back والأزرار المخصّصة .btn
+   (65px)، زر «إضافة حركة» (51px)، ومفتاح العرض شبكة/جدول (32px).
+   الـ:not(#id) موجودة عشان تفوز على قواعد الحجم القديمة في نفس الملف.
+   المقصور على رأس الصفحة فقط — أزرار الجداول والكروت والنماذج ما اتغيرش. */
+html body :is(.page-header, .page-header-actions) :is(button, a):not(#bravo-badge-a):not(#bravo-badge-b) {
+  box-sizing: border-box !important;
+  height: var(--ds-size-53) !important;
+  min-height: var(--ds-size-53) !important;
+}
+/* الحشو القديم كان 0.75rem (=12px) مع أيقونة 2.5rem، فالزر كان 65px؛
+   6px هنا يخلي المحتوى نفسه 53px من غير ما نلمس الأيقونة أو باقي الأزرار. */
+html body :is(.page-header, .page-header-actions) :is(.btn-back, .btn):not(#bravo-badge-a):not(#bravo-badge-b) {
+  padding-top: calc(0.5rem * var(--density)) !important;
+  padding-bottom: calc(0.5rem * var(--density)) !important;
+}
+/* كل أزرار رأس الصفحة — بما فيها الرجوع/الحذف/تعديل — بنفس التباعد والأيقونة
+   زي أزرار الهيدر القياسية (لا صندوق أيقونة أبيض ولا حشوة مختلفة). */
+html body :is(.page-header, .page-header-actions) :is(.btn-back, .btn-danger, .btn-outline):not(#bravo-badge-a):not(#bravo-badge-b) {
+  gap: calc(0.5rem * var(--density)) !important;
+  padding-inline: calc(0.5rem * var(--density)) !important;
+}
+html body :is(.page-header, .page-header-actions) :is(.btn-back, .btn-danger, .btn-outline) svg:first-child {
+  width: var(--ds-size-18) !important;
+  height: var(--ds-size-18) !important;
+  padding: 0 !important;
+  background: var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--badgeunified-c-ffffff) !important;
+}
+/* مفتاح العرض (شبكة/جدول) كان بتباعد 3px وحشو غلاف 4px — ياخد نفس تباعد
+   أزرار الهيدر (8px) ونفس الحشو عشان الشكل يبقى واحد في كل الرأس. */
+html body .page-header .view-mode-toggle:not(#bravo-badge-a):not(#bravo-badge-b) {
+  gap: calc(0.5rem * var(--density)) !important;
+  padding: calc(8px * var(--density)) !important;
+}
+
+/* ---------- (6) الطباعة: بدون حركة أو لمعة ---------- */
+
+/* ---------- (7) المصدر الوحيد لحلقة التركيز ----------
+   كل حلقة تركيز في البرنامج تخرج من هنا: أزرار، شارات، روابط، حقول،
+   عناصر [tabindex]. اللون مشتق من لون العنصر نفسه (--bu-c) أو من currentColor
+   للعناصر اللي ما عندهاش لون شارة. نفي المعرّفين يرفع الخصوصية عشان القاعدة
+   تبقى حاسمة بدون ما نضيف !important في ملفات الأقسام، والقاعدة آخر شيء
+   في آخر ملف مركزي محمّل (badge-unified.css). */
+:is(
+  button, a, input, select, textarea, summary, [tabindex],
+  .btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn,
+  .hdr-io-btn, .btn-back, .btn-icon, .icon-btn, .modal-close, .toast-close,
+  .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile,
+  .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .quality-badge,
+  .fcd-cat, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat
+):not(#bravo-badge-a):not(#bravo-badge-b):focus-visible {
+  outline: 2px solid var(--bu-c, currentColor) !important;
+  outline-offset: 2px !important;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--bu-c, currentColor) 20%, var(--ds-color-transparent)),
+    0 4px 12px -6px color-mix(in srgb, var(--bu-c, currentColor) 55%, var(--ds-color-transparent)) !important;
+}
+
+/* ---------- (8) المصدر الحاسم لالتفاف الشارات داخل الجداول ----------
+   نُقل من responsive-system.css (كان يكسر قواعد الشارات المركزية بـ !important).
+   القاعدة هنا أعلى خصوصية من قاعدة الحجم في البند (1)، فالنص العربي الطويل
+   يلفّ كاملًا داخل الشارة بدل ما يتقصّ، من غير أي نسخة في ملف مقاسات. */
+html body #bravo-workspace :is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .quality-badge, .fcd-cat):not(#bravo-badge-a):not(#bravo-badge-b) {
+  display: inline-flex !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  padding: calc(0.25rem * var(--density)) calc(0.4rem * var(--density)) !important;
+  line-height: 1.35 !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+html body #bravo-workspace .main-content :is(td, th) .rm-status-pill:not(#bravo-badge-a):not(#bravo-badge-b) {
+  width: auto !important;
+  max-width: 100% !important;
+  padding: calc(0.3rem * var(--density)) calc(0.5rem * var(--density)) !important;
+  text-align: center !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+html body #bravo-workspace .main-content :is(td, th) .rm-status-pill:not(#bravo-badge-a):not(#bravo-badge-b) > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+/* ---------- (9) شرائح تصنيف المصروفات بلون العنصر نفسه ----------
+   ExpensesView يمرّر --bu-c فقط؛ الخلفية والحدّ والنص والتوهّج من هنا،
+   فمفيش box-shadow ولا ألوان مكتوبة داخل ملف القسم. باقي الشرائح
+   ما اتغيرش — القاعدة مقصورة على شرائح التصنيف. */
+:is(.bravo-chip.expv-category-chip):not(#bravo-badge-a):not(#bravo-badge-b) {
+  background: color-mix(in srgb, var(--bu-c) 8%, var(--ds-color-white)) !important;
+  border-color: color-mix(in srgb, var(--bu-c) 20%, var(--ds-color-transparent)) !important;
+  color: var(--bu-c) !important;
+}
+:is(.bravo-chip.expv-category-chip.is-active):not(#bravo-badge-a):not(#bravo-badge-b) {
+  background: var(--bu-c) !important;
+  border-color: var(--bu-c) !important;
+  color: var(--ds-color-white) !important;
+}
+
+/* ===== الرقاقة الموحّدة .chip — نفس مقاسات الشارة من التوكنز المركزية ===== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-chip-gap);
+  padding: var(--ds-chip-pad);
+  border-radius: var(--ds-chip-radius);
+  border: 0;
+  background: color-mix(in srgb, currentColor 10%, var(--ds-color-transparent));
+  color: var(--text-secondary);
+  font-size: var(--ds-chip-font-size);
+  line-height: var(--ds-chip-line-height);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out;
+}
+.chip.is-active {
+  background: var(--sc, var(--primary));
+  border-color: var(--sc, var(--primary));
+  color: var(--ds-color-white);
+}
+.chip:hover { filter: brightness(1.05); }
+
+/* ── src/design/currency-gleam.css ─────────────────────────────────────────────── */
+/* ==========================================================================
+   BRAVO — لمعان شارات العملات (Currency Gleam)
+   --------------------------------------------------------------------------
+   المصدر الوحيد لحركة «اللمعان» على شارة العملة. يُحمّل بعد badge-unified.css.
+
+   قواعد اللمعان بلا وميض (zero-flicker) — ملزمة:
+   1) الحركة على ::after جوّه .currency-badge-label — عنصر ملحق جديد، مش بديل
+      عن لمعة المرور (::before) الموحّدة، فمافيش تعارض ولا إعادة تشغيل للحركة.
+   2) نحرّك transform + opacity فقط (طبقة الـ compositor) — بدون فلتر ولا ظل
+      ولا background-position، فمافيش إعادة رسم أثناء الحركة.
+   3) كل القيم من --curr-gleam-* / --curr-chip-* اللي بيضبطها محرك التحكم
+      المركزي، وليها نفس القيمة الافتراضية هنا كـ fallback.
+   4) مفيش !important ولا :not(#_) في الملف — بوابة css-integrity --ratchet
+      بتراقب العدّادات، وأي إضافة كانت هتكسرها.
+   5) الإيقاف بـ animation-play-state (مش بحذف الحركة) عشان الشارة مايحصلش
+      ليها قفزة لحظة التبديل.
+   6) prefers-reduced-motion و print بيلغوا الحركة تمامًا.
+   7) المحتوى (الرمز) فوق اللمعان دايمًا: z-index سالب جوّه حاوية الشارة.
+   8) القص من حدود الشارة نفسها (overflow: hidden في badge-unified) — مفيش
+      طبقات باينة برّه الاستدارة.
+   9) الشارة النصية (--text) بتقرأ زمن/شفافية مختلفة (--curr-chip-*) عشان
+      مايبقاش اللمعان على رمز صغير مزعج.
+   ========================================================================== */
+
+/* ---------- (1) شارة العملة: شريط ضوء يعدّي مرة كل دورة ---------- */
+.currency-badge .currency-badge-label::after {
+  --curr-a: var(--curr-gleam-alpha, 0.62);
+  content: '';
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: -40%;
+  width: 55%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background-image: linear-gradient(
+    112deg,
+    transparent 34%,
+    var(--p-rgba-255-255-255-0) 42%,
+    var(--p-rgb-255-255-255-0-9) 50%,
+    var(--p-rgba-255-255-255-0) 58%,
+    transparent 66%
+  );
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: translate3d(-220%, 0, 0) skewX(-14deg);
+  backface-visibility: hidden;
+  animation-name: bravo-currency-gleam;
+  animation-duration: var(--curr-gleam-dur, 5.6s);
+  animation-timing-function: ease-in-out;
+  animation-delay: var(--curr-gleam-delay, 2.6s);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+@keyframes bravo-currency-gleam {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translate3d(-220%, 0, 0) skewX(-14deg);
+  }
+  18% {
+    opacity: var(--curr-a);
+  }
+  44% {
+    opacity: var(--curr-a);
+  }
+  52% {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0) skewX(-14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0) skewX(-14deg);
+  }
+}
+
+/* ---------- (2) الشارة النصية (رمز صغير جنب المبلغ) ---------- */
+.currency-badge--text .currency-badge-label::after {
+  --curr-a: var(--curr-chip-alpha, 0.5);
+  animation-duration: var(--curr-chip-dur, 6.8s);
+  animation-delay: var(--curr-gleam-delay, 3.4s);
+}
+
+/* ---------- (3) المفاتيح: تشغيل/إيقاف بدون إعادة تشغيل ---------- */
+:root[data-curr-gleam='off'] .currency-badge .currency-badge-label::after,
+:root[data-curr-gleam='off'] .currency-badge--text .currency-badge-label::after {
+  opacity: 0;
+  animation-play-state: paused;
+}
+
+/* ---------- (4) «شارة العملة بجانب كل سعر» ---------- */
+:root[data-curr-chips='off'] .money .currency-badge {
+  display: none;
+}
+
+/* ---------- (5) احترام تفضيل تقليل الحركة والطباعة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .currency-badge .currency-badge-label::after,
+  .currency-badge--text .currency-badge-label::after {
+    opacity: 0;
+    animation: none;
+  }
+}
+
+@media print {
+  .currency-badge .currency-badge-label::after,
+  .currency-badge--text .currency-badge-label::after {
+    display: none;
+  }
+}
+
+/* ── src/design/numbers.css ─────────────────────────────────────────────── */
+/* ============================================================
+   BRAVO — الملف الوحيد لكل الأرقام الظاهرة
+   ------------------------------------------------------------
+   أي تغيير في شكل/خط/وزن الأرقام يتعمل هنا مرة واحدة وينعكس
+   على الجداول والكروت والنوافذ والقوائم والتصدير (PDF/PNG/Excel).
+   - تنسيق القيمة (أرقام عربية/غربية، فواصل، خانات) مصدره:
+     src/lib/number-format.ts
+   - قيم --ds-number-* المعتمدة تقرأ من هنا عبر التوكنات الوسيطة.
+   ============================================================ */
+:root {
+  /* غيّر هنا ويتغيّر خط كل رقم في البرنامج كله */
+  --font-number: 'Segoe UI', Arial, sans-serif;
+  /* غيّر هنا ويتغيّر وزن كل رقم في البرنامج كله */
+  --weight-number: var(--fw-bold);
+}
+
+/* خط الأرقام وتباعدها الجدولي — مصدر واحد بدل النسخ في الأقسام */
+:where(.num-text, .tabular-nums, .money-number, .rm-measure-number, .bravo-chip-count, .bravo-progress-value) {
+  font-family: var(--ds-number-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.num-text {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* رقم المبلغ داخل .money — الشارة قبل الرقم، والرقم من نفس المصدر */
+:is(.money-number):not(#bravo-badge-a):not(#bravo-badge-b) {
+  font-family: var(--ds-number-font);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ds-badge-line-height);
+}
+
+/* المصدر الحاسم لوزن كل الأرقام: قاعدة واحدة في آخر طبقة مركزيّة.
+   المعرّفات الوهمية الأربعة لرفع الخصوصية فوق قواعد الجداول/المقاسات.
+   القاعدة مقصورة على العناصر الحاملة للأرقام نفسها — لا الجداول ولا الكروت
+   ولا العناوين اللي بس تحتوي على رقم. */
+html body :is(
+  .num-text,
+  .tabular-nums,
+  .money-number,
+  .rm-money,
+  .rm-measure-number,
+  .rm-price-num,
+  .bravo-chip-count,
+  .bravo-progress-value,
+  .bravo-stat-card-value,
+  .bravo-analytics-month,
+  .bravo-analytics-rank-value,
+  .font-mono,
+  .rm-code,
+  .table-pagination button,
+  input[inputmode="decimal"],
+  input[type="number"],
+  .pc-auto-36,
+  .pc-auto-37,
+  .pc-auto-49,
+  .pc-auto-148,
+  .pc-auto-150,
+  .pc-auto-151,
+  .tpl-auto-2,
+  .fcd-code,
+  .sp-auto-49,
+  .sp-auto-148,
+  .sp-auto-150,
+  .sp-auto-151,
+  .rm-name-chip,
+  .rm-name-val,
+  .rmf-auto-13,
+  .pps-auto-16,
+  .pps-auto-19,
+  .pps-auto-26,
+  .ce-auto-11,
+  .ce-auto-15,
+  .ce-auto-18,
+  .pdv-auto-5,
+  .pdv-auto-9,
+  .pdv-auto-10,
+  .pdv-auto-15,
+  .pdv-auto-22,
+  .pdv-auto-26,
+  .stat-value,
+  .sup-stat-amount,
+  .pkg-detail-kpi-value,
+  .po-po-number,
+  .po-sum-value,
+  .po-sum-total-value,
+  .po-hero-total,
+  .pps-total-cell,
+  .pc-line-total,
+  .prod-num,
+  .sfg-count,
+  .sfg-num,
+  .fcd-count,
+  .pdt-cat-count,
+  .pdt-cat-count-badge,
+  .fmv-count-badge,
+  .bravo-fm-count-badge,
+  .lab-wizard-count,
+  .wm-step-badge,
+  .lab-step-locked-tag-num,
+  .lab-wizard-step-dot,
+  .form-tab-state,
+  .num,
+  .price-entry,
+  .op-value-field,
+  .pps-num-input,
+  [class*="money-number"],
+  [class*="measure-number"],
+  [class*="num-text"],
+  [class*="price-num"],
+  [class*="stat-value"],
+  [class*="rank-value"],
+  [class*="chip-count"],
+  [class*="progress-value"]
+):not(#bravo-badge-a):not(#bravo-badge-b):not(#bravo-badge-c):not(#bravo-badge-d) {
+  font-weight: var(--ds-number-weight) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ── src/design/scrollbar-unified.css ─────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════
+   المصدر الوحيد لشكل وتأثيرات كل أشرطة التمرير في البرنامج
+   ------------------------------------------------------------------
+   كل الصفحات والأقسام والجداول والقوائم المنسدلة والنوافذ والـtextarea
+   تقرأ من هنا فقط. أي قاعدة scrollbar في ملف آخر تُشال، مفيش استثناءات
+   شكلية إلا لون المقبض: القوائم المنسدلة بيضاء على خلفية ملوّنة، وباقي
+   الصفحات بلون القسم الفرعي --sc، ما عدا سكرول القائمة الجانبية فبلون القسم الرئيسي --section-color (ثابت عبر كل الوحدات جوّه القسم).
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* الهندسة الموحّدة: 8px قناة، 4px مقبض مرئي بعد خصم الحدود الشفافة،
+     أطراف المقبض متراجعة 2px، بلا ظل، وأدنى طول 18px. */
+  --u-scroll-size: 0.5rem;
+  --u-scroll-track: var(--ds-color-transparent);
+  --u-scroll-radius: 62.4375rem;
+  /* حدود متناظرة 2px: المقبض المرئي يبقى 4px في الاتجاهين.
+     الحدّ القديم 3px على المحور الرأسي كان بيخلّي السكرول الأفقي 2px بس فما يبانش. */
+  --u-scroll-inset: calc(0.125rem * var(--density));
+  --u-scroll-inset-hover: calc(0.0625rem * var(--density));
+  --u-scroll-min: 18px;
+}
+
+/* متغيرات العنصر على العنصر نفسه، مش :root، عشان تقرا --sc المحلي. */
+html:root:root,
+html:root:root * {
+  --u-scroll-thumb: var(--sc, var(--primary, var(--scrollbarunified-c-2563eb)));
+  --u-scroll-thumb-hover: color-mix(in srgb, var(--u-scroll-thumb) 84%, var(--scrollbarunified-c-0f172a));
+}
+
+/* القوائم المنسدلة خلفيتها ملوّنة أصلاً، فمقبضها الأبيض هو الجزء
+   المقروء منها. دي ألوان فقط — الشكل والتأثير من المتغيرات فوق. */
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup, .lab-tinted-popup.lab-tinted-popup) {
+  --u-scroll-thumb: var(--scrollbarunified-rgba-255-255-255-0-58);
+  --u-scroll-thumb-hover: var(--scrollbarunified-rgba-255-255-255-0-88);
+  --u-scroll-track: var(--scrollbarunified-rgba-255-255-255-0-1);
+}
+
+/* سكرول القائمة الجانبية بلون القسم الرئيسي نفسه، مش لون الوحدة الحالية:
+   --sc بيتغيّر من صفحة لصفحة جوّه نفس القسم (بنفسجي للتركيبات، سماوي
+   للمنتجات...) بينما --section-color ثابت (أزرق/بنفسجي/برتقالي). المتغيرين
+   الاتنين اتكتبوا هنا على العنصر لأن --u-scroll-thumb-hover يقرا --u-scroll-thumb المحلي. */
+html body #bravo-workspace.app-shell > .sidebar.sidebar .sidebar-nav {
+  --u-scroll-thumb: var(--section-color, var(--sc, var(--primary, var(--scrollbarunified-c-2563eb))));
+  --u-scroll-thumb-hover: color-mix(in srgb, var(--u-scroll-thumb) 84%, var(--scrollbarunified-c-0f172a));
+}
+
+/* فايرفوكس والمتصفحات اللي ما بتدعمش ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  html:root:root,
+  html:root:root * {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--u-scroll-thumb) var(--u-scroll-track) !important;
+  }
+}
+
+/* كروم/إيدج: auto ضروري عشان قواعد ::-webkit-scrollbar تشتغل.
+   gutter:auto عشان ما يتحجزش فراغ جانبي ويقصّ الجداول. */
+html:root:root,
+html:root:root * {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+  scrollbar-gutter: auto;
+}
+
+html:root:root::-webkit-scrollbar,
+html:root:root *::-webkit-scrollbar {
+  width: var(--u-scroll-size) !important;
+  height: var(--u-scroll-size) !important;
+}
+
+html:root:root::-webkit-scrollbar-track,
+html:root:root *::-webkit-scrollbar-track {
+  background: var(--u-scroll-track) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: var(--u-scroll-radius) !important;
+  background-clip: padding-box !important;
+}
+
+html:root:root::-webkit-scrollbar-thumb,
+html:root:root *::-webkit-scrollbar-thumb {
+  background: var(--u-scroll-thumb) !important;
+  border: var(--u-scroll-inset) solid var(--ds-color-transparent) !important;
+  border-radius: var(--u-scroll-radius) !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+  min-width: var(--u-scroll-min) !important;
+  min-height: var(--u-scroll-min) !important;
+}
+
+html:root:root::-webkit-scrollbar-thumb:hover,
+html:root:root *::-webkit-scrollbar-thumb:hover {
+  background: var(--u-scroll-thumb-hover) !important;
+  border-width: var(--u-scroll-inset-hover) !important;
+}
+
+html:root:root::-webkit-scrollbar-corner,
+html:root:root *::-webkit-scrollbar-corner {
+  background: var(--ds-color-transparent) !important;
+}
+
+/* الحالات اللي صُمّمت أصلاً بدون شريط مرئي — متعريفين هنا كمان عشان
+   يفضلوا ضمن المصدر الواحد ولا يظهرولنا سكرول بعد التوحيد. */
+html:root:root :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body) {
+  scrollbar-width: none !important;
+  scrollbar-color: var(--ds-color-transparent) var(--ds-color-transparent) !important;
+}
+html:root:root :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body)::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}

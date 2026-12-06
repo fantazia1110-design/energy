@@ -13,8 +13,7 @@ import {
   FORMULA_CARD_DESIGN_STORAGE_KEY,
   FORMULA_CARD_DESIGNS,
 } from '@/config/formula-card-designs';
-import '@/design/screens/formula-card-designs.css';
-import '@/design/system/formula-badges.css';
+import '@/design/screens/views.css';
 
 /** إيموجي جديد (Unicode 13+) مش موجود في خطوط ويندوز/لينكس فبيظهر مربع فارغ: نبدله بأقرب إيموجي قديم */
 const EMOJI_FALLBACK: Record<string, string> = { '\u{1FAB5}': '\u{1F333}', '\u{1FAB7}': '\u{1F338}', '\u{1FAB4}': '\u{1F331}', '\u{1FAA9}': '\u{1F3B5}' };

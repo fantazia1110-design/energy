@@ -1,7 +1,8 @@
 // ============================================================
 // BRAVO — مولّد نسخة TypeScript من لوحة الألوان
 // ------------------------------------------------------------
-// المصدر الوحيد للقيم الخام هو src/design/system/palette.css.
+// المصدر الوحيد للقيم الخام هو الطبقة الأولى من نظام الستايل:
+// src/design/styles/01-tokens.css (أول بلوك :root = لوحة --p-*).
 // الملف ده بيولّد منه src/design/system/palette.ts (خريطة P) عشان
 // النسختين ميقدروش ينحرفوا عن بعض.
 //
@@ -11,7 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const CSS = path.join('src', 'design', 'system', 'palette.css');
+const CSS = path.join('src', 'design', 'styles', '01-tokens.css');
 const TS = path.join('src', 'design', 'system', 'palette.ts');
 const HEADER = '/* مولّد آليًا — القيم الخام الوحيدة للبرنامج. لا تُعدّل يدويًا. */';
 

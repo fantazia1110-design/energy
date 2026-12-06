@@ -18,7 +18,7 @@ import { TextField, ColorPickerField, ImageUploadButton } from '@/design/primiti
 import { Button } from '@/design/primitives/Button';
 import { Img } from '@/design/primitives/Image';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import '@/design/screens/category-manager.css';
+import '@/design/screens/views.css';
 import { CMR_COLORS } from '@/design/cmr-palette';
 
 // اللون الثابت لقسم التركيبات (الموف) — يُستخدم للنموذج والعناصر لا يتغيّر مع لون التصنيف

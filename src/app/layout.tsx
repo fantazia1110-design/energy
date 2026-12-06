@@ -3,101 +3,34 @@ import type { Metadata, Viewport } from 'next';
    1) palette.css : كل قيمة خام (لون/ظل) في البرنامج — توكنات --p-*
    2) tokens.css  : توكنات النظام الدلالية --sys-* / --ui-*
    أي ملف بعد كده بيقرأ منهم بس. الحارس design-guard بيمنع أي قيمة خام برّاهم. */
-import '../design/system/palette.css';
-import '../design/system/scale.css';
-import '../design/system/tokens.css';
-import '../design/system/ui-parts.css';
-/* المصدر الوحيد للقيم الافتراضية لـ --ds-* — يُحمّل أولًا قبل بقية الطبقات. */
-import '../design/spacing.css';
-import '../design/radius-controls.css';
-import '../design/cards.css';
-import '../design/gradients.css';
-import '../design/tokens.css';
-/* طبقة الأساسات: المقياس والمسافات و z-index — ثابتة لا تتغيّر مع الثيم. */
-import '../design/foundations.css';
-/* مصادر الخطوط المستقلة: لغات ثلاثة، كل ملف يغيّر خطه على مستوى البرنامج كله. */
-import '../design/fonts/arabic.css';
-import '../design/fonts/english.css';
-import '../design/fonts/french.css';
-import './globals/01-theme-tokens.css';
-import './globals/02-typography-buttons-cards.css';
-import './globals/03-toasts-badges.css';
-import './globals/04-tables-stats-shell.css';
-import './globals/05-overlays-cards.css';
-import './globals/06-states-utilities.css';
-import './globals/07-layout-spacing-colors.css';
-import './globals/08-forms-dropdowns-details.css';
-import './globals/09-suppliers-formulas.css';
-import './globals/10-raw-materials-lab.css';
-import './globals/11-pricing.css';
-import './globals/12-hover-unified.css';
-import './globals/13-pricing-result-sidebar.css';
-import './globals/14-raw-materials-fixes.css';
-import './globals/15-template-gallery-fields.css';
-import './globals/16-form-tinted-quality.css';
-import './globals/legacy-formula-lab.css';
-import './globals/17-pricing-wizard.css';
-import './globals/18-responsive-scrollbars.css';
-import './globals/19-purchases-notes.css';
-import './design-overrides.css';
-/* حالات المرور/الوقوف المركزية للمكوّنات — تقرأ --ds-* من tokens.css. */
-import '../design/motion/motion-01.css';
-/* الطبقة الموحّدة للجداول (RTL) — لازم تبقى آخر ملف عشان تبني فوق البقع القديمة */
-import './tables.css';
-/* طبقة شاشات التصنيع — التوسيط وملخّص الطلبية وجداول البيان */
-import './production.css';
-/* طبقة شاشة العبوات — العرض الشبكي (البطاقات) ونافذة التفاصيل */
-import './packaging.css';
-/* أنماط المكوّنات المركّزة الجديدة (Textarea/ColorField/Chips/Tooltip/FilterBar/…) — آخر ملف
-   حتى تفوز أنماطها على قواعد .input القديمة، وحالات hover تبقى في motion.css. */
-import '../design/components/components-01.css';
-import '../design/palette/palette-01.css';
-import '../design/palette/palette-07.css';
-import '../design/screens/formula-lab.css';
-import '../design/screens/formula-tables.css';
-import '../design/screens/formula-form.css';
-import '../design/screens/formula-detail.css';
-/* معرض تصاميم فلتر الأقسام (10 تصاميم بصور واضحة لكل قسم) */
-import '../design/screens/category-filter-gallery.css';
-import '../design/extracted.css';
-/* المصدر المركزي لشكل كروت الفورمات وحوافها — يُحمّل قبل طبقة الشارات
-   عشان الشارات والأزرار تاخد حالتها الموحّدة من المصدر الأخير. */
-import '../design/form-surface.css';
-/* الطبقة الموحّدة لكل الشارات والوسوم — آخر ملف عشان تفوز على كل الاستثناءات
-   القديمة (الجداول/المختبر/المواد الخام) بشكل واحد وتأثير واحد. */
-import '../design/badge-unified.css';
-/* لمعان شارات العملات — طبقة جديدة تُحمّل بعد الشارات ومفاتيحها من التحكم المركزي. */
-import '../design/currency-gleam.css';
-/* الملف الوحيد لكل الأرقام: خط/وزن/تباعد واحد يُحمّل بعد طبقة الشارات مباشرة. */
-import '../design/numbers.css';
-/* المصدر الوحيد لشكل وتأثيرات كل أشرطة التمرير — آخر ملف عشان يفوز على أي قاعدة قديمة. */
-import '../design/scrollbar-unified.css';
-/* المصدر الوحيد لهندسة المقاسات (سايدبار/محتوى/هيدر/شبكات/جداول) — يُحمّل آخرًا دائمًا. */
-import './responsive/responsive-01.css';
-import '../design/button-scale.css';
-import '../design/style-controls.css';
-import '../design/section-gap.css';
-import '../design/button-field-own-colour.css';
-import '../design/tables-standard.css';
-import '../design/unify-batch-a.css';
-import '../design/money.css';
-import '../design/notifications.css';
-import '../design/design-system-card.css';
-import '../design/theme-cards.css';
-import '../design/button-icon.css';
-import '../design/mobile/phone-ui.css';
-/* نظام الفورم الواحد: كارت وبانر القسم، أيقونة الحقل، عنصر التحكم، المساعدة،
-   صف الأزرار وشريحة التقدّم — آخر ملف ستايل عشان يفوز على القواعد القديمة. */
-import '../design/system/form-system.css';
-/* نظام الأزرار الواحد — آخر طبقة: ارتفاع واستدارة وخط ورقاقة أيقونة وحالات
-   (خامل/وقوف/ضغط/تركيز/تعطيل) لكل الأزرار، وأزرار الخطر حمرا بالكامل.
-   لا يمس صف أزرار الترويسة العلوية (header-row.css). */
-import '../design/system/buttons-unified.css';
-/* محرك التحكم المركزي: طبقة ألوان الأقسام وشاشة الإعدادات — آخر طبقة بصرية. */
-import '../design/system/control/control.css';
-/* جسر التحكم المركزي: سمات data-* بتتحول لتأثير فعلي في كل الشاشات
-   (كثافة/اتساع/توضيح نصوص/حركة/تثبيت رؤوس) — بعد control.css مباشرة. */
-import '../design/system/control/bridge.css';
+/* ═══════════════════════════════════════════════════════════════════════════
+   BRAVO CSS SYSTEM v2 — نظام ستايل واحد مبني على طبقات مرقّمة.
+   ---------------------------------------------------------------------------
+   كل طبقة ملف شامل واحد، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
+   المصادر القديمة (70 ملفًا) اندمجت داخل الطبقات بنفس ترتيب قواعدها حرفيًا —
+   الإثبات: `npm run css:system:compare` (مقارنة نص القواعد قبل/بعد = متطابق).
+   السجل والترتيب الرسمي: scripts/css-system.manifest.json
+   التحقق: `npm run css:system:check` (الطبقات + الترتيب + منع التحرير العشوائي).
+
+   01 التوكنات والأساس   02 الخطوط            03 نواة الواجهة
+   04 تجاوزات التطبيق    05 الحركة             06 شاشات البيانات
+   07 المكوّنات والألوان 08 شاشات التركيبات    09 الأجزاء الموحّدة
+   10 الاستجابة          11 التوحيد النهائي     12 الهاتف
+   13 نظام النماذج والأزرار والتحكم المركزي (آخر الشلال)
+   ═══════════════════════════════════════════════════════════════════════════ */
+import '../design/styles/01-tokens.css';
+import '../design/styles/02-fonts.css';
+import '../design/styles/03-kernel.css';
+import '../design/styles/04-app-overrides.css';
+import '../design/styles/05-motion.css';
+import '../design/styles/06-data-views.css';
+import '../design/styles/07-components.css';
+import '../design/styles/08-screens.css';
+import '../design/styles/09-parts.css';
+import '../design/styles/10-responsive.css';
+import '../design/styles/11-final-unification.css';
+import '../design/styles/12-phone.css';
+import '../design/styles/13-control-system.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

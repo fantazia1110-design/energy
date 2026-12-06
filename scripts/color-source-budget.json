@@ -1,7 +1,5 @@
 {
-  "src/design/button-field-own-colour.css": 3,
-  "src/design/foundations.css": 1,
-  "src/design/system/control/control.css": 48,
-  "src/design/system/palette.css": 1274,
-  "src/design/tokens.css": 12
+  "src/design/styles/01-tokens.css": 1287,
+  "src/design/styles/11-final-unification.css": 3,
+  "src/design/styles/13-control-system.css": 48
 }

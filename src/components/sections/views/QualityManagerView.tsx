@@ -17,8 +17,7 @@ import { TextField, Textarea, ColorPickerField, ImageUploadButton } from '@/desi
 import { Button } from '@/design/primitives/Button';
 import { Img } from '@/design/primitives/Image';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import '@/design/screens/category-manager.css';
-import '@/design/screens/quality-manager.css';
+import '@/design/screens/views.css';
 
 const PURPLE = MODULE_COLORS.formulas.main;
 const PURPLE_LIGHT = MODULE_COLORS.formulas.light;

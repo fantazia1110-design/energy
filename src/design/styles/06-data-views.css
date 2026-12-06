@@ -1,0 +1,3091 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 06-data-views.css
+ * شاشات البيانات: الجداول · الإنتاج · التعبئة
+ * ----------------------------------------------------------------------------
+ * ⚠️ ملف مُولَّد آليًا — لا تُحرّره يدويًا.
+ * المصدر: scripts/css-system.manifest.json  ·  البناء: npm run css:system:build
+ * المصادر: app/tables.css · app/production.css · app/packaging.css
+ * ========================================================================== */
+/* ── src/app/tables.css ─────────────────────────────────────────────── */
+/* ============================================================
+   الطبقة الموحّدة لجداول البرنامج (RTL)
+   ------------------------------------------------------------
+   ملف واحد مرجعي لكل جداول BRAVO — بيتحمّل بعد globals.css
+   و design-overrides.css و adaptive.css عشان يبقى آخر كلمة.
+
+   القواعد اللي بيطبّقها:
+   1) الاتجاه: كل جدول من اليمين لليسار (RTL) من غير ما نقلب الأعمدة.
+   2) الإيقاع: نفس المسافة الرأسية والأفقية لكل خلية في كل الجداول
+      → ما فيش فراغ بين الصفوف ولا صف أطول من غيره بلا سبب.
+   3) المحاذاة: الأرقام في الوسط، والنصوص من اليمين — والرأس فوق
+      محتواه بالظبط (ما فيش عمود نصّه يمين ورأسه وسط).
+   4) لا قصّ: أي شارة أو زر ياخد عرضه كاملاً داخل عموده، ومحتوى
+      الخلية ما يفيضش على العمود اللي جنبه.
+   5) عمود الإجراءات: عرض ثابت مناسب، أزراره ما تتقصّش وما تفيضش.
+
+   ----------------------------------------------------------------
+   محدّد "المُلحّق" (booster):
+   globals.css فيه بقع قديمة على جدول المواد الخام بتستخدم !important
+   بأولوية عالية (زي [data-section=…] .rm-table-card .table td:nth-child(4)).
+   عشان الطبقة دي تبني فوقها من غير حرب أولويات، بتكرّر فيها كلاس
+   .table عمداً — تكرار نفس الكلاس بيزوّد الأولوية من غير ما يغيّر
+   شروط المطابقة (المتصفح بيفسّر .table.table.table كـ "عنصر عنده
+   الكلاس table").
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   0) المقاسات الموحّدة (متغيّرات — تتغيّر مع الكثافة والحجم)
+   ------------------------------------------------------------ */
+:root {
+  /* المسافة الرأسية داخل الخلية — تتبع إعداد الكثافة في adaptive.css */
+  --table-cell-py: var(--sizing-table-cell-py, 0.75rem);
+  /* المسافة الرأسية في رأس الجدول — أعرض شوية من الخلية */
+  --table-head-py: max(var(--table-cell-py), 0.7rem);
+  /* المسافة الأفقية داخل الخلية */
+  --table-cell-px: calc(0.9rem * var(--density));
+  /* أقل عرض لعمود الإجراءات — يناسب ٣ أيقونات جنب بعض */
+  --table-actions-min-width: 9.75rem;
+}
+
+html[data-density='compact'] {
+  --table-cell-py: calc(var(--sizing-table-cell-py, 0.75rem) * 0.8);
+}
+html[data-density='expanded'] {
+  --table-cell-py: calc(var(--sizing-table-cell-py, 0.75rem) * 1.3);
+}
+
+/* ------------------------------------------------------------
+   1) الاتجاه — من اليمين لليسار في كل الجداول
+   ------------------------------------------------------------ */
+.table,
+.table-container,
+.bravo-data-table {
+  direction: rtl;
+}
+
+/* رأس جدول البيانات — مصدره الوحيد هنا؛ القيم من التوكنات المركزية. */
+.bravo-data-table-head {
+  font-weight: 900;
+  font-size: var(--fs-r102);
+  color: var(--ds-theme-table-head);
+  letter-spacing: 0.01em;
+  background: var(--sc-light, var(--ds-theme-table-head-bg-fallback));
+}
+
+/* ------------------------------------------------------------
+   2) إيقاع الخلية — واحد لكل الجداول (المُلحّق يغلب البقع القديمة)
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table :is(th, td),
+.table.table.table.table :is(th, td) {
+  padding-block: var(--table-cell-py) !important;
+  padding-inline: var(--table-cell-px) !important;
+  vertical-align: middle !important;
+  /* ارتفاع الصف على قد محتواه — ما فيش حد أدنى كبير بيسبّب فراغ */
+  height: auto !important;
+  /* المحتوى ما يفيضش بره عموده أبداً */
+  overflow-wrap: break-word;
+}
+
+/* رأس الجدول: نفس المحاذاة ونفس الإيقاع، بس بخط أعرض */
+.main-content .table.table.table.table :is(th),
+.table.table.table.table :is(th) {
+  font-weight: 900 !important;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  padding-block: var(--table-head-py) !important;
+}
+
+/* ------------------------------------------------------------
+   3) المحاذاة — الأرقام وسط، النصوص من اليمين
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table :is(th, td),
+.table.table.table.table :is(th, td) {
+  text-align: center !important;
+}
+
+/* الأعمدة النصية: من اليمين (start) — والرأس فوقها بنفس الاتجاه */
+.main-content .table.table.table.table :is(th, td):is(.rm-col-text),
+.table.table.table.table :is(th, td):is(.rm-col-text) {
+  text-align: start !important;
+}
+
+/* الأعمدة اللي محتواها يتزاحم لليسار (end) */
+.main-content .table.table.table.table :is(th, td):is(.rm-col-end),
+.table.table.table.table :is(th, td):is(.rm-col-end) {
+  text-align: end !important;
+}
+
+/* ------------------------------------------------------------
+   4) لا قصّ — الشارات والأزرار تاخد عرضها كاملاً
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table :is(td) :is(.rm-status-pill, .currency-badge, .unit-badge, .badge),
+.table.table.table.table :is(td) :is(.rm-status-pill, .currency-badge, .unit-badge, .badge) {
+  /* ما تتضغطش أقل من محتواها (كان النص بيتقصّ) */
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------
+   5) عمود الإجراءات — عرض ثابت وأزرار ما تتقصّش
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table :is(th, td):is(.rm-col-actions),
+.table.table.table.table :is(th, td):is(.rm-col-actions),
+/* احتياطي: أي جدول أزرار إجراءاته في آخر عمود */
+.main-content .table.table.table.table:has(td .rm-action-btn) :is(th, td):last-child,
+.table.table.table.table:has(td .rm-action-btn) :is(th, td):last-child {
+  /* عرض ثابت ثابت على قد الأزرار — ما يفضّلوش أو يكبروا من غير داعي */
+  width: var(--table-actions-min-width) !important;
+  min-width: var(--table-actions-min-width) !important;
+  padding-inline: calc(0.3rem * var(--density)) !important;
+}
+
+/* الحاوية الداخلية للأزرار: تلتف لو ضاقت بدل ما تفيض */
+.main-content .table.table.table.table :is(td) > div:has(> .rm-action-btn),
+.table.table.table.table :is(td) > div:has(> .rm-action-btn) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r35) !important;
+}
+
+/* الزر نفسه: حجم ثابت يناسب النص + الأيقونة، والنص ما ينكسرش */
+.main-content .table.table.table.table .rm-action-btn,
+.table.table.table.table .rm-action-btn {
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-r66);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   6) خلية القياس (السعر / الكمية) — نفس الإيقاع في العمودين
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table .rm-measure-cell,
+.table.table.table.table .rm-measure-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r35) !important;
+  padding: 0 !important;
+  min-width: 0;
+}
+.main-content .table.table.table.table .rm-measure-value,
+.table.table.table.table .rm-measure-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--gap-r35);
+  white-space: nowrap;
+}
+.main-content .table.table.table.table .rm-measure-tags,
+.table.table.table.table .rm-measure-tags {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r35);
+  row-gap: calc(0.25rem * var(--density));
+}
+
+/* ------------------------------------------------------------
+   7) الشارات داخل الجدول — تلتف بدل ما تفيض على العمود
+   ------------------------------------------------------------ */
+.main-content .table.table.table.table :is(td) :is(.rm-status-pill, .rm-status-pill *, .currency-badge, .unit-badge),
+.table.table.table.table :is(td) :is(.rm-status-pill, .rm-status-pill *, .currency-badge, .unit-badge) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* الأرقام (مبالغ / أكواد / تواريخ) ما بتتقسّش في نصها — سطر واحد */
+.main-content .table.table.table.table :is(td) :is(.rm-money, .font-mono, .tabular-nums),
+.table.table.table.table :is(td) :is(.rm-money, .font-mono, .tabular-nums) {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+}
+
+/* خلية المبلغ: الرقم والشارة ما بيتضغطوش — الخلية تاخد عرضها كله */
+.main-content .table.table.table.table :is(td) .rm-money,
+.table.table.table.table :is(td) .rm-money {
+  flex-wrap: nowrap;
+  min-width: max-content;
+}
+.main-content .table.table.table.table :is(td) .rm-money > *,
+.table.table.table.table :is(td) .rm-money > * {
+  flex-shrink: 0;
+}
+
+.table-container > .table {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* ------------------------------------------------------------
+   9) جدول المواد الخام — 7 أعمدة ⇒ عرض مضبوط بالبكسل
+   عشان يتّسع الجدول كله جوّه الشاشة وعمود الإجراءات ما يتقصّش.
+   بنستخدم كلاسات الأعمدة (مش nth-child) عشان ما يتكسرش لما
+   عمود التحديد المتعدد يتفتح ويضيف عمود في الأول.
+   (كل المقاسات ديال الديسكتوب بس — الموبايل بيشتغل بوضع الكروت)
+   ------------------------------------------------------------ */
+
+/* خلية القياس في جدول المواد الخام: الشارات جنب بعض على سطر واحد
+   (بدل ما تتقسم سطرين وتطوّل الصف) */
+
+/* أزرار الإجراءات: حجمها على قد محتواها (أيقونة + كلمة) — بلا فراغ */
+.main-content .table.table.table.table .rm-action-btn,
+.table.table.table.table .rm-action-btn {
+  min-width: 40px !important;
+  padding: calc(0.28rem * var(--density)) calc(0.16rem * var(--density)) !important;
+  gap: calc(0.12rem * var(--density));
+  line-height: 1.1;
+}
+.main-content .table.table.table.table .rm-action-btn svg,
+.table.table.table.table .rm-action-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* خلية القياس: الرقم فوق والشارات تحت — بلا فراغ بينهم */
+.main-content .table.table.table.table .rm-measure-value,
+.table.table.table.table .rm-measure-value {
+  min-height: 1.25rem;
+}
+.main-content .table.table.table.table .rm-measure-number,
+.table.table.table.table .rm-measure-number {
+  font-size: var(--fs-r125) !important;
+}
+
+/* ------------------------------------------------------------
+   10) الشاشات الصغيرة: adaptive.css بيحوّل DataTable تلقائيًا
+   لوضع الكروت — فنتأكد إن جدول المواد الخام يمشي معاه:
+   بلا عرض ثابت، بلا قصّ، والقياسات جنب بعضها.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   11) وضع الكروت (إعداد "عرض كروت") — يفضل زي ما هو:
+   كل قيمة جنب عنوانها من اليمين، وما inheritsش إيقاع الجدول.
+   ------------------------------------------------------------ */
+html[data-table-mode='cards'] .main-content .table.table.table.table tbody td,
+html[data-table-mode='cards'] .table.table.table.table tbody td {
+  text-align: start !important;
+  padding-block: calc(0.45rem * var(--density)) !important;
+  padding-inline: 0 !important;
+}
+html[data-table-mode='cards'] .rm-table-card .table.table.table.table {
+  min-width: 0 !important;
+}
+/* في الكارت: الرقم والشارات جنب بعض (مش تحت بعض) */
+html[data-table-mode='cards'] .main-content .table.table.table.table .rm-measure-cell,
+html[data-table-mode='cards'] .table.table.table.table .rm-measure-cell {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: var(--gap-r35) !important;
+  flex-wrap: wrap;
+  min-width: 0 !important;
+}
+html[data-table-mode='cards'] .rm-measure-value {
+  min-height: 0 !important;
+}
+/* الشارات في الكارت: تقدر تتقلص بدل ما تطلع بره الخلية */
+html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .currency-badge, .unit-badge) {
+  flex-shrink: 1 !important;
+}
+   
+
+/* الهيدر: لون الوحدة الصريح بنفس قياسات المخزون */
+[data-section="raw-materials"] .rm-table-card .table thead tr th {
+  background: var(--sc, var(--tbl-c-3b82f6)) !important;
+  background-image: none !important;
+  color: var(--tbl-c-ffffff) !important;
+  padding: calc(12px * var(--density)) calc(8.8px * var(--density)) !important;
+  font-size: var(--fs-r110) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.8 !important;
+  text-shadow: 0 1px 3px var(--tbl-rgba-0-0-0-0-35) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tbl-c-d6deea) !important;
+  box-shadow: inset 0 1px 0 var(--tbl-rgba-255-255-255-0-5) !important;
+  transform: none !important;
+}
+/* الحواف العلوية المدوّرة زي المخزون */
+[data-section="raw-materials"] .rm-table-card .table thead tr th:first-child {
+  border-radius: 0 var(--r-base-24) 0 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table thead tr th:last-child {
+  border-radius: var(--r-base-24) 0 0 0 !important;
+}
+/* الخلايا: نفس حشو وخطوط المخزون */
+[data-section="raw-materials"] .rm-table-card .table tbody td {
+  color: var(--tbl-c-0f172a) !important;
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* ============================================================
+   13) تخصيصات جدول المواد الخام: تنظيم الأسماء + شارة الكود + أزرار الإجراءات
+   (الهيدر وإطار الكارت وشكل الصفوف متروكة زي ما هي)
+   ============================================================ */
+
+/* ---- 1) خلية الأسماء: اسم واحد في كل سطر، الشارة في عمود ثابت والقيم كلها على نفس المحاذاة ---- */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-cell {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  direction: rtl !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: var(--gap-r40) !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+/* الشارة: كبسولة متدرّجة + عرض ثابت ⇒ كل الأسماء تبدأ من نفس المحاذاة */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  border-radius: var(--rad-pill) !important;
+  border: 1px solid var(--tbl-rgba-255-255-255-0-75) !important;
+  color: var(--tbl-c-ffffff) !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.6 !important;
+  white-space: nowrap !important;
+  text-shadow: 0 1px 1px var(--tbl-rgba-15-23-42-0-28) !important;
+  box-shadow: 0 1px 3px var(--tbl-rgba-15-23-42-0-2) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease, filter var(--ds-t-0p16) ease !important;
+}
+/* ألوان الأنواع */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--ar {
+  background: linear-gradient(135deg, var(--tbl-c-22d3ee) 0%, var(--tbl-c-0e7490) 100%) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--en {
+  background: linear-gradient(135deg, var(--tbl-c-60a5fa) 0%, var(--tbl-c-1d4ed8) 100%) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--sci {
+  background: linear-gradient(135deg, var(--tbl-c-4ade80) 0%, var(--tbl-c-15803d) 100%) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--inci {
+  background: linear-gradient(135deg, var(--tbl-c-c084fc) 0%, var(--tbl-c-6d28d9) 100%) !important;
+}
+/* لمعان الشارة محبوس جوّاها */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--ds-color-transparent) 30%, var(--tbl-rgba-255-255-255-0-75) 50%, var(--ds-color-transparent) 70%);
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) scale(1.05) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 4px 10px -2px var(--tbl-rgba-15-23-42-0-35) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::after {
+  opacity: 1;
+  animation: rmChipShine var(--ds-shine-dur) ease;
+}
+@keyframes rmChipShine {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+/* النص: كامل وملتف، ولا يتقصّ */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: start !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-extra {
+  flex: 0 0 auto !important;
+  font-size: var(--fs-r60) !important;
+  padding: calc(0.05rem * var(--density)) calc(0.35rem * var(--density)) !important;
+  border-radius: var(--rad-pill) !important;
+  background: var(--tbl-c-eef2f8) !important;
+  color: var(--tbl-c-475569) !important;
+  border: 1px solid var(--tbl-c-dbe3ee) !important;
+}
+
+/* ---- 2) شارة الكود: كبسولة متدرّجة بحدود بيضاء ولمعة ---- */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--rad-pill) !important;
+  background: linear-gradient(140deg, var(--tbl-c-60a5fa) 0%, var(--tbl-c-2563eb) 55%, var(--tbl-c-1e3a8a) 100%) !important;
+  color: var(--tbl-c-ffffff) !important;
+  border: 1px solid var(--tbl-rgba-255-255-255-0-85) !important;
+  box-shadow: 0 2px 6px var(--tbl-rgba-37-99-235-0-32), inset 0 1px 0 var(--tbl-rgba-255-255-255-0-55) !important;
+  letter-spacing: 0.04em !important;
+  line-height: 1.4 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease, filter var(--ds-t-0p16) ease !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) !important;
+  filter: brightness(1.07) !important;
+  box-shadow: 0 6px 14px -4px var(--tbl-rgba-37-99-235-0-55) !important;
+}
+
+/* ---- 3) أزرار الإجراءات: الثلاثة جنب بعض في سطر واحد، متساوون، والنص كامل ---- */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table :is(th, td).rm-col-actions {
+  width: 188px !important;
+  min-width: 188px !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: calc(0.22rem * var(--density)) !important;
+  width: 100% !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r10) !important;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
+  color: var(--tbl-c-ffffff) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  transform: none !important;
+  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn span {
+  white-space: nowrap !important;
+  font-size: inherit !important;
+  color: var(--tbl-c-ffffff) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn svg {
+  flex-shrink: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table-container > .table,
+[data-section="raw-materials"] .rm-table-card .table {
+  width: 100% !important;
+  min-width: 100% !important;
+  table-layout: auto !important;
+  border-collapse: collapse !important;
+}
+/* عرض الأعمدة يوزّع على كامل الجدول */
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-code { width: 84px !important; min-width: 84px !important; }
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-name { width: auto !important; min-width: 260px !important; }
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-category { width: 152px !important; min-width: 152px !important; }
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-price,
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-qty { width: 152px !important; min-width: 152px !important; }
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-status { width: 118px !important; min-width: 118px !important; }
+[data-section="raw-materials"] .rm-table-card .table :is(th, td).rm-col-actions { width: 196px !important; min-width: 196px !important; }
+
+/* الخلايا: مقاسات أريح ونص أكبر */
+[data-section="raw-materials"] .rm-table-card .table tbody td {
+  padding: calc(0.7rem * var(--density)) calc(0.75rem * var(--density)) !important;
+  font-size: var(--fs-r95) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tbl-c-d6deea) !important;
+  border-inline-start: 1px solid var(--tbl-c-e3eaf4) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table tbody td:first-child {
+  border-inline-start: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table tbody tr:last-child > td {
+  border-bottom: 0 !important;
+}
+/* الهيدر: حدود بين العناوين + خط سفلي واضح */
+[data-section="raw-materials"] .rm-table-card .table thead th {
+  padding: calc(0.85rem * var(--density)) calc(0.75rem * var(--density)) !important;
+  border: 0 !important;
+  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-4) !important;
+  border-bottom: 2px solid var(--tbl-rgba-255-255-255-0-45) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table thead th:first-child {
+  border-inline-start: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table thead th:first-child {
+  border-radius: 0 var(--r-base-24) 0 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table thead th:last-child {
+  border-radius: var(--r-base-24) 0 0 0 !important;
+}
+
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip {
+  width: 2.7rem !important;
+  min-width: 2.7rem !important;
+  font-size: var(--fs-r64) !important;
+  padding: calc(0.1rem * var(--density)) calc(0.12rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code {
+  min-width: 3.4rem !important;
+  padding: calc(0.24rem * var(--density)) calc(0.8rem * var(--density)) !important;
+  font-size: var(--fs-r90) !important;
+}
+/* الأزرار أكبر شوية مع المساحة الجديدة */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn {
+  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
+  font-size: var(--fs-r72) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+
+/* ============================================================
+   15) شكل عصري للحواف: إطار رقيق يلزق في الجدول من كل الجهات
+   (بما فيها أعلى الهيدر) + فواصل ناعمة احترافية
+   ============================================================ */
+[data-section="raw-materials"] .rm-table-card {
+  border: 1px solid color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 30%, var(--tbl-c-dfe7f1)) !important;
+  border-radius: var(--rad-18) !important;
+  background: var(--tbl-c-ffffff) !important;
+  box-shadow: 0 10px 26px -20px var(--tbl-rgba-15-23-42-0-45), 0 1px 2px var(--tbl-rgba-15-23-42-0-05) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+[data-section="raw-materials"] .rm-table-card .table-container {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  overflow-x: auto !important;
+}
+[data-section="raw-materials"] .rm-table-card .table {
+  margin: 0 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  border-radius: 0 !important;
+}
+/* الهيدر: يلزق في الإطار، أركان علوية بنفس انحناء الكارت */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th {
+  border-top: 0 !important;
+  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-28) !important;
+  border-bottom: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:first-child {
+  border-inline-start: 0 !important;
+  border-start-start-radius: 17px !important;
+  border-start-end-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:last-child {
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: 17px !important;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+/* خلايا الجسم: فواصل رأسية وأفقية ناعمة وموحّدة */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td {
+  border: 0 !important;
+  border-inline-start: 1px solid var(--tbl-c-eef2f7) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:first-child {
+  border-inline-start: 0 !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+/* حدود عمود الإجراءات: خط أوضح شوية يفصل الأزرار عن باقي الجدول */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table :is(thead th, tbody td).rm-col-actions {
+  border-inline-start: 1px solid var(--tbl-c-e4ebf5) !important;
+}
+
+
+/* ============================================================
+   17) توضيح الحدود بين الخانات وبين أسماء المادة
+   + الاسم الأول (الأساسي) أكبر وأوضح
+   ============================================================ */
+/* حدود الخانات: أوضح مع الحفاظ على الشكل الناعم */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td {
+  border-bottom: 1px solid var(--tbl-c-e2e9f3) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:not(:first-child) {
+  border-inline-start: 1px solid var(--tbl-c-dbe4f0) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:not(:first-child) {
+  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-5) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th {
+  box-shadow: inset 0 -2px 0 var(--tbl-rgba-15-23-42-0-22) !important;
+}
+
+/* خلية الأسماء: مساحة أوسع وفصل واضح بين كل اسم والذي يليه */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-cell {
+  gap: calc(0.32rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row {
+  padding-block: calc(0.16rem * var(--density)) !important;
+}
+
+/* الاسم الأساسي: أكبر وأوضح من باقي الأسماء */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main {
+  font-size: var(--fs-r105) !important;
+  font-weight: 900 !important;
+  line-height: 1.5 !important;
+  color: var(--tbl-c-0b1220) !important;
+  letter-spacing: 0.002em !important;
+}
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
+  font-size: var(--fs-r82) !important;
+  line-height: 1.45 !important;
+  color: var(--tbl-c-46536b) !important;
+}
+/* شارة الاسم الأساسي أبرز قليلاً ليتوازن مع حجم الاسم */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row:first-child > .rm-name-chip {
+  width: 2.9rem !important;
+  min-width: 2.9rem !important;
+  font-size: var(--fs-r66) !important;
+  box-shadow: 0 2px 6px var(--tbl-rgba-15-23-42-0-25) !important;
+}
+/* ============================================================
+   20) تأثير وقوف موحّد: شارات الأسماء وشارة الكود زي شارات
+       الوحدة والعملة بالظبط (رفعة + تكبير خفيف + توهّج)
+       (أزرار الإجراءات متروكة كما هي)
+   ============================================================ */
+
+/* الشارات والكود: نفس الـtransition ونفس التأثير */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-name-chip,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-code {
+  position: relative !important;
+  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p3) ease, filter var(--ds-t-0p3) ease !important;
+}
+
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-name-chip:hover,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-code:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.08) !important;
+  box-shadow: 0 12px 24px -8px var(--tbl-rgba-0-0-0-0-45) !important;
+  filter: brightness(1.12) !important;
+}
+
+/* إلغاء أي لمعان مخصّص قديم (مفيش شريط أبيض بيخرج عن الشارة) */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::after,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code::after {
+  content: none !important;
+  animation: none !important;
+  /* لونغهاند بدل الاختصار: الاختصار كان بيصفّر background-position بقاعدة مهمة
+     فيمنع أنيميشن اللمعة الموحّد (شارة الكود) من الحركة */
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+/* حدود أسماء المواد: خط متقطّع هادئ كما كانت */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row + .rm-name-row {
+  border-top: 1px dashed var(--tbl-c-d8e2f0) !important;
+  padding-top: calc(0.32rem * var(--density)) !important;
+  margin-top: 0 !important;
+}
+/* ============================================================
+/* ============================================================
+   21) تأثير الوقوف + اللمعة الزجاجية المارّة (نسخة واحدة نظيفة)
+   قاعدة مهمة: ممنوع !important على أي خاصية متحركة
+   (transform / opacity / background-position) لأن !important
+   في الـCSS بيتغلّب على الأنيميشن نفسه فيوقفه تمامًا.
+   ============================================================ */
+
+/* ---------- (أ) هيدر الجدول: نفس لمعة جدول المخزون ---------- */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table thead th {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+
+
+
+/* ---------- (ب) الشارات: وقوف + نفس المسحة ---------- */
+
+/* إلغاء أي لمعان قديم على ::after (عشان ما يبقاش فيه لمعة مكررة) */
+[data-section="raw-materials"] .rm-table-card .rm-status-pill::after,
+[data-section="raw-materials"] .rm-table-card .unit-badge::after,
+[data-section="raw-materials"] .rm-table-card .currency-badge::after,
+[data-section="raw-materials"] .rm-table-card .rm-name-row > .rm-name-chip::after,
+[data-section="raw-materials"] .rm-table-card .rm-code::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* الأساس: قصّ داخل الشارة + انتقال ناعم */
+[data-section="raw-materials"] .rm-table-card .rm-status-pill,
+[data-section="raw-materials"] .rm-table-card .unit-badge,
+[data-section="raw-materials"] .rm-table-card .currency-badge,
+[data-section="raw-materials"] .rm-table-card .rm-name-row > .rm-name-chip,
+[data-section="raw-materials"] .rm-table-card .rm-code {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  transform-origin: center !important;
+  transition:
+    transform var(--ds-t-0p35) cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow var(--ds-t-0p35) ease,
+    border-color var(--ds-t-0p35) ease,
+    filter var(--ds-t-0p35) ease,
+    letter-spacing var(--ds-t-0p35) ease !important;
+}
+
+/* اللمعة: طبقة بحجم الشارة، بتمر من أولها لآخرها وتُقصّ بالـ overflow */
+[data-section="raw-materials"] .rm-table-card .rm-status-pill::before,
+[data-section="raw-materials"] .rm-table-card .unit-badge::before,
+[data-section="raw-materials"] .rm-table-card .currency-badge::before,
+[data-section="raw-materials"] .rm-table-card .rm-name-row > .rm-name-chip::before,
+[data-section="raw-materials"] .rm-table-card .rm-code::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: var(--ds-shine-gradient);
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+[data-section="raw-materials"] .rm-table-card .rm-status-pill:hover::before,
+[data-section="raw-materials"] .rm-table-card .unit-badge:hover::before,
+[data-section="raw-materials"] .rm-table-card .currency-badge:hover::before,
+[data-section="raw-materials"] .rm-table-card .rm-name-row > .rm-name-chip:hover::before,
+[data-section="raw-materials"] .rm-table-card .rm-code:hover::before {
+  opacity: 1;
+  animation: shineSweep var(--ds-shine-dur) ease-out forwards;
+}
+
+/* الوقوف: نفس تأثير شارة العملة الأصلي */
+/* 22) إعادة تشغيل لمعة شارات الأسماء والكود — فيه قاعدة قديمة (سطر ~1026)
+   بتلغي ::before بـ content: none !important، فبنعيد بناءها بنفس الأولوية */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background-image: var(--ds-shine-gradient) !important;
+  background-repeat: no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  /* transform بدون !important — عشان الأنيميشن يشتغل */
+  transform: translateX(-100%);
+}
+
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover::before {
+  opacity: 1 !important;
+  animation: shineSweep var(--ds-shine-dur) ease-out forwards !important;
+}
+
+/* و::after (اللمعة القديمة) يفضل ملغي */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::after,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* 23) لمعة الشارات: تفضل تلف باستمرار طول ما الماوس على الشارة
+   (مرة واحدة كانت سريعة جداً على شارة صغيرة فمش بتتُشاهد) */
+[data-section="raw-materials"] .rm-table-card .rm-status-pill:hover::before,
+[data-section="raw-materials"] .rm-table-card .unit-badge:hover::before,
+[data-section="raw-materials"] .rm-table-card .currency-badge:hover::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::before,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover::before {
+  opacity: 1 !important;
+  animation: shineSweep var(--ds-shine-dur) ease-in-out infinite !important;
+}
+
+/* 24) شارات الحالة (متوفر/منخفض/نفد): قصّ صارم — قاعدة عمود التصنيف
+   (overflow: visible !important) كانت بتخلّي مسحة النور تعدّي بره الشارة */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td .rm-status-pill,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td .rm-name-row > .rm-status-pill,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td .rm-measure-tags > .unit-badge,
+[data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td .rm-measure-tags > .currency-badge {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+
+/* 25) شارة الحالة في المواد الخام: الوقوف/الهالة مصدرهما الوحيد
+   src/design/badge-unified.css — لا نسخة محلية هنا. */
+
+/* ------------------------------------------------------------
+   26) شريط التنقل بين الصفحات — مسافة داخلية بس (شكل الأزرار كما هو)
+   ------------------------------------------------------------
+   بطاقة جدول المواد الخام padding: 0 و overflow: hidden، فالأزرار
+   كانت بتلزق في آخر البطاقة بفارق calc(1px * var(--density)) وظلها بيتقصّ.
+   هنا المسافة حوالين الشريط فقط — نفس أزرار «السابق/التالي»
+   وأرقام الصفحات زي الأول، بدون أي تغيير في شكلها.
+   ------------------------------------------------------------ */
+.table-pagination {
+  margin-top: calc(1rem * var(--density));
+  /* 1.05rem من تحت = الفراغ اللي كان ناقص تحت الأزرار */
+  padding: 0 calc(1rem * var(--density)) calc(1.05rem * var(--density));
+}
+
+/* حدود أرقام الصفحات — كانت --border (var(--tbl-c-e2e8f0)) فاتحة جداً فمش باينة */
+.table-pagination [role="group"] button {
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: var(--tbl-c-94a3b8);
+  background: var(--tbl-c-ffffff);
+  color: var(--text-secondary, var(--tbl-c-475569));
+  font-weight: 800;
+  box-shadow: 0 1px 2px var(--tbl-rgba-15-23-42-0-05);
+}
+
+.table-pagination [role="group"] button:hover:not([aria-current='page']) {
+  border-color: var(--sc, var(--tbl-c-3b82f6));
+  color: var(--sc, var(--tbl-c-3b82f6));
+}
+
+/* الصفحة الحالية: حدودها بلون القسم مع تعبئة كاملة */
+.table-pagination [role="group"] button[aria-current='page'] {
+  border-color: var(--sc, var(--tbl-c-3b82f6));
+  background: var(--sc, var(--tbl-c-3b82f6));
+  color: var(--tbl-c-ffffff);
+  box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 80%, var(--ds-color-transparent));
+}
+
+/* ------------------------------------------------------------
+   27) خلية اسم المادة لما يكون مفعّل اسم واحد بس:
+   بدون شارة نوع + الاسم متوسّط في الخلية.
+   (مع أكتر من اسم مفعّل تفضل الشارة بتوضّح أنهي اسم ظاهر)
+   ------------------------------------------------------------ */
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-cell.rm-name-cell--single,
+.table.table.table.table .rm-name-cell.rm-name-cell--single {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-cell--single .rm-name-row,
+.table.table.table.table .rm-name-cell--single .rm-name-row {
+  /* الشارة كانت بتاخد عمود 3.1rem في الشبكة — بدونها الاسم ياخد السطر كله */
+  display: flex !important;
+  grid-template-columns: none !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+[data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-cell--single .rm-name-main,
+.table.table.table.table .rm-name-cell--single .rm-name-main {
+  text-align: center !important;
+  margin-inline: auto !important;
+}
+
+/* ============================================================
+   28) قالب الجدول الموحّد — جدول المواد الخام هو المرجع
+   ------------------------------------------------------------
+   كل جدول في البرنامج بياخد نفس الشكل والتأثيرات:
+   · بطاقة بيضا بحواف مدوّرة وإطار رقيق بلون القسم وظل ناعم
+   · رأس متدرّج (فاتح ← لون القسم ← غامق) ونص أبيض عريض
+     بفواصل بيضا شفافة بين الأعمدة
+   · خلايا بيضا بفواصل رأسية وأفقية ناعمة وصفوف متبادلة
+   · عند الوقوف: الصف يرتفع ويطلع توهّج بلون القسم
+   · شارة الكود متدرّجة بلون القسم
+   · فوتر الصفحات جوه البطاقة
+   الفرق الوحيد بين الأقسام = لون القسم (--sc).
+   ملاحظة: الكلاس متكرّر في التحديد عشان يغلب القواعد القديمة
+   في globals.css اللي فيها !important.
+   ============================================================ */
+
+/* ---------- (أ) البطاقة الحاوية ----------
+   تعريف واحد لكل كروت الجداول (كانت ٣ نسخ متطابقة).
+   كروت الفورم الملوّنة مستثناة: شكلها الموحّد في form-surface.css. */
+:is(
+  .card.rm-table-card,
+  .rm-table-card,
+  .bravo-table-card,
+  .card:has(> .bravo-table-card),
+  .card:has(> .card-body > table),
+  .card:has(> .card-body > * > table)
+):not(.form-tinted .card) {
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 30%, var(--tbl-c-dfe7f1)) !important;
+  border-radius: var(--rad-18) !important;
+  overflow: hidden !important;
+  background: var(--tbl-c-ffffff) !important;
+  box-shadow: 0 10px 26px -20px var(--tbl-rgba-15-23-42-0-45), 0 1px 2px var(--tbl-rgba-15-23-42-0-05) !important;
+  position: relative;
+  min-width: 0;
+}
+
+/* جوه بطاقة ← مفيش إطار داخلي مكرّر */
+.card > .bravo-table-card,
+.rm-table-card > .bravo-table-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--ds-color-transparent) !important;
+  overflow: visible !important;
+}
+
+.rm-table-card .table-container,
+.bravo-table-card .table-container {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  overflow-x: auto !important;
+}
+
+.rm-table-card .table,
+.bravo-table-card .table,
+.bravo-table-card .data-table {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* ---------- (ب) الرأس: شريط متدرّج بلون القسم ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead tr th {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 68%, var(--tbl-c-ffffff)) 0%,
+    var(--sc, var(--tbl-c-3b82f6)) 52%,
+    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 82%, var(--tbl-c-000000)) 100%
+  ) !important;
+  color: var(--tbl-c-ffffff) !important;
+  font-size: var(--fs-r110) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+  padding: calc(0.75rem * var(--density)) calc(0.55rem * var(--density)) !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  height: auto !important;
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 55%, var(--tbl-c-000000));
+  border: 0 !important;
+  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-45) !important;
+  box-shadow: inset 0 -2px 0 var(--tbl-rgba-15-23-42-0-22) !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead tr th:first-child {
+  border-inline-start: 0 !important;
+  border-start-start-radius: 17px !important;
+  border-start-end-radius: 0 !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead tr th:last-child {
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: 17px !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead tr th input[type="checkbox"] {
+  accent-color: var(--tbl-c-ffffff);
+  transform: scale(1.25);
+}
+
+/* ---------- (ج) الخلايا: فواصل ناعمة + صفوف متبادلة ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td {
+  background: var(--tbl-c-ffffff) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tbl-c-e2e9f3) !important;
+  border-inline-start: 1px solid var(--tbl-c-dbe4f0) !important;
+  padding: calc(0.7rem * var(--density)) calc(0.55rem * var(--density)) !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  font-size: var(--fs-r100) !important;
+  font-weight: 800 !important;
+  color: var(--tbl-c-0f172a) !important;
+  height: auto !important;
+  overflow-wrap: anywhere;
+  transition: background-color var(--ds-t-0p35) ease, color var(--ds-t-0p35) ease !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:first-child {
+  border-inline-start: 0 !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody tr:nth-child(even) td {
+  background: var(--tbl-c-fafbfd) !important;
+}
+
+/* محتوى الخلية يتوسّط أفقياً */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td > div {
+  margin-inline: auto;
+}
+
+/* شارة الكود في الخلايا مصدرها الوحيد badge-unified.css (بند 2ج) */
+
+/* ---------- (و) فوتر الصفحات جوه البطاقة ---------- */
+.rm-table-card .table-pagination,
+.bravo-table-card .table-pagination {
+  border-top: 1px solid var(--tbl-c-eef2f7);
+}
+
+/* ---------- (ز) كارت فيه جدول يدوي (وحدات/عملات/سجلات) ----------
+   شكل الكارت اتوحّد في القاعدة (أ) فوق — كروت الفورم مستثناة. */
+
+/* الجدول يبقى ملزوق في حواف البطاقة زي جدول المواد الخام */
+.card:not(.form-tinted .card):has(> .card-body > table) > .card-body,
+.card:not(.form-tinted .card):has(> .card-body > * > table) > .card-body {
+  padding: 0 !important;
+  border-radius: 0 0 var(--r-base-18) var(--r-base-18);
+  overflow-x: auto;
+}
+
+/* ---------- (ح) الطباعة: رأس الجدول يبقى أبيض بسيط ---------- */
+@media print {
+  :is(.table, .data-table):is(.table, .data-table) thead tr th {
+    background: var(--tbl-c-ffffff) !important;
+    color: var(--tbl-c-0f172a) !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border-bottom: 2px solid var(--tbl-c-0f172a) !important;
+  }
+}
+
+/* ============================================================
+   29) العملة/وحدة القياس تحت الرقم والاتنين متوسّطين
+   ============================================================ */
+
+/* العملة / وحدة القياس تحت الرقم */
+/* الرقم فوق والشارة تحته — والاتنين متوسّطين في الخلية */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) > span:not(:is(.currency-badge, .unit-badge)),
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) > strong {
+  display: block !important;
+  width: fit-content;
+  margin-inline: auto !important;
+}
+
+/* لو الرقم والشارة جوّا div بفليكس ← عمود متمركز */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r30) !important;
+  margin-inline: auto !important;
+}
+
+/* الشارة نفسها تفضل في سطر لوحدها ومتمركزة */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) > :is(.currency-badge, .unit-badge) {
+  display: inline-flex !important;
+  margin-inline: auto !important;
+  vertical-align: middle;
+}
+
+/* ---------- (ج) توسيط كل النصوص حتى أعمدة النص (rm-col-text) ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead th.rm-col-text,
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td.rm-col-text {
+  text-align: center !important;
+}
+
+/* ---------- (د) الرقم والشارة جوّا نفس الـspan ← عمود متمركز ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) > span:has(:is(.currency-badge, .unit-badge)) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r30) !important;
+  width: fit-content;
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+
+/* ---------- (هـ) أي حاوية جوّا الخلية فيها شارة عملة/وحدة ← عمود متمركز ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) :is(span, div, p):has(> :is(.currency-badge, .unit-badge)):not(.rm-measure-tags) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  column-gap: calc(0.3rem * var(--density)) !important;
+  row-gap: calc(0.3rem * var(--density)) !important;
+  width: fit-content;
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+
+/* الرقم/القيمة في سطر فوق، والشارات (عملة/وحدة) بجانب بعض في السطر اللي تحته */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) :is(span, div, p):has(> :is(.currency-badge, .unit-badge)):not(.rm-measure-tags) > :not(.currency-badge):not(.unit-badge) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  text-align: center !important;
+  order: -1 !important;
+}
+
+/* الشارات تحت الرقم، جنب بعض */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(:is(.currency-badge, .unit-badge)) :is(span, div, p):has(> :is(.currency-badge, .unit-badge)):not(.rm-measure-tags) > :is(.currency-badge, .unit-badge) {
+  order: 0 !important;
+}
+
+/* ============================================================
+   30) أثر رأس الجدول فقط. شكل/تأثير الشارات وأكواد الخلايا
+   مصدرها الوحيد src/design/badge-unified.css (بند 1 و2ب و2ج).
+   ============================================================ */
+
+/* ---------- (هـ) لمعة رأس الجدول عند الوقوف (زي المواد الخام) ---------- */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead th {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+
+
+
+/* ============================================================
+   31) ضبط الخلية فقط. مقاس شارة الحالة، سطرها الواحد، وإلغاء
+   اللمعة القديمة (::after) مصدرها badge-unified.css + responsive-system.css
+   (اللي يتحمّلوا بعد الطبقة دي) — مفيش نسخة محلية هنا.
+   ============================================================ */
+
+/* الخلية بتقصّ اللي يخرج عنها (زي المواد الخام) */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td {
+  overflow: hidden !important;
+}
+
+/* ============================================================
+   32) أزرار الإجراءات: نسخة حرفية من أزرار جدول المواد الخام
+   ============================================================ */
+
+/* الحاوية: عمود واحد أفقي، عرض كامل، بدون التفاف */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:has(.rm-action-btn) > div:has(> .rm-action-btn),
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-actions-cell {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: calc(0.22rem * var(--density)) !important;
+  width: 100% !important;
+}
+
+/* الزر: نفس مقاس وشكل زر المواد الخام */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-action-btn {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r10) !important;
+  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
+  color: var(--tbl-c-ffffff) !important;
+  font-size: var(--fs-r72) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  transform: none !important;
+  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-action-btn span {
+  white-space: nowrap !important;
+  font-size: inherit !important;
+  color: var(--tbl-c-ffffff) !important;
+}
+
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-action-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+}
+
+/* ============================================================
+   34) أزرار الإجراءات في كل الجداول (حتى اللي بدون كلاس .table)
+   ============================================================ */
+
+/* الحاوية */
+td.rm-col-actions > div:has(> .rm-action-btn),
+td:has(> div > .rm-action-btn) > div:has(> .rm-action-btn) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: calc(0.22rem * var(--density)) !important;
+  width: 100% !important;
+}
+
+/* الزر */
+td.rm-col-actions .rm-action-btn,
+td:has(> div > .rm-action-btn) .rm-action-btn {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r10) !important;
+  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
+  color: var(--tbl-c-ffffff) !important;
+  font-size: var(--fs-r72) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  transform: none !important;
+  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+}
+
+td.rm-col-actions .rm-action-btn span,
+td:has(> div > .rm-action-btn) .rm-action-btn span {
+  white-space: nowrap !important;
+  font-size: inherit !important;
+  color: var(--tbl-c-ffffff) !important;
+}
+
+td.rm-col-actions .rm-action-btn svg,
+td:has(> div > .rm-action-btn) .rm-action-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+}
+
+
+/* 4 أزرار أو أكثر: نفس حجم زر المواد الخام بالظبط، بس يلتفوا سطرين
+   بدل ما يتضغطوا ويقصّوا نصهم */
+td.rm-col-actions:has(> div > .rm-action-btn:nth-child(4)) > div,
+td:has(> div > .rm-action-btn:nth-child(4)) > div {
+  flex-wrap: wrap !important;
+}
+td.rm-col-actions:has(> div > .rm-action-btn:nth-child(4)) .rm-action-btn,
+td:has(> div > .rm-action-btn:nth-child(4)) .rm-action-btn {
+  flex: 0 0 auto !important;
+  min-width: 46px !important;
+}
+
+/* ============================================================
+   35) حالة المرور للشارات مصدرها badge-unified.css بند (1):
+   الفلتر/الحافة/اللمعة/لون النص جوّه الشارة — مفيش نسخة محلية هنا.
+   ============================================================ */
+
+/* ============================================================
+   36) العملة بجوار وحدة القياس (في سطر واحد تحت الرقم)
+   ============================================================ */
+:is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-measure-tags,
+td .rm-measure-tags,
+td :is(div, span):has(> .unit-badge):has(> .currency-badge):not(:has(> :not(.unit-badge):not(.currency-badge))) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--gap-r30) !important;
+  column-gap: calc(0.3rem * var(--density)) !important;
+  row-gap: calc(0.3rem * var(--density)) !important;
+}
+
+/* الشارتين نفس الحجم ومفيش تمدد */
+td .rm-measure-tags > :is(.unit-badge, .currency-badge),
+td :is(div, span):has(> .unit-badge):has(> .currency-badge) > :is(.unit-badge, .currency-badge) {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+
+/* ============================================================
+   37) لمعان أزرار الإجراءات محصور في مساحة الزر فقط
+   ============================================================ */
+td .rm-action-btn:not(#bravo-btn-clip),
+.rm-actions-cell .rm-action-btn:not(#bravo-btn-clip),
+.actions-cell .rm-action-btn:not(#bravo-btn-clip) {
+  overflow: hidden !important;
+}
+
+/* أي طبقة لمعان جوّا الزر تفضل جوّا حدوده المستديرة */
+td .rm-action-btn:not(#bravo-btn-clip)::before,
+td .rm-action-btn:not(#bravo-btn-clip)::after,
+.rm-actions-cell .rm-action-btn::before,
+.rm-actions-cell .rm-action-btn::after {
+  clip-path: inset(0 round 0.5rem);
+}
+
+/* ============================================================
+   38) توسيط الصور والرموز في كل الجداول
+   صورة عمود «الصورة» display:block، فـ text-align:center على td
+   ما يوسطهاش — كانت بتفضل 7px لمكان واحد (ناحية اليمين في RTL).
+   margin-inline:auto هي اللي بتحطها في نص الخلية في RTL و LTR.
+   رمز الإيموجي البديل (.view-col-thumb) inline-flex ومتوسط بالفعل،
+   بس بنثبّته هنا عشان يفضل متوسط مع أي تعديل في حشو الخلية.
+   ============================================================ */
+table tbody td > :is(img, .view-col-thumb) {
+  margin-inline: auto !important;
+}
+
+/* ============================================================
+   39) أثر المرور/الوقوف على مستوى الجدول والخانة فقط
+   الخانة تحت المؤشر فقط هي اللي تتلون وتاخد خط من تحت،
+   ورأس العمود يرفع ويسطع. شكل/تأثير الشارات والأزرار
+   جوّه الخانة مصدره badge-unified.css المشترك.
+   يشمل كل table في الصفحة — بما فيها جداول النوافذ المنبثقة.
+   ============================================================ */
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: filter var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease !important;
+}
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover {
+  filter: brightness(1.15) !important;
+  box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 55%, var(--ds-color-transparent)),
+    inset 0 -3px 0 var(--tbl-rgba-255-255-255-0-55) !important;
+}
+/* لمعة الهيدر زي المواد الخام — مسحة ضوئية جوّه الـth فقط */
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: var(--ds-shine-gradient);
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover::before {
+  opacity: 1;
+  animation: shineSweep var(--ds-shine-dur) ease-out forwards;
+}
+/* إلغاء أي تلوين أو رفع قديم لصف كامل — يبقى أثر الخانة وحدها */
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover,
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:active {
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:hover,
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:focus-within,
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:active,
+html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:active > td:active {
+  background: color-mix(in srgb, var(--surface-hover, var(--tbl-c-f8fafc)) 100%, var(--ds-color-transparent)) !important;
+  box-shadow: inset 0 -2px 0 var(--sc, var(--primary)) !important;
+}
+
+/* ------------------------------------------------------------
+   صف جدول تفاعلي — الشكل والمؤشر في مكان واحد فقط.
+   تأثير الهوفر موحّد على الخلية (القاعدة أعلاه)، مش على الصف كله،
+   واللون المشتق من لون القسم يُمرَّر كمتغير من المكوّن.
+   ------------------------------------------------------------ */
+.bravo-hover-row {
+  cursor: pointer;
+  border-bottom: 1px solid var(--hr-border, var(--ds-color-transparent));
+}
+/* شكل وتأثير الشارات والأزرار داخل الجداول مش مصدر هنا —
+   المصدر الوحيد هو src/design/badge-unified.css (يتحمّل بعد كل الطبقات).
+   هنا بس بنضبط أثر خانة الجدول نفسها؛ أي لمعة/رفعة لعنصر جوّه الخانة
+   بتيجي من الملف المركزي عشان تكون متطابقة في كل مكان. */
+
+/* ── src/app/production.css ─────────────────────────────────────────────── */
+/* ============================================================
+   طبقة شاشات التصنيع
+   ------------------------------------------------------------
+   ملف مستقل بيتحمّل بعد tables.css (زي باقي طبقات البرنامج)،
+   وكل قواعده محصورة في شاشات التصنيع (.prod-shell / .prod-*)،
+   فمش بيلمس أي وحدة تانية.
+
+   اللي بيتظبط هنا:
+   1) إطار متوسّط بعرض أقصى — بدل ما الصفحة تمتدّ من الحرف للحرف.
+   2) شريط «ملخّص الطلبية»: حجم الدفعة، القطع، العبوات، الخامات، التكلفة.
+   3) جدولان واضحان للبيان: الخامات والعبوات — بنفس إيقاع .table الموحّد.
+   4) مؤشّر تغطية + شارة حالة + مفتاح ثلاثي لحالة العبوة.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1) الإطار المتوسّط
+   ------------------------------------------------------------ */
+.main-content > .prod-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------
+   2) شريط ملخّص الطلبية
+   ------------------------------------------------------------ */
+.prod-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  margin-block-end: calc(1.5rem * var(--density));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* شريط لون القسم على الحرف — بيقول «دي شاشة التصنيع» من غير ضجيج */
+.prod-summary::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 5px;
+  background: linear-gradient(
+    to bottom,
+    var(--sc, var(--prd-c-0d9488)),
+    color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff))
+  );
+  z-index: 2;
+}
+
+.prod-summary-id {
+  display: flex;
+  align-items: center;
+  gap: calc(0.95rem * var(--density));
+  min-width: 0;
+  padding: calc(1.35rem * var(--density)) calc(1.5rem * var(--density)) calc(1.35rem * var(--density)) calc(1.7rem * var(--density));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 5%, var(--prd-c-ffffff));
+  border-inline-end: 1px solid var(--border);
+}
+
+.prod-summary-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  object-fit: cover;
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  border: 2px solid var(--prd-c-ffffff);
+  color: var(--sc, var(--prd-c-0d9488));
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 80%, var(--ds-color-transparent));
+}
+
+.prod-summary-body {
+  min-width: 0;
+}
+
+.prod-summary-title {
+  font-size: var(--fs-r118);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-summary-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(0.35rem * var(--density)) calc(0.5rem * var(--density));
+  margin-block-start: calc(0.5rem * var(--density));
+}
+
+.prod-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r45);
+}
+
+.prod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r30);
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-full);
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--border);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  line-height: var(--ds-badge-line-height);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.prod-chip b {
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-chip[data-tone='danger'] {
+  background: var(--prd-c-fef2f2);
+  border-color: var(--prd-c-fecaca);
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-chip[data-tone='success'] {
+  background: var(--prd-c-f0fdf4);
+  border-color: var(--prd-c-bbf7d0);
+  color: var(--prd-c-15803d);
+}
+
+/* شبكة الأرقام — فواصل شعرية (gap + خلفية الحدود) بدل صناديق منفصلة */
+.prod-summary-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: calc(0.0625rem * var(--density));
+  margin: 0;
+  background: var(--border);
+}
+
+/* عدد ثابت للأعمدة: يوزّع الحقائق على صفوف متساوية بدل آخر صف ناقص */
+.prod-summary-facts[data-cols='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.prod-fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap-r30);
+  min-width: 0;
+  padding: calc(0.95rem * var(--density)) calc(1.05rem * var(--density));
+  background: var(--surface);
+}
+
+.prod-fact-label {
+  font-size: var(--fs-r71);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.prod-fact-value {
+  margin: 0;
+  font-size: var(--fs-r102);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.prod-fact-unit {
+  font-size: var(--fs-r70);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-fact[data-tone='danger'] .prod-fact-value {
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-fact[data-tone='success'] .prod-fact-value {
+  color: var(--prd-c-15803d);
+}
+
+.prod-fact[data-tone='warn'] .prod-fact-value {
+  color: var(--prd-c-b45309);
+}
+
+/* ------------------------------------------------------------
+   3) الكتل داخل الكروت (خامات / عبوات / لقطة)
+   ------------------------------------------------------------ */
+.prod-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r85);
+}
+
+.prod-block + .prod-block {
+  margin-block-start: calc(1.6rem * var(--density));
+  padding-block-start: calc(1.35rem * var(--density));
+  border-block-start: 1px dashed var(--border);
+}
+
+.prod-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r55);
+}
+
+.prod-block-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-block-title {
+  margin: 0;
+  font-size: var(--fs-r100);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-block-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding-inline: calc(0.45rem * var(--density));
+  border-radius: var(--rad-full);
+  background: var(--sc, var(--prd-c-0d9488));
+  color: var(--prd-c-ffffff);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-block-note {
+  margin-inline-start: auto;
+  font-size: var(--fs-r74);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* شريط أدوات داخل كارت البيان (فحص التوفر · طلب شراء · طباعة) */
+.prod-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r55);
+  margin-block-end: calc(1.1rem * var(--density));
+  padding-block-end: calc(1rem * var(--density));
+  border-block-end: 1px dashed var(--border);
+}
+
+.prod-toolbar-note {
+  margin-inline-start: auto;
+  font-size: var(--fs-r76);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------
+   4) الجداول — فوق طبقة .table الموحّدة
+   ------------------------------------------------------------ */
+.prod-table-wrap {
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.prod-table-wrap .table thead th {
+  background: var(--prd-c-f8fafc);
+}
+
+/* شارة الحالة داخل جدول التصنيع — نفس هوية RMStatusPill بس بمقاس الجدول */
+.prod-table-wrap .rm-status-pill {
+  padding: var(--ds-badge-pad);
+  font-size: var(--ds-badge-font-size);
+  letter-spacing: 0;
+}
+
+/* البرنامج بيجبر أي div جوّه خلية إنه يبقى عمود متمركز
+   (.table td > div:not(.flex) في globals.css) — بنرجّع مكوّناتنا
+   لصفّها الطبيعي (صنف · تغطية · شرائح مستودعات · مفتاح الحالة). */
+.prod-table-wrap .table td > .prod-item,
+.prod-table-wrap .table td > .prod-cov,
+.prod-table-wrap .table td > .prod-wh,
+.prod-table-wrap .table td > .prod-seg {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.prod-table-wrap .table td > .prod-item,
+.prod-table-wrap .table td > .prod-cov {
+  display: flex !important;
+}
+
+.prod-table-wrap .table td > .prod-wh {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+}
+
+.prod-table-wrap .table td > .prod-seg {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+}
+
+.prod-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r55);
+  min-width: 0;
+}
+
+.prod-item-media {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: calc(0.55rem * var(--ds-radius-scale, 1));
+  object-fit: cover;
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 25%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-item-body {
+  min-width: 0;
+}
+
+.prod-item-name {
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-item-code {
+  font-size: var(--fs-r68);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-muted);
+  direction: ltr;
+  text-align: start;
+  font-family: var(--font-code);
+}
+
+.prod-item-meta {
+  margin-block-start: calc(0.15rem * var(--density));
+  font-size: var(--fs-r68);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.prod-num {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prod-empty-cell {
+  color: var(--prd-c-cbd5e1);
+  font-weight: 800;
+}
+
+/* أرصدة المستودعات — شرائح صغيرة تحت عمود «المتاح» */
+.prod-wh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r25);
+  margin-block-start: calc(0.3rem * var(--density));
+}
+
+.prod-wh span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r20);
+  padding: calc(0.08rem * var(--density)) calc(0.38rem * var(--density));
+  border-radius: calc(0.4rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--prd-c-e2e8f0);
+  font-size: var(--fs-r66);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--prd-c-475569);
+  white-space: nowrap;
+}
+
+.prod-wh b {
+  font-weight: 900;
+  color: var(--prd-c-0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   5) مؤشّر التغطية
+   ------------------------------------------------------------ */
+.prod-cov {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r45);
+  min-width: 84px;
+}
+
+.prod-cov-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 38px;
+  height: 7px;
+  border-radius: var(--rad-full);
+  background: var(--prd-c-e2e8f0);
+  overflow: hidden;
+}
+
+.prod-cov-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--prd-c-16a34a);
+  transition: width var(--ds-t-0p3) ease;
+}
+
+.prod-cov[data-tone='warn'] .prod-cov-fill {
+  background: var(--prd-c-d97706);
+}
+
+.prod-cov[data-tone='danger'] .prod-cov-fill {
+  background: var(--prd-c-dc2626);
+}
+
+.prod-cov-pct {
+  min-width: 2.5rem;
+  font-size: var(--fs-r70);
+  font-weight: 900;
+  text-align: end;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-cov[data-tone='danger'] .prod-cov-pct {
+  color: var(--prd-c-b91c1c);
+}
+
+/* ------------------------------------------------------------
+   6) المفتاح الثلاثي لحالة العبوة
+   ------------------------------------------------------------ */
+.prod-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.125rem * var(--density));
+  padding: calc(2px * var(--density));
+  border-radius: calc(0.62rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--border);
+}
+
+.prod-seg button {
+  appearance: none;
+  border: 0;
+  padding: calc(0.28rem * var(--density)) calc(0.45rem * var(--density));
+  border-radius: calc(0.45rem * var(--ds-radius-scale, 1));
+  background: var(--ds-color-transparent);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-r68);
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+}
+
+.prod-seg button:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--prd-c-e2e8f0);
+  color: var(--text-primary);
+}
+
+.prod-seg button[aria-pressed='true'] {
+  color: var(--prd-c-ffffff);
+  box-shadow: 0 1px 2px var(--prd-rgba-15-23-42-0-22);
+}
+
+.prod-seg button[data-state='used'][aria-pressed='true'] {
+  background: var(--prd-c-0f766e);
+}
+
+.prod-seg button[data-state='reserved'][aria-pressed='true'] {
+  background: var(--prd-c-b45309);
+}
+
+.prod-seg button[data-state='excluded'][aria-pressed='true'] {
+  background: var(--prd-c-b91c1c);
+}
+
+.prod-seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.prod-seg button:focus-visible {
+  outline: 2px solid var(--sc, var(--prd-c-0d9488));
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------
+   7) التنبيهات وحالة الفراغ
+   ------------------------------------------------------------ */
+.prod-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r60);
+  margin-block-start: calc(0.9rem * var(--density));
+  padding: calc(0.85rem * var(--density)) calc(1rem * var(--density));
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.prod-alert > svg {
+  flex-shrink: 0;
+  margin-block-start: calc(0.12rem * var(--density));
+}
+
+.prod-alert[data-tone='danger'] {
+  background: var(--prd-c-fef2f2);
+  border-color: var(--prd-c-fecaca);
+  color: var(--prd-c-991b1b);
+}
+
+.prod-alert[data-tone='warn'] {
+  background: var(--prd-c-fffbeb);
+  border-color: var(--prd-c-fde68a);
+  color: var(--prd-c-92400e);
+}
+
+.prod-alert[data-tone='success'] {
+  background: var(--prd-c-f0fdf4);
+  border-color: var(--prd-c-bbf7d0);
+  color: var(--prd-c-166534);
+}
+
+.prod-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r50);
+  margin-block-start: calc(0.6rem * var(--density));
+}
+
+.prod-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r50);
+  padding: calc(2.25rem * var(--density)) calc(1rem * var(--density));
+  text-align: center;
+}
+
+.prod-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 10%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-empty-title {
+  font-size: var(--fs-r92);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-empty-hint {
+  max-width: 46ch;
+  font-size: var(--fs-r78);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------
+   8) قائمة تعريفية (بيانات الأمر)
+   ------------------------------------------------------------ */
+.prod-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: calc(1.1rem * var(--density)) calc(1.6rem * var(--density));
+  margin: 0;
+}
+
+.prod-dl-item {
+  min-width: 0;
+}
+
+.prod-dl-label {
+  margin: 0 0 calc(0.3rem * var(--density));
+  font-size: var(--fs-r72);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-dl-value {
+  margin: 0;
+  font-size: var(--fs-r90);
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-dl-wide {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------
+   9) الشاشات الصغيرة — الجداول تتسع أفقيًا بدل ما تتقصّ
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   10) صفّ معلومات الخطة — معامل التحجيم وحالة الجاهزية
+   ------------------------------------------------------------ */
+.prod-plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r45);
+  margin-block-end: calc(1rem * var(--density));
+}
+
+/* ------------------------------------------------------------
+   11) كشف النواقص الفوري — شرائح مختصرة جوّه التنبيه
+   ------------------------------------------------------------ */
+.prod-short-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r35);
+  margin-block-start: calc(0.55rem * var(--density));
+}
+
+.prod-short-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(0.24rem * var(--density)) calc(0.6rem * var(--density));
+  border-radius: var(--rad-full);
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--prd-c-fecaca);
+  font-size: var(--fs-r74);
+  font-weight: 800;
+  color: var(--prd-c-7f1d1d);
+  white-space: nowrap;
+}
+
+.prod-short-item b {
+  font-weight: 900;
+  color: var(--prd-c-b91c1c);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   12) لوحة تسعير الطلبية — التكلفة + البيع والربح
+   ------------------------------------------------------------ */
+.prod-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r85);
+  margin-block-end: calc(1.4rem * var(--density));
+}
+
+.prod-pricing-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r100);
+  padding: calc(1rem * var(--density)) calc(1.15rem * var(--density));
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff));
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(150deg, var(--sc-light, var(--prd-c-f0fdfa)), var(--prd-c-ffffff) 72%);
+  box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 75%, var(--ds-color-transparent));
+}
+
+.prod-pricing-hero[data-tone='loss'] {
+  border-color: var(--prd-c-fecaca);
+  background: linear-gradient(150deg, var(--prd-c-fef2f2), var(--prd-c-ffffff) 72%);
+}
+
+.prod-pricing-hero-main {
+  display: flex;
+  flex: 1 1 15rem;
+  min-width: 11rem;
+  flex-direction: column;
+  gap: var(--gap-r10);
+}
+
+.prod-pricing-hero-lb {
+  font-size: var(--fs-r78);
+  font-weight: 900;
+  color: var(--text-secondary);
+}
+
+.prod-pricing-hero-num {
+  font-size: var(--fs-r190);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--prd-c-15803d);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-hero[data-tone='loss'] .prod-pricing-hero-num {
+  color: var(--prd-c-dc2626);
+}
+
+.prod-pricing-hero[data-tone='neutral'] .prod-pricing-hero-num {
+  color: var(--text-muted);
+}
+
+.prod-pricing-hero-num i {
+  margin-inline-start: calc(0.35rem * var(--density));
+  font-style: normal;
+  font-size: var(--fs-r95);
+  opacity: 0.8;
+}
+
+.prod-pricing-hero-note {
+  font-size: var(--fs-r72);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-pricing-hero-pct {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.05rem * var(--density));
+  min-width: 6.5rem;
+  padding: calc(0.55rem * var(--density)) calc(0.95rem * var(--density));
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(150deg, var(--sc, var(--prd-c-0d9488)), color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 60%, var(--prd-c-0f172a)));
+  color: var(--prd-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--prd-rgba-255-255-255-0-35);
+}
+
+.prod-pricing-hero[data-tone='loss'] .prod-pricing-hero-pct {
+  background: linear-gradient(150deg, var(--prd-c-dc2626), var(--prd-c-991b1b));
+}
+
+.prod-pricing-hero[data-tone='neutral'] .prod-pricing-hero-pct {
+  background: linear-gradient(150deg, var(--prd-c-64748b), var(--prd-c-334155));
+}
+
+.prod-pricing-hero-pct-lb {
+  font-size: var(--fs-r68);
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.prod-pricing-hero-pct-v {
+  font-size: var(--fs-r125);
+  font-weight: 900;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-hero-pct-sub {
+  font-size: var(--fs-r62);
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.prod-pricing-chips {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-wrap: wrap;
+  gap: var(--gap-r40);
+  justify-content: flex-end;
+}
+
+.prod-pricing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-full);
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--border);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.prod-pricing-chip b {
+  font-weight: 900;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap-r85);
+}
+
+.prod-pricing-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r60);
+  padding: calc(0.85rem * var(--density)) calc(0.9rem * var(--density));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.prod-pricing-group.is-cost {
+  border-color: var(--prd-c-bae6fd);
+  background: linear-gradient(180deg, var(--prd-c-f0f9ff), var(--prd-c-ffffff) 70%);
+}
+
+.prod-pricing-group.is-sell {
+  border-color: var(--prd-c-bbf7d0);
+  background: linear-gradient(180deg, var(--prd-c-f0fdf4), var(--prd-c-ffffff) 70%);
+}
+
+.prod-pricing-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r10);
+}
+
+.prod-pricing-group-head b {
+  font-size: var(--fs-r92);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-pricing-group-head span {
+  font-size: var(--fs-r70);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-pricing-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-r50);
+}
+
+.prod-price-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r15);
+  padding: calc(0.6rem * var(--density)) calc(0.7rem * var(--density));
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--border);
+}
+
+.prod-price-tile[data-tone='good'] {
+  border-color: var(--prd-c-bbf7d0);
+  background: var(--prd-c-f7fef9);
+}
+
+.prod-price-tile[data-tone='bad'] {
+  border-color: var(--prd-c-fecaca);
+  background: var(--prd-c-fff7f7);
+}
+
+.prod-price-tile[data-tone='sell'] {
+  border-color: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 40%, var(--prd-c-ffffff));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 6%, var(--prd-c-ffffff));
+}
+
+.prod-price-tile-lb {
+  font-size: var(--fs-r70);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-price-tile-v {
+  font-size: var(--fs-r104);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.prod-price-tile[data-tone='good'] .prod-price-tile-v {
+  color: var(--prd-c-15803d);
+}
+
+.prod-price-tile[data-tone='bad'] .prod-price-tile-v {
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-price-tile-sub {
+  font-size: var(--fs-r66);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-price-input {
+  width: 100%;
+  padding: calc(0.3rem * var(--density)) calc(0.5rem * var(--density));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 35%, var(--prd-c-ffffff));
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-ffffff);
+  font-family: inherit;
+  font-size: var(--fs-r100);
+  font-weight: 900;
+  color: var(--text-primary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-price-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 55%, var(--prd-c-ffffff));
+  outline-offset: 1px;
+}
+
+/* ── src/app/packaging.css ─────────────────────────────────────────────── */
+/* ============================================================
+   13) شاشة العبوات والتغليف
+   ------------------------------------------------------------
+   الكارت نفسه بقى بيستخدم نفس مكوّنات قسم الموردين
+   (.sup-card / .sup-card-header / .sup-pills / .sup-stat-list /
+   .rm-action-btn) فالتأثيرات والإحساس موحّدين تمامًا.
+   الملف ده بس بيملك: مبدّل العرض، لوحة الفلترة، الهيكل
+   التحميلي، ونافذة تفاصيل العبوة المنبثقة.
+   ============================================================ */
+
+/* ---------- شريط تبديل العرض (شبكة / جدول) ---------- */
+.view-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.1875rem * var(--density));
+  padding: calc(4px * var(--density));
+  border-radius: var(--rad-16);
+  background: var(--packaging-rgba-255-255-255-0-9);
+  border: 1.5px solid color-mix(in srgb, var(--sc) 22%, var(--packaging-c-ffffff));
+  box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent));
+}
+
+.view-mode-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.32rem * var(--density));
+  padding: calc(0.36rem * var(--density)) calc(0.7rem * var(--density));
+  border: none;
+  border-radius: var(--rad-12);
+  background: var(--ds-color-transparent);
+  color: var(--ds-theme-text-secondary);
+  font-size: var(--fs-r78);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--ds-t-0p22), color var(--ds-t-0p22), box-shadow var(--ds-t-0p22), transform var(--ds-t-0p22);
+  font-family: inherit;
+}
+
+.view-mode-toggle button:hover {
+  color: var(--sc);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+
+.view-mode-toggle button.active {
+  color: var(--packaging-c-ffffff);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 72%, var(--packaging-c-ffffff)), var(--sc));
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--sc) 75%, var(--ds-color-transparent));
+}
+
+.view-mode-toggle button svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- خلايا الجدول المشتركة (صورة / إجراءات) — كل الصفحات اللي فيها صور ---------- */
+.view-col-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  background: var(--sc-light, var(--packaging-c-f1f5f9));
+  color: var(--sc, var(--packaging-c-64748b));
+}
+
+/* الإيموجي البديل عن الصورة في وضع الجدول — نفس صندوق الصورة */
+.view-col-emoji {
+  font-size: var(--fs-r135);
+  line-height: 1;
+}
+
+.view-col-action-view {
+  background: var(--suc-blue-600);
+  --btn-c: var(--suc-blue-600);
+}
+
+.view-col-action-edit {
+  background: var(--suc-amber-600);
+  --btn-c: var(--suc-amber-600);
+}
+
+.view-col-action-open {
+  background: var(--suc-blue-600);
+  --btn-c: var(--suc-blue-600);
+}
+
+/* ---------- لوحة الفلترة ---------- */
+.pkg-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--gap-r90);
+}
+
+.pkg-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r35);
+  min-width: 180px;
+  flex: 1 1 180px;
+}
+
+.pkg-filter-field > span {
+  font-size: var(--fs-r78);
+  font-weight: 800;
+  color: var(--packaging-c-475569);
+  padding-inline-start: calc(0.2rem * var(--density));
+}
+
+.pkg-filter-count {
+  margin-inline-start: auto;
+  align-self: center;
+  padding: calc(0.35rem * var(--density)) calc(0.85rem * var(--density));
+  border-radius: var(--rad-full);
+  background: color-mix(in srgb, var(--sc) 9%, var(--packaging-c-ffffff));
+  border: 1px solid color-mix(in srgb, var(--sc) 24%, var(--packaging-c-ffffff));
+  color: color-mix(in srgb, var(--sc) 80%, var(--packaging-c-0f172a));
+  font-size: var(--fs-r78);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* ---------- هيكل تحميل (Skeleton) — على شكل كارت الموردين ---------- */
+.pkg-skel {
+  border-radius: var(--rad-24);
+  border: 2px solid var(--packaging-c-eef2f7);
+  background: linear-gradient(180deg, var(--packaging-c-ffffff), var(--packaging-c-f8fafc));
+  overflow: hidden;
+  box-shadow: 0 2px 8px -2px var(--packaging-rgba-0-0-0-0-1);
+}
+
+.pkg-skel-media {
+  height: 148px;
+  background: linear-gradient(100deg, var(--packaging-c-f1f5f9) 30%, var(--packaging-c-e2e8f0) 45%, var(--packaging-c-f1f5f9) 60%);
+  background-size: 300% 100%;
+  animation: pkgShimmer var(--ds-t-1p5) linear infinite;
+}
+
+.pkg-skel-body {
+  padding: calc(1rem * var(--density)) calc(1.15rem * var(--density)) calc(1.2rem * var(--density));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r75);
+}
+
+.pkg-skel-line {
+  height: 13px;
+  border-radius: var(--rad-7);
+  background: linear-gradient(100deg, var(--packaging-c-f1f5f9) 30%, var(--packaging-c-e2e8f0) 45%, var(--packaging-c-f1f5f9) 60%);
+  background-size: 300% 100%;
+  animation: pkgShimmer var(--ds-t-1p5) linear infinite;
+}
+
+.pkg-skel-line.w-60 { width: 60%; }
+.pkg-skel-line.w-40 { width: 40%; }
+.pkg-skel-line.w-85 { width: 85%; }
+
+@keyframes pkgShimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -150% 0; }
+}
+
+/* ---------- صناديق الإحصائية الثلاثة (سعر الوحدة · المتوفر · الحد الأدنى) بجوار بعض ---------- */
+
+/* كروت العبوات أعرض شوية عشان الثلاثة صناديق تبان مرتاحة في صف واحد */
+[data-section='packaging'] .sup-grid {
+  grid-template-columns: repeat(auto-fill, minmax(344px, 1fr));
+}
+
+.pkg-stat-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-r50);
+}
+
+/* كل صندوق: المحتوى متوسّط أفقيًا، من غير أيقونة */
+.pkg-stat-list .sup-stat {
+  padding: calc(0.85rem * var(--density)) calc(0.45rem * var(--density)) calc(0.9rem * var(--density));
+  gap: var(--gap-r40);
+  border-radius: var(--rad-15);
+  align-items: center;
+  text-align: center;
+}
+
+.pkg-stat-list .sup-stat::before {
+  width: 3px;
+}
+
+.pkg-stat-list .sup-stat-head {
+  justify-content: center;
+}
+
+.pkg-stat-list .sup-stat-label {
+  font-size: var(--fs-r78);
+  letter-spacing: 0;
+}
+
+.pkg-stat-list .sup-stat-amount {
+  font-size: var(--fs-r128);
+  gap: calc(0.22rem * var(--density));
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+/* العملة ووحدة القياس تحت الرقم (جنب بعض) */
+.pkg-stat-list .money {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.16rem * var(--density));
+}
+
+/* شكل الشارة وخط الرقم من badge-unified.css — هنا الترتيب فقط */
+.pkg-stat-list .money > .currency-badge { order: 1; }
+
+/* ---------- نافذة تفاصيل العبوة ----------
+   التخطيط فقط هنا. الألوان/الظلال/الانحناءات/اللمعان تُقرأ من
+   src/design/tokens.css، وشكل وتأثير الشارات من form-surface.css
+   و badge-unified.css — مفيش نسخة محلية لأي تأثير. */
+.pkg-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: calc(1.35rem * var(--density));
+  align-items: stretch;
+}
+
+/* عمود الصورة يمتدّ بطول المحتوى — مفيش فراغ تحت الصورة */
+.pkg-detail > *:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pkg-detail-media {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: var(--ds-pkg-radius-media);
+  padding: calc(1.35rem * var(--density));
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--ds-pkg-media-bg);
+  border: var(--ds-pkg-media-border);
+}
+
+.pkg-detail-media img {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: var(--ds-pkg-media-max);
+  object-fit: contain;
+  filter: var(--ds-pkg-media-shadow);
+}
+
+.pkg-detail-media .pkg-media-ph {
+  width: var(--ds-pkg-placeholder-size);
+  height: var(--ds-pkg-placeholder-size);
+  border-radius: var(--ds-pkg-radius-placeholder);
+}
+
+/* نسخة نوافذ الكيانات (مادة/منتج/مورد): الصورة كاملة في أعلى النافذة،
+   من غير ما عمود الصورة يمتدّ بطول قائمة البيانات. كل القيم من نفس المتغيرات. */
+.pkg-detail--entity > *:first-child {
+  align-self: start;
+}
+.pkg-detail--entity .pkg-detail-media {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+/* رمز بديل أوضح لما مفيش صورة — مقصور على نوافذ الكيانات.
+   الصندوق نفسه مقاس الصورة بالظبط، فالبديل ما يروحش صغير في ركن النافذة. */
+.pkg-detail--entity .pkg-media-ph {
+  color: var(--ds-pkg-entity-ph-ink);
+  /* زي الصورة بالظبط: مساحة كاملة من غير إطار أو خلفية تزاحم الرمز. */
+  background: var(--ds-color-transparent);
+  border: 0;
+  box-shadow: none;
+  flex-direction: column;
+  gap: 0;
+  width: var(--ds-pkg-placeholder-emoji-box);
+  height: var(--ds-pkg-placeholder-emoji-box);
+  min-width: 0;
+  padding: 0;
+}
+
+.pkg-detail--entity .pkg-media-ph svg {
+  width: var(--ds-pkg-placeholder-icon-size);
+  height: var(--ds-pkg-placeholder-icon-size);
+}
+
+/* نفس رمز الكارت، بس بحجم الصورة نفسها — الصندوق = مقاس الصورة، والإيموجي متوسط جوه. */
+.pkg-detail--entity .pkg-media-ph-emoji {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: var(--ds-pkg-placeholder-emoji-size);
+  line-height: 1;
+  filter: var(--ds-pkg-placeholder-emoji-shadow);
+}
+
+/* الظل زي الكارت: المنتجات بظل أدق، والمورد من غير ظل. */
+.pkg-detail--entity[data-kind='product'] .pkg-media-ph-emoji {
+  filter: var(--ds-pkg-placeholder-emoji-shadow-product);
+}
+.pkg-detail--entity[data-kind='supplier'] .pkg-media-ph-emoji {
+  filter: var(--ds-pkg-placeholder-emoji-shadow-supplier);
+}
+
+
+.pkg-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r90);
+  min-width: 0;
+}
+
+.pkg-detail-name {
+  margin: 0;
+  font-size: var(--fs-r135);
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--ds-ink-strong);
+  overflow-wrap: anywhere;
+}
+
+.pkg-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r40);
+}
+
+.pkg-detail-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r80);
+  padding: calc(0.85rem * var(--density)) calc(1.1rem * var(--density));
+  border-radius: var(--ds-pkg-radius-price);
+  background: var(--ds-pkg-price-bg);
+  border: var(--ds-pkg-price-border);
+  box-shadow: var(--ds-pkg-price-shadow);
+}
+
+.pkg-detail-price-lb {
+  font-size: var(--fs-r80);
+  font-weight: 800;
+  color: var(--ds-ink-muted);
+}
+
+.pkg-detail-price-v {
+  font-size: var(--fs-r190);
+  font-weight: 900;
+  color: var(--sc);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.pkg-detail-price-v small {
+  font-size: var(--fs-r80);
+  font-weight: 900;
+  color: var(--ds-ink-faint);
+  margin-inline-start: calc(0.3rem * var(--density));
+}
+
+.pkg-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-r55);
+}
+
+.pkg-detail-stat {
+  padding: calc(0.6rem * var(--density)) calc(0.8rem * var(--density));
+  border-radius: var(--ds-pkg-radius-stat);
+  background: var(--ds-surface-soft);
+  border: 1.5px solid var(--ds-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r18);
+}
+
+.pkg-detail-stat > span {
+  font-size: var(--fs-r70);
+  font-weight: 800;
+  color: var(--ds-ink-faint);
+}
+
+.pkg-detail-stat > b {
+  font-size: var(--fs-r102);
+  font-weight: 900;
+  color: var(--ds-ink-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pkg-detail-stat[data-tone='ok'] > b { color: var(--ds-tone-ok-ink); }
+.pkg-detail-stat[data-tone='low'] > b { color: var(--ds-tone-low-ink); }
+.pkg-detail-stat[data-tone='out'] > b { color: var(--ds-tone-out-ink); }
+
+/* التصميم الجديد لنوافذ الكيانات: مؤشرات كبيرة متساوية، ثم سجل مقسّم لأقسام.
+   كل لون/ظل/حركة متشتقّ من لون القسم أو من التوكنات المركزية. */
+.pkg-detail--entity .pkg-detail-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-r60);
+}
+
+.pkg-detail--entity .pkg-detail-kpi {
+  position: relative;
+  overflow: hidden;
+  min-height: var(--ds-pkg-kpi-min-height);
+  padding: calc(0.55rem * var(--density)) calc(0.7rem * var(--density));
+  border-radius: var(--ds-pkg-radius-stat);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 9%, var(--ds-color-white)), var(--ds-surface-soft));
+  border: var(--ds-pkg-kpi-border);
+  box-shadow: var(--ds-pkg-kpi-inner-shadow);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-r60);
+  transition: var(--ds-fx-surface);
+}
+
+.pkg-detail--entity .pkg-detail-kpi:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--ds-pkg-price-shadow), var(--ds-pkg-kpi-inner-shadow);
+  border: var(--ds-pkg-kpi-border-strong);
+}
+
+/* أيقونة مجسّمة: تدرّج + إضاءة علوية + ظل سفلي — كلها من مصدر التوكنات. */
+.pkg-detail--entity .pkg-detail-kpi-icon {
+  width: var(--ds-pkg-icon-3d-size);
+  height: var(--ds-pkg-icon-3d-size);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  align-self: center;
+  border: var(--ds-pkg-icon-3d-border);
+  border-radius: var(--ds-pkg-icon-3d-radius);
+  color: var(--ds-pkg-icon-3d-ink);
+  background: var(--ds-pkg-icon-3d-bg);
+  box-shadow: var(--ds-pkg-icon-3d-shadow);
+  transition: transform var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
+}
+
+.pkg-detail--entity .pkg-detail-kpi:hover .pkg-detail-kpi-icon {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) rotate(-4deg);
+  box-shadow: var(--ds-pkg-icon-3d-shadow-hover);
+}
+
+.pkg-detail--entity .pkg-detail-kpi-edge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 38px;
+  height: 3px;
+  border-radius: 0 0 var(--r-base-3) var(--r-base-3);
+  background: var(--sc);
+}
+
+.pkg-detail--entity .pkg-detail-kpi-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: calc(0.08rem * var(--density));
+  min-width: 0;
+}
+
+.pkg-detail--entity .pkg-detail-kpi-label {
+  font-size: var(--fs-r86);
+  font-weight: 800;
+  color: var(--ds-ink-muted);
+}
+
+.pkg-detail--entity .pkg-detail-kpi-value {
+  font-size: var(--fs-r102);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--ds-ink-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* الفارق بين المربع الرئيسي والباقي: حدّ أغمق + شريط أعرض + قيمة بلون القسم. */
+.pkg-detail--entity .pkg-detail-kpi.is-featured {
+  border: var(--ds-pkg-kpi-border-strong);
+}
+.pkg-detail--entity .pkg-detail-kpi.is-featured .pkg-detail-kpi-edge {
+  width: 42px;
+  height: 3px;
+}
+.pkg-detail--entity .pkg-detail-kpi.is-featured .pkg-detail-kpi-value { color: var(--ds-pkg-sheet-title-ink); }
+.pkg-detail--entity .pkg-detail-kpi[data-tone='low'] .pkg-detail-kpi-value { color: var(--ds-tone-low-ink); }
+.pkg-detail--entity .pkg-detail-kpi[data-tone='out'] .pkg-detail-kpi-value { color: var(--ds-tone-out-ink); }
+
+.pkg-detail--entity .pkg-detail-sheet {
+  border: var(--ds-pkg-sheet-border);
+  border-radius: var(--ds-pkg-radius-list);
+  background: var(--ds-color-white);
+  box-shadow: var(--ds-pkg-kpi-inner-shadow);
+  overflow: hidden;
+}
+
+.pkg-detail--entity .pkg-detail-sheet-title {
+  margin: 0;
+  padding: calc(0.55rem * var(--density)) calc(0.85rem * var(--density));
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  font-size: var(--fs-r78);
+  font-weight: 900;
+  color: var(--ds-pkg-sheet-title-ink);
+  background: color-mix(in srgb, var(--sc) 7%, var(--ds-color-white));
+  border-block-end: 1px solid var(--ds-border-row);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-title i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 32%, var(--ds-color-transparent)), var(--ds-color-transparent));
+}
+
+.pkg-detail--entity .pkg-detail-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r55);
+  padding: calc(0.5rem * var(--density)) calc(0.85rem * var(--density));
+  transition: background var(--ds-transition-fast), padding var(--ds-transition-fast);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-row + .pkg-detail-sheet-row {
+  border-block-start: 1px solid var(--ds-border-row);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-row:hover {
+  background: color-mix(in srgb, var(--sc) 7%, var(--ds-color-transparent));
+  padding-inline-start: calc(1.1rem * var(--density));
+}
+
+.pkg-detail--entity .pkg-detail-sheet-icon {
+  flex: 0 0 auto;
+  width: var(--ds-pkg-icon-3d-size-sm);
+  height: var(--ds-pkg-icon-3d-size-sm);
+  display: grid;
+  place-items: center;
+  border: var(--ds-pkg-icon-3d-border);
+  border-radius: var(--ds-pkg-icon-3d-radius);
+  color: var(--ds-pkg-icon-3d-ink);
+  background: var(--ds-pkg-icon-3d-bg);
+  box-shadow: var(--ds-pkg-icon-3d-shadow);
+  transition: transform var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-row:hover .pkg-detail-sheet-icon {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) rotate(4deg);
+  box-shadow: var(--ds-pkg-icon-3d-shadow-hover);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-label {
+  font-size: var(--fs-r80);
+  font-weight: 800;
+  color: var(--ds-ink-muted);
+}
+
+.pkg-detail--entity .pkg-detail-sheet-value {
+  margin-inline-start: auto;
+  text-align: end;
+  font-size: var(--fs-r90);
+  font-weight: 900;
+  color: var(--ds-ink-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pkg-detail-list {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--ds-border-soft);
+  border-radius: var(--ds-pkg-radius-list);
+  overflow: hidden;
+  background: var(--ds-color-white);
+}
+
+.pkg-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r75);
+  padding: calc(0.55rem * var(--density)) calc(0.85rem * var(--density));
+  font-size: var(--fs-r82);
+  font-weight: 800;
+}
+
+.pkg-detail-row + .pkg-detail-row {
+  border-block-start: 1px dashed var(--ds-border-soft);
+}
+
+.pkg-detail-row > span {
+  color: var(--ds-ink-faint);
+  flex-shrink: 0;
+}
+
+.pkg-detail-row > b {
+  color: var(--ds-ink-strong);
+  text-align: end;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+/* بيانات القائمة الكاملة مخفية افتراضياً حتى لا تطول النافذة؛
+   الشارة من pkg-type والقائمة من pkg-detail-list — لا ستايل لوني هنا. */
+.pkg-detail-extra > summary {
+  list-style: none;
+  width: fit-content;
+  cursor: pointer;
+}
+.pkg-detail-extra > summary::-webkit-details-marker {
+  display: none;
+}
+.pkg-detail-extra-arrow {
+  transition: transform var(--ds-transition-fast);
+}
+.pkg-detail-extra[open] .pkg-detail-extra-arrow {
+  transform: rotate(180deg);
+}
+.pkg-detail-extra .pkg-detail-list {
+  margin-block-start: calc(0.55rem * var(--density));
+}
+/* «عرض كل البيانات» بنفس لغة المجموعات اللي فوق: عنوان لكل مجموعة ثم صفوفها. */
+.pkg-detail--entity .pkg-detail-extra-group + .pkg-detail-extra-group {
+  border-block-start: 1.5px solid var(--ds-border-soft);
+}
+.pkg-detail--entity .pkg-detail-extra-group .pkg-detail-sheet-title {
+  padding-inline: calc(0.85rem * var(--density));
+}
+.pkg-detail--entity .pkg-detail-extra .pkg-detail-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+}
+.pkg-detail--entity .pkg-detail-extra .pkg-detail-row > span svg {
+  color: color-mix(in srgb, var(--sc) 78%, var(--ds-ink-muted));
+}
+
+.pkg-detail-notes {
+  padding: calc(0.7rem * var(--density)) calc(0.9rem * var(--density));
+  border-radius: var(--ds-pkg-radius-notice);
+  background: var(--ds-notice-warn-bg);
+  border: 1.5px solid var(--ds-notice-warn-border);
+  color: var(--ds-notice-warn-ink);
+  font-size: var(--fs-r82);
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pkg-detail-shortage {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(0.5rem * var(--density)) calc(0.8rem * var(--density));
+  border-radius: var(--ds-pkg-radius-notice);
+  background: var(--ds-notice-danger-bg);
+  border: 1.5px solid var(--ds-notice-danger-border);
+  color: var(--ds-tone-out-ink);
+  font-size: var(--fs-r80);
+  font-weight: 800;
+}
+
+/* شارات التفاصيل (.pkg-status / .pkg-type / .pkg-code / .pkg-cat)
+   شكلها ولمعتها وحالة مرورها من form-surface.css و badge-unified.css.
+   هنا بس خط الكود الإنجليزي/الفرنسي — مفيش لون أو حد أو ظل أو مقاس محلي. */
+.pkg-code {
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+
+/* مصغّرات الصور — بلا ستايل إنلاين */
+.pkg-detail-thumb {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--ds-pkg-radius-thumb);
+  border: 1.5px solid var(--ds-border-soft);
+  padding: 0;
+  background: var(--ds-color-white);
+  cursor: pointer;
+}
+.pkg-detail-thumb.is-active {
+  border-width: 2.5px;
+  border-color: var(--sc);
+  box-shadow: var(--ds-pkg-thumb-active-shadow);
+}
+
+.pkg-detail-wallet-icon {
+  color: var(--sc);
+  opacity: var(--ds-pkg-wallet-opacity);
+}
+.pkg-print-icon {
+  color: var(--ds-ink-faint);
+}
+.pkg-print-icon.is-on {
+  color: var(--ds-tone-ok-ink);
+}
+
+/* بديل الصورة: حامل بحواف متقطعة + أيقونة العبوة (جوه نافذة التفاصيل) */
+.pkg-media-ph {
+  position: relative;
+  z-index: 2;
+  width: 116px;
+  height: 116px;
+  border-radius: var(--ds-pkg-radius-placeholder);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-pkg-placeholder-ink);
+  background: var(--ds-pkg-placeholder-bg);
+  border: var(--ds-pkg-placeholder-border);
+  box-shadow: var(--ds-pkg-placeholder-shadow);
+}
+
+/* ---------- استجابة الشاشات ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-skel-media,
+  .pkg-skel-line {
+    animation: none !important;
+  }
+}

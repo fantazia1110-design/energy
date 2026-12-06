@@ -1,0 +1,160 @@
+{
+  "version": 2,
+  "note": "BRAVO CSS SYSTEM — مصدر الحقيقة لترتيب الشلال. كل ملف في outDir مُولَّد آليًا من sources بترتيبها هنا. لا تُحرّر ملفات outDir يدويًا: عدّل المصدر أو المانيفست ثم شغّل npm run css:system:build.",
+  "entry": "src/app/layout.tsx",
+  "outDir": "src/design/styles",
+  "layers": [
+    {
+      "file": "01-tokens.css",
+      "title": "التوكنات والأساس (ألوان · مقاييس · مسافات · ظلال · تدرجات)",
+      "sources": [
+        "src/design/system/palette.css",
+        "src/design/system/scale.css",
+        "src/design/system/tokens.css",
+        "src/design/system/ui-parts.css",
+        "src/design/spacing.css",
+        "src/design/radius-controls.css",
+        "src/design/cards.css",
+        "src/design/gradients.css",
+        "src/design/tokens.css",
+        "src/design/foundations.css"
+      ]
+    },
+    {
+      "file": "02-fonts.css",
+      "title": "الخطوط (عربي · إنجليزي · فرنسي)",
+      "sources": [
+        "src/design/fonts/arabic.css",
+        "src/design/fonts/english.css",
+        "src/design/fonts/french.css"
+      ]
+    },
+    {
+      "file": "03-kernel.css",
+      "title": "نواة الواجهة: تيبوغرافيا · أزرار · كروت · جداول · طبقات · حالات · نماذج · أقسام",
+      "sources": [
+        "src/app/globals/01-theme-tokens.css",
+        "src/app/globals/02-typography-buttons-cards.css",
+        "src/app/globals/03-toasts-badges.css",
+        "src/app/globals/04-tables-stats-shell.css",
+        "src/app/globals/05-overlays-cards.css",
+        "src/app/globals/06-states-utilities.css",
+        "src/app/globals/07-layout-spacing-colors.css",
+        "src/app/globals/08-forms-dropdowns-details.css",
+        "src/app/globals/09-suppliers-formulas.css",
+        "src/app/globals/10-raw-materials-lab.css",
+        "src/app/globals/11-pricing.css",
+        "src/app/globals/12-hover-unified.css",
+        "src/app/globals/13-pricing-result-sidebar.css",
+        "src/app/globals/14-raw-materials-fixes.css",
+        "src/app/globals/15-template-gallery-fields.css",
+        "src/app/globals/16-form-tinted-quality.css",
+        "src/app/globals/legacy-formula-lab.css",
+        "src/app/globals/17-pricing-wizard.css",
+        "src/app/globals/18-responsive-scrollbars.css",
+        "src/app/globals/19-purchases-notes.css"
+      ]
+    },
+    {
+      "file": "04-app-overrides.css",
+      "title": "تجاوزات التطبيق العامة",
+      "sources": [
+        "src/app/design-overrides.css"
+      ]
+    },
+    {
+      "file": "05-motion.css",
+      "title": "محرك الحركة (مرور · وقوف · انتقالات)",
+      "sources": [
+        "src/design/motion/motion-01.css"
+      ]
+    },
+    {
+      "file": "06-data-views.css",
+      "title": "شاشات البيانات: الجداول · الإنتاج · التعبئة",
+      "sources": [
+        "src/app/tables.css",
+        "src/app/production.css",
+        "src/app/packaging.css"
+      ]
+    },
+    {
+      "file": "07-components.css",
+      "title": "المكوّنات وألوان الأقسام",
+      "sources": [
+        "src/design/components/components-01.css",
+        "src/design/palette/palette-01.css",
+        "src/design/palette/palette-07.css"
+      ]
+    },
+    {
+      "file": "08-screens.css",
+      "title": "شاشات التركيبات والتصنيفات (المعمل · الجداول · النموذج · التفاصيل · المعرض)",
+      "sources": [
+        "src/design/screens/formula-lab.css",
+        "src/design/screens/formula-tables.css",
+        "src/design/screens/formula-form.css",
+        "src/design/screens/formula-detail.css",
+        "src/design/screens/category-filter-gallery.css"
+      ]
+    },
+    {
+      "file": "09-parts.css",
+      "title": "الأجزاء الموحّدة: القوائم · أسطح النماذج · الشارات · العملات · الأرقام · التمرير",
+      "sources": [
+        "src/design/dropdown-unified.css",
+        "src/design/extracted.css",
+        "src/design/form-surface.css",
+        "src/design/badge-unified.css",
+        "src/design/currency-gleam.css",
+        "src/design/numbers.css",
+        "src/design/scrollbar-unified.css"
+      ]
+    },
+    {
+      "file": "10-responsive.css",
+      "title": "الاستجابة لكل المقاسات",
+      "sources": [
+        "src/app/responsive/responsive-01.css"
+      ]
+    },
+    {
+      "file": "11-final-unification.css",
+      "title": "التوحيد النهائي (مقاييس الأزرار · الحقول · البطاقات · الثيمات)",
+      "sources": [
+        "src/design/button-scale.css",
+        "src/design/style-controls.css",
+        "src/design/section-gap.css",
+        "src/design/button-field-own-colour.css",
+        "src/design/tables-standard.css",
+        "src/design/unify-batch-a.css",
+        "src/design/money.css",
+        "src/design/notifications.css",
+        "src/design/design-system-card.css",
+        "src/design/theme-cards.css",
+        "src/design/button-icon.css"
+      ]
+    },
+    {
+      "file": "12-phone.css",
+      "title": "واجهة الهاتف",
+      "sources": [
+        "src/design/mobile/phone-ui.css"
+      ]
+    },
+    {
+      "file": "13-control-system.css",
+      "title": "نظام النماذج والأزرار وشاشة التحكم المركزي (آخر الشلال)",
+      "sources": [
+        "src/design/system/form-system.css",
+        "src/design/system/buttons-unified.css",
+        "src/design/system/control/control.css",
+        "src/design/system/control/bridge.css"
+      ]
+    }
+  ],
+  "componentStyles": [
+    "src/design/screens/views.css"
+  ],
+  "componentStylesNote": "ستايل شاشات خاص يُستورد من المكوّنات نفسها (Next يحمّله بعد CSS الـlayout) — مسموح، وأي ملف CSS تاني خارج الطبقات يُفشل الفحص."
+}
