@@ -920,6 +920,67 @@ export const settings = pgTable('settings', {
 });
 
 // ============================================================
+// التحكم المركزي — سجل التغييرات وأسعار الصرف والنسخ والتدقيق المركزي
+// (مواصفة «التحكم المركزي»: settings_changelog / exchange_rate_history / backups / central_audit_logs)
+// ============================================================
+
+/** سجل تغييرات الإعدادات — «قبل / بعد» لكل مفتاح داخل كل محرك. */
+export const settingsChangelog = pgTable('settings_changelog', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  userId: uuid('user_id').references(() => users.id),
+  engine: varchar('engine', { length: 40 }).notNull(),
+  settingKey: varchar('setting_key', { length: 80 }).notNull(),
+  labelAr: varchar('label_ar', { length: 160 }),
+  oldValue: jsonb('old_value'),
+  newValue: jsonb('new_value'),
+  actor: varchar('actor', { length: 160 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+/** تاريخ أسعار الصرف — كل مزامنة/تعديل سعر يُسجَّل صفًا للرجوع والرسم البياني. */
+export const exchangeRateHistory = pgTable('exchange_rate_history', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  code: varchar('code', { length: 10 }).notNull(),
+  /** قيمة 1 وحدة من العملة مقابل عملة البرنامج */
+  rate: decimal('rate', { precision: 20, scale: 6 }).notNull(),
+  /** قيمة 1 وحدة من العملة مقابل الدولار الأمريكي (مرجع المواصفة) */
+  usdRate: decimal('usd_rate', { precision: 20, scale: 6 }),
+  base: varchar('base', { length: 10 }).default('USD').notNull(),
+  source: varchar('source', { length: 40 }).default('manual').notNull(),
+  capturedAt: timestamp('captured_at').defaultNow().notNull(),
+});
+
+/** النسخ الاحتياطية المشفّرة — البيانات الوصفية فقط، والمحتوى مشفّر AES-256-GCM. */
+export const backups = pgTable('backups', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  createdBy: uuid('created_by').references(() => users.id),
+  label: varchar('label', { length: 160 }),
+  kind: varchar('kind', { length: 30 }).default('manual').notNull(),
+  cipher: varchar('cipher', { length: 40 }).default('aes-256-gcm').notNull(),
+  checksum: varchar('checksum', { length: 128 }),
+  sizeBytes: integer('size_bytes').default(0).notNull(),
+  status: varchar('status', { length: 20 }).default('pending').notNull(),
+  payload: text('payload'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  verifiedAt: timestamp('verified_at'),
+});
+
+/** سجل التدقيق المركزي — كل إجراء في التحكم المركزي (API actions) يُسجَّل هنا. */
+export const centralAuditLogs = pgTable('central_audit_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  userId: uuid('user_id').references(() => users.id),
+  action: varchar('action', { length: 60 }).notNull(),
+  target: varchar('target', { length: 160 }),
+  detail: jsonb('detail'),
+  ipAddress: varchar('ip_address', { length: 60 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// ============================================================
 // جلسات المستخدم (Phase 0.1)
 // الرمز الخام لا يُخزَّن — القاعدة تحفظ SHA-256 hex فقط
 // ============================================================

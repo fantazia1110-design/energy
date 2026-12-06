@@ -330,3 +330,19 @@ Last updated: 2026-11-06
 - **الشكل**: 20 كلاس `.cc-fx-*` جديد داخل `src/design/system/control/control.css` (المكان المسموح فيه القيم الخام) + تلوين `.cc-kpi[data-tone]` من ألوان المحركات — **صفر قيم خام في TSX**.
 - **القيود المحترمة**: `formatNumber`/`formatDateTime` بدل `toLocaleString`/`toFixed` (قاعدة eslint)، بلا `Intl.NumberFormat`، بلا رموز عملات مكتوبة يدويًا.
 - **التحقق**: `tsc` 0 · `eslint` نظيف على الملفين · `design-guard` ✓ 1042 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200.
+
+## Batch 29 — جداول المواصفة الأربعة + إجراءات الـ API + ترتيب هيدر الجلسة
+- **المخطط (+4 جداول، 56 → 60):** `settings_changelog` (engine/setting_key/قبل/بعد/actor) · `exchange_rate_history` (code/rate/usd_rate/base/source/captured_at) · `backups` (cipher=aes-256-gcm · checksum · size · status · verified_at) · `central_audit_logs` (action/target/detail/ip). كلها بنفس نمط الجداول الحالية (uuid + organizationId + createdAt) — **بدون أي حذف أو تعديل لجدول قائم**.
+- **`POST /api/v1/settings` (جديد)** — التوجيه حسب `action` مع خريطة صلاحيات واحدة (`ACTION_PERMISSIONS` = بند `requirePerm` في المواصفة):
+  | action | الصلاحية | ماذا يفعل |
+  |---|---|---|
+  | `reset` | `settings:edit` | يكتب `buildDefaultPolicy()` في `settings['ui.policy']` |
+  | `save_view_pref` | `settings:view` | تفضيل جدول/شبكة لكل مستخدم لكل قسم في `ui.view_prefs` |
+  | `update_fx` | `settings:edit` | تعديل أسعار يدوي (بمرجع USD أو بعملة البرنامج) + صف تاريخ لكل عملة |
+  | `sync_fx_usd` | `settings:edit` | جلب أسعار USD وتحويلها لعملة البرنامج + تاريخ + عدد المحدَّث |
+  | `add_unit` | `settings:create` | إضافة وحدة قياس (Type يُطبَّع على enum: weight/volume/piece/percentage) |
+  | `toggle_seat` | `users:edit` | فتح/غلق مقعد مع **سقف صلب** (`ui.seats.cap` افتراضي 25) → 409 عند الامتلاء |
+  | `create_role` | `users:create` | 501 صريح: الأدوار enum في `users.role` وتحتاج جدول `roles` (بند لاحق) |
+- **كل إجراء** يُسجَّل في `central_audit_logs` (action/target/detail/ip/user) عبر `logCentral`، وأخطاء التسجيل ما تُفشلش الإجراء.
+- **ترتيب هيدر الجلسة** في `src/lib/auth.ts`: `sessionTokenFromHeaders()` → `x-bravo-session` ثم `Authorization: Bearer` ثم كوكي `bravo_session`، و`getSessionFromRequest` بيستخدمه — كل المسارات القائمة بتستفيد تلقائيًا.
+- **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1042 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · مسار الـ API عمليًا: إجراء مجهول → **400**، `reset`/`create_role` بدون جلسة → **401** (الحارس قبل قاعدة البيانات)، وباقي المسارات 200.
