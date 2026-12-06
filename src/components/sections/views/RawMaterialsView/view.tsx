@@ -58,6 +58,7 @@ import {
 } from './utils';
 import { RMV_COLORS } from '@/design/rmv-palette';
 import { cssFontName } from '@/lib/font-stack';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 /* أدوات الأسماء/التنسيق → RawMaterialsView.utils.ts */
 
@@ -285,7 +286,11 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
   /* شكل العرض: كروت (شبكة) أو جدول — نفس شكل كارت المنتجات بصورة بمقاس ثابت */
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
 
   // حالة المخزون
   const getStatus = (item: RawMaterial) => {

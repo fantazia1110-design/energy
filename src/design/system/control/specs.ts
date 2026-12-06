@@ -138,7 +138,7 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   bool('layout', 'showMobileBottomBar', 'القائمة السفلية للهاتف', 'Mobile bottom bar', true),
 
   /* ── 2) الثيمات والألوان (9) ── */
-  select('theme', 'preset', 'الثيم العام للمنصة', 'Global theme preset', 'dark_luxury', [
+  select('theme', 'preset', 'الثيم العام للمنصة', 'Global theme preset', 'light_professional', [
     { value: 'dark_luxury', labelAr: 'الداكن الفاخر' },
     { value: 'royal_purple', labelAr: 'البنفسجي الملكي' },
     { value: 'professional_blue', labelAr: 'الأزرق الاحترافي' },

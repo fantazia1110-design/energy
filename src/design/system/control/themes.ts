@@ -37,10 +37,10 @@ export const THEME_PRESETS: ThemePreset[] = [
     textPrimary: '#FAFAF9', textSecondary: '#C9BFAC', border: '#2A241A',
   },
   {
-    id: 'light_professional', nameAr: 'الفاتح الاحترافي', nameEn: 'Light Professional', mode: 'light',
-    bgBase: '#F4F6FB', bgSurface: '#FFFFFF', bgElevated: '#EDF1F8',
-    accent: '#1D4ED8', accentSecondary: '#B45309',
-    textPrimary: '#0F172A', textSecondary: '#475569', border: '#DCE3EF',
+    id: 'light_professional', nameAr: 'الفاتح الاحترافي (هوية البرنامج)', nameEn: 'Light Professional', mode: 'light',
+    bgBase: '#F0F4F8', bgSurface: '#FFFFFF', bgElevated: '#F8FAFC',
+    accent: '#6D28D9', accentSecondary: '#8B5CF6', accentDeep: '#5B21B6', secondary: '#10B981',
+    textPrimary: '#0F172A', textSecondary: '#475569', border: '#E2E8F0',
   },
 ];
 
@@ -48,4 +48,4 @@ export const THEME_BY_ID: Record<string, ThemePreset> = Object.fromEntries(
   THEME_PRESETS.map((t) => [t.id, t]),
 );
 
-export const DEFAULT_THEME_ID = 'dark_luxury';
+export const DEFAULT_THEME_ID = 'light_professional';

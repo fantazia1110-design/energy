@@ -35,6 +35,7 @@ import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 type Product = ProductData;
 
@@ -158,7 +159,11 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     });
   }, [sectionId]);
   const categories = buildCategories(visibleProducts);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');

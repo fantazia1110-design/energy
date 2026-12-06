@@ -418,3 +418,24 @@ Last updated: 2026-11-06
 - **`currency_units.currencyBadgeLanguage`**: شارة العملة بقت تقرأ السياسة عبر `useSyncExternalStore` + كاش module-level يُبطَل بـ`CONTROL_EVENT` (صفر قراءة localStorage لكل شارة من آلاف الشارات): `auto`/`ar` = الرمز العربي الحالي، و`en`/`fr` = كود العملة.
 - **دوال سياسة جديدة** في `policy.ts`: `policyPageSize` · `policyUploadMaxMb` · `policyCompressionQuality` · `isOverridden` — كلها قراءة فقط مع fallback آمن على السيرفر.
 - **التحقق**: `tsc` 0 · `eslint` 0 أخطاء (3 تحذيرات قديمة في FormulaLabView) · `design-guard` ✓ 1049 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · المسارات 200.
+
+## Batch 35 — الثيم يطبَّق دائمًا على كل الأقسام + الشِل + الجلسات من المحرك
+### 1) الثيم: من «شاشة التحكم بس» إلى «كل صفحة» — بلا انقلاب مفاجئ
+- **الثيم الافتراضي بقى `light_professional`** وقيمه مضبوطة **حرفيًا على هوية البرنامج الحالية** (`#F0F4F8` خلفية · `#FFFFFF` سطح · `#F8FAFC` سطح مرتفع · `#E2E8F0` حدود · `#0F172A`/`#475569` نصوص · `#6D28D9` أساسي · `#8B5CF6` تمييز · `#5B21B6` أساسي غامق · `#10B981` ثانوي) ⇒ **الشكل الافتراضي صفر تغيير بالبكسل**.
+- **`applyPolicy` بقى يطبّق الثيم دائمًا** على `--ds-theme-*` + `color-scheme` (مش بس لما يكون غير الافتراضي) ⇒ أي ثيم تختاره يلوّن كل الأقسام والصفحات فورًا، والرجوع للافتراضي يرجّع هوية البرنامج.
+- **`ThemePreset`** زاد له حقلان اختياريان `accentDeep` و`secondary` (الثيم الافتراضي فقط بيستخدمهم لمطابقة `primary-dark`/`secondary` الحاليين) — عدد الثيمات فضل **6** وعدد الإعدادات فضل **54**.
+- **ترحيل آمن**: مفتاح التخزين `bravo.control.policy.v1 → v2` مع ترحيل يقرأ v1 ويحفظ كل اختيارات المستخدم ويصحّح `theme.preset` فقط (بدل ما الشاشة تنقلب داكنة لمجرد تغيير الافتراضي). ونفس التصحيح لمرة واحدة على سياسة قادمة من الخادم (`bravo.control.preset-migration.v1`).
+
+### 2) الشِل
+- **`layout.sidebarCollapsed`**: `SectionSidebar` بقى يقرأ القيمة من المحرك ويتزامن مع `CONTROL_EVENT` — ولا يلمس طي المستخدم اليدوي إلا لما القيمة في المحرك تتغيّر فعلًا (`useRef` للمقارنة).
+- **`layout.showMobileBottomBar`**: `html[data-mobile-bar='off'] .bottom-nav { display: none }` في `bridge.css` ⇒ تختفي من كل صفحات الهاتف.
+- **`table_grid.defaultViewMode`**: هوك جديد `usePolicyViewMode` (بـ`useSyncExternalStore`، server snapshot = fallback ⇒ صفر اختلاف ترطيب) ومربوط في **6 شاشات**: Formulas · Packaging · PricingDrafts · Products · Suppliers · RawMaterials. اختيار المستخدم المحلي بيتفوّق على الافتراضي (`override`).
+
+### 3) الأمان من المحرك على الخادم
+- **ملف جديد `src/lib/control-policy-server.ts`**: `readServerPolicy` + `policyNumberOnServer` + `policyBoolOnServer` + `sessionTtlHoursOnServer` (كلها بـfallback هادئ عند أي فشل).
+- **`security_backup.sessionTtlHours`**: مدة الجلسة الفعلية في `createSession` و`Set-Cookie` في مسار الدخول (الافتراضي 8 ساعات = نفس السلوك القديم).
+- **`security_backup.maxDevicesPerUser` + `preventAccountSharing`**: `enforceDeviceCap` في `createSession` يبطل (`revokedAt`) أقدم الجلسات عند تجاوز السقف — بلا منع الدخول الجديد وبلا أي حذف لبيانات.
+
+**التحقق**: `tsc` 0 · `eslint` 0 أخطاء · `design-guard` ✓ 1051 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · المسارات `/` `/detergents` `/cosmetics` `/detergents/inventory` `/detergents/settings/control` **200**.
+
+**غير مطبّق على مستوى التطبيق (بنية تحتية مش كود واجهة)**: `syncImagesOffline` (محتاج Service Worker) · `flagOfflineThresholdConflicts` (طبقة مزامنة offline) · `autoBackupFrequency`/`encryptBackupsAes256` (بيقرأهم `scripts/backup-watch.mjs` عبر بيئة التشغيل) · `apiRateLimitPerMin` (محدِّد المعدل الحالي لتسجيل الدخول فقط).

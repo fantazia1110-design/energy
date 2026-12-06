@@ -49,6 +49,7 @@ import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumn
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
 import { SUPV_COLORS } from '@/design/supv-palette';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 function splitCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -237,7 +238,11 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
 
   const [localSuppliers, setLocalSuppliers] = useState<Supplier[] | null>(null);
   const suppliers = localSuppliers ?? fetchedSuppliers.map(mapApiSupplier);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);

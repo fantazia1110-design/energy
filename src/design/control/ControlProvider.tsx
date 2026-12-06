@@ -23,6 +23,7 @@ import {
 } from '@/design/system/control/policy';
 import { buildDefaultPolicy } from '@/design/system/control/policy';
 import type { EngineId, SettingState, UiPolicy } from '@/design/system/control/types';
+import { DEFAULT_THEME_ID } from '@/design/system/control/themes';
 import { getNumberLocale, setNumberLocale } from '@/lib/number-format';
 import { DATE_FORMAT_EVENT } from '@/lib/display-format';
 import { fetchServerPolicy, initControlSync } from '@/lib/control-sync';
@@ -51,6 +52,20 @@ interface ControlContextValue {
 }
 
 const ControlContext = createContext<ControlContextValue | null>(null);
+
+const PRESET_MIGRATION_KEY = 'bravo.control.preset-migration.v1';
+
+/** تصحيح مرة واحدة لثيم قادم من الخادم بالقيمة الافتراضية القديمة. */
+function migrateIncomingPreset(policy: UiPolicy): UiPolicy {
+  try {
+    if (window.localStorage.getItem(PRESET_MIGRATION_KEY)) return policy;
+    window.localStorage.setItem(PRESET_MIGRATION_KEY, '1');
+    if (policy.theme?.preset?.value !== 'dark_luxury') return policy;
+    return { ...policy, theme: { ...policy.theme, preset: { value: DEFAULT_THEME_ID, enabled: true } } };
+  } catch {
+    return policy;
+  }
+}
 
 export function ControlProvider({ children }: { children: React.ReactNode }) {
   const [policy, setPolicy] = useState<UiPolicy>(() => buildDefaultPolicy());
@@ -85,9 +100,13 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
     const id = window.setTimeout(() => {
       void fetchServerPolicy().then((serverPolicy) => {
         if (cancelled || !serverPolicy) return;
-        writePolicy(serverPolicy);
-        applyPolicy(serverPolicy);
-        setPolicy(serverPolicy);
+        /* ترحيل لمرة واحدة: سياسة قديمة على الخادم ممكن تكون بالثيم الافتراضي القديم
+           (dark_luxury) — نصحّحها للافتراضي الجديد المطابق لهوية البرنامج مرة واحدة
+           حتى ما تنقلبش شاشة المستخدم للداكن من غير ما يطلب. */
+        const incoming = migrateIncomingPreset(serverPolicy);
+        writePolicy(incoming);
+        applyPolicy(incoming);
+        setPolicy(incoming);
       });
     }, 1200);
     return () => {

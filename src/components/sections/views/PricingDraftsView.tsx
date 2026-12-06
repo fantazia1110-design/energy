@@ -78,6 +78,7 @@ import {
   type DraftsBackup,
 } from '@/lib/pricing-drafts';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 /**
  * ══════════════════════════════════════════════════════════════════════
@@ -356,7 +357,11 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
   const [backup, setBackup] = useState<{ data: DraftsBackup; name: string } | null>(null);
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [marks, setMarks] = useState<Record<string, string[]>>({});
   const [compareOn, setCompareOn] = useState<Record<string, boolean>>({});
   const [shown, setShown] = useState<Record<string, number>>({});

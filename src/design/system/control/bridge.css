@@ -75,3 +75,9 @@ html[data-sticky-head='off'] body .table thead th {
   position: static;
   top: auto;
 }
+
+/* ---------- (6) القائمة السفلية للهاتف ---------- */
+/* on = الافتراضي (لا قاعدة). off = تختفي من كل صفحات الهاتف. */
+html[data-mobile-bar='off'] .bottom-nav {
+  display: none;
+}

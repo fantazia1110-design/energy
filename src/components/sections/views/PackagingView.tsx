@@ -48,6 +48,7 @@ import {
 import { PKG_COLORS } from '@/design/pkg-palette';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 interface PackagingItem {
   id: string;
@@ -348,7 +349,11 @@ export default function PackagingView({
   const [filterCategory, setFilterCategory] = useState('');
   const [filterStock, setFilterStock] = useState('');
   const [statsOpen, setStatsOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
 
   /** نافذة العرض الكامل للعبوة — نفس نافذة المنتجات/الموردين/المواد الخام */
   const [detail, setDetail] = useState<PackagingItem | null>(null);

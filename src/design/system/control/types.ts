@@ -81,6 +81,10 @@ export interface ThemePreset {
   bgElevated: string;
   accent: string;
   accentSecondary: string;
+  /** درجة أغمق من التمييز — اختيارية (للثيم الافتراضي المطابق لهوية البرنامج الحالية) */
+  accentDeep?: string;
+  /** اللون الثانوي الدلالي (نجاح/تأكيد) — اختياري */
+  secondary?: string;
   textPrimary: string;
   textSecondary: string;
   border: string;

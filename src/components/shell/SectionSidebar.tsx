@@ -3,7 +3,7 @@
 import { Beaker, ChevronDown, ChevronRight, Home, LayoutDashboard } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from './Brand';
 import { MobileSidebarToggle } from './MobileSidebarToggle';
 import { SidebarCollapseButton } from './SidebarCollapseButton';
@@ -13,6 +13,7 @@ import { usePermissions } from '@/lib/use-permissions';
 import { SECTIONS, MODULE_COLORS } from '@/config/sections';
 import { Button } from '@/design/primitives/Button';
 import type { SectionId } from '@/config/sections';
+import { CONTROL_EVENT, policyBool } from '@/design/system/control/policy';
 
 /**
  * القائمة الجانبية الموحدة للأقسام الثلاثة
@@ -26,6 +27,23 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  /* «طي القائمة الجانبية» من التحكم المركزي — يتزامن مع أي تغيير هناك،
+     ولا يلمس الحالة اليدوية للمستخدم إلا لما قيمة المحرك تتغيّر فعلًا. */
+  const appliedCollapsed = useRef<boolean | null>(null);
+  useEffect(() => {
+    const sync = () => {
+      const next = policyBool('layout', 'sidebarCollapsed', false);
+      if (appliedCollapsed.current === next) return;
+      appliedCollapsed.current = next;
+      setCollapsed(next);
+    };
+    const timer = window.setTimeout(sync, 0);
+    window.addEventListener(CONTROL_EVENT, sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(CONTROL_EVENT, sync);
+    };
+  }, []);
   /** العناصر المفتوحة نزولها — والمفتوح تلقائياً لو فيه وجه نشط جواه */
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
 

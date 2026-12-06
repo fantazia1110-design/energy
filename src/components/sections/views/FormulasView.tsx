@@ -55,6 +55,7 @@ import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
 import { FORMULAS_COLORS } from '@/design/formulas-palette';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 const FORMULAS_CHANGED = 'bravo:formulas-changed';
 const getServerFormulaSnapshot = () => null;
@@ -237,7 +238,11 @@ export default function FormulasView({ sectionId, statusView }: FormulasViewProp
     e.target.value = '';
   };
 
-const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+/* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
 const [searchQuery, setSearchQuery] = useState('');
 const [selectedCategory, setSelectedCategory] = useState('all');
 const [statusFilter, setStatusFilter] = useState<string>(statusView ?? '');

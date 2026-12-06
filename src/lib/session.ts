@@ -1,7 +1,8 @@
 import * as crypto from 'node:crypto';
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, sql, desc, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { userSessions, users, organizations } from '@/db/schema';
+import { policyBoolOnServer, policyNumberOnServer, sessionTtlHoursOnServer } from '@/lib/control-policy-server';
 
 /**
  * Phase 0.1 — الجلسات Server-side:
@@ -46,7 +47,10 @@ export async function createSession(
 ): Promise<{ rawToken: string; sessionId: string; csrfToken: string; expiresAt: Date }> {
   const rawToken = generateRawSessionToken();
   const csrfToken = generateCsrfToken();
-  const expiresAt = new Date(Date.now() + (opts?.remember ? SESSION_REMEMBER_TTL_MS : SESSION_TTL_MS));
+  /* مدة الجلسة من محرك الأمان (security_backup.sessionTtlHours) — الافتراضي 8 ساعات. */
+  const ttlHours = await sessionTtlHoursOnServer();
+  const ttlMs = Number.isFinite(ttlHours) && ttlHours > 0 ? ttlHours * 60 * 60 * 1000 : SESSION_TTL_MS;
+  const expiresAt = new Date(Date.now() + (opts?.remember ? SESSION_REMEMBER_TTL_MS : ttlMs));
   const [row] = await db
     .insert(userSessions)
     .values({
@@ -59,7 +63,34 @@ export async function createSession(
       expiresAt,
     })
     .returning({ id: userSessions.id });
+  await enforceDeviceCap(userId);
   return { rawToken, sessionId: row.id, csrfToken, expiresAt };
+}
+
+/**
+ * سقف الأجهزة/الجلسات النشطة لكل مستخدم من محرك الأمان:
+ * security_backup.preventAccountSharing = مفتاح التفعيل،
+ * security_backup.maxDevicesPerUser = العدد (افتراضي 2).
+ * عند التجاوز نُبطل أقدم الجلسات (revokedAt) ولا نمنع الدخول الجديد.
+ */
+async function enforceDeviceCap(userId: string): Promise<void> {
+  try {
+    const prevent = await policyBoolOnServer('security_backup', 'preventAccountSharing', true);
+    if (!prevent) return;
+    const raw = await policyNumberOnServer('security_backup', 'maxDevicesPerUser', 2);
+    const cap = Math.max(1, Math.round(raw));
+    const rows = await db
+      .select({ id: userSessions.id, createdAt: userSessions.createdAt })
+      .from(userSessions)
+      .where(and(eq(userSessions.userId, userId), isNull(userSessions.revokedAt)))
+      .orderBy(desc(userSessions.createdAt));
+    const extra = rows.slice(cap);
+    for (const session of extra) {
+      await db.update(userSessions).set({ revokedAt: new Date() }).where(eq(userSessions.id, session.id));
+    }
+  } catch {
+    /* لا نُفشل تسجيل الدخول بسبب إعداد غير مقروء */
+  }
 }
 
 /** ينضم لقاعدة المهمة الرئيسية: وجود الـuser/org + active */

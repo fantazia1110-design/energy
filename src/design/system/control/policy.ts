@@ -11,7 +11,9 @@ import type { EngineId, SettingState, UiLanguage, UiPolicy } from './types';
  * • كل تغيير يُسجَّل في سجل تغييرات محلي (قبل/بعد) يظهر في تبويب سجل التدقيق.
  */
 
-export const POLICY_KEY = 'bravo.control.policy.v1';
+export const POLICY_KEY = 'bravo.control.policy.v2';
+/** مفتاح الإصدار السابق — يُقرأ مرة واحدة للترحيل ثم يبقى مكانه (لا حذف لبيانات المستخدم). */
+export const LEGACY_POLICY_KEY = 'bravo.control.policy.v1';
 export const CHANGELOG_KEY = 'bravo.control.changelog.v1';
 export const THEMING_KEY = 'bravo.control.section-theming.v1';
 export const VIEW_PREFS_KEY = 'bravo.control.view-prefs.v1';
@@ -27,6 +29,23 @@ const DS_RADIUS_BASE_PX = 24;
  * الجسور مع بقية النظام تعمل فقط عند التعديل، عشان الشكل الافتراضي مايتغيرش أبدًا
  * ولو تغيّرت القيم الافتراضية في specs.ts لاحقًا.
  */
+/** قيمة منطقية من السياسة (للمفاتيح اللي بتقرأها مكوّنات الشِل). */
+export function policyBool(engine: EngineId, key: string, fallback = false): boolean {
+  if (typeof window === 'undefined') return fallback;
+  const spec = DEFAULT_SETTINGS_SPECS.find((s2) => s2.engine === engine && s2.key === key);
+  const cell = readPolicy()[engine]?.[key];
+  if (cell?.enabled === false) return fallback;
+  if (typeof cell?.value === 'boolean') return cell.value;
+  return typeof spec?.defaultValue === 'boolean' ? spec.defaultValue : fallback;
+}
+
+/** شكل العرض الافتراضي للجداول/الشبكات من محرك الجداول. */
+export function policyDefaultViewMode(fallback: 'grid' | 'table' = 'grid'): 'grid' | 'table' {
+  if (typeof window === 'undefined') return fallback;
+  const raw = String(readValue(readPolicy(), 'table_grid', 'defaultViewMode', 'table'));
+  return raw === 'grid' ? 'grid' : raw === 'table' ? 'table' : fallback;
+}
+
 /** حد رفع الصور الفعلي (ميجابايت) من محرك الصور والوسائط. */
 export function policyUploadMaxMb(fallback = 5): number {
   if (typeof window === 'undefined') return fallback;
@@ -112,7 +131,24 @@ export function readPolicy(): UiPolicy {
   if (typeof window === 'undefined') return buildDefaultPolicy();
   try {
     const raw = window.localStorage.getItem(POLICY_KEY);
-    return mergePolicy(raw ? JSON.parse(raw) : null);
+    if (raw) return mergePolicy(JSON.parse(raw));
+
+    /* ترحيل v1 → v2: الثيم الافتراضي القديم (dark_luxury) بقى light_professional
+       المطابق لهوية البرنامج. نحفظ كل اختيارات المستخدم ونصحّح الثيم فقط لتفادي
+       انقلاب الشاشة إلى الداكن لمجرد تغيير الافتراضي. */
+    const legacyRaw = window.localStorage.getItem(LEGACY_POLICY_KEY);
+    if (legacyRaw) {
+      const migrated = mergePolicy(JSON.parse(legacyRaw));
+      migrated.theme = { ...migrated.theme, preset: { value: DEFAULT_THEME_ID, enabled: true } };
+      try {
+        window.localStorage.setItem(POLICY_KEY, JSON.stringify(migrated));
+      } catch {
+        /* التخزين ممتلئ — نكمل بالقيمة في الذاكرة */
+      }
+      return migrated;
+    }
+
+    return mergePolicy(null);
   } catch {
     return buildDefaultPolicy();
   }
@@ -372,35 +408,21 @@ export function applyPolicy(policy: UiPolicy): void {
     root.style.removeProperty('--ds-radius-scale');
   }
 
-  if (preset.id !== DEFAULT_THEME_ID) {
-    set('--ds-theme-primary', preset.accent);
-    set('--ds-theme-primary-light', preset.accentSecondary);
-    set('--ds-theme-primary-dark', preset.accent);
-    set('--ds-theme-accent', preset.accentSecondary);
-    set('--ds-theme-background', preset.bgBase);
-    set('--ds-theme-surface', preset.bgSurface);
-    set('--ds-theme-surface-hover', preset.bgElevated);
-    set('--ds-theme-border', preset.border);
-    set('--ds-theme-text-primary', preset.textPrimary);
-    set('--ds-theme-text-secondary', preset.textSecondary);
-    root.style.colorScheme = preset.mode === 'light' ? 'light' : 'dark';
-  } else {
-    for (const key of [
-      '--ds-theme-primary',
-      '--ds-theme-primary-light',
-      '--ds-theme-primary-dark',
-      '--ds-theme-accent',
-      '--ds-theme-background',
-      '--ds-theme-surface',
-      '--ds-theme-surface-hover',
-      '--ds-theme-border',
-      '--ds-theme-text-primary',
-      '--ds-theme-text-secondary',
-    ]) {
-      root.style.removeProperty(key);
-    }
-    root.style.removeProperty('color-scheme');
-  }
+  /* الثيم يُطبَّق دائمًا — والافتراضي (light_professional) قيمه مطابقة حرفيًا
+     لهوية البرنامج الحالية، فالشكل الافتراضي صفر تغيير، وأي ثيم آخر يعيد تلوين
+     كل الأقسام والصفحات فورًا. */
+  set('--ds-theme-primary', preset.accent);
+  set('--ds-theme-primary-light', preset.accentSecondary);
+  set('--ds-theme-primary-dark', preset.accentDeep ?? preset.accent);
+  set('--ds-theme-accent', preset.accentSecondary);
+  set('--ds-theme-secondary', preset.secondary ?? preset.accentSecondary);
+  set('--ds-theme-background', preset.bgBase);
+  set('--ds-theme-surface', preset.bgSurface);
+  set('--ds-theme-surface-hover', preset.bgElevated);
+  set('--ds-theme-border', preset.border);
+  set('--ds-theme-text-primary', preset.textPrimary);
+  set('--ds-theme-text-secondary', preset.textSecondary);
+  root.style.colorScheme = preset.mode === 'light' ? 'light' : 'dark';
 
   /* ألوان الأقسام على المستند */
   applySectionTheming(readSectionTheming());
