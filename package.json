@@ -32,7 +32,7 @@
     "restart": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && eslint . && node scripts/css-integrity.mjs --ratchet",
+    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && eslint . && npm run css:check --silent",
     "lint:scope": "node scripts/central-button-guard.mjs && node scripts/lint-scope.mjs",
     "buttons:guard": "node scripts/central-button-guard.mjs",
     "agents:parallel": "node scripts/agents-parallel.mjs",
@@ -81,7 +81,7 @@
     "centralization:guard:prune": "node scripts/centralization-guard.mjs --prune",
     "centralization:guard:update": "node scripts/centralization-guard.mjs --update --approve-new",
     "centralization:guard:strict": "node scripts/centralization-guard.mjs --strict",
-    "prebuild": "node scripts/design-guard.mjs && node scripts/css-integrity.mjs --ratchet",
+    "prebuild": "node scripts/design-guard.mjs && npm run css:check --silent",
     "design:centralize": "node scripts/design-centralize.mjs && node scripts/design-centralize-sizes.mjs",
     "templates:guard": "node scripts/template-guard.mjs",
     "css:audit": "node scripts/css-integrity.mjs",
@@ -92,7 +92,8 @@
     "css:dedupe": "node scripts/css-dedupe.mjs",
     "css:dedupe:apply": "node scripts/css-dedupe.mjs --apply",
     "css:dupes": "node scripts/css-dupes-report.mjs",
-    "css:priority": "node scripts/css-priority-prune.mjs"
+    "css:priority": "node scripts/css-priority-prune.mjs",
+    "css:check": "node scripts/css-integrity.mjs --ratchet && node scripts/css-dedupe.mjs --check --prune-empty"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

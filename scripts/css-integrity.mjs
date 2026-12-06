@@ -23,7 +23,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseCss, rootDefs } from './lib/css-parse.mjs';
+import { cascadeOrder, parseCss, rootDefs, ruleDeclarations } from './lib/css-parse.mjs';
 
 const root = process.cwd();
 const srcDir = path.join(root, 'src');
@@ -167,6 +167,63 @@ for (const file of cssFiles) {
 }
 const specificityTotal = [...specificityByFile.values()].reduce((a, b) => a + b, 0);
 
+/* ── فحوص بنيوية جديدة (يجب أن تبقى صفرًا) ──
+   جاءت من دروس الإصلاح الشامل: كل واحدة منها كانت خللًا فعليًا في الشجرة. */
+
+// (أ) نفس المتغيّر العالمي معرَّف أكثر من مرة (حتى بنفس القيمة = إرباك للمصدر)
+const orderMap = cascadeOrder(path.join(root, 'src', 'app', 'layout.tsx'));
+const rootDefsSeen = new Map(); // var → [file]
+for (const file of cssFiles) {
+  const relFile = path.relative(root, file).replaceAll('\\', '/');
+  for (const def of rootDefs(stripComments(readFileSync(file, 'utf8')))) {
+    if (!rootDefsSeen.has(def.name)) rootDefsSeen.set(def.name, []);
+    rootDefsSeen.get(def.name).push(relFile);
+  }
+}
+const duplicateRootDefs = [...rootDefsSeen.entries()].filter(([, fs_]) => fs_.length > 1).map(([v, fs_]) => ({ var: v, files: fs_ }));
+
+// (ب) نفس السلوك في ملفين بخصائص متعارضة القيم = حرب أولويات حقيقية
+const selGroups = new Map(); // `${ctx}\0${selector}` → Map(prop → Set(value))
+const ruleIndex = new Map(); // نفس المفتاح → [{abs, decls}]
+for (const file of cssFiles) {
+  const src = stripComments(readFileSync(file, 'utf8'));
+  for (const rule of parseCss(src)) {
+    const decls = ruleDeclarations(src, rule);
+    if (!decls.length) continue;
+    const key = `${rule.ctx}\u0000${rule.selector}`;
+    if (!selGroups.has(key)) {
+      selGroups.set(key, new Map());
+      ruleIndex.set(key, []);
+    }
+    ruleIndex.get(key).push({ abs: file, order: orderMap.get(file) ?? Number.MAX_SAFE_INTEGER });
+    for (const d of decls) {
+      const props = selGroups.get(key);
+      if (!props.has(d.name)) props.set(d.name, new Set());
+      props.get(d.name).add(`${d.value}${d.important ? '!' : ''}`);
+    }
+  }
+}
+const conflictingSelectorProps = [];
+for (const [key, props] of selGroups) {
+  const ruleFiles = new Set(ruleIndex.get(key).map((r) => r.abs));
+  if (ruleFiles.size < 2) continue; // داخل الملف نفسه لا يُحتسب (ترتيب محلي)
+  for (const [prop, values] of props) {
+    if (values.size < 2) continue;
+    const [selector, ctx] = key.split('\u0000').reverse();
+    conflictingSelectorProps.push({ selector, ctx, prop, values: [...values] });
+  }
+}
+
+// (ج) قواعد فارغة `{}` — بقايا حذف غير مكتمل
+let emptyRules = 0;
+for (const file of cssFiles) {
+  const src = stripComments(readFileSync(file, 'utf8'));
+  for (const rule of parseCss(src)) {
+    if (/@keyframes|-keyframes/i.test(rule.ctx)) continue;
+    if (src.slice(rule.bodyStart, rule.bodyEnd).trim() === '') emptyRules++;
+  }
+}
+
 const report = {
   generatedAt: new Date().toISOString(),
   files: cssFiles.length,
@@ -180,6 +237,11 @@ const report = {
   importantByFile: Object.fromEntries([...importantByFile.entries()].sort((a, b) => b[1] - a[1])),
   specificityTotal,
   specificityByFile: Object.fromEntries([...specificityByFile.entries()].sort((a, b) => b[1] - a[1])),
+  duplicateRootDefs,
+  duplicateRootDefsCount: duplicateRootDefs.length,
+  conflictingSelectorProps,
+  conflictingSelectorPropsCount: conflictingSelectorProps.length,
+  emptyRules,
 };
 
 if (MODE === 'json') {
@@ -195,9 +257,16 @@ if (MODE === 'update') {
     duplicateSelectors: duplicateSelectors.map((d) => d.selector),
     importantTotal,
     specificityTotal,
+    duplicateRootDefs: duplicateRootDefs.map((d) => d.var),
+    conflictingSelectorProps: conflictingSelectorProps.map((c) => `${c.selector} :: ${c.prop}`),
+    emptyRules,
   };
   writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 1)}\n`, 'utf8');
-  console.log(`✓ css:baseline — ${baseline.brokenVars.length} متغيّرًا مكسورًا · ${baseline.conflicts.length} تعارضًا · ${baseline.duplicateSelectors.length} سلوك مكرر · ${importantTotal} !important · ${specificityTotal} اختراق خصوصية`);
+  console.log(
+    `✓ css:baseline — ${baseline.brokenVars.length} مكسور · ${baseline.conflicts.length} تعارض · ${baseline.duplicateSelectors.length} سلوك مكرر · ` +
+      `${importantTotal} !important · ${specificityTotal} اختراق · ${duplicateRootDefs.length} تعريف عالمي مكرَّر · ` +
+      `${conflictingSelectorProps.length} خاصية متعارضة · ${emptyRules} قاعدة فارغة`,
+  );
   process.exit(0);
 }
 
@@ -217,6 +286,11 @@ if (MODE === 'ratchet') {
   const newDupes = duplicateSelectors.map((d) => d.selector).filter((s) => !prevDupes.has(s));
   const importantGrew = importantTotal > (prev.importantTotal ?? 0);
   const specGrew = specificityTotal > (prev.specificityTotal ?? 0);
+  const emptyGrew = emptyRules > (prev.emptyRules ?? 0);
+  const prevRootDup = new Set(prev.duplicateRootDefs ?? []);
+  const newRootDup = duplicateRootDefs.map((d) => d.var).filter((v) => !prevRootDup.has(v));
+  const prevSelConf = new Set(prev.conflictingSelectorProps ?? []);
+  const newSelConf = conflictingSelectorProps.map((c) => `${c.selector} :: ${c.prop}`).filter((k) => !prevSelConf.has(k));
 
   const problems = [];
   if ((prev.brokenVars ?? []).length > 0) problems.push(`baseline فيه ${prev.brokenVars.length} متغيّرًا مكسورًا — أصلحها ثم css:baseline`);
@@ -225,13 +299,21 @@ if (MODE === 'ratchet') {
   if (newDupes.length) problems.push(`سلوك مكررة جديدة: ${newDupes.slice(0, 3).join(' | ')}${newDupes.length > 3 ? '…' : ''}`);
   if (importantGrew) problems.push(`!important زاد: ${prev.importantTotal} → ${importantTotal}`);
   if (specGrew) problems.push(`اختراقات الخصوصية زادت: ${prev.specificityTotal ?? 0} → ${specificityTotal}`);
+  if (newRootDup.length) problems.push(`تعريف عالمي مكرَّر جديد: ${newRootDup.slice(0, 5).join(', ')}`);
+  if (newSelConf.length)
+    problems.push(`خصائص متعارضة بين ملفات: ${newSelConf.slice(0, 3).join(' | ')}${newSelConf.length > 3 ? '…' : ''}`);
+  if (emptyGrew) problems.push(`قواعد فارغة زادت: ${prev.emptyRules ?? 0} → ${emptyRules}`);
 
   if (problems.length) {
     console.error('✖ css-integrity (ratchet):');
     for (const p of problems) console.error(`   · ${p}`);
     process.exit(1);
   }
-  console.log(`✓ css-integrity: لا زيادة (متغيّرات مكسورة ${brokenVars.length} · تعارضات ${conflicts.length} · سلوك مكررة ${duplicateSelectors.length} · ${importantTotal} !important · ${specificityTotal} اختراق خصوصية)`);
+  console.log(
+    `✓ css-integrity: لا زيادة (مكسور ${brokenVars.length} · تعارض ${conflicts.length} · مكرر ${duplicateSelectors.length} · ` +
+      `${importantTotal} !important · ${specificityTotal} اختراق · ${duplicateRootDefs.length} تعريف عالمي مكرَّر · ` +
+      `${conflictingSelectorProps.length} خاصية متعارضة · ${emptyRules} قاعدة فارغة)`,
+  );
   process.exit(0);
 }
 
@@ -245,3 +327,8 @@ console.log(`\n3) سلوك مكرّرة بين ملفات: ${duplicateSelectors.
 for (const d of duplicateSelectors.slice(0, 10)) console.log(`   · ${d.selector} ← ${d.files} ملفات`);
 console.log(`\n4) !important: ${importantTotal} (أعلى ملف: ${Object.entries(report.importantByFile)[0]?.join(' → ')})`);
 console.log(`\n5) اختراقات الخصوصية ‎:not(#_)‎: ${specificityTotal} (أعلى ملف: ${Object.entries(report.specificityByFile)[0]?.join(' → ')})`);
+console.log(`\n6) تعريفات عالمية مكرَّرة: ${duplicateRootDefs.length}`);
+for (const d of duplicateRootDefs.slice(0, 5)) console.log(`   · ${d.var} ← ${d.files.join(' · ')}`);
+console.log(`\n7) خصائص متعارضة بين ملفات (نفس السلوك): ${conflictingSelectorProps.length}`);
+for (const c of conflictingSelectorProps.slice(0, 5)) console.log(`   · ${c.selector} :: ${c.prop} = ${c.values.join(' | ')}`);
+console.log(`\n8) قواعد فارغة: ${emptyRules}`);

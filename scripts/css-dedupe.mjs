@@ -248,6 +248,19 @@ if (JSON_OUT && !APPLY) {
   process.exit(0);
 }
 
+/* --check: بوابة صامتة — تفشل عند وجود أي عمل متبقٍ (يُستخدم في lint) */
+if (argv.includes('--check')) {
+  const pending = deadDeclTotal + deadRuleTotal + emptyRules.length;
+  if (pending === 0) {
+    console.log('✓ css-dedupe: لا تصريحات ميتة ولا قواعد فارغة');
+    process.exit(0);
+  }
+  console.error(
+    `✖ css-dedupe: ${deadDeclTotal} تصريحًا ميتًا · ${deadRuleTotal + emptyRules.length} قاعدة/بلوك فارغ — شغّل: npm run css:dedupe:apply -- --prune-empty`,
+  );
+  process.exit(1);
+}
+
 if (!APPLY) {
   console.log(
     `css-dedupe: ${plan.length} سلوكًا مكرّرًا · ${deadDeclTotal} تصريحًا ميتًا · ${deadRuleTotal} قاعدة فرغت بالكامل`,
