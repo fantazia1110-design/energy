@@ -346,3 +346,11 @@ Last updated: 2026-11-06
 - **كل إجراء** يُسجَّل في `central_audit_logs` (action/target/detail/ip/user) عبر `logCentral`، وأخطاء التسجيل ما تُفشلش الإجراء.
 - **ترتيب هيدر الجلسة** في `src/lib/auth.ts`: `sessionTokenFromHeaders()` → `x-bravo-session` ثم `Authorization: Bearer` ثم كوكي `bravo_session`، و`getSessionFromRequest` بيستخدمه — كل المسارات القائمة بتستفيد تلقائيًا.
 - **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1042 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · مسار الـ API عمليًا: إجراء مجهول → **400**، `reset`/`create_role` بدون جلسة → **401** (الحارس قبل قاعدة البيانات)، وباقي المسارات 200.
+
+## Batch 30 — verify للنسخ الاحتياطية + سجل التدقيق المركزي في الواجهة
+- **`POST /api/backups/verify` (مسار جديد)**: جلسة + CSRF/Origin + دور `admin` (نفس سياسة `restore`) ثم **قراءة فقط**: يحل اللقطة → يقرأ `manifest.json` → `validateManifest` (بنية + مسارات + sha صالح) → يقرأ كل blob من المخزن ويقارن الحجم + `SHA-256` → يرجع `{ ok, files, verified, missing[], mismatched[], totalBytes }`. **لا يكتب أي بايت**، ولا يعيد استخدام منطق `restore` القابل للكتابة.
+- **`GET /api/v1/audit` (مسار جديد)**: يقرأ آخر 100 صف من `central_audit_logs` مرتّبة تنازليًا، بصلاحية `settings:view` عبر `requireUserPermission`، ويرجع المنفّذ والهدف والتفاصيل وIP والتوقيت.
+- **`BackupVerifyPanel.tsx`**: يسرد آخر 12 لقطة من `/api/backups/snapshots` مع زر «تحقق» لكل لقطة، ويعرض النتيجة (سليمة/بها مشاكل · عدد المطابق · الحجم · أول 5 ملفات ناقصة/مختلفة).
+- **`CentralAuditPanel.tsx`**: يعرض سجل التدقيق المركزي (تسمية عربية لكل action) فوق سجل التغييرات المحلي في تبويب «سجل التدقيق» — الاتنين مكمّلين: المحلي فوري بلا شبكة، والخادم هو المرجع الدائم.
+- **الشكل**: كلاسات `.cc-fx-ok` و`.cc-fx-verify-head` في `control.css` فقط ⇒ **صفر قيم خام في TSX**؛ والمكوّنان داخل `src/design/` فمعفيان من `template-guard`/`design-surfaces` وخاضعان لـ`design-guard`.
+- **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1046 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · عمليًا: `/api/backups/verify` → **401** بلا جلسة، `GET /api/v1/audit` → **401**، والمسارات الأخرى **405** كما هو متوقع.

@@ -19,6 +19,8 @@ import ThemeStudio from '@/design/control/ThemeStudio';
 import FontStudio from '@/design/control/FontStudio';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import FxStudio from './FxStudio';
+import BackupVerifyPanel from './BackupVerifyPanel';
+import CentralAuditPanel from './CentralAuditPanel';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import BackupHistoryView from '@/components/settings/BackupHistoryView';
@@ -221,6 +223,7 @@ export default function ControlCenter() {
               <strong>{String(policy.security_backup?.autoBackupFrequency?.value ?? 'daily')}</strong> · تشفير AES-256-GCM ={' '}
               <strong>{policy.security_backup?.encryptBackupsAes256?.value === true ? 'مفعّل' : 'متوقف'}</strong>.
             </div>
+            <BackupVerifyPanel />
             <BackupHistoryView />
           </div>
         ) : null}
@@ -242,6 +245,7 @@ export default function ControlCenter() {
         {/* ── 5) سجل التدقيق ── */}
         {tab === 'audit' ? (
           <div className="cc-grid">
+            <CentralAuditPanel />
             <section className="cc-card">
               <h2 className="cc-card-title">
                 <History size={16} aria-hidden /> تغييرات الإعدادات (قبل / بعد)

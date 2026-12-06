@@ -1123,3 +1123,17 @@ html[data-hover='on'] .cc-fx-card:hover {
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
+
+/* ── تحقق النسخ + التدقيق المركزي ── */
+.cc-fx-ok {
+  color: var(--ct-text);
+  background: color-mix(in srgb, var(--ct-engine-media) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ct-engine-media) 42%, transparent);
+}
+
+.cc-fx-verify-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+}
