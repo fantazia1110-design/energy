@@ -6,15 +6,7 @@ import type { Metadata, Viewport } from 'next';
 import '../design/system/palette.css';
 import '../design/system/scale.css';
 import '../design/system/tokens.css';
-import '../design/system/home-welcome.css';
-import '../design/system/home-areas.css';
-import '../design/system/stat-row.css';
-import '../design/system/page-tabs.css';
-import '../design/system/drawer-layer.css';
-import '../design/system/danger-buttons.css';
-import '../design/system/form-card.css';
-import '../design/system/card-edges.css';
-import '../design/system/header-row.css';
+import '../design/system/ui-parts.css';
 /* المصدر الوحيد للقيم الافتراضية لـ --ds-* — يُحمّل أولًا قبل بقية الطبقات. */
 import '../design/spacing.css';
 import '../design/radius-controls.css';
@@ -50,10 +42,6 @@ import './globals/19-purchases-notes.css';
 import './design-overrides.css';
 /* حالات المرور/الوقوف المركزية للمكوّنات — تقرأ --ds-* من tokens.css. */
 import '../design/motion/motion-01.css';
-import '../design/motion/motion-02.css';
-import '../design/motion/motion-03.css';
-import '../design/motion/motion-04.css';
-import '../design/motion/motion-05.css';
 /* الطبقة الموحّدة للجداول (RTL) — لازم تبقى آخر ملف عشان تبني فوق البقع القديمة */
 import './tables.css';
 /* طبقة شاشات التصنيع — التوسيط وملخّص الطلبية وجداول البيان */
@@ -63,19 +51,7 @@ import './packaging.css';
 /* أنماط المكوّنات المركّزة الجديدة (Textarea/ColorField/Chips/Tooltip/FilterBar/…) — آخر ملف
    حتى تفوز أنماطها على قواعد .input القديمة، وحالات hover تبقى في motion.css. */
 import '../design/components/components-01.css';
-import '../design/components/components-02.css';
-import '../design/components/components-03.css';
-import '../design/components/components-04.css';
-import '../design/components/components-05.css';
-import '../design/components/components-06.css';
-import '../design/components/components-07.css';
-import '../design/components/components-08.css';
 import '../design/palette/palette-01.css';
-import '../design/palette/palette-02.css';
-import '../design/palette/palette-03.css';
-import '../design/palette/palette-04.css';
-import '../design/palette/palette-05.css';
-import '../design/palette/palette-06.css';
 import '../design/palette/palette-07.css';
 import '../design/screens/formula-lab.css';
 import '../design/screens/formula-tables.css';
@@ -98,12 +74,6 @@ import '../design/numbers.css';
 import '../design/scrollbar-unified.css';
 /* المصدر الوحيد لهندسة المقاسات (سايدبار/محتوى/هيدر/شبكات/جداول) — يُحمّل آخرًا دائمًا. */
 import './responsive/responsive-01.css';
-import './responsive/responsive-02.css';
-import './responsive/responsive-03.css';
-import './responsive/responsive-04.css';
-import './responsive/responsive-05.css';
-import './responsive/responsive-06.css';
-import './responsive/responsive-07.css';
 import '../design/button-scale.css';
 import '../design/style-controls.css';
 import '../design/section-gap.css';

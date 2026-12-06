@@ -1,7 +1,0 @@
-/* PageTabs: شريط تابات الصفحة. الشكل من .form-tabs؛ هنا بس وضع الالتفاف للأشرطة اللي تابّاتها أكتر من صف. */
-#bravo-workspace.app-shell .main-content .form-tabs.form-tabs-wrap {
-  flex-wrap: wrap !important;
-  zoom: 1 !important;
-  width: auto !important;
-  max-width: 100% !important;
-}

@@ -439,3 +439,21 @@ Last updated: 2026-11-06
 **التحقق**: `tsc` 0 · `eslint` 0 أخطاء · `design-guard` ✓ 1051 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · المسارات `/` `/detergents` `/cosmetics` `/detergents/inventory` `/detergents/settings/control` **200**.
 
 **غير مطبّق على مستوى التطبيق (بنية تحتية مش كود واجهة)**: `syncImagesOffline` (محتاج Service Worker) · `flagOfflineThresholdConflicts` (طبقة مزامنة offline) · `autoBackupFrequency`/`encryptBackupsAes256` (بيقرأهم `scripts/backup-watch.mjs` عبر بيئة التشغيل) · `apiRateLimitPerMin` (محدِّد المعدل الحالي لتسجيل الدخول فقط).
+
+## Batch 36 — تقليل الملفات: دمج CSS بترتيب الشلال نفسه (بدون أي تغيير بصري)
+**الهدف**: «لكل قسم ملف شامل منظم» وتقليل عدد ملفات الستايل لأقصى حد آمن.
+
+| المجموعة | قبل | بعد | الملف الباقي |
+|---|---|---|---|
+| أجزاء النظام (home-welcome · home-areas · stat-row · page-tabs · drawer-layer · danger-buttons · form-card · card-edges · header-row) | 9 | **1** | `src/design/system/ui-parts.css` |
+| محرك الحركة | 5 | **1** | `src/design/motion/motion-01.css` |
+| مكوّنات الأقسام | 8 | **1** | `src/design/components/components-01.css` |
+| ألوان الأقسام | 6 | **1** | `src/design/palette/palette-01.css` |
+| الاستجابة | 7 | **1** | `src/app/responsive/responsive-01.css` |
+
+- **النتيجة**: ملفات الستايل المستوردة في الشلال **100 → 70**، وإجمالي ملفات CSS **104 → 74** (توفير 30 ملفًا).
+- **الإثبات (ليس تقديرًا)**: أُخِذ Worktree من `HEAD` في `/tmp/before`، وحُسب تدفّق القواعد الكامل (`cascadeOrder` من `layout.tsx` + قراءة كل ملف بالترتيب) قبل وبعد مع حذف التعليقات وتوحيد المسافات ⇒ **مطابق 100%** (`rules identical: YES`). يعني ترتيب القواعد والقيم نفسه حرفيًا، والفرق الوحيد تعليقات رأس جديدة.
+- **تصحيحان لازمان للتوافق مع الحارس**: قيمتان `rgb(...)` كانتا في `palette-02..06` اتستبدلتا بالتوكنات الموجودة `var(--p-rgba-15-23-42-0-22)` و`var(--p-rgba-255-255-255-0-35)` (نفس اللون بالضبط) لأن الملف المدموج مُراقَب بـ`design-guard`.
+- **بدون حذف أي محتوى**: كل ملف مصدر محتواه موجود حرفيًا داخل الملف المدموج بنفس الترتيب.
+- **القياس**: `مكرر 123 → 118` (أفضل)، و`!important 5021` و`اختراق 444` **زي ما هما**، `0 مكسور · 0 تعارض · 0 تعريف مكرَّر · 0 قاعدة فارغة`.
+- **التحقق**: `design-guard` ✓ 1021 ملف · `css:check` ✓ · `css-dedupe` ✓ · `template-guard` ✓ · `design-surfaces --ratchet` ✓ · `/` `/detergents` `/detergents/products` `/settings/control` **200**.

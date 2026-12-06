@@ -1,6 +1,0 @@
-/* بطاقة النموذج: الهيدر والجسم كارت واحد، الهيدر ملزق في الكارت من غير زوايا مستديرة خاصة بيه
-   (الزوايا الخارجية من الكارت نفسه بـ overflow hidden) ولا ظل داخلي بيعمل فجوة. */
-.card > .card-header.form-card-head:not(#a):not(#b):not(#c) {
-  border-radius: 0 !important; margin: 0 !important; box-shadow: none !important;
-}
-.card > .card-header.form-card-head + .card-body:not(#a):not(#b):not(#c) { border-radius: 0 !important; margin-top: 0 !important; }
