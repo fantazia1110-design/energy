@@ -26,9 +26,16 @@ export function toUnitMap(rows: ServerUnit[]): UnitMap {
 }
 
 /** الكثافة المتوقعة: جم/مل (تساوي كجم/لتر رقمياً) */
-function requireDensity(density: string | number | null | undefined, from: ServerUnit, to: ServerUnit): Dec {
+function requireDensity(
+  density: string | number | null | undefined,
+  from: ServerUnit,
+  to: ServerUnit,
+  enforce = true
+): Dec {
   const d = dec(density);
   if (d <= 0n) {
+    /* currency_units.requireDensityForConversion = false ⇒ نكمل بكثافة الماء (1 جم/مل) بدل الرفض */
+    if (!enforce) return dec(1);
     throw new UnitConversionError(
       `لا يمكن التحويل من «${from.symbol}» إلى «${to.symbol}» بدون كثافة. أدخل كثافة المادة (جم/مل) أولاً.`
     );
@@ -46,7 +53,8 @@ export function convertQuantity(
   fromUnitId: string | null | undefined,
   toUnitId: string | null | undefined,
   units: UnitMap,
-  density?: string | number | null
+  density?: string | number | null,
+  options?: { requireDensity?: boolean }
 ): Dec {
   const amount = dec(value);
   if (!fromUnitId || !toUnitId || fromUnitId === toUnitId) return amount;
@@ -73,7 +81,7 @@ export function convertQuantity(
     throw new UnitConversionError(`لا يمكن التحويل بين «${from.symbol}» و«${to.symbol}» لأن نوعيهما مختلفان.`);
   }
 
-  const densityValue = requireDensity(density, from, to);
+  const densityValue = requireDensity(density, from, to, options?.requireDensity !== false);
 
   // الوحدات الأساسية: الوزن كجم، الحجم لتر. الكثافة جم/مل = كجم/لتر.
   if (weightToVolume) {

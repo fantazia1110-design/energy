@@ -12,6 +12,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { accounts, customers, journalEntries, journalLines, settings, suppliers } from '@/db/schema';
 import { add, cmp, dec, gt, sub, toFixed, type Dec } from './decimal';
 import type { DbExecutor } from './server-db';
+import { policyBoolIfSet, policyChoiceIfSet } from './control-policy-server';
 import { ACCOUNT_SEED as SEED } from './accounting-chart-seed';
 
 export type AccountingMode = 'simple' | 'full';
@@ -98,6 +99,10 @@ export async function getExpenseAccountRef(
 
 /** الوضع الحالي: 'simple' افتراضياً لو مفيش صف في settings. */
 export async function getAccountingMode(tx: DbExecutor): Promise<AccountingMode> {
+  /* التحكم المركزي (permissions_workflow.accountingMode) له الأولوية لو المستخدم خزّنه فعلًا:
+     'simplified' ⇒ simple، و'full' ⇒ full. غير كده نقرأ إعداد البرنامج المحلي كما هو. */
+  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full']);
+  if (engineMode) return engineMode === 'full' ? 'full' : 'simple';
   const [row] = await tx
     .select({ v: settings.value })
     .from(settings)
@@ -275,6 +280,15 @@ export function methodAccountKey(method?: string | null): string {
 export async function postEntry(tx: DbExecutor, p: PostEntryParams) {
   await ensureChart(tx);
 
+  /* الوضع المحاسبي من التحكم المركزي: 'simplified' ⇒ لا قيود تلقائية من العمليات
+     (القيود اليدوية فقط). غير كده — بما فيهم الافتراضي 'full' — السلوك الحالي زي ما هو. */
+  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full']);
+  if (engineMode === 'simplified' && p.sourceType !== 'manual') return null;
+
+  /* الترحيل التلقائي: لو المستخدم قفله ⇒ القيد يُسجَّل كمسودة بدل مرحَّل */
+  const autoPost = await policyBoolIfSet('permissions_workflow', 'autoPostJournals');
+  const entryStatus = autoPost === false ? 'draft' : 'posted';
+
   if (p.sourceId) {
     const [dup] = await tx
       .select()
@@ -321,6 +335,7 @@ export async function postEntry(tx: DbExecutor, p: PostEntryParams) {
       sourceType: p.sourceType,
       sourceId: p.sourceId,
       description: p.description,
+      status: entryStatus,
       reversesEntryId: p.reversesEntryId ?? null,
       totalDebit: toFixed(td, 2),
       totalCredit: toFixed(tc, 2),

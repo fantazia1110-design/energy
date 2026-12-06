@@ -556,3 +556,22 @@ Last updated: 2026-11-06
 **ملاحظة منهجية**: خط الأساس في `design-guard` بيشمل أعداد `!important` و`raw controls` **داخل نطاق التصميم**، والقياس الحالي أقل من القديم في الستايلات (416 مقابل 1872) لأن إعادة التنظيم نقلت أغلبها لملفات الستايل — يعني السقاطة اتشدّت مش اتخففت.
 
 **الحالة النهائية للبوابات** (كلها exit 0): `lint` (المشروع كله، 0 خطأ/0 تحذير) · `verify` 29/29 · `tsc` 0 · `design:guard` + `design:guard:strict` · `design:lint` · `colors:check` · `palette:check` · `palette:usage:check` · `blocks:check` · `blocks:guards` · `pages:guard` · `dupes:guard` · `centralization:guard` · `template:check` (+`--strict`) · `control:check` · `audit:source` · `test:domain` 34/34 · `test:idempotency*` (SKIP صريح بلا قاعدة بيانات).
+
+## Batch 42 — آخر 4 إعدادات «مش مربوطة» بقت مربوطة + قفل المواصفة باختبار
+**الكشف**: فحص آلي لكل مفاتيح المواصفة الـ54 مقابل الكود أظهر **4 مفاتيح مذكورة في `specs.ts` بس** ومفيش أي مكان بيقرأها:
+
+| المفتاح | الربط الجديد | الأثر على السلوك |
+|---|---|---|
+| `permissions_workflow.accountingMode` | `postEntry` + `getAccountingMode` في `accounting-service.ts` صاروا يقرأوا قيمة المحرك عبر `policyChoiceIfSet` | `simplified` ⇒ **مفيش قيود تلقائية** من الفواتير/الاستلام (القيود اليدوية بس). `full` (الافتراضي) ⇒ السلوك الحالي حرفيًا |
+| `permissions_workflow.autoPostJournals` | `postEntry` بيكتب `status: 'draft'` لما المستخدم يقفل الترحيل التلقائي | قفل الإعداد ⇒ القيود تتسجل مسودة للمراجعة بدل الترحيل الفوري |
+| `permissions_workflow.requireQcBeforeFgReceipt` | `completeBatch` بيرفض استلام المنتج النهائي (422) لو مفيش ملاحظات/اعتماد جودة وسالبة في الإعداد | قفل الإعداد ⇒ الاستلام يمرّ زي الأول |
+| `currency_units.requireDensityForConversion` | `convertQuantity(...)` بقى يقبل `{ requireDensity }`، و`production-service` بيقرأ المحرك مرة واحدة لكل خطة | إيقاف الإلزام ⇒ التحويل وزن↔حجم يكمل بكثافة الماء (1 جم/مل) بدل رسالة رفض |
+
+**قاعدة الأمان المطبّقة**: `policyBoolIfSet` / `policyChoiceIfSet` (جداد في `control-policy-server.ts`) بيرجّعوا القيمة **بس لو المستخدم خزّنها فعلًا**؛ لو مفيش قيمة ⇒ `undefined` ⇒ الكود يكمّل بسلوكه الحالي بدون أي تغيير. ده نفس مبدأ `isOverridden` في الواجهة، فمفيش أي «انقلاب» على المستخدم بمجرد وجود المواصفة.
+
+**قفل دائم ضد النسيان** (في `npm run control:check`):
+- عدد المحركات 10 وترتيبها وأسماؤها · عدد الإعدادات 54 · توزيعها (4·9·7·4·4·3·3·10·4·6) · مفيش مفتاح مكرر.
+- كل إعداد له تسمية عربي/إنجليزي وقيمة افتراضية، والأرقام جوّه الحدين، والقوائم افتراضيها خيار معلن، والألوان hex سداسي.
+- **كل الإعدادات الـ54 مذكورة خارج `specs.ts`** (يعني مفيش إعداد «ديكور» غير مربوط) — النتيجة الحالية: **0 غير مربوط**.
+
+**التحقق**: `lint` 0/0 · `tsc` 0 · `verify` 29/29 · `test:domain` 34/34 · `control:check` ✓ (26 فحصًا) · المسارات `/` `/detergents` `/detergents/production` `/detergents/settings/control` **200**.

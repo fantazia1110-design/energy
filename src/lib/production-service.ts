@@ -21,6 +21,7 @@ import {
 } from '@/db/schema';
 import { add, dec, div, mul, sub, toFixed, toNumber, gt, gte, isZero, type Dec } from './decimal';
 import { convertQuantity, toUnitMap, UnitConversionError } from './units-server';
+import { policyBoolIfSet } from './control-policy-server';
 import { firstImage, formatDimensions } from './product-media';
 import {
   consumeReservedStock,
@@ -147,11 +148,14 @@ function computeBatchQuantity(params: {
   formulaUnitId: string | null;
   units: ReturnType<typeof toUnitMap>;
   productDensity?: string | null;
+  requireDensity?: boolean;
 }): Dec {
   const { planned, packageSize, packageUnitId, formulaUnitId, units, productDensity } = params;
   if (gt(packageSize, 0) && packageUnitId && formulaUnitId) {
     const totalInPackageUnit = mul(planned, packageSize);
-    return convertQuantity(totalInPackageUnit, packageUnitId, formulaUnitId, units, productDensity);
+    return convertQuantity(totalInPackageUnit, packageUnitId, formulaUnitId, units, productDensity, {
+      requireDensity: params.requireDensity !== false,
+    });
   }
   return planned;
 }
@@ -221,6 +225,9 @@ export async function computeProductionPlan(
   if (!version) throw new ProductionError('لا يوجد إصدار محفوظ للتركيبة');
 
   const unitMap = await loadUnits(tx);
+  /* currency_units.requireDensityForConversion: افتراضي المحرك إلزام الكثافة
+     (لو المستخدم قفله ⇒ التحويل بين الوزن والحجم يكمل بكثافة الماء بدل الرفض) */
+  const requireDensity = (await policyBoolIfSet('currency_units', 'requireDensityForConversion')) !== false;
   /* عبوات التعبئة تُحسب بالقطعة — السعة (مل/جم) سِمة للعبوة لا وحدة قياس الرصيد */
   const pieceUnit =
     unitMap.values().find((u) => u.type === 'piece' && u.isBase) ||
@@ -239,6 +246,7 @@ export async function computeProductionPlan(
     formulaUnitId: version.batchUnitId || formula.batchUnitId,
     units: unitMap,
     productDensity: product.density,
+    requireDensity,
   });
   const scale = div(batchQuantity, baseBatchSize);
 
@@ -272,7 +280,8 @@ export async function computeProductionPlan(
         ing.unitId || stockUnitId,
         stockUnitId,
         unitMap,
-        material.density
+        material.density,
+        { requireDensity }
       );
     } catch (error) {
       if (error instanceof UnitConversionError) {
@@ -838,6 +847,16 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   if (!batch) throw new ProductionError('أمر التصنيع غير موجود', { status: 404 });
   if (batch.status === 'completed') throw new ProductionError('تم إكمال أمر التصنيع بالفعل — لا يمكن استهلاك المواد مرتين');
   if (batch.status === 'cancelled') throw new ProductionError('أمر التصنيع ملغي');
+
+  /* permissions_workflow.requireQcBeforeFgReceipt: لا استلام للمنتج النهائي بدون اعتماد جودة.
+     المستخدم يقدر يقفل الإعداد من التحكم المركزي فيمرّ الاستلام عادي. */
+  const requireQc = (await policyBoolIfSet('permissions_workflow', 'requireQcBeforeFgReceipt')) !== false;
+  const qualityNotes = String(params.qualityNotes ?? batch.qualityNotes ?? '').trim();
+  if (requireQc && !qualityNotes) {
+    throw new ProductionError('اعتماد الجودة مطلوب قبل استلام المنتج النهائي — سجّل ملاحظات/اعتماد الجودة أولًا', {
+      status: 422,
+    });
+  }
 
   const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity ?? batch.plannedQuantity);
   if (actualQuantity <= 0n) throw new ProductionError('الكمية الفعلية يجب أن تكون أكبر من صفر');

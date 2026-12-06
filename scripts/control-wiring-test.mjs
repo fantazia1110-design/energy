@@ -12,7 +12,8 @@
  * ============================================================================
  */
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -94,10 +95,85 @@ check('بلا قاعدة بيانات ⇒ افتراضي المحرك daily', po
 const encDefault = await backupEncryptionEnabled();
 check('بلا قاعدة بيانات ⇒ التشفير مفعّل (افتراضي المواصفة)', encDefault.enabled === CONTROL_DEFAULTS.encryptBackupsAes256);
 
+/* ── 4) مطابقة مواصفة المحركات: 10 محركات · 54 إعدادًا · تسميات عربي/إنجليزي ── */
+console.log('4) مواصفة المحركات (specs.ts)');
+{
+  const ts = (await import('typescript')).default;
+  const src = readFileSync(new URL('../src/design/system/control/specs.ts', import.meta.url), 'utf8');
+  const js = ts.transpileModule(src, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: false },
+  }).outputText;
+  const specsFile = join(work, 'specs.mjs');
+  writeFileSync(specsFile, js, 'utf8');
+  const { ENGINES, DEFAULT_SETTINGS_SPECS } = await import(pathToFileURL(specsFile).href);
+
+  const EXPECTED_ENGINES = [
+    'layout', 'theme', 'animation', 'visual_effects', 'table_grid',
+    'media', 'localization', 'currency_units', 'permissions_workflow', 'security_backup',
+  ];
+  const EXPECTED_COUNTS = {
+    layout: 4, theme: 9, animation: 7, visual_effects: 4, table_grid: 4,
+    media: 3, localization: 3, currency_units: 10, permissions_workflow: 4, security_backup: 6,
+  };
+
+  check('عدد المحركات = 10', ENGINES.length === 10, String(ENGINES.length));
+  check('ترتيب/أسماء المحركات مطابق للمواصفة', JSON.stringify(ENGINES.map((e) => e.id)) === JSON.stringify(EXPECTED_ENGINES));
+  check('كل محرك له عنوان عربي وإنجليزي ووصف', ENGINES.every((e) => e.labelAr && e.labelEn && e.descriptionAr));
+  check('عدد الإعدادات = 54', DEFAULT_SETTINGS_SPECS.length === 54, String(DEFAULT_SETTINGS_SPECS.length));
+
+  const actual = {};
+  for (const spec of DEFAULT_SETTINGS_SPECS) actual[spec.engine] = (actual[spec.engine] || 0) + 1;
+  check(
+    'توزيع الإعدادات لكل محرك مطابق (4·9·7·4·4·3·3·10·4·6)',
+    JSON.stringify(actual) === JSON.stringify(EXPECTED_COUNTS),
+    JSON.stringify(actual),
+  );
+
+  const duplicates = DEFAULT_SETTINGS_SPECS
+    .map((s2) => `${s2.engine}.${s2.key}`)
+    .filter((id, i, all) => all.indexOf(id) !== i);
+  check('مفيش مفتاح مكرر داخل نفس المحرك', duplicates.length === 0, duplicates.slice(0, 3).join(', '));
+
+  const missingLabels = DEFAULT_SETTINGS_SPECS.filter((s2) => !s2.labelAr?.trim() || !s2.labelEn?.trim());
+  check('كل إعداد له تسمية عربية وإنجليزية', missingLabels.length === 0, missingLabels.map((x) => x.key).join(', '));
+
+  const badDefaults = DEFAULT_SETTINGS_SPECS.filter((s2) => s2.defaultValue === undefined || s2.defaultValue === null || s2.defaultValue === '');
+  check('كل إعداد له قيمة افتراضية معلنة', badDefaults.length === 0, badDefaults.map((x) => x.key).join(', '));
+
+  const badNumbers = DEFAULT_SETTINGS_SPECS.filter((s2) => {
+    if (s2.type !== 'number') return false;
+    const v = Number(s2.defaultValue);
+    return !Number.isFinite(v) || !Number.isFinite(s2.min) || !Number.isFinite(s2.max) || s2.min >= s2.max || v < s2.min || v > s2.max;
+  });
+  check('كل إعداد رقمي: افتراضي داخل الحد الأدنى/الأقصى', badNumbers.length === 0, badNumbers.map((x) => x.key).join(', '));
+
+  const badSelects = DEFAULT_SETTINGS_SPECS.filter(
+    (s2) => s2.type === 'select' && (!Array.isArray(s2.options) || s2.options.length < 2 || !s2.options.some((o2) => o2.value === s2.defaultValue) || s2.options.some((o2) => !o2.labelAr)),
+  );
+  check('كل قائمة اختيارات: خيارات معلنة والافتراضي واحد منها', badSelects.length === 0, badSelects.map((x) => x.key).join(', '));
+
+  const badColors = DEFAULT_SETTINGS_SPECS.filter((s2) => s2.type === 'color' && !/^#[0-9a-f]{6}$/i.test(String(s2.defaultValue)));
+  check('كل إعداد لون: hex من ست خانات', badColors.length === 0, badColors.map((x) => x.key).join(', '));
+
+  /* كل مفتاح لازم يكون مذكور خارج specs.ts (policyBool / policyNumber / policyChoice / ربط مباشر) */
+  const sources = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name) && !full.endsWith('specs.ts')) sources.push(readFileSync(full, 'utf8'));
+    }
+  };
+  walk(new URL('../src', import.meta.url).pathname);
+  const corpus = sources.join('\n');
+  const unbound = DEFAULT_SETTINGS_SPECS.filter((s2) => !corpus.includes(`'${s2.key}'`));
+  check('كل الإعدادات الـ54 مربوطة بمكان حقيقي خارج specs.ts', unbound.length === 0, unbound.map((x) => x.engine + '.' + x.key).join(', '));
+}
+
 rmSync(work, { recursive: true, force: true });
 
 if (failures.length) {
   console.error('\n✗ control wiring: ' + failures.length + ' فشل');
   process.exit(1);
 }
-console.log('\n✓ control wiring: كل الفحوص نجحت (' + 4 + ' افتراضيات + تشفير + تكرار)');
+console.log('\n✓ control wiring: كل الفحوص نجحت (افتراضيات + تشفير + تكرار + مواصفة 54 إعدادًا)');
