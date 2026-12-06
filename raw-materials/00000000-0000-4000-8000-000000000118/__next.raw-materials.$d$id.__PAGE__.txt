@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[75171,["8500","static/chunks/8500-f62a38ff68ab7f42.js","1991","static/chunks/1991-1316cffca8cf5d77.js","4787","static/chunks/4787-da197313bb0d0627.js","1305","static/chunks/1305-b76df856c7be8fa4.js","1287","static/chunks/1287-c5bde14bbf4d6ee7.js","8529","static/chunks/8529-710ad5e2307b7e18.js","1765","static/chunks/1765-4f74e90103b497d8.js","9410","static/chunks/9410-7c7e4247a013136a.js","3035","static/chunks/3035-fc44388a3b2d9776.js","4735","static/chunks/4735-59c96a1831c672c6.js","6402","static/chunks/6402-f5311bf0a7e2a827.js","8810","static/chunks/8810-56d4a5fdc4ac7383.js","3919","static/chunks/3919-da5cf0f12fda5072.js","698","static/chunks/698-e137815bc3efd5b6.js","7375","static/chunks/7375-65b5a5278dfc6b03.js","6638","static/chunks/6638-272d7b5839820dba.js","6519","static/chunks/6519-c232a23fc92771f8.js","9670","static/chunks/9670-ec410dfbea69a88c.js","9421","static/chunks/9421-ac124bc0ee7907b2.js","90","static/chunks/app/raw-materials/%5Bid%5D/page-9cd038d29c929bba.js"],"default"]
+3:I[90484,[],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"q-RauL9NSIwoGHbPDw09P"}
+5:null
