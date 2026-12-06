@@ -55,7 +55,6 @@
   justify-content: center;
   gap: var(--gap-r10);
   width: auto !important;
-  min-width: 62px;
   padding: 0 calc(.5rem * var(--density)) !important;
   border: 0 solid var(--ds-color-transparent) !important;
   border-radius: 0 !important;

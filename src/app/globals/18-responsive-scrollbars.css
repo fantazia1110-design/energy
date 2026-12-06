@@ -47,13 +47,11 @@
 
 /* العناوين والنصوص — Fluid بالحدود نفسها (لا تغيير لوني) */
 .page-title {
-  font-size: var(--sizing-fluid-title);
 }
 .page-subtitle {
   font-size: var(--sizing-fluid-small);
 }
 body {
-  font-size: var(--sizing-fluid-body);
 }
 
 /* الأحجام الأساسية للعناصر */
@@ -88,15 +86,11 @@ body {
   background: inherit;
 }
 .select-popup {
-  max-width: calc(100vw - 16px);
-  max-height: min(60dvh, 60svh);
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 /* الهيدر يلتف بدل أن يخرج */
 .page-header {
-  flex-wrap: wrap;
   row-gap: calc(0.75rem * var(--density));
   min-width: 0;
 }
@@ -106,8 +100,6 @@ body {
 
 /* الجداول: تمرير آمن + عرض أدنى يمنع قص الأرقام */
 .table-container {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   /* الجدول يمتد لحافتي البطاقة (RTL): بدون هذا يُلحق المتصفح فراغ
      على الجانب الخطأ فيظهر شريط أبيض على يسار الجدول. */
   width: 100%;
@@ -115,8 +107,6 @@ body {
   min-width: 0;
 }
 .table-container > .table {
-  width: 100%;
-  margin-inline: 0;
 }
 .table-container .table {
   min-width: 560px;

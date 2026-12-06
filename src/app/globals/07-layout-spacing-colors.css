@@ -12,7 +12,6 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: calc(1rem * var(--density)) calc(1.5rem * var(--density));
-  margin-bottom: calc(1.75rem * var(--density));
 }
 
 /* الأزرار حرة مش في مربع: بتلفّ سطر لو ضاق العرض — من غير سكرول ولا قصّ،
@@ -334,9 +333,6 @@
 
 /* الجداول: تمرير أفقي سلس بدل تكسير التخطيط */
 .table-container {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  max-width: 100%;
 }
 
 .table {
@@ -627,7 +623,7 @@
 .table td .gap-2>*:nth-child(3):hover:not(.rm-action-btn){background:var(--lsc-c-7c3aed)!important;border-color:var(--lsc-c-7c3aed)!important;color:var(--lsc-c-fff)!important}
 .table td .gap-2>*:nth-child(4):hover:not(.rm-action-btn){background:var(--lsc-c-b91c1c)!important;border-color:var(--lsc-c-b91c1c)!important;color:var(--lsc-c-fff)!important}
 .table td .gap-2>*:hover svg{color:var(--lsc-c-fff)!important}
-.page-title{font-size: var(--fs-r205) !important;font-weight:900!important;color:var(--lsc-c-1e1b4b)!important}
+.page-title{font-weight:900!important;color:var(--lsc-c-1e1b4b)!important}
 
 /* بطاقات الأقسام: شارة عدد المنتجات (§7) */
 
@@ -810,7 +806,6 @@
 /* معمل المنتجات: رؤوس الجداول بلون القسم ونص أبيض */
 [data-section="formula-lab"] .table th {
   background: linear-gradient(135deg, var(--sc), var(--sc-light)) !important;
-  color: var(--lsc-c-ffffff) !important;
   border-bottom: none !important;
 }
 

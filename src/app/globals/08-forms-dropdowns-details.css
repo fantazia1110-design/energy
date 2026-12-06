@@ -349,7 +349,6 @@ textarea.lab-gold-input:focus-visible {
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-value,
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-placeholder {
   flex: 1 1 auto !important;
-  min-width: 0;
   text-align: center !important;
 }
 
@@ -418,10 +417,7 @@ textarea.lab-gold-input:focus-visible {
   border: var(--ds-shape-border);
   border-top: var(--ds-shape-accent-width) solid var(--sc);
   border-radius: var(--ds-shape-radius);
-  box-shadow: var(--ds-shape-popup-shadow);
   padding: var(--ds-shape-popup-pad);
-  max-height: 18rem;
-  overflow-y: auto;
 }
 .select-option {
   display: flex;

@@ -138,7 +138,7 @@ export function rootDefs(src) {
 }
 
 /** تصريحات على المستوى الأعلى من كتلة (تتخطّى التعليقات والنصوص). */
-function scanDeclarations(src, start, end) {
+export function scanDeclarations(src, start, end) {
   const out = [];
   let i = start;
   let declStart = start;
@@ -165,4 +165,25 @@ function scanDeclarations(src, start, end) {
 /** إزالة التعليقات (لإحصاءات بسيطة). */
 export function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+/**
+ * تصريحات قاعدة معيّنة (اسم الخاصية + القيمة + الأهمية + المواضع البايتية).
+ * تُستخدم في أدوات إزالة التكرار والتحليل الدقيق.
+ */
+export function ruleDeclarations(src, rule) {
+  const out = [];
+  for (const decl of scanDeclarations(src, rule.bodyStart, rule.bodyEnd)) {
+    const text = decl.text.replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+    const colon = text.indexOf(':');
+    if (colon < 0) continue;
+    const name = text.slice(0, colon).trim();
+    if (!/^(--)?[-a-zA-Z0-9_]+$/.test(name)) continue;
+    let value = text.slice(colon + 1).trim();
+    if (value.endsWith(';')) value = value.slice(0, -1).trim();
+    const important = /!\s*important$/i.test(value);
+    if (important) value = value.replace(/!\s*important$/i, '').trim();
+    out.push({ name, value, important, start: decl.start, end: decl.end });
+  }
+  return out;
 }

@@ -99,24 +99,14 @@
 
 /* — الهيدر: لوح على الداكن — */
 .sidebar .sidebar-header {
-  background: var(--ds-color-transparent) !important;
-  border-bottom-color: var(--ds-sidebar-border) !important;
 }
 .sidebar .sidebar-header::before { display: none !important; }
 .sidebar-brand-mark {
-  background: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
-  background-image: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
-  border: 1px solid var(--ds-white-a35) !important;
-  box-shadow: 0 10px 22px -10px var(--section-color) !important;
 }
-.sidebar-brand-mark svg { color: var(--ds-color-white) !important; }
+.sidebar-brand-mark svg {}
 .sidebar-brand-name { color: var(--ds-color-white) !important; }
-.sidebar-brand-subtitle { color: var(--ds-ink-faint) !important; }
+.sidebar-brand-subtitle {}
 .sidebar-section-badge {
-  background: color-mix(in srgb, var(--section-color) 10%, var(--ds-color-white)) !important;
-  border-color: color-mix(in srgb, var(--section-color) 24%, var(--ds-color-white)) !important;
-  box-shadow: none !important;
-  color: color-mix(in srgb, var(--section-color) 80%, var(--ds-color-black)) !important;
 }
 
 /* — زر الطي — */
@@ -274,19 +264,12 @@
 .sidebar-collapse:active { transform: translateY(0) scale(0.98) !important; }
 
 /* — السهم داخل مربع الصف — */
-.sidebar .nav-row-pair > .nav-caret { color: var(--ds-ink-faint) !important; }
+.sidebar .nav-row-pair > .nav-caret {}
 .sidebar .nav-row-pair > .nav-caret:hover {
-  background: color-mix(in srgb, var(--section-color) 10%, var(--ds-color-white)) !important;
-  border-color: color-mix(in srgb, var(--section-color) 35%, var(--ds-color-white)) !important;
-  color: var(--section-color) !important;
 }
 .sidebar .nav-row-pair > .nav-caret.is-open {
-  background: color-mix(in srgb, var(--section-color) 15%, var(--ds-color-white)) !important;
-  border-color: color-mix(in srgb, var(--section-color) 55%, var(--ds-color-white)) !important;
-  color: color-mix(in srgb, var(--section-color) 80%, var(--ds-color-black)) !important;
 }
 .sidebar .nav-row-pair > .nav-caret.is-open:hover {
-  background: color-mix(in srgb, var(--section-color) 22%, var(--ds-color-white)) !important;
 }
 .sidebar .nav-row-pair > .nav-caret.on-active {
   background: var(--ds-white-a24) !important;

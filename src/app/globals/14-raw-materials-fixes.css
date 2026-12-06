@@ -18,17 +18,12 @@
    ============================================================ */
 
 [data-section="raw-materials"] .rm-table-card .table {
-  font-size: var(--fs-em-85);
 }
 [data-section="raw-materials"] .rm-table-card .table th {
-  font-size: var(--fs-em-85);
-  padding: calc(0.75rem * var(--density)) calc(0.6rem * var(--density));
 }
 [data-section="raw-materials"] .rm-table-card .table td {
-  padding: calc(0.7rem * var(--density)) calc(0.5rem * var(--density));
 }
 [data-section="raw-materials"] .rm-table-card .rm-name-main {
-  font-size: var(--fs-r102);
 }
 
 /* — العملة بلون القسم — */
@@ -43,7 +38,6 @@
 /* — استكمال التصغير البسيط حتى تظهر كل الأعمدة والقائمة مفتوحة — */
 [data-section="raw-materials"] .rm-table-card .table {
   font-size: var(--fs-em-78);
-  table-layout: fixed;
 }
 [data-section="raw-materials"] .rm-table-card .table th {
   font-size: var(--fs-em-80);
@@ -53,10 +47,8 @@
   padding: calc(0.55rem * var(--density)) calc(0.35rem * var(--density));
   overflow-wrap: anywhere;
 }
-[data-section="raw-materials"] .rm-table-card .rm-name-main { font-size: var(--fs-r95); }
+[data-section="raw-materials"] .rm-table-card .rm-name-main {}
 [data-section="raw-materials"] .rm-table-card .rm-action-btn {
-  padding: calc(0.2rem * var(--density)) calc(0.35rem * var(--density)) !important;
-  font-size: var(--fs-r70) !important;
 }
 
 /* ============================================================
@@ -140,13 +132,8 @@
 
 [data-section="raw-materials"] .rm-table-card .table th:last-child,
 [data-section="raw-materials"] .rm-table-card .table td:last-child {
-  width: 172px !important;
-  min-width: 172px !important;
 }
 [data-section="raw-materials"] .rm-table-card .rm-action-btn {
-  padding: calc(0.2rem * var(--density)) calc(0.3rem * var(--density)) !important;
-  font-size: var(--fs-r68) !important;
-  gap: calc(0.125rem * var(--density));
 }
 
 /* ============================================================
@@ -155,8 +142,6 @@
 
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(1),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(1) {
-  width: 84px !important;
-  min-width: 84px !important;
 }
 
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
@@ -168,16 +153,13 @@
   width: 11% !important;   /* السعر والكمية */
 }
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {
-  width: 11% !important;   /* الحالة */
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {/* الحالة */
 }
 [data-section="raw-materials"] .rm-table-card .table th:last-child,
 [data-section="raw-materials"] .rm-table-card .table td:last-child {
-  width: 158px !important;
-  min-width: 158px !important;
 }
 /* الاسم واسمه الإنجليزي يظهران كاملين */
-[data-section="raw-materials"] .rm-table-card .rm-name-main { font-size: var(--fs-r90); }
+[data-section="raw-materials"] .rm-table-card .rm-name-main {}
 [data-section="raw-materials"] .rm-table-card .rm-name-cell,
 [data-section="raw-materials"] .rm-table-card .rm-name-cell * {
   overflow-wrap: anywhere !important;
@@ -207,7 +189,6 @@
 }
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {
-  width: 10% !important;
 }
 
 /* ============================================================
@@ -216,28 +197,22 @@
 
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(1),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(1) {
-  width: 88px !important;
-  min-width: 88px !important;
-  max-width: 88px !important;
 }
 /* وبقية الأعمدة تأخذ المتبقي بالتناسب */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) { width: 24% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(3) { width: 13% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) { width: 11% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) { width: 12% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) { width: 12% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) { width: 12% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {}
 [data-section="raw-materials"] .rm-table-card .table th:last-child,
 [data-section="raw-materials"] .rm-table-card .table td:last-child {
-  width: 160px !important;
-  min-width: 160px !important;
-  max-width: 160px !important;
 }
 
 /* ============================================================
@@ -256,7 +231,6 @@
 }
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {
-  width: 12% !important;
 }
 
 /* ============================================================
@@ -297,7 +271,6 @@
 /* عمود التصنيف ياخد عرض حقيقي — Badge يتمدد بيه ويقعد جوّه */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {
-  min-width: 150px !important;
   overflow: visible !important;
 }
 [data-section="raw-materials"] .rm-table-card .rm-class-badge {
@@ -308,11 +281,11 @@
 
 /* الأرقام كاملة — لا تُقص من اليسار */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) { width: 13% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) { width: 13% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) { width: 22% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
 
 /* الأرقام لا تُقص — نتركها تُقسم على سطرين بدل البتر */
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
@@ -326,7 +299,6 @@
 }
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
-  overflow: visible !important;
 }
 
 /* ============================================================
@@ -337,7 +309,6 @@
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number {
   word-break: normal !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
   text-overflow: clip !important;
   /* كان 0.82rem !important بيصغّر الرقم لـ 13px ويخفي التنسيق —
      فضلنا الحجم الأصلي 1.4rem من .rm-measure-number وكبرناه */
@@ -357,7 +328,7 @@
   width: 15% !important;
 }
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) { width: 20% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {}
 /* التصنيف: 15% + عرض أدنى 170px — النص يقعد جوّه المربع مقطوعش */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {
@@ -370,7 +341,7 @@
   overflow-wrap: anywhere;
 }
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
-[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) { width: 10% !important; }
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {}
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(7) { width: 10% !important; }
 
@@ -381,14 +352,10 @@
 
 [data-section="raw-materials"] .rm-table-card .table {
   table-layout: fixed;
-  min-width: 1180px !important;
-  width: 100%;
 }
 /* اسم المادة يأخذ الباقي (20%) والباقي ثابت — فبتطلع أعمدة ثابتة */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {
-  width: auto !important;
-  min-width: 190px !important;
 }
 /* لا تقص الأرقام: خلّيها تخرج بره لو ضاقت بدل ما تختفي */
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(4),

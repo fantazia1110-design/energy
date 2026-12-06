@@ -48,8 +48,6 @@ html body .currency-badge.currency-badge--text:not(#_):not(#__):not(#___) {
   width: auto !important;
   height: auto !important;
   color: inherit !important;
-  opacity: .7;
-  font-size: var(--fs-em-72) !important;
   font-weight: 700 !important;
 }
 html body .currency-badge.currency-badge--text .currency-badge-label { color: inherit !important; }

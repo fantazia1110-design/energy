@@ -185,8 +185,6 @@
 }
 .form-tinted.modal .modal-header {
   background: linear-gradient(135deg, color-mix(in srgb, var(--sc, var(--ds-primary)) 72%, var(--ds-ink-strong)), var(--sc, var(--ds-primary)) 58%, color-mix(in srgb, var(--sc, var(--ds-primary)) 82%, var(--ftq-c-ffffff))) !important;
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
 }
 .form-tinted.modal .modal-body {
   background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--ds-primary)) 6%, var(--ftq-c-ffffff)), var(--ftq-c-ffffff) 30%);
@@ -1150,7 +1148,6 @@
 [data-section="formula-lab"].pd-page .page-header .w-14,
 [data-section="formula-lab"].pd-page .page-header .w-16,
 [data-section="formula-lab"].pd-page .page-header-icon {
-  background: var(--grad-4) !important;
 }
 
 

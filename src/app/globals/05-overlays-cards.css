@@ -4,9 +4,6 @@
    ============================================================ */
 /* ===== عناوين الصفحات ===== */
 .page-title {
-  font-size: var(--fs-r200);
-  font-weight: 800;
-  color: var(--sc, var(--text-primary));
   letter-spacing: -0.03em;
   position: relative;
   display: block;
@@ -33,7 +30,6 @@
   font-weight: 800;
   color: color-mix(in srgb, var(--sc, var(--primary)) 62%, var(--ds-theme-text-primary));
   display: block;
-  font-size: var(--fs-r110);
   line-height: 1.5;
   margin-bottom: calc(0.25rem * var(--density));
 }
@@ -280,7 +276,7 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-.animate-float { animation: float var(--ds-t-3) ease-in-out infinite; }
+.animate-float {}
 .animate-slide-up { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1); }
 .animate-scale-in { animation: scale-in var(--ds-t-0p35) cubic-bezier(0.68, -0.55, 0.265, 1.55); }
 

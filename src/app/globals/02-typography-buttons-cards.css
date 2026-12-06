@@ -39,7 +39,6 @@ a.btn:hover:not(:disabled) {
 .card-body .grid > a:hover {
   color: var(--02typographybuttonscards-c-ffffff) !important;
   transition: transform var(--ds-t-0p35) ease, box-shadow var(--ds-t-0p35) ease, border var(--ds-t-0p35) ease !important;
-  position: relative;
 }
 
 /* ===== الأزرار المتقدمة ===== */
@@ -258,8 +257,6 @@ a.btn:hover:not(:disabled) {
 
 /* زر الإغلاق X: الشكل الأساسي في src/design/components.css */
 .modal-close svg {
-  width: 1.3rem;
-  height: 1.3rem;
 }
 /* في فورم الحذف: دايرة بيضا بعلامة حمرا (الخلفية/اللون فقط — التأثير من badge-unified) */
 .modal-overlay[data-tone="dark"] .modal-close,
@@ -291,8 +288,6 @@ a.btn:hover:not(:disabled) {
      ويـblurّها في كل فريم. على /formulas/new كان فيه 4 كارت
      (أكبرهم 1236×961) = 3.8 مليون بكسل blur مش لازمة. */
   border: 1px solid var(--02typographybuttonscards-rgba-255-255-255-0-8);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-md);
   overflow: visible;
   transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
   position: relative;
@@ -565,7 +560,6 @@ a.btn:hover:not(:disabled) {
   text-shadow: 0 1px 2px var(--02typographybuttonscards-rgba-255-255-255-0-8);
   border: 1px solid var(--02typographybuttonscards-rgba-255-255-255-0-9);
   box-shadow: inset 0 1px 0 var(--02typographybuttonscards-rgba-255-255-255-0-5);
-  will-change: transform;
 }
 /* خلايا الجسم — نفس مقاسات جدول المواد الخام، خط بولد ولون واضح */
 .rm-table-card .table tbody td {

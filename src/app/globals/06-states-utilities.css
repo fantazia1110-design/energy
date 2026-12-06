@@ -158,7 +158,6 @@
   font-size: var(--fs-r80);
   font-weight: 600;
   border-radius: calc(var(--radius) * var(--ds-popup-radius-scale, 1));
-  white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   transition: var(--ds-fx-soft-fast);

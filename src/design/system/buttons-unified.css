@@ -204,13 +204,9 @@ html body .modal-close:not(#_):not(#__):not(#___) {
   align-items: center !important;
   justify-content: center !important;
   background: var(--ds-color-white) !important;
-  color: var(--btn-c, var(--sc, var(--sys-brand))) !important;
-  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--btn-c, var(--sc, var(--sys-brand))) 45%, transparent) !important;
   padding: 0 !important;
 }
 html body .modal-close:not(#_):not(#__):not(#___):hover {
-  background: var(--ds-color-white) !important;
-  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--btn-c, var(--sc, var(--sys-brand))) 55%, transparent) !important;
 }
 /* زر الإغلاق (×) داخل أي نافذة: أحمر بالأصل — رمز أحمر وظل أحمر وهافر أحمر،
    زي أزرار الإلغاء والحذف بالظبط، ولا ياخد لون القسم. */

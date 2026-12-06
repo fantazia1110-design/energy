@@ -23,8 +23,6 @@
   align-items: flex-start;
   gap: var(--gap-r85);
   padding: calc(1.1rem * var(--density)) calc(1.2rem * var(--density)) calc(1.3rem * var(--density));
-  border-radius: var(--rad-16);
-  box-shadow: 0 20px 50px -10px var(--03toastsbadges-rgba-0-0-0-0-35), 0 0 0 1px var(--03toastsbadges-rgba-255-255-255-0-1);
   /* كان في backdrop-filter: blur(12px) — بس خلفية الإشعار تدرّج
      معتم بالكامل (بتتحط من Toast.tsx)، فالـblur كان مش ظاهر خالص
      وبيشتغل مع كل إشعار بيظهر. */
@@ -212,7 +210,6 @@
 }
 .rm-action-btn.btn-light:hover::before {
   transform: none;
-  opacity: 0.25;
 }
 .rm-action-btn.btn-light:hover {
   background: var(--btn-c, var(--03toastsbadges-c-334155)) !important;

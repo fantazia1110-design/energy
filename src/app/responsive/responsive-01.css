@@ -69,7 +69,7 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 /* iOS 17+ Keyboard-safe: لا يُخفى زر الحفظ خلف الكيبورد (visualViewport) */
-.modal-overlay { padding-bottom: max(1.5rem, var(--sab)); }
+.modal-overlay {}
 
 /* ---------- 3) اللمس والكيبورد وإمكانية الوصول ---------- */
 @media (hover: none), (pointer: coarse) {
@@ -205,10 +205,10 @@ body {
   .form-grid .input-label { height: auto !important; align-items: center !important; }
   /* أزرار الحفظ/الإلغاء تملأ العرض وسهلة الوصول */
   .modal-footer { padding: calc(0.95rem * var(--density)) !important; }
-  .modal-footer > * { flex: 1 1 100% !important; justify-content: center !important; min-height: var(--touch-comfort) !important; }
+  .modal-footer > * { flex: 1 1 100% !important; justify-content: center !important;}
   /* منع تداخل Keyboards: فوتر النوافذ ثابت أسفل الشاشة */
-  .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
-  .modal { width: 100% !important; max-width: 100% !important; max-height: calc(100dvh - var(--sab) - var(--sat)) !important; border-radius: calc(1.4rem * var(--ds-radius-scale, 1)) calc(1.4rem * var(--ds-radius-scale, 1)) 0 0 !important; }
+  .modal-overlay {}
+  .modal {}
   .modal.max-w-sm, .modal.max-w-md, .modal.max-w-lg, .modal.max-w-xl, .modal.max-w-4xl { max-width: 100% !important; }
 }
 /* Tablet — توزيع عمودين للنماذج عند ملاءمته */
@@ -315,7 +315,6 @@ body {
     right: auto !important;
     left: calc(var(--sal) + 1rem) !important;
     bottom: calc(var(--rs-scroll-fab-space, 0px) + 0.75rem) !important;
-    display: inline-flex;
     width: 3rem;
     height: 3rem;
     min-width: 3rem;

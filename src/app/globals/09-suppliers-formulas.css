@@ -701,11 +701,6 @@
 
 /* أيقونة كتاب / صورة المنتج في رأس "طريقة العمل": تأثير وقوف قوي ومضمون عبر CSS مباشر */
 .wm-product-icon {
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow var(--ds-t-0p3) ease,
-    filter var(--ds-t-0p3) ease,
-    border-color var(--ds-t-0p3) ease !important;
-  will-change: transform;
 }
 .category-filter-card::before {
   display: none !important;

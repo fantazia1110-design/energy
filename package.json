@@ -88,7 +88,9 @@
     "css:baseline": "node scripts/css-integrity.mjs --update",
     "css:guard": "node scripts/css-integrity.mjs --ratchet",
     "css:root-merge": "node scripts/css-root-merge.mjs",
-    "css:root-merge:apply": "node scripts/css-root-merge.mjs --apply"
+    "css:root-merge:apply": "node scripts/css-root-merge.mjs --apply",
+    "css:dedupe": "node scripts/css-dedupe.mjs",
+    "css:dedupe:apply": "node scripts/css-dedupe.mjs --apply"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

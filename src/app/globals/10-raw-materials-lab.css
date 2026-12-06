@@ -7,38 +7,19 @@
    جدول كلاسيكي منظّم بخطوط شبكة واضحة + رأس أزرق متدرّج + صفوف متبادلة
    ========================================================================== */
 [data-section="raw-materials"] .rm-table-card {
-  padding: 0 !important;
-  border: 1px solid var(--rml-c-eef2f7) !important;
-  border-radius: calc(1.4rem * var(--ds-radius-scale, 1)) !important;
-  overflow: hidden;
   position: relative;
-  background: var(--rml-c-ffffff) !important;
-  box-shadow: 0 24px 55px -30px var(--rml-rgba-15-23-42-0-25) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table-container {
-  padding: 0 !important;
-  border-radius: calc(1.4rem * var(--ds-radius-scale, 1)) !important;
-  overflow-x: auto;
 }
 [data-section="raw-materials"] .rm-table-card .table {
   border-collapse: collapse !important;
   border-spacing: 0 !important;
-  width: 100%;
 }
 
 /* الرأس: شريط أزرق متدرّج، نص أبيض كبير، بخطوط شبكة ناعمة */
 [data-section="raw-materials"] .rm-table-card .table thead tr th {
-  background: linear-gradient(180deg, var(--rml-c-60a5fa) 0%, var(--rml-c-3b82f6) 52%, var(--rml-c-2563eb) 100%) !important;
-  color: var(--rml-c-ffffff) !important;
-  font-size: var(--fs-r110) !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.02em !important;
-  padding: calc(1.2rem * var(--density)) calc(1.45rem * var(--density)) !important;
   text-align: center !important;
   white-space: nowrap;
-  text-shadow: 0 1px 2px var(--rml-rgba-30-64-175-0-35);
-  border: 1px solid var(--rml-rgba-37-99-235-0-3) !important;
-  box-shadow: inset 0 1px 0 var(--rml-rgba-255-255-255-0-5);
 }
 [data-section="raw-materials"] .rm-table-card .table thead tr th input[type="checkbox"] {
   accent-color: var(--rml-c-ffffff);
@@ -138,28 +119,20 @@
 [data-section="raw-materials"] .rm-table-card .table td .rm-name-cell {
   display: flex !important;
   flex-direction: column;
-  align-items: stretch;
   justify-content: center;
   gap: var(--gap-r30);
   direction: rtl;
   width: 100%;
-  text-align: right !important;
-  min-width: 0;
 }
 /* كل سطر: مفتاح ثابت العرض + قيمة بتليه — محاذاة واحدة لكل الأسماء */
 [data-section="raw-materials"] .rm-table-card .rm-name-row {
-  display: flex;
-  align-items: center;
   gap: var(--gap-r50);
   min-width: 0;
-  width: 100%;
 }
 [data-section="raw-materials"] .rm-table-card .rm-name-key {
-  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 3.1rem;
   padding: calc(0.1rem * var(--density)) calc(0.4rem * var(--density));
   border-radius: var(--r-base-6);
   background: var(--rml-c-eff6ff);
@@ -168,10 +141,8 @@
   font-size: var(--fs-r68);
   font-weight: 800;
   line-height: 1.5;
-  white-space: nowrap;
 }
 [data-section="raw-materials"] .rm-table-card .rm-name-val {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,14 +156,10 @@
   margin-bottom: calc(0.1rem * var(--density));
 }
 [data-section="raw-materials"] .rm-table-card .rm-name-main {
-  font-size: var(--fs-r105);
-  font-weight: 900;
-  color: var(--rml-c-0f172a);
   line-height: 1.4;
   margin: 0;
 }
 [data-section="raw-materials"] .rm-table-card .rm-name-extra {
-  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   font-size: var(--ds-badge-font-size);
@@ -214,16 +181,11 @@
 /* حالة المخزون: بادج كامل واضح جوّه عموده — ما يتقصّش ولا يختفي */
 [data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
-  width: 14% !important;
-  min-width: 130px !important;
   overflow: visible !important;
 }
 /* حالة المخزون بالمواد الخام — الشكل موحّد كلياً من .rm-status-pill أعلاه */
 [data-section="raw-materials"] .rm-table-card .rm-status-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 [data-section="raw-materials"] .rm-measure-cell {
@@ -231,8 +193,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-r60);
-  padding: calc(0.35rem * var(--density)) calc(0.5rem * var(--density));
   min-width: 8rem;
 }
 [data-section="raw-materials"] .rm-measure-value {
@@ -240,7 +200,6 @@
   align-items: baseline;
   justify-content: center;
   gap: var(--gap-r40);
-  min-height: 2rem;
   white-space: nowrap;
 }
 [data-section="raw-materials"] .rm-measure-number {
@@ -248,7 +207,6 @@
   font-size: var(--fs-r140);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  line-height: 1.4;
 }
 [data-section="raw-materials"] .rm-measure-currency {
   color: var(--rml-c-64748b);
@@ -436,16 +394,13 @@ input[type="number"] {
 
 /* ===== حقول بيانات المعالجة: مربعات متدرجة كهرمانية ===== */
 [data-section="formula-lab"] .lab-box {
-  border-radius: var(--rad-14);
   border: 1.5px solid var(--rml-c-ffd867) !important;
   background: var(--grad-9) !important;
   box-shadow: inset 0 1px 0 var(--rml-rgba-255-255-255-0-35) !important;
   overflow: hidden;
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-duration-normal) ease, filter var(--ds-duration-normal) ease;
   will-change: transform;
 }
 [data-section="formula-lab"] .lab-box:hover {
-  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
   box-shadow: inset 0 1px 0 var(--rml-rgba-255-255-255-0-45) !important;
   filter: brightness(1.05);
 }
@@ -674,21 +629,13 @@ input[type="number"] {
   text-shadow: none !important;
 }
 .frm-swatch {
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: var(--rad-12);
-  border: 2px solid var(--rml-c-ffffff);
-  cursor: pointer;
-  transition: transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
 }
 .frm-swatch:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.06);
 }
 /* شبكة الألوان */
 .frm-swatches {
-  display: flex;
   flex-wrap: wrap;
-  gap: var(--gap-r55);
   padding: calc(0.8rem * var(--density));
   border-radius: var(--rad-14);
   background: linear-gradient(145deg, var(--rml-c-fffbeb), var(--rml-c-fef3c7));

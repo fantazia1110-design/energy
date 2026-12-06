@@ -148,11 +148,7 @@ html[data-density='expanded'] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-r15);
-  min-width: 46px;
-  padding: calc(0.3rem * var(--density)) calc(0.25rem * var(--density));
   font-size: var(--fs-r66);
-  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -175,7 +171,6 @@ html[data-density='expanded'] {
   align-items: baseline;
   justify-content: center;
   gap: var(--gap-r35);
-  min-height: 1.5rem;
   white-space: nowrap;
 }
 .main-content .table.table.table.table .rm-measure-tags,
@@ -223,8 +218,6 @@ html[data-density='expanded'] {
    8) الجدول ما يفيضش على الحاوية — تمرير أفقي ناعم لو لزم
    ------------------------------------------------------------ */
 .table-container {
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
 }
 .table-container > .table {
   width: 100%;
@@ -309,17 +302,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
     وتأثيرات المرور تأتي من الطبقة العامة المشتركة)
    ============================================================ */
 [data-section="raw-materials"] .rm-table-card {
-  border: 4px solid var(--sc, var(--tbl-c-3b82f6)) !important;
-  border-radius: var(--rad-24) !important;
-  background: var(--tbl-rgba-255-255-255-0-95) !important;
-  box-shadow: 0 8px 16px -4px var(--tbl-rgba-0-0-0-0-1) !important;
-  padding: 0 !important;
-  overflow: hidden !important;
 }
 [data-section="raw-materials"] .rm-table-card .table-container {
-  border-radius: var(--rad-24) !important;
-  padding: 0 calc(13.6px * var(--density)) !important;
-  overflow-x: auto !important;
 }
 /* الهيدر: لون الوحدة الصريح بنفس قياسات المخزون */
 [data-section="raw-materials"] .rm-table-card .table thead tr th {
@@ -346,17 +330,12 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 }
 /* الخلايا: نفس حشو وخطوط المخزون */
 [data-section="raw-materials"] .rm-table-card .table tbody td {
-  padding: calc(7.2px * var(--density)) calc(8.8px * var(--density)) !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--tbl-c-d6deea) !important;
-  font-size: var(--fs-r95) !important;
   color: var(--tbl-c-0f172a) !important;
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
   border-radius: 0 !important;
 }
 [data-section="raw-materials"] .rm-table-card .table tbody tr:last-child > td {
-  border-bottom: 0 !important;
 }
 
 /* ============================================================
@@ -370,7 +349,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   flex-direction: column !important;
   align-items: stretch !important;
   justify-content: center !important;
-  gap: calc(0.22rem * var(--density)) !important;
   padding: 0 !important;
   direction: rtl !important;
   min-width: 0 !important;
@@ -390,13 +368,9 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   align-items: center !important;
   justify-content: center !important;
   flex: 0 0 auto !important;
-  width: 2.4rem !important;
-  min-width: 2.4rem !important;
-  padding: calc(0.06rem * var(--density)) calc(0.1rem * var(--density)) !important;
   border-radius: var(--rad-pill) !important;
   border: 1px solid var(--tbl-rgba-255-255-255-0-75) !important;
   color: var(--tbl-c-ffffff) !important;
-  font-size: var(--fs-r58) !important;
   letter-spacing: 0.02em !important;
   line-height: 1.6 !important;
   white-space: nowrap !important;
@@ -455,15 +429,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   overflow-wrap: anywhere !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main {
-  font-size: var(--fs-r86) !important;
-  font-weight: 800 !important;
-  line-height: 1.4 !important;
-  color: var(--tbl-c-0f172a) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
-  font-size: var(--fs-r76) !important;
-  line-height: 1.35 !important;
-  color: var(--tbl-c-334155) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-extra {
   flex: 0 0 auto !important;
@@ -480,14 +447,11 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 3rem !important;
-  padding: calc(0.18rem * var(--density)) calc(0.7rem * var(--density)) !important;
   border-radius: var(--rad-pill) !important;
   background: linear-gradient(140deg, var(--tbl-c-60a5fa) 0%, var(--tbl-c-2563eb) 55%, var(--tbl-c-1e3a8a) 100%) !important;
   color: var(--tbl-c-ffffff) !important;
   border: 1px solid var(--tbl-rgba-255-255-255-0-85) !important;
   box-shadow: 0 2px 6px var(--tbl-rgba-37-99-235-0-32), inset 0 1px 0 var(--tbl-rgba-255-255-255-0-55) !important;
-  font-size: var(--fs-r82) !important;
   letter-spacing: 0.04em !important;
   line-height: 1.4 !important;
   position: relative !important;
@@ -523,10 +487,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   align-items: center !important;
   justify-content: center !important;
   gap: var(--gap-r10) !important;
-  padding: calc(0.3rem * var(--density)) calc(0.06rem * var(--density)) !important;
   border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
   color: var(--tbl-c-ffffff) !important;
-  font-size: var(--fs-r66) !important;
   font-weight: 800 !important;
   line-height: 1.1 !important;
   white-space: nowrap !important;
@@ -540,8 +502,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   color: var(--tbl-c-ffffff) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn svg {
-  width: 15px !important;
-  height: 15px !important;
   flex-shrink: 0 !important;
 }
 /* ============================================================
@@ -549,8 +509,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
    ============================================================ */
 /* الحواف مع الحواف: الجدول يلزق في إطار الكارت بدون فراغ */
 [data-section="raw-materials"] .rm-table-card .table-container {
-  padding: 0 !important;
-  border-radius: 0 !important;
 }
 [data-section="raw-materials"] .rm-table-card .table-container > .table,
 [data-section="raw-materials"] .rm-table-card .table {
@@ -601,12 +559,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 
 /* نصوص الأسماء والكود بمقاس أوضح */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-main {
-  font-size: var(--fs-r95) !important;
-  line-height: 1.45 !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-val {
-  font-size: var(--fs-r84) !important;
-  line-height: 1.4 !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip {
   width: 2.7rem !important;
@@ -631,17 +585,13 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 
 /* حدود الهيدر بين العناوين — أولوية أعلى (الطبقات القديمة كانت بتصفّرها) */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:not(:first-child) {
-  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-45) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th {
-  border-bottom: 2px solid var(--tbl-rgba-255-255-255-0-45) !important;
 }
 /* حدود بين كل الخانات في الجسم */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:not(:first-child) {
-  border-inline-start: 1px solid var(--tbl-c-e3eaf4) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td {
-  border-bottom: 1px solid var(--tbl-c-d6deea) !important;
 }
 
 /* ============================================================
@@ -672,7 +622,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   border-top: 0 !important;
   border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-28) !important;
   border-bottom: 0 !important;
-  box-shadow: inset 0 -1px 0 var(--tbl-rgba-15-23-42-0-18) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:first-child {
   border-inline-start: 0 !important;
@@ -690,7 +639,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 /* خلايا الجسم: فواصل رأسية وأفقية ناعمة وموحّدة */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td {
   border: 0 !important;
-  border-bottom: 1px solid var(--tbl-c-eef2f7) !important;
   border-inline-start: 1px solid var(--tbl-c-eef2f7) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:first-child {
@@ -706,10 +654,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 
 /* 16) ضبط نهائي لألوان الفواصل (أولوية أعلى من قواعد سابقة بنفس الشكل) */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody tr td:not(:first-child) {
-  border-inline-start: 1px solid var(--tbl-c-eef2f7) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table thead tr th:not(:first-child) {
-  border-inline-start: 1px solid var(--tbl-rgba-255-255-255-0-38) !important;
 }
 
 /* ============================================================
@@ -738,8 +684,6 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   padding-block: calc(0.16rem * var(--density)) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row + .rm-name-row {
-  border-top: 1px dashed var(--tbl-c-d8e2f0) !important;
-  padding-top: calc(0.32rem * var(--density)) !important;
 }
 
 /* الاسم الأساسي: أكبر وأوضح من باقي الأسماء */

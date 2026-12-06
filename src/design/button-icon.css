@@ -16,7 +16,6 @@
 /* md — الافتراضي */
 html body .btn:not(#_):not(#__) {
   --btn-chip: var(--btn-chip-md);
-  gap: var(--btn-gap-md) !important;
 }
 /* lg */
 html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save):not(#_):not(#__) {
@@ -26,7 +25,6 @@ html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save):not(#_):not(#__) {
 /* sm */
 html body :is(.btn-sm, .table td .btn):not(#_):not(#__) {
   --btn-chip: var(--btn-chip-sm);
-  gap: var(--btn-gap-sm) !important;
 }
 
 html body .btn svg:first-child:not(#_):not(#__) {

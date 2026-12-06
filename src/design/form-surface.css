@@ -321,7 +321,6 @@
   line-height: 1.5;
 }
 [data-section="formula-lab"] .formula-lab-info-card .form-card-head {
-  background: var(--grad-12) !important;
 }
 [data-section="formula-lab"] #lab-step-3 .form-card-head,
 [data-section="formula-lab"] #lab-step-4 .form-card-head,
@@ -338,7 +337,6 @@
    نُقل هنا مع باقي قواعد شكل الفورم. قواعد الحقول والأزرار بقت في مكانها.
    ============================================================ */
 [data-section="formulas"] .card:not(.warn-card):not(.tip-card):hover {
-  box-shadow: 0 16px 34px -18px var(--fsf-rgba-76-29-149-0-35);
 }
 [data-section="formulas"] .card {
   transition:
