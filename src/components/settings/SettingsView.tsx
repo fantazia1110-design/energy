@@ -25,7 +25,6 @@ import BackupHistoryView from '@/components/settings/BackupHistoryView';
 import CategoriesManagerView from '@/components/settings/CategoriesManagerView';
 import { TaxSettingsSection, InvoiceSettingsSection } from '@/components/settings/TaxInvoiceSettingsSections';
 import { NotificationSettingsSection } from '@/components/settings/NotificationSettingsSection';
-import DesignSection from '@/components/settings/DesignSection';
 import AccountingModeSection from '@/components/settings/AccountingModeSection';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import Select from '@/design/primitives/field/Select';
@@ -118,18 +117,6 @@ const settingsSections: SettingsSection[] = [
     title: 'الإشعارات',
     description: 'إعدادات الإشعارات والتنبيهات',
     icon: <Bell size={24} />,
-  },
-  {
-    id: 'design',
-    title: 'التصميم',
-    description: 'أحجام الأزرار ومظهر الواجهة',
-    icon: <Palette size={24} />,
-  },
-  {
-    id: 'design-system',
-    title: 'نظام التصميم',
-    description: 'المكوّنات والألوان والمقاسات المستخدمة في البرنامج',
-    icon: <Palette size={24} />,
   },
   {
     id: 'language',
@@ -662,13 +649,7 @@ export default function SettingsView() {
               ariaLabel="أقسام الإعدادات"
               active={activeSection}
               tabs={settingsSections.map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
-              onChange={(id) => {
-                if (id === 'design-system') {
-                  window.location.href = '/design-system';
-                  return;
-                }
-                setActiveSection(id as typeof activeSection);
-              }}
+              onChange={(id) => setActiveSection(id as typeof activeSection)}
             />
           </div>
         </CardShell>
@@ -785,7 +766,6 @@ export default function SettingsView() {
           {activeSection === 'accounting-mode' && <AccountingModeSection />}
           {activeSection === 'notifications' && <NotificationSettingsSection />}
 
-          {activeSection === 'design' && <DesignSection />}
 
           {activeSection === 'users' && <UsersSection />}
 
