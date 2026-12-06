@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { refresh as refreshCurrencies } from '@/lib/currencies';
 import { moduleCssVars } from '@/config/sections';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Database, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
+import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
 import { t } from '@/lib/localization';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { formatNumber } from '@/lib/number-format';
@@ -21,7 +21,6 @@ import {
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import AuditLogsView from '@/components/settings/AuditLogsView';
-import BackupHistoryView from '@/components/settings/BackupHistoryView';
 import CategoriesManagerView from '@/components/settings/CategoriesManagerView';
 import { TaxSettingsSection, InvoiceSettingsSection } from '@/components/settings/TaxInvoiceSettingsSections';
 import { NotificationSettingsSection } from '@/components/settings/NotificationSettingsSection';
@@ -123,12 +122,6 @@ const settingsSections: SettingsSection[] = [
     title: 'اللغة',
     description: 'إعدادات اللغة والمنطقة',
     icon: <Globe size={24} />,
-  },
-  {
-    id: 'backup',
-    title: 'سجل التعديلات والنسخ الاحتياطية',
-    description: 'عرض التعديلات ونقاط الاستعادة، واسترجاع أي إصدار بأمان',
-    icon: <Database size={24} />,
   },
   {
     id: 'audit',
@@ -837,9 +830,8 @@ export default function SettingsView() {
           {activeSection === 'raw-materials' && <MaterialNamesSection />}
 
           {activeSection === 'audit' && <AuditLogsView />}
-      {activeSection === 'backup' && <BackupHistoryView />}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'backup', 'categories', 'tax', 'invoice', 'design'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />
