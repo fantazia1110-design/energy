@@ -261,3 +261,4 @@ Last updated: 2026-11-06
 - **درس مهم**: حذف الـ139 قاعدة الفارغة الناتجة **أُلغِي** — البصمة أظهرت انحراف 615 قيمة لأن المستودع فيه سلوكيات ملتصقة (فاصلة ناقصة). صار `--prune` اختياريًا وغير مُنفّذ افتراضيًا.
 - **أوامر**: `css:dedupe` · `css:dedupe:apply` · baseline محدَّث (0 · 0 · 153 · 5024 · 447).
 - **التحقق**: `css:guard` PASS · `design-guard` PASS · `design-surfaces --ratchet` PASS · `template-guard` PASS · `tsc` 0 · الصفحات الأساسية 200.
+- **ملحق B2b**: `scripts/css-dupes-report.mjs` → `CSS-DUPLICATES.md` (157 سلوكًا مكرّرًا · 16 خاصية متعارضة فقط بعد B2a) — قائمة مراجعة بشرية قاعدة بقاعدة، مع «الفائز اليوم» لكل خاصية. أمر: `npm run css:dupes`.
