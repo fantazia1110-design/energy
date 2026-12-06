@@ -165,7 +165,7 @@ function toDetail(input: unknown): MaterialDetail | null {
   };
 }
 
-function Field({
+function DetailField({
   label,
   value,
   icon,
@@ -433,39 +433,39 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* البيانات الأساسية */}
       <SectionCard title="البيانات الأساسية" icon={Package}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Field
+          <DetailField
             label="الكود"
             value={formatDigits(view.code)}
             icon={<Tag size={14} />}
             />
-          <Field
+          <DetailField
             label="التصنيف"
             value={view.categoryName}
             icon={<Package size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم بالعربية"
             value={nameObj.ar}
             />
-          <Field
+          <DetailField
             label="المورد"
             value={view.supplierName}
             icon={<Building2 size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم بالإنجليزية"
             value={nameObj.en || ''}
             />
-          <Field
+          <DetailField
             label="وحدة القياس"
             value={view.unitSymbol}
             icon={<Weight size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم العلمي"
             value={view.scientificName}
             />
-          <Field
+          <DetailField
             label="اسم INCI"
             value={view.inciName}
             />
@@ -475,29 +475,29 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* المخزون والسعر */}
       <SectionCard title="المخزون والسعر" icon={Weight}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <Field
+          <DetailField
             label="السعر الحالي"
             value={view.currentPrice}
             icon={<Tag size={14} />}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية الحالية"
             value={view.currentQuantity}
             icon={<Weight size={14} />}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية المحجوزة"
             value={view.reservedQuantity}
             type="number"
             />
-          <Field
+          <DetailField
             label="الحد الأدنى"
             value={view.minStock}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية المتاحة"
             value={view.unitSymbol ? (
               <>
@@ -515,16 +515,16 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* الوظيفة والوصف */}
       <SectionCard title="الوظيفة والوصف والاستخدامات" icon={FileText}>
         <div className="space-y-5">
-          <Field
+          <DetailField
             label="الوظيفة"
             value={view.functionText}
             />
-          <Field
+          <DetailField
             label="الوصف"
             value={view.description}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="الاستخدامات"
             value={view.usages}
             type="textarea"
@@ -535,19 +535,19 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* السلامة والتخزين */}
       <SectionCard title="السلامة والتخزين" icon={ShieldAlert}>
         <div className="space-y-5">
-          <Field
+          <DetailField
             label="شروط التخزين"
             value={view.storageConditions}
             icon={<FileText size={14} />}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="تعليمات السلامة"
             value={view.safetyInstructions}
             icon={<ShieldAlert size={14} />}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="التحذيرات"
             value={view.warnings}
             icon={<AlertTriangle size={14} />}

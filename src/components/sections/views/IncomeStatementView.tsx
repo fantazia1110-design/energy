@@ -42,7 +42,7 @@ export default function IncomeStatementView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const cogs = data ? (Number(data.totals.netSales) - Number(data.totals.grossProfit)).toFixed(2) : '0.00';
+  const cogs = data ? Number(data.totals.netSales) - Number(data.totals.grossProfit) : 0;
   const lines = data
     ? [
         { label: 'صافي المبيعات', value: data.totals.netSales, strong: false },

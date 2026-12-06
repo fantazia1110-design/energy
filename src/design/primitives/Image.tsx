@@ -21,7 +21,7 @@ export type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 /** أي مسار محلي يبدأ بـ / لازم ياخد بادئة البناء، وإلا الصورة 404 على أي نشر تحت مسار */
-function withBasePath(src?: string): string | undefined {
+function withBasePath(src?: string | Blob): string | Blob | undefined {
   if (typeof src !== 'string' || !src.startsWith('/') || src.startsWith('//')) return src;
   return `${BASE_PATH}${src}`;
 }

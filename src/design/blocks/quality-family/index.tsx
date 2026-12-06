@@ -73,7 +73,7 @@ export function QualityFamily({
   const [internalOpen, setInternalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [color, setColor] = useState(DEFAULT_QUALITY_COLOR);
+  const [color, setColor] = useState<string>(DEFAULT_QUALITY_COLOR);
   const [image, setImage] = useState('');
 
   const managerControlled = managerOpen !== undefined;

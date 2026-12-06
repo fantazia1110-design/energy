@@ -2,7 +2,7 @@
 import { Img } from '@/design/primitives/Image';
 
 import { Beaker, ChevronLeft, FlaskConical, Package, Settings, ShoppingCart, TrendingUp } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { PG_COLORS } from '@/design/pg-palette';
 
 const sections = [
@@ -60,14 +60,12 @@ const sections = [
 ];
 
 function SectionCard({ section, index }: { section: typeof sections[number]; index: number }) {
-  const router = useRouter();
-
   return (
-    <div
+    <Link
+      href={section.route}
+      aria-label={`دخول قسم ${section.name}`}
       className="bravo-landing-section animate-slide-up pg-auto-1"
-      
-      onClick={() => router.push(section.route)}
-     style={{ ['--pg-dyn-1' as string]: `${0.2 + index * 0.15}s`, ['--pg-dyn-2' as string]: 'var(--hp-white)', ['--pg-dyn-3' as string]: 'opacity, transform, color, background-color, background-image, border-color, border-radius, box-shadow, filter, text-shadow var(--ds-duration-slow) cubic-bezier(.34,1.56,.64,1)', ['--lc-color' as string]: section.color, ['--lc-hover-shadow' as string]: `0 0 var(--px-40) ${section.color}33, 0 var(--px-30) var(--px-60) -10px var(--hp-black-25)`, ['--lc-stat-hover-shadow' as string]: `0 var(--px-8) var(--px-20) -4px ${section.color}22`, ['--lc-cta-idle-bg' as string]: `${section.color}0a`, ['--lc-cta-hover-bg' as string]: `linear-gradient(135deg, ${section.colorLight}, ${section.color})`, ['--lc-cta-idle-border' as string]: `${section.color}25`, ['--lc-cta-hover-shadow' as string]: `0 var(--px-8) var(--px-24) -4px ${section.color}55` }}>
+      style={{ ['--pg-dyn-1' as string]: `${0.2 + index * 0.15}s`, ['--pg-dyn-2' as string]: 'var(--hp-white)', ['--pg-dyn-3' as string]: 'opacity, transform, color, background-color, background-image, border-color, border-radius, box-shadow, filter, text-shadow var(--ds-duration-slow) cubic-bezier(.34,1.56,.64,1)', ['--lc-color' as string]: section.color, ['--lc-hover-shadow' as string]: `0 0 var(--px-40) ${section.color}33, 0 var(--px-30) var(--px-60) -10px var(--hp-black-25)`, ['--lc-stat-hover-shadow' as string]: `0 var(--px-8) var(--px-20) -4px ${section.color}22`, ['--lc-cta-idle-bg' as string]: `${section.color}0a`, ['--lc-cta-hover-bg' as string]: `linear-gradient(135deg, ${section.colorLight}, ${section.color})`, ['--lc-cta-idle-border' as string]: `${section.color}25`, ['--lc-cta-hover-shadow' as string]: `0 var(--px-8) var(--px-24) -4px ${section.color}55` }}>
       {/* الصورة الحقيقية الكبيرة */}
       <div className="si-hpg-1 bravo-landing-media landing-card-media" >
         <Img
@@ -132,12 +130,11 @@ function SectionCard({ section, index }: { section: typeof sections[number]; ind
           <ChevronLeft size={22} />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
 export default function LandingPage() {
-  const router = useRouter();
 
   return (
     <main style={{
@@ -150,18 +147,15 @@ export default function LandingPage() {
     }}>
       {/* شريط علوي */}
       <div className="si-hpg-14">
-        <div className="si-hpg-15" onClick={() => router.push('/')}>
+        <Link href="/" className="si-hpg-15">
           <FlaskConical size={20} />
           BRAVO
-        </div>
+        </Link>
         
         <div className="si-hpg-16">
-          <div
-            className="si-hpg-17 bravo-landing-settings"
-            onClick={() => router.push('/settings')}
-          >
+          <Link href="/settings" className="si-hpg-17 bravo-landing-settings" aria-label="الإعدادات">
             <Settings size={22} />
-          </div>
+          </Link>
         </div>
       </div>
 

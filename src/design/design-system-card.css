@@ -7,7 +7,7 @@ html[data-card-style='glass'] body .card:not(#_):not(#__):not(#___) {
   border-bottom: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
 }
 html[data-card-style='flat'] body .card:not(#_):not(#__):not(#___) {
-  border-top: var(--card-border-ds) !important;
+  border-top: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
 }
 html[data-card-style='glass'] body .card:not(#_):not(#__):not(#___) {
   backdrop-filter: blur(10px);

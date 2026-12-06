@@ -78,7 +78,6 @@
 
 :root {
   /* المقاس والشكل المشترك — عدّل هنا وكل حقل في البرنامج هيتغير */
-  --field-h: 3rem;
   --field-radius: var(--radius-xl);
   --field-bg: var(--15templategalleryfields-rgba-255-255-255-0-9);
   --field-border: 2px solid var(--border);

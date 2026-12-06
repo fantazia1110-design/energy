@@ -549,6 +549,10 @@
    ============================================================ */
 
 .stat-card[class*='stat-card--'] {
+  /* ال tones كانت مستخدمة بلا تعريف — تُشتق الآن من لون القسم تلقائيًا. */
+  --tone: var(--sc, var(--primary));
+  --tone-soft: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  --tone-soft-2: color-mix(in srgb, var(--tone) 4%, var(--surface));
   background: linear-gradient(145deg, var(--tone-soft) 0%, var(--tone-soft-2) 100%);
   border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--ds-color-transparent));
 }

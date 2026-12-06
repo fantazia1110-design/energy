@@ -20,7 +20,7 @@ export { Card, CardShell, FormCard, FormFooter, StatCard, RMTableCard } from '@/
 export { Badge, StatusBadge, RMStatusPill, CurrencyBadge, UnitBadge, TONES } from '@/design/primitives/Badge';
 
 /* ——— الحقول ——— */
-export { default as Input, TextField } from '@/design/primitives/field/TextField';
+export { default as Input, default as TextField } from '@/design/primitives/field/TextField';
 export { default as Select } from '@/design/primitives/field/Select';
 export { default as NumberField } from '@/design/primitives/field/NumberField';
 export { default as AutoGrowTextarea } from '@/design/primitives/field/AutoGrowTextarea';

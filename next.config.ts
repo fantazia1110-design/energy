@@ -5,6 +5,12 @@ const isStaticExport = process.env.STATIC_EXPORT === "true";
 const baseConfig: NextConfig = {
   /** يفضح بادئة البناء للمتصفح — كل مسار صورة محلي ياخدها من مكان واحد */
   env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
+  /**
+   * أصول التطوير (HMR / webpack) تُطلب من مضيف المعاينة الخارجي لا من localhost.
+   * بدون هذا السطر يمنع Next الوصول «cross-origin» فتتعطّل حزمة العميل
+   * ولا تعمل أزرار الصفحة الرئيسية. خاص بالتطوير فقط — لا أثر في الإنتاج.
+   */
+  allowedDevOrigins: ['*.e2b.app', '*.arena.app', 'localhost', '127.0.0.1'],
   transpilePackages: ['@imgly/background-removal'],
 /**
    * ?????? watcher ?? ??????? ? ?????? ????? ???????? ?????? ??????.

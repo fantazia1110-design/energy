@@ -22,7 +22,6 @@
   --sizing-small-font-size: var(--fs-r85);
   --sizing-button-height: 2.75rem;
   --sizing-field-height: 3rem;
-  --sizing-sidebar-width: 300px;
   --sizing-table-cell-py: calc(0.75rem * var(--density));
   --sizing-modal-max-width: 36rem;
   --sizing-touch: 44px;

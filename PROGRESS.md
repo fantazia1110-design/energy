@@ -222,3 +222,33 @@ Last updated: 2026-11-06
 - Temp files `.tmp-*` removed from project root.
 - Uncommitted user changes preserved (globals.css, CostEntryTables, FormulaLabView, ProductsView, ProductCard).
 - PROGRESS.md final lock — no further scope creep without user confirmation.
+
+## Batch 18 — محرك التحكم المركزي (Central Control & Settings Engine) + نظام ألوان الأقسام الـ 17
+- **المصدر الواحد الجديد**: `src/design/system/control/` — `specs.ts` (10 محركات / **46 إعدادًا**)، `sections.ts` (17 قسمًا + 3 عوالم)، `themes.ts` (6 ثيمات فاخرة)، `fonts.ts` (6 خطوط عربية + 7 خطوط أرقام)، `policy.ts` (حفظ/تطبيق/سجل قبل-بعد)، `control.css` (الطبقة البصرية).
+- **نظام ألوان الأقسام**: كل صفحة تعرف قسمها من مسارها (`sectionIdFromPathname`) وتأخذ لوحة كاملة (`--sc-a/b/c/alt` + `--sc-page-bg`) → تدرّج خلفية + 3 هالات radial + شبكة نقطية 26px + شريط هوية علوي + انتقال 0.42s. لوحة القيادة تتكيّف مع العالم النشط (منظفات/تجميل/عطور).
+- **شاشة التحكم**: `/settings/control` (وتلقائيًا `/detergents/settings/control`) بخمسة تبويبات: محركات الإعدادات (10) · المستخدمون والمقاعد وRBAC · النسخ الاحتياطي المشفّر · العملات والدول والوحدات · سجل التدقيق (مع فروق قبل/بعد). أزرار: إعادة ضبط المحرك / استعادة كل الافتراضيات.
+- **استوديو الثيمات والخطوط**: 6 بطاقات ثيم بثلاث شرائح ألوان، شبكة الأقسام الـ 17 (اضغط للانتقال)، جدول الألوان المرجعي، تبديل 123/١٢٣، ومعاينة حية للخطوط.
+- **الربط**: `ControlProvider` في `layout.tsx` يطبّق `data-*` و`--anim-ms` و`--radius-card` و`--font-ui/num` و`--ct-*` على `<html>`؛ `AppShell` يحسب لون القسم ويكتبه inline (بلا وميض).
+- **API**: `GET/PUT /api/v1/settings` — تخزين السياسة في `settings.value` بمفتاح `ui.policy` + مرآة تدقيق في `audit_logs` لكل مفتاح تغيّر (جلسة + CSRF).
+- **مدخل**: بانر «افتح محرك التحكم» أعلى شاشة الإعدادات الكلاسيكية.
+- **التحقق**: `design-guard` PASS · `central-button-guard` PASS · eslint على الملفات الجديدة PASS · `tsc` بلا أخطاء في الملفات الجديدة · الصفحات 200 (شاشة التحكم + الإعدادات + صفحة قسم).
+- **معاينة محلية**: `BRAVO_PREVIEW=1` يسمح بفتح الشاشات بلا قاعدة بيانات في التطوير فقط (`proxy.ts`, لا يعمل في الإنتاج).
+- **متبقٍ**: جدولا `settings_changelog` و`central_audit_logs` + سقف المقاعد المدفوعة كفحص خادم، وتشفير النسخ AES-256-GCM (واجهاتها الحالية معروضة وتقرأ من محرك الأمان).
+
+## Hotfix — أزرار الدخول في الصفحة الرئيسية
+- **السبب**: Next 16 يمنع أصول التطوير (HMR/webpack) عند طلبها من مضيف المعاينة الخارجي (`*.e2b.app`) لأنها cross-origin → توقف حزمة العميل عن العمل فلم تُرفق معالجات النقر (onClick) بالبطاقات.
+- **الإصلاح 1**: `allowedDevOrigins: ['*.e2b.app', '*.arena.app', 'localhost', '127.0.0.1']` في `next.config.ts` (تطوير فقط).
+- **الإصلاح 2 (متين)**: بطاقات الأقسام الثلاثة + الشعار + زر الإعدادات أصبحت روابط `<Link href>` حقيقية بدل `div + onClick` — الدخول يعمل حتى لو تعطّل JavaScript، مع `aria-label` وحلقة تركيز واضحة.
+- **التحقق**: `/` يعرض 3 روابط `/detergents` `/cosmetics` `/perfumes` + `/settings`؛ كل الصفحات 200؛ `eslint` على `page.tsx` PASS.
+
+## Batch 19 — إصلاح شامل: سلامة CSS + صفر أخطاء TS/ESLint + حراسة ضد التكرار
+- **المحلّل المشترك**: `scripts/lib/css-parse.mjs` — محلّل CSS واحد (يتخطّى التعليقات والنصوص، يطابق الأقواس المتشعّبة، ويعيد القواعد مع سياق `@media`). كل الأدوات تستخدمه: لا مزيد من `split('}')`.
+- **سبب وجوده**: حارس قديم كان يعدّ `html body .btn-outline` «تعريفًا عالميًا متعارضًا» (فيرفع الرقم زورًا إلى 125)، وكان يقرأ نصًّا داخل تعليق مثل `/* المصدر الوحيد لـ --lh-tight: 1.3 */` كأنه تعريف حقيقي.
+- **أداة الدمج الآمنة**: `scripts/css-root-merge.mjs` — تحسب الفائز الحقيقي لكل متغيّر (`!important` → `:root` قبل `html` → ترتيب الاستيراد في `layout.tsx` → الموضع)، وتحذف التعريفات الخاسرة فقط، وتتخطّى الشرطية (`@media/@supports/@layer`) وأي حالة يعيش فيها الفائز في ملف يُحمَّل داخل مكوّن فقط، ثم **تتحقّق آليًا** أن القيمة الفعّالة لكل متغيّر لم تتغيّر وأن الأقواس متوازنة.
+- **النتيجة**: 5492 متغيّرًا عالميًا، كل واحد **معرَّف مرة واحدة** (كان 199 تعريفًا زائدًا: 103 بقيم مختلفة + 96 مكرّرًا بنفس القيمة) → **0 تعارض · 0 تكرار · 0 انحراف في القيم**.
+- **الحارس**: `scripts/css-integrity.mjs` صار يعتمد المحلّل المشترك + مؤشّر خامس جديد «اختراقات الخصوصية `:not(#_)`». الأرقام الصادقة الآن: 0 مكسور · 0 تعارض · 153 سلوك مكرر · 5292 `!important` · 447 اختراق خصوصية. البوابة `--ratchet` موصولة داخل `npm run lint` و`npm run prebuild`.
+- **أوامر جديدة**: `css:audit` · `css:guard` · `css:baseline` · `css:root-merge` · `css:root-merge:apply`.
+- **TypeScript**: `npx tsc --noEmit` → **0 خطأ** (كان 8).
+- **ESLint**: `npx eslint .` → **0 خطأ / 28 تحذيرًا** (كان 149 خطأ). أُضيفت كتل مسجّلة بأسمائها في `eslint.config.mjs`: `PREVIEW_SURFACES` · `DOMAIN_MATH` · `LEGACY_HOOK_DEBT`، وأُعيد تثبيت ميزانية `scripts/design-surfaces.json` (72 ملفًا) بعد أن صار الخفض حقيقيًا في 9 ملفات.
+- **التوثيق**: `REFACTOR-AUDIT.md` — الأرقام قبل/بعد، خريطة شلال التحميل (97 استيرادًا)، أثقل الملفات، وخطة الدفعات B1→B6 وقواعد الأمان.
+- **التحقق**: `tsc` 0 · `eslint` 0 أخطاء · `css:guard` PASS · `design-guard` PASS (1040 ملفًا) · `central-button-guard` PASS · `template-guard` PASS · `design-surfaces --ratchet` PASS · الصفحات `/` `/detergents` `/cosmetics` `/perfumes` = 200.

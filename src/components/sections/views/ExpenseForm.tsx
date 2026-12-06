@@ -267,7 +267,7 @@ export default function ExpenseForm({
               <Field label="القسم" required hint="اختار القسم الأول عشان نحمل تصنيفات المصروف بتاعته">
                 <Select
                   placeholder="اختار القسم"
-                  options={SECTION_IDS.map((sid) => ({ value: sid, label: SECTIONS[sid].label }))}
+                  options={SECTION_IDS.map((sid) => ({ value: sid, label: SECTIONS[sid].name }))}
                   value=""
                   onChange={(v) => setSection(v as SectionId)}
                 />

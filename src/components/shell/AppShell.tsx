@@ -19,6 +19,8 @@ import { usePathname } from 'next/navigation';
 import React, { Suspense, useEffect, useMemo } from 'react';
 import TemplatesSidebar from './TemplatesSidebar';
 import { useDesign } from '@/components/providers/DesignProvider';
+import { useControl } from '@/design/control/ControlProvider';
+import { getSectionTheme, sectionIdFromPathname } from '@/design/system/control/sections';
 
 /**
  * غلاف التطبيق - يبدّل القائمة الجانبية تلقائياً حسب المسار:
@@ -35,6 +37,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isTemplates = pathname === '/templates';
   const section = getSectionFromPathname(pathname);
   const design = useDesign();
+  const { policy } = useControl();
 
   /* ألوان الصفحة على مستوى التطبيق كله. كل القيم من المصدر الموحد
      src/config/sections.ts — لا تُكتب هنا أي قيمة لون.
@@ -47,6 +50,38 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
      نكتبها على <html> أيضاً لأن الـportal (الإشعارات) يقع على
      document.body خارج الحاوية. */
+  /* ── هوية القسم الكاملة (17 قسمًا) — مصدرها الواحد control/sections.ts ──
+     تُكتب كمتغيرات CSS على <html> و<div> الحاوية، فتأخذ الصفحة كلها لونها:
+     خلفية متدرجة + 3 هالات + شبكة نقطية + شريط هوية (control.css). */
+  const sectionTheme = useMemo(() => {
+    const worldId = pathname.split('/').filter(Boolean)[0] ?? '';
+    const base = getSectionTheme(sectionIdFromPathname(pathname), worldId);
+    const overrides: Record<string, string> = {
+      detergents: 'deptColorDetergents',
+      cosmetics: 'deptColorCosmetics',
+      perfumes: 'deptColorPerfumes',
+      inventory: 'deptColorInventory',
+      manufacturing: 'deptColorManufacturing',
+      accounting: 'deptColorAccounting',
+    };
+    const key = overrides[base.id];
+    const cell = key ? policy.theme?.[key] : undefined;
+    const accent = cell?.enabled !== false && typeof cell?.value === 'string' ? (cell.value as string) : base.accent;
+    return { ...base, accent: accent || base.accent };
+  }, [pathname, policy.theme]);
+
+  const sectionVars = useMemo(
+    () => ({
+      '--sc-a': sectionTheme.accent,
+      '--sc-b': sectionTheme.accentBright,
+      '--sc-c': sectionTheme.accentDeep,
+      '--sc-alt': sectionTheme.accentAlt,
+      '--sc-page-bg': sectionTheme.bgBase,
+      '--sc-id': sectionTheme.id,
+    }),
+    [sectionTheme],
+  );
+
   const vars = useMemo(() => {
     const moduleKey = moduleKeyFromPathname(pathname);
     const designMod = moduleKey ? design.active.modules[moduleKey] : undefined;
@@ -59,8 +94,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const pattern = sectionPattern(moduleKey ?? section?.id, (finalMod['--sc'] as string) || (section?.color ?? FALLBACK_SECTION_COLOR));
     /* --sc-on: لون نص مقروء فوق لون القسم (للأزرار المصبوغة لون القسم) */
     const scOn = pickOnColor((finalMod['--sc'] as string) || resolved['--sc'] as string);
-    return { ...resolved, '--section-pattern': pattern, '--sc-on': scOn };
-  }, [section, pathname, design.active]);
+    return { ...resolved, '--section-pattern': pattern, '--sc-on': scOn, ...sectionVars };
+  }, [section, pathname, design.active, sectionVars]);
 
   useEffect(() => {
     const root = document.documentElement;

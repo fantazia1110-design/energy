@@ -633,6 +633,19 @@ export default function SettingsView() {
     <div data-section="settings" className="form-tinted" style={moduleCssVars('settings')}>
       <PageHeader icon={<Settings />} title={t('settings.title')} subtitle="إدارة إعدادات النظام" />
       <div className="space-y-6">
+        {/* مدخل محرك التحكم المركزي — 10 محركات / 46 إعدادًا / 17 قسمًا بلون كامل */}
+        <div className="cc-entry-banner">
+          <div className="cc-entry-copy">
+            <strong>محرك التحكم المركزي (10 محركات)</strong>
+            <span>
+              الثيمات الستة، ألوان الأقسام الـ 17، استوديو الخطوط، الحركة والمؤثرات، الجداول، والعملات —
+              في شاشة واحدة.
+            </span>
+          </div>
+          <Button href="/settings/control" variant="primary" size="sm" icon={<Palette size={15} />}>
+            افتح محرك التحكم
+          </Button>
+        </div>
       <StatRow>
         <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
         <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />

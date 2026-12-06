@@ -32,7 +32,7 @@
     "restart": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && eslint .",
+    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && eslint . && node scripts/css-integrity.mjs --ratchet",
     "lint:scope": "node scripts/central-button-guard.mjs && node scripts/lint-scope.mjs",
     "buttons:guard": "node scripts/central-button-guard.mjs",
     "agents:parallel": "node scripts/agents-parallel.mjs",
@@ -81,9 +81,14 @@
     "centralization:guard:prune": "node scripts/centralization-guard.mjs --prune",
     "centralization:guard:update": "node scripts/centralization-guard.mjs --update --approve-new",
     "centralization:guard:strict": "node scripts/centralization-guard.mjs --strict",
-    "prebuild": "node scripts/design-guard.mjs",
+    "prebuild": "node scripts/design-guard.mjs && node scripts/css-integrity.mjs --ratchet",
     "design:centralize": "node scripts/design-centralize.mjs && node scripts/design-centralize-sizes.mjs",
-    "templates:guard": "node scripts/template-guard.mjs"
+    "templates:guard": "node scripts/template-guard.mjs",
+    "css:audit": "node scripts/css-integrity.mjs",
+    "css:baseline": "node scripts/css-integrity.mjs --update",
+    "css:guard": "node scripts/css-integrity.mjs --ratchet",
+    "css:root-merge": "node scripts/css-root-merge.mjs",
+    "css:root-merge:apply": "node scripts/css-root-merge.mjs --apply"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

@@ -26,6 +26,9 @@ const SECTION_SCOPED_SEGMENTS = new Set([
 ]);
 
 async function checkPermission(request: NextRequest): Promise<NextResponse | null> {
+  /* وضع المعاينة المحلي فقط: يسمح بفتح الشاشات بدون قاعدة بيانات أثناء التطوير.
+     لا يعمل في الإنتاج إطلاقًا (NODE_ENV=production). */
+  if (process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW === '1') return null;
   const { pathname, origin } = request.nextUrl;
   const isApi = pathname.startsWith('/api/');
   if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health')) return null;

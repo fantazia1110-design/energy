@@ -37,12 +37,10 @@
   --02typographybuttonscards-c-16a34a: var(--p-16a34a);
   --02typographybuttonscards-rgba-255-255-255-0-16: var(--p-rgba-255-255-255-0-16);
   --02typographybuttonscards-rgba-255-255-255-0-55: var(--p-rgba-255-255-255-0-55);
-  --02typographybuttonscards-rgba-255-255-255-0-9: var(--p-rgba-255-255-255-0-9);
   --02typographybuttonscards-rgba-0-0-0-0-5: var(--p-rgba-0-0-0-0-5);
   --02typographybuttonscards-rgba-255-255-255-0-34: var(--p-rgba-255-255-255-0-34);
   --02typographybuttonscards-rgba-255-255-255-0-95: var(--p-rgba-255-255-255-0-95);
   --02typographybuttonscards-rgba-255-255-255-0-35: var(--p-rgba-255-255-255-0-35);
-  --02typographybuttonscards-rgba-255-255-255-0-8: var(--p-rgba-255-255-255-0-8);
   --02typographybuttonscards-rgba-255-255-255-0-8: var(--p-rgba-255-255-255-0-8);
   --02typographybuttonscards-rgba-255-255-255-1: var(--p-rgba-255-255-255-1-2);
   --02typographybuttonscards-rgba-255-255-255-0-9: var(--p-rgba-255-255-255-0-9);
@@ -165,7 +163,6 @@
   --05overlayscards-c-64748b: var(--p-64748b);
   --05overlayscards-rgba-255-255-255-0-88: var(--p-rgba-255-255-255-0-88);
   --05overlayscards-rgba-0-0-0-0-25: var(--p-rgba-0-0-0-0-25);
-  --05overlayscards-rgba-255-255-255-0-9: var(--p-rgba-255-255-255-0-9);
   --05overlayscards-rgba-255-255-255-0-95: var(--p-rgba-255-255-255-0-95);
   --05overlayscards-rgba-0-0-0-0-5: var(--p-rgba-0-0-0-0-5);
   --05overlayscards-c-e2e8f0: var(--p-e2e8f0);
@@ -192,7 +189,6 @@
   --04tablesstatsshell-c-bfdbfe: var(--p-bfdbfe);
   --04tablesstatsshell-c-bbf7d0: var(--p-bbf7d0);
   --04tablesstatsshell-c-15803d: var(--p-15803d);
-  --04tablesstatsshell-rgba-255-255-255-0-95: var(--p-rgba-255-255-255-0-95);
   --04tablesstatsshell-rgba-248-250-252-0-95: var(--p-rgba-248-250-252-0-95);
   --04tablesstatsshell-rgba-255-255-255-0-8: var(--p-rgba-255-255-255-0-8);
   --04tablesstatsshell-rgba-59-130-246-0-08: var(--p-rgba-59-130-246-0-08);
@@ -269,7 +265,6 @@
   --formulatables-c-f59e0b: var(--p-f59e0b);
   --formulatables-rgba-255-255-255-0-4: var(--p-rgba-255-255-255-0-4);
   --formulatables-c-d97706: var(--p-d97706);
-  --formulatables-rgba-255-255-255-0-45: var(--p-rgba-255-255-255-0-45);
   --formulatables-c-b45309: var(--p-b45309);
   --formulatables-rgba-255-255-255-0-5: var(--p-rgba-255-255-255-0-5);
   --formulatables-c-fbbf24: var(--p-fbbf24);
@@ -323,6 +318,7 @@
   /* src/design/components.css */
   --components-rgba-255-255-255-0-8: var(--p-rgba-255-255-255-0-8);
   --components-c-0f172a: var(--p-0f172a);
+  --components-c-2563eb: var(--p-2563eb);
   --components-c-cbd5e1: var(--p-cbd5e1);
   --components-c-64748b: var(--p-64748b);
   --components-c-dc2626: var(--ds-color-red-600);

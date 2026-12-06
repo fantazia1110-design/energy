@@ -121,11 +121,14 @@ import '../design/system/form-system.css';
    (خامل/وقوف/ضغط/تركيز/تعطيل) لكل الأزرار، وأزرار الخطر حمرا بالكامل.
    لا يمس صف أزرار الترويسة العلوية (header-row.css). */
 import '../design/system/buttons-unified.css';
+/* محرك التحكم المركزي: طبقة ألوان الأقسام وشاشة الإعدادات — آخر طبقة بصرية. */
+import '../design/system/control/control.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
 import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { DesignProvider } from '@/components/providers/DesignProvider';
+import { ControlProvider } from '@/design/control/ControlProvider';
 import ToastProvider from '@/design/primitives/feedback/Toast';
 import ClientVersionSync from '@/components/providers/ClientVersionSync';
 
@@ -152,7 +155,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-section-theming="on" data-ambient="on" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <link
@@ -164,11 +167,13 @@ export default function RootLayout({
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>
-            <ToastProvider>
-              <AppShell>
-                {children}
-              </AppShell>
-            </ToastProvider>
+            <ControlProvider>
+              <ToastProvider>
+                <AppShell>
+                  {children}
+                </AppShell>
+              </ToastProvider>
+            </ControlProvider>
           </DesignProvider>
         </SettingsProvider>
       </body>

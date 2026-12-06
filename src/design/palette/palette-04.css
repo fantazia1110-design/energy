@@ -46,12 +46,10 @@
 
   /* Pricing wizard (17-pricing-wizard.css) */
   --pwz-c-f0d9a8: var(--p-f0d9a8);
-  --pwz-rgba-249-115-22-65: var(--p-rgba-249-115-22-65);
   --pwz-rgba-255-255-255-9: var(--p-rgba-255-255-255-9);
   --pwz-c-9a3412: var(--p-9a3412);
   --pwz-c-fed7aa: var(--p-fed7aa);
   --pwz-c-ffedd5: var(--p-ffedd5);
-  --pwz-rgba-249-115-22-45: var(--p-rgba-249-115-22-45);
   --pwz-rgba-255-255-255-82: var(--p-rgba-255-255-255-82);
   --pwz-c-78350f: var(--p-78350f);
   --pwz-rgba-249-115-22-8: var(--p-rgba-249-115-22-8);
@@ -61,7 +59,6 @@
   --pwz-c-a7f3d0: var(--p-a7f3d0);
   --pwz-c-ecfdf5: var(--p-ecfdf5);
   --pwz-c-065f46: var(--p-065f46);
-  --pwz-rgba-255-255-255-8: var(--p-rgba-255-255-255-8);
   --pwz-c-d1fae5: var(--p-d1fae5);
   --pwz-c-6ee7b7: var(--p-6ee7b7);
   --pwz-c-047857: var(--p-047857);
@@ -126,20 +123,17 @@
   --pwz-rgba-249-115-22-45: var(--p-rgba-249-115-22-45);
   --pwz-rgba-249-115-22-65: var(--p-rgba-249-115-22-65);
   --pwz-rgba-255-255-255-6: var(--p-rgba-255-255-255-6);
-  --pwz-rgba-249-115-22-55: var(--p-rgba-249-115-22-55);
   --pwz-rgba-255-255-255-38: var(--p-rgba-255-255-255-38);
   --pwz-rgba-146-64-14-68: var(--p-rgba-146-64-14-68);
   --pwz-rgba-255-255-255-42: var(--p-rgba-255-255-255-42);
   --pwz-rgba-249-115-22-5: var(--p-rgba-249-115-22-5);
   --pwz-rgba-249-115-22-4: var(--p-rgba-249-115-22-4);
-  --pwz-rgba-255-255-255-55: var(--p-rgba-255-255-255-55);
   --pwz-rgba-249-115-22-55: var(--p-rgba-249-115-22-55);
   --pwz-rgba-249-115-22-25: var(--p-rgba-249-115-22-25);
   --pwz-rgba-255-255-255-8: var(--p-rgba-255-255-255-8);
   --pwz-rgba-120-53-15-3: var(--p-rgba-120-53-15-3);
   --pwz-rgba-255-255-255-45: var(--p-rgba-255-255-255-45);
   --pwz-rgba-22-163-74-35: var(--p-rgba-22-163-74-35);
-  --pwz-rgba-255-255-255-7: var(--p-rgba-255-255-255-7);
   --pwz-c-14532d: var(--p-14532d);
   --pwz-rgba-21-128-61-6: var(--p-rgba-21-128-61-6);
   --pwz-rgba-255-255-255-75: var(--p-rgba-255-255-255-75);
@@ -229,7 +223,6 @@
   --prc-rgba-120-53-15-46: var(--p-rgba-120-53-15-46);
   --prc-rgba-120-53-15-7: var(--p-rgba-120-53-15-7);
   --prc-c-e6d3a8: var(--p-e6d3a8);
-  --prc-rgba-255-255-255-35: var(--p-rgba-255-255-255-35);
   --prc-c-3f2d10: var(--p-3f2d10);
   --prc-c-fffdf7: var(--p-fffdf7);
   --prc-c-1f2937: var(--p-1f2937);
@@ -281,13 +274,11 @@
   --prc-rgba-251-191-36-7: var(--p-rgba-251-191-36-7);
   --prc-rgba-21-128-61-8: var(--p-rgba-21-128-61-8);
   --prc-rgba-255-255-255-0-7: var(--p-rgba-255-255-255-0-7);
-  --prc-rgba-255-255-255-0-4: var(--p-rgba-255-255-255-0-4);
   --prc-rgba-120-53-15-0-9: var(--p-rgba-120-53-15-0-9);
   --prc-rgba-120-53-15-0-8: var(--p-rgba-120-53-15-0-8);
   --prc-rgba-255-255-255-0-6: var(--p-rgba-255-255-255-0-6);
   --prc-rgba-0-0-0-0-35: var(--p-rgba-0-0-0-0-35);
   --prc-rgba-0-0-0-0-7: var(--p-rgba-0-0-0-0-7);
-  --prc-rgba-255-255-255-4: var(--p-rgba-255-255-255-4);
   --prc-rgba-20-83-45-0-9: var(--p-rgba-20-83-45-0-9);
   --prc-c-f87171: var(--p-f87171);
   --prc-rgba-127-29-29-0-9: var(--p-rgba-127-29-29-0-9);

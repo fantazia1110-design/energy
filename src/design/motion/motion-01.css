@@ -396,6 +396,20 @@ html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
 }
 
 /* ——— Landing page (page.tsx) ——— */
+/* بطاقات الدخول روابط حقيقية (<a>) — نمنع تنسيق الروابط الافتراضي */
+a.bravo-landing-section,
+a.si-hpg-15,
+a.si-hpg-17 {
+  text-decoration: none;
+  color: inherit;
+}
+a.bravo-landing-section:focus-visible,
+a.si-hpg-15:focus-visible,
+a.si-hpg-17:focus-visible {
+  outline: 2px solid var(--lc-color, var(--primary));
+  outline-offset: 2px;
+}
+
 .bravo-landing-section {
   border: 2.5px solid var(--mot-c-e2e8f0);
   box-shadow: 0 6px 24px -4px var(--mot-rgba-0-0-0-0-08);

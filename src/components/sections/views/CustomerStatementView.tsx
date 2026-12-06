@@ -12,6 +12,7 @@ import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { getLocalizedName } from '@/lib/localization';
+import { formatNumber } from '@/lib/display-format';
 import { formatDate } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';

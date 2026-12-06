@@ -1,0 +1,170 @@
+'use client';
+
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  CONTROL_EVENT,
+  applyFontSelection,
+  applyPolicy,
+  applySectionTheming,
+  mergePolicy,
+  readChangeLog,
+  readFontSelection,
+  readPolicy,
+  readSectionTheming,
+  resetAllPolicy,
+  resetEnginePolicy,
+  setSetting,
+  writeFontSelection,
+  writePolicy,
+  writeSectionTheming,
+  type ChangeLogEntry,
+  type FontSelection,
+} from '@/design/system/control/policy';
+import { buildDefaultPolicy } from '@/design/system/control/policy';
+import type { EngineId, SettingState, UiPolicy } from '@/design/system/control/types';
+import { fetchServerPolicy, initControlSync } from '@/lib/control-sync';
+
+interface ControlContextValue {
+  /** السياسة الكاملة (كل المحركات). */
+  policy: UiPolicy;
+  /** خط الواجهة + خط الأرقام. */
+  fonts: FontSelection;
+  /** هل طبقة ألوان الأقسام مفعّلة. */
+  sectionTheming: boolean;
+  /** آخر التغييرات (قبل/بعد). */
+  changelog: ChangeLogEntry[];
+  /** تعديل إعداد واحد. */
+  updateSetting: (engine: EngineId, key: string, patch: Partial<SettingState>) => void;
+  /** إعادة ضبط محرك. */
+  resetEngine: (engine: EngineId) => void;
+  /** استعادة كل الافتراضيات. */
+  resetAll: () => void;
+  /** تبديل خط. */
+  setFont: (kind: 'ui' | 'num', id: string) => void;
+  /** تشغيل/إيقاف ألوان الأقسام. */
+  toggleSectionTheming: (on: boolean) => void;
+  /** إعادة قراءة السجل. */
+  refreshLog: () => void;
+}
+
+const ControlContext = createContext<ControlContextValue | null>(null);
+
+export function ControlProvider({ children }: { children: React.ReactNode }) {
+  const [policy, setPolicy] = useState<UiPolicy>(() => buildDefaultPolicy());
+  const [fonts, setFonts] = useState<FontSelection>({ ui: 'ibm_plex', num: 'inter' });
+  const [sectionTheming, setSectionTheming] = useState<boolean>(true);
+  const [changelog, setChangelog] = useState<ChangeLogEntry[]>([]);
+
+  /* أول تحميل: نقرأ من المتصفح ونطبّق فورًا */
+  useEffect(() => {
+    /* 1) نطبّق على المستند فورًا (نظام خارجي — لا يحتاج State). */
+    const loaded = readPolicy();
+    const loadedFonts = readFontSelection();
+    applyPolicy(loaded);
+    applyFontSelection(loadedFonts);
+    applySectionTheming(readSectionTheming());
+    /* 2) ثم نحدّث حالة React في مهمة لاحقة لتفادي إعادة الرسم المتسلسل
+       داخل الـ effect (قاعدة react-hooks/set-state-in-effect). */
+    const run = () => {
+      setPolicy(readPolicy());
+      setFonts(readFontSelection());
+      setSectionTheming(readSectionTheming());
+      setChangelog(readChangeLog());
+    };
+    const id = window.setTimeout(run, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  /* مزامنة الخادم: مصدر الحقيقة عند توفره، وإلا نكمل محليًا بهدوء. */
+  useEffect(() => {
+    initControlSync();
+    let cancelled = false;
+    const id = window.setTimeout(() => {
+      void fetchServerPolicy().then((serverPolicy) => {
+        if (cancelled || !serverPolicy) return;
+        writePolicy(serverPolicy);
+        applyPolicy(serverPolicy);
+        setPolicy(serverPolicy);
+      });
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, []);
+
+  /* أي تغيير في مكان آخر من التطبيق يُعيد المزامنة */
+  useEffect(() => {
+    const onChange = () => {
+      setPolicy(readPolicy());
+      setFonts(readFontSelection());
+      setSectionTheming(readSectionTheming());
+      setChangelog(readChangeLog());
+    };
+    window.addEventListener(CONTROL_EVENT, onChange);
+    return () => window.removeEventListener(CONTROL_EVENT, onChange);
+  }, []);
+
+  const updateSetting = useCallback((engine: EngineId, key: string, patch: Partial<SettingState>) => {
+    setPolicy((prev) => {
+      const next = setSetting(mergePolicy(prev), engine, key, patch);
+      writePolicy(next);
+      return next;
+    });
+  }, []);
+
+  const resetEngine = useCallback((engine: EngineId) => {
+    setPolicy((prev) => {
+      const next = resetEnginePolicy(mergePolicy(prev), engine);
+      writePolicy(next);
+      return next;
+    });
+  }, []);
+
+  const resetAll = useCallback(() => {
+    setPolicy((prev) => {
+      const next = resetAllPolicy(prev);
+      writePolicy(next);
+      return next;
+    });
+  }, []);
+
+  const setFont = useCallback((kind: 'ui' | 'num', id: string) => {
+    setFonts((prev) => {
+      const next: FontSelection = { ...prev, [kind]: id };
+      writeFontSelection(next);
+      return next;
+    });
+  }, []);
+
+  const toggleSectionTheming = useCallback((on: boolean) => {
+    writeSectionTheming(on);
+    setSectionTheming(on);
+  }, []);
+
+  const refreshLog = useCallback(() => setChangelog(readChangeLog()), []);
+
+  const value = useMemo<ControlContextValue>(
+    () => ({
+      policy,
+      fonts,
+      sectionTheming,
+      changelog,
+      updateSetting,
+      resetEngine,
+      resetAll,
+      setFont,
+      toggleSectionTheming,
+      refreshLog,
+    }),
+    [policy, fonts, sectionTheming, changelog, updateSetting, resetEngine, resetAll, setFont, toggleSectionTheming, refreshLog],
+  );
+
+  return <ControlContext.Provider value={value}>{children}</ControlContext.Provider>;
+}
+
+export function useControl(): ControlContextValue {
+  const ctx = useContext(ControlContext);
+  if (!ctx) throw new Error('useControl must be used inside <ControlProvider>');
+  return ctx;
+}

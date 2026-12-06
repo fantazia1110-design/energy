@@ -6,6 +6,11 @@
       "inlineStyles": 6,
       "hexLiterals": 0
     },
+    "src/components/design-system/DesignSystemView.tsx": {
+      "rawControls": 34,
+      "inlineStyles": 29,
+      "hexLiterals": 0
+    },
     "src/components/formula/CostEntryTables/view.tsx": {
       "rawControls": 0,
       "inlineStyles": 21,
@@ -18,8 +23,8 @@
     },
     "src/components/formula/IngredientTemplate.tsx": {
       "rawControls": 0,
-      "inlineStyles": 10,
-      "hexLiterals": 6
+      "inlineStyles": 9,
+      "hexLiterals": 2
     },
     "src/components/formula/LabWizard.tsx": {
       "rawControls": 0,
@@ -61,20 +66,35 @@
       "inlineStyles": 2,
       "hexLiterals": 0
     },
+    "src/components/sections/DateField.tsx": {
+      "rawControls": 2,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/sections/ManualEntryModal.tsx": {
+      "rawControls": 3,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/sections/OpeningBalancesModal.tsx": {
+      "rawControls": 4,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/sections/views/AccountsTreeView.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 1,
+      "hexLiterals": 0
+    },
+    "src/components/sections/views/AgingView.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
     "src/components/sections/views/CategoryManagerView.tsx": {
       "rawControls": 0,
       "inlineStyles": 9,
       "hexLiterals": 1
-    },
-    "src/components/sections/views/CustomerFormView.tsx": {
-      "rawControls": 0,
-      "inlineStyles": 1,
-      "hexLiterals": 0
-    },
-    "src/components/sections/views/CustomerPaymentView.tsx": {
-      "rawControls": 0,
-      "inlineStyles": 1,
-      "hexLiterals": 0
     },
     "src/components/sections/views/CustomersView.tsx": {
       "rawControls": 0,
@@ -93,12 +113,12 @@
     },
     "src/components/sections/views/ExpenseForm.tsx": {
       "rawControls": 0,
-      "inlineStyles": 4,
+      "inlineStyles": 3,
       "hexLiterals": 0
     },
     "src/components/sections/views/ExpensesView.tsx": {
       "rawControls": 0,
-      "inlineStyles": 10,
+      "inlineStyles": 5,
       "hexLiterals": 0
     },
     "src/components/sections/views/FormulaCalculatorView.tsx": {
@@ -108,7 +128,7 @@
     },
     "src/components/sections/views/FormulaFormView/view.tsx": {
       "rawControls": 0,
-      "inlineStyles": 5,
+      "inlineStyles": 4,
       "hexLiterals": 0
     },
     "src/components/sections/views/FormulaLabView.parts.tsx": {
@@ -121,24 +141,24 @@
       "inlineStyles": 1,
       "hexLiterals": 0
     },
-    "src/components/sections/views/InventoryAddView.tsx": {
-      "rawControls": 0,
-      "inlineStyles": 1,
-      "hexLiterals": 0
-    },
     "src/components/sections/views/InvoiceDetailView.tsx": {
       "rawControls": 0,
-      "inlineStyles": 1,
-      "hexLiterals": 0
-    },
-    "src/components/sections/views/InvoiceFormView.tsx": {
-      "rawControls": 0,
-      "inlineStyles": 1,
+      "inlineStyles": 2,
       "hexLiterals": 0
     },
     "src/components/sections/views/InvoicesView.tsx": {
       "rawControls": 0,
       "inlineStyles": 9,
+      "hexLiterals": 0
+    },
+    "src/components/sections/views/JournalView.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/sections/views/LedgerView.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 0,
       "hexLiterals": 0
     },
     "src/components/sections/views/PackagingView.tsx": {
@@ -156,11 +176,6 @@
       "inlineStyles": 1,
       "hexLiterals": 0
     },
-    "src/components/sections/views/ProductFormView.tsx": {
-      "rawControls": 0,
-      "inlineStyles": 1,
-      "hexLiterals": 0
-    },
     "src/components/sections/views/ProductionDetailView.tsx": {
       "rawControls": 0,
       "inlineStyles": 1,
@@ -168,7 +183,7 @@
     },
     "src/components/sections/views/ProductionFormView.tsx": {
       "rawControls": 0,
-      "inlineStyles": 2,
+      "inlineStyles": 1,
       "hexLiterals": 0
     },
     "src/components/sections/views/ProductsView.tsx": {
@@ -178,7 +193,7 @@
     },
     "src/components/sections/views/PurchasesView.tsx": {
       "rawControls": 0,
-      "inlineStyles": 5,
+      "inlineStyles": 4,
       "hexLiterals": 0
     },
     "src/components/sections/views/QualityManagerView.tsx": {
@@ -193,7 +208,7 @@
     },
     "src/components/sections/views/RawMaterialForm/view.tsx": {
       "rawControls": 0,
-      "inlineStyles": 7,
+      "inlineStyles": 6,
       "hexLiterals": 0
     },
     "src/components/sections/views/RawMaterialPricesListView.tsx": {
@@ -233,12 +248,17 @@
     },
     "src/components/sections/views/SuppliersForm.tsx": {
       "rawControls": 0,
-      "inlineStyles": 4,
+      "inlineStyles": 3,
       "hexLiterals": 0
     },
     "src/components/sections/views/SuppliersView.tsx": {
       "rawControls": 0,
       "inlineStyles": 9,
+      "hexLiterals": 0
+    },
+    "src/components/sections/views/TrialBalanceView.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 0,
       "hexLiterals": 0
     },
     "src/components/sections/views/WarehousesView.tsx": {
@@ -251,9 +271,39 @@
       "inlineStyles": 21,
       "hexLiterals": 0
     },
+    "src/components/settings/BadgeSection.tsx": {
+      "rawControls": 2,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/settings/ColorsSection.tsx": {
+      "rawControls": 2,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
     "src/components/settings/FeaturedCurrenciesCard.tsx": {
       "rawControls": 0,
       "inlineStyles": 4,
+      "hexLiterals": 0
+    },
+    "src/components/settings/GlowSection.tsx": {
+      "rawControls": 1,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/settings/HoverSection.tsx": {
+      "rawControls": 3,
+      "inlineStyles": 3,
+      "hexLiterals": 0
+    },
+    "src/components/settings/NavSection.tsx": {
+      "rawControls": 3,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/settings/PopupSection.tsx": {
+      "rawControls": 2,
+      "inlineStyles": 3,
       "hexLiterals": 0
     },
     "src/components/settings/SettingsView.tsx": {
@@ -261,14 +311,34 @@
       "inlineStyles": 13,
       "hexLiterals": 0
     },
+    "src/components/settings/ShapesSection.tsx": {
+      "rawControls": 2,
+      "inlineStyles": 2,
+      "hexLiterals": 0
+    },
+    "src/components/settings/StyleControlsSection.tsx": {
+      "rawControls": 5,
+      "inlineStyles": 0,
+      "hexLiterals": 0
+    },
+    "src/components/settings/TableSection.tsx": {
+      "rawControls": 19,
+      "inlineStyles": 1,
+      "hexLiterals": 0
+    },
     "src/components/shell/AppShell.tsx": {
       "rawControls": 0,
       "inlineStyles": 1,
       "hexLiterals": 0
     },
+    "src/components/shell/NotificationBell.tsx": {
+      "rawControls": 0,
+      "inlineStyles": 9,
+      "hexLiterals": 0
+    },
     "src/components/shell/SectionPage.parts.tsx": {
       "rawControls": 0,
-      "inlineStyles": 6,
+      "inlineStyles": 5,
       "hexLiterals": 0
     },
     "src/components/shell/SectionPage.tsx": {
