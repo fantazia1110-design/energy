@@ -362,3 +362,21 @@ Last updated: 2026-11-06
 - **`RoleComposer.tsx`**: نموذج إنشاء دور (اسم عربي + مفتاح لاتيني تلقائي من الاسم) + **شبكة 15 وحدة × 4 إجراءات** من نفس الكتالوج مع تحديد/إلغاء وحدة كاملة + عدّاد الصلاحيات + رسائل نجاح/خطأ مقروءة. تظهر في تبويب «المستخدمون والمقاعد وRBAC».
 - **الشكل**: `.cc-role-grid` / `.cc-role-module` / `.cc-role-head` / `.cc-role-perms` / `.cc-role-perm[data-on]` في `control.css`.
 - **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1047 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200.
+
+## Batch 32 — تدقيق المطابقة النهائي: الخطوط · 17 قسمًا · سجل التغييرات الدائم · مفاتيح التخزين
+- **استوديو الخطوط**: أُضيفت أسماء المواصفة `UI_FONT_PRESETS` (6) و`NUM_FONT_PRESETS` (7) كأسماء مرادفة لـ`UI_FONTS`/`NUM_FONTS` — **نفس الكائنات بلا أي نسخ**، فالعدّ مثبت: 6 + 7.
+- **تخصيص الـ17 قسمًا**: تحقق فعلي — `SECTION_THEMES` = **17** قسمًا بالضبط (dashboard · formulations · costing · inventory · manufacturing · qc · purchasing · sales · pos · partners · accounting · reports · courses · control_plane · sync_center · update_center · settings)، وشريحة الإحصاء في الشاشة تقرأ `SECTION_THEMES.length` ⇒ تعرض 17. العوالم الثلاثة (المنظفات/التجميل/العطور) منفصلة في `WORLD_SECTIONS` وتُعرض في الاستوديو كطبقة إضافية — **لا تغيير مطلوب**.
+- **`settings_changelog` بقى مكتوب فعليًا**: مسار `PUT /api/v1/settings` بيرصد `diffPolicy` (كان بيكتب `audit_logs` فقط) — دلوقتي بيكتب صفًا لكل مفتاح تغيّر في الجدول الجديد (engine · setting_key · old_value · new_value · actor · user_id) داخل `try/catch` حتى مايفشلش الحفظ لو الجدول لسه ما اتعملّه push.
+- **مفاتيح التخزين**: **لم تُغيَّر** أسماء أي مفتاح قائم بقصد — إعادة التسمية معناها ضياع إعدادات المستخدمين المحفوظة (سياسة، خطوط، عملات، أسعار، سجل تدقيق). الخريطة الحالية موثّقة هنا كنقطة مرجع:
+  | المفتاح | المحتوى |
+  |---|---|
+  | `bravo.control.policy.v1` | سياسة الواجهة كاملة (54 إعدادًا) |
+  | `bravo.control.changelog.v1` | سجل التغييرات المحلي (قبل/بعد) |
+  | `bravo.control.section-theming.v1` | مفتاح ألوان الأقسام |
+  | `bravo.control.view-prefs.v1` | تفضيل جدول/شبكة لكل قسم |
+  | `bravo.sessionStorage['bravo_settings_section']` | آخر قسم مفتوح في الإعدادات |
+  | `bravo_fx_history_v1` | لقطات أسعار الصرف (حتى 40) |
+  | `bravo_currencies_v1` | قائمة العملات وأسعارها |
+  | `bravo_program_currency_v1` | عملة البرنامج |
+  | `bravo_currencies_rates_refreshed_at_v1` | وقت آخر تحديث أسعار |
+- **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1047 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200 · `POST /api/v1/settings` 401 بلا جلسة.

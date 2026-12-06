@@ -111,6 +111,28 @@ export async function PUT(request: NextRequest) {
 
     /* مرآة التدقيق: سطر لكل مفتاح تغيّر (بحد أقصى 50 في الطلب الواحد). */
     const changes = diffPolicy(oldValue, body.policy).slice(0, 50);
+
+    /* سجل تغييرات الإعدادات الدائم (settings_changelog) — «قبل / بعد» لكل مفتاح. */
+    if (changes.length) {
+      try {
+        await db.insert(settingsChangelog).values(
+          changes.map((c) => {
+            const [engine, ...rest] = c.key.split('.');
+            return {
+              userId: session.userId,
+              engine: engine || 'system',
+              settingKey: rest.join('.') || c.key,
+              oldValue: { value: c.oldValue } as Record<string, unknown>,
+              newValue: { value: c.newValue } as Record<string, unknown>,
+              actor: 'policy_api',
+            };
+          }),
+        );
+      } catch (error) {
+        console.error('settings_changelog insert failed:', error);
+      }
+    }
+
     if (changes.length) {
       await db.insert(auditLogs).values(
         changes.map((c) => ({

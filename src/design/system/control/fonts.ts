@@ -25,6 +25,10 @@ export const NUM_FONTS: FontOption[] = [
   { id: 'mono', labelAr: 'JetBrains Mono', labelEn: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace', tracking: '-0.02em', google: 'JetBrains+Mono:wght@400;500;600' },
 ];
 
+/** أسماء المواصفة الرسمية للاستوديو: 6 إعدادات لخط الواجهة و7 لخط الأرقام. */
+export const UI_FONT_PRESETS: FontOption[] = UI_FONTS;
+export const NUM_FONT_PRESETS: FontOption[] = NUM_FONTS;
+
 export const DEFAULT_UI_FONT = 'ibm_plex';
 export const DEFAULT_NUM_FONT = 'inter';
 
