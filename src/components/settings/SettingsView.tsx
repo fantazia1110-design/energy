@@ -831,7 +831,7 @@ export default function SettingsView() {
 
           {activeSection === 'audit' && <AuditLogsView />}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />
