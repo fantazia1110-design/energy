@@ -1,6 +1,90 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { DEFAULT_POLICY_VALUES } from '@/design/system/control/runtime-defaults';
 
 const SECTION_PREFIXES = ['/detergents', '/cosmetics', '/perfumes'];
+
+/* ============================================================
+ * حد طلبات API — security_backup.apiRateLimitPerMin (افتراضي 240/دقيقة)
+ * ------------------------------------------------------------
+ * القيمة تُقرأ من محرك التحكم المركزي عبر `/api/v1/control/runtime` مرة كل دقيقة
+ * (نفس نمط الاستدعاء الداخلي المستخدم في فحص الصلاحيات)، فلا نلمس قاعدة البيانات
+ * من داخل البروكسي، وأي فشل ⇒ الافتراضي بهدوء بدل تعطيل الطلبات.
+ * ============================================================ */
+const API_RATE_WINDOW_MS = 60_000;
+const RUNTIME_CACHE_MS = 60_000;
+const RUNTIME_PATH = '/api/v1/control/runtime';
+const RATE_EXEMPT = new Set(['/api/health', RUNTIME_PATH, '/api/auth/can']);
+
+const apiBuckets = new Map<string, { count: number; start: number }>();
+let runtimeLimitCache: { at: number; limit: number } | null = null;
+
+async function apiLimitPerMin(origin: string): Promise<number> {
+  if (runtimeLimitCache && Date.now() - runtimeLimitCache.at < RUNTIME_CACHE_MS) return runtimeLimitCache.limit;
+  let limit: number = DEFAULT_POLICY_VALUES.apiRateLimitPerMin;
+  try {
+    const res = await fetch(`${origin}${RUNTIME_PATH}`, { cache: 'no-store' });
+    const json = (await res.json()) as { runtime?: { apiRateLimitPerMin?: number } };
+    const value = Number(json?.runtime?.apiRateLimitPerMin);
+    if (Number.isFinite(value) && value > 0) limit = Math.round(value);
+  } catch {
+    /* بلا خادم/قاعدة بيانات ⇒ الافتراضي */
+  }
+  /* تجاوز صريح من البيئة (نشر/اختبار) — الأولوية الأعلى. */
+  const override = Number(process.env.BRAVO_API_RATE_LIMIT);
+  if (Number.isFinite(override) && override >= 1) limit = Math.round(override);
+  runtimeLimitCache = { at: Date.now(), limit };
+  return limit;
+}
+
+function clientKey(request: NextRequest): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0]!.trim();
+  return request.headers.get('x-real-ip') || 'local';
+}
+
+function consumeApiQuota(key: string, limit: number, now: number) {
+  let bucket = apiBuckets.get(key);
+  if (!bucket || now - bucket.start >= API_RATE_WINDOW_MS) {
+    bucket = { count: 0, start: now };
+    apiBuckets.set(key, bucket);
+  }
+  bucket.count += 1;
+  if (apiBuckets.size > 4000) {
+    for (const [k, v] of apiBuckets) if (now - v.start >= API_RATE_WINDOW_MS) apiBuckets.delete(k);
+  }
+  return {
+    allowed: bucket.count <= limit,
+    limit,
+    used: bucket.count,
+    retryAfter: Math.max(1, Math.ceil((bucket.start + API_RATE_WINDOW_MS - now) / 1000)),
+  };
+}
+
+async function checkApiRate(request: NextRequest): Promise<NextResponse | null> {
+  const { pathname, origin } = request.nextUrl;
+  if (!pathname.startsWith('/api/')) return null;
+  if (RATE_EXEMPT.has(pathname)) return null;
+  if (process.env.BRAVO_API_RATE_LIMIT_OFF === '1') return null;
+  const limit = await apiLimitPerMin(origin);
+  const result = consumeApiQuota(clientKey(request), limit, Date.now());
+  if (result.allowed) return null;
+  return NextResponse.json(
+    {
+      success: false,
+      error: 'تم تجاوز حد الطلبات المسموح به في الدقيقة — حاول بعد لحظات',
+      limit: result.limit,
+      used: result.used,
+    },
+    {
+      status: 429,
+      headers: {
+        'Retry-After': String(result.retryAfter),
+        'X-RateLimit-Limit': String(result.limit),
+        'X-RateLimit-Remaining': '0',
+      },
+    },
+  );
+}
 
 const SECTION_SCOPED_SEGMENTS = new Set([
   'academy',
@@ -31,7 +115,7 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
   if (process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW === '1') return null;
   const { pathname, origin } = request.nextUrl;
   const isApi = pathname.startsWith('/api/');
-  if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health')) return null;
+  if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname === RUNTIME_PATH)) return null;
   if (!isApi && (pathname === '/login' || pathname === '/forbidden' || /\.[a-zA-Z0-9]+$/.test(pathname))) return null;
   if (!isApi && request.method !== 'GET') return null;
   try {
@@ -66,7 +150,11 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // فرض الصلاحيات (security.enforce): مغلق افتراضياً، والسؤال يُحسم في /api/auth/can
+  // حد الطلبات (security_backup.apiRateLimitPerMin) — قبل أي عمل آخر على /api/*
+  const throttled = await checkApiRate(request);
+  if (throttled) return throttled;
+
+  // فرض الصلاحيات (security.enforce): مغلق افتراضيًا، والسؤال يُحسم في /api/auth/can
   const denied = await checkPermission(request);
   if (denied) return denied;
 

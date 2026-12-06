@@ -27,6 +27,7 @@ import { DEFAULT_THEME_ID } from '@/design/system/control/themes';
 import { getNumberLocale, setNumberLocale } from '@/lib/number-format';
 import { DATE_FORMAT_EVENT } from '@/lib/display-format';
 import { fetchServerPolicy, initControlSync } from '@/lib/control-sync';
+import { initOfflineImages } from '@/lib/offline-images';
 
 interface ControlContextValue {
   /** السياسة الكاملة (كل المحركات). */
@@ -96,6 +97,8 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
   /* مزامنة الخادم: مصدر الحقيقة عند توفره، وإلا نكمل محليًا بهدوء. */
   useEffect(() => {
     initControlSync();
+    /* الصور بلا إنترنت (media.syncImagesOffline) — يقرأ الحالة من المحرك ويبثّها للـSW */
+    initOfflineImages();
     let cancelled = false;
     const id = window.setTimeout(() => {
       void fetchServerPolicy().then((serverPolicy) => {

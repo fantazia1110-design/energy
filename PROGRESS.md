@@ -474,3 +474,37 @@ Last updated: 2026-11-06
 | `badgeTone` · `pricing-totals` · `usePortalPopup` | `ref` ناقص · `input` كتبعية · `reposition` | `ref` ضمن التبعية · تفكيك الحقول · تعليق موثّق للتوابع التي تقرأ refs فقط |
 
 **النتيجة**: `npx eslint src` ⇒ **0 مشاكل** (كان 28) · `tsc` 0 · كل البوابات ✓ · المسارات `/` `/detergents` `/accounting/{journal,trial-balance,ledger,aging,balance-sheet,income-statement}` **200**.
+
+## Batch 38 — آخر 4 مفاتيح «بنية تحتية» بقت مربوطة فعليًا بالمحرك
+**الهدف**: مفيش إعداد في الـ54 بدون أثر حقيقي. الأربعة اللي كانوا «غير مطبّقين» اتنفّذوا واحد واحد، وكل واحد ليه دليل تشغيل.
+
+### 1) `security_backup.apiRateLimitPerMin` — حد طلبات API (240/دقيقة افتراضيًا)
+- **`src/app/api/v1/control/runtime/route.ts`** (جديد): يقرأ السياسة من `settings['ui.policy']` ويُرجع القيم التشغيلية (`apiRateLimitPerMin` · `autoBackupFrequency` · `encryptBackupsAes256` · `syncImagesOffline`) — أي فشل ⇒ افتراضيات المواصفة.
+- **`src/proxy.ts`**: محدِّد معدل داخل البروكسي بنافذة دقيقة لكل IP، القيمة تتبعه من المحرك مع كاش 60 ثانية (بدون لمس قاعدة البيانات من البروكسي)، + تجاوز `BRAVO_API_RATE_LIMIT` وإيقاف `BRAVO_API_RATE_LIMIT_OFF=1`.
+- **الإثبات**: بخادم `BRAVO_API_RATE_LIMIT=3` ⇒ `500 500 500 429 429` مع `Retry-After: 59` و`X-RateLimit-Limit: 3`.
+- المسارات المستثناة: `/api/health` · `/api/v1/control/runtime` · `/api/auth/can` (استدعاءات داخلية للبروكسي نفسه).
+
+### 2) `media.syncImagesOffline` — صور تعمل بلا إنترنت (Service Worker)
+- **`public/sw.js`** (جديد): كاش صور دائم (600 سجل كحد أقصى)، استراتيجية «كاش أولًا + تحديث صامت»، تسخين مسبق للصور الظاهرة، ولا يلمس أي طلب غير صورة.
+- **`src/lib/offline-images.ts`** (جديد): تسجيل الـSW مرة واحدة، بثّ حالة المحرك عبر `postMessage`، وتسخين الصور عند `CONTROL_EVENT`/`online`/بعد أول رسم. الإيقاف من المحرك يوقف الاعتراض فورًا.
+- مربوط في **`ControlProvider`** بجوار `initControlSync`.
+
+### 3) `autoBackupFrequency` + `encryptBackupsAes256` — النسخ الاحتياطي
+- **`scripts/control-policy.mjs`** (جديد): قراءة `settings['ui.policy']` من السكربتات عبر `pg` (بدون قاعدة بيانات ⇒ افتراضيات المواصفة).
+- **`scripts/backup-core.mjs`**: تشفير **AES-256-GCM** لكل blob (`BRVB1` + IV12 + tag16 + ciphertext)، مفتاح 64 hex من `BRAVO_BACKUP_KEY`/`BRAVO_BACKUP_KEY_FILE` أو `config/backup.key` تلقائيًا بصلاحية `0600`، **وقراءة البLOBات القديمة غير المشفّرة زي ما هي**.
+- **`scripts/backup-watch.mjs`**: التكرار من المحرك (`hourly/daily/weekly`) مع تجاوز `BRAVO_BACKUP_SNAP_MS` ثم `BRAVO_BACKUP_FREQUENCY`، ويضبط التشفير من المحرك ويطبع مصدر القيمة عند الإقلاع.
+- **الإثبات**: `[backup] encryption: AES-256-GCM (default)` + `[backup] snapshot interval: 1440 min (daily)`، وملف الـblob مدقّة أوّل 5 بايت = `B R V B 1`.
+
+### 4) `permissions_workflow.flagOfflineThresholdConflicts` — تعارض حدود المخزون دون إنترنت
+- **`src/lib/offline-thresholds.ts`** (جديد): يسجّل كل صنف عند/تحت الحد الأدنى أثناء انقطاع الشبكة (بلا تكرار، سقف 200، تخزين محلي فقط) — ولا يكتب حاجة لو الإعداد مقفول أو الجهاز متصل.
+- مربوط في **شاشة المواد الخام** (بعد حساب الكميات المتاحة) وفي **سجل التدقيق** بمحرك التحكم: كارت «تعارضات حدود المخزون دون إنترنت» بالعدد وزر مسح.
+
+### إصلاح بايظ جانبي (كان 3 سكربتات اختبار مكسورة)
+- **`scripts/backup-guard.mjs`** (جديد): `resolveContained` · `isAbsoluteOrUNC` · `isValidSha256` · `verifyFileSha256` · `validateManifest` — سياسة صارمة: أي `..` مرفوض، محارف التحكّم مرفوضة، فحص `realpath` يمنع هروب symlink/junction.
+- **`backup-core.mjs`** بقى يفحص البصمة بـ`isValidSha256` قبل أي مسار blob (منع حقن المسار من اسم الـblob).
+- **النتيجة**: `backup-guard-test` 30/30 · `backup-e2e-test` 5/5 · `backup-symlink-test` 3/3 · `backup-integrity-test` ✓ (مشفّر وغير مشفّر) · `backup-safety-test` ✓ · `backup-phase5-test` ✓.
+
+### فحص آلي جديد
+- **`npm run control:check`** → `scripts/control-wiring-test.mjs`: يتحقق أن افتراضيات السكربتات مطابقة حرفيًا لـ`runtime-defaults.ts`، ودورة تشفير كاملة (مشفّر/غير مشفّر/توافق قديم)، وتحويل التكرار لمللي ثانية وتجاوز البيئة — **15 فحصًا كلها PASS**.
+
+**التحقق العام**: `tsc` 0 · `eslint src` 0 مشاكل · `design-guard` ✓ 1025 · `css:check` ✓ `0/0/118/5021/444` بلا زيادة · `template-guard` ✓ · `design-surfaces --ratchet` ✓ · المسارات `/` `/detergents` `/detergents/settings/control` `/detergents/raw-materials` `/detergents/products` `/detergents/inventory` **200**.

@@ -23,6 +23,7 @@ import {
   shouldSkipDir,
   shouldSkipFile,
 } from './backup-core.mjs';
+import { backupEncryptionEnabled, backupIntervalMs } from './control-policy.mjs';
 
 // Validate backup root BEFORE ensureLayout() — reject dangerous values.
 function guardBackupRoot() {
@@ -46,7 +47,9 @@ function guardBackupRoot() {
 const ROOT = process.cwd();
 const DEBOUNCE_MS = Number(process.env.BRAVO_BACKUP_DEBOUNCE || 1500);
 const VERBOSE = process.argv.includes('--verbose') || process.env.BRAVO_BACKUP_VERBOSE === '1';
-const SNAP_INTERVAL_MS = Number(process.env.BRAVO_BACKUP_SNAP_MS || 10 * 60 * 1000);
+/* تكرار اللقطات الكاملة: BRAVO_BACKUP_SNAP_MS > BRAVO_BACKUP_FREQUENCY > المحرك المركزي
+   (security_backup.autoBackupFrequency) > الافتراضي القديم 10 دقائق. */
+let SNAP_INTERVAL_MS = Number(process.env.BRAVO_BACKUP_SNAP_MS || 10 * 60 * 1000);
 
 const WATCH_DIRS = ['src', 'scripts', 'electron', 'public', 'docs', 'e2e'];
 const WATCH_FILES = ['package.json', 'next.config.ts', 'tsconfig.json', 'drizzle.config.json', 'drizzle.config.ts', 'postcss.config.mjs', 'eslint.config.mjs', '.gitattributes'];
@@ -139,6 +142,22 @@ function watchOne(target) {
 async function main() {
   guardBackupRoot();
   ensureLayout();
+
+  // 1) تشفير البLOBات من المحرك المركزي (security_backup.encryptBackupsAes256)
+  const encryption = await backupEncryptionEnabled();
+  process.env.BRAVO_BACKUP_ENCRYPT = encryption.enabled ? '1' : '0';
+  log('encryption: ' + (encryption.enabled ? 'AES-256-GCM' : 'off') + ' (' + encryption.source + ')');
+
+  // 2) تكرار النسخ التلقائي (security_backup.autoBackupFrequency)
+  const envSnapMs = Number(process.env.BRAVO_BACKUP_SNAP_MS);
+  const interval = await backupIntervalMs({
+    envMs: Number.isFinite(envSnapMs) && envSnapMs > 0 ? envSnapMs : undefined,
+    envFrequency: String(process.env.BRAVO_BACKUP_FREQUENCY || '').trim() || undefined,
+    fallbackMs: 10 * 60 * 1000,
+  });
+  SNAP_INTERVAL_MS = interval.ms;
+  log('snapshot interval: ' + Math.round(interval.ms / 60000) + ' min (' + (interval.frequency || interval.source) + ')');
+
   log('starting manual backup watcher — ctrl+c to stop');
   await fullInitialScan();
   const watched = [...getWatchedRoots(ROOT)];

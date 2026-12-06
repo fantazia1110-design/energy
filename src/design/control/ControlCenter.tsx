@@ -37,6 +37,12 @@ import {
 import { SECTION_THEMES } from '@/design/system/control/sections';
 import { THEME_BY_ID } from '@/design/system/control/themes';
 import { readChangeLog } from '@/design/system/control/policy';
+import {
+  clearOfflineThresholdConflicts,
+  listOfflineThresholdConflicts,
+  offlineConflictsEnabled,
+  type ThresholdConflict,
+} from '@/lib/offline-thresholds';
 import { formatDateTime } from '@/lib/display-format';
 import type { EngineId } from '@/design/system/control/types';
 
@@ -252,6 +258,7 @@ export default function ControlCenter() {
         {tab === 'audit' ? (
           <div className="cc-grid">
             <CentralAuditPanel />
+            <OfflineConflictsPanel />
             <section className="cc-card">
               <h2 className="cc-card-title">
                 <History size={16} aria-hidden /> تغييرات الإعدادات (قبل / بعد)
@@ -300,6 +307,77 @@ export default function ControlCenter() {
         </p>
       </div>
     </div>
+  );
+}
+
+/**
+ * تعارض حدود المخزون أثناء العمل دون إنترنت
+ * (`permissions_workflow.flagOfflineThresholdConflicts`).
+ * يُسجَّل من شاشة المواد الخام لما تكون الشبكة فاصلة، ويُعرض هنا للمراجعة والمسح.
+ */
+function OfflineConflictsPanel() {
+  const [rows, setRows] = React.useState<ThresholdConflict[]>([]);
+  const [enabled, setEnabled] = React.useState(true);
+
+  React.useEffect(() => {
+    const load = () => {
+      setRows(listOfflineThresholdConflicts());
+      setEnabled(offlineConflictsEnabled());
+    };
+    /* القراءة من localStorage بعد الرسم — ميكروتاسك، بلا setState متزامن داخل effect */
+    queueMicrotask(load);
+    window.addEventListener('bravo:offline-conflicts-changed', load);
+    return () => window.removeEventListener('bravo:offline-conflicts-changed', load);
+  }, []);
+
+  return (
+    <section className="cc-card">
+      <h2 className="cc-card-title">
+        <History size={16} aria-hidden /> تعارضات حدود المخزون دون إنترنت
+      </h2>
+      <p className="cc-card-sub">
+        {enabled
+          ? 'كل صنف وصل للحد الأدنى أو أقل أثناء انقطاع الشبكة يُسجَّل هنا لمراجعته عند عودة الاتصال.'
+          : 'الإعداد «تسجيل تعارض حدود العمل دون إنترنت» مغلق — لن تُسجَّل تعارضات جديدة.'}
+      </p>
+      <div className="cc-log">
+        {rows.length === 0 ? (
+          <div className="cc-empty">لا توجد تعارضات مسجّلة — لا شيء يحتاج مراجعة.</div>
+        ) : (
+          rows.slice(0, 60).map((row) => (
+            <div className="cc-log-row" key={row.id}>
+              <div>
+                <div className="cc-row-name">{row.name}</div>
+                <div className="cc-row-code">
+                  {row.kind === 'raw' ? 'مادة خام' : 'منتج'} · الحد الأدنى {row.min}
+                </div>
+              </div>
+              <div className="cc-diff" dir="ltr">
+                <span className="cc-diff-old">{row.min}</span>
+                <span aria-hidden>←</span>
+                <span className="cc-diff-new">{row.stock}</span>
+              </div>
+              <div className="cc-log-time">{formatDateTime(row.at)}</div>
+              <div />
+            </div>
+          ))
+        )}
+      </div>
+      <div className="cc-section-head">
+        <h3>{rows.length > 0 ? `عدد التعارضات: ${rows.length}` : 'السجل فاضي'}</h3>
+        <button
+          type="button"
+          className="cc-btn"
+          data-tone="ghost"
+          onClick={() => {
+            clearOfflineThresholdConflicts();
+            setRows([]);
+          }}
+        >
+          <RotateCcw size={14} aria-hidden /> مسح السجل
+        </button>
+      </div>
+    </section>
   );
 }
 

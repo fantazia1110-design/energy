@@ -45,7 +45,7 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
@@ -60,6 +60,7 @@ import { RMV_COLORS } from '@/design/rmv-palette';
 import { cssFontName } from '@/lib/font-stack';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 import { Img } from '@/design/primitives/Image';
+import { recordOfflineThresholdConflicts } from '@/lib/offline-thresholds';
 
 /* أدوات الأسماء/التنسيق → RawMaterialsView.utils.ts */
 
@@ -259,6 +260,21 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
     return fetchedMaterials.map(mapApiMaterial);
   }, [fetchedMaterials]);
   const materials = localItems ?? baseMaterials;
+
+  /* تعارض حدود المخزون دون إنترنت (permissions_workflow.flagOfflineThresholdConflicts):
+     لو الجهاز فاصل، أي صنف عند/تحت الحد بيتسجل «محتاج مراجعة» ويظهر في سجل التدقيق.
+     لو الإعداد مقفول أو الجهاز متصل، الدالة ترجع 0 ولا تكتب حاجة. */
+  useEffect(() => {
+    recordOfflineThresholdConflicts(
+      materials.map((m) => ({
+        id: m.id,
+        name: getLocalizedName(m.name) || m.code || m.id,
+        stock: parseFloat(m.currentQuantity) - parseFloat(m.reservedQuantity || '0'),
+        min: parseFloat(m.minStock),
+        kind: 'raw' as const,
+      })),
+    );
+  }, [materials]);
 
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');

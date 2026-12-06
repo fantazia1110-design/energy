@@ -24,6 +24,7 @@
     "db:logs": "node scripts/db-status.cjs logs",
     "autocommit": "node scripts/auto-commit.mjs",
     "backup:watch": "node scripts/backup-watch.mjs",
+    "control:check": "node scripts/control-wiring-test.mjs",
     "backup:link-commit": "node scripts/backup-link-commit.mjs",
     "backup:snapshot": "node scripts/backup-link-commit.mjs",
     "update": "git pull origin main && rm -rf .next && npm run dev",
