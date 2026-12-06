@@ -3,7 +3,47 @@ import fs from 'fs';
 import path from 'path';
 
 const ROUTES_PATH = path.join('docs/testing/evidence/complete-system-execution/routes/routes.json');
-const ROUTES: string[] = JSON.parse(fs.readFileSync(ROUTES_PATH, 'utf8').replace(/^\uFEFF/, ''));
+
+/**
+ * قائمة المسارات: تُقرأ من الملف لو موجود، وإلا تُشتق من شجرة `src/app/**​/page.tsx`
+ * (كان الملف مفقودًا فكانت مجموعة E2E كلها تفشل قبل أول اختبار). كتابة الملف تحدث هنا
+ * أيضًا حتى يبقى المرجع موجودًا للمراجعات اللاحقة.
+ */
+function routesFromAppTree(): string[] {
+  if (fs.existsSync(ROUTES_PATH)) {
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(ROUTES_PATH, 'utf8').replace(/^\uFEFF/, ''));
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+    } catch {
+      /* ملف تالف ⇒ نعيد الاشتقاق من الشجرة */
+    }
+  }
+  const found: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name.startsWith('.') || entry.name === 'api' || entry.name === 'node_modules') continue;
+        walk(full);
+      } else if (entry.name === 'page.tsx' || entry.name === 'page.ts' || entry.name === 'page.jsx') {
+        const route = `/${path.dirname(full).split(path.sep).slice(2).filter((seg) => seg && !/^\(.*\)$/.test(seg)).join('/')}`
+          .replace(/\/$/, '');
+        found.push(route || '/');
+      }
+    }
+  };
+  walk(path.join('src', 'app'));
+  const unique = [...new Set(found)].sort();
+  try {
+    fs.mkdirSync(path.dirname(ROUTES_PATH), { recursive: true });
+    fs.writeFileSync(ROUTES_PATH, JSON.stringify(unique, null, 2));
+  } catch {
+    /* بلا صلاحية كتابة — نكمل بالقائمة المشتقة */
+  }
+  return unique;
+}
+
+const ROUTES: string[] = routesFromAppTree();
 
 const results: { route: string; status: string; http: number }[] = [];
 
