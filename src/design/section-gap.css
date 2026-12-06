@@ -1,0 +1,67 @@
+/* فجوة رأسية موحدة بين البطاقات/الأقسام داخل الفورم (توكن --sizing-section-gap = 1.5rem).
+   تغطي البطاقات المتجاورة مباشرة تحت <form> بدون حاوية space-y. */
+html body form > .card:not(:first-child):not(#_):not(#__),
+html body form > .grid:not(:first-child):not(#_):not(#__) { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
+html body form > .grid.gap-5:not(#_):not(#__) { gap: var(--sizing-section-gap, 1.5rem) !important; }
+
+/* بطاقات متراصة في حاوية عادية (الإعدادات: المستخدمون/الأدوار/الإشعارات/التصميم...) — نفس التوكن.
+   الحاويات grid/flex مستثناة لأن لها gap خاص بها. */
+html body main div:not([class*="grid"]):not([class*="flex"]):not([class*="space-y"]) > .card + .card:not(#_):not(#__) { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
+
+/* أزرار رأس الصفحة تلتف على الهاتف بدل ما تتجاوز حافة الشاشة (فاتورة: رجوع/طباعة/إلغاء) */
+html body .page-header-actions > .flex-wrap:not(#_):not(#__) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* ───────── تدقيق الاتساق (consistency audit) ─────────
+   1) أزرار رأس الصفحة: نفس الاستدارة في كل الصفحات (زر الرجوع كان 24px والباقي 10px)،
+      ولا تنقطع نصوصها (رجوع للمواد كان مقطوع 7px على 390)، وعلى الموبايل كلها 44px
+      (كانت 54 / 50 / 44 حسب الصنف). على الديسكتوب الارتفاع كما هو. */
+html body :is(.page-header, .page-header-actions) :is(button, a):not(#_):not(#__):not(#___):not(#____) {
+  border-radius: var(--btn-radius) !important;
+  min-width: max-content;
+  white-space: nowrap;
+}
+/* 2) عنوان الصفحة: نفس الوزن في كل الصفحات (معمل التركيبات كان 700 والباقي 950) */
+html body .page-title:not(#_):not(#__):not(#___):not(#____) { font-weight: 950 !important; }
+/* 3) رؤوس الجداول: نفس حجم الخط في الجداول داخل النماذج والتقارير وقوائم الصفحات
+      (كانت 17.6px في الفواتير/المشتريات/المبيعات/التقارير و13.6px في القوائم)،
+      وعلى الموبايل تلتف بدل ما تُقص. */
+html body table th:not(#_):not(#__):not(#___):not(#____) { font-size: 0.85rem !important; }
+@media (max-width: 767px) {
+  html body table th:not(#_):not(#__):not(#___):not(#____) {
+    white-space: normal !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    line-height: 1.3;
+    font-size: 0.75rem !important;
+    padding-inline: 0.25rem !important;
+  }
+}
+
+/* 4) ارتفاع خانة البحث والأزرار في الهيدر: من header-row.css (--hdr-control-h) */
+@media (max-width: 767px) {
+  /* 5) بطاقة معلومات معمل التركيبات: نفس حشو بطاقات القوائم على الموبايل (كانت 24px مقابل 16.8px) */
+  html body [data-section="formula-lab"] .formula-lab-info-card .card-body:not(#_):not(#__):not(#___):not(#____) {
+    padding: calc(1.05rem * var(--density)) !important;
+  }
+}
+
+/* كروت اللوحة الأربعة (آخر التركيبات/المنتجات/الأكثر مبيعا/التصنيع) بنفس الحجم والارتفاع */
+html body .two-col-layout.dash-equal-grid:not(#_):not(#__):not(#___):not(#____) {
+  grid-auto-rows: 1fr !important;
+  align-items: stretch !important;
+}
+html body .two-col-layout.dash-equal-grid:not(#_):not(#__):not(#___):not(#____) > * {
+  height: 100% !important;
+}
+
+/* زر .btn-outline خلفيته من لون القسم (--sc) لكن ظله/هافره كان بياخد الأزرق الثابت من لون الموقع.
+   دلوقتي ظل الزر وهافره وفوكسه كلها من نفس لون الزر (--sc). الأحمر/الإلغاء مستثنيين. */
+html body .btn-outline:not(.btn-cancel):not(.btn-danger):not(.btn-del-confirm):not(#_):not(#__):not(#___):not(#____) {
+  --btn-c: var(--sc, var(--primary)) !important;
+  --bu-c: var(--sc, var(--primary)) !important;
+  --btn-own: var(--sc, var(--primary)) !important;
+}
+

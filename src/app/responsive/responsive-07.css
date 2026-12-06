@@ -1,0 +1,248 @@
+
+/* ════════════════════════════════════════════════════════════════════════════
+    11c) كروت التركيبات: الثلاثة جنب بعض في كل المقاسات
+    ----------------------------------------------------------------------------
+    نفس فكرة الهيدر: الديسكتوب هو المصدر البصري الوحيد، والشبكة تُفرض على
+    3 أعمدة وتأخذ معامل ملاءمة موحّد يُطبَّق كـ zoom على الشبكة كلها. العرض
+    الطبيعي أُوسّع (1560px) عن القديم (1220px) عشان أزرار الكروت (عرض /
+    تعديل / النسخ) والشارات تظهر بالكامل من غير قصّ قبل التحجيم. النص
+    والألوان والتأثيرات والمسافات هي نسخة الديسكتوب نفسها — الفرق الوحيد
+    هو المقاس، بلا سكرول ولا تكسير كلمات.
+    ════════════════════════════════════════════════════════════════════════════ */
+@media screen and (min-width: 0) {
+  /* الغلاف غير المسمّى هو مرجع القياس (cqw) — مثل table-container تمامًا */
+  #bravo-workspace.app-shell .main-content [data-section="formulas"] > div:has(> .grid.grid-cols-1.lg\:grid-cols-2) {
+    container-type: inline-size;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* الشبكة: 3 أعمدة دائمًا + تحجيم كوحدة واحدة. العرض الطبيعي أُوسّع عن
+     1220px لأن أزرار الكروت (عرض / تعديل / النسخ) كانت تُقصّ قبل التحجيم. */
+  #bravo-workspace.app-shell .main-content [data-section="formulas"] .grid.grid-cols-1.lg\:grid-cols-2 {
+    --rs-formula-grid-natural-w: 1560px;
+    --rs-formula-grid-fit-zoom: min(1, calc(100cqw / var(--rs-formula-grid-natural-w)));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    zoom: var(--rs-formula-grid-fit-zoom) !important;
+    width: calc(100cqw / var(--rs-formula-grid-fit-zoom)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  /* الكرت داخل الشبكة يبقى نسخة الديسكتوب بالظبط (التصميم المعتمد fcd-d3):
+     الصورة جنب المحتوى، الأربع شارات بعرض متساوي، والأزرار جنب بعض. قاعدة
+     الموبايل القديمة (.fcd-card ذو العمود الواحد) كانت تخليه يكبر وياخد
+     سطر لوحده — هنا نلغيها داخل الشبكة لأن المقاس بقى مسؤول التحجيم. */
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card {
+    grid-template-columns: 40% minmax(0, 1fr) !important;
+    grid-template-areas: "media content" !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    min-height: 250px !important;
+    border-radius: var(--rad-12) !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-media {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: calc(1.35rem * var(--density)) !important;
+    background: linear-gradient(205deg, var(--fcd-cat), var(--fcd-cat-deep)) !important;
+    border: 0 !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-media-frame {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 184px !important;
+    margin: 0 !important;
+    border: 1px solid var(--ds-white-a45) !important;
+    background: var(--ds-white-a14) !important;
+    border-radius: var(--rad-14) !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-content {
+    padding: calc(1.45rem * var(--density)) !important;
+    text-align: start !important;
+    justify-items: stretch !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card :is(.fcd-cat, .fcd-code, .fcd-status, .fcd-quality) {
+    justify-self: stretch !important;
+    width: 100% !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-name { font-size: var(--fs-r162) !important; min-height: 4.9rem !important; color: var(--fcd-cat-deep) !important; }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-desc {
+    text-align: start !important;
+    font-size: var(--fs-r85) !important;
+    font-weight: 700 !important;
+    line-height: 1.75 !important;
+    color: var(--fcd-ink) !important;
+    min-height: 3.05rem !important;
+    padding-inline-start: calc(0.65rem * var(--density)) !important;
+    border-inline-start: 3px solid var(--fcd-cat) !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-actions {
+    width: auto !important;
+    margin: calc(0.15rem * var(--density)) 0 0 !important;
+    padding: calc(0.85rem * var(--density)) 0 0 !important;
+    background: var(--ds-color-transparent) !important;
+    border-top: 1px solid var(--fcd-cat-line) !important;
+  }
+  #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card :is(.fcd-act, .fcd-act--primary) { flex: 1 1 0 !important; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+    11d) أزرار الهيدر فوق الدرّج في كل الأوضاع
+    ----------------------------------------------------------------------------
+    البحث / فلترة / تحديد / استيراد-تصدير / الأقسام / الجودات / تركيبة جديدة
+    لازم يفضلوا ظاهرين وقابلين للضغط سواء القائمة الجانبية مفتوحة أو مقفولة.
+    الدرّج z-index 40 والطبقة المعتمة 39، فالهيدر ياخد 50 — أعلى منهما،
+    وأقل من زر إغلاق القائمة (70) عشان الإغلاق يفضل فوق الجميع.
+    ════════════════════════════════════════════════════════════════════════════ */
+#bravo-workspace.app-shell .main-content .page-header.page-header {
+  position: relative !important;
+  z-index: 50 !important;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+    12) أرشيف الرجوع — النسخة القديمة (مطفأة افتراضيًا)
+    ----------------------------------------------------------------------------
+    هذه الكتلة لا تُطبَّق إطلاقًا الآن: `@media not all` لا يطابق أي شاشة.
+    هي نسخة محفوظة من القواعد القديمة قبل المقاسات الجديدة، عشان ترجع لها
+    لو حبيت — بدون ما تلمس الكود الحالي.
+
+    طريقة الرجوع (خطوتان):
+      1) غيّر `not all` إلى `all` في السطر التالي.
+      2) عطّل الكتل الجديدة: 9) الجداول، 10) Table-fit، 11) هيدر المخزون،
+         11b) تعميم الهيدر/التبويبات، 11c) شبكة كروت التركيبات، وقاعدة زر القائمة العائم في 9) التنقل.
+      ملاحظة: التنقل السفلي (BottomNav) اُزيل من DOM؛ ملفاته لسه موجودة،
+      فالرجوع الكامل له يحتاج إعادة تركيبه في AppShell أيضًا. كلمة «القائمة»
+      كانت في span داخل المكوّن، فإرجاعها يحتاج إعادة السطر في
+      MobileSidebarToggle.tsx كمان.
+    ════════════════════════════════════════════════════════════════════════════ */
+@media not all {
+  /* --- د) شبكة التركيبات القديمة: عمود واحد → 2 → 3 مع نقاط Tailwind --- */
+  #bravo-workspace.app-shell .main-content [data-section="formulas"] .grid.grid-cols-1 {
+    zoom: 1 !important;
+    width: auto !important;
+  }
+  @media (max-width: 1023px) {
+    #bravo-workspace.app-shell .main-content [data-section="formulas"] .grid.grid-cols-1 {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1535px) {
+    #bravo-workspace.app-shell .main-content [data-section="formulas"] .grid.grid-cols-1 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+
+  /* --- أ) الجداول: وضع السكرول الأفقي / بطاقات الموبايل القديم --- */
+  html[data-table-mode="scroll"] .table-container { overflow-x: auto !important; }
+  html[data-table-mode="scroll"] .bravo-data-table { min-width: 560px !important; zoom: 1 !important; }
+  html[data-table-mode="scroll"] .bravo-data-table thead { display: table-header-group !important; }
+  html[data-table-mode="scroll"] .bravo-data-table,
+  html[data-table-mode="scroll"] .bravo-data-table tr,
+  html[data-table-mode="scroll"] .bravo-data-table td { display: table-row !important; width: auto !important; }
+  html[data-table-mode="scroll"] .bravo-data-table tbody { display: table-row-group !important; }
+
+  html[data-table-mode="cards"] .bravo-data-table { min-width: 0 !important; zoom: 1 !important; }
+  html[data-table-mode="cards"] .bravo-data-table thead { display: none !important; }
+  html[data-table-mode="cards"] .bravo-data-table,
+  html[data-table-mode="cards"] .bravo-data-table tbody,
+  html[data-table-mode="cards"] .bravo-data-table tr,
+  html[data-table-mode="cards"] .bravo-data-table td { display: block !important; width: 100% !important; min-width: 0 !important; }
+  html[data-table-mode="cards"] .bravo-data-table tbody tr {
+    border: 1px solid var(--border) !important; border-radius: calc(1rem * var(--ds-radius-scale, 1)) !important;
+    margin-block-end: calc(0.85rem * var(--density)) !important; padding: calc(0.7rem * var(--density)) calc(0.85rem * var(--density)) !important;
+    background: var(--ds-surface-solid) !important; box-shadow: var(--shadow-sm) !important;
+  }
+  html[data-table-mode="cards"] .bravo-data-table tbody td {
+    border-bottom: 1px dashed var(--ds-border-dashed-soft) !important; padding: calc(0.45rem * var(--density)) 0 !important;
+    min-height: var(--touch-min) !important; display: flex !important;
+    align-items: center !important; justify-content: space-between !important;
+    gap: var(--gap-r75) !important; text-align: start !important;
+  }
+  html[data-table-mode="cards"] .bravo-data-table tbody td[data-label]::before {
+    content: attr(data-label) !important; font-size: var(--fs-r78) !important;
+    font-weight: 800 !important; color: var(--text-muted) !important; flex-shrink: 0 !important;
+  }
+
+  /* --- ب) الهيدر القديم على الموبايل: عمود + أزرار متعددة الأسطر --- */
+  @media (max-width: 767px) {
+    .page-header {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      flex-wrap: wrap !important;
+      gap: var(--gap-r90) !important;
+      zoom: 1 !important;
+      width: auto !important;
+    }
+    .page-header .page-header-icon,
+    .page-header > div:first-child > div.w-14:first-child,
+    .page-header > div:first-child > div.w-16:first-child { width: 3rem !important; height: 3rem !important; }
+    .page-header-search { flex: 1 1 100% !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+    .page-header-actions { width: 100% !important; flex-wrap: wrap !important; }
+    .page-header-actions > * { flex: 1 1 auto !important; justify-content: center !important; min-height: var(--touch-comfort) !important; }
+    .hdr-search-input { font-size: var(--fs-r100) !important; }
+  }
+
+  /* --- ج) زر القائمة القديم: حبة أعلى اليمين فيها كلمة «القائمة» --- */
+  @media (max-width: 1024px) {
+    .sidebar-toggle {
+      top: calc(var(--sat) + 0.75rem) !important;
+      right: calc(var(--sar) + 0.85rem) !important;
+      left: auto !important;
+      bottom: auto !important;
+      width: auto !important;
+      height: var(--touch-comfort) !important;
+      min-width: var(--touch-min) !important;
+      min-height: var(--touch-comfort) !important;
+      padding: 0 calc(0.85rem * var(--density)) !important;
+      gap: var(--gap-r45) !important;
+      border-radius: var(--rad-pill) !important;
+      background: none !important;
+      box-shadow: none !important;
+      z-index: 60 !important;
+    }
+    .sidebar-toggle > svg { width: 1.25rem !important; height: 1.25rem !important; }
+    .sidebar-toggle-label { display: inline !important; font-size: var(--fs-r82) !important; font-weight: 800 !important; line-height: 1 !important; white-space: nowrap !important; }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+    13) أصغر هدف تفاعلي (WCAG 2.2 AA) — مصدر واحد لكل الأزرار
+    ----------------------------------------------------------------------------
+    الجدول والهيدر وشبكة التركيبات بتتحجّم بـ zoom موحّد (انظر 9/11b/11c).
+    لذلك المقاس الأدنى يُقسَم على معامل التحجيم نفسه عشان يطلع 24px فعليًا
+    على الشاشة في كل المقاسات. القواعد محايدة تمامًا: ما بتغيّرش لون ولا ظل
+    ولا ترتيب، وبس تمنع الأزرار من النزول تحت حدّ اللمس.
+    ════════════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 767px) {
+  #bravo-workspace.app-shell .main-content .bravo-data-table :is(.rm-action-btn, button, a) {
+    --rs-target-zoom: var(--rs-fit-zoom, 1);
+    min-inline-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    min-block-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  html body :is(.page-header, .page-header-actions) :is(button, a):not(#bravo-badge-a):not(#bravo-badge-b) {
+    --rs-target-zoom: var(--rs-header-fit-zoom, 1);
+    min-inline-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    min-block-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  #bravo-workspace.app-shell .main-content [data-section="formulas"] .fcd-actions .fcd-act {
+    --rs-target-zoom: var(--rs-formula-grid-fit-zoom, 1);
+    min-inline-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    min-block-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* لوحة التحليلات: عمود واحد على الموبايل، وأعمدة أخف وتلمس أسهل */
+  .bravo-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .bravo-analytics-chart { height: 150px; gap: var(--gap-r30); }
+}
+
+/* التابلت الطولي: كروت التحليلات بعرض كامل حتى لا ينكسر هيدر الكارت */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .bravo-analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}
+

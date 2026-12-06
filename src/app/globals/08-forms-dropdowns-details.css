@@ -1,0 +1,664 @@
+/* ============================================================
+   فورم الحذف والوحدات وتفاصيل المادة الخام
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ============================================================
+   فورم الحذف بنفس هوية الفورم — بالأحمر: حواف متدرّجة + لمعة
+   هيدر + أيقونة 3D بيضاء.
+   ============================================================ */
+.modal-overlay[data-tone="dark"] .modal,
+.modal-overlay[data-tone="danger"] .modal {
+  border: 2px solid var(--ds-color-transparent) !important;
+  background:
+    linear-gradient(165deg, var(--fdd-c-ef4444) 0%, var(--fdd-c-dc2626) 45%, var(--fdd-c-991b1b) 100%) padding-box,
+    linear-gradient(135deg, var(--fdd-c-ef4444), var(--fdd-c-fca5a5) 38%, var(--fdd-c-dc2626) 68%, var(--fdd-c-7f1d1d)) border-box !important;
+  box-shadow:
+    0 30px 70px -18px var(--fdd-rgba-153-27-27-0-8),
+    0 0 26px var(--fdd-rgba-239-68-68-0-35) !important;
+}
+.modal-overlay[data-tone="dark"] .modal-header,
+.modal-overlay[data-tone="danger"] .modal-header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: filter var(--ds-t-0p35) ease;
+}
+.modal-overlay[data-tone="dark"] .modal-header::after,
+.modal-overlay[data-tone="danger"] .modal-header::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: 0;
+  width: 55%;
+  background: var(--ds-shine-gradient);
+  transform: translateX(-135%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.modal-overlay[data-tone="dark"] .modal-header > *,
+.modal-overlay[data-tone="danger"] .modal-header > * {
+  position: relative;
+  z-index: 2;
+}
+.modal-overlay[data-tone="dark"] .modal-header:hover,
+.modal-overlay[data-tone="danger"] .modal-header:hover {
+  filter: brightness(1.1);
+}
+.modal-overlay[data-tone="dark"] .modal-header:hover::after,
+.modal-overlay[data-tone="danger"] .modal-header:hover::after {
+  animation: var(--ds-fx-pill-shine);
+}
+/* أيقونة هيدر الحذف 3D: بيضاء بارزة بعلامة حمرا */
+.modal-title .del-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: calc(var(--rad-14) * var(--ds-popup-radius-scale, 1));
+  flex-shrink: 0;
+  background: linear-gradient(145deg, var(--fdd-c-ffffff), var(--fdd-c-fee2e2));
+  border: 1.5px solid var(--fdd-rgba-255-255-255-0-9);
+  color: var(--fdd-c-dc2626);
+  box-shadow:
+    inset 0 2px 3px var(--fdd-rgba-255-255-255-0-95),
+    inset 0 -3px 6px var(--fdd-rgba-220-38-38-0-25),
+    0 8px 16px -6px var(--fdd-rgba-0-0-0-0-5);
+}
+.modal-title .del-head-icon svg {
+  filter: drop-shadow(0 1px 1px var(--fdd-rgba-255-255-255-0-9));
+}
+[data-section]:not([data-section="dashboard"]) select option {
+  background: var(--fdd-c-fff);
+  color: var(--text-primary);
+}
+[data-section]:not([data-section="dashboard"]) select option:hover,
+[data-section]:not([data-section="dashboard"]) select option:checked {
+  background: var(--sc-soft);
+  color: var(--sc);
+}
+
+/* قائمة منسدلة مخصصة (Dropdown) بلون الوحدة — بوب‌أب احترافي بولد */
+.select-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r40);
+  position: relative;
+}
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  width: 100%;
+  padding: var(--ds-shape-pad-y) var(--ds-shape-pad-x);
+  background: var(--ds-select-bg);
+  border: var(--ds-shape-border);
+  border-radius: calc(var(--ds-shape-radius) * var(--ds-popup-radius-scale, 1));
+  font-weight: 700;
+  font-size: var(--fs-r95);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, background var(--ds-t-0p2) ease;
+}
+.select-trigger:hover,
+.select-trigger:focus {
+  outline: none;
+  border-color: var(--sc);
+  box-shadow: var(--ds-shape-control-shadow);
+}
+.lab-flat-select .select-trigger,
+.lab-flat-select .select-trigger:hover,
+.lab-flat-select .select-trigger:focus {
+  border-color: var(--ds-color-transparent);
+  box-shadow: none;
+  background: var(--ds-color-transparent);
+  height: var(--ds-size-51);
+  padding: 0 calc(1.1rem * var(--density));
+  font-size: var(--fs-r110);
+  font-weight: 800;
+}
+.lab-flat-select .select-value,
+.lab-flat-select .select-chevron {
+  color: var(--lab-select-color, var(--sc));
+}
+.lab-flat-select .select-placeholder {
+  color: var(--lab-select-color, var(--sc));
+  font-weight: 800;
+}
+.lab-gold-input::placeholder,
+textarea.lab-gold-input::placeholder {
+  color: var(--fdd-rgba-255-255-255-0-88) !important;
+  opacity: 1;
+  text-shadow: 0 1px 2px var(--fdd-rgba-120-53-15-0-45);
+}
+.lab-gold-input:focus,
+textarea.lab-gold-input:focus,
+.lab-gold-input:focus-visible,
+textarea.lab-gold-input:focus-visible {
+  outline: none;
+  border-color: var(--fdd-c-b45309);
+  box-shadow: inset 0 1px 0 var(--fdd-rgba-255-255-255-0-6), inset 0 -2px 6px var(--fdd-rgba-251-191-36-0-2);
+}
+[data-section="formula-lab"] .lab-gold-input,
+[data-section="formula-lab"] textarea.lab-gold-input {
+  border-color: var(--ds-color-transparent) !important;
+  border-width: 0 !important;
+  background: var(--ds-color-transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  outline: none;
+  color: var(--fdd-c-ffffff) !important;
+  text-align: center !important;
+}
+[data-section="formula-lab"] .lab-gold-input:hover,
+[data-section="formula-lab"] .lab-gold-input:focus,
+[data-section="formula-lab"] .lab-gold-input:focus-visible,
+[data-section="formula-lab"] textarea.lab-gold-input:hover,
+[data-section="formula-lab"] textarea.lab-gold-input:focus,
+[data-section="formula-lab"] textarea.lab-gold-input:focus-visible {
+  border-color: var(--ds-color-transparent) !important;
+  border-width: 0 !important;
+  background: var(--ds-color-transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  outline: none;
+  color: var(--fdd-c-ffffff) !important;
+  text-align: center !important;
+  box-shadow: none !important;
+}
+
+/* توحيد كل حقول معمل المنتجات بالنمط الموف الصلب مثل قسم التركيبات */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input),
+[data-section="formula-lab"] :not(.modal) :not(.fixed) textarea.input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input),
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .rz-in .input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input),
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-rows .input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input),
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .table .input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input) {
+  border-color: var(--fdd-c-6d28d9);
+  border-width: 1.6px !important;
+  background: var(--fdd-c-7c3aed);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--fdd-c-ffffff);
+  text-align: center !important;
+  box-shadow: inset 0 1px 0 var(--fdd-rgba-255-255-255-0-25), inset 0 -1px 0 var(--fdd-rgba-76-29-149-0-3);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input)::placeholder,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) textarea.input:not(.lab-gold-input):not(.header-search-input):not(.pd-rename-input)::placeholder {
+  color: var(--fdd-rgba-255-255-255-0-88);
+  opacity: 1;
+  text-shadow: 0 1px 2px var(--fdd-rgba-76-29-149-0-45);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .select-trigger {
+  border-color: var(--fdd-c-6d28d9);
+  background: var(--fdd-c-7c3aed);
+  color: var(--fdd-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--fdd-rgba-255-255-255-0-25), inset 0 -1px 0 var(--fdd-rgba-76-29-149-0-3);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .select-placeholder,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .select-chevron {
+  color: var(--fdd-c-ffffff);
+}
+/* صفوف جدول الخامات في التعديل — نفس بنفسجي المعمل بالظبط */
+[data-section="formulas"] .group\/row .select-trigger {
+  border-color: var(--fdd-c-6d28d9) !important;
+  background: var(--fdd-c-7c3aed) !important;
+  color: var(--fdd-c-ffffff) !important;
+  box-shadow: inset 0 1px 0 var(--fdd-rgba-255-255-255-0-25), inset 0 -1px 0 var(--fdd-rgba-76-29-149-0-3) !important;
+}
+[data-section="formulas"] .group\/row .select-value,
+[data-section="formulas"] .group\/row .select-placeholder,
+[data-section="formulas"] .group\/row .select-chevron {
+  color: var(--fdd-c-ffffff) !important;
+}
+/* الوقوف على قوائم الصفوف — نفس توهج مربعات القيم: حلقة موف + توهج (بلا أبيض) */
+[data-section="formula-lab"] .group\/row .select-trigger:hover,
+[data-section="formulas"] .group\/row .select-trigger:hover {
+  border-color: var(--fdd-c-c4b5fd);
+  background: linear-gradient(135deg, var(--fdd-c-8b5cf6), var(--fdd-c-6d28d9));
+  filter: brightness(1.08) !important;
+  box-shadow: 0 0 0 2px var(--fdd-rgba-196-181-253-0-6), 0 0 18px var(--fdd-rgba-167-139-250-0-22), 0 14px 28px -6px var(--fdd-rgba-124-58-237-0-65);
+  outline: none !important;
+  transform: none !important;
+}
+/* الضغط والتركيز على قوائم الصفوف — موف سادة بدون حلقة فاتحة */
+[data-section="formula-lab"] .group\/row .select-trigger:focus,
+[data-section="formula-lab"] .group\/row .select-trigger:focus-visible,
+[data-section="formula-lab"] .group\/row .select-trigger:active,
+[data-section="formulas"] .group\/row .select-trigger:focus,
+[data-section="formulas"] .group\/row .select-trigger:focus-visible,
+[data-section="formulas"] .group\/row .select-trigger:active {
+  border-color: var(--fdd-c-6d28d9);
+  box-shadow: inset 0 1px 0 var(--fdd-rgba-255-255-255-0-25), inset 0 -1px 0 var(--fdd-rgba-76-29-149-0-3);
+  outline: none !important;
+}
+/* قوائم الصفوف — الوقوف توهج موف صافي بدون أي عناصر بيضاء */
+[data-section="formula-lab"] .group\/row .select-trigger,
+[data-section="formulas"] .group\/row .select-trigger {
+  transition: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p35) ease, border-color var(--ds-t-0p35) ease, background-color var(--ds-t-0p35) ease !important;
+}
+/* خلايا اسم الخامة والوحدة — ممنوع أي مربع/هالة/حلقة خلف المربع عند الوقوف */
+[data-section="formula-lab"] .ing-pick-cell,
+[data-section="formulas"] .ing-pick-cell,
+[data-section="formula-lab"] .ing-pick-cell:hover,
+[data-section="formulas"] .ing-pick-cell:hover,
+[data-section="formula-lab"] .ing-pick-cell:focus,
+[data-section="formulas"] .ing-pick-cell:focus,
+[data-section="formula-lab"] .ing-pick-cell:focus-within,
+[data-section="formulas"] .ing-pick-cell:focus-within {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  outline: none !important;
+  background: var(--ds-color-transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-section="formula-lab"] .ing-pick-cell .select-wrapper,
+[data-section="formulas"] .ing-pick-cell .select-wrapper,
+[data-section="formula-lab"] .ing-pick-cell .select-wrapper:hover,
+[data-section="formulas"] .ing-pick-cell .select-wrapper:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  outline: none !important;
+  background: var(--ds-color-transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* خلية الاسم/الوحدة: البوكس نفسه (ing-pick-box) هو نفسه مربعات القيم — الـ trigger شفاف تماماً */
+[data-section="formula-lab"] .ing-pick-box,
+[data-section="formulas"] .ing-pick-box {
+  overflow: hidden;
+}
+[data-section="formula-lab"] :not(.modal):not(.fixed) .ing-pick-box .ing-pick-inner,
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner {
+  width: 100%;
+  height: 100%;
+  gap: 0;
+  padding: 0;
+}
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger,
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger:hover,
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger:focus,
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger:focus-visible,
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger:active,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger:hover,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger:focus,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger:focus-visible,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger:active {
+  width: 100%;
+  height: 100%;
+  padding: 0 calc(0.85rem * var(--density));
+  background: var(--ds-color-transparent) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-section="formula-lab"] .ing-pick-box .select-value,
+[data-section="formula-lab"] .ing-pick-box .select-placeholder,
+[data-section="formula-lab"] .ing-pick-box .select-chevron,
+[data-section="formulas"] .ing-pick-box .select-value,
+[data-section="formulas"] .ing-pick-box .select-placeholder,
+[data-section="formulas"] .ing-pick-box .select-chevron {
+  color: var(--fdd-c-ffffff) !important;
+}
+[data-section="formula-lab"] .ing-pick-box .select-value,
+[data-section="formula-lab"] .ing-pick-box .select-placeholder,
+[data-section="formulas"] .ing-pick-box .select-value,
+[data-section="formulas"] .ing-pick-box .select-placeholder {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  text-align: center !important;
+}
+/* توسيط حقيقي في بلاطات الصفوف: السهم مطلق خارج التدفق — النص يتوسّط في عرض البلاطة كلها */
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner {
+  align-items: center;
+  justify-content: center;
+}
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-trigger,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-trigger {
+  position: relative;
+  justify-content: center;
+}
+[data-section="formula-lab"] .ing-pick-box .ing-pick-inner .select-chevron,
+[data-section="formulas"] .ing-pick-box .ing-pick-inner .select-chevron {
+  position: absolute !important;
+  inset-inline-end: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+/* توهج الوقوف على القوائم: موف فقط — بدون حلقة بيضاء ولا إنسات أبيض */
+[data-section="formula-lab"] .group\/row .select-trigger::before,
+[data-section="formulas"] .group\/row .select-trigger::before,
+[data-section="formula-lab"] .group\/row .select-trigger::after,
+[data-section="formulas"] .group\/row .select-trigger::after {
+  content: none !important;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-placeholder {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  text-align: center !important;
+}
+
+.lab-gold-popup.select-popup {
+  --sc: var(--fdd-c-d97706);
+  --sc-light: var(--fdd-c-fff7e6);
+  --sc-soft: var(--fdd-c-fcd34d);
+  border: 1px solid var(--fdd-c-fcd34d);
+  border-top: 3px solid var(--fdd-c-d97706);
+}
+.lab-danger-popup.select-popup {
+  --sc: var(--fdd-c-dc2626);
+  --sc-light: var(--fdd-c-fef2f2);
+  --sc-soft: var(--fdd-c-fecaca);
+  --select-search-bg: var(--fdd-c-fff5f5);
+  --select-search-line: var(--fdd-rgba-220-38-38-0-25);
+  --select-search-ph: var(--fdd-c-ef4444);
+  --select-search-fg: var(--fdd-c-7f1d1d);
+  --select-search-focus: var(--fdd-rgba-220-38-38-0-08);
+  border: 1px solid var(--fdd-c-fecaca);
+  border-top: 3px solid var(--fdd-c-dc2626);
+  box-shadow: 0 18px 40px -12px var(--fdd-rgba-185-28-28-0-35);
+}
+.lab-orange-popup.select-popup {
+  --sc: var(--fdd-c-f97316);
+  --sc-light: var(--fdd-c-ffedd5);
+  --sc-soft: var(--fdd-c-fb923c);
+  border: 1px solid var(--fdd-c-fb923c);
+  border-top: 3px solid var(--fdd-c-f97316);
+}
+.lab-purple-popup.select-popup {
+  --sc: var(--fdd-c-7c3aed);
+  --sc-light: var(--fdd-c-f5f3ff);
+  --sc-soft: var(--fdd-c-ddd6fe);
+  border: 1px solid var(--fdd-c-ddd6fe);
+  border-top: 3px solid var(--fdd-c-7c3aed);
+}
+.select-placeholder {
+  color: var(--text-muted);
+  font-weight: 600;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-value {
+  color: var(--sc);
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-chevron {
+  color: var(--sc);
+  transition: var(--ds-fx-transform-025);
+  flex-shrink: 0;
+}
+.select-chevron.open {
+  transform: rotate(180deg);
+}
+.select-popup {
+  z-index: var(--z-popup);
+  background: var(--ds-select-bg);
+  border: var(--ds-shape-border);
+  border-top: var(--ds-shape-accent-width) solid var(--sc);
+  border-radius: var(--ds-shape-radius);
+  box-shadow: var(--ds-shape-popup-shadow);
+  padding: var(--ds-shape-popup-pad);
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  width: 100%;
+  text-align: right;
+  padding: var(--ds-shape-option-pad-y) var(--ds-shape-option-pad-x);
+  border: none;
+  background: none;
+  border-radius: calc(var(--ds-shape-radius) * var(--ds-popup-radius-scale, 1));
+  font-weight: 700;
+  font-size: var(--fs-r95);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--ds-t-0p15) ease, color var(--ds-t-0p15) ease, transform var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+}
+.select-option:hover {
+  background: var(--sc-soft);
+  color: var(--sc);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: inset 3px 0 0 var(--sc);
+}
+.select-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.select-option:disabled:hover {
+  background: none;
+  color: var(--text-primary);
+  transform: none;
+  box-shadow: none;
+}
+.select-option.selected {
+  background: var(--sc-light);
+  color: var(--sc);
+}
+
+/* ===== قائمة أزرار الصف (ActionMenu) ===== */
+.action-menu-popup {
+  width: auto;
+  min-width: 170px;
+  max-height: 22rem;
+}
+.action-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--ds-shape-radius);
+  border: 2px solid var(--ds-color-transparent);
+  background: var(--ds-color-transparent);
+  color: var(--text-muted, var(--fdd-c-64748b));
+  cursor: pointer;
+  transition: background var(--ds-t-0p15) ease, color var(--ds-t-0p15) ease, transform var(--ds-t-0p15) ease, border-color var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+}
+.action-menu-trigger:hover,
+.action-menu-trigger[aria-expanded="true"] {
+  background: var(--sc-soft, var(--fdd-rgba-99-102-241-0-15));
+  color: var(--sc, var(--fdd-c-4f46e5));
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc, var(--fdd-c-4f46e5)) 30%, var(--ds-color-transparent));
+}
+.action-menu-danger:hover {
+  background: color-mix(in srgb, var(--fdd-c-dc2626) 10%, var(--ds-color-white));
+  color: var(--fdd-c-dc2626);
+  box-shadow: inset 3px 0 0 var(--fdd-c-dc2626);
+}
+.select-empty {
+  padding: calc(0.7rem * var(--density)) calc(0.95rem * var(--density));
+  color: var(--text-muted);
+  font-size: var(--fs-r90);
+  text-align: center;
+}
+.select-search {
+  position: sticky;
+  top: -0.45rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  margin: calc(-0.45rem * var(--density)) calc(-0.45rem * var(--density)) calc(0.4rem * var(--density));
+  padding: calc(0.5rem * var(--density)) calc(0.6rem * var(--density));
+  background: var(--select-search-bg, var(--fdd-c-f8fafc));
+  border-bottom: 1px solid var(--select-search-line, var(--fdd-rgba-15-23-42-0-08));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.select-search-icon {
+  flex-shrink: 0;
+  color: var(--select-search-ph, var(--fdd-c-94a3b8));
+}
+.select-search-input {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: calc(0.3rem * var(--density)) calc(0.45rem * var(--density)) !important;
+  border: 1px solid var(--ds-color-transparent) !important;
+  border-radius: calc(0.55rem * var(--ds-radius-scale, 1)) !important;
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--select-search-fg, var(--fdd-c-0f172a)) !important;
+  font-family: inherit !important;
+  font-size: var(--fs-r90) !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+  transition: background var(--ds-t-0p15) ease, border-color var(--ds-t-0p15) ease;
+}
+.select-search-input::placeholder {
+  color: var(--select-search-ph, var(--fdd-c-94a3b8)) !important;
+  font-weight: 600 !important;
+}
+.select-search-input:focus {
+  background: var(--select-search-focus, var(--fdd-rgba-124-58-237-0-06)) !important;
+  border-color: var(--select-search-line, var(--fdd-rgba-124-58-237-0-4)) !important;
+}
+
+/* ===== نموذج وحدات القياس: تكبير الحقول والنصوص لتنسيق أوسع وأوضح ===== */
+[data-section="settings"] .modal.max-w-4xl {
+  max-width: 44rem;
+}
+.units-form-lg .grid.grid-cols-2 .input-group + .input-group {
+  margin-block-start: 0;
+}
+.units-form-lg .input-label {
+  font-size: var(--fs-r115);
+}
+.units-form-lg .input {
+  font-size: var(--fs-r115);
+  padding: calc(1rem * var(--density)) calc(1.4rem * var(--density));
+  border-radius: calc(0.8rem * var(--ds-radius-scale, 1));
+}
+.units-form-lg .input::placeholder {
+  font-size: var(--fs-r105);
+}
+.units-form-lg .select-wrapper { gap: calc(0.625rem * var(--density)); }
+.units-form-lg .select-trigger {
+  font-size: var(--fs-r115);
+  padding: calc(1rem * var(--density)) calc(1.4rem * var(--density));
+  border-width: 2px;
+}
+.units-form-lg .select-option {
+  font-size: var(--fs-r110);
+  padding: calc(0.9rem * var(--density)) calc(1.15rem * var(--density));
+}
+.units-form-lg .select-placeholder {
+  font-size: var(--fs-r105);
+}
+.units-form-lg .btn {
+  font-size: var(--fs-r110);
+  padding: calc(0.85rem * var(--density)) calc(1.5rem * var(--density));
+}
+
+/* ألوان عناوين أقسام الداشبورد — !important عشان نتغلّب على أي CSS تاني */
+.section-color-red    { color: var(--fdd-c-dc2626) !important; }
+.section-color-green a,
+.section-color-green Link { color: var(--fdd-c-16a34a) !important; }
+.section-color-purple a,
+.section-color-purple Link { color: var(--fdd-c-7c3aed) !important; }
+.section-color-cyan a,
+.section-color-cyan Link { color: var(--fdd-c-0891b2) !important; }
+.section-color-orange a,
+.section-color-orange Link { color: var(--fdd-c-ea580c) !important; }
+.section-color-red a,
+.section-color-red Link { color: var(--fdd-c-dc2626) !important; }
+
+/* شريط التقدم بلون القسم */
+.section-color-cyan .progress-fill { background: linear-gradient(90deg, var(--fdd-c-0891b2), var(--fdd-c-06b6d4)) !important; }
+.section-color-orange .progress-fill { background: linear-gradient(90deg, var(--fdd-c-ea580c), var(--fdd-c-f97316)) !important; }
+.section-color-green .progress-fill { background: linear-gradient(90deg, var(--fdd-c-16a34a), var(--fdd-c-22c55e)) !important; }
+.section-color-red .progress-fill { background: linear-gradient(90deg, var(--fdd-c-dc2626), var(--fdd-c-f87171)) !important; }
+
+/* bold قوي على خلايا الجداول */
+.section-color-cyan .table td,
+.section-color-orange .table td,
+.section-color-green .table td,
+.section-color-red .table td,
+.section-color-purple .table td { font-weight: 800 !important; }
+
+/* عناوين الجداول (th) بلون القسم */
+.section-color-green .table th { color: var(--fdd-c-16a34a) !important; background: linear-gradient(to bottom, var(--fdd-rgba-34-197-94-0-08), var(--fdd-rgba-248-250-252-0-9)) !important; }
+.section-color-purple .table th { color: var(--fdd-c-7c3aed) !important; background: linear-gradient(to bottom, var(--fdd-rgba-139-92-246-0-08), var(--fdd-rgba-248-250-252-0-9)) !important; }
+.section-color-cyan .table th { color: var(--fdd-c-0891b2) !important; background: linear-gradient(to bottom, var(--fdd-rgba-6-182-212-0-08), var(--fdd-rgba-248-250-252-0-9)) !important; }
+.section-color-orange .table th { color: var(--fdd-c-ea580c) !important; background: linear-gradient(to bottom, var(--fdd-rgba-249-115-22-0-08), var(--fdd-rgba-248-250-252-0-9)) !important; }
+.section-color-red .table th { color: var(--fdd-c-dc2626) !important; background: linear-gradient(to bottom, var(--fdd-rgba-220-38-38-0-08), var(--fdd-rgba-248-250-252-0-9)) !important; }
+
+/* خلايا الجداول (td) بلون القسم */
+.section-color-green .table td { color: var(--fdd-c-15803d) !important; }
+.section-color-purple .table td { color: var(--fdd-c-6d28d9) !important; }
+.section-color-cyan .table td { color: var(--fdd-c-0e7490) !important; }
+.section-color-orange .table td { color: var(--fdd-c-c2410c) !important; }
+.section-color-red .table td { color: var(--fdd-c-b91c1c) !important; }
+
+/* خلايا font-mono (أرقام الدفعات/الفواتير) بلون القسم أوضح */
+.section-color-green .table td .font-mono { color: var(--fdd-c-16a34a) !important; background: var(--fdd-rgba-34-197-94-0-08) !important; border-color: var(--fdd-rgba-34-197-94-0-2) !important; }
+.section-color-purple .table td .font-mono { color: var(--fdd-c-7c3aed) !important; background: var(--fdd-rgba-139-92-246-0-08) !important; border-color: var(--fdd-rgba-139-92-246-0-2) !important; }
+.section-color-cyan .table td .font-mono { color: var(--fdd-c-0891b2) !important; background: var(--fdd-rgba-6-182-212-0-08) !important; border-color: var(--fdd-rgba-6-182-212-0-2) !important; }
+.section-color-orange .table td .font-mono { color: var(--fdd-c-ea580c) !important; background: var(--fdd-rgba-249-115-22-0-08) !important; border-color: var(--fdd-rgba-249-115-22-0-2) !important; }
+.section-color-red .table td .font-mono { color: var(--fdd-c-dc2626) !important; background: var(--fdd-rgba-220-38-38-0-08) !important; border-color: var(--fdd-rgba-220-38-38-0-2) !important; }
+
+/* تأثير الوقوف على عناصر القوائم بلون القسم — أوضح */
+
+/* زر أحمر outline — hover أحمر مش بنفسجي */
+.btn-red-outline::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--ds-shine-gradient); pointer-events: none; display: none; }
+.btn-red-outline:hover { box-shadow: 0 6px 14px -3px var(--fdd-rgba-220-38-38-0-4) !important; }
+.btn-red-outline:hover * { color: var(--fdd-c-dc2626) !important; }
+
+/* زر رجوع — نسخة مطابقة لأزرار الهيدر: الشكل والتأثيرات من badge-unified.css */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r50);
+  padding: calc(0.5rem * var(--density));
+  font-weight: 700;
+  font-size: var(--fs-r95);
+  color: var(--badgeunified-c-ffffff);
+  background: var(--sc);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-back:hover,
+.btn-back:active {
+  color: var(--badgeunified-c-ffffff);
+}
+.btn-back svg:first-child {
+  width: var(--ds-size-18);
+  height: var(--ds-size-18);
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  background: var(--ds-color-transparent);
+  color: var(--badgeunified-c-ffffff);
+  box-shadow: none;
+}
+

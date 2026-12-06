@@ -1,0 +1,7 @@
+{
+  "note": "صفحات/روابط مؤجلة أو روابط ديناميكية لا تُحسم ساكنًا (تقلّص فقط).",
+  "accepted": [
+    "dead-route|/perfumes/formula-lab/filter-designs (src/app/perfumes/formula-lab/filter-designs/page.tsx) لا تشير إليه أي رابط ثابت",
+    "dead-route|/templates (src/app/templates/page.tsx) لا تشير إليه أي رابط ثابت"
+  ]
+}

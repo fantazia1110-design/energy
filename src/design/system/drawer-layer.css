@@ -1,0 +1,5 @@
+/* القايمة الجانبية المفتوحة على الموبايل فوق هيدر الصفحة (كان z-index الهيدر 50 أعلى من القايمة 40) */
+@media (max-width: 767px) {
+  #bravo-workspace.app-shell > .sidebar.sidebar { z-index: 70 !important; }
+  #bravo-workspace.app-shell .sidebar-overlay { z-index: 69 !important; }
+}

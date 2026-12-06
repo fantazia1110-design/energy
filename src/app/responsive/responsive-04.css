@@ -1,0 +1,491 @@
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:242 — @media (min-width: 1025px) and (max-width: 1279px) */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .sidebar {
+    width: var(--sizing-sidebar-width);
+  }
+  .main-content {
+    margin-right: var(--sizing-sidebar-width);
+    padding-inline: clamp(1.25rem, calc(1rem * var(--density)) + 1vw, 2rem);
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:253 — @media (min-width: 1280px) and (max-width: 1535px) */
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .main-content {
+    margin-right: var(--sizing-sidebar-width);
+    padding-inline: clamp(1.5rem, calc(1.2rem * var(--density)) + 0.8vw, 2.5rem);
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:261 — @media (min-width: 1536px) */
+@media (min-width: 1536px) {
+  .main-content {
+    margin-right: var(--sizing-sidebar-width);
+    padding-inline: clamp(2rem, calc(1.5rem * var(--density)) + 1vw, 3.5rem);
+  }
+  .sidebar {
+    width: var(--sizing-sidebar-width);
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:272 — @media (max-height: 568px) */
+@media (max-height: 568px) {
+  .modal {
+    max-height: 96dvh;
+  }
+  .sidebar {
+    height: 100dvh;
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:287 — @container sizing-preview (max-width: 480px) */
+@container sizing-preview (max-width: 480px) {
+  .sizing-preview-shell .stat-card,
+  .sizing-preview-shell .card {
+    min-height: 0;
+  }
+  .sizing-preview-shell .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sizing-preview-shell .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:300 — @container sizing-preview (min-width: 481px) and (max-width: 899px) */
+@container sizing-preview (min-width: 481px) and (max-width: 899px) {
+  .sizing-preview-shell .page-header {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:305 — @container sizing-preview (min-width: 900px) */
+@container sizing-preview (min-width: 900px) {
+  .sizing-preview-shell .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:312 — @media (max-width: 1023px) */
+@media (max-width: 1023px) {
+  [data-section="settings"] > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-section="settings"] > .grid > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}
+
+
+/* من src/app/globals/18-responsive-scrollbars.css:330 — @media (min-width: 1025px) */
+@media (min-width: 1025px) {
+  .sidebar.collapsed {
+    width: 72px;
+  }
+  .app-shell:has(.sidebar.collapsed) .main-content {
+    margin-right: calc(4.5rem * var(--density));
+  }
+}
+
+
+/* ── مقاسات من src/app/globals/19-purchases-notes.css (2 كتلة) ── */
+
+/* من src/app/globals/19-purchases-notes.css:169 — @media (min-width: 768px) */
+@media (min-width: 768px) {
+  .po-sum-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .po-sum-grid-adjusted .po-sum-field-wide,
+  .po-sum-grid-adjusted .po-sum-cell-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* من src/app/globals/19-purchases-notes.css:184 — @media (min-width: 640px) */
+@media (min-width: 640px) {
+  .po-sum-adjust-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ── مقاسات من src/app/design-overrides.css (4 كتلة) ── */
+
+/* من src/app/design-overrides.css:289 — @media (min-width: 640px) */
+@media (min-width: 640px) {
+  .main-content.main-content { padding: calc(1.5rem * var(--density)) calc(2rem * var(--density)) calc(2.5rem * var(--density)) !important; }
+}
+
+
+/* من src/app/design-overrides.css:298 — @media (max-width: 767px) and (min-width: 640px) */
+@media (max-width: 767px) and (min-width: 640px) {
+  .stat-value.stat-value { font-size: var(--fs-r250) !important; }
+}
+
+
+/* من src/app/design-overrides.css:301 — @media (max-width: 640px) */
+@media (max-width: 640px) {
+  .stat-value.stat-value { font-size: var(--fs-r160) !important; }
+}
+
+
+/* من src/app/design-overrides.css:305 — @media (max-width: 767px) */
+@media (max-width: 767px) {
+  .stat-card.stat-card { padding: calc(1.75rem * var(--density)) !important; }
+}
+
+
+/* ── مقاسات من src/app/packaging.css (2 كتلة) ── */
+
+/* من src/app/packaging.css:218 — @media (max-width: 479px) */
+@media (max-width: 479px) {
+  .pkg-stat-list {
+    gap: var(--gap-r35);
+  }
+  .pkg-stat-list .sup-stat {
+    padding: calc(0.7rem * var(--density)) calc(0.3rem * var(--density)) calc(0.75rem * var(--density));
+  }
+  .pkg-stat-list .sup-stat-label {
+    font-size: var(--fs-r68);
+  }
+  .pkg-stat-list .sup-stat-amount {
+    font-size: var(--fs-r105);
+  }
+}
+
+
+/* من src/app/packaging.css:510 — @media (max-width: 1023px) */
+@media (max-width: 1023px) {
+  .pkg-detail {
+    grid-template-columns: 1fr;
+  }
+  .pkg-detail-media {
+    min-height: 220px;
+  }
+  .pkg-detail-media img {
+    max-height: var(--ds-pkg-media-max-sm);
+  }
+  /* البديل ياخد نفس مقاس الصورة في الشاشات الصغيرة كمان. */
+  .pkg-detail--entity .pkg-media-ph,
+  .pkg-detail--entity .pkg-media-ph-emoji {
+    width: var(--ds-pkg-placeholder-emoji-box-sm);
+    height: var(--ds-pkg-placeholder-emoji-box-sm);
+  }
+  .pkg-detail--entity .pkg-media-ph-emoji {
+    font-size: var(--ds-pkg-placeholder-emoji-size-sm);
+  }
+}
+
+
+/* ── مقاسات من src/app/production.css (8 كتلة) ── */
+
+/* من src/app/production.css:198 — @media (max-width: 1279px) */
+@media (max-width: 1279px) {
+  .prod-summary {
+    grid-template-columns: 1fr;
+  }
+  .prod-summary-id {
+    border-inline-end: none;
+    border-block-end: 1px solid var(--border);
+  }
+}
+
+
+/* من src/app/production.css:208 — @media (max-width: 767px) */
+@media (max-width: 767px) {
+  .prod-summary-facts[data-cols='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* من src/app/production.css:214 — @media (max-width: 639px) */
+@media (max-width: 639px) {
+  .prod-summary-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* من src/app/production.css:283 — @media (max-width: 640px) */
+@media (max-width: 640px) {
+  .prod-block-note {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+}
+
+
+/* من src/app/production.css:308 — @media (max-width: 640px) */
+@media (max-width: 640px) {
+  .prod-toolbar-note {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+}
+
+
+/* من src/app/production.css:685 — @media (max-width: 639px) */
+@media (max-width: 639px) {
+  .prod-dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(0.9rem * var(--density)) calc(1rem * var(--density));
+  }
+}
+
+
+/* من src/app/production.css:695 — @media (max-width: 767px) */
+@media (max-width: 767px) {
+  .prod-summary-id {
+    padding: calc(1.1rem * var(--density)) calc(1.15rem * var(--density)) calc(1.1rem * var(--density)) calc(1.35rem * var(--density));
+  }
+  .prod-summary-avatar {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+
+/* من src/app/production.css:1007 — @media (max-width: 640px) */
+@media (max-width: 640px) {
+  .prod-pricing-chips {
+    justify-content: flex-start;
+  }
+  .prod-pricing-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ── مقاسات من src/app/tables.css (3 كتلة) ── */
+
+/* من src/app/tables.css:232 — @media (min-width: 768px) */
+@media (min-width: 768px) {
+  /* الجدول نفسه: الأعمدة حسب حجم النص (مش ثابتة) — والاسم بحد أقصى عشان ما ياكلش الشاشة */
+  .rm-table-card .table.table.table.table {
+    --table-cell-py: calc(0.45rem * var(--density));
+    --table-cell-px: calc(0.55rem * var(--density));
+    min-width: 900px !important;
+    table-layout: auto !important;
+  }
+
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-code),
+  .table.table.table.table :is(th, td):is(.rm-col-code) {
+    width: 76px !important;
+    min-width: 76px !important;
+  }
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-name),
+  .table.table.table.table :is(th, td):is(.rm-col-name) {
+    /* عرض الاسم حسب النص — 240px يكفي لمعظم الأسماء مع الالتفاف */
+    width: 240px !important;
+    min-width: 240px !important;
+  }
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-category),
+  .table.table.table.table :is(th, td):is(.rm-col-category) {
+    width: 140px !important;
+    min-width: 140px !important;
+  }
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-price),
+  .table.table.table.table :is(th, td):is(.rm-col-price) {
+    /* عمود السعر فيه شارتان (وحدة + عملة) — لازم يسعهم في سطر واحد */
+    width: 140px !important;
+    min-width: 140px !important;
+  }
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-qty),
+  .table.table.table.table :is(th, td):is(.rm-col-qty),
+  .main-content .table.table.table.table :is(th, td):is(.rm-col-status),
+  .table.table.table.table :is(th, td):is(.rm-col-status) {
+    width: 104px !important;
+    min-width: 104px !important;
+  }
+
+  /* عمود الإجراءات في الجدول المضغوط: عرض ثابت */
+  .rm-table-card .table.table.table.table :is(th, td):is(.rm-col-actions) {
+    width: 150px !important;
+    min-width: 150px !important;
+  }
+}
+
+
+/* من src/app/tables.css:280 — @media (min-width: 768px) */
+@media (min-width: 768px) {
+  .rm-table-card .table.table.table.table .rm-measure-tags {
+    flex-wrap: nowrap !important;
+    gap: var(--gap-r25) !important;
+  }
+  .rm-table-card .table.table.table.table .rm-measure-cell {
+    gap: var(--gap-r15) !important;
+  }
+
+  /* ---------------- الحدود والفواصل — أوضح شوية ---------------- */
+  .rm-table-card .table.table.table.table tbody td {
+    border-bottom: 1px solid var(--ds-border-row) !important;
+  }
+  .rm-table-card .table.table.table.table thead th {
+    border-bottom: 1px solid var(--ds-border-row) !important;
+  }
+  .rm-table-card .table.table.table.table :is(th, td):not(:first-child) {
+    border-inline-start: 1px solid var(--ds-border-row-soft);
+  }
+
+  /* ---------------- خلية الاسم: النص كامل، بلا أي قص ---------------- */
+  .rm-table-card .table.table.table.table .rm-name-cell {
+    gap: var(--gap-r35) !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    direction: rtl;
+    text-align: start !important;
+  }
+  /* سطر الاسم: يلتف عادي — الخلية تاخد ارتفاعها حسب النص */
+  .rm-table-card .table.table.table.table .rm-name-primary {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: var(--gap-r30) !important;
+    row-gap: calc(0.15rem * var(--density)) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    direction: rtl;
+  }
+  .rm-table-card .table.table.table.table .rm-name-main {
+    font-size: var(--fs-r92) !important;
+    line-height: 1.4 !important;
+    font-weight: 800 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0;
+  }
+  .rm-table-card .table.table.table.table .rm-name-extra {
+    flex: 0 0 auto;
+    font-size: var(--fs-r62) !important;
+    padding: calc(0.08rem * var(--density)) calc(0.45rem * var(--density)) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  /* باقي الأسماء: كل اسم سطر مستقل — الشارة ملونة والقيمة كاملة تلتف */
+  .rm-table-card .table.table.table.table .rm-name-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(0.28rem * var(--density)) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-row {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: var(--gap-r40) !important;
+    min-width: 0 !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-chip {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    min-width: 2.4rem !important;
+    padding: calc(0.07rem * var(--density)) calc(0.35rem * var(--density)) !important;
+    border-radius: calc(0.35rem * var(--ds-radius-scale, 1)) !important;
+    border: 1px solid !important;
+    font-size: var(--fs-r62) !important;
+    letter-spacing: 0.02em;
+    white-space: nowrap !important;
+    line-height: 1.5 !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-chip--en {
+    background: var(--ds-info-bg) !important;
+    border-color: var(--ds-info-border) !important;
+    color: var(--ds-info-ink) !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-chip--sci {
+    background: var(--ds-ok-bg) !important;
+    border-color: var(--ds-ok-border) !important;
+    color: var(--ds-tone-ok-ink) !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-chip--inci {
+    background: var(--ds-violet-bg) !important;
+    border-color: var(--ds-violet-border) !important;
+    color: var(--ds-nav-active) !important;
+  }
+  .rm-table-card .table.table.table.table .rm-name-val {
+    min-width: 0 !important;
+    font-size: var(--fs-r75) !important;
+    line-height: 1.35 !important;
+    color: var(--ds-ink-secondary-solid) !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  /* عمود التصنيف: النص كامل — الخلية تتوسع حسب النص */
+  .rm-table-card .table.table.table.table .rm-col-category .rm-status-pill {
+    display: inline-flex !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.35 !important;
+    max-height: none !important;
+  }
+}
+
+
+/* من src/app/tables.css:434 — @media (max-width: 767px) */
+@media (max-width: 767px) {
+  .rm-table-card .table.table.table.table {
+    min-width: 0 !important;
+    table-layout: auto !important;
+  }
+  /* البقع القديمة بتحط max-width:0 + overflow:hidden على خلايا
+     المواد الخام — في وضع الكروت دي بتقصّ المحتوى. */
+  .rm-table-card .table.table.table.table :is(th, td) {
+    max-width: none !important;
+    overflow: visible !important;
+  }
+  /* الرقم والشارات جنب بعض (مش تحت بعض) */
+  .rm-table-card .table.table.table.table .rm-measure-cell {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: var(--gap-r35) !important;
+    min-width: 0 !important;
+  }
+  .rm-table-card .table.table.table.table .rm-measure-value {
+    min-height: 0 !important;
+  }
+  /* الشارات تقدر تتقلّص وتلتف بدل ما تطلع بره الخلية */
+  .rm-table-card .table.table.table.table :is(td) :is(.rm-status-pill, .currency-badge, .unit-badge) {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  /* في الكارت: النصوص الطويلة تلتف بدل ما تفيض على جنب */
+  .main-content .table.table.table.table .bravo-data-table tbody td > :is(div, p),
+  .table.table.table.table .bravo-data-table tbody td > :is(div, p) {
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  /* الأرقام والمبالغ تفضل سطر واحد */
+  .main-content .table.table.table.table .bravo-data-table tbody td :is(.rm-money, .font-mono, .tabular-nums),
+  .table.table.table.table .bravo-data-table tbody td :is(.rm-money, .font-mono, .tabular-nums) {
+    white-space: nowrap !important;
+  }
+}

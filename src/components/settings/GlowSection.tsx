@@ -1,0 +1,46 @@
+'use client';
+
+import React from 'react';
+import { useDesign } from '@/components/providers/DesignProvider';
+import { Button } from '@/design/primitives/Button';
+import { CardShell } from '@/design/primitives/Card';
+
+import SettingsCardHead from './SettingsCardHead';
+/**
+ * قسم «التوهج»: حجم توهج الشارات والأزرار والحدود المضيئة.
+ * يمر عبر --ds-glow-scale (افتراضي 1 = المظهر الحالي بالحرف).
+ * لا يغيّر سلّم الظلال (له تحكمه الخاص)، فقط أطوال ظلال الشارات والتوهجات.
+ */
+export function GlowSection() {
+  const { active, updateActive } = useDesign();
+  const effects = active.effects;
+  const pct = Math.round(Number(effects.glowScale ?? '1') * 100);
+  const setGlow = (value: number) => updateActive({ effects: { ...effects, glowScale: String(value / 100) } });
+
+  return (
+    <CardShell data-testid="glow-section">
+      <SettingsCardHead title="التصميم — التوهج" />
+      <div className="card-body space-y-4">
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">حجم التوهج</span>
+          <input type="range" min={0} max={200} step={5} value={pct}
+            onChange={(e) => setGlow(Number(e.target.value))}
+            aria-label="حجم التوهج" className="flex-1" />
+          <code className="w-16 text-xs opacity-70">{pct}%</code>
+        </label>
+        <p className="text-xs opacity-70">0% = بلا توهج، 100% = المظهر الحالي، 200% = توهج أوسع.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-bold opacity-70">معاينة:</span>
+          <span className="badge badge-green">شارة خضراء</span>
+          <span className="badge badge-blue">شارة زرقاء</span>
+          <span className="badge badge-amber">شارة صفراء</span>
+        </div>
+      </div>
+      <div className="card-footer">
+        <Button variant="outline" onClick={() => updateActive({ effects: { ...effects, glowScale: '1' } })}>إرجاع التوهج للأصل</Button>
+      </div>
+    </CardShell>
+  );
+}
+
+export default GlowSection;

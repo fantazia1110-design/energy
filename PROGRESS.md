@@ -1,0 +1,224 @@
+# BRAVO ERP Completion Progress
+
+Last updated: 2026-11-06
+
+## Completed stages
+
+### Stage 1 — Inspection
+- Full mapping of routes, views, APIs, schema, navigation, design tokens.
+- Live DB baseline captured (raw_materials 159, suppliers 6, categories 26, etc.).
+
+### Stage 2 — Schema & migrations
+- `scripts/migrations/004_erp_completion.sql` applied and verified (new tables/columns/enums `production_output`, `reservation`).
+- `src/db/schema.ts` extended to match live DB post-004.
+- `003_add_currencies.sql` encoding fixed; `scripts/migrate.mjs` sets `client_encoding=UTF8`.
+
+### Stage 3 — Core services
+- `src/lib/decimal.ts` — bigint scaled decimals, `scaleDec` single-rounding conversion, margin vs markup helpers.
+- `src/lib/units-server.ts` — density-aware weight/volume conversion.
+- `src/lib/server-db.ts` — DbClient/DbTx/DbExecutor types.
+- `src/lib/inventory-service.ts` — row locks, stock moves, reservations, availability.
+- `src/lib/production-service.ts` — BOM explosion, reserve/start/complete/cancel, single-consume completion.
+- `src/lib/sales-service.ts` — atomic sale/cancel/returns, percentage discount/tax, profit logic.
+- `src/lib/formula-service.ts` — strict 100% validation, server quantity calc, versioned create/update.
+
+### Stage 4 — API routes
+- Formulas: `/api/formulas`, `/api/formulas/[id]`.
+- Production: `/api/production-batches/[id]`, `availability`.
+- Invoices: `/api/invoices`, `[id]`, `[id]/returns`.
+- Packaging CRUD: `/api/packaging`, `/api/packaging/[id]`.
+- Product-packaging link: `/api/products/[id]/packaging`.
+- POS lookup: `/api/pos/lookup`.
+- Products extended (`productType`, `barcode`, `formulaId`, `unitId`, `packageUnitId`, `density`, etc.).
+
+### Stage 5 — Formula UI bridge
+- `src/lib/formula-store.ts` bridged to PostgreSQL via best-effort `persistToDb` + `hydrateFromDb`; demo seed/restore removed.
+
+### Stage 6 — Verification
+- `npm run typecheck` passes.
+- `npm run lint` passes (0 errors, 26 pre-existing warnings).
+- `npm run build` passes.
+- Isolated integration test `.tmp-integration.ts` (rolled back transaction, no data persisted) passed 40+ assertions covering unit conversion, formula creation/validation/versions/archive, production reserve/consume/no-double-consume, packaging, sale/return/cancel, and insufficient-stock rejection.
+
+### Stage 8 — UI completion (final batch)
+- `ProductsView` reads live products via `useSectionList('/api/products')` (✅ already wired); final gap closed in this batch: `mapApiProduct` now maps `productType` + `barcode`, `mapDerivedProduct` sets `productType: 'manufactured'`, new "نوع المنتج" filter (الكل / مُنتج تصنيع / مشتري), and `ProductCard` shows type pill + barcode.
+
+### Stage 9 — Final (closure batch)
+- Created `src/app/api/inventory/adjust/route.ts` (POST → `moveStock`, InventoryError handled).
+- Verified `ProductionFormView` functional (create/edit batch).
+- DB server back ONLINE during this batch (port 55432 reachable) — retest possible.
+
+### Stage 10 — Warehouse system (built & verified)
+- Migration `scripts/migrations/005_warehouses.sql` applied to live DB (additive, no data deletion): tables `warehouses`, `warehouse_stocks`, `stock_transfers`, `stock_transfer_lines`, `stocktakes`, `stocktake_lines` + `inventory_movements.warehouse_id` (nullable).
+- `src/db/schema.ts` extended with the six warehouse tables and `inventoryMovements.warehouseId`.
+- `src/lib/warehouse-service.ts` — the single source for: warehouse CRUD + stats, per-warehouse stock reader, `lockWarehouseStock`, `transferStock` (moves quantity between warehouse ledgers, never touches global qty), `listTransfers`/`getTransferLines`, `createStocktake`/`postStocktake` (reconciles global via `moveStock` delta, rejects double-post), `listStocktakes`/`getStocktakeLines`, `seedWarehouseStock` (idempotent opening-balance distribution: assigns `global − sum(all warehouse stocks)`, never changes global).
+- `src/lib/inventory-service.ts` — `moveStock` accepts optional `warehouseId` (additive).
+- APIs: `/api/warehouses`, `/api/warehouses/[id]`, `/api/warehouses/[id]/seed`, `/api/warehouses/transfers`, `/api/warehouses/stocktakes`, `/api/warehouses/stocktakes/[id]`, `/api/warehouses/stocktakes/[id]/post`.
+- UI `src/components/sections/views/WarehousesView.tsx` — 3 tabs (المستودعات / التحويلات / الجرد), create/edit/deactivate modals, per-warehouse stock viewer, transfer modal (per-source-item qty, live available), stocktake modal (system vs counted + live diff), post action, "توزيع الرصيد" seed button. Uses the shared design system (`SectionHeaderBar`, `StatCard`, `Modal`, `DataTable`, `Field`, `Select`, `StatusBadge`, `DeleteConfirm`, `useToast`).
+- Routes: `src/app/warehouses/page.tsx` + section-scoped `src/app/{detergents,cosmetics,perfumes}/warehouses/page.tsx`.
+- Navigation & theming: `warehouses` nav item added to `SECTION_NAV_ITEMS` (after inventory); module color `warehouses: #4f46e5` added to `MODULE_COLORS`.
+
+## Final status
+- المرحلة السابقة (Backend + UI + التحقق للوظائف المنجزة): مكتملة ومختبرة.
+- مقابل المواصفة الكاملة: توجد فجوات باقية موثقة في قسم «Outstanding» أعلاه — قيد التنفيذ التدريجي.
+
+## Verification (final, latest run)
+- `npm run typecheck` — PASS (0 errors)
+- `npm run lint` — PASS (0 errors, 26 pre-existing warnings)
+- `npm run build` — PASS (compiled successfully, `/warehouses` present in route list)
+- Live DB connectivity — verified (embedded postgres via `npm run db:start`; 159 raw materials / 137 positive / sum 1346, 1 formula, 5 units)
+- Live warehouse integration script — **PASS 16/16**: create A & B, list both, seed A without changing global, transfer A→B (A−1 / B+1, global unchanged), over-transfer rejected (400), stocktake create + post reconciles global by delta (−1), double-post rejected (400). Cleanup restored global (raw_materials sum back to 1346) and removed all test rows (all warehouse/stock counts 0).
+- `npx playwright test` — **PASS 9/9** against live DB + running production server
+- Playwright specs compile & are discoverable (`npm run test:e2e:list`).
+
+## E2E Playwright (DONE)
+- Installed `@playwright/test` + Chromium (headless shell).
+- `playwright.config.ts` — auto-starts production server on :3100, headless Chromium, `reuseExistingServer`.
+- `e2e/bravo-erp.spec.ts` — UI flow tests: POS (barcode/search/cart), Products grid, Invoices, Production, Formula Lab, Packaging, Warehouses (tabs), Warehouses (section-scoped route), Purchases (tabs), Purchases (`/new` modal).
+- `e2e/api-smoke.spec.ts` — live API smoke: products, formulas, inventory movements, packaging, pos lookup, warehouses / transfers / stocktakes, purchase orders, goods receipts, purchases summary.
+- npm scripts: `test:e2e`, `test:e2e:list`, `test:e2e:install`.
+- **Result: 11/11 passed against the live DB** (raw_materials 159, formulas 1, units 5; products table is empty — data not code).
+
+## Outstanding (full-spec gap audit — 2026-11-06)
+
+> ملاحظة: العمل أعلاه مكتمل ومختبر فعليًا، لكن مقابل **المواصفة الكاملة** توجد فجوات باقية:
+
+**أ. وظائف أساسية غير موجودة/ناقصة**
+1. **المشتريات والاستلام (شراء مواد خام/عبوات ← استلام ← تحديث المخزون وسجل الأسعار):** ✅ **مكتمل في S3** (Batch 13) — دورة مستندية كاملة بأوامر الشراء وأذون الاستلام وحسابات الموردين وتقرير المشتريات، مع تحديث المخزون وسجل الأسعار والمتوسط المرجّح.
+2. **الكاشير POS ناقص بشدة** (`PosView.tsx` ~174 سطر): لا مرتجعات، لا إغلاق وردية/درج نقدي، لا تعليق فواتير، لا خصم صنف/فاتورة، لا ضريبة، لا عميل حقيقي (يُرسل اسمًا في الملاحظات لا `customerId`)، لا طباعة إيصال، لا دفع مختلط فعلي، لا بحث عن وزن.
+3. **الباركود:** يُخزَّن ويُقرأ فقط؛ لا توليد ملصقات، لا طباعة، لا دعم أكثر من باركود للصنف.
+4. **المصادقة والصلاحيات:** غير موجودة إطلاقًا (لا login/session/roles؛ جدول `users` موجود ولا يُستخدم). مطلوب في المواصفة واختبار الصلاحيات.
+5. **سجل التدقيق audit_logs:** الجدول موجود ولا تُكتب فيه أي سجلات (0 عمليات insert).
+
+**ب. التصنيع (يحتاج استكمالًا)**
+6. إنشاء أمر التصنيع (`ProductionFormView` + `POST /api/production-batches`) لا يختار تركيبة، ولا يحسب BOM، ولا يفحص التوفر، ولا يحجز — فقط منتج + كمية. الحجز/الاستهلاك يتمان لاحقًا في `start/complete` لكن لا واجهة نقص تفصيلية قبل الأمر.
+7. لا اختيار عبوات/استيكرات/أغطية لكل منتج في أمر التصنيع، والواجهة لا تربط `product_packaging` بالمنتج بكميات لكل قطعة.
+8. لوحة المصنع (إنتاج يومي/نسبة إنجاز/هالك/تكلفة/خطوط إنتاج) محدودة.
+
+**ج. المحاسبة والتكاليف**
+9. **سياسة تقييم المخزون غير معرّفة** (لا متوسط مرجح ولا FIFO) — التكلفة تعتمد على `productionCost`/`purchasePrice`.
+10. لا تقارير مشتريات/موردين/ضرائب متقدمة؛ التقارير الحالية: sales/profit/costs/inventory/production/customers.
+
+**د. البيانات التجريبية (مخالفة صريحة)**
+11. واجهات عديدة تعرض بيانات وهمية عند فشل الـ API: `ProductionView`, `SuppliersView`, `FormulasView`, `FormulaLabView`, `FormulaFormView`, `RawMaterialsView` (+ `raw-materials-sample`), `RawMaterialForm/Details/Prices`, `DebtsCollectView/Detail`, `AcademyView/BooksView`. (بدأ تنظيفها — انظر Batch 11.)
+
+**هـ. توحيد التصميم**
+12. بعض النوافذ ما زالت مخصّصة لا تستخدم `Modal` الموحّد (مثال: نافذة داخل `FormulaFormView`)، وبعض الصفحات لا تستخدم `FormCard`/`Modal` المشترك. توحيد كامل لم يكتمل.
+
+**و. أخطاء حقيقية مكتشفة أثناء الفحص**
+13. `/api/currencies/sync` يفشل (500) عند رمز عملة خارج ترميز WIN1256 (مثل ₺) — `character with byte sequence 0xe2 0x82 0xba ... has no equivalent in encoding WIN1256`.
+
+## Batch 11 — إزالة البيانات التجريبية (بدأ 2026-11-06) — مكتمل
+- أُزيلت مصفوفات/فولباك البيانات الوهمية وسُلّمت القوائم لبيانات الـ API فقط:
+  - `CustomersView.tsx` ✅، `ExpensesView.tsx` ✅، `InvoicesView.tsx` ✅
+  - `ProductionView`, `SuppliersView`, `FormulasView`, `FormulaLabView`, `FormulaFormView`, `RawMaterialsView` + `raw-materials-sample` (حُذف `sampleMaterials`) ✅
+  - `RawMaterialForm/Details/Prices/PricesList` + خيارات النماذج الوهمية (تصنيفات/موردون/وحدات) ✅ — صارت مصفوفات فارغة تُحمَّل من الخادم فقط
+  - `DebtsCollectView`, `DebtsCollectDetailView` ✅
+- تحقّق: `npm run typecheck` PASS (0 errors)، `npm run lint` PASS (0 errors, 26 warnings).
+- متبقٍّ موثّق: `AcademyView`/`BooksView` (صفحات محتوى بلا API — أُجّل تنظيفها لتفادي تعطيل وظيفة قائمة).
+
+## Batch 12 — سجل التدقيق (S2) — مكتمل ومختبر
+- `src/lib/audit-service.ts`: `recordAudit(tx, …)` داخل نفس معاملة العملية + `requestAuditContext(request)`.
+- `src/app/api/audit-logs/route.ts`: `GET` قراءة فقط مع فلاتر (userId/entityType/entityId/action/from/to) وترقيم.
+- ربط التسجيل داخل معاملات: المواد الخام، العبوات، التركيبات (إنشاء/تعديل/أرشفة)، أوامر التصنيع (إنشاء/بدء/إكمال/إلغاء/تعديل)، الفواتير (بيع/إلغاء)، المرتجعات، المستودعات، التحويلات، الجرد، توزيع الرصيد.
+- واجهة قراءة فقط: `src/components/settings/AuditLogsView.tsx` + قسم «سجل التدقيق» في `SettingsView`.
+- هجرة إضافية `scripts/migrations/006_audit_indexes.sql` (فهارس entity/created_at/user/action) — طُبِّقت على القاعدة الحية.
+- اختبار حي معزول: إنشاء→تعديل→حذف مادة خام كتبت `create/update/delete` في `audit_logs` ثم حُذفت كل آثار الاختبار (0 صفوف متبقية).
+
+## Batch 13 — المشتريات والاستلام (S3) — مكتمل ومختبر
+- هجرة إضافية `scripts/migrations/007_purchases.sql` طُبِّقت على القاعدة الحية (بلا حذف بيانات):
+  - جداول: `purchase_orders`, `purchase_order_lines`, `goods_receipts`, `goods_receipt_lines`, `supplier_account_movements`, `supplier_payments`.
+  - أعمدة إضافية: `avg_cost` على `raw_materials` / `packaging_items` / `products` (سياسة التقييم — المتوسط المرجّح المتحرك، D1).
+  - تم التحقق: كل الجداول موجودة وفارغة، وأعمدة `avg_cost` موجودة.
+- `src/db/schema.ts`: إضافة الجداول الستة + `avgCost` + استيراد `date`.
+- `src/lib/purchasing-service.ts` (المصدر الوحيد للمنطق):
+  - أمر شراء (إنشاء/اعتماد/إلغاء) مع بنود `raw_material`/`packaging` وحساب إجمالي أساسي.
+  - إذن استلام (كامل/جزئي، نقدي/آجل) داخل معاملة واحدة: ترحيل المخزون عبر `moveStock`، تحديث `avg_cost` بالمتوسط المرجّح، تحديث `current_price` بسعر آخر استلام، كتابة سجل الأسعار، إضافة حركات مخزون، وتحديث حالة أمر الشراء (partial/received).
+  - حسابات الموردين: `supplier_account_movements` + دفعات + كشف حساب + ملخّص تقرير.
+  - كل العمليات تُسجَّل في `audit_logs` داخل نفس المعاملة.
+- واجهات API: `/api/purchase-orders` (+`[id]`)، `/api/goods-receipts` (+`[id]`)، `/api/suppliers/[id]/payments`، `/api/suppliers/[id]/account`، `/api/purchases/summary`.
+- واجهة `src/components/sections/views/PurchasesView.tsx` (4 تبويبات: أوامر الشراء / أذون الاستلام / حسابات الموردين / تقرير المشتريات) بتصميم النظام الموحّد، مع نوافذ إنشاء/استلام/دفعة.
+- مسارات مُكرّرة لكل قسم: `src/app/{purchases,detergents/purchases,cosmetics/purchases,perfumes/purchases}/{,new,receipts,accounts,report}` (20 صفحة).
+- التنقّل: عنصر `purchases` أُضيف بعد `suppliers`، ولون الوحدة `#0369a1`.
+- إصلاح `Modal`: حماية `typeof document !== 'undefined'` قبل `createPortal` (كان التصيير على الخادم يفشل عند فتح نافذة ابتدائياً)، وفتح نافذة «أمر شراء جديد» بعد التركيب على المتصفح فقط لتفادي تعارض الترطيب.
+- **التحقق الحي (API):** سيناريو كامل معزول **32/32 PASS**: مورد → أمر شراء → اعتماد → استلامان جزئيان (10@5 ثم 10@7) → كمية 20، متوسط مرجّح 6، سعر حالي 7، حالة الأمر partial→received، سجل أسعار صفّان، حركتا شراء، رصيد المورد 120 → دفعة 15 → 105، 3 حركات حساب، ملخّص تقرير صحيح، وسجلات تدقيق (create/approve/receive×2/pay).
+- **التحقق (UI):** كل المسارات ترجع 200، تنقّل «المشتريات» وتبويباته تظهر، نافذة «أمر شراء جديد» تُفتح من المسار `/new` بعد الترطيب — بلا أخطاء console وبلا طلبات فاشلة.
+- **E2E Playwright:** أُضيف E2E-10 (تبويبات المشتريات) و E2E-11 (فتح نافذة أمر الشراء من `/new`) + نقاط دخان API للمشتريات — **11/11 PASS**.
+- `npm run typecheck` PASS (0 errors) · `npm run lint` PASS (0 errors, 26 warnings) · `npm run build` PASS.
+
+## Batch 14 — التصنيع الكامل (S4) — مكتمل ومختبر
+- هجرة إضافية `scripts/migrations/008_production_statuses.sql` طُبِّقت على القاعدة الحية (بلا حذف بيانات):
+  - توسيع `production_status`: `awaiting_stock`, `shortage`, `ready`, `approved`, `paused` (كل `ADD VALUE IF NOT EXISTS` خارج معاملة).
+  - 4 فهارس: `status`, `section`, `product_id`, `created_at`.
+- `src/db/schema.ts`: `productionStatusEnum` موسَّع بالحالات الجديدة.
+- `src/lib/production-service.ts`:
+  - `ComputedPlan` + `BatchPlan`, `computeProductionPlan` (تفكيك BOM + توفر + تكلفة دون حفظ), `previewBatchPlan`, `derivePlanStatus`.
+  - `createBatch` (يحفظ `formulaSnapshot` + الحالة `ready`/`shortage` + التكاليف), `pauseBatch`, `resumeBatch`.
+  - `serializePlan` / `serializePlanResponse` لتحويل `Dec`/`BigInt` بأمان، و`stockUnitSymbol` في سطور المتطلبات.
+  - التحقق من ملكية نسخة التركيبة: النسخة الممرّرة صراحةً يجب أن تتبع تركيبة المنتج، وإلا خطأ 400 واضح.
+- `src/lib/formula-service.ts`: `getFormulaDetails` يعيد الآن `versions` (كل نسخ التركيبة) لإتاحة اختيار النسخة.
+- APIs:
+  - `POST /api/production-batches` يستخدم `createBatch` ويعيد `plan`+`status`، ويحترم `formulaVersionId` الممرَّر.
+  - `POST /api/production-batches/preview` جديد (معاينة قبل الإنشاء، لا يحفظ).
+  - `PUT /api/production-batches/[id]` يدعم `pause`/`resume` ويُسلسل كل الردود (أُصلح انهيار BigInt في start/complete).
+- الواجهة:
+  - `ProductionFormView`: اختيار نسخة التركيبة (بعد اختيار المنتج) + لوحة معاينة حيّة (debounce) للمكوّنات/المتاح/النواقص/التكلفة + لافتة حالة.
+  - `ProductionView`: الحالات الجديدة في الشريط والفلتر، 10 بطاقات مصنع (جاري/متوقف/ناقص/جاهز/مكتمل/إنتاج/إنجاز/تكلفة/هالك)، وأزرار بدء/إنهاء موصولة بالـAPI.
+  - `ProductionDetailView`: الحالات الجديدة + بطاقة لقطة BOM + أزرار إيقاف/استئناف.
+  - `ProductFormView`: لوحة «عبوات المنتج (BOM التعبئة)» — عرض/إضافة/تعيين افتراضي/فصل عبر `/api/products/[id]/packaging`.
+- **التحقق الحي (API):** سيناريو معزول **33/33 PASS**: معاينة (نواقص 3، تكلفة 170) → إنشاء `shortage` → منع البدء (400) → توفير → بدء/حجز (5/5/10) → إيقاف/استئناف → إكمال (تكلفة 200،/وحدة 20) → خصم مرة واحدة (4 حركات) → منع الإكمال المزدوج → تنظيف كامل (0 بقايا).
+- **التحقق الحي (اختيار النسخة):** سيناريو معزول **8/8 PASS**: `versions` في API → معاينة بنسخة صحيحة (200) → رفض نسخة تركيبة أخرى (400) → إنشاء بنسخة صحيحة (محفوظة) → رفض الإنشاء بنسخة أجنبية (400) → تنظيف كامل.
+- **E2E Playwright:** E2E-12 (نموذج `/production/new`)، E2E-13 (لوحة ربط العبوات + دورة API كاملة مع إنشاء/حذف منتج مؤقت وتنظيفه)، E2E-14 (رفض معاينة بلا منتج) + نقطة دخان `GET /api/production-batches` — **14/14 PASS**.
+- `npm run typecheck` PASS · `npm run lint` PASS (0 errors, 26 warnings) · `npm run build` PASS.
+- تحقق يدوي بالمتصفح: `/production`, `/production/new`, `/production/[id]`, `/products/[id]/edit` — بلا أخطاء console.
+
+## Batch 15 — الكاشير POS (S5) — مكتمل ومختبر
+- هجرة إضافية `scripts/migrations/009_pos.sql` طُبِّقت على القاعدة الحية (بلا حذف بيانات):
+  - جداول `pos_shifts` (ورديات/درج نقدي)، `pos_held_sales` (فواتير معلّقة)، `invoice_payments` (دفع مختلط).
+  - عمود `invoices.pos_shift_id` + فهارس، وقيد فريد جزئي يسمح بوردية مفتوحة واحدة لكل قسم.
+- `src/db/schema.ts`: `posShifts`, `posHeldSales`, `invoicePayments`, `invoices.posShiftId`.
+- `src/lib/pos-service.ts`:
+  - `ensureCashCustomer` (عميل نقدي نظامي لكل قسم — D2)، `getOpenShift`, `openShift`, `closeShift`, `getShiftStats`, `getShiftReport`, `listShifts`.
+  - `holdSale`, `listHeldSales`, `getHeldSale`, `deleteHeldSale`, و`PosError` بحالة HTTP صحيحة.
+- `src/lib/sales-service.ts`:
+  - `payments[]` + `shiftId` في `CreateSaleParams`؛ توزيع الدفعات على طرق الدفع، الفكة نقدية فقط، ومنع الآجل على العميل النقدي.
+  - كتابة `invoice_payments` + `payments` داخل نفس المعاملة، وإرجاع `remaining`/`payments`.
+- APIs: `/api/pos/shifts` (GET/POST open|close)، `/api/pos/shifts/[id]`، `/api/pos/held` + `/api/pos/held/[id]`، `/api/pos/system-customer`، `/api/settings` (GET/PUT upsert لافتراضي الضريبة)، `?search=` في `/api/invoices`، وبثّ الدفعات/الوردية في إنشاء الفاتورة وتفاصيلها.
+- `PosView.tsx` أُعيد بناؤه: وردية (فتح/إغلاق/تقرير)، مؤشرات، باركود/بحث/منتجات، سلة كاملة، عميل نقدي/حقيقي، خصم + ضريبة، دفعات متعددة، بيع آجل، تعليق/استكمال/حذف، مرتجعات، إيصال طباعة حرارية، وحفظ الإعدادات — بهوية التصميم الموحّد.
+- **التحقق الحي (API):** سيناريو معزول **48/48 PASS**: عميل نقدي ثابت → فتح وردية (ومنع الثانية) → بيع نقدي بفكة 50 → بيع مختلط (نقدي + إنستا) → بيع آجل وتحديث رصيد العميل → منع الآجل للعميل النقدي → منع الفكة غير النقدية → وردية غير موجودة 404 → تعليق/قراءة/حذف → إحصائيات الوردية (مبيعات 600/نقدي 300/متوقع 400) → مرتجع واستعادة المخزون → إغلاق بفرق −5 → إعادة فتح → بحث فواتير → حفظ/قراءة الضريبة، مع تنظيف كامل (0 بقايا).
+- **E2E Playwright:** E2E-1 محدّث + E2E-15 (عناصر الوردية/الدفع/المرتجعات) + E2E-16 (بيع كامل عبر الواجهة: وردية → باركود → دفع → إيصال → إغلاق الوردية) — **16/16 PASS**.
+- `npm run typecheck` PASS · `npm run lint` PASS (0 errors) · `npm run build` PASS · تحقق المتصفح: `/detergents/pos` بلا أخطاء console.
+
+## Batch 16 — الباركود والملصقات (S6) — مكتمل ومُتحقق حيًا
+- تطبيق الهجرة `scripts/migrations/010_barcodes.sql` على القاعدة الحية: جدول `product_barcodes` + فهارس (فرادة الباركود، فرادة الأساسي جزئيًا، فهرس المنتج، فهرس `products.barcode`) + ملء رجعي للباركود الرئيسي الحالي.
+- `src/db/schema.ts`: إضافة جدول `productBarcodes` بعد `products` (العمود القديم `products.barcode` محفوظ كأساسي).
+- `src/lib/barcode-service.ts`: التحقق من EAN-13 (رقم التحقق) وCode128 (ASCII القابل للطباعة)، التوليد التلقائي مع إعادة المحاولة عند التصادم، `list/add/setPrimary/delete`، `syncPrimaryBarcodeValue` لمزامنة `products.barcode` مع الصف الأساسي، وخطأ `BarcodeError` (409 للتكرار).
+- APIs: `GET/POST /api/products/[id]/barcodes` و`PATCH/DELETE /api/products/[id]/barcodes/[barcodeId]`، وربط `POST/PUT /api/products` بالمزامنة داخل معاملة واحدة، وتوسيع `/api/pos/lookup` للبحث في كل الباركودات (مطابقة تامة وبحث جزئي).
+- `src/lib/barcode.ts`: غلاف عميل لـ JsBarcode (D3) — رسم SVG وتنزيله ديناميكيًا دون SSR.
+- `src/components/products/ProductBarcodesPanel.tsx`: لوحة باركودات المنتج (إضافة يدوية/توليد/تعيين أساسي/حذف/ملصق) مع `BarcodeLabel` (اسم/سعر/باركود SVG، عدد النسخ، طباعة، تنزيل SVG، وحفظ PDF عبر الطباعة)، وربطها في `ProductFormView` بعد لوحة العبوات في وضع التعديل.
+- **التحقق الحي (API):** اختبار معزول **33/33 PASS**: إنشاء منتج بباركود رئيسي → قائمة الباركودات → إضافة ثانوي → تكرار (409) → EAN-13 غير صحيح (400) → EAN-13 صحيح → توليد Code128/EAN-13 → تعيين أساسي ومزامنة → بحث الكاشير بالباركود الثانوي والبحث الجزئي → حذف الأساسي مع الترقية → حذف الكل وتفريغ → 404 للمنتج الغائب → PUT مكرر (409) → PUT جديد/تفريغ — مع تنظيف كامل (0 بقايا).
+- **E2E Playwright:** E2E-17 (لوحة الباركود + إضافة عبر الواجهة + رسم الملصق SVG + نسختان + بحث الكاشير بالباركود الثانوي) — **17/17 PASS**.
+- `npm run typecheck` PASS · `npm run lint` PASS (0 errors) · `npm run build` PASS · دخان المتصفح (صفحة تعديل منتج + `/detergents/pos`) 0 console errors/warnings · DB نظيف (0 منتجات/باركودات اختبار، والعميل النقدي النظامي محفوظ).
+
+## Batch 17 — مراجعة شاملة: توسيط الخانات + ألوان الإلغاء + RTL + تجربة كل الوظائف
+- **أزرار الإلغاء الخضراء → حمراء**: تغيير `btn-secondary` (الأخضر) إلى `btn-danger` (الأحمر) في 6 أزرار إلغاء المودالات (PurchasesView ×3، WarehousesView ×3). بقية أزرار الإلغاء كانت حمراء أصلًا (#dc2626) أو بلون القسم (btn-outline) حسب القاعدة الموحدة (حفظ = لون القسم، إلغاء = أحمر).
+- **توسيط الخانات أمام بعض**: تغيير `items-end` → `items-center` في 32 صفًا (فورمات وفلاتر ومودالات) في 21 ملفًا، بحيث تتوسّط كل الخانات في الصف الواحد أمام بعضها بدل خانة فوق وخانة تحت.
+- **RTL**: `dir="rtl"` موجودة أصلًا، وغيّرت `lang` من `en` إلى `ar` في `src/app/layout.tsx`.
+- **التحقق**:
+  - `typecheck` PASS (مع --max-old-space-size=2048 بسبب ضغط الذاكرة) · `build` PASS · Playwright **17/17 PASS**.
+  - فحص متصفح لـ 20 صفحة: **0 console errors**، `dir=rtl` + `lang=ar`، محاذاة الحقول (فرق ≤2px)، أزرار الإلغاء حمراء (rgb(220,38,38)).
+  - اختبارات تفاعلية مؤقتة (حُذفت بعدها): إنشاء منتج عبر الواجهة، إنشاء عميل عبر المودال، إنشاء أمر شراء عبر المودال (مورد+بند+حفظ)، رفض إرسال فارغ مع تحذير — كلها PASS مع تنظيف كامل.
+- ملاحظة ذاكرة: خادم التطوير على 3000 (عملية 16328) يستهلك ~4.6GB ولم يقبل الإيقاف بأذونات المستخدم — يُنصح بإعادة تشغيله يدويًا أو إعادة تشغيل الجهاز. خادم الإنتاج يعمل على 3100.
+- **متابعة (نفس اليوم):** سبّب الخانات غير المتوسّطة قاعدة `.input-group + .input-group { margin-top }` داخل الشبكات — أضفت `.grid > .input-group + .input-group { margin-block-start: 0 }` في `globals.css`. ورتّبت أزرار مودالات المشتريات/المستودعات/التعبئة/الكاشير (حفظ أولًا ثم إلغاء) بنفس نمط باقي البرنامج لأن RTL كانت تضع «إلغاء» في موضع الحفظ. أعيد البناء والتحقق: أمر شراء جديد (الصفان الأولان 162/162) ومودال إضافة مستودع (كل الصفوف متطابقة) — Playwright 17/17 PASS.
+- **متابعة 2:** زر الإلغاء في مودالات المشتريات/المستودعات (6 فوترات) جعلته على الطرف الشمال فعليًا: فوتر بعرض كامل (`w-full` + `justify-between`) — الحفظ على اليمين (x=783) والإلغاء على الشمال (x=98) داخل فوتر يمتد من 73 إلى 928. أعيد البناء والتحقق بالمتصفح — Playwright 17/17 PASS.
+- **متابعة 3 (تطبيق شامل):** طبقت نفس النمط على كل النوافذ المنبثقة: `.modal-footer` العام أصبح `justify-between` (حفظ يمين/إلغاء شمال — تحقق في مودال «إضافة عميل»: حفظ x=662 / إلغاء x=254)، ومودالات الجودة (QualityPicker + FormulaFormView) بعرض كامل، والإيصال/المرتجع/ملصق الباركود (إجراء أولًا وإغلاق أخير على الشمال). أعيد البناء والتحقق — Playwright 17/17 PASS.
+- **متابعة 4:** كل أزرار الإلغاء/الإغلاق/الرجوع أصبحت حمراء (`btn-danger`): التعبئة + كاشير (ورديات/إيصال/مرتجع/تقرير). وفوترات الصفحات (`FormFooter`) أصبحت موزعة (حفظ يمين/إلغاء شمال — تحقق في تعديل المنتج: حفظ x=477 / إلغاء أحمر x=65). أعيد البناء والتحقق — Playwright 17/17 PASS.
+- **متابعة 5 (الظلال بلون العنصر):** راجعت كل ظلال البرنامج — الأزرار الملونة كانت صح في الثبات لكن عند الوقوف (`.btn:hover`) الظل كان بلون القسم بدل لون الزر؛ أضفت ظل وقوف أحمر للأحمر وأخضر للأخضر (+ توهّج الأيقونة). وظلال الإشعارات (Toast) أصبحت ملوّنة بلون كل نوع. تحقق حي (حفظ: ظل أزرق 3,105,161 / إلغاء: ظل أحمر rgba(239,68,68,.4)) — Playwright 17/17 PASS.
+- **متابعة 6 (توحيد النوافذ المنبثقة على نموذج «إضافة عميل»):** كل المودالات بـ `form-tinted` + فوتر `HeaderActionButton` (حفظ بلون القسم + إلغاء أحمر، موزعة يمين/شمال عبر `.modal-footer`): المشتريات (3)، المستودعات (4)، التعبئة (هيدر/فوتر/حقول بنمط input-group)، الكاشير (6: ورديات/إيصال/مرتجع/تقرير/معلّقة)، ملصق الباركود (lg). تحقق حي (مشتريات: حفظ 750/إلغاء 99 + form-tinted، تعبئة: حفظ 662/إلغاء 254 + صفوف 164/164) — Playwright 17/17 PASS.
+
+## Notes
+- Live DB: `postgresql://postgres:postgres@127.0.0.1:55432/app_db` (encoding WIN1256, client UTF8).
+- `npx tsx` fails (esbuild); use `node --import ./.tmp-loader.mjs` for TS execution (temp loader removed — recreate if needed).
+- Temp files `.tmp-*` removed from project root.
+- Uncommitted user changes preserved (globals.css, CostEntryTables, FormulaLabView, ProductsView, ProductCard).
+- PROGRESS.md final lock — no further scope creep without user confirmation.

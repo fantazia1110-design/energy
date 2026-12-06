@@ -1,0 +1,18 @@
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import { buildTree, ensureChart, getAccountingMode } from '../src/lib/accounting-service';
+const pool = new Pool({ connectionString: 'postgresql://postgres:postgres@127.0.0.1:55432/app_db' });
+const db = drizzle(pool);
+const mode = await db.transaction(async (tx) => getAccountingMode(tx));
+const tree = await db.transaction(async (tx) => buildTree(tx));
+const flat: any[] = [];
+const walk = (ns: any[]) => ns.forEach((n) => { flat.push({ code: n.code, name: n.name, bal: n.balance, kids: n.children.length }); walk(n.children); });
+walk(tree.roots);
+console.log('MODE=' + mode);
+console.log('NODES=' + flat.length);
+console.log('ROOTS=' + JSON.stringify(tree.roots.map((r: any) => [r.code, r.balance])));
+console.log('CONTROL=' + JSON.stringify(flat.filter((f) => ['1200', '2100', '1000', '2000'].includes(f.code))));
+console.log('TOTALS=' + JSON.stringify(tree.totals));
+const again = await db.transaction(async (tx) => buildTree(tx));
+console.log('IDEMPOTENT_NODES=' + again.roots.reduce((a: number, r: any) => a + 1 + r.children.length, 0));
+await pool.end();

@@ -1,0 +1,16 @@
+{
+  "note": "ديون عرض/تفاعل معروفة (تقلّص فقط). يُحدَّث عبر node scripts/tests/render-safety.cjs --update.",
+  "accepted": [
+    "setState-in-effect|src/components/formula/CostEntryTables.tsx|setRows( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/formula/CostFinalTables.tsx|setSnaps( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/sections/views/AcademyLessonView.tsx|setCompleted( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/sections/views/FormulaVersionsView.tsx|setFormula( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/sections/views/FormulaVersionsView.tsx|setSnapshots( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/settings/BackupHistoryView.tsx|setDeep( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/components/ui/ActionMenu.tsx|setVars( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/design/primitives/field/MeasureField.tsx|setFromSettings( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/design/primitives/field/UnitSelect.tsx|setFromSettings( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/design/primitives/field/UnitSelect.tsx|setVars( داخل useEffect بشكل متزامن",
+    "setState-in-effect|src/design/primitives/overlay/Dialogs.tsx|setOpen( داخل useEffect بشكل متزامن"
+  ]
+}

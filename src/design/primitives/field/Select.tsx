@@ -1,0 +1,245 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { usePortalPopup } from '@/design/primitives/overlay/usePortalPopup';
+import { ChevronDown, Check, Search } from 'lucide-react';
+import { FieldLabel } from './Field';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  color?: string;
+  disabled?: boolean;
+}
+
+interface SelectProps {
+  label?: string;
+  placeholder?: string;
+  options: SelectOption[];
+  value?: string;
+  valueLabel?: string;
+  onChange?: (value: string) => void;
+  className?: string;
+  disabled?: boolean;
+  minPopupWidth?: number;
+  popupClassName?: string;
+  styleVars?: Record<string, string>;
+  /** افتراضيًا true — كل القوائم ليها حقل بحث. مرّر false لتعطيله في حالات خاصة. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /**
+   * ارتفاع تقديري للقائمة (px) يُستخدم لحساب التموضع قبل القياس الفعلي.
+   * الافتراضي 280 — متوافق مع كل المستهلكين الحاليين (لا تغيير في سلوكهم).
+   * يُرفع فقط للقوائم الطويلة (مثل قائمة مقاسات الشاشة الـ22).
+   */
+  estimatedHeight?: number;
+  /**
+   * وضع متوافق مع `<select>` الأصلي — نفس الشكل لكن قائمة المتصفح.
+   * للاستخدام عند الحاجة لسلوك أصلي (معاينات/نماذج بلا JS).
+   */
+  native?: boolean;
+  /** تسمية للقارئ الصوتي في الوضع الأصلي */
+  ariaLabel?: string;
+  /** نمط سطري للعنصر نفسه (الوضع الأصلي فقط) */
+  style?: React.CSSProperties;
+}
+
+const MARGIN = 6;
+
+// تطبيع عربي بسيط عشان البحث يشتغل بالهمزات والتاء المربوطة
+export const normalizeAr = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .trim();
+
+export default function Select(props: SelectProps) {
+  const { native, options, value, onChange, className, disabled, ariaLabel, style, placeholder } = props;
+  if (native) {
+    return (
+      <select
+        className={`input${className ? ` ${className}` : ''}`}
+        value={value ?? ''}
+        onChange={(e) => onChange?.(e.target.value)}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        style={style}
+      >
+        {placeholder ? <option value="">{placeholder}</option> : null}
+        {options.map((o) => (
+          <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
+        ))}
+      </select>
+    );
+  }
+  return <CustomSelect {...props} />;
+}
+
+function CustomSelect({
+  label,
+  placeholder = 'اختر...',
+  options,
+  value,
+  valueLabel,
+  onChange,
+  className,
+  disabled,
+  minPopupWidth,
+  popupClassName,
+  styleVars,
+  searchable = true,
+  searchPlaceholder = 'ابحث...',
+  estimatedHeight = 280,
+}: SelectProps) {
+  const { open, setOpen, coords, wrapRef, triggerRef, popupRef, reposition } = usePortalPopup({
+    estimatedHeight,
+    margin: MARGIN,
+    align: 'left',
+    edgePadding: 4,
+    inset: 24,
+    hasMaxWidth: true,
+    maxWidthSource: 'trigger',
+    expandToContent: true,
+    centerOnFlip: true,
+    globalEscape: false,
+    getMinWidth: (r) => minPopupWidth ?? r.width,
+  });
+  const [vars, setVars] = useState<Record<string, string>>({});
+  const [q, setQ] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+  const shown = searchable && q.trim()
+    ? options.filter((o) => normalizeAr(o.label).includes(normalizeAr(q)))
+    : options;
+
+  const updateVars = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    setVars({
+      '--sc': cs.getPropertyValue('--sc').trim(),
+      '--sc-light': cs.getPropertyValue('--sc-light').trim(),
+      '--sc-soft': cs.getPropertyValue('--sc-soft').trim(),
+      ...(styleVars ?? {}),
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    updateVars();
+    if (searchable) {
+      window.setTimeout(() => searchRef.current?.focus(), 30);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const popup =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            /* بدون popupClassName مخصص: قالب tinted الموحد بلون القسم تلقائيًا */
+            className={`select-popup${popupClassName ? ` ${popupClassName}` : ' tinted-popup'}`}
+            ref={popupRef}
+            role="listbox"
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              left: coords.left,
+              right: 'auto',
+              width: coords.width,
+              maxWidth: coords.maxW || coords.width,
+              ...vars,
+            }}
+          >
+            {searchable && (
+              <div className="select-search">
+                <Search size={15} className="select-search-icon" />
+                <input
+                  ref={searchRef}
+                  className="select-search-input"
+                  type="text"
+                  value={q}
+                  placeholder={searchPlaceholder}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    window.setTimeout(reposition, 0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setOpen(false);
+                    } else if (e.key === 'Enter' && shown.length > 0) {
+                      e.preventDefault();
+                      onChange?.(shown[0].value);
+                      setOpen(false);
+                    } else if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      popupRef.current?.querySelector<HTMLButtonElement>('.select-option')?.focus();
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {shown.length === 0 && (
+              <div className="select-empty">لا توجد نتائج</div>
+            )}
+            {shown.map((o) => (
+              <button
+                type="button"
+                key={o.value}
+                role="option"
+                aria-selected={o.value === value}
+                disabled={o.disabled}
+                className={`select-option${o.value === value ? ' selected' : ''}`}
+                onClick={() => {
+                  if (o.disabled) return;
+                  onChange?.(o.value);
+                  setOpen(false);
+                }}
+              >
+                <span className="select-option-label">{o.label}</span>
+                {o.color && <span style={{ display: 'inline-block', width: 'var(--px-12)', height: 'var(--px-12)', borderRadius: '50%', background: o.color, border: 'var(--px-2) solid var(--ds-color-white)', boxShadow: '0 0 0 var(--px-1) var(--ds-color-white-45), 0 var(--px-1) var(--px-4) var(--ds-color-black-45)', flexShrink: 0, marginRight: 'var(--rem-0-4)' }} />}
+                {o.value === value && <Check size={16} />}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <div className={`select-wrapper${className ? ' ' + className : ''}`} ref={wrapRef}>
+      {label && <FieldLabel plain label={label} />}
+      <button
+        ref={triggerRef}
+        type="button"
+        className="select-trigger"
+        disabled={disabled}
+        onClick={() => {
+          if (!open) setQ('');
+          setOpen((o) => !o);
+        }}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className={selected ? 'select-value' : 'select-placeholder'} title={selected ? (valueLabel ?? selected.label) : placeholder}>
+          {selected ? (
+            <>
+              {valueLabel ?? selected.label}
+              {selected.color && <span style={{ display: 'inline-block', width: 'var(--px-10)', height: 'var(--px-10)', borderRadius: '50%', background: selected.color, border: 'var(--px-2) solid var(--ds-color-white)', boxShadow: '0 0 0 var(--px-1) var(--ds-color-white-40), 0 var(--px-1) var(--px-3) var(--ds-color-black-35)', marginRight: 'var(--rem-0-3)' }} />}
+            </>
+          ) : placeholder}
+        </span>
+        <ChevronDown size={18} className={`select-chevron${open ? ' open' : ''}`} />
+      </button>
+      {popup}
+    </div>
+  );
+}

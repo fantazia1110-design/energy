@@ -1,0 +1,166 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { suppliers, rawMaterials, categories } from '@/db/schema';
+import { eq, desc, sql, and, ilike, or, type SQL } from 'drizzle-orm';
+import { v4 as uuidv4 } from 'uuid';
+import { parseSectionValue } from '@/lib/api-section';
+
+export const dynamic = 'force-dynamic';
+
+// الحصول على قائمة الموردين مع دعم الفلترة حسب القسم
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const search = searchParams.get('search');
+    const section = parseSectionValue(searchParams.get('section'));
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(500, Math.max(1, parseInt(searchParams.get('limit') || '100', 10) || 100));
+    const offset = (page - 1) * limit;
+
+    const conditions: SQL[] = [];
+    if (section) conditions.push(eq(suppliers.section, section));
+    if (search) {
+      const searchCondition = or(
+        ilike(sql`${suppliers.name}->>'ar'`, `%${search}%`),
+        ilike(sql`${suppliers.name}->>'en'`, `%${search}%`),
+        ilike(suppliers.phone, `%${search}%`)
+      );
+      if (searchCondition) conditions.push(searchCondition);
+    }
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const suppliersList = await db.select()
+      .from(suppliers)
+      .where(whereClause)
+      .orderBy(desc(suppliers.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    const supplierIds = suppliersList.map(s => s.id);
+
+    let materialsCounts: { supplierId: string | null; cnt: number; totalValue: number }[] = [];
+
+    if (supplierIds.length > 0) {
+      materialsCounts = await db.select({
+        supplierId: rawMaterials.supplierId,
+        cnt: sql<number>`count(*)`,
+        totalValue: sql<number>`coalesce(sum(${rawMaterials.currentPrice} * ${rawMaterials.currentQuantity}), 0)`,
+      })
+        .from(rawMaterials)
+        .where(and(
+          eq(rawMaterials.isActive, true),
+          sql`${rawMaterials.supplierId} IN ${supplierIds}`
+        ))
+        .groupBy(rawMaterials.supplierId);
+    }
+
+    const matsCountBySupplier: Record<string, { count: number; totalValue: number }> = {};
+    materialsCounts.forEach(r => { matsCountBySupplier[r.supplierId!] = { count: Number(r.cnt), totalValue: Number(r.totalValue) }; });
+
+    const enriched = suppliersList.map(s => ({
+      ...s,
+      materialsCount: matsCountBySupplier[s.id]?.count || 0,
+      totalMaterialsValue: matsCountBySupplier[s.id]?.totalValue || 0,
+    }));
+
+    const countResult = await db.select({ count: sql<number>`count(*)` })
+      .from(suppliers)
+      .where(whereClause);
+
+    const total = Number(countResult[0]?.count || 0);
+
+    return NextResponse.json({
+      success: true,
+      data: enriched,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (error) {
+    console.error('Error fetching suppliers:', error);
+    return NextResponse.json(
+      { success: false, error: 'حدث خطأ أثناء جلب الموردين' },
+      { status: 500 }
+    );
+  }
+}
+
+// إضافة مورد جديد
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { code, name, contactPerson, phone, email, address, notes, emoji, image, supplierType } = body;
+    const section = parseSectionValue(body.section);
+
+    if (!name || !name.ar) {
+      return NextResponse.json(
+        { success: false, error: 'اسم المورد مطلوب' },
+        { status: 400 }
+      );
+    }
+
+    if (!section) {
+      return NextResponse.json(
+        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { status: 400 }
+      );
+    }
+
+    // التحقق من عدم تكرار الكود أو الاسم داخل نفس القسم
+    if (code) {
+      const dupCode = await db.select({ id: suppliers.id })
+        .from(suppliers)
+        .where(and(eq(suppliers.isActive, true), eq(suppliers.section, section), eq(suppliers.code, code)))
+        .limit(1);
+      if (dupCode.length > 0) {
+        return NextResponse.json(
+          { success: false, error: `الكود «${code}» موجود مسبقاً — استخدم كوداً غير مكرر.` },
+          { status: 409 }
+        );
+      }
+    }
+    if (name?.ar) {
+      const dupName = await db.select({ id: suppliers.id, name: suppliers.name })
+        .from(suppliers)
+        .where(and(eq(suppliers.isActive, true), eq(suppliers.section, section), ilike(sql`${suppliers.name}->>'ar'`, name.ar.trim())))
+        .limit(1);
+      if (dupName.length > 0) {
+        const exName = (dupName[0].name as { ar?: string })?.ar || '';
+        return NextResponse.json(
+          { success: false, error: `المورد «${exName}» موجود مسبقاً بنفس الاسم في هذا القسم.` },
+          { status: 409 }
+        );
+      }
+    }
+
+    const now = new Date();
+    const [newSupplier] = await db.insert(suppliers).values({
+      id: uuidv4(),
+      section,
+      code: code || `SUP-${Date.now()}`,
+      name,
+      contactPerson,
+      phone,
+      email,
+      address,
+      notes,
+      emoji: emoji || null,
+      images: image ? [image] : [],
+      supplierType: supplierType || 'raw_materials',
+      balance: '0',
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    }).returning();
+
+    return NextResponse.json({
+      success: true,
+      data: newSupplier,
+      message: 'تم إضافة المورد بنجاح',
+    });
+  } catch (error) {
+    console.error('Error creating supplier:', error);
+    return NextResponse.json(
+      { success: false, error: 'حدث خطأ أثناء إضافة المورد' },
+      { status: 500 }
+    );
+  }
+}

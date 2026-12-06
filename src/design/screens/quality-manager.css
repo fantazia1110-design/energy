@@ -1,0 +1,99 @@
+/* ============================================================
+   إدارة الجودات — كروت درجات الجودة
+   المصدر: src/components/sections/views/QualityManagerView.tsx
+   الألوان الثابتة من توكنات التصميم، واللون الخاص بكل جودة
+   يوصل عبر --cat-c / --cat-cl / --cat-glow (moduleCssVars).
+   ============================================================ */
+
+.qm-root {
+  --badge-indigo-bg: var(--sc);
+  --badge-indigo-border: var(--sc);
+  --qm-danger: var(--btn-danger, var(--qualitymanager-c-dc2626));
+  --qm-danger-soft: var(--btn-danger-soft, var(--qualitymanager-c-fee2e2));
+}
+
+.qm-panel {
+  background: var(--cmv-white, var(--qualitymanager-c-fff));
+  overflow: visible;
+  padding: calc(1.15rem * var(--density)) calc(1.25rem * var(--density)) calc(1.4rem * var(--density));
+}
+
+.qm-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(1rem * var(--density));
+  border-bottom: 1px solid var(--cmv-surface-tint, var(--qualitymanager-c-eef1f5));
+  padding-bottom: calc(0.85rem * var(--density));
+}
+
+.qm-head-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--rad-9);
+  background: linear-gradient(135deg, var(--sc), var(--sc));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cmv-white, var(--qualitymanager-c-fff));
+}
+
+.qm-panel-title {
+  color: var(--sc);
+  margin: 0;
+}
+
+.qm-empty {
+  padding: calc(1.5rem * var(--density)) 0;
+  text-align: center;
+  font-size: var(--fs-r87);
+  color: var(--cmv-slate-500, var(--qualitymanager-c-64748b));
+}
+
+/* أيقونة الجودة مكان صورة القسم — أو الصورة المرفوعة إن وُجدت */
+.qm-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-r200);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.qm-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.qm-desc {
+  margin: calc(0.55rem * var(--density)) 0 0;
+  font-size: var(--fs-r78);
+  line-height: 1.6;
+  color: var(--cmv-slate-500, var(--qualitymanager-c-64748b));
+  min-height: 2.5rem;
+}
+
+/* أزرار الكارت — لون التعديل من لون الجودة نفسه */
+.qm-btn-edit {
+  background: var(--cat-c);
+  --btn-c: var(--cat-c);
+  min-width: var(--ds-size-74);
+  min-height: var(--ds-size-34);
+  padding: calc(0.28rem * var(--density)) calc(0.5rem * var(--density));
+  font-size: var(--fs-r72);
+}
+
+.qm-btn-delete {
+  background: var(--qm-danger);
+  --btn-c: var(--qm-danger);
+  min-width: var(--ds-size-74);
+  min-height: var(--ds-size-34);
+  padding: calc(0.28rem * var(--density)) calc(0.5rem * var(--density));
+  font-size: var(--fs-r72);
+}
+
+.qm-preview {
+  margin-inline-start: calc(0.5rem * var(--density));
+}

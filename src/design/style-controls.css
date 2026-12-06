@@ -1,0 +1,10 @@
+/* ضوابط الشكل (لوحة التحكم): كل قاعدة مشروطة بسمة على <html> — بدون السمة لا يتغير شيء. */
+html[data-fw="light"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn):not(#_):not(#__) { font-weight: 600 !important; }
+html[data-fw="bold"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn,td,.input):not(#_):not(#__) { font-weight: 800 !important; }
+html[data-bw] body :is(.card,.input,.btn,.table,.modal,.badge,.chip,select,textarea):not(#_):not(#__) { border-width: var(--ctl-bw) !important; border-style: solid; }
+html[data-icon] body :is(.btn,.nav-item,.card-header,.input-wrap,th,td,.rm-action-btn) svg:not(#_):not(#__) { zoom: var(--ctl-icon); }
+html[data-dis] body :is(button,.btn,input,select,textarea):disabled:not(#_):not(#__) { opacity: var(--ctl-dis) !important; }
+
+/* توحيد ارتفاع حقول الفورم (توكن --field-h) — يستثني حقول الجداول وحقول البحث والـtextarea */
+html body .measure-field:not(td *):not(th *):not(#_):not(#__) { min-height: var(--field-h); }
+html body .input-label.si-formula-lab-25:not(#_):not(#__) { font-size: var(--fs-r105) !important; font-weight: 800 !important; }

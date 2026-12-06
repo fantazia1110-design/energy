@@ -1,0 +1,453 @@
+/* ============================================================
+   BRAVO — مكوّنات التصميم المركّزة (Components)
+   ------------------------------------------------------------
+   1) أي نمط ثابت (غير مرتبط بالحالة) لمكوّن مركزي مكانه هنا.
+   2) حالات hover/focus-visible/active مكانها motion.css.
+   3) لا @layer: globals.css غير مُطبَّقة بطبقة، والطبقات المهيكلة
+      تخسر أمامها دائمًا. نستخدم :where() عند الحاجة لتخفيف الأولوية.
+   4) كل الألوان من التوكنز أو --sc — لا لون قسم مكتوب يدويًا.
+   ============================================================ */
+
+/* ---------- الخطوط والأرقام ----------
+   مصادرها المستقلة: fonts/arabic.css و fonts/english.css و fonts/french.css
+   و numbers.css. لا تُكتب قواعد خط أو رقم هنا. */
+
+/* ---------- Textarea ----------
+   لا نضيف أي نمط افتراضي: الشكل الحالي هو .input نفسه (وبعض الأقسام
+   تعيد تعريف ارتفاعه). أي تحسين مستقبلي يكون variant اختياريًا،
+   حتى يبقى ترحيل الصفحات القديمة بلا تغيير بصري. */
+
+input.bravo-color-hex {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  direction: ltr;
+  font-family: var(--font-mono);
+  letter-spacing: var(--ls-en);
+}
+
+/* ---------- ColorSwatches ---------- */
+.bravo-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.bravo-color-tile {
+  width: 1.95rem;
+  height: 1.95rem;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: var(--ds-radius, 1.5rem);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sc, var(--primary)) 24%, var(--ds-color-transparent));
+  cursor: pointer;
+  transition:
+    var(--ds-fx-header);
+}
+
+.bravo-color-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bravo-color-tile.is-selected {
+  box-shadow: 0 0 0 2px var(--sc, var(--primary));
+}
+
+/* ---------- ColorSwatches: quality variant ----------
+   نفس مقاسات/حدود/هالة منتقي لون الجودة القديم حرفيًا:
+   30أ—30طŒ زوايا 10pxطŒ إطار 2px أبيض شفاف، ظل خفيف،
+   والمختار إطار 3px داكن + هالة بلون اللون نفسه بنسبة 33%. */
+.bravo-color-tile.is-quality {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ds-radius, 1.5rem);
+  border: 1.5px solid var(--components-rgba-255-255-255-0-8);
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--swatch-color, var(--sc)) 45%, var(--ds-color-transparent));
+}
+
+.bravo-color-tile.is-quality.is-selected {
+  border: 3px solid var(--components-c-0f172a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch-color) 33.333%, var(--ds-color-transparent));
+}
+
+/* ---------- ColorPickerField: لوحة ألوان كاملة + كود قابل للكتابة ---------- */
+.bravo-color-picker-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.bravo-color-picker-input {
+  width: 3.25rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 2px solid var(--border, var(--components-c-cbd5e1));
+  border-radius: calc(0.65rem * var(--ds-radius-scale, 1));
+  background: var(--ds-color-transparent);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.bravo-color-picker-input::-webkit-color-swatch-wrapper { padding: calc(2px * var(--density)); }
+.bravo-color-picker-input::-webkit-color-swatch { border: 0; border-radius: calc(0.45rem * var(--ds-radius-scale, 1)); }
+.bravo-color-picker-input::-moz-color-swatch { border: 0; border-radius: calc(0.45rem * var(--ds-radius-scale, 1)); }
+
+.bravo-color-picker-label {
+  font-size: var(--fs-r78);
+  font-weight: 800;
+  color: var(--muted-foreground, var(--components-c-64748b));
+}
+
+.bravo-color-hex {
+  width: 9.5rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bravo-color-picker-error {
+  font-size: var(--fs-r72);
+  font-weight: 700;
+  color: var(--destructive, var(--components-c-dc2626));
+}
+
+/* ---------- ImageUploadButton: زر رفع صورة — أيقونته بلون أيقونة هيدر الفورم ---------- */
+.bravo-image-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.bravo-image-upload-btn,
+.bravo-image-upload-icon {
+  /* متغير عنصر يشتغل من المصدر المركزي، مش :root. */
+  --ds-form-icon: var(--sc, var(--ds-color-blue-600));
+}
+
+.bravo-image-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  min-height: 2.6rem;
+  padding: calc(0.4rem * var(--density)) calc(0.85rem * var(--density));
+  border: 1.5px solid var(--border, var(--components-c-cbd5e1));
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--surface, var(--components-c-fff));
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  color: var(--foreground, var(--components-c-1f2937));
+  cursor: pointer;
+  transition: var(--ds-fx-header);
+}
+
+.bravo-image-upload-btn:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--ds-form-icon);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ds-form-icon) 55%, var(--ds-color-transparent));
+}
+
+.bravo-image-upload-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  background: var(--surface, var(--components-c-fff));
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ds-form-icon) 30%, var(--ds-color-transparent));
+}
+
+.bravo-image-upload-icon svg {
+  color: var(--ds-form-icon);
+}
+
+.bravo-image-upload-preview {
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 2px solid var(--surface, var(--components-c-fff));
+  border-radius: calc(0.7rem * var(--ds-radius-scale, 1));
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--border, var(--components-c-cbd5e1));
+}
+
+.bravo-image-upload-error {
+  font-size: var(--fs-r72);
+  font-weight: 700;
+  color: var(--destructive, var(--components-c-dc2626));
+}
+
+/* ---------- ColorFamilies ---------- */
+.bravo-color-families {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: calc(0.3rem * var(--density)) 0;
+}
+
+.bravo-color-family {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.bravo-color-family-name {
+  width: 4rem;
+  flex-shrink: 0;
+  font-size: var(--fs-r75);
+  line-height: 1rem;
+  font-weight: 700;
+  color: var(--components-c-64748b);
+}
+
+.bravo-color-family-shades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(0.375rem * var(--density));
+}
+
+.bravo-color-family-tile {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: var(--ds-radius, 1.5rem);
+  border: 1.5px solid color-mix(in srgb, var(--swatch-color, var(--sc)) 24%, var(--ds-color-transparent));
+  cursor: pointer;
+  transition:
+    var(--ds-fx-header);
+}
+
+.bravo-color-family-tile:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  filter: none;
+}
+
+.bravo-color-family-tile.is-selected {
+  border-color: var(--swatch-color, var(--sc));
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--swatch-color, var(--sc)) 28%, var(--ds-color-transparent)),
+    0 0 0 4px color-mix(in srgb, var(--swatch-color, var(--sc)) 55%, var(--ds-color-transparent));
+}
+
+/* ---------- Chips ---------- */
+.bravo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.bravo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: calc(0.4rem * var(--density)) calc(0.9rem * var(--density));
+  border: 1.5px solid var(--border);
+  border-radius: var(--ds-radius, 1.5rem);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font-ar);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  cursor: pointer;
+  transition:
+    var(--ds-fx-header);
+}
+
+.bravo-chip.is-active {
+  border-color: var(--sc, var(--primary));
+  background: color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--surface));
+  color: var(--sc, var(--primary));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc, var(--primary)) 18%, var(--ds-color-transparent));
+}
+
+.bravo-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bravo-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-pill);
+  background: color-mix(in srgb, currentColor 14%, var(--ds-color-transparent));
+  font-family: var(--ds-number-font);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+}
+
+/* أربعة أزرار التحديد السريع للتواريخ — صف واحد دائمًا (زي بعض) */
+.po-quick-dates-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-1);
+  margin-top: calc(0.2rem * var(--density));
+}
+.po-quick-dates-row .po-quick-chip {
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+@media (max-width: 1200px) {
+  .po-quick-dates-row .po-quick-chip {
+    /* القاعدة المركزية تقرأ التوكن مع !important؛ نغيّر التوكن على العنصر نفسه. */
+    --ds-badge-font-size: var(--fs-xs);
+    --ds-badge-pad: var(--sp-1);
+    gap: var(--sp-1);
+  }
+  .po-quick-dates-row .po-quick-chip svg {
+    display: none;
+  }
+}
+
+/* الإجمالي الصافي في ملخص أمر الشراء — قيمة في سطح مميز واضح */
+.po-sum-total-row .po-sum-total-value {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 24%, var(--ds-border-soft));
+  border-radius: var(--ds-radius);
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 6%, var(--ds-surface-solid));
+}
+.po-sum-total-row .po-sum-total-sub {
+  display: block;
+}
+
+/* ---------- Tooltip ---------- */
+.bravo-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bravo-tip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: var(--z-toast);
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: var(--ds-size-256);
+  padding: calc(0.45rem * var(--density)) calc(0.75rem * var(--density));
+  border-radius: var(--sp-2);
+  background: var(--text-primary);
+  color: var(--surface);
+  font-family: var(--font-ar);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  text-align: center;
+  white-space: normal;
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--ds-transition-fast), visibility var(--ds-transition-fast);
+}
+
+.bravo-tip[data-side='bottom']::after {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.bravo-tip[data-side='right']::after {
+  bottom: auto;
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+.bravo-tip[data-side='left']::after {
+  bottom: auto;
+  top: 50%;
+  left: auto;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+/* ---------- Skeleton ---------- */
+.bravo-skeleton {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  border-radius: var(--radius);
+}
+
+.bravo-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* ---------- Progress ---------- */
+.bravo-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  width: 100%;
+}
+
+.bravo-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-secondary);
+}
+
+.bravo-progress-value {
+  font-family: var(--ds-number-font);
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+  color: var(--sc, var(--primary));
+}
+
+.bravo-progress-bar {
+  height: 0.6rem;
+}
+
+.bravo-progress-bar.is-sm {
+  height: 0.35rem;
+}
+
+.bravo-progress-bar.is-lg {
+  height: 0.9rem;
+}
+
+/* ---------- FilterBar ---------- */
+/* الشكل من المصدر الوحيد --ds-shape-* في tokens.css */
+.bravo-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--ds-shape-filter-border);
+  border-radius: var(--ds-shape-radius);
+  background: var(--surface);
+  box-shadow: var(--ds-shape-filter-shadow);
+}
+
+.bravo-filter-bar-search {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.bravo-filter-bar-fields {
+  display: flex;
+  flex: 3 1 30rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  min-width: 0;
+}

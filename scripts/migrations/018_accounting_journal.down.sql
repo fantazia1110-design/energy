@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS journal_lines CASCADE;
+DROP TABLE IF EXISTS journal_entries CASCADE;
+DROP SEQUENCE IF EXISTS journal_entry_seq;

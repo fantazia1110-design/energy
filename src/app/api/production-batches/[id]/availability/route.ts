@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { buildBatchPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
+import { InventoryError } from '@/lib/inventory-service';
+import { UnitConversionError } from '@/lib/units-server';
+
+export const dynamic = 'force-dynamic';
+
+/** يعرض خطة المواد المطلوبة والنواقص قبل بدء التصنيع */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const override = request.nextUrl.searchParams.get('quantity');
+    const plan = await db.transaction(async (tx) =>
+      buildBatchPlan(tx, id, override ?? undefined)
+    );
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...serializePlanResponse(plan),
+        batchId: plan.batchId,
+        batchNumber: plan.batchNumber,
+        canStart: plan.shortages.length === 0,
+      },
+    });
+  } catch (error) {
+    if (error instanceof ProductionError) {
+      return NextResponse.json(
+        { success: false, error: error.message, details: error.details },
+        { status: error.status }
+      );
+    }
+    if (error instanceof InventoryError || error instanceof UnitConversionError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
+    console.error('Error building production plan:', error);
+    return NextResponse.json(
+      { success: false, error: 'حدث خطأ أثناء حساب احتياجات التصنيع' },
+      { status: 500 }
+    );
+  }
+}

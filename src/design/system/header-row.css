@@ -1,0 +1,56 @@
+/* مصدر واحد لارتفاع كل تحكمات الهيدر: غيّر المتغير ده والصفحات كلها تتبعه */
+:root { --hdr-control-h: 40px; }
+@media (max-width: 767px) { :root { --hdr-control-h: 44px; } }
+/* صف الهيدر: كل التحكمات بنفس الارتفاع ومحاذاة رأسية واحدة */
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) {
+  align-items: center !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-actions {
+  align-items: center !important;
+  align-self: center !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) :is(
+  .hdr-action-btn, .bravo-hdr-io-btn, .notification-bell-btn, .hdr-search-input,
+  .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn
+):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  height: var(--hdr-control-h) !important;
+  min-height: var(--hdr-control-h) !important;
+  max-height: var(--hdr-control-h) !important;
+  box-sizing: border-box !important;
+  margin-block: 0 !important;
+  align-self: center !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  width: var(--hdr-control-h) !important; min-width: var(--hdr-control-h) !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  display: inline-flex !important; align-items: center !important; padding-block: 3px !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  height: calc(var(--hdr-control-h) - 8px) !important; min-height: calc(var(--hdr-control-h) - 8px) !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-search:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .hdr-search-input {
+  height: 100% !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) :has(> .notification-bell-btn):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  display: flex !important; align-items: center !important; align-self: center !important;
+  height: var(--hdr-control-h) !important; margin-block: 0 !important; padding-block: 0 !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  position: static !important; top: auto !important; transform: none !important;
+}
+
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-actions:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) { padding-block: 0 !important; margin-block: 0 !important; }
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) { padding-block: 0 !important; padding-inline: 4px !important; }
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) > * { align-self: center !important; }
+
+/* موبايل: صف العنوان + المبدّل يلتف بدل ما يخرج من الشاشة */
+@media (max-width: 767px) {
+  html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) > :first-child:not(#_a):not(#_b) {
+    flex-wrap: wrap !important; max-width: 100% !important; min-width: 0 !important;
+  }
+  html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+    max-width: 100% !important;
+  }
+}

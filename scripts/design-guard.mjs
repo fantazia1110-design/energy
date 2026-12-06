@@ -1,0 +1,140 @@
+// ============================================================
+// BRAVO — حارس نظام التصميم (Design Guard)
+// بيفشل البناء لو لقى لون أو مقاس أو ظل مكتوب يدوي بره نظام التصميم،
+// أو لو مكتبة المكوّنات ناقصة مكوّن.
+// المصدر الوحيد المسموح فيه القيم الخام: src/design/system
+// ============================================================
+import fs from 'fs';
+import path from 'path';
+
+const SRC = 'src';
+const SYSTEM = path.join('src', 'design', 'system');
+const QUERY_LINE = /^\s*@(media|supports|container|custom-media|import)/;
+
+const RULES = [
+  {
+    id: 'لون مكتوب يدوي',
+    re: /(?<![\w-])(#[0-9a-fA-F]{3,8}\b|rgba?\(\s*[0-9]|hsla?\(\s*[0-9]|oklch\(\s*[0-9])/,
+    skipQuery: false,
+  },
+  {
+    id: 'مقاس مكتوب يدوي (px/rem)',
+    re: /(?<![\w-])[0-9]+(?:\.[0-9]+)?(?:px|rem)(?![a-zA-Z0-9])/,
+    skipQuery: true,
+  },
+  {
+    id: 'كلاس Tailwind بلون ثابت',
+    re: /\b(?:bg|text|border|from|to|via|ring|divide)-(?:white|black|gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?\b/,
+    only: /\.tsx$/,
+    skipQuery: false,
+  },
+  {
+    id: 'كلاس Tailwind بقيمة لون خام',
+    re: /\b(?:bg|text|border|from|to|via|ring)-\[(?:#|rgb|hsl)/,
+    only: /\.tsx$/,
+    skipQuery: false,
+  },
+];
+
+RULES.push({
+  /* الجداول في الشاشات لازم تيجي من DataTable الموحّد، مش <table>/<th>/<td> مكتوبة يدويًا */
+  id: 'جدول خام في شاشة (استخدم DataTable)',
+  re: /<(?:table|thead|tbody|th|td)(?=[\s>])/,
+  only: /[\\/]sections[\\/]views[\\/].*\.tsx$/,
+  skipQuery: false,
+});
+
+const violations = [];
+const files = [];
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (['node_modules', '.next', 'out', '.git'].includes(entry.name)) continue;
+      walk(p);
+      continue;
+    }
+    if (/\.(css|ts|tsx)$/.test(entry.name)) files.push(p);
+  }
+}
+walk(SRC);
+
+// ملفات «الشكل المرجعي 9f4c572» المرجّعة: متسامَح معها مؤقتًا وبتتقلّص مع مهمة تنظيم الملفات. أي ملف جديد أو خارج القايمة لسه متراقب.
+const LEGACY = new Set(JSON.parse(fs.readFileSync(path.join('scripts', 'design-guard-legacy.json'), 'utf8')).map((f) => path.normalize(f)));
+for (const file of files) {
+  if (file.startsWith(SYSTEM + path.sep)) continue;
+  if (LEGACY.has(path.normalize(file))) continue;
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    if (line.trimStart().startsWith('//') || line.trimStart().startsWith('*')) return;
+    for (const rule of RULES) {
+      if (rule.only && !rule.only.test(file)) continue;
+      if (rule.skipQuery && QUERY_LINE.test(line)) continue;
+      const m = rule.re.exec(line);
+      if (m) violations.push({ file, line: i + 1, rule: rule.id, text: line.trim().slice(0, 160) });
+    }
+  });
+}
+
+// ——— تحقّق بنيوي: مكتبة المكوّنات الواحدة ———
+const LIB = path.join(SYSTEM, 'index.ts');
+const REQUIRED = [
+  ['Button', /export\s*{[^}]*\bButton\b/],
+  ['Input', /export\s*{[^}]*\bInput\b/],
+  ['Select', /export\s*{[^}]*\bSelect\b/],
+  ['DataTable', /export\s*{[^}]*\bDataTable\b/],
+  ['Card', /export\s*{[^}]*\bCard\b/],
+  ['Modal', /export\s*{[^}]*\bModal\b/],
+  ['Badge', /export\s*{[^}]*\bBadge\b/],
+  ['Alert', /export\s*{[^}]*\bAlert\b/],
+  ['Toast', /export\s*{[^}]*\bToastProvider\b/],
+  ['Tabs', /export\s*{[^}]*\bTabs\b/],
+  ['Sidebar', /export\s*{[^}]*\bSidebar\b/],
+  ['PageHeader', /export\s*{[^}]*\bPageHeader\b/],
+];
+const structural = [];
+if (!fs.existsSync(LIB)) structural.push('مكتبة المكوّنات مش موجودة: src/design/system/index.ts');
+else {
+  const lib = fs.readFileSync(LIB, 'utf8');
+  for (const [name, re] of REQUIRED) if (!re.test(lib)) structural.push(`مكوّن ناقص في المكتبة: ${name}`);
+}
+for (const f of ['tokens.css', 'palette.css', 'scale.css']) {
+  if (!fs.existsSync(path.join(SYSTEM, f))) structural.push(`ملف نظام ناقص: src/design/system/${f}`);
+}
+const layout = fs.readFileSync(path.join('src', 'app', 'layout.tsx'), 'utf8');
+if (!layout.includes('design/system/tokens.css')) structural.push('layout.tsx مش بيحمّل tokens.css');
+if (!layout.includes('design/system/scale.css')) structural.push('layout.tsx مش بيحمّل scale.css');
+if (!layout.includes('design/system/palette.css')) structural.push('layout.tsx مش بيحمّل palette.css');
+
+// ——— كل توكن مستخدم لازم يكون معرّف (تمنع متغير ناقص يكسر التخطيط) ———
+const defined = new Set();
+for (const f of ['palette.css', 'scale.css', 'tokens.css']) {
+  const p = path.join(SYSTEM, f);
+  if (!fs.existsSync(p)) continue;
+  for (const m of fs.readFileSync(p, 'utf8').matchAll(/(--[a-z0-9-]+)\s*:/g)) defined.add(m[1]);
+}
+const missing = new Set();
+for (const file of files) {
+  const text = fs.readFileSync(file, 'utf8');
+  for (const m of text.matchAll(/var\((--p-[a-z0-9-]+)/g)) if (!defined.has(m[1])) missing.add(`${m[1]} (${file})`);
+}
+for (const m of missing) structural.push(`توكن مستخدم وغير معرّف: ${m}`);
+// system.css اتشال من المشروع نهائيًا (كان مطفّي ومش محمّل من layout.tsx).
+
+if (violations.length) {
+  console.error(`✖ design-guard: ${violations.length} تجاوز لنظام التصميم\n`);
+  const byRule = {};
+  for (const v of violations) (byRule[v.rule] ||= []).push(v);
+  for (const [rule, list] of Object.entries(byRule)) {
+    console.error(`— ${rule}: ${list.length}`);
+    for (const v of list.slice(0, 8)) console.error(`    ${v.file}:${v.line}  ${v.text}`);
+    if (list.length > 8) console.error(`    … و${list.length - 8} غيرهم`);
+  }
+  console.error('\nالحل: خد القيمة من src/design/system (tokens.css / palette.css / scale.css) أو من مكتبة المكوّنات، مش تكتبها في الشاشة.');
+}
+if (structural.length) {
+  console.error(`\n✖ design-guard: ${structural.length} مشكلة في بناء النظام`);
+  for (const s of structural) console.error(`    ${s}`);
+}
+if (violations.length || structural.length) process.exit(1);
+console.log(`✓ design-guard: كل الألوان والمقاسات والظلال من نظام واحد (${files.length} ملف متفحّص)`);

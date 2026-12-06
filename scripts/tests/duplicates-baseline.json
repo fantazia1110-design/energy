@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "note": "سقاطة الازدواج العام: تُجمَّد المجموعات الحالية فقط. لا تُضاف مجموعة جديدة، والاستثناء الذي انكمش يُحدَّث تلقائيًا عند الترحيل عبر --update.",
+  "groups": {
+    "src/app/print/invoice/[id]/page.tsx|src/components/purchases/PurchaseOrderDocument.tsx": {
+      "count": 10,
+      "shared": [
+        "center",
+        "po-brand-mark",
+        "po-company-meta",
+        "po-meta",
+        "po-notes",
+        "po-po-number",
+        "po-sheet",
+        "po-sig",
+        "po-signatures",
+        "po-table"
+      ]
+    },
+    "src/components/formula/CostEntryTables/view.tsx|src/components/sections/views/FormulaLabView.tsx": {
+      "count": 2,
+      "shared": [
+        "form-card-action",
+        "lab-box"
+      ]
+    },
+    "src/components/formula/CostTable.tsx|src/components/sections/views/FormulaLabView.parts.tsx": {
+      "count": 3,
+      "shared": [
+        "ing-pick-box",
+        "ingredient-box",
+        "orange-pick-box"
+      ]
+    },
+    "src/components/formula/MethodStepsCard.tsx|src/components/sections/views/FormulaDetailView.tsx": {
+      "count": 4,
+      "shared": [
+        "bravo-badge",
+        "steps-card",
+        "wm-product-icon",
+        "wm-step-badge"
+      ]
+    },
+    "src/components/formula/ProductPricingSection.tsx|src/components/production/production-ui.tsx": {
+      "count": 2,
+      "shared": [
+        "is-cost",
+        "is-sell"
+      ]
+    },
+    "src/components/sections/views/CategoryManagerView.tsx|src/components/sections/views/QualityManagerView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-cat-card",
+        "bravo-cat-grid"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/FormulaLabView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "btn-cancel",
+        "btn-save"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/RawMaterialPricesListView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/ReportDetailView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/ReportsView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ExpenseForm.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/FormulaFormView/view.tsx": {
+      "count": 3,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow",
+        "form-card-count"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/FormulaLabView.tsx": {
+      "count": 2,
+      "shared": [
+        "drop-shadow",
+        "form-card-count"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/settings/FeaturedCurrenciesCard.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/FormulaLabView.tsx": {
+      "count": 6,
+      "shared": [
+        "drop-shadow",
+        "empty-state-description",
+        "form-card-action",
+        "form-card-count",
+        "pct-warn-card",
+        "pct-warn-head"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/ProductsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "empty-state-description"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/RawMaterialForm/view.tsx": {
+      "count": 2,
+      "shared": [
+        "form-group-divider",
+        "input-group"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/settings/FeaturedCurrenciesCard.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/RawMaterialPricesListView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/ReportDetailView.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/ReportsView.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "drop-shadow",
+        "page-header"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/shell/PageHeader.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/PricingDraftsView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "price-entry",
+        "price-entry-icon"
+      ]
+    },
+    "src/components/sections/views/PricingDraftsView.tsx|src/components/sections/views/RawMaterialPricesView.tsx": {
+      "count": 2,
+      "shared": [
+        "price-entry",
+        "price-entry-icon"
+      ]
+    },
+    "src/components/sections/views/ProductDetailView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "card-title"
+      ]
+    },
+    "src/components/sections/views/ProductionDetailView.tsx|src/components/sections/views/ProductionFormView.tsx": {
+      "count": 5,
+      "shared": [
+        "prod-chip",
+        "prod-empty-cell",
+        "prod-num",
+        "prod-shell",
+        "rm-col-text"
+      ]
+    },
+    "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/sections/views/RawMaterialPricesView.tsx": {
+      "count": 5,
+      "shared": [
+        "card-title",
+        "price-entry",
+        "price-entry-icon",
+        "rm-detail-card",
+        "rm-section-title"
+      ]
+    },
+    "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
+      "count": 3,
+      "shared": [
+        "bravo-badge",
+        "btn-danger",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/settings/FeaturedCurrenciesCard.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/sections/views/RawMaterialForm/view.tsx|src/components/settings/UnitsManagerView.tsx": {
+      "count": 2,
+      "shared": [
+        "input-group",
+        "units-form-lg"
+      ]
+    },
+    "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/sections/views/ReportDetailView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/sections/views/ReportsView.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/RawMaterialsView/view.tsx|src/components/settings/SettingsView.tsx": {
+      "count": 3,
+      "shared": [
+        "rm-name-cell",
+        "rm-name-main",
+        "rm-name-row"
+      ]
+    },
+    "src/components/sections/views/ReportDetailView.tsx|src/components/sections/views/ReportsView.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ReportDetailView.tsx|src/components/shell/PageHeader.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ReportDetailView.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ReportsView.tsx|src/components/shell/PageHeader.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/ReportsView.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 3,
+      "shared": [
+        "page-header",
+        "page-header-actions",
+        "page-subtitle"
+      ]
+    },
+    "src/components/sections/views/SupplierDetailsView.tsx|src/components/settings/FeaturedCurrenciesCard.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "drop-shadow"
+      ]
+    },
+    "src/components/settings/AuditLogsView.tsx|src/components/settings/BackupHistoryView.tsx": {
+      "count": 3,
+      "shared": [
+        "card-footer",
+        "data-table",
+        "input-group"
+      ]
+    },
+    "src/components/settings/AuditLogsView.tsx|src/components/settings/SettingsView.tsx": {
+      "count": 2,
+      "shared": [
+        "card-footer",
+        "input-group"
+      ]
+    },
+    "src/components/settings/AuditLogsView.tsx|src/components/settings/UnitsManagerView.tsx": {
+      "count": 2,
+      "shared": [
+        "card-footer",
+        "input-group"
+      ]
+    },
+    "src/components/settings/BackupHistoryView.tsx|src/components/settings/SettingsView.tsx": {
+      "count": 2,
+      "shared": [
+        "card-footer",
+        "input-group"
+      ]
+    },
+    "src/components/settings/BackupHistoryView.tsx|src/components/settings/UnitsManagerView.tsx": {
+      "count": 2,
+      "shared": [
+        "card-footer",
+        "input-group"
+      ]
+    },
+    "src/components/settings/CurrenciesManagerView.tsx|src/components/settings/UnitsManagerView.tsx": {
+      "count": 5,
+      "shared": [
+        "card-footer",
+        "rm-col-actions",
+        "units-action-btn",
+        "units-form-lg",
+        "units-table"
+      ]
+    },
+    "src/components/settings/SettingsView.tsx|src/components/settings/UnitsManagerView.tsx": {
+      "count": 2,
+      "shared": [
+        "card-footer",
+        "input-group"
+      ]
+    },
+    "src/components/shell/PageHeader.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 4,
+      "shared": [
+        "page-header-actions",
+        "page-header-icon",
+        "page-header-search",
+        "page-subtitle"
+      ]
+    },
+    "src/components/shell/Sidebar.tsx|src/components/shell/TemplatesSidebar.tsx": {
+      "count": 2,
+      "shared": [
+        "sidebar-footer",
+        "sidebar-nav"
+      ]
+    }
+  }
+}

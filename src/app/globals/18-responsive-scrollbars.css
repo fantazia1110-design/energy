@@ -1,0 +1,195 @@
+/* ============================================================
+   المقاسات والاستجابة والأشرطة وحواف الجداول
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ============================================================
+   Responsive & Sizing Management System — طبقة المقاسات فقط
+   ------------------------------------------------------------
+   - لا ألوان ولا ثيمات ولا ظلال هنا إطلاقًا.
+   - Breakpoints ثابتة بـ @media تقليدية (لا متغيرات داخلها).
+   - القيم الافتراضية مطابقة تمامًا للوضع الحالي في BRAVO.
+   - Fluid عبر clamp()/min()/max() + Grid + dvh/svh.
+   - Container Queries فقط داخل المعاينة/الحاويات المحددة.
+   ============================================================ */
+:root {
+  --sizing-content-max-width: none;
+  --sizing-content-side-padding: calc(2rem * var(--density));
+  --sizing-section-gap: calc(1.5rem * var(--density));
+  --sizing-card-padding: calc(1.75rem * var(--density));
+  --sizing-grid-gap: calc(1.5rem * var(--density));
+  --sizing-body-font-size: var(--fs-r95);
+  --sizing-title-font-size: var(--fs-r200);
+  --sizing-small-font-size: var(--fs-r85);
+  --sizing-button-height: 2.75rem;
+  --sizing-field-height: 3rem;
+  --sizing-sidebar-width: 300px;
+  --sizing-table-cell-py: calc(0.75rem * var(--density));
+  --sizing-modal-max-width: 36rem;
+  --sizing-touch: 44px;
+  --sizing-fluid-title: clamp(1.4rem, 1rem + 1.2vw, var(--sizing-title-font-size));
+  --sizing-fluid-body: clamp(0.85rem, 0.8rem + 0.2vw, var(--sizing-body-font-size));
+  --sizing-fluid-small: clamp(0.75rem, 0.72rem + 0.15vw, var(--sizing-small-font-size));
+  --sizing-fluid-pad: clamp(0.9rem, 0.7rem + 0.9vw, var(--sizing-content-side-padding));
+}
+
+/* الحاويات والمساحة الرئيسية */
+.sidebar {
+  width: min(var(--sizing-sidebar-width, 300px), 100dvw);
+}
+.main-content {
+  margin-right: var(--sizing-sidebar-width, 300px);
+  padding-inline: var(--sizing-fluid-pad);
+  max-width: var(--sizing-content-max-width, none);
+  min-height: 100dvh;
+}
+.main-content > * {
+  max-width: var(--sizing-content-max-width, none);
+}
+
+/* العناوين والنصوص — Fluid بالحدود نفسها (لا تغيير لوني) */
+.page-title {
+  font-size: var(--sizing-fluid-title);
+}
+.page-subtitle {
+  font-size: var(--sizing-fluid-small);
+}
+body {
+  font-size: var(--sizing-fluid-body);
+}
+
+/* الأحجام الأساسية للعناصر */
+.btn {
+  min-height: var(--sizing-button-height);
+}
+.input,
+.select-trigger {
+  min-height: var(--sizing-field-height);
+}
+.card-body,
+.card-header,
+.card-footer {
+  padding: var(--sizing-card-padding);
+}
+.table th {
+  padding-top: var(--sizing-table-cell-py);
+  padding-bottom: var(--sizing-table-cell-py);
+}
+.table td {
+  padding-top: var(--sizing-table-cell-py);
+  padding-bottom: var(--sizing-table-cell-py);
+  overflow-wrap: anywhere;
+}
+.modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+}
+.select-popup {
+  max-width: calc(100vw - 16px);
+  max-height: min(60dvh, 60svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* الهيدر يلتف بدل أن يخرج */
+.page-header {
+  flex-wrap: wrap;
+  row-gap: calc(0.75rem * var(--density));
+  min-width: 0;
+}
+.page-header-actions {
+  min-width: 0;
+}
+
+/* الجداول: تمرير آمن + عرض أدنى يمنع قص الأرقام */
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* الجدول يمتد لحافتي البطاقة (RTL): بدون هذا يُلحق المتصفح فراغ
+     على الجانب الخطأ فيظهر شريط أبيض على يسار الجدول. */
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.table-container > .table {
+  width: 100%;
+  margin-inline: 0;
+}
+.table-container .table {
+  min-width: 560px;
+}
+.table td,
+.table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table-container {
+  contain: inline-size;
+}
+
+/* الجداول تملأ عرض الحاوية بالكامل: في RTL يبدأ الجدول من اليمين،
+   وكان الفراغ المتبقي يظهر كشريط أبيض على يسار البطاقة. */
+.table {
+  inline-size: 100%;
+  margin-inline: 0;
+}
+.table thead,
+.table tbody {
+  inline-size: 100%;
+}
+
+/* أهداف لمس آمنة (44px) على اللمس/الموبايل فقط */
+
+/* ------- Breakpoints الثابتة (لا متغيرات داخلها) ------- */
+
+/* Mobile Small — حتى 480px */
+
+/* Mobile Large — 481–639px */
+
+/* Tablet — 640–899px */
+
+/* Laptop — 900–1199px */
+
+/* Desktop — 1200–1599px */
+
+/* Large Desktop — 1600px فأكثر */
+
+/* الشاشات القصيرة: النوافذ لا تتجاوز الارتفاع */
+
+/* --- Container Queries: داخل حاويات معرفة فقط (لا تؤثر عالميًا) --- */
+
+/* إصلاح استجابة صفحة الإعدادات على الشاشات الصغيرة فقط (مقاسات، بلا ألوان) */
+
+/* EN: keep logical spacing for RTL only — no direction overrides */
+[dir="rtl"] .main-content {
+  padding-inline: var(--sizing-fluid-pad);
+}
+
+/* طي القائمة الجانبية: اللوحة تتضيق والمحتوى يتوسع فورًا (كل القوائم الثلاث:
+   العامة Sidebar + SectionSidebar + TemplatesSidebar) — مصدر مشترك واحد.
+   السايدبار مثبّت يمينًا فيزيائيًا، فالإزاحة margin-right في كلتا اللغتين. */
+
+/* شكل وتأثيرات شريط التمرير كله في scrollbar-unified.css — المصدر الوحيد. */
+
+/* ============================================================
+   حواف الجداول موحّدة — دائرية من الطرفين (يمين=يسار) زي السحبة
+   ============================================================ */
+.table thead th {
+  border-radius: 0;
+}
+.table thead th:first-child {
+  border-top-right-radius: var(--radius-xl);
+}
+.table thead th:last-child {
+  border-top-left-radius: var(--radius-xl);
+}
+.table tbody tr:last-child td:first-child {
+  border-bottom-right-radius: var(--radius-xl);
+}
+.table tbody tr:last-child td:last-child {
+  border-bottom-left-radius: var(--radius-xl);
+}

@@ -1,0 +1,1358 @@
+/* ============================================================
+   تسعير المنتج
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ===== قسم تسعير المنتج: الشبكة متساوية العرض + خانات البرنامج ===== */
+/* عناوين الحقول بنفس لون «اسم التركيبة» بالظبط (var(--ds-color-amber-deep)) */
+[data-section="formula-lab"] label.pp-label {
+  color: var(--ds-color-amber-deep) !important;
+  font-weight: 900 !important;
+  font-size: var(--fs-r105) !important;
+  text-align: center;
+}
+/* عناوين الحقول اللي جنبها صندوق وحدة — أصغر شوية عشان ما تلتفّش */
+[data-section="formula-lab"] label.pp-field-label {
+  font-size: var(--fs-r95) !important;
+}
+/* قائمة وحدة القياس — كهرمانية واضحة (بره .lab-box عشان ما يتغلبش عليها) */
+.pp-unit .select-trigger,
+.pp-unit .select-trigger:hover,
+.pp-unit .select-trigger:focus {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  background: var(--ds-color-transparent) !important;
+  color: var(--prc-c-ffffff) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 calc(.6rem * var(--density)) !important;
+  font-weight: 900 !important;
+}
+.pp-unit .select-value,
+.pp-unit .select-placeholder,
+.pp-unit .select-chevron {
+  color: var(--prc-c-ffffff) !important;
+  font-weight: 900 !important;
+  font-size: var(--fs-r120) !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
+  opacity: 1 !important;
+}
+/* وحدة القياس: نص عادي جوه نفس مربع الحقل — مفيش بادجة ولا شارة */
+.unit-select {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  align-self: stretch;
+  /* الخط الفارق بين الرقم والوحدة — جوّه نفس المربع */
+  padding-inline-start: calc(0.35rem * var(--density));
+  border-inline-start: 1.5px solid var(--prc-rgba-255-255-255-0-35);
+}
+.unit-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r10);
+  width: auto !important;
+  min-width: 62px;
+  padding: 0 calc(.5rem * var(--density)) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--prc-c-ffffff) !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  transform: none !important;
+}
+.unit-select-trigger:hover,
+.unit-select-trigger:focus-visible {
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.unit-select-value {
+  color: var(--prc-c-ffffff) !important;
+  font-size: var(--fs-r120) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
+}
+.unit-select-chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--prc-c-ffffff) !important;
+  opacity: 1 !important;
+  flex-shrink: 0;
+}
+/* لاحقة نصّية جوّه نفس مربع الحقل (زي «للقطعة») — بنفس شكل زناد الوحدة */
+.box-suffix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex-shrink: 0;
+  padding: 0 calc(.55rem * var(--density));
+  margin-inline-start: calc(0.35rem * var(--density));
+  border-inline-start: 1.5px solid var(--prc-rgba-255-255-255-0-35);
+  color: var(--prc-c-ffffff) !important;
+  font-size: var(--fs-r105) !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
+  opacity: 1 !important;
+  white-space: nowrap;
+}
+
+/* خانات التسعير: الرقم في منتصف المربع بالظبط مهما كان العنصر الجانبي (وحدة/تبديل/لاحقة) */
+[data-section="formula-lab"] .lab-box.is-center {
+  position: relative;
+  justify-content: flex-end;
+}
+[data-section="formula-lab"] .lab-box.is-center > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  z-index: 1;
+}
+[data-section="formula-lab"] .lab-box.is-center > :is(.unit-select, .box-suffix, .box-switch) {
+  position: relative;
+  z-index: 2;
+}
+[data-section="formula-lab"] .lab-box.is-center > .pp-center-value {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-section="formula-lab"] .lab-box.is-center > .pp-center-value > input {
+  pointer-events: auto;
+}
+/* زر تبديل جوّه نفس مربع الحقل (تلقائي/يدوي · نسبة/مبلغ) */
+/* شبكة بيانات التركيبة — 4 أعمدة ثابتة عشان «حجم الطلبية · القسم · الكود ·
+   الحالة» يقفوا جنب بعض في سطر واحد مهما اختلف عرض الشاشة.
+   الاسم والوصف كل واحد span 2 (صف أول كامل). */
+.pp-formula-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-r80);
+}
+.pp-info-wide {
+  min-width: 0;
+  grid-column: span 2;
+}
+/* هوية التركيبة المختصرة — الاسم/القسم/الكود/الحالة/الجودة فوق التسعير ومخرجاته */
+.pp-fi-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pp-fi-shot.is-empty {
+  color: var(--ds-color-amber-600);
+  background: linear-gradient(145deg, var(--prc-c-fef3c7), var(--prc-c-ffedd5));
+}
+.pp-fi-main b {
+  font-size: var(--fs-r105);
+  font-weight: 900;
+  color: var(--ds-color-amber-deep);
+  line-height: 1.35;
+}
+.pp-fi-main p {
+  margin: calc(0.15rem * var(--density)) 0 0;
+  font-size: var(--fs-r80);
+  font-weight: 700;
+  color: var(--prc-c-78716c);
+  line-height: 1.55;
+}
+.pp-fi-status.is-approved { background: linear-gradient(145deg, var(--prc-c-4ade80), var(--prc-c-15803d)); }
+.pp-fi-status.is-testing { background: var(--grad-6); }
+.pp-fi-status.is-draft { background: linear-gradient(145deg, var(--prc-c-94a3b8), var(--prc-c-64748b)); }
+.pp-fi-status.is-archived { background: linear-gradient(145deg, var(--prc-c-60a5fa), var(--prc-c-2563eb)); }
+.pp-sum-legend {
+  display: flex;
+  align-items: center;
+  gap: calc(0.35rem * var(--density)) calc(0.9rem * var(--density));
+  flex-wrap: wrap;
+  padding: calc(.55rem * var(--density)) calc(.85rem * var(--density));
+  border-top: 1px dashed var(--pp-line, var(--prc-rgba-120-53-15-28));
+  background: var(--pp-soft, var(--prc-c-fffdf8));
+  color: var(--pp-ink, var(--ds-color-amber-deep));
+  font-size: var(--fs-r75);
+  font-weight: 800;
+}
+.pp-sum-legend svg { flex-shrink: 0; color: var(--pp-num, var(--ds-color-amber-600)); }
+.pp-sum-legend b { color: var(--pp-num, var(--prc-c-92400e)); }
+.pp-pres-hero-prod {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  margin-top: calc(0.35rem * var(--density));
+  font-size: var(--fs-r82);
+  font-weight: 900;
+  color: var(--prc-c-ffffff);
+  text-shadow: 0 1px 3px var(--prc-rgba-0-0-0-35);
+}
+/* زر نسخ الملخص + تنبيه واحد (بيظهر بس لما مفيش بيانات تكلفة) */
+.pp-facts-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r60);
+  flex-wrap: wrap;
+  margin: 0 0 calc(0.7rem * var(--density));
+}
+.pp-fact-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(.35rem * var(--density)) calc(.6rem * var(--density));
+  border-radius: var(--rad-pill);
+  background: var(--prc-rgba-255-255-255-6);
+  border: 1.5px solid var(--prc-rgba-185-28-28-35);
+  color: var(--prc-c-b91c1c);
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.5;
+}
+/* مفتاح تبديل جوّه نفس مربع الحقل — بيوضح إن في اختيارين واللي مضغوط هو الحالي */
+.box-switch {
+  display: inline-flex;
+  align-items: stretch;
+  align-self: center;
+  flex-shrink: 0;
+  margin: 0 calc(0.5rem * var(--density));
+  padding: calc(3px * var(--density));
+  gap: calc(0.1875rem * var(--density));
+  border-radius: var(--rad-pill);
+  background: var(--prc-rgba-120-53-15-0-22);
+  border: 1.5px solid var(--prc-rgba-255-255-255-0-55);
+  box-shadow: inset 0 1px 2px var(--prc-rgba-120-53-15-0-3);
+}
+.box-switch button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: calc(.34rem * var(--density)) calc(.7rem * var(--density));
+  border-radius: var(--rad-pill);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--prc-c-ffffff);
+  background: var(--ds-color-transparent);
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45);
+  transition: background-color var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+}
+.box-switch button:hover {
+  background: var(--prc-rgba-255-255-255-0-22);
+}
+.box-switch button:focus-visible {
+  outline: 2px solid var(--prc-rgba-255-255-255-0-9);
+  outline-offset: 1px;
+}
+.box-switch button.is-on {
+  background: var(--prc-c-ffffff);
+  color: var(--ds-color-amber-deep);
+  font-weight: 900;
+  text-shadow: none;
+  box-shadow: 0 2px 7px var(--prc-rgba-120-53-15-0-4);
+}
+/* عناصر القسم الفرعي بتفرض وزن/لون على الأزرار — نلغي تأثيرها على زناد الوحدة */
+[data-section="formula-lab"] button.unit-select-trigger,
+[data-section="formula-lab"] button.unit-select-trigger :is(span, svg) {
+  font-weight: 800 !important;
+  color: var(--prc-c-ffffff) !important;
+}
+/* عناوين الكروت التوضيحية — بولد وبنفس لون الكارت */
+[data-section="formula-lab"] .pp-sub {
+  font-weight: 900 !important;
+  font-size: var(--fs-r86) !important;
+  line-height: 1.5 !important;
+  text-shadow: 0 1px 0 var(--prc-rgba-255-255-255-0-55) !important;
+}
+/* شارات التلميح: مربعات كهرمانية بتأثير وقوف */
+/* شبكة حقول كارت التسعير — 6 أعمدة عشان الصفوف تظبط في خطوط عمودية واحدة */
+.pp-fields-grid {
+  --pp-ctrl-w: 4rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(0.7rem * var(--density)) calc(0.7rem * var(--density));
+}
+.pp-fields-grid > * {
+  grid-column: span 2;
+  min-width: 0;
+}
+.pp-fields-grid > .pp-span3 {
+  grid-column: span 3;
+}
+/* عمود صندوق الوحدة/الزر الجانبي — صندوق واحد مقسّم: شريط الاسم فوق + القيمة تحت */
+/* شريط اسم الصندوق — جزء من نفس المربع، مش مربع مستقل */
+/* العمود ده بيبقى فيه التلميح بس (بعد ما شِلنا مربع العملة)
+   فالتلميح بياخد الارتفاع كله و بيتظبط في النص */
+.pp-ctrl-col.is-solo .pp-hint-unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: calc(.28rem * var(--density)) calc(.35rem * var(--density));
+  border-bottom: 0;
+  font-size: var(--fs-r84);
+}
+[data-section="formula-lab"] .pp-ctrl-col:hover > .pp-hint-unit {
+  background: var(--prc-rgba-120-53-15-46);
+}
+/* القيمة داخل نفس المربع — من غير حدود مستقلة */
+.pp-ctrl-col > .pp-unit,
+/* ═══ جدول التشغيل والحساب النهائي ═══ */
+/* عنوان صغير فوق كل جدول داخل كارت المواد */
+.pp-run-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r45);
+  border-radius: var(--rad-14);
+  overflow: hidden;
+  border: 1.5px solid var(--pp-line, var(--ds-color-amber-600)55);
+  background: var(--prc-c-ffffff);
+  box-shadow: 0 6px 16px -12px var(--pp-shadow, var(--prc-rgba-120-53-15-6));
+  transition: transform var(--ds-t-0p26) ease, box-shadow var(--ds-t-0p26) ease;
+}
+.pp-run-table:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 20px 36px -16px var(--pp-shadow, var(--prc-rgba-120-53-15-7));
+}
+.pp-run-head,
+.pp-run-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-r50);
+  align-items: center;
+  padding: calc(.5rem * var(--density)) calc(.7rem * var(--density));
+}
+.pp-run-head {
+  background: linear-gradient(145deg, var(--pp-chip1, var(--prc-c-fbbf24)), var(--pp-chip2, var(--ds-color-amber-600)));
+  color: var(--prc-c-ffffff);
+  font-weight: 900;
+  font-size: var(--fs-r88);
+  letter-spacing: .3px;
+  text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-35);
+}
+.pp-run-head span:not(:first-child),
+.pp-run-row span:not(:first-child) {
+  text-align: center;
+}
+/* الوقوف على الفئة بيلوّن كل بنودها */
+.pp-run-group:hover {
+  background: var(--pp-hover, var(--prc-c-fef3c7));
+}
+.pp-run-cat:hover {
+  filter: brightness(1.08);
+}
+.pp-run-row {
+  background: var(--prc-c-ffffff);
+  font-weight: 800;
+  font-size: var(--fs-r88);
+  color: var(--pp-ink, var(--prc-c-3f2d10));
+  transition: background var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+}
+.pp-run-head,
+.pp-run-row,
+.pp-run-name,
+.pp-run-kind,
+.pp-run-num,
+.pp-run-amount,
+.pp-run-sub,
+.pp-run-cat {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+.pp-run-row:hover {
+  background: var(--cat-hover2, var(--pp-hover-2, var(--ds-color-amber-200)));
+  box-shadow: inset 3px 0 0 var(--cat-c, var(--pp-edge, var(--ds-color-amber-600)));
+}
+/* تظليل الصفوف بالتناوب + تلوين كامل للفئة بلونها عند الوقوف عليها */
+.pp-run-row:nth-child(even) {
+  background: var(--pp-zebra, var(--prc-c-fffdf7));
+}
+.pp-run-group:hover .pp-run-row {
+  background: var(--cat-hover, var(--pp-hover, var(--prc-c-fef3c7)));
+}
+.pp-run-group:hover .pp-run-row:hover {
+  background: var(--cat-hover2, var(--pp-hover-2, var(--ds-color-amber-200)));
+  box-shadow: inset 3px 0 0 var(--cat-c, var(--pp-edge, var(--ds-color-amber-600)));
+}
+.pp-run-name {
+  display: flex;
+  align-items: center;
+  font-weight: 900;
+  color: var(--pp-ink, var(--prc-c-1f2937));
+  font-size: var(--fs-r92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-run-kind {
+  font-weight: 900;
+  font-size: var(--fs-r82);
+}
+.pp-run-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 900;
+  color: var(--pp-num, var(--prc-c-6b4d16));
+  direction: ltr;
+  font-size: var(--fs-r88);
+  line-height: 1.25;
+}
+.pp-run-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 900;
+  color: var(--pp-num, var(--prc-c-92400e));
+  direction: ltr;
+  font-size: var(--fs-r94);
+  white-space: nowrap;
+  line-height: 1.25;
+}
+/* جوّه كارت بعرض العمود — أضيق شوية عشان الأرقام ما تلتفّش */
+.pp-run-table .pp-run-row,
+.pp-run-table .pp-run-head {
+  gap: var(--gap-r35);
+  padding: calc(.44rem * var(--density)) calc(.5rem * var(--density));
+}
+.pp-run-table .pp-run-row {
+  font-size: var(--fs-r85);
+}
+.pp-run-table .pp-run-name {
+  font-size: var(--fs-r85);
+}
+.pp-run-table .pp-run-amount {
+  font-size: var(--fs-r86);
+}
+.pp-run-table .pp-run-num {
+  font-size: var(--fs-r80);
+}
+.pp-run-table .pp-run-cat {
+  font-size: var(--fs-r84);
+}
+.pp-run-total:hover {
+  filter: brightness(1.07);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-7), 0 14px 28px -12px var(--prc-rgba-120-53-15-95);
+}
+/* مربع «للقطعة» — كهرماني واضح جنب الإجمالي مش تحته */
+.pp-run-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  padding: calc(.45rem * var(--density)) calc(.7rem * var(--density));
+  background: var(--cat-soft, var(--pp-soft, var(--prc-c-fef7e6)));
+  color: var(--cat-deep, var(--pp-ink, var(--prc-c-92400e)));
+  font-weight: 900;
+  font-size: var(--fs-r87);
+  border-top: 1px solid var(--pp-line, var(--prc-c-f0dcb0));
+}
+/* ملخص الطلبية المدمج جوّه كارت جدول التشغيل */
+.pp-run-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r60);
+  margin: calc(0.9rem * var(--density)) calc(1.1rem * var(--density)) 0;
+  padding-top: calc(0.9rem * var(--density));
+  border-top: 2px dashed var(--pp-line, var(--ds-color-amber-600)55);
+}
+/* جوّه كارت ملخص الطلبية: من غير هوامش جانبية إضافية */
+/* ═══ ألوان موحّدة لجداول «ملخص الطلبية» — تتبّع لون الكارت (أخضر/أحمر) ═══ */
+.pp-sum-green {
+  --pp-edge: var(--prc-c-15803d);
+  --pp-ink: var(--prc-c-14532d);
+  --pp-num: var(--prc-c-166534);
+  --pp-piece: var(--prc-c-15803d);
+  --pp-piece-bg: var(--prc-c-ecfdf5);
+  --pp-zebra: var(--prc-c-f6fef9);
+  --pp-line: var(--prc-c-16a34a4d);
+  --pp-soft: var(--prc-c-f0fdf4);
+  --pp-hover: var(--prc-c-ecfdf5);
+  --pp-hover-2: var(--prc-c-bbf7d0);
+  --pp-chip1: var(--prc-c-16a34a);
+  --pp-chip2: var(--prc-c-15803d);
+  --pp-shadow: var(--prc-rgba-21-128-61-55);
+}
+.pp-sum-red {
+  --pp-edge: var(--prc-c-991b1b);
+  --pp-ink: var(--prc-c-7f1d1d);
+  --pp-num: var(--prc-c-b91c1c);
+  --pp-piece: var(--prc-c-b91c1c);
+  --pp-piece-bg: var(--prc-c-fef2f2);
+  --pp-zebra: var(--prc-c-fff7f7);
+  --pp-line: var(--prc-c-dc26264d);
+  --pp-soft: var(--prc-c-fef2f2);
+  --pp-hover: var(--prc-c-fef2f2);
+  --pp-hover-2: var(--prc-c-fecaca);
+  --pp-chip1: var(--prc-c-dc2626);
+  --pp-chip2: var(--prc-c-991b1b);
+  --pp-shadow: var(--prc-rgba-153-27-27-55);
+}
+/* ═══ اقتراحات البيع — لوحة داخلية خضر + شبكة مربعات متساوية ═══ */
+.pp-sugg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r55);
+  padding: calc(.75rem * var(--density)) calc(.8rem * var(--density)) calc(.85rem * var(--density));
+  border-radius: var(--rad-16);
+  background: linear-gradient(160deg, var(--prc-c-22c55e), var(--prc-c-16a34a));
+  border: 2px solid var(--prc-c-15803d);
+  color: var(--prc-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-35), 0 10px 22px -14px var(--prc-rgba-21-128-61-9);
+  transition: box-shadow var(--ds-duration-normal) ease, transform var(--ds-duration-normal) ease;
+}
+[data-section="formula-lab"] .pp-sugg-panel:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-8), 0 16px 30px -14px var(--prc-rgba-21-128-61-7);
+}
+.pp-sugg-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r30);
+  color: var(--prc-c-ffffff);
+}
+.pp-sugg-panel .pp-sub {
+  color: var(--prc-c-ffffff) !important;
+  /* القاعدة العامة [.pp-sub] حاطّة ظل أبيض وبـ !important — صح على الكروت
+     الكريمية، بس جوّه البانل الأخضر بتطلع نص أبيض على ظل أبيض فيبان
+     «متشطّب». هنا بن overriding بظل غامق ونفس الـ !important عشان يكسب. */
+  text-shadow: 0 1px 2px var(--prc-rgba-0-60-30-55) !important;
+}
+.pp-sugg-top {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+}
+/* شارة «اقتراحات البيع» وزر الإظهار/الإخفاء — قاعدة واحدة للاثنين عشياط والشكل يفصلوا متطابقين مهما عدّلنا في واحدة فيهم. */
+.pp-sugg-chip,
+.pp-sugg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  background: linear-gradient(145deg, var(--prc-c-14532d), var(--prc-c-052e16));
+  border: 1.5px solid var(--prc-c-ffffff);
+  color: var(--prc-c-ffffff);
+  font-family: inherit;
+  font-weight: 900;
+  font-size: var(--fs-r95);
+  line-height: 1.2;
+  padding: calc(.35rem * var(--density)) calc(.85rem * var(--density));
+  border-radius: var(--rad-full);
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-4);
+  box-shadow: 0 5px 12px -5px var(--prc-rgba-0-60-30-9);
+  transition: transform var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+}
+.pp-sugg-toggle {
+  margin-inline-start: auto;
+  cursor: pointer;
+}
+[data-section="formula-lab"] :is(.pp-sugg-chip, .pp-sugg-toggle):hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.07);
+}
+[data-section="formula-lab"] :is(.pp-sugg-chip, .pp-sugg-toggle):active {
+  transform: translateY(0);
+}
+.pp-sugg-toggle:focus-visible {
+  outline: 2px solid var(--prc-rgba-255-255-255-9);
+  outline-offset: 1px;
+}
+.pp-sugg {
+  display: grid;
+  /* 4 أعمدة ثابتة = 8 أزرار في صفين متساويين.
+     كان auto-fit بيحط 7 في صف و1 لوحده في التاني. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-r55);
+}
+.pp-sugg-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  cursor: pointer;
+  font-weight: 900;
+  font-size: var(--fs-r88);
+  line-height: 1.4;
+  text-align: center;
+  border-radius: var(--rad-12);
+  padding: calc(.7rem * var(--density)) calc(.7rem * var(--density));
+  /* أخضر غامق صلب فوق اللوحة الفاتحة */
+  background: linear-gradient(145deg, var(--prc-c-16a34a), var(--prc-c-15803d));
+  border: 1.5px solid var(--prc-rgba-255-255-255-8);
+  color: var(--prc-c-ffffff);
+  text-shadow: 0 1px 2px var(--prc-rgba-0-60-30-5);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-3), 0 6px 14px -8px var(--prc-rgba-0-60-30-85);
+  transition: var(--ds-fx-quick-filter);
+}
+.pp-sugg-txt {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r10);
+}
+/* وسم «مُختار» جوّه الزر المختار — باين على طول من غير ما نقول */
+.pp-sugg-picked {
+  font-style: normal;
+  font-size: var(--fs-r62);
+  font-weight: 900;
+  letter-spacing: .02em;
+  line-height: 1.2;
+  padding: calc(.1rem * var(--density)) calc(.4rem * var(--density));
+  border-radius: var(--rad-pill);
+  background: var(--prc-c-ffffff);
+  color: var(--prc-c-92400e);
+  /* فكّ الوراثة: النص الأب أبيض على كهرماني وورث ظل غامق — لو الورثه الوسم
+     بيطلع نص بنّي غامق على ظل غامق وبيتشيل بالعين */
+  text-shadow: none;
+  border: 1px solid var(--prc-rgba-146-64-14-35);
+  box-shadow: 0 1px 3px var(--prc-rgba-0-0-0-3);
+  white-space: nowrap;
+}
+.pp-sugg-btn > b,
+.pp-sugg-txt > b {
+  font-weight: 900;
+  font-size: var(--fs-r108);
+  color: var(--prc-c-ffffff);
+  white-space: nowrap;
+  direction: ltr;
+  display: inline-block;
+  text-shadow: 0 1px 3px var(--prc-rgba-0-0-0-4);
+}
+/* ── المختار: لازم يقف عليه عين المستخدم من أول نظرة ──
+   المربعات كلها خضرا، فالمختار بيقلب لكهرماني + إطار أبيض سميك
+   + نجمة + وسم «مُختار». الفرق مش دقيق زي الأول (نجمة صغيرة في الركن). */
+.pp-sugg-btn.pp-sugg-best {
+  background: var(--grad-6);
+  border: 2.5px solid var(--prc-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-55), 0 0 0 3px var(--prc-rgba-251-191-36-55), 0 14px 26px -8px var(--prc-rgba-180-83-9-95);
+  transform: translateY(-2px);
+}
+.pp-sugg-btn.pp-sugg-best > b,
+.pp-sugg-btn.pp-sugg-best .pp-sugg-txt > b {
+  color: var(--prc-c-ffffff);
+  /* ظل غامق تحت النص الأبيض — الخلفية كهرماني فاتح والأبيض بيضيع من غيره */
+  text-shadow: 0 1px 3px var(--prc-rgba-120-53-15-95), 0 0 6px var(--prc-rgba-120-53-15-55);
+}
+.pp-sugg-btn.pp-sugg-best .pp-sugg-txt {
+  color: var(--prc-c-ffffff);
+  text-shadow: 0 1px 3px var(--prc-rgba-120-53-15-95), 0 0 6px var(--prc-rgba-120-53-15-55);
+}
+.pp-sugg-btn.pp-sugg-best::after {
+  content: '★';
+  position: absolute;
+  top: .22rem;
+  inset-inline-end: .3rem;
+  font-size: var(--fs-r100);
+  line-height: 1;
+  color: var(--prc-c-ffffff);
+  text-shadow: 0 1px 3px var(--prc-rgba-120-53-15-9);
+  z-index: 2;
+  pointer-events: none;
+  transition: transform var(--ds-t-0p25) cubic-bezier(.34, 1.56, .64, 1), text-shadow var(--ds-t-0p25) ease;
+}
+[data-section="formula-lab"] .pp-sugg-btn.pp-sugg-best:hover::after {
+  transform: scale(1.35) rotate(12deg);
+  text-shadow: 0 0 12px var(--prc-rgba-255-255-255-1), 0 2px 4px var(--prc-rgba-120-53-15-6);
+}
+[data-section="formula-lab"] .pp-sugg-btn.pp-sugg-best:hover {
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-6), 0 0 0 4px var(--prc-rgba-251-191-36-7), 0 20px 34px -12px var(--prc-rgba-180-83-9-95);
+}
+[data-section="formula-lab"] .pp-sugg-btn:not(.pp-sugg-best):hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.08);
+  box-shadow: 0 18px 32px -12px var(--prc-rgba-21-128-61-9);
+}
+/* مفيش تكلفة = مفيش اقتراحات — الزر مايتلوّنش */
+.pp-sugg-btn:disabled {
+  cursor: not-allowed;
+  opacity: .42;
+  filter: grayscale(.55);
+}
+.pp-sugg-btn:disabled:hover {
+  transform: none !important;
+  filter: grayscale(.55) !important;
+}
+/* الضغط مايكبّرش المربع — بس بيفتحLightness */
+[data-section="formula-lab"] .pp-sugg-btn:active {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 8px 18px -10px var(--prc-rgba-21-128-61-8);
+}
+/* في قاعدة عامة بتيجي بـ !important:
+   [data-section="formula-lab"] button:not(:disabled):active { transform: translateY(0) scale(0.93) !important }
+   وده كان بيكبّر المربع 7% عند الضغط. الـ!important دي بتقدم على
+   الـinline style نفسه، فلازم نلغيها تحديدًا لمربعات صفحة التسعير. */
+[data-section="formula-lab"] .pp-sugg-btn:not(:disabled):active,
+[data-section="formula-lab"] .pp-toggle:not(:disabled):active,
+[data-section="formula-lab"] .pp-sugg-toggle:not(:disabled):active {
+  transform: translateY(-1px) !important;
+}
+/* وسم العملة داخل خانة السعر */
+/* شارة صغيرة فوق وحدة القياس / زر التلقائي */
+[data-section="formula-lab"] .pp-hint-unit {
+  display: block;
+  text-align: center;
+  padding: calc(.05rem * var(--density)) calc(.3rem * var(--density));
+  border-radius: var(--rad-7);
+  background: var(--grad-6) !important;
+  border: 1.5px solid var(--ds-color-amber-deep) !important;
+  color: var(--prc-c-ffffff) !important;
+  font-weight: 900 !important;
+  font-size: var(--fs-r62);
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55), 0 4px 10px -5px var(--prc-rgba-120-53-15-0-8);
+  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+}
+[data-section="formula-lab"] .pp-hint-unit:hover {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.08);
+}
+[data-section="formula-lab"] .pp-label .pp-hint {
+  display: inline-flex;
+  align-items: center;
+  background: var(--grad-6) !important;
+  border: 1.5px solid var(--ds-color-amber-deep) !important;
+  color: var(--prc-c-ffffff) !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
+  border-radius: var(--rad-10);
+  padding: calc(.18rem * var(--density)) calc(.5rem * var(--density));
+  font-size: var(--fs-r72);
+  white-space: nowrap;
+  cursor: default;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55), 0 4px 10px -5px var(--prc-rgba-120-53-15-0-8);
+  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+}
+[data-section="formula-lab"] .pp-label .pp-hint:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04) !important;
+  filter: brightness(1.07) !important;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-6), 0 9px 16px -6px var(--prc-rgba-120-53-15-0-9) !important;
+}
+/* زر التلقائي/اليدوي — برّه خانة العدد، بيتغير بالضغط */
+/* زر التلقائي/اليدوي — أصغر وشكل أحسن */
+[data-section="formula-lab"] .pp-auto-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.05rem * var(--density));
+  width: 4.4rem;
+  flex-shrink: 0;
+  border: 0 solid var(--ds-color-transparent);
+  border-inline-start: 1.5px solid var(--prc-rgba-255-255-255-0-55);
+  color: var(--prc-c-ffffff);
+  font-weight: 900;
+  text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-0-35);
+  cursor: pointer;
+  transition: filter var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+}
+[data-section="formula-lab"] .pp-auto-btn:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
+  filter: brightness(1.1);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-5), 0 8px 16px -8px var(--prc-rgba-0-0-0-0-7);
+}
+/* مربعات ملخص الطلبية: خضراء مع تأثير وقوف واضح */
+/* مربعات ملخص الطلبية عند الخسارة: أحمر مع تأثير وقوف واضح */
+/* ===== شارة نطاق الأرقام: لون كل جدول + hover ===== */
+.pp-scope {
+  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+}
+[data-section="formula-lab"] .pp-scope:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+  filter: brightness(1.08);
+}
+/* --- جداول الكهرماني --- */
+[data-section="formula-lab"] .pp-scope.pp-scope-amber {
+  background: var(--grad-6);
+  color: var(--prc-c-ffffff);
+  border: 2px solid var(--prc-c-ffffff);
+  box-shadow: 0 6px 14px -8px var(--prc-rgba-120-53-15-0-9), inset 0 1px 0 var(--prc-rgba-255-255-255-0-5);
+}
+/* --- جداول الأخضر --- */
+[data-section="formula-lab"] .pp-scope.pp-scope-green {
+  background: linear-gradient(145deg, var(--prc-c-4ade80), var(--prc-c-15803d));
+  color: var(--prc-c-ffffff);
+  border: 2px solid var(--prc-c-ffffff);
+  box-shadow: 0 6px 14px -8px var(--prc-rgba-20-83-45-0-9), inset 0 1px 0 var(--prc-rgba-255-255-255-0-5);
+}
+/* --- جداول الأحمر --- */
+[data-section="formula-lab"] .pp-scope.pp-scope-red {
+  background: linear-gradient(145deg, var(--prc-c-f87171), var(--prc-c-b91c1c));
+  color: var(--prc-c-ffffff);
+  border: 2px solid var(--prc-c-ffffff);
+  box-shadow: 0 6px 14px -8px var(--prc-rgba-127-29-29-0-9), inset 0 1px 0 var(--prc-rgba-255-255-255-0-5);
+}
+/* --- جداول الطلبية --- */
+[data-section="formula-lab"] .pp-scope-order.pp-scope-amber,
+[data-section="formula-lab"] .pp-scope-order.pp-scope-green,
+[data-section="formula-lab"] .pp-scope-order.pp-scope-red {
+  background: linear-gradient(145deg, var(--prc-c-1c1917), var(--prc-c-44403c));
+  color: var(--ds-color-amber-200);
+  border: 2px solid var(--prc-c-ffffff);
+  box-shadow: 0 6px 14px -8px var(--prc-rgba-0-0-0-0-8), inset 0 1px 0 var(--prc-rgba-255-255-255-0-25);
+}
+/* مربعات سفلية واضحة داخل مربعات الإحصائيات */
+.op-mini-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.05rem * var(--density));
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-10);
+  background: linear-gradient(145deg, var(--prc-c-fcd34d), var(--ds-color-amber-600));
+  border: 1.5px solid var(--prc-rgba-255-255-255-0-7);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55);
+  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+}
+[data-section="formula-lab"] .op-mini-chip:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 14px -8px var(--prc-rgba-120-53-15-0-95);
+}
+[data-section="formula-lab"] .op-mini-chip .op-mini-k {
+  font-size: var(--fs-r72);
+  font-weight: 900;
+  color: var(--prc-rgba-255-255-255-0-95);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-0-35);
+}
+[data-section="formula-lab"] .op-mini-chip .op-mini-v {
+  font-size: var(--fs-r110);
+  font-weight: 900;
+  color: var(--prc-c-ffffff);
+  line-height: 1.2;
+  direction: ltr;
+  text-shadow: 0 1px 3px var(--prc-rgba-0-0-0-0-45);
+}
+/* كارت الإجمالي — رفع وظلمة عند الوقوف */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-total-card {
+  transition: transform var(--ds-duration-normal) cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow var(--ds-duration-normal) ease, filter var(--ds-duration-normal) ease;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-total-card:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.05);
+  box-shadow: 0 18px 34px -14px var(--prc-rgba-217-119-6-0-8) !important;
+}
+/* ===== زر الحذف في بند تكاليف التشغيل — بلون فئة الهالك ===== */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-del-btn {
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-4), 0 4px 10px -4px var(--prc-rgba-127-29-29-0-85) !important;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-del-btn:hover {
+  box-shadow: 0 10px 18px -6px var(--prc-rgba-127-29-29-0-95) !important;
+}
+/* شارات الإجمالي (البنود/ثابت/متغير/شبه متغير) — تأثير وقوف */
+[data-section="formula-lab"] .op-tot-chips > span:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
+  filter: brightness(1.1);
+  box-shadow: 0 8px 16px -8px var(--prc-rgba-120-53-15-0-9);
+}
+/* شبكة إحصائيات الفئات — رفع وظلمة عند الوقوف */
+[data-section="formula-lab"] .op-stats-grid > div {
+  transition: transform var(--ds-duration-normal) cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow var(--ds-duration-normal) ease, filter var(--ds-duration-normal) ease;
+}
+[data-section="formula-lab"] .op-stats-grid > div:hover {
+  transform: translateY(calc(-5px * var(--ds-hover-lift-scale, 1))) scale(1.02);
+  filter: brightness(1.07);
+}
+
+/* ===== حقول الفورم داخل المودال (المودال برا القسم، فمحتاج قواعد مستقلة) ===== */
+.modal .op-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r35);
+  font-size: var(--fs-r95);
+  font-weight: 900;
+  color: var(--prc-c-7c2d12);
+  margin: 0 0 calc(0.3rem * var(--density));
+  line-height: 1.4;
+}
+.modal .op-label .op-label-note {
+  font-size: var(--fs-r80);
+  font-weight: 800;
+  color: var(--prc-c-92400e);
+}
+.modal .op-white-field,
+.modal .op-white-field:hover,
+.modal .op-white-field:focus,
+.modal .op-white-field:active {
+  width: 100%;
+  min-width: 0;
+  background: linear-gradient(145deg, var(--prc-c-fef3c7) 0%, var(--prc-c-ffedc4) 100%);
+  color: var(--prc-c-7c2d12);
+  border: 1.5px solid var(--ds-color-amber-600);
+  border-radius: calc(var(--rad-12) * var(--ds-popup-radius-scale, 1));
+  font-weight: 900;
+  font-size: var(--fs-r105);
+  padding: calc(0.55rem * var(--density)) calc(0.8rem * var(--density));
+  outline: none;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-75);
+  transition: border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+}
+.modal .op-white-field:hover {
+  background: linear-gradient(145deg, var(--ds-color-amber-200) 0%, var(--prc-c-fcd34d) 100%);
+  border-color: var(--ds-color-amber-deep);
+}
+.modal .op-white-field:focus {
+  border-color: var(--ds-color-amber-deep);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-75), 0 0 0 3px var(--prc-rgba-217-119-6-0-28);
+}
+.modal .op-white-field::placeholder {
+  color: var(--ds-color-amber-deep);
+  font-weight: 800;
+  opacity: 0.65;
+}
+.modal .op-money {
+  position: relative;
+}
+.modal .op-value-field {
+  height: 3.5rem;
+  font-size: var(--fs-r135);
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+.modal .op-money .op-value-field {
+  padding: calc(0.5rem * var(--density)) calc(2.7rem * var(--density)) !important;
+}
+.modal .op-suffix {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8rem;
+  padding: calc(0.2rem * var(--density)) calc(0.35rem * var(--density));
+  border-radius: calc(var(--rad-8) * var(--ds-popup-radius-scale, 1));
+  background: var(--prc-rgba-217-119-6-0-16);
+  border: 1px solid var(--prc-rgba-217-119-6-0-35);
+  color: var(--prc-c-92400e);
+  font-weight: 900;
+  font-size: var(--fs-r90);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.modal .op-cat-box {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 3rem;
+  min-width: 0;
+  border-radius: calc(var(--rad-12) * var(--ds-popup-radius-scale, 1));
+  border: 1.5px solid var(--ds-color-amber-deep);
+  background: linear-gradient(145deg, var(--ds-color-amber-200) 0%, var(--prc-c-fbbf24) 100%);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55);
+  overflow: hidden;
+}
+.modal .op-cat-box .select-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-shadow: none !important;
+  background: var(--ds-color-transparent) !important;
+}
+.modal .op-cat-box .select-trigger,
+.modal .op-cat-box .select-trigger:hover,
+.modal .op-cat-box .select-trigger:focus,
+.modal .op-cat-box .select-trigger:active {
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  padding: 0 calc(0.85rem * var(--density));
+  background: var(--ds-color-transparent) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+.modal .op-cat-box .select-value,
+.modal .op-cat-box .select-placeholder {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  color: var(--prc-c-7c2d12) !important;
+  font-size: var(--fs-r105) !important;
+  font-weight: 900 !important;
+  text-align: center !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: none !important;
+}
+.modal .op-cat-box .select-chevron {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0;
+  margin: 0 calc(0.6rem * var(--density)) 0 calc(0.4rem * var(--density));
+  padding-left: calc(0.6rem * var(--density));
+  box-sizing: content-box;
+  border-left: 1.5px solid var(--prc-rgba-120-53-15-0-35);
+  color: var(--prc-c-7c2d12) !important;
+  opacity: 1;
+  stroke-width: 2.8;
+}
+/* قائمة الفئة المفتوحة من داخل المودال */
+.modal .lab-amber-popup .select-option,
+.modal .lab-amber-popup li {
+  font-weight: 800 !important;
+}
+
+
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r35);
+  font-size: var(--fs-r86);
+  font-weight: 900;
+  color: var(--prc-c-ffffff);
+  text-align: right;
+  margin: 0 0 calc(0.25rem * var(--density));
+  letter-spacing: .2px;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-55);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-label .op-label-note {
+  font-size: var(--fs-r72);
+  font-weight: 800;
+  color: var(--prc-rgba-255-255-255-9);
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-5);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-money {
+  position: relative;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-money .op-value-field {
+  padding: calc(.5rem * var(--density)) calc(2.5rem * var(--density)) !important;
+  text-align: center;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-suffix {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: .4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7rem;
+  padding: calc(.18rem * var(--density)) calc(.32rem * var(--density));
+  border-radius: calc(var(--rad-7) * var(--ds-popup-radius-scale, 1));
+  background: var(--prc-rgba-217-119-6-14);
+  border: 1px solid var(--prc-rgba-217-119-6-32);
+  color: var(--prc-c-92400e);
+  font-weight: 900;
+  font-size: var(--fs-r85);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-share {
+  margin: calc(0.35rem * var(--density)) 0 0;
+  text-align: center;
+  font-size: var(--fs-r80);
+  font-weight: 900;
+  color: var(--prc-c-ffffff);
+  line-height: 1.5;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-55);
+}
+
+/* ===== شرائح الإجمالي (البنود/ثابت/متغير) ===== */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-tot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r45);
+  margin-top: calc(0.55rem * var(--density));
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-tot-chips > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  padding: calc(.32rem * var(--density)) calc(.75rem * var(--density));
+  border-radius: calc(var(--rad-12) * var(--ds-popup-radius-scale, 1));
+  background: linear-gradient(145deg, var(--prc-c-fcd34d), var(--ds-color-amber-600));
+  border: 1.5px solid var(--prc-rgba-255-255-255-75);
+  color: var(--prc-c-ffffff);
+  font-size: var(--fs-r82);
+  font-weight: 900;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-5);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-55), 0 4px 10px -5px var(--prc-rgba-120-53-15-85);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-tot-chips > span > b {
+  font-weight: 900;
+  color: var(--prc-c-7c2d12);
+  text-shadow: none;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-tot-chips > span b {
+  font-weight: 900;
+}
+
+/* ===== شريط نسبة في مربعات الإحصائيات ===== */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-share-bar {
+  width: 100%;
+  height: 6px;
+  margin-top: calc(0.2rem * var(--density));
+  border-radius: calc(var(--rad-pill) * var(--ds-popup-radius-scale, 1));
+  background: var(--prc-rgba-255-255-255-32);
+  box-shadow: inset 0 1px 2px var(--prc-rgba-0-0-0-18);
+  overflow: hidden;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-share-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: calc(var(--rad-pill) * var(--ds-popup-radius-scale, 1));
+  background: linear-gradient(90deg, var(--prc-rgba-255-255-255-75), var(--prc-c-ffffff));
+  box-shadow: 0 0 6px var(--prc-rgba-255-255-255-55);
+  transition: width var(--ds-duration-bounce) ease;
+}
+
+/* ===== قائمة فئة بند تكاليف التشغيل: كهرماني متناسق ===== */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 2.8rem;
+  min-width: 0;
+  border-radius: calc(var(--rad-12) * var(--ds-popup-radius-scale, 1));
+  border: 1.5px solid var(--prc-rgba-255-255-255-0-75);
+  background: linear-gradient(145deg, var(--cat-c, var(--prc-c-fbbf24)) 0%, var(--cat-deep, var(--ds-color-amber-600)) 100%);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-38), 0 6px 14px -8px var(--cat-deep, var(--ds-color-amber-600));
+  overflow: hidden;
+  transition: filter var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease !important;
+}
+/* شبكة البنود والإحصائيات: أعمدها تلقائية حسب المساحة */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box:hover {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-45), 0 10px 20px -8px var(--cat-deep, var(--ds-color-amber-600));
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-shadow: none !important;
+  filter: none !important;
+  background: var(--ds-color-transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-trigger,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-trigger:hover,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-trigger:focus,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-trigger:focus-visible,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box .select-trigger:active {
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  padding: 0 calc(.75rem * var(--density));
+  background: var(--ds-color-transparent) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-chevron {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+  margin: 0 calc(0.55rem * var(--density)) 0 calc(0.35rem * var(--density));
+  padding-left: calc(0.55rem * var(--density));
+  box-sizing: content-box;
+  border-left: 1.5px solid var(--prc-rgba-255-255-255-0-45);
+  color: var(--prc-c-ffffff) !important;
+  opacity: 1;
+  stroke-width: 2.8;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-placeholder,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-chevron {
+  color: var(--prc-c-ffffff) !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-0-25) !important;
+  font-weight: 800 !important;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .op-cat-box .select-placeholder {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  text-align: center !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-r100) !important;
+  font-weight: 900 !important;
+  letter-spacing: .2px;
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-placeholder,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-chevron {
+  color: var(--prc-c-ffffff) !important;
+  text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-4);
+}
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-value,
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .lab-box .select-placeholder {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+/* ترويسة معلومات التركيبة (نفس السلوك القياسي لكروت الفورم) */
+/* جسم كارت تكاليف التشغيل — بدون هوامش داخلية افتراضية (الأبناء يحملون هوامشهم) */
+.card.op-main .op-main-body {
+  padding: 0;
+}
+/* جسم كروت التسعير/المخرجات — عمودي بمسافات موحّدة */
+
+/* إلغاء الخلفية الضبابية/المعتمة خلف النوافذ والرسائل */
+.modal-overlay,
+[data-section]:not([data-section="dashboard"]) .modal-overlay,
+.modal-overlay[data-section]:not([data-section="dashboard"]) {
+  background: var(--ds-color-transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+.modal-overlay {
+  backdrop-filter: none !important;
+}
+.lab-search-input::placeholder { color: var(--prc-rgba-255-255-255-0-85) !important; opacity: 1; }
+/* نافذة الاستيراد: الاحتفاظ بتدرج الحاوية الكهرماني — الشفافية فقط، بلا خلفية بيضاء عند الوقوف/التركيز */
+[data-section="formula-lab"] .modal .lab-search-input,
+[data-section="formula-lab"] .modal .lab-search-input:hover,
+[data-section="formula-lab"] .modal .lab-search-input:focus,
+[data-section="formula-lab"] .modal .lab-search-input:focus-visible,
+[data-section="formula-lab"] .fixed .lab-search-input:hover,
+[data-section="formula-lab"] .modal .lab-search-input:active {
+  background: var(--ds-color-transparent) !important;
+  background-color: var(--ds-color-transparent) !important;
+  background-image: none !important;
+  color: var(--prc-c-ffffff) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* أي مودال بحث شفاف فوق تدرّج الحاوية — لا يتحوّل أبيض عند الوقوف */
+.modal .lab-search-input,
+.modal .lab-search-input:hover,
+.modal .lab-search-input:focus,
+.modal .lab-search-input:focus-visible {
+  background: var(--ds-color-transparent) !important;
+  background-color: var(--ds-color-transparent) !important;
+  background-image: none !important;
+  color: var(--prc-c-ffffff) !important;
+}
+[data-section] .modal .lab-search-input:focus,
+[data-section] .modal .lab-search-input:focus-visible {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: var(--ds-color-transparent) !important;
+}
+.lab-search-wrap:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 8px 16px -4px var(--prc-rgba-124-58-237-0-55), inset 0 1px 0 var(--prc-rgba-255-255-255-0-4) !important;
+  filter: brightness(1.06);
+}
+.lab-search-wrap:focus-within {
+  border-color: var(--prc-c-c4b5fd) !important;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-6) !important;
+}
+/* بحث مودال استيراد تركيبة — كهرماني بلون فورم معلومات التركيبة */
+[data-section="formula-lab"] .modal .lab-search-wrap:hover {
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--prc-c-ffd867) !important;
+  box-shadow: 0 14px 28px -10px var(--prc-rgba-217-119-6-7), inset 0 1px 0 var(--prc-rgba-255-255-255-4) !important;
+  filter: brightness(1.04);
+}
+[data-section="formula-lab"] .modal .lab-search-wrap:focus-within {
+  border-color: var(--prc-c-ffd867) !important;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-6) !important;
+}
+
+/* بحث نافذة إضافة المكونات — بلون الفورم (موف) مع تأثير وقوف موحد */
+[data-section="formula-lab"] .fixed .lab-modal-search.input:not(.lab-gold-input) {
+  border: 2px solid var(--prc-c-c4b5fd) !important;
+  border-radius: calc(0.85rem * var(--ds-radius-scale, 1)) !important;
+  background: var(--prc-c-f5f3ff) !important;
+  color: var(--prc-c-4c1d95) !important;
+  font-weight: 800 !important;
+  transition: var(--ds-fx-lift-shadow) !important;
+}
+[data-section="formula-lab"] .fixed .lab-modal-search.input:not(.lab-gold-input)::placeholder { color: var(--prc-c-a78bfa) !important; opacity: 1; }
+[data-section="formula-lab"] .fixed .lab-modal-search.input:hover:not(:focus) {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--ing-violet-600) !important;
+  background: var(--prc-c-ffffff) !important;
+  box-shadow: 0 8px 16px -4px var(--prc-rgba-124-58-237-0-45) !important;
+}
+[data-section="formula-lab"] .fixed .lab-modal-search.input:focus {
+  outline: none !important;
+  border-color: var(--ing-violet-600) !important;
+  background: var(--prc-c-ffffff) !important;
+  box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-85), inset 0 -2px 6px var(--prc-rgba-124-58-237-0-18) !important;
+}
+
+/* مربع اختيار وحدة القياس داخل نافذة الإضافة — موف مسطح بلون الفورم */
+[data-section="formula-lab"] .fixed .lab-unit-select .select-trigger {
+  background: var(--ing-violet-600) !important;
+  border: 1.5px solid var(--ing-violet-600) !important;
+  color: var(--prc-c-ffffff) !important;
+  border-radius: calc(0.7rem * var(--ds-popup-radius-scale, 1)) !important;
+  font-weight: 800 !important;
+  min-height: 0 !important;
+  padding: calc(0.45rem * var(--density)) calc(0.6rem * var(--density)) !important;
+  font-size: var(--fs-r85) !important;
+  box-shadow: 0 4px 12px -4px var(--prc-rgba-124-58-237-0-5) !important;
+  transition: var(--ds-fx-lift-filter-shadow) !important;
+}
+[data-section="formula-lab"] .fixed .lab-unit-select .select-trigger:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  filter: brightness(1.08);
+  box-shadow: 0 8px 16px -4px var(--prc-rgba-124-58-237-0-55) !important;
+}
+[data-section="formula-lab"] .fixed .lab-unit-select .select-value, [data-section="formula-lab"] .fixed .lab-unit-select .select-placeholder { color: var(--prc-c-ffffff) !important; }
+[data-section="formula-lab"] .fixed .lab-unit-select .select-chevron { color: var(--prc-c-ffffff) !important; }
+/* نسخة ثابتة من شريط البحث بدون أي صندوق وقوف/تركيز — لنافذة إضافة المكونات */
+[data-section="formula-lab"] .fixed .lab-search-wrap.lab-search-static:hover,
+[data-section="formula-lab"] .fixed .lab-search-wrap.lab-search-static:focus-within {
+  transform: none !important;
+  box-shadow: 0 8px 20px -10px var(--prc-rgba-124-58-237-55), inset 0 1px 0 var(--prc-rgba-255-255-255-35) !important;
+  filter: none !important;
+  border-color: var(--prc-c-c4b5fd) !important;
+}
+[data-section="formula-lab"] .fixed input.lab-search-input:focus,
+[data-section="formula-lab"] .fixed input.lab-search-input:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* خلفية رسائل الخطر: ضبابية بلون الرسالة (أحمر داكن غير شفاف) */
+.modal-overlay[data-tone="danger"],
+[data-section] .modal-overlay[data-tone="danger"],
+.modal-overlay[data-section][data-tone="danger"] {
+  background: linear-gradient(180deg, var(--prc-rgba-153-27-27-0-93), var(--prc-rgba-127-29-29-0-96)) !important;
+  /* كان في backdrop-filter: blur(10px) — الخلفية 93-96% معتمة فالـblur
+     بيختفي، وكان بيجبر المتصفح يعمل لقطة لكل الصفحة وقت كل مودال خطر */
+}
+

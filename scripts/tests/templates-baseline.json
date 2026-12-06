@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "جرد القوالب: يُجمَّد markup الخام الحالي فقط. الانكماش مسموح، وأي markup جديد يفشل.",
+  "summary": {
+    "files": 707,
+    "primitives": 42,
+    "primitiveUsages": 2429,
+    "blocks": 4,
+    "blockUsages": 9,
+    "pageTemplates": 4,
+    "templateUsages": 22,
+    "filesWithRawMarkup": 0,
+    "rawTags": 0
+  },
+  "rawMarkup": {}
+}

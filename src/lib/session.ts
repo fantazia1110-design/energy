@@ -1,0 +1,140 @@
+import * as crypto from 'node:crypto';
+import { eq, and, sql } from 'drizzle-orm';
+import { db } from '@/db';
+import { userSessions, users, organizations } from '@/db/schema';
+
+/**
+ * Phase 0.1 — الجلسات Server-side:
+ * - الرمز الخام: 32 بايت عشوائي (crypto.randomBytes) — يُعرض في Cookie مرة واحدة.
+ * - قاعدة البيانات: SHA-256 hex digest فقط.
+ * - مدة 8 ساعات، تجديد عند أقل من 25% (= ساعتان) بتحديث شرطي ذرّي، نفس الرمز.
+ * - last_seen_at: مرة كل 5 دقائق كحد أدنى (تحديث شرطي)، لا يُستخدم دليلًا وحده للصلاحية.
+ */
+
+export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+/** «تذكرني» على الجهاز: 30 يوم */
+export const SESSION_REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export const SESSION_RENEW_THRESHOLD_MS = 25 / 100 * SESSION_TTL_MS; // 2 ساعات
+export const SESSION_LAST_SEEN_MIN_MS = 5 * 60 * 1000;
+
+export interface SessionRecord {
+  id: string;
+  userId: string;
+  organizationId: string;
+  csrfToken: string;
+  expiresAt: Date;
+  revokedAt: Date | null;
+  lastSeenAt: Date;
+}
+
+export function generateRawSessionToken(): string {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+export function generateCsrfToken(): string {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+export function digestSessionToken(raw: string): string {
+  return crypto.createHash('sha256').update(raw, 'utf8').digest('hex');
+}
+
+export async function createSession(
+  userId: string,
+  organizationId: string,
+  opts?: { ip?: string; userAgent?: string; remember?: boolean }
+): Promise<{ rawToken: string; sessionId: string; csrfToken: string; expiresAt: Date }> {
+  const rawToken = generateRawSessionToken();
+  const csrfToken = generateCsrfToken();
+  const expiresAt = new Date(Date.now() + (opts?.remember ? SESSION_REMEMBER_TTL_MS : SESSION_TTL_MS));
+  const [row] = await db
+    .insert(userSessions)
+    .values({
+      userId,
+      organizationId,
+      sessionToken: digestSessionToken(rawToken),
+      csrfToken,
+      ip: opts?.ip ?? null,
+      userAgent: opts?.userAgent ?? null,
+      expiresAt,
+    })
+    .returning({ id: userSessions.id });
+  return { rawToken, sessionId: row.id, csrfToken, expiresAt };
+}
+
+/** ينضم لقاعدة المهمة الرئيسية: وجود الـuser/org + active */
+async function checkUserActive(userId: string, organizationId: string): Promise<boolean> {
+  const [u] = await db
+    .select({ organizationId: users.organizationId, isActive: users.isActive })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (!u || !u.isActive) return false;
+  if (u.organizationId !== organizationId) return false;
+  const [o] = await db.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, organizationId));
+  return !!o;
+}
+
+export async function verifySession(rawToken: string): Promise<SessionRecord | null> {
+  const digest = digestSessionToken(rawToken);
+  const [s] = await db.select().from(userSessions).where(eq(userSessions.sessionToken, digest));
+  if (!s) return null;
+  if (s.revokedAt) return null;
+  if (new Date(s.expiresAt) <= new Date()) return null;
+  const ok = await checkUserActive(s.userId, s.organizationId);
+  if (!ok) return null;
+  const record: SessionRecord = {
+    id: s.id,
+    userId: s.userId,
+    organizationId: s.organizationId,
+    csrfToken: s.csrfToken,
+    expiresAt: new Date(s.expiresAt),
+    revokedAt: s.revokedAt ? new Date(s.revokedAt) : null,
+    lastSeenAt: new Date(s.lastSeenAt),
+  };
+  // تحديث last_seen_at (مرة كل 5 دقائق) — شرطي ولا يُخدم كدليل وحيد
+  if (Date.now() - record.lastSeenAt.getTime() >= SESSION_LAST_SEEN_MIN_MS) {
+    await db
+      .update(userSessions)
+      .set({ lastSeenAt: new Date() })
+      .where(
+        and(
+          eq(userSessions.id, record.id),
+          sql`${userSessions.revokedAt} IS NULL`,
+          sql`${userSessions.expiresAt} > now()`,
+          sql`${userSessions.lastSeenAt} < now() - INTERVAL '5 minutes'`
+        )
+      );
+  }
+  // تجديد شرطي إذا بقي < 25% — لا قفل على كل طلب
+  const remaining = record.expiresAt.getTime() - Date.now();
+  if (remaining < SESSION_RENEW_THRESHOLD_MS && remaining > 0) {
+    await renewSessionIfNeeded(record.id);
+  }
+  return record;
+}
+
+/**
+ * تجديد غير تنافسي: UPDATE شرطي ذري.
+ * يُنشئ نفس الفُتحة السارية الجديدة فقط عند الاقتراب من الانتهاء، ويمنع تمديدات متضاربة.
+ */
+export async function renewSessionIfNeeded(sessionId: string): Promise<boolean> {
+  const now = new Date();
+  const newExpires = new Date(now.getTime() + SESSION_TTL_MS);
+  const updated = await db
+    .update(userSessions)
+    .set({ expiresAt: newExpires })
+    .where(
+      and(
+        eq(userSessions.id, sessionId),
+        sql`${userSessions.revokedAt} IS NULL`,
+        sql`${userSessions.expiresAt} > now()`,
+        sql`${userSessions.expiresAt} < now() + INTERVAL '2 hours'`
+      )
+    )
+    .returning({ id: userSessions.id });
+  return updated.length > 0;
+}
+
+export async function revokeSession(sessionId: string): Promise<void> {
+  await db.update(userSessions).set({ revokedAt: new Date() }).where(eq(userSessions.id, sessionId));
+}

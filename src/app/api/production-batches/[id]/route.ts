@@ -1,0 +1,400 @@
+﻿import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { productionBatches, products } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import {
+  cancelBatch,
+  completeBatch,
+  computeProductionPlan,
+  derivePlanStatus,
+  pauseBatch,
+  ProductionError,
+  resumeBatch,
+  serializePlan,
+  serializePlanResponse,
+  startBatch,
+  type CompleteBatchParams,
+} from '@/lib/production-service';
+import { dec, toFixed } from '@/lib/decimal';
+import { InventoryError } from '@/lib/inventory-service';
+import { UnitConversionError } from '@/lib/units-server';
+import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+
+export const dynamic = 'force-dynamic';
+
+function errorResponse(error: unknown) {
+  if (error instanceof ProductionError) {
+    return NextResponse.json(
+      { success: false, error: error.message, details: error.details },
+      { status: error.status }
+    );
+  }
+  if (error instanceof InventoryError) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+  }
+  if (error instanceof UnitConversionError) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+  }
+  console.error('Error handling production batch:', error);
+  return NextResponse.json(
+    { success: false, error: 'حدث خطأ أثناء معالجة دفعة التصنيع' },
+    { status: 500 }
+  );
+}
+
+// جلب دفعة تصنيع واحدة
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+
+    const [batch] = await db
+      .select({
+        id: productionBatches.id,
+        batchNumber: productionBatches.batchNumber,
+        section: productionBatches.section,
+        productId: productionBatches.productId,
+        formulaVersionId: productionBatches.formulaVersionId,
+        plannedQuantity: productionBatches.plannedQuantity,
+        actualQuantity: productionBatches.actualQuantity,
+        wastage: productionBatches.wastage,
+        wastageReason: productionBatches.wastageReason,
+        status: productionBatches.status,
+        reservationStatus: productionBatches.reservationStatus,
+        formulaSnapshot: productionBatches.formulaSnapshot,
+        plannedStartDate: productionBatches.plannedStartDate,
+        plannedEndDate: productionBatches.plannedEndDate,
+        consumptionWarehouseId: productionBatches.consumptionWarehouseId,
+        outputWarehouseId: productionBatches.outputWarehouseId,
+        actualStartDate: productionBatches.actualStartDate,
+        actualEndDate: productionBatches.actualEndDate,
+        rawMaterialsCost: productionBatches.rawMaterialsCost,
+        packagingCost: productionBatches.packagingCost,
+        laborCost: productionBatches.laborCost,
+        electricityCost: productionBatches.electricityCost,
+        waterCost: productionBatches.waterCost,
+        transportCost: productionBatches.transportCost,
+        overheadCost: productionBatches.overheadCost,
+        otherCosts: productionBatches.otherCosts,
+        totalCost: productionBatches.totalCost,
+        costPerUnit: productionBatches.costPerUnit,
+        notes: productionBatches.notes,
+        qualityNotes: productionBatches.qualityNotes,
+        createdAt: productionBatches.createdAt,
+        productName: products.name,
+        productCode: products.code,
+        productStock: products.currentQuantity,
+      })
+      .from(productionBatches)
+      .leftJoin(products, eq(productionBatches.productId, products.id))
+      .where(eq(productionBatches.id, id));
+
+    if (!batch) {
+      return NextResponse.json(
+        { success: false, error: 'دفعة التصنيع غير موجودة' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: batch });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+/**
+ * تحديث / تشغيل دفعة التصنيع.
+ * action: start | complete | cancel، أو status: in_progress | completed | cancelled.
+ * الإكمال يستهلك المواد الخام والتعبئة مرة واحدة ويضيف المنتج النهائي داخل معاملة واحدة.
+ */
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+
+    const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'update' =
+      body.action === 'start' || body.status === 'in_progress'
+        ? 'start'
+        : body.action === 'complete' || body.status === 'completed'
+          ? 'complete'
+          : body.action === 'cancel' || body.status === 'cancelled'
+            ? 'cancel'
+            : body.action === 'pause'
+              ? 'pause'
+              : body.action === 'resume'
+                ? 'resume'
+                : 'update';
+
+    if (action === 'start') {
+      const result = await db.transaction(async (tx) => {
+        const started = await startBatch(tx, id);
+        await recordAudit(tx, {
+          action: 'start',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: { status: 'in_progress', reservationStatus: 'reserved' },
+          ...requestAuditContext(request),
+        });
+        return started;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result.batch,
+        plan: serializePlanResponse(result.plan),
+        message: result.alreadyReserved
+          ? 'المواد محجوزة مسبقاً لهذه الدفعة'
+          : 'تم بدء التصنيع وحجز المواد المطلوبة',
+      });
+    }
+
+    if (action === 'complete') {
+      const completeParams: CompleteBatchParams = {
+        actualQuantity: body.actualQuantity,
+        wastage: body.wastage,
+        wastageReason: body.wastageReason,
+        qualityNotes: body.qualityNotes,
+        laborCost: body.laborCost,
+        electricityCost: body.electricityCost,
+        waterCost: body.waterCost,
+        transportCost: body.transportCost,
+        overheadCost: body.overheadCost,
+        otherCosts: body.otherCosts,
+      };
+      const result = await db.transaction(async (tx) => {
+        const completed = await completeBatch(tx, id, completeParams);
+        await recordAudit(tx, {
+          action: 'complete',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: {
+            status: 'completed',
+            actualQuantity: completed.batch.actualQuantity,
+            totalCost: completed.batch.totalCost,
+            costPerUnit: completed.batch.costPerUnit,
+          },
+          ...requestAuditContext(request),
+        });
+        return completed;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result.batch,
+        plan: serializePlanResponse(result.plan),
+        consumed: result.consumed,
+        totalCost: toFixed(result.totalCost, 4),
+        costPerUnit: toFixed(result.costPerUnit, 4),
+        message: 'تم إكمال الدفعة واستهلاك المواد وإضافة المنتج للمخزون',
+      });
+    }
+
+    if (action === 'cancel') {
+      const result = await db.transaction(async (tx) => {
+        const cancelled = await cancelBatch(tx, id);
+        await recordAudit(tx, {
+          action: 'cancel',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: { status: 'cancelled' },
+          ...requestAuditContext(request),
+        });
+        return cancelled;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result,
+        message: 'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
+      });
+    }
+
+    if (action === 'pause') {
+      const result = await db.transaction(async (tx) => {
+        const paused = await pauseBatch(tx, id);
+        await recordAudit(tx, {
+          action: 'pause',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: { status: 'paused' },
+          ...requestAuditContext(request),
+        });
+        return paused;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result,
+        message: 'تم إيقاف أمر التصنيع مؤقتاً',
+      });
+    }
+
+    if (action === 'resume') {
+      const result = await db.transaction(async (tx) => {
+        const resumed = await resumeBatch(tx, id);
+        await recordAudit(tx, {
+          action: 'resume',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: { status: 'in_progress' },
+          ...requestAuditContext(request),
+        });
+        return resumed;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result,
+        message: 'تم استئناف أمر التصنيع',
+      });
+    }
+
+    // تعديل بيانات أساسية فقط — لا يسمح بتغيير الكمية بعد الحجز
+    const [existing] = await db
+      .select()
+      .from(productionBatches)
+      .where(eq(productionBatches.id, id));
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: 'دفعة التصنيع غير موجودة' },
+        { status: 404 }
+      );
+    }
+
+    if (
+      body.plannedQuantity !== undefined &&
+      existing.reservationStatus === 'reserved' &&
+      Number(body.plannedQuantity) !== Number(existing.plannedQuantity)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'لا يمكن تغيير كمية دفعة محجوزة. ألغِ الحجز أولاً.' },
+        { status: 400 }
+      );
+    }
+
+    const now = new Date();
+    const [updated] = await db.transaction(async (tx) => {
+      /* حذف/إرجاع/حجز عبوة من الدفعة → نعيد حساب الخطة والتكلفة والحالة */
+      let planPatch: Record<string, unknown> = {};
+      const hasExcluded = Array.isArray(body.excludedPackagingIds);
+      const hasReserved = Array.isArray(body.reservedPackagingIds);
+      if (hasExcluded || hasReserved) {
+        const plannedQty =
+          body.plannedQuantity !== undefined ? String(body.plannedQuantity) : existing.plannedQuantity;
+        const snap = (existing.formulaSnapshot ?? null) as {
+          excludedPackagingIds?: unknown;
+          reservedPackagingIds?: unknown;
+        } | null;
+        const prevExcluded = Array.isArray(snap?.excludedPackagingIds)
+          ? (snap.excludedPackagingIds as unknown[]).map((v) => String(v))
+          : [];
+        const prevReserved = Array.isArray(snap?.reservedPackagingIds)
+          ? (snap.reservedPackagingIds as unknown[]).map((v) => String(v))
+          : [];
+        const nextExcluded = hasExcluded
+          ? (body.excludedPackagingIds as unknown[]).map((v) => String(v))
+          : prevExcluded;
+        const nextReserved = (
+          hasReserved ? (body.reservedPackagingIds as unknown[]) : prevReserved
+        )
+          .map((v) => String(v))
+          .filter((v) => !nextExcluded.includes(v));
+
+        const plan = await computeProductionPlan(tx, {
+          productId: existing.productId,
+          plannedQuantity: dec(plannedQty),
+          formulaVersionId: existing.formulaVersionId,
+          excludedPackagingIds: nextExcluded,
+          reservedPackagingIds: nextReserved,
+        });
+        planPatch = {
+          formulaSnapshot: serializePlan(plan),
+          rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
+          packagingCost: toFixed(plan.packagingCost, 4),
+          totalCost: toFixed(plan.totalCost, 4),
+          /* لا نغيّر الحالة بعد بدء التصنيع أو إكماله */
+          ...(['draft', 'planned', 'awaiting_stock', 'shortage', 'ready'].includes(existing.status)
+            ? { status: derivePlanStatus(plan) }
+            : {}),
+        };
+      }
+
+      const [row] = await tx
+        .update(productionBatches)
+        .set({
+          ...planPatch,
+          ...(body.plannedQuantity !== undefined && {
+            plannedQuantity: String(body.plannedQuantity),
+          }),
+          ...(body.consumptionWarehouseId !== undefined &&
+            ['draft', 'planned', 'awaiting_stock', 'shortage', 'ready'].includes(existing.status) && {
+              consumptionWarehouseId: body.consumptionWarehouseId || null,
+            }),
+          ...(body.outputWarehouseId !== undefined &&
+            ['draft', 'planned', 'awaiting_stock', 'shortage', 'ready'].includes(existing.status) && {
+              outputWarehouseId: body.outputWarehouseId || null,
+            }),
+          ...(body.actualQuantity !== undefined && {
+            actualQuantity: String(body.actualQuantity),
+          }),
+          ...(body.wastage !== undefined && { wastage: String(body.wastage) }),
+          ...(body.wastageReason !== undefined && { wastageReason: body.wastageReason }),
+          ...(body.plannedStartDate !== undefined && {
+            plannedStartDate: body.plannedStartDate ? new Date(body.plannedStartDate) : null,
+          }),
+          ...(body.plannedEndDate !== undefined && {
+            plannedEndDate: body.plannedEndDate ? new Date(body.plannedEndDate) : null,
+          }),
+          ...(body.notes !== undefined && { notes: body.notes }),
+          ...(body.qualityNotes !== undefined && { qualityNotes: body.qualityNotes }),
+          updatedAt: now,
+        })
+        .where(eq(productionBatches.id, id))
+        .returning();
+      await recordAudit(tx, {
+        action: 'update',
+        entityType: 'production_batch',
+        entityId: id,
+        newData: { plannedQuantity: row.plannedQuantity, actualQuantity: row.actualQuantity },
+        ...requestAuditContext(request),
+      });
+      return [row];
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: updated,
+      message: 'تم تحديث دفعة التصنيع',
+    });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+// إلغاء دفعة التصنيع وتحرير حجوزاتها
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const result = await db.transaction(async (tx) => {
+      const cancelled = await cancelBatch(tx, id);
+      await recordAudit(tx, {
+        action: 'cancel',
+        entityType: 'production_batch',
+        entityId: id,
+        newData: { status: 'cancelled' },
+        ...requestAuditContext(request),
+      });
+      return cancelled;
+    });
+    return NextResponse.json({
+      success: true,
+      data: result,
+      message: 'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
+    });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

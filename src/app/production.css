@@ -1,0 +1,949 @@
+/* ============================================================
+   طبقة شاشات التصنيع
+   ------------------------------------------------------------
+   ملف مستقل بيتحمّل بعد tables.css (زي باقي طبقات البرنامج)،
+   وكل قواعده محصورة في شاشات التصنيع (.prod-shell / .prod-*)،
+   فمش بيلمس أي وحدة تانية.
+
+   اللي بيتظبط هنا:
+   1) إطار متوسّط بعرض أقصى — بدل ما الصفحة تمتدّ من الحرف للحرف.
+   2) شريط «ملخّص الطلبية»: حجم الدفعة، القطع، العبوات، الخامات، التكلفة.
+   3) جدولان واضحان للبيان: الخامات والعبوات — بنفس إيقاع .table الموحّد.
+   4) مؤشّر تغطية + شارة حالة + مفتاح ثلاثي لحالة العبوة.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1) الإطار المتوسّط
+   ------------------------------------------------------------ */
+.main-content > .prod-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------
+   2) شريط ملخّص الطلبية
+   ------------------------------------------------------------ */
+.prod-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  margin-block-end: calc(1.5rem * var(--density));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* شريط لون القسم على الحرف — بيقول «دي شاشة التصنيع» من غير ضجيج */
+.prod-summary::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 5px;
+  background: linear-gradient(
+    to bottom,
+    var(--sc, var(--prd-c-0d9488)),
+    color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff))
+  );
+  z-index: 2;
+}
+
+.prod-summary-id {
+  display: flex;
+  align-items: center;
+  gap: calc(0.95rem * var(--density));
+  min-width: 0;
+  padding: calc(1.35rem * var(--density)) calc(1.5rem * var(--density)) calc(1.35rem * var(--density)) calc(1.7rem * var(--density));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 5%, var(--prd-c-ffffff));
+  border-inline-end: 1px solid var(--border);
+}
+
+.prod-summary-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  object-fit: cover;
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  border: 2px solid var(--prd-c-ffffff);
+  color: var(--sc, var(--prd-c-0d9488));
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 80%, var(--ds-color-transparent));
+}
+
+.prod-summary-body {
+  min-width: 0;
+}
+
+.prod-summary-title {
+  font-size: var(--fs-r118);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-summary-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(0.35rem * var(--density)) calc(0.5rem * var(--density));
+  margin-block-start: calc(0.5rem * var(--density));
+}
+
+.prod-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r45);
+}
+
+.prod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r30);
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-full);
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--border);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  line-height: var(--ds-badge-line-height);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.prod-chip b {
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-chip[data-tone='danger'] {
+  background: var(--prd-c-fef2f2);
+  border-color: var(--prd-c-fecaca);
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-chip[data-tone='success'] {
+  background: var(--prd-c-f0fdf4);
+  border-color: var(--prd-c-bbf7d0);
+  color: var(--prd-c-15803d);
+}
+
+/* شبكة الأرقام — فواصل شعرية (gap + خلفية الحدود) بدل صناديق منفصلة */
+.prod-summary-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: calc(0.0625rem * var(--density));
+  margin: 0;
+  background: var(--border);
+}
+
+/* عدد ثابت للأعمدة: يوزّع الحقائق على صفوف متساوية بدل آخر صف ناقص */
+.prod-summary-facts[data-cols='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.prod-fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap-r30);
+  min-width: 0;
+  padding: calc(0.95rem * var(--density)) calc(1.05rem * var(--density));
+  background: var(--surface);
+}
+
+.prod-fact-label {
+  font-size: var(--fs-r71);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.prod-fact-value {
+  margin: 0;
+  font-size: var(--fs-r102);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.prod-fact-unit {
+  font-size: var(--fs-r70);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-fact[data-tone='danger'] .prod-fact-value {
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-fact[data-tone='success'] .prod-fact-value {
+  color: var(--prd-c-15803d);
+}
+
+.prod-fact[data-tone='warn'] .prod-fact-value {
+  color: var(--prd-c-b45309);
+}
+
+/* ------------------------------------------------------------
+   3) الكتل داخل الكروت (خامات / عبوات / لقطة)
+   ------------------------------------------------------------ */
+.prod-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r85);
+}
+
+.prod-block + .prod-block {
+  margin-block-start: calc(1.6rem * var(--density));
+  padding-block-start: calc(1.35rem * var(--density));
+  border-block-start: 1px dashed var(--border);
+}
+
+.prod-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r55);
+}
+
+.prod-block-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-block-title {
+  margin: 0;
+  font-size: var(--fs-r100);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-block-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding-inline: calc(0.45rem * var(--density));
+  border-radius: var(--rad-full);
+  background: var(--sc, var(--prd-c-0d9488));
+  color: var(--prd-c-ffffff);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-block-note {
+  margin-inline-start: auto;
+  font-size: var(--fs-r74);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* شريط أدوات داخل كارت البيان (فحص التوفر · طلب شراء · طباعة) */
+.prod-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r55);
+  margin-block-end: calc(1.1rem * var(--density));
+  padding-block-end: calc(1rem * var(--density));
+  border-block-end: 1px dashed var(--border);
+}
+
+.prod-toolbar-note {
+  margin-inline-start: auto;
+  font-size: var(--fs-r76);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------
+   4) الجداول — فوق طبقة .table الموحّدة
+   ------------------------------------------------------------ */
+.prod-table-wrap {
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.prod-table-wrap .table thead th {
+  background: var(--prd-c-f8fafc);
+}
+
+/* شارة الحالة داخل جدول التصنيع — نفس هوية RMStatusPill بس بمقاس الجدول */
+.prod-table-wrap .rm-status-pill {
+  padding: var(--ds-badge-pad);
+  font-size: var(--ds-badge-font-size);
+  letter-spacing: 0;
+}
+
+/* البرنامج بيجبر أي div جوّه خلية إنه يبقى عمود متمركز
+   (.table td > div:not(.flex) في globals.css) — بنرجّع مكوّناتنا
+   لصفّها الطبيعي (صنف · تغطية · شرائح مستودعات · مفتاح الحالة). */
+.prod-table-wrap .table td > .prod-item,
+.prod-table-wrap .table td > .prod-cov,
+.prod-table-wrap .table td > .prod-wh,
+.prod-table-wrap .table td > .prod-seg {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.prod-table-wrap .table td > .prod-item,
+.prod-table-wrap .table td > .prod-cov {
+  display: flex !important;
+}
+
+.prod-table-wrap .table td > .prod-wh {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+}
+
+.prod-table-wrap .table td > .prod-seg {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+}
+
+.prod-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r55);
+  min-width: 0;
+}
+
+.prod-item-media {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: calc(0.55rem * var(--ds-radius-scale, 1));
+  object-fit: cover;
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 12%, var(--prd-c-ffffff));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 25%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-item-body {
+  min-width: 0;
+}
+
+.prod-item-name {
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-item-code {
+  font-size: var(--fs-r68);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-muted);
+  direction: ltr;
+  text-align: start;
+  font-family: var(--font-code);
+}
+
+.prod-item-meta {
+  margin-block-start: calc(0.15rem * var(--density));
+  font-size: var(--fs-r68);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.prod-num {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prod-empty-cell {
+  color: var(--prd-c-cbd5e1);
+  font-weight: 800;
+}
+
+/* أرصدة المستودعات — شرائح صغيرة تحت عمود «المتاح» */
+.prod-wh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r25);
+  margin-block-start: calc(0.3rem * var(--density));
+}
+
+.prod-wh span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r20);
+  padding: calc(0.08rem * var(--density)) calc(0.38rem * var(--density));
+  border-radius: calc(0.4rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--prd-c-e2e8f0);
+  font-size: var(--fs-r66);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--prd-c-475569);
+  white-space: nowrap;
+}
+
+.prod-wh b {
+  font-weight: 900;
+  color: var(--prd-c-0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   5) مؤشّر التغطية
+   ------------------------------------------------------------ */
+.prod-cov {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r45);
+  min-width: 84px;
+}
+
+.prod-cov-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 38px;
+  height: 7px;
+  border-radius: var(--rad-full);
+  background: var(--prd-c-e2e8f0);
+  overflow: hidden;
+}
+
+.prod-cov-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--prd-c-16a34a);
+  transition: width var(--ds-t-0p3) ease;
+}
+
+.prod-cov[data-tone='warn'] .prod-cov-fill {
+  background: var(--prd-c-d97706);
+}
+
+.prod-cov[data-tone='danger'] .prod-cov-fill {
+  background: var(--prd-c-dc2626);
+}
+
+.prod-cov-pct {
+  min-width: 2.5rem;
+  font-size: var(--fs-r70);
+  font-weight: 900;
+  text-align: end;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-cov[data-tone='danger'] .prod-cov-pct {
+  color: var(--prd-c-b91c1c);
+}
+
+/* ------------------------------------------------------------
+   6) المفتاح الثلاثي لحالة العبوة
+   ------------------------------------------------------------ */
+.prod-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.125rem * var(--density));
+  padding: calc(2px * var(--density));
+  border-radius: calc(0.62rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-f1f5f9);
+  border: 1px solid var(--border);
+}
+
+.prod-seg button {
+  appearance: none;
+  border: 0;
+  padding: calc(0.28rem * var(--density)) calc(0.45rem * var(--density));
+  border-radius: calc(0.45rem * var(--ds-radius-scale, 1));
+  background: var(--ds-color-transparent);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--fs-r68);
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+}
+
+.prod-seg button:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--prd-c-e2e8f0);
+  color: var(--text-primary);
+}
+
+.prod-seg button[aria-pressed='true'] {
+  color: var(--prd-c-ffffff);
+  box-shadow: 0 1px 2px var(--prd-rgba-15-23-42-0-22);
+}
+
+.prod-seg button[data-state='used'][aria-pressed='true'] {
+  background: var(--prd-c-0f766e);
+}
+
+.prod-seg button[data-state='reserved'][aria-pressed='true'] {
+  background: var(--prd-c-b45309);
+}
+
+.prod-seg button[data-state='excluded'][aria-pressed='true'] {
+  background: var(--prd-c-b91c1c);
+}
+
+.prod-seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.prod-seg button:focus-visible {
+  outline: 2px solid var(--sc, var(--prd-c-0d9488));
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------
+   7) التنبيهات وحالة الفراغ
+   ------------------------------------------------------------ */
+.prod-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r60);
+  margin-block-start: calc(0.9rem * var(--density));
+  padding: calc(0.85rem * var(--density)) calc(1rem * var(--density));
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.prod-alert > svg {
+  flex-shrink: 0;
+  margin-block-start: calc(0.12rem * var(--density));
+}
+
+.prod-alert[data-tone='danger'] {
+  background: var(--prd-c-fef2f2);
+  border-color: var(--prd-c-fecaca);
+  color: var(--prd-c-991b1b);
+}
+
+.prod-alert[data-tone='warn'] {
+  background: var(--prd-c-fffbeb);
+  border-color: var(--prd-c-fde68a);
+  color: var(--prd-c-92400e);
+}
+
+.prod-alert[data-tone='success'] {
+  background: var(--prd-c-f0fdf4);
+  border-color: var(--prd-c-bbf7d0);
+  color: var(--prd-c-166534);
+}
+
+.prod-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r50);
+  margin-block-start: calc(0.6rem * var(--density));
+}
+
+.prod-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r50);
+  padding: calc(2.25rem * var(--density)) calc(1rem * var(--density));
+  text-align: center;
+}
+
+.prod-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 10%, var(--prd-c-ffffff));
+  color: var(--sc, var(--prd-c-0d9488));
+}
+
+.prod-empty-title {
+  font-size: var(--fs-r92);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-empty-hint {
+  max-width: 46ch;
+  font-size: var(--fs-r78);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ------------------------------------------------------------
+   8) قائمة تعريفية (بيانات الأمر)
+   ------------------------------------------------------------ */
+.prod-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: calc(1.1rem * var(--density)) calc(1.6rem * var(--density));
+  margin: 0;
+}
+
+.prod-dl-item {
+  min-width: 0;
+}
+
+.prod-dl-label {
+  margin: 0 0 calc(0.3rem * var(--density));
+  font-size: var(--fs-r72);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-dl-value {
+  margin: 0;
+  font-size: var(--fs-r90);
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.prod-dl-wide {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------
+   9) الشاشات الصغيرة — الجداول تتسع أفقيًا بدل ما تتقصّ
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   10) صفّ معلومات الخطة — معامل التحجيم وحالة الجاهزية
+   ------------------------------------------------------------ */
+.prod-plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r45);
+  margin-block-end: calc(1rem * var(--density));
+}
+
+/* ------------------------------------------------------------
+   11) كشف النواقص الفوري — شرائح مختصرة جوّه التنبيه
+   ------------------------------------------------------------ */
+.prod-short-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r35);
+  margin-block-start: calc(0.55rem * var(--density));
+}
+
+.prod-short-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(0.24rem * var(--density)) calc(0.6rem * var(--density));
+  border-radius: var(--rad-full);
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--prd-c-fecaca);
+  font-size: var(--fs-r74);
+  font-weight: 800;
+  color: var(--prd-c-7f1d1d);
+  white-space: nowrap;
+}
+
+.prod-short-item b {
+  font-weight: 900;
+  color: var(--prd-c-b91c1c);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   12) لوحة تسعير الطلبية — التكلفة + البيع والربح
+   ------------------------------------------------------------ */
+.prod-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r85);
+  margin-block-end: calc(1.4rem * var(--density));
+}
+
+.prod-pricing-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r100);
+  padding: calc(1rem * var(--density)) calc(1.15rem * var(--density));
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff));
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(150deg, var(--sc-light, var(--prd-c-f0fdfa)), var(--prd-c-ffffff) 72%);
+  box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 75%, var(--ds-color-transparent));
+}
+
+.prod-pricing-hero[data-tone='loss'] {
+  border-color: var(--prd-c-fecaca);
+  background: linear-gradient(150deg, var(--prd-c-fef2f2), var(--prd-c-ffffff) 72%);
+}
+
+.prod-pricing-hero-main {
+  display: flex;
+  flex: 1 1 15rem;
+  min-width: 11rem;
+  flex-direction: column;
+  gap: var(--gap-r10);
+}
+
+.prod-pricing-hero-lb {
+  font-size: var(--fs-r78);
+  font-weight: 900;
+  color: var(--text-secondary);
+}
+
+.prod-pricing-hero-num {
+  font-size: var(--fs-r190);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--prd-c-15803d);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-hero[data-tone='loss'] .prod-pricing-hero-num {
+  color: var(--prd-c-dc2626);
+}
+
+.prod-pricing-hero[data-tone='neutral'] .prod-pricing-hero-num {
+  color: var(--text-muted);
+}
+
+.prod-pricing-hero-num i {
+  margin-inline-start: calc(0.35rem * var(--density));
+  font-style: normal;
+  font-size: var(--fs-r95);
+  opacity: 0.8;
+}
+
+.prod-pricing-hero-note {
+  font-size: var(--fs-r72);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-pricing-hero-pct {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.05rem * var(--density));
+  min-width: 6.5rem;
+  padding: calc(0.55rem * var(--density)) calc(0.95rem * var(--density));
+  border-radius: calc(1rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(150deg, var(--sc, var(--prd-c-0d9488)), color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 60%, var(--prd-c-0f172a)));
+  color: var(--prd-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--prd-rgba-255-255-255-0-35);
+}
+
+.prod-pricing-hero[data-tone='loss'] .prod-pricing-hero-pct {
+  background: linear-gradient(150deg, var(--prd-c-dc2626), var(--prd-c-991b1b));
+}
+
+.prod-pricing-hero[data-tone='neutral'] .prod-pricing-hero-pct {
+  background: linear-gradient(150deg, var(--prd-c-64748b), var(--prd-c-334155));
+}
+
+.prod-pricing-hero-pct-lb {
+  font-size: var(--fs-r68);
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.prod-pricing-hero-pct-v {
+  font-size: var(--fs-r125);
+  font-weight: 900;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-hero-pct-sub {
+  font-size: var(--fs-r62);
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.prod-pricing-chips {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-wrap: wrap;
+  gap: var(--gap-r40);
+  justify-content: flex-end;
+}
+
+.prod-pricing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-full);
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--border);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.prod-pricing-chip b {
+  font-weight: 900;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-pricing-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--gap-r85);
+}
+
+.prod-pricing-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r60);
+  padding: calc(0.85rem * var(--density)) calc(0.9rem * var(--density));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.prod-pricing-group.is-cost {
+  border-color: var(--prd-c-bae6fd);
+  background: linear-gradient(180deg, var(--prd-c-f0f9ff), var(--prd-c-ffffff) 70%);
+}
+
+.prod-pricing-group.is-sell {
+  border-color: var(--prd-c-bbf7d0);
+  background: linear-gradient(180deg, var(--prd-c-f0fdf4), var(--prd-c-ffffff) 70%);
+}
+
+.prod-pricing-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r10);
+}
+
+.prod-pricing-group-head b {
+  font-size: var(--fs-r92);
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.prod-pricing-group-head span {
+  font-size: var(--fs-r70);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-pricing-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-r50);
+}
+
+.prod-price-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r15);
+  padding: calc(0.6rem * var(--density)) calc(0.7rem * var(--density));
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-ffffff);
+  border: 1px solid var(--border);
+}
+
+.prod-price-tile[data-tone='good'] {
+  border-color: var(--prd-c-bbf7d0);
+  background: var(--prd-c-f7fef9);
+}
+
+.prod-price-tile[data-tone='bad'] {
+  border-color: var(--prd-c-fecaca);
+  background: var(--prd-c-fff7f7);
+}
+
+.prod-price-tile[data-tone='sell'] {
+  border-color: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 40%, var(--prd-c-ffffff));
+  background: color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 6%, var(--prd-c-ffffff));
+}
+
+.prod-price-tile-lb {
+  font-size: var(--fs-r70);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.prod-price-tile-v {
+  font-size: var(--fs-r104);
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.prod-price-tile[data-tone='good'] .prod-price-tile-v {
+  color: var(--prd-c-15803d);
+}
+
+.prod-price-tile[data-tone='bad'] .prod-price-tile-v {
+  color: var(--prd-c-b91c1c);
+}
+
+.prod-price-tile-sub {
+  font-size: var(--fs-r66);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.prod-price-input {
+  width: 100%;
+  padding: calc(0.3rem * var(--density)) calc(0.5rem * var(--density));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 35%, var(--prd-c-ffffff));
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  background: var(--prd-c-ffffff);
+  font-family: inherit;
+  font-size: var(--fs-r100);
+  font-weight: 900;
+  color: var(--text-primary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-price-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 55%, var(--prd-c-ffffff));
+  outline-offset: 1px;
+}

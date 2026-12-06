@@ -1,0 +1,856 @@
+/* ============================================================
+   التخطيط والتباعد وألوان الأقسام
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ============================================================
+   تنسيقات تخطيط عامة — تباعد متّسق ومنع التداخل
+   ============================================================ */
+
+/* رأس الصفحة: عنوان على اليمين وأزرار على اليسار */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(1rem * var(--density)) calc(1.5rem * var(--density));
+  margin-bottom: calc(1.75rem * var(--density));
+}
+
+/* الأزرار حرة مش في مربع: بتلفّ سطر لو ضاق العرض — من غير سكرول ولا قصّ،
+   عشان حركة الدخول/الخروج (الرفعة) تبان كاملة من غير ما تتقفل في مكان محدد */
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: var(--gap-r50);
+  padding: calc(4px * var(--density)) 0 0 0;
+  max-width: 100%;
+}
+
+.page-header-actions > * {
+  flex-shrink: 0;
+}
+
+/* ===== قالب دخول الهيدر — نفس التأثير لكل الهيدر وكل أزراره =====
+   بتتابع ثابت: العمود الرئيسي (أيقونة + عنوان) يظهر الأول، وبعدها أزرار
+   الهيدر كلها نفس تأثير slide-up الموحّد للبرنامج وبنفس الزمن، بتأخير
+   ثابت مش حسب عدد الأزرار. الحركة دي بتطبق تلقائيًا على أي صفحة بيستخدم
+   .page-header من غير ما نلمسها. */
+.page-header > *,
+.page-header .page-header-actions > * {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.page-header > *:first-child { animation-delay: 0.05s !important; }
+.page-header > *:last-child:not(.page-header-actions) { animation-delay: 0.12s !important; }
+
+.page-header .page-header-actions > *:nth-child(1) { animation-delay: 0.18s !important; }
+.page-header .page-header-actions > *:nth-child(2) { animation-delay: 0.27s !important; }
+.page-header .page-header-actions > *:nth-child(3) { animation-delay: 0.36s !important; }
+.page-header .page-header-actions > *:nth-child(4) { animation-delay: 0.45s !important; }
+.page-header .page-header-actions > *:nth-child(5) { animation-delay: 0.54s !important; }
+.page-header .page-header-actions > *:nth-child(n+6) { animation-delay: 0.63s !important; }
+
+/* ===== قالب دخول باقي المحتوى — نفس تأثير الهيدر للجداول والعناصر =====
+   · صفوف الجداول (tbody tr) بتظهر بتتابع حسب ترتيبها.
+   · أزرار الإجراءات (عرض/تعديل/حذف) بـ rm-action-btn بنفس التأثير.
+   · البطاقات اللي بتستخدم animate-slide-up (زي بطاقات الموردين والإحصائيات)
+     بتاخد نفس التأثير تلقائيًا من الكيفريم الموحّد. */
+.main-content tbody tr,
+.main-content .rm-action-btn {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.main-content tbody tr:nth-child(1) { animation-delay: 0.1s !important; }
+.main-content tbody tr:nth-child(2) { animation-delay: 0.17s !important; }
+.main-content tbody tr:nth-child(3) { animation-delay: 0.24s !important; }
+.main-content tbody tr:nth-child(4) { animation-delay: 0.31s !important; }
+.main-content tbody tr:nth-child(5) { animation-delay: 0.38s !important; }
+.main-content tbody tr:nth-child(6) { animation-delay: 0.45s !important; }
+.main-content tbody tr:nth-child(n+7) { animation-delay: 0.5s !important; }
+.main-content .rm-action-btn { animation-delay: 0.2s !important; }
+
+/* تغطية شاملة لباقي الشاشات:
+   1) العناوين اللي بتستخدم page-title بره .page-header (زي الأكاديمية والإعدادات)
+   2) أي كارد جوه المحتوى مش بيستخدم animate-slide-up — ياخد نفس التأثير تلقائيًا.
+   (الكاردات اللي ليها تأخير inline خايدة، والكاردات جوه المودالات محطوطة على
+   document.body فمشمولاش عشان مش تحت .main-content.) */
+.page-title:not(.page-header .page-title) {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation-delay: 0.05s !important;
+}
+.main-content .card {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+/* ===== قالب دخول «التكلفة وتسعير الطلبية» في معمل التركيبات — نفس تأثير باقي الصفحة =====
+   كارت تكاليف التشغيل (op-main) وكل كارت تكلفة (costtbl) وكل كارت تسعير (pp-stack > *)
+   بيدخلوا بنفس animation الموحّدة، وبعدها الصفوف والجداول جوه كل كارت بتظهر بتتابع
+   متناسق زي صفوف جداول الصفحات. (بريزنتيشن خطوات التسعير pp-pres مستثنى قصدي —
+   ليه أنيميشن خطواته التفاعلية.) */
+
+/* كارت تكاليف التشغيل يُدخل كوحدة واحدة */
+.main-content .op-main {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation-delay: 0.35s !important;
+}
+/* أي كارت تكلفة عام (costtbl) — نفس الدخول */
+.main-content .costtbl {
+  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation-delay: 0.35s !important;
+}
+
+/* كروت التسعير بالترتيب: تسعير المنتج ← شريط النتيجة ← المخرجات ← ملخص الطلبية */
+.main-content .pp-stack > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-stack > *:nth-child(1) { animation-delay: 0.55s !important; }
+.main-content .pp-stack > *:nth-child(2) { animation-delay: 0.63s !important; }
+.main-content .pp-stack > *:nth-child(3) { animation-delay: 0.71s !important; }
+.main-content .pp-stack > *:nth-child(4) { animation-delay: 0.79s !important; }
+.main-content .pp-stack > *:nth-child(n+5) { animation-delay: 0.85s !important; }
+
+/* صفوف الجداول جوه كارت التكلفة وملخص الطلبية تدخل مع كارتهم — مش قبلهم (بعد متابعة
+   القاعدة الجاية فوق بتعمل نفس التأثير لكل tbody tr، بس بنرجّع توقيتهم بعد الكارت) */
+.main-content .op-main tbody tr,
+.main-content .pp-stack tbody tr { animation-delay: 0.9s !important; }
+
+/* بنود التشغيل (كل بند مربع) — بتظهر بتتابع عادي زي صفوف الجداول */
+.main-content .op-items-grid > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .op-items-grid > *:nth-child(1) { animation-delay: 0.42s !important; }
+.main-content .op-items-grid > *:nth-child(2) { animation-delay: 0.48s !important; }
+.main-content .op-items-grid > *:nth-child(3) { animation-delay: 0.54s !important; }
+.main-content .op-items-grid > *:nth-child(4) { animation-delay: 0.6s !important; }
+.main-content .op-items-grid > *:nth-child(5) { animation-delay: 0.66s !important; }
+.main-content .op-items-grid > *:nth-child(6) { animation-delay: 0.72s !important; }
+.main-content .op-items-grid > *:nth-child(n+7) { animation-delay: 0.78s !important; }
+
+/* مربعات إحصائيات الفئات بعد بنود التشغيل */
+.main-content .op-stats-grid > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .op-stats-grid > *:nth-child(1) { animation-delay: 0.9s !important; }
+.main-content .op-stats-grid > *:nth-child(2) { animation-delay: 0.96s !important; }
+.main-content .op-stats-grid > *:nth-child(3) { animation-delay: 1.02s !important; }
+.main-content .op-stats-grid > *:nth-child(4) { animation-delay: 1.08s !important; }
+.main-content .op-stats-grid > *:nth-child(5) { animation-delay: 1.14s !important; }
+.main-content .op-stats-grid > *:nth-child(n+6) { animation-delay: 1.2s !important; }
+
+/* شريط إجمالي التكاليف التشغيلية */
+.main-content .op-total-card { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; animation-delay: 1.3s !important; }
+
+/* أرقام شريط نتيجة التسعير — بتتابع مع شريط النتيجة */
+.main-content .pp-res-grp-tiles > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-res-grp-tiles > *:nth-child(1) { animation-delay: 0.68s !important; }
+.main-content .pp-res-grp-tiles > *:nth-child(2) { animation-delay: 0.74s !important; }
+.main-content .pp-res-grp-tiles > *:nth-child(3) { animation-delay: 0.8s !important; }
+.main-content .pp-res-grp-tiles > *:nth-child(4) { animation-delay: 0.86s !important; }
+.main-content .pp-res-grp-tiles > *:nth-child(n+5) { animation-delay: 0.9s !important; }
+
+/* صفوف شريط توزيع التكلفة (المواد + تكاليف التشغيل) — بتتابع مع كارت ملخص الطلبية */
+.main-content .pp-dist-grp > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-dist-grp > *:nth-child(1) { animation-delay: 0.85s !important; }
+.main-content .pp-dist-grp > *:nth-child(2) { animation-delay: 0.91s !important; }
+.main-content .pp-dist-grp > *:nth-child(3) { animation-delay: 0.97s !important; }
+.main-content .pp-dist-grp > *:nth-child(4) { animation-delay: 1.03s !important; }
+.main-content .pp-dist-grp > *:nth-child(5) { animation-delay: 1.09s !important; }
+.main-content .pp-dist-grp > *:nth-child(6) { animation-delay: 1.15s !important; }
+.main-content .pp-dist-grp > *:nth-child(n+7) { animation-delay: 1.2s !important; }
+
+/* أيقونة مصغّرة لأزرار الهيدر البسيطة (التحديد/الحذف) */
+.hdr-mini-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* أيقونة هيدر الصفحة: لمعة ورفعة عند الوقوف — لكل صفحات البرنامج.
+   المحدد البنيوي يغطي الهيدرات المخصصة اللي أيقونتها أول div بمقاس w-14،
+   بجانب كلاس page-header-icon المستخدم في الهيدر الموحّد */
+.page-header-icon,
+.page-header > div:first-child > div.w-14:first-child {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: var(--ds-fx-lift-filter-shadow);
+}
+.page-header-icon::after,
+.page-header > div:first-child > div.w-14:first-child::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: 0;
+  width: 55%;
+  background: var(--ds-shine-gradient);
+  transform: translateX(-135%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.page-header-icon > *,
+.page-header > div:first-child > div.w-14:first-child > * {
+  position: relative;
+  z-index: 2;
+}
+.page-header-icon:hover,
+.page-header > div:first-child > div.w-14:first-child:hover {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--sc, var(--lsc-c-2563eb)) 55%, var(--ds-color-transparent));
+  filter: brightness(1.07) saturate(1.08);
+}
+.page-header-icon:hover::after,
+.page-header > div:first-child > div.w-14:first-child:hover::after {
+  /* نفس لمعة هيدر الفورم: بتحافظ على الانحناءة وظهور/اختفاء واحد */
+  animation: var(--ds-fx-pill-shine);
+}
+
+/* صندوق بحث مصغّر داخل الهيدر (المواد الخام وغيره) */
+.page-header-search {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  flex: 0 0 14rem;
+  width: 14rem;
+  min-width: 14rem;
+  max-width: 14rem;
+}
+.page-header-search input {
+  width: 100%;
+  height: var(--field-h, 3rem);
+  font-size: var(--fs-r95);
+  padding-right: calc(2.5rem * var(--density));
+  padding-top: 0;
+  padding-bottom: 0;
+  margin: 0;
+  border: 2px solid var(--border, var(--lsc-c-e2e8f0));
+  border-radius: var(--radius-xl, 1.5rem);
+  border-color: var(--sc, var(--lsc-c-e2e8f0)) !important;
+}
+
+/* ===== صندوق بحث الهيدر — مواصفات مستقلة =====
+   مبني من الأول بكلاس خاص (.hdr-search-input) بدل .input، عشان قواعد
+   الأقسام الخاصة ما تسرّبش له (زي خلفيات معمل التركيبات البنفسجية). */
+.hdr-search-input {
+  width: 100%;
+  height: var(--field-h, 3rem);
+  margin: 0;
+  padding: 0 calc(1.25rem * var(--density));
+  padding-right: calc(2.5rem * var(--density));
+  font-size: var(--fs-r95);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--lsc-c-111827);
+  caret-color: var(--sc, var(--lsc-c-334155));
+  background: var(--lsc-c-ffffff);
+  background-image: none;
+  border: 2px solid var(--border, var(--lsc-c-e2e8f0));
+  border-radius: var(--radius-xl, 1.5rem);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.hdr-search-input::placeholder {
+  color: color-mix(in srgb, var(--sc, var(--lsc-c-64748b)) 55%, var(--lsc-c-ffffff));
+  font-weight: 500;
+  opacity: 1;
+}
+
+.hdr-search-input:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--lsc-c-94a3b8)) 70%, var(--lsc-c-000000));
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--sc, var(--lsc-c-94a3b8)) 55%, var(--ds-color-transparent));
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+
+.hdr-search-input:focus {
+  border-color: var(--primary, var(--lsc-c-2563eb));
+  background: var(--lsc-c-ffffff);
+  box-shadow: inset 0 1px 0 var(--lsc-rgba-255-255-255-0-85), var(--lsc-rgba-124-58-237-0-2);
+}
+
+.hdr-search-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.page-header-search input:hover,
+.page-header-search input:focus {
+  border-color: var(--sc, var(--lsc-c-e2e8f0)) !important;
+  box-shadow: inset 0 1px 0 var(--lsc-rgba-255-255-255-0-85), var(--lsc-rgba-124-58-237-0-2);
+}
+.page-header-search > svg {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted, var(--lsc-c-6b7280));
+  z-index: 1;
+  pointer-events: none;
+  transition: var(--ds-fx-color);
+}
+
+.page-header-search:focus-within > svg,
+.page-header-search:hover > svg {
+  color: var(--sc, var(--lsc-c-3b82f6));
+}
+/* زر فلترة مصغّر محاذى لصندوق البحث */
+
+/* زر الفلترة: الخلفية بلون القسم، فالأيقونة لازم تبقى فاتحة.
+   بدون هذه القاعدة كانت الأيقونة بلون القسم على خلفية القسم نفسه
+   (= مخفية) في كل صفحات الأقسام. */
+.page-header-filters-btn svg,
+.page-header-filters-btn svg:first-child {
+  /* نفس شكل أيقونات أزرار الهيدر الأخرى: مربع أبيض + أيقونة بلون القسم.
+     كده لون الفلتر باين ومتسق مع باقي أزرار القسم. */
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: calc(0.5rem * var(--density));
+  background: var(--lsc-c-ffffff);
+  color: var(--sc, var(--lsc-c-334155)) !important;
+  stroke: currentColor;
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  box-shadow: 0 2px 6px -1px var(--lsc-rgba-15-23-42-0-25);
+  flex-shrink: 0;
+  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out;
+}
+
+.page-header-filters-btn:hover svg {
+  transform: scale(1.1) rotate(6deg);
+  box-shadow: 0 4px 10px -2px var(--lsc-rgba-15-23-42-0-3);
+}
+
+/* تخطيط الكروت جنب بعض */
+.two-col-layout {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: calc(1.5rem * var(--density)) !important;
+  width: 100% !important;
+}
+.two-col-layout > * {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+/* منع خروج المحتوى الطويل من الكروت والخلايا */
+.card,
+.stat-card,
+
+.stat-card .stat-value,
+.product-card-title {
+  overflow-wrap: anywhere;
+}
+
+/* الجداول: تمرير أفقي سلس بدل تكسير التخطيط */
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.table {
+  min-width: 0;
+}
+
+/* صفوف معمل التركيبات (شبكة 12 عمود) — تُمرَّر أفقياً على الشاشات الضيقة */
+
+
+/* شرائح التصفية القابلة للالتفاف — المسافة/Zوايا من المصدر الوحيد --ds-shape-* */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-shape-gap);
+}
+
+/* منع الصور/الأيقونات من الانكماش داخل الصفوف المرنة */
+.stat-icon,
+
+/* نصوص طويلة داخل عناصر مرنة */
+
+/* ============================================================
+   تباعد عام متّسق — يضمن وجود مسافات حتى لو لم تحدّدها الصفحة
+   ============================================================ */
+
+/* مسافة رأسية افتراضية بين الأقسام المباشرة داخل الصفحة */
+.main-content > * > * + * {
+  margin-block-start: calc(1.75rem * var(--density));
+}
+
+/* الكروت والبطاقات لا تلتصق ببعضها أبداً */
+.card + .stat-card,
+.stat-card + .card {
+  margin-block-start: calc(1.5rem * var(--density));
+}
+
+/* تباعد افتراضي داخل الشبكات إن لم يُحدَّد gap */
+.grid:not([class*='gap-']) {
+  gap: calc(1.5rem * var(--density));
+}
+
+/* تباعد افتراضي بين عناصر الصفوف المرنة إن لم يُحدَّد gap */
+.flex:not([class*='gap-']):not(.page-header) {
+  gap: var(--gap-r75);
+}
+
+/* رأس الصفحة: مسافة أوضح أسفله */
+.page-header {
+  margin-bottom: calc(2rem * var(--density));
+}
+
+/* عناوين الأقسام داخل الصفحة */
+.main-content h2 {
+  margin-block-end: calc(0.25rem * var(--density));
+}
+
+/* تنفّس داخلي أكبر للكروت */
+.card-body {
+  padding: calc(1.75rem * var(--density));
+}
+
+.card-header,
+.card-footer {
+  padding: calc(1.35rem * var(--density)) calc(1.75rem * var(--density));
+}
+
+/* الحقول داخل النماذج */
+.input-group + .input-group {
+  margin-block-start: calc(1.15rem * var(--density));
+}
+
+/* داخل الشبكات (grid): الهامش التلقائي أعلاه بيكسر محاذاة الصفوف (خانة فوق وخانة تحت)
+   — المسافة بتأتي من gap الشبكة، فبنصفّره هنا عشان تتمحاذى الخانات أمام بعضها */
+.grid > .input-group + .input-group {
+  margin-block-start: 0;
+}
+
+/* الأزرار المتجاورة */
+.btn + .btn {
+  margin-inline-start: calc(0.65rem * var(--density));
+}
+
+/* صفوف الجداول: ارتفاع أريح */
+.table th,
+.table td {
+  padding-block: calc(1.15rem * var(--density));
+}
+
+/* جدول وحدات القياس: نصوص أكبر وصفوف أرحب مع سكرول أقل */
+.units-table th {
+  font-size: var(--fs-r100);
+  padding-block: calc(1.1rem * var(--density));
+}
+.units-table td {
+  font-size: var(--fs-r100);
+  padding-block: calc(1.05rem * var(--density));
+}
+
+/* آخر عنصر داخل الصفحة لا يحتاج هامشاً سفلياً زائداً */
+.main-content > *:last-child {
+  margin-block-end: 0;
+}
+
+/* ============================================================
+   لمسات إضافية على القائمة الجانبية — تباعد وهوية بنفسجية
+   ============================================================ */
+
+/* تكبير مساحة النقر وإبعاد الأيقونة عن النص قليلاً */
+.nav-item {
+  line-height: 1.4;
+}
+
+/* تأثير الوقوف — بلون القسم لكل العناصر ما عدا تسجيل الخروج */
+.nav-item:not(.nav-logout):hover {
+  color: var(--lsc-c-ffffff) !important;
+  background: var(--section-color) !important;
+  border-color: var(--section-color) !important;
+  box-shadow: 0 6px 20px -4px var(--section-color) !important;
+  transform: translateX(-3px) scale(1.02) !important;
+}
+
+.nav-item:not(.nav-logout):hover span,
+.nav-item:not(.nav-logout):hover .nav-item-icon {
+  color: var(--lsc-c-ffffff) !important;
+}
+
+.nav-item:not(.nav-logout):hover .nav-item-icon {
+  transform: scale(1.15) rotate(5deg) !important;
+  filter: drop-shadow(0 2px 4px var(--lsc-rgba-0-0-0-0-2)) !important;
+}
+
+/* زر تسجيل الخروج — hover أحمر */
+.nav-logout:hover {
+  color: var(--lsc-c-ffffff) !important;
+  background: var(--lsc-c-dc2626) !important;
+  border-color: var(--lsc-c-dc2626) !important;
+  box-shadow: 0 6px 20px -4px var(--lsc-rgba-220-38-38-0-35) !important;
+  transform: translateX(-3px) scale(1.02) !important;
+}
+
+.nav-logout:hover svg,
+.nav-logout:hover span {
+  color: var(--lsc-c-ffffff) !important;
+}
+
+.nav-logout:hover svg {
+  transform: scale(1.15) rotate(5deg) !important;
+}
+
+/* الشريط الصغير على يمين العنصر النشط — بلون القسم */
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: var(--r-base-4);
+  background: linear-gradient(180deg, var(--section-color-light), var(--section-color));
+}
+
+
+/* مسافة أسفل آخر عنصر حتى لا يلتصق بزر تسجيل الخروج */
+.sidebar-nav > :last-child {
+  margin-block-end: calc(0.5rem * var(--density));
+}
+
+/* رأس القائمة: مسافة أوضح تحت الشعار */
+.sidebar-header {
+  padding-block: calc(1.6rem * var(--density));
+}
+
+/* تذييل القائمة */
+.sidebar-footer {
+  padding: calc(0.9rem * var(--density)) calc(0.85rem * var(--density)) calc(1.1rem * var(--density));
+}
+
+/* ============================================================
+   بطاقات القوائم المتجاورة — ارتفاع متساوٍ وتوزيع متناسق
+   تُستخدم عندما يحتوي كل عمود على عدد مختلف من الصفوف
+   (مثل "الأكثر مبيعاً" 5 عناصر و"آخر التركيبات" 4 عناصر)
+   ============================================================ */
+
+.list-card > .card-header {
+  flex-shrink: 0;
+}
+
+/* جسم البطاقة يتمدد ليملأ الارتفاع المتبقي */
+.list-card > .card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* الصفوف توزّع المساحة بينها بالتساوي فتتطابق حواف البطاقتين.
+   نستثني الجداول لأن لها تخطيطها الخاص. */
+.list-card > .card-body > *:not(table):not(.table-container) {
+  flex: 1 1 0;
+  min-height: var(--ds-size-76);
+}
+
+/* الجدول داخل بطاقة قائمة يملأ الارتفاع بدل تمديد كل صف */
+.list-card > .card-body > table,
+.list-card > .card-body > .table-container {
+  flex: 1 1 auto;
+}
+
+/* ============================================================
+   ألوان مميزة لكل بطاقة إحصائية
+   ============================================================ */
+
+.stat-card[class*='stat-card--'] {
+  background: linear-gradient(145deg, var(--tone-soft) 0%, var(--tone-soft-2) 100%);
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--ds-color-transparent));
+}
+
+.stat-card[class*='stat-card--']::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 18%, var(--ds-color-transparent)) 0%, var(--ds-color-transparent) 70%);
+}
+
+.stat-card[class*='stat-card--']::after {
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 45%, var(--lsc-c-ffffff)));
+}
+
+.stat-card[class*='stat-card--'] .stat-value {
+  background: linear-gradient(135deg, var(--tone) 0%, color-mix(in srgb, var(--tone) 65%, var(--lsc-c-000000)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--ds-color-transparent);
+}
+
+.stat-card[class*='stat-card--']:hover {
+  box-shadow: var(--shadow-xl), 0 0 40px -12px color-mix(in srgb, var(--tone) 55%, var(--ds-color-transparent));
+}
+
+/* ضمان تمدد بطاقات القوائم لنفس الارتفاع داخل الشبكة */
+.grid > .list-card {
+  align-self: stretch;
+}
+
+/* بطاقات الجداول: الجدول يبقى في الأعلى والمساحة الزائدة تحته */
+.list-card > .card-body > table {
+  align-self: flex-start;
+  width: 100%;
+}
+
+/* BRAVO — تحسينات بصرية */
+.card-body .grid-cols-4>a.group{--qa:var(--lsc-c-4f46e5);border:2px solid var(--lsc-rgba-0-0-0-06)!important;background:var(--lsc-c-fff)!important}
+.card-body .grid-cols-4>a.group:nth-child(2){--qa:var(--lsc-c-9333ea)}
+.card-body .grid-cols-4>a.group:nth-child(3){--qa:var(--lsc-c-0d9488)}
+.card-body .grid-cols-4>a.group:nth-child(4){--qa:var(--lsc-c-ea580c)}
+.card-body .grid-cols-4>a.group:hover{background:var(--qa)!important;border-color:var(--qa)!important;box-shadow:0 14px 30px -10px var(--qa)!important}
+.card-body .grid-cols-4>a.group:hover span,.card-body .grid-cols-4>a.group:hover svg{color:var(--lsc-c-fff)!important}
+.card-body .grid-cols-4>a.group>div:first-child{background:var(--qa)!important;border:2px solid var(--lsc-rgba-255-255-255-5)!important}
+.card-body .grid-cols-4>a.group>div:first-child svg{color:var(--lsc-c-fff)!important}
+.main-content .grid.grid-cols-4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--gap-r125)!important;margin-bottom:calc(2.2rem * var(--density)) !important;align-items:stretch!important}
+.main-content .grid.grid-cols-4>.card.card-body{--sc:var(--lsc-c-4f46e5);align-self:stretch!important;display:flex!important;align-items:center!important;width:auto!important;min-width:0!important;height:100%!important;min-height:var(--ds-size-106) !important;padding: calc(1.05rem * var(--density)) !important;margin:0!important;position:relative!important;overflow:hidden!important;background:var(--lsc-c-fff)!important;border:2px solid var(--sc)!important;border-radius:1.1rem!important}
+.main-content .grid.grid-cols-4>.card.card-body:nth-child(2){--sc:var(--lsc-c-059669)}
+.main-content .grid.grid-cols-4>.card.card-body:nth-child(3){--sc:var(--lsc-c-ea580c)}
+.main-content .grid.grid-cols-4>.card.card-body:nth-child(4){--sc:var(--lsc-c-dc2626)}
+.main-content .grid.grid-cols-4>.card.card-body::before{content:""!important;position:absolute!important;top:0!important;right:0!important;left:0!important;height:var(--ds-size-4) !important;background:var(--sc)!important}
+.main-content .grid.grid-cols-4>.card.card-body>div{width:100%!important;height:100%!important;display:flex!important;align-items:center!important;gap:var(--gap-r85)!important;margin:0!important}
+.main-content .grid.grid-cols-4>.card.card-body>div>div:first-child{flex:0 0 auto!important;width:var(--ds-size-48) !important;height:var(--ds-size-48) !important;border-radius: calc(.85rem * var(--ds-radius-scale, 1)) !important;background:var(--sc)!important;border:2px solid var(--lsc-rgba-255-255-255-7)!important}
+.main-content .grid.grid-cols-4>.card.card-body>div>div:first-child svg{color:var(--lsc-c-fff)!important;width:var(--ds-size-21) !important;height:var(--ds-size-21) !important}
+.main-content .grid.grid-cols-4>.card.card-body .text-2xl{margin:0!important;min-height:var(--ds-size-34) !important;display:flex!important;align-items:center!important;font-size: var(--fs-r185) !important;font-weight:900!important;color:var(--sc)!important}
+.main-content .grid.grid-cols-4>.card.card-body .text-sm{margin:0!important;min-height:var(--ds-size-21) !important;display:flex!important;align-items:center!important;font-size:var(--fs-r92)!important;font-weight:800!important;color:var(--lsc-c-475569)!important}
+.table th{text-align:center!important;vertical-align:middle!important;font-weight:900!important}
+.table td{text-align:center!important;vertical-align:middle!important;padding:calc(1rem * var(--density)) !important}
+.table tbody tr:nth-child(even){background:var(--lsc-c-fbfaff)}
+
+.table td>div:not(.flex){display:flex!important;flex-direction:column!important;align-items:center!important}
+.table td .font-medium{font-size:var(--fs-r100)!important;font-weight:900!important}
+.table td .text-xs{font-style:italic!important}
+.table td .flex.items-center.gap-2{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:var(--gap-r40)!important}
+.table td a.btn,.table td button.btn{display:inline-flex!important;align-items:center!important;gap:var(--gap-r35)!important;padding: calc(.42rem * var(--density)) calc(.8rem * var(--density)) !important;border-radius: calc(.55rem * var(--ds-radius-scale, 1)) !important;font-size:var(--fs-r78)!important;font-weight:800!important;border:1.5px solid var(--lsc-c-e2e8f0)!important;background:var(--lsc-c-f8fafc)!important;color:var(--lsc-c-334155)!important;overflow:hidden!important;position:relative!important;transition:transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, color var(--ds-t-0p3) ease-out!important}
+.table td a.btn:hover,.table td button.btn:hover{transform:translateY(calc(-4px * var(--ds-hover-lift-scale, 1)))!important;box-shadow:0 8px 16px -4px var(--lsc-rgba-15-23-42-0-4)!important;border-color:currentColor!important}
+.table td a.btn::after,.table td button.btn::after{content:attr(title)!important;position:static!important;inset:auto!important;opacity:1!important;background:none!important;color:inherit!important;display:inline!important;white-space:nowrap!important;transform:none!important;width:auto!important;height:auto!important}
+.table td a.btn::before,.table td button.btn::before{content:''!important;position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;background:var(--ds-shine-gradient)!important;pointer-events:none!important;display:none!important}
+.table td a.btn:hover::before,.table td button.btn:hover::before{display:block!important;animation:shineSweep var(--ds-shine-dur) ease-out forwards!important}
+.table td a.btn svg,.table td button.btn svg{width:var(--ds-size-16) !important;height:var(--ds-size-16) !important;padding:0!important;box-sizing:content-box!important;flex:none!important;background:var(--ds-color-transparent)!important;border-radius:0!important;color:inherit!important;box-shadow:none!important;filter:none!important;transition:transform var(--ds-t-0p3) ease-out!important}
+.table td a.btn:hover svg,.table td button.btn:hover svg{transform:scale(1.1) rotate(6deg)!important}
+.table td .gap-2>*:nth-child(1):hover:not(.rm-action-btn){background:var(--lsc-c-0369a1)!important;border-color:var(--lsc-c-0369a1)!important;color:var(--lsc-c-fff)!important}
+.table td .gap-2>*:nth-child(2):hover:not(.rm-action-btn){background:var(--lsc-c-047857)!important;border-color:var(--lsc-c-047857)!important;color:var(--lsc-c-fff)!important}
+.table td .gap-2>*:nth-child(3):hover:not(.rm-action-btn){background:var(--lsc-c-7c3aed)!important;border-color:var(--lsc-c-7c3aed)!important;color:var(--lsc-c-fff)!important}
+.table td .gap-2>*:nth-child(4):hover:not(.rm-action-btn){background:var(--lsc-c-b91c1c)!important;border-color:var(--lsc-c-b91c1c)!important;color:var(--lsc-c-fff)!important}
+.table td .gap-2>*:hover svg{color:var(--lsc-c-fff)!important}
+.page-title{font-size: var(--fs-r205) !important;font-weight:900!important;color:var(--lsc-c-1e1b4b)!important}
+
+/* بطاقات الأقسام: شارة عدد المنتجات (§7) */
+
+
+/* توحيد ارتفاع كروت لوحة التحكم (الأكثر مبيعاً / آخر التركيبات) — §13 */
+.main-content .grid-cols-2 { gap: calc(1.5rem * var(--density)); align-items: stretch; }
+.main-content .grid-cols-2 > .card { display: flex; flex-direction: column; height: 100%; }
+.main-content .grid-cols-2 > .card > .card-header { min-height: var(--ds-size-83); flex-shrink: 0; }
+.main-content .grid-cols-2 > .card > .card-body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.main-content .grid-cols-2 > .card > .card-body > *:not(table) {
+  flex: 0 0 auto;
+  min-height: var(--ds-size-86);
+  display: flex;
+  align-items: center;
+}
+.table th { height: 3.4rem; }
+.table td { height: 5.4rem; }
+
+@keyframes shineSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ===== أنيميشن أيقونات الأقسام (3D متحركة) ===== */
+
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes iconBounce {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.15) rotate(6deg); }
+  50% { transform: scale(1.05) rotate(-3deg); }
+  75% { transform: scale(1.1) rotate(2deg); }
+  100% { transform: scale(1.15) rotate(6deg); }
+}
+
+@keyframes productFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-5px) rotate(-1deg); }
+  66% { transform: translateY(-2px) rotate(1deg); }
+}
+
+.animate-product-float {
+  animation: productFloat var(--ds-t-4) ease-in-out infinite;
+}
+.animate-product-float:hover {
+  animation-play-state: paused;
+}
+
+/* ===== إصلاح تأثيرات الإجراءات السريعة ===== */
+.card-body .grid > a,
+.card-body .grid > a:hover {
+  color: inherit;
+  position: relative;
+  transition: transform var(--ds-t-0p35) ease, box-shadow var(--ds-t-0p35) ease, border-color var(--ds-t-0p35) ease, background var(--ds-t-0p35) ease;
+}
+
+/* ============================================================
+   ألوان الأقسام — المصدر الوحيد: src/config/sections.ts
+   ------------------------------------------------------------
+   لا تُعرّف هنا --sc أو --sc-light أو --sc-soft. القيم تُحقن
+   بواسطة AppShell وmoduleCssVars وترثها الصفحة والـportal.
+   ============================================================ */
+[data-section="suppliers"] .input-label { color: var(--lsc-c-334155) !important; }
+
+/* ستايلات موحدة لكل الأقسام حسب لون القسم — الداشبورد مستثنى لأنه ليها ستايل خاص.
+   العنوان نص كبير (32px/800) فحدّه 3:1؛ خلط 15% من حبر النص مع لون القسم
+   بيضمن الحدّ ده حتى للألوان الفاتحة (مثل أزرق العملاء) بدون كسر الهوية. */
+[data-section]:not([data-section="dashboard"]) .page-title,
+[data-section]:not([data-section="dashboard"]) .page-header h1,
+[data-section="dashboard"] .page-title,
+[data-section="dashboard"] .page-header h1 {
+  --tsb-title-ink: color-mix(in srgb, var(--sc) 85%, var(--ds-theme-text-primary));
+  color: var(--tsb-title-ink) !important;
+}
+
+[data-section="dashboard"] .page-subtitle {
+  color: var(--sc) !important;
+}
+
+/* تبويبات بلون القسم */
+[data-section]:not([data-section="dashboard"]) .tab {
+  color: var(--text-secondary);
+}
+[data-section]:not([data-section="dashboard"]) .tab:hover {
+  color: var(--sc);
+}
+[data-section]:not([data-section="dashboard"]) .tab:hover::before {
+  background: var(--grad-10);
+}
+[data-section]:not([data-section="dashboard"]) .tab.active {
+  color: var(--sc);
+  border-bottom-color: var(--sc);
+  background: var(--grad-10);
+}
+[data-section]:not([data-section="dashboard"]) .tab.active::before {
+  background: var(--grad-10);
+}
+
+[data-section]:not([data-section="dashboard"]) .stat-card {
+  border: none !important;
+  border-left: 4px solid var(--sc) !important;
+  background: linear-gradient(145deg, var(--sc-light) 0%, var(--lsc-c-fff) 100%) !important;
+  transition: transform var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .stat-card:hover {
+  box-shadow: 0 12px 24px -8px var(--lsc-rgba-0-0-0-0-15), 0 0 20px -6px var(--sc) !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .stat-card .stat-value {
+  color: var(--sc) !important;
+  -webkit-text-fill-color: var(--sc) !important;
+  background: none !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .stat-card .stat-label {
+  color: var(--lsc-c-475569) !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .stat-card .stat-icon {
+  background: var(--sc-light) !important;
+  color: var(--sc) !important;
+  border: 2px solid var(--sc-soft) !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .card {
+  /* بدون !important حتى يفوز لون/حدود كل فورم الخاصة عند وجودها */
+  border: none;
+  border-top: 4px solid var(--sc);
+  overflow: hidden;
+}
+
+/* هيدر كروت الفورم (بما فيه نسخة المعمل) اتوحّد في form-surface.css */
+
+/* أزرار الأقسام — لون زر الموقع الموحّد (مش لون الفورم) مع توهج من لون الزر نفسه */
+[data-section]:not([data-section="dashboard"]) .btn-primary:not(.btn-cancel):not(.btn-save) {
+  --btn-c: var(--btn-primary, var(--lsc-c-2563eb));
+  background: var(--btn-c) !important;
+  border-color: var(--lsc-rgba-255-255-255-0-5) !important;
+  color: var(--lsc-c-ffffff) !important;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--btn-c) 55%, var(--ds-color-transparent)) !important;
+}
+
+[data-section]:not([data-section="dashboard"]) .btn-primary:not(.btn-cancel):not(.btn-save):hover {
+  box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--btn-c) 40%, var(--ds-color-transparent)) !important;
+}
+
+[data-section="suppliers"] .btn-primary:not(.btn-cancel):not(.btn-save):not(:disabled) {
+  --btn-c: var(--btn-primary, var(--lsc-c-2563eb));
+  background: var(--btn-c) !important;
+  border-color: var(--lsc-rgba-255-255-255-0-5) !important;
+  color: var(--lsc-c-ffffff) !important;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--btn-c) 55%, var(--ds-color-transparent)) !important;
+}
+[data-section="suppliers"] .btn-primary:not(.btn-cancel):not(.btn-save):hover:not(:disabled) {
+  box-shadow: 0 8px 16px -4px color-mix(in srgb, var(--btn-c) 40%, var(--ds-color-transparent)) !important;
+}
+
+[data-section="suppliers"] .btn.supplier-edit-btn:not(:disabled) {
+  background: linear-gradient(135deg, var(--lsc-c-64748b) 0%, var(--lsc-c-475569) 100%) !important;
+  color: var(--lsc-c-ffffff) !important;
+  border: 1.5px solid var(--lsc-rgba-255-255-255-0-45) !important;
+  box-shadow: 0 4px 12px -2px var(--lsc-rgba-71-85-105-0-25) !important;
+}
+[data-section="suppliers"] .btn.supplier-edit-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 16px -4px var(--lsc-rgba-71-85-105-0-4) !important;
+}
+
+/* عناوين الجداول — مربعات بلون الوحدة ونص أبيض في كل الأقسام */
+[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .table th {
+  background: var(--sc, var(--lsc-c-3b82f6)) !important;
+  color: var(--lsc-c-ffffff) !important;
+  text-shadow: 0 1px 3px var(--lsc-rgba-0-0-0-0-35);
+}
+
+/* معمل المنتجات: رؤوس الجداول بلون القسم ونص أبيض */
+[data-section="formula-lab"] .table th {
+  background: linear-gradient(135deg, var(--sc), var(--sc-light)) !important;
+  color: var(--lsc-c-ffffff) !important;
+  border-bottom: none !important;
+}
+
+/* صفوف الجداول عند التمرير */
+[data-section]:not([data-section="dashboard"]) .table tbody tr.default-hover:hover {
+  background: var(--sc-light);
+}
+
+/* أيقونة الصفحة في الهيدر */
+[data-section]:not([data-section="dashboard"]) .page-header .w-14,
+[data-section]:not([data-section="dashboard"]) .page-header .w-16 {
+  background: linear-gradient(145deg, var(--sc), color-mix(in srgb, var(--sc) 70%, var(--lsc-c-000))) !important;
+}
+
+/* روابط عرض الكل — أزرار الإضافة (.bravo-add-btn) مستثناة: نصها أبيض على خلفية ملوّنة */
+/* كل عنصر بلونه هو: SectionLink وأزرار الإجراءات يستثنون من لون القسم،
+   وإلا بيطلعوا كلهم بنفس لون الهيدر حتى لو اتبعت لون مختلف. */
+[data-section]:not([data-section="dashboard"]) .card-header a:not(.bravo-add-btn):not(.bravo-section-link):not(.bravo-sp-lab-action),
+[data-section]:not([data-section="dashboard"]) .card-header Link {
+  color: var(--sc) !important;
+}
+
+/* النوافذ المنبثقة (المودال) بلون الوحدة */
+[data-section]:not([data-section="dashboard"]) .modal {
+  border-top: 4px solid var(--sc);
+}
+[data-section]:not([data-section="dashboard"]) .modal-header {
+  /* لون القسم صلب — زي هيدر الكارت الموحّد. القاعدة دي كانت بتفتحّيه وتلغيه */
+  background: var(--sc) !important;
+  border-bottom: none;
+  box-shadow:
+    inset 0 1px 0 var(--lsc-rgba-255-255-255-0-4),
+    inset 0 -2px 6px var(--lsc-rgba-0-0-0-0-18),
+    0 4px 14px -8px color-mix(in srgb, var(--sc) 65%, var(--ds-color-transparent));
+}
+[data-section]:not([data-section="dashboard"]) .modal-title {
+  color: var(--lsc-c-ffffff) !important;
+  text-shadow: 0 1px 3px var(--lsc-rgba-0-0-0-0-3);
+}
+/* مودالات الحذف (dark/danger) هيدرها أحمر دايمًا — حتى جوّه الأقسام،
+   عشان ما يطلعش أزرق على أحمر */
+.modal-overlay[data-tone="dark"] .modal-header,
+.modal-overlay[data-tone="danger"] .modal-header {
+  background: var(--lsc-rgba-0-0-0-0-16) !important;
+  border-bottom: 2px solid var(--lsc-rgba-255-255-255-0-3);
+  box-shadow: none;
+}

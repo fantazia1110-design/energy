@@ -1,0 +1,146 @@
+/* ============================================================
+   BRAVO — معيار موحّد للجداول والقوائم (من مراجعة الجداول)
+   الأجزاء المطبقة: ارتفاع الرأس والصف، لون الحدود، hover موحّد بلون القسم،
+   حجم أرقام موحّد، شكل الحالة الفاضية، وأزرار الصفوف بلون القسم.
+   مش مطبّق (قرار مفتوح): توحيد --rs-table-natural-w والـ zoom بين الأقسام.
+   ============================================================ */
+html body .bravo-data-table thead th:not(#_):not(#__):not(#___) {
+  height: 44px;
+  font-weight: 800 !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__) {
+  height: 52px;
+  padding-block: 8px !important;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border, var(--p-e2e9f3)) !important;
+}
+html body .bravo-data-table tbody tr:not(#_):not(#__) {
+  transition: background-color var(--ds-transition-fast, 0.15s ease);
+}
+html body .bravo-data-table tbody tr:not(#_):not(#__):hover {
+  background: var(--surface-hover, color-mix(in srgb, var(--sc, var(--primary)) 6%, var(--p-fff)));
+  box-shadow: inset 3px 0 0 var(--sc, var(--primary));
+}
+html body .bravo-data-table :is(.rm-measure-number, .rm-price-num, .rm-money):not(#_):not(#__) {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+}
+html body .empty-state:not(#_):not(#__) { padding: 48px 16px; text-align: center; }
+html body .empty-state :is(.empty-state-subtitle, h3):not(#_):not(#__) {
+  color: var(--ds-theme-text-primary, var(--text-primary));
+  font-weight: 800;
+}
+
+/* ---- توحيد الزوم: كل الجداول بنفس الزوم (نفس حجم الخط وارتفاع الصف)، والجدول العريض يتحرك بسكرول أفقي بدل التصغير ---- */
+html body #bravo-workspace.app-shell .main-content .table-container:has(> .bravo-data-table):not(#_):not(#__) {
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___) {
+  --rs-fit-zoom: var(--table-unified-zoom, 0.9) !important;
+  zoom: var(--rs-fit-zoom) !important;
+  width: calc(100cqw / var(--rs-fit-zoom)) !important;
+  min-width: 0 !important;
+  max-width: calc(100cqw / var(--rs-fit-zoom)) !important;
+  table-layout: auto !important;
+}
+
+/* ارتفاع صف واحد + أزرار صفوف بحجم واحد */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__):not(#___) {
+  height: 64px !important;
+}
+
+/* خلية القياس (رقم + وحدة): جنب بعض بدل فوق بعض، عشان ارتفاع الصف يفضل واحد في المواد الخام والمخزون */
+html body .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___) {
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+/* رقم + شارة وحدة في سطر واحد (المخزون) */
+html body .bravo-data-table tbody td > span.font-medium:not(#_):not(#__):not(#___) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px;
+  white-space: nowrap !important;
+}
+html body .bravo-data-table tbody td .unit-badge:not(#_):not(#__):not(#___) {
+  max-width: none !important;
+  flex-shrink: 0;
+}
+
+/* ---- بدون سكرول أفقي: الخلايا تلف النص وتتضغط ---- */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th,td):not(#_):not(#__):not(#___) {
+  white-space: normal !important;
+  padding-inline: 8.8px !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere;
+}
+html body .bravo-data-table tbody td:not(#_):not(#__):not(#___) { height: auto !important; min-height: 64px; }
+
+/* ---- أزرار الإجراءات: أيقونة فوق والاسم تحت، زرين جنب بعض وزرين تحتهم (شبكة 2×2) ---- */
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___) {
+  display: grid !important;
+  grid-template-columns: repeat(2, 52px) !important;
+  gap: 4px !important;
+  justify-items: stretch;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+
+/* ============================================================
+   أزرار الإجراءات (صفوف الجداول والكروت): رجوع للتصميم الأصلي من أول commit (ab18806)
+   أيقونة فوق والاسم تحت، نص أبيض بخط 800، زوايا 0.7rem، حجم على قد المحتوى.
+   لا يمس أزرار الهيدر ولا النماذج (.form-actions) ولا أزرار الحفظ.
+   ============================================================ */
+html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____), html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____) {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.15rem !important;
+  width: 52px !important;
+  min-width: 52px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  aspect-ratio: 1 / 1;
+  padding: 0.25rem 0.1rem !important;
+  border-radius: var(--btn-radius) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+}
+html body .form-actions .rm-action-btn:not(#_):not(#__):not(#___):not(#____) {
+  min-height: var(--btn-h-lg) !important;
+  height: var(--btn-h-lg) !important;
+}
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) svg:first-child:not(#_):not(#__):not(#___):not(#____) {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) span:not(#_):not(#__):not(#___):not(#____) {
+  white-space: nowrap !important;
+  font-size: inherit !important;
+}
+
+/* 3 أزرار: الثلاثة جنب بعض في صف واحد (2 = جنب بعض، 4 = 2×2) */
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:nth-child(3):last-child):not(#_):not(#__):not(#___):not(#____) {
+  grid-template-columns: repeat(3, 52px) !important;
+}
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____) {
+  grid-template-columns: 52px !important;
+}
+
+/* خط أي حقل جوه خلية جدول يتبع خط الخلية نفسه (كان المتصفح بيدّي الحقول 16px فيبان أعرض من النص) */
+html body table :is(td, th) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  font-size: inherit !important;
+  line-height: inherit !important;
+}

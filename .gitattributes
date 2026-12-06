@@ -1,0 +1,61 @@
+# ============================================================
+#  BRAVO — .gitattributes
+#  يمنع مشاكل ترميز النص العربي وتبديل أسطر الأسطر بين
+#  Windows و Codespaces (Linux)
+# ============================================================
+
+# ---------- افتراضي: كل الملفات نصية بترميز UTF-8 ----------
+* text=auto eol=lf
+
+# ---------- الملفات المصدرية ----------
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.mts   text eol=lf
+*.cts   text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.sql   text eol=lf
+*.sh    text eol=lf
+*.py    text eol=lf
+*.txt   text eol=lf
+
+# ---------- تأكد أن كل النصوص UTF-8 (العربي) ----------
+*.ts    working-tree-encoding=UTF-8
+*.tsx   working-tree-encoding=UTF-8
+*.md    working-tree-encoding=UTF-8
+*.json  working-tree-encoding=UTF-8
+*.css   working-tree-encoding=UTF-8
+
+# ---------- الملفات الثنائية ----------
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.7z    binary
+*.exe   binary
+*.dll   binary
+*.node  binary
+*.wasm  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.eot   binary
+
+# ---------- لا تُعدّل نهايات السطر في السكربتات ----------
+*.sh    text eol=lf
+.githooks/* text eol=lf
+
+# ---------- ملفات-package تُدمج بدون مسافات ----------
+package-lock.json -diff

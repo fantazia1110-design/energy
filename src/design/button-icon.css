@@ -1,0 +1,81 @@
+/* ============================================================
+   BRAVO — رقاقة الأيقونة داخل الزر: حاوية واحدة (دائرة بيضاء) بمقاس يتبع مقاس الزر.
+   sm (36px) = 24px، md (48px) = 32px، lg (56px) = 40px — نفس مقاس رقاقة زر الهيدر.
+   الأيقونة دائمًا أول عنصر (جهة البداية)، والمسافة بينها وبين النص ثابتة لكل مقاس.
+   يُحمَّل بعد button-scale.css. لتغيير المقاسات عدّل المتغيرات هنا فقط.
+   ============================================================ */
+:root {
+  --btn-chip-sm: 24px;
+  --btn-chip-md: 32px;
+  --btn-chip-lg: 40px;
+  --btn-gap-sm: calc(0.5rem * var(--density));
+  --btn-gap-md: calc(0.625rem * var(--density));
+  --btn-gap-lg: calc(0.75rem * var(--density));
+}
+
+/* md — الافتراضي */
+html body .btn:not(#_):not(#__) {
+  --btn-chip: var(--btn-chip-md);
+  gap: var(--btn-gap-md) !important;
+}
+/* lg */
+html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save):not(#_):not(#__) {
+  --btn-chip: var(--btn-chip-lg);
+  gap: var(--btn-gap-lg) !important;
+}
+/* sm */
+html body :is(.btn-sm, .table td .btn):not(#_):not(#__) {
+  --btn-chip: var(--btn-chip-sm);
+  gap: var(--btn-gap-sm) !important;
+}
+
+html body .btn svg:first-child:not(#_):not(#__) {
+  width: var(--btn-chip) !important;
+  height: var(--btn-chip) !important;
+  padding: calc(var(--btn-chip) * 0.25) !important;
+  border-radius: var(--radius-full) !important;
+  box-sizing: border-box !important;
+}
+
+/* ============================================================
+   .rm-action-btn (أزرار الصفوف والكروت): نفس الدائرة البيضاء كأزرار .btn والهيدر،
+   في بداية الزر، بنفس مقاسات السلّم: صف الجدول = sm (36px/24px)، الكارت = md (48px/32px).
+   ============================================================ */
+html body .rm-action-btn:not(#_):not(#__):not(#___) {
+  --btn-chip: var(--btn-chip-md);
+  flex-direction: row !important;
+  gap: var(--btn-gap-md) !important;
+  padding-inline: calc(0.5rem * var(--density)) !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body :is(table .rm-action-btn, td .rm-action-btn, .rm-table .rm-action-btn, .rm-table-card .rm-action-btn, .table td .rm-action-btn):not(#_):not(#__):not(#___) {
+  --btn-chip: var(--btn-chip-sm);
+  gap: var(--btn-gap-sm) !important;
+  padding-inline: calc(0.375rem * var(--density)) !important;
+  min-height: var(--btn-h-sm) !important;
+  height: var(--btn-h-sm) !important;
+}
+html body .rm-action-btn svg:first-child:not(#_):not(#__):not(#___) {
+  width: var(--btn-chip) !important;
+  height: var(--btn-chip) !important;
+  padding: calc(var(--btn-chip) * 0.25) !important;
+  border-radius: var(--radius-full) !important;
+  box-sizing: border-box !important;
+  background: var(--ds-color-white) !important;
+  color: var(--btn-c, var(--sc, var(--primary))) !important;
+  box-shadow: 0 4px 8px -2px var(--ds-shadow-icon-lift) !important;
+  flex-shrink: 0 !important;
+}
+html body :is(.rm-action-btn.btn-cancel, .rm-action-btn.btn-danger) svg:first-child:not(#_):not(#__):not(#___) {
+  color: var(--error, var(--ds-color-red-600)) !important;
+}
+
+/* ارتفاع أزرار الصفوف: سلّم sm حتى لو قاعدة الجدول بخصوصية أعلى */
+html body :is(.table, .data-table) :is(.table, .data-table) td .rm-action-btn:not(#_):not(#__):not(#___),
+html body td.rm-col-actions .rm-action-btn:not(#_):not(#__):not(#___),
+html body td:has(> div > .rm-action-btn) .rm-action-btn:not(#_):not(#__):not(#___) {
+  min-height: var(--btn-h-sm) !important;
+  height: var(--btn-h-sm) !important;
+  padding-block: 0 !important;
+}

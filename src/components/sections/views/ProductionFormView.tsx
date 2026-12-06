@@ -1,0 +1,896 @@
+﻿'use client';
+
+import { ButtonLink } from '@/design/primitives/Button';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { AlertTriangle, ArrowRight, Beaker, Calendar, CalendarCheck, CheckCircle2, Coins, Factory, Hash, Layers, LayoutGrid, Package, Save, StickyNote, X } from 'lucide-react';
+import PageHeader from '@/components/shell/PageHeader';
+import { FormFooter } from '@/design/primitives/Card';
+import FormTabs from '@/design/primitives/FormTabs';
+import type { FormTab } from '@/design/primitives/FormTabs';
+import { Field as Field } from '@/design/primitives/field/Field';
+import FieldIcon from '@/design/primitives/field/FieldIcon';
+import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
+import Select from '@/design/primitives/field/Select';
+import DateTimePicker from '@/design/primitives/field/DateTimePicker';
+import NumberField from '@/design/primitives/field/NumberField';
+import { Textarea } from '@/design/primitives/Field';
+import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
+import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
+import { RMMoney } from '@/design/primitives/Text';
+import { RMStatusPill } from '@/design/primitives/Badge';
+import {
+  PackStateControl,
+  ProdAlert,
+  ProdBlock,
+  ProdCoverage,
+  ProdEmpty,
+  ProdItem,
+  ProdPricing,
+  ProdTable,
+  ProdWarehouseChips,
+  packagingTotals,
+} from '@/components/production/production-ui';
+import type { ProdLine } from '@/components/production/production-ui';
+import { useToast } from '@/design/primitives/feedback/Toast';
+import { formatNumber } from '@/lib/utils';
+import { getLocalizedName } from '@/lib/localization';
+import { parseLocalizedNumber, getProgramCurrencySymbol } from '@/lib/number-format';
+import { toApiNumber } from '@/lib/display-format';
+import { sectionHref } from '@/lib/section-api';
+import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
+import type { SectionId } from '@/config/sections';
+import { PFV_COLORS } from '@/design/pfv-palette';
+import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
+import { CardShell } from '@/design/primitives/Card';
+import { FormPage, FormProgress } from '@/design/system/FormPage';
+
+const SC = MODULE_COLORS.production.main;
+const SC_LIGHT = MODULE_COLORS.production.light;
+
+interface ProductOption {
+  id: string;
+  name: { ar: string; en?: string };
+  code?: string | null;
+  currentQuantity?: string | null;
+  formulaId?: string | null;
+  formulaVersionId?: string | null;
+  /** حجم/وزن العبوة المسجّل للمنتج + وحدته (لوزن القطعة) */
+  packageSize?: string | null;
+  packageUnitId?: string | null;
+  /** أسعار البيع المسجّلة — الأساس لمحاكاة الربح */
+  retailPrice?: string | null;
+  wholesalePrice?: string | null;
+}
+
+interface FormulaVersionOption {
+  id: string;
+  version: number;
+  baseBatchSize?: string | null;
+  changeReason?: string | null;
+  createdAt?: string | null;
+}
+
+interface PreviewWarehouseStock {
+  warehouseId: string;
+  warehouseName: string;
+  quantity: string;
+}
+
+interface PreviewRequirement {
+  kind: 'raw_material' | 'packaging';
+  id: string;
+  name: string;
+  code?: string | null;
+  image?: string | null;
+  requiredQty: string;
+  available: string;
+  /** الفائض = المتاح − المطلوب */
+  surplusQty: string;
+  unitPrice: string;
+  cost: string;
+  sufficient: boolean;
+  optional: boolean;
+  unit?: string;
+  /** حجم العبوة ومادتها وأبعادها (للتعبئة) */
+  capacity?: string;
+  capacityUnit?: string;
+  material?: string | null;
+  dimensions?: string | null;
+  /** رصيد الصنف في كل مستودع */
+  warehouseStocks?: PreviewWarehouseStock[];
+}
+
+interface PlanPreview {
+  productId: string;
+  productName: string;
+  productImage?: string | null;
+  formulaName: string;
+  status: 'ready' | 'shortage';
+  plannedQuantity: string;
+  batchQuantity: string;
+  scale: string;
+  unit: string;
+  rawMaterialsCost: string;
+  packagingCost: string;
+  totalCost: string;
+  requirements: PreviewRequirement[];
+  shortages: PreviewRequirement[];
+  /** الفائض: أصناف متوفرة أكثر من المطلوب */
+  surpluses?: PreviewRequirement[];
+  /** العبوات المستبعدة — تظهر بخيار الإرجاع */
+  excludedPackaging?: PreviewRequirement[];
+  /** العبوات المحجوزة لهذه الدفعة فقط */
+  reservedPackaging?: PreviewRequirement[];
+  excludedPackagingIds: string[];
+}
+
+const toDateInput = (value?: string | null) => {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+};
+
+export default function ProductionFormView({
+  sectionId,
+  id,
+}: {
+  sectionId?: SectionId;
+  id?: string;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const isEdit = !!id;
+  const base = sectionId ? sectionHref(sectionId, '') : '';
+  const [section, setSection] = useState<SectionId>(sectionId || 'perfumes');
+  const activeSection = sectionId || section;
+  const warehouseOptions = useWarehouseOptions(activeSection);
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [productId, setProductId] = useState('');
+  const [plannedQuantity, setPlannedQuantity] = useState('1');
+  const [formulaVersions, setFormulaVersions] = useState<FormulaVersionOption[]>([]);
+  const [formulaVersionId, setFormulaVersionId] = useState('');
+  const [plannedStartDate, setPlannedStartDate] = useState('');
+  const [plannedEndDate, setPlannedEndDate] = useState('');
+  const [notes, setNotes] = useState('');
+  const [consumptionWarehouseId, setConsumptionWarehouseId] = useState('');
+  const [outputWarehouseId, setOutputWarehouseId] = useState('');
+  const [preview, setPreview] = useState<PlanPreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  /** عبوات حذفها المستخدم من هذه الدفعة (لا تُستهلك ولا تُحجز) */
+  const [excludedPackagingIds, setExcludedPackagingIds] = useState<string[]>([]);
+  /** عبوات محجوزة لهذه الدفعة فقط (تُحجز ولا تُستهلك) */
+  const [reservedPackagingIds, setReservedPackagingIds] = useState<string[]>([]);
+  /** رموز الوحدات (id → رمز) لحساب وزن القطعة */
+  const [unitSymbols, setUnitSymbols] = useState<Record<string, string>>({});
+  /** سعر بيع القطعة للمحاكاة — مربوط بالمنتج، ويرجع لسعر المنتج المسجّل تلقائيًا */
+  const [sellPriceOverride, setSellPriceOverride] = useState<{
+    productId: string;
+    value: string;
+  } | null>(null);
+  /** تبويب الفورم: بيانات الأمر · الخطة والتوفر · التسعير والربح */
+  const [activeTab, setActiveTab] = useState<'order' | 'plan' | 'pricing'>('order');
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const requests: Promise<Response>[] = [
+          fetch(`/api/products?section=${activeSection}&limit=500`, { cache: 'no-store' }),
+          fetch('/api/units', { cache: 'no-store' }),
+        ];
+        if (id) {
+          requests.push(fetch(`/api/production-batches/${id}`, { cache: 'no-store' }));
+        }
+        const [productsRes, unitsRes, batchRes] = await Promise.all(requests);
+        const productsJson = await productsRes.json();
+        const unitsJson = await unitsRes.json();
+        if (cancelled) return;
+        setProducts(productsJson?.success ? productsJson.data || [] : []);
+        if (unitsJson?.success && Array.isArray(unitsJson.data)) {
+          const map: Record<string, string> = {};
+          for (const u of unitsJson.data as Array<{ id?: string; symbol?: string }>) {
+            if (u?.id && u?.symbol) map[String(u.id)] = String(u.symbol);
+          }
+          setUnitSymbols(map);
+        }
+
+        if (id && batchRes) {
+          const batchJson = await batchRes.json();
+          if (cancelled) return;
+          if (batchJson?.success && batchJson.data) {
+            const b = batchJson.data;
+            setProductId(String(b.productId || ''));
+            setFormulaVersionId(String(b.formulaVersionId || ''));
+            setPlannedQuantity(() => {
+              const qty = Number(b.plannedQuantity ?? 1);
+              return Number.isFinite(qty) && qty > 0 ? String(qty) : '1';
+            });
+            setPlannedStartDate(toDateInput(b.plannedStartDate));
+            setPlannedEndDate(toDateInput(b.plannedEndDate));
+            setNotes(String(b.notes || ''));
+            setConsumptionWarehouseId(String(b.consumptionWarehouseId || ''));
+            setOutputWarehouseId(String(b.outputWarehouseId || ''));
+            /* العبوات المحذوفة محفوظة في لقطة الخطة */
+            const snap = b.formulaSnapshot as { excludedPackagingIds?: unknown } | null;
+            setExcludedPackagingIds(
+              Array.isArray(snap?.excludedPackagingIds)
+                ? (snap.excludedPackagingIds as unknown[]).map((v) => String(v)).filter(Boolean)
+                : []
+            );
+          } else {
+            toast.error('تعذر التحميل', batchJson?.error || 'دفعة التصنيع غير موجودة');
+          }
+        }
+      } catch {
+        if (!cancelled) toast.error('خطأ في الاتصال', 'تعذر تحميل بيانات التصنيع');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSection, id]);
+
+  // تحميل نسخ تركيبة المنتج المختار (اختيار نسخة محددة بدل الأحدث تلقائياً).
+  useEffect(() => {
+    let cancelled = false;
+    const selected = products.find((p) => p.id === productId);
+    const formulaId = selected?.formulaId || null;
+
+    const load = async () => {
+      if (!formulaId) {
+        if (!cancelled) {
+          setFormulaVersions([]);
+          setFormulaVersionId('');
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`/api/formulas/${formulaId}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (cancelled) return;
+        const versions: FormulaVersionOption[] = json?.success ? json.data?.versions || [] : [];
+        setFormulaVersions(versions);
+        setFormulaVersionId((prev) => {
+          if (prev && versions.some((v) => v.id === prev)) return prev;
+          const preferred = selected?.formulaVersionId;
+          if (preferred && versions.some((v) => v.id === preferred)) return preferred;
+          return versions[0]?.id || '';
+        });
+      } catch {
+        if (!cancelled) {
+          setFormulaVersions([]);
+          setFormulaVersionId('');
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, products]);
+
+  // معاينة فورية لخطة الإنتاج (BOM + التوفر + التكلفة) عند اختيار المنتج/تغيير الكمية.
+  // نؤجل الطلب قليلاً (debounce) ونحدّث الحالة داخل ردود النداء فقط لتفادي setState المتزامن.
+  useEffect(() => {
+    let cancelled = false;
+    const handle = window.setTimeout(() => {
+      const qty = parseLocalizedNumber(plannedQuantity) || 0;
+      if (!productId || qty <= 0) {
+        setPreview(null);
+        setPreviewError(null);
+        setPreviewLoading(false);
+        return;
+      }
+      setPreviewLoading(true);
+      fetch('/api/production-batches/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId,
+          plannedQuantity,
+          formulaVersionId,
+          section: activeSection,
+          excludedPackagingIds,
+          reservedPackagingIds,
+        }),
+      })
+        .then((r) => r.json())
+        .then((json) => {
+          if (cancelled) return;
+          if (json?.success) {
+            const data = json.data as PlanPreview;
+            setPreview(data);
+            setPreviewError(null);
+          } else {
+            setPreview(null);
+            setPreviewError(json?.error || 'تعذر حساب خطة الإنتاج');
+          }
+          setPreviewLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setPreview(null);
+          setPreviewError('تعذر الاتصال بالخادم لحساب الخطة');
+          setPreviewLoading(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(handle);
+    };
+  }, [productId, plannedQuantity, formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds]);
+
+  /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
+  type PackState = 'used' | 'reserved' | 'excluded';
+  const packState = (id: string): PackState =>
+    excludedPackagingIds.includes(id)
+      ? 'excluded'
+      : reservedPackagingIds.includes(id)
+        ? 'reserved'
+        : 'used';
+
+  /** ضبط حالة عبوة — الاستبعاد والحجز متعارضان، فلا يُحجز ما هو مستبعد */
+  const setPackagingState = (id: string, next: PackState) => {
+    setExcludedPackagingIds((prev) =>
+      next === 'excluded' ? [...new Set([...prev, id])] : prev.filter((v) => v !== id)
+    );
+    setReservedPackagingIds((prev) =>
+      next === 'reserved' ? [...new Set([...prev, id])] : prev.filter((v) => v !== id)
+    );
+  };
+
+  /* كل عبوات المنتج (بما فيها المحجوزة والمستبعدة) — مشتقّة من الخطة */
+  const allPackaging = useMemo<PreviewRequirement[]>(() => {
+    const map = new Map<string, PreviewRequirement>();
+    for (const line of preview?.requirements ?? []) {
+      if (line.kind === 'packaging') map.set(line.id, line);
+    }
+    for (const line of preview?.excludedPackaging ?? []) map.set(line.id, line);
+    for (const line of preview?.reservedPackaging ?? []) map.set(line.id, line);
+    return [...map.values()];
+  }, [preview]);
+
+  const rawLines: ProdLine[] = (preview?.requirements ?? []).filter(
+    (line) => line.kind === 'raw_material'
+  );
+  const activePackaging = allPackaging.filter((line) => packState(line.id) !== 'excluded');
+  const { pieces } = packagingTotals(activePackaging);
+  const rawShortageCount = rawLines.filter((line) => line.sufficient === false).length;
+  const packShortageCount = activePackaging.filter((line) => line.sufficient === false).length;
+  /** حجم الطلبية (الكمية المخططة) — الحجم اللي بيتسعّر منه الربح */
+  const orderSize = Number(preview?.plannedQuantity ?? 0) || 0;
+  const materialCost = Number(preview?.rawMaterialsCost ?? 0) || 0;
+  const packagingCost = Number(preview?.packagingCost ?? 0) || 0;
+  const totalCost =
+    Number(preview?.totalCost ?? 0) || materialCost + packagingCost;
+  const currency = getProgramCurrencySymbol();
+  /** كميات النواقص: بدون كسور لو صحيحة */
+  const fmtShortage = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 3);
+
+  /** المنتج المختار — منه وزن القطعة (حجم العبوة) وسعر البيع المسجّل */
+  const selectedProduct = useMemo(
+    () => products.find((p) => p.id === productId) || null,
+    [products, productId]
+  );
+  const pieceWeight = Number(selectedProduct?.packageSize) || 0;
+  const pieceWeightUnit = selectedProduct?.packageUnitId
+    ? unitSymbols[selectedProduct.packageUnitId] || ''
+    : '';
+
+  // سعر البيع يبدأ من سعر المنتج المسجّل (تجزئة) ويظل قابلًا للتعديل للمحاكاة.
+  // مربوط بالمنتج: عند تغيير المنتج يرجع تلقائيًا لسعره المسجّل.
+  const retailPrice = Number(selectedProduct?.retailPrice);
+  const defaultSellPrice =
+    Number.isFinite(retailPrice) && retailPrice > 0 ? String(retailPrice) : '';
+  const sellPrice =
+    sellPriceOverride && sellPriceOverride.productId === productId
+      ? sellPriceOverride.value
+      : defaultSellPrice;
+  const setSellPrice = (value: string) => setSellPriceOverride({ productId, value });
+
+  /* التبويبات — نفس نظام الموردين والمواد الخام */
+  const qtyOk = (parseLocalizedNumber(plannedQuantity) || 0) > 0;
+  const orderRequired = sectionId
+    ? [!!productId, qtyOk]
+    : [!!section, !!productId, qtyOk];
+  const tabs: FormTab[] = [
+    { id: 'order', label: 'بيانات الأمر والمواعيد', icon: Factory, required: orderRequired },
+    { id: 'plan', label: 'الخطة والتوفر', icon: Layers, required: [] },
+    { id: 'pricing', label: 'التسعير والربح', icon: Coins, required: [] },
+  ];
+  const TAB_META: Record<'order' | 'plan' | 'pricing', { sub: string }> = {
+    order: { sub: 'المنتج والكمية والمواعيد' },
+    plan: { sub: 'المكوّنات والتوفر والنواقص' },
+    pricing: { sub: 'تكلفة الطلبية والربح المتوقع' },
+  };
+  const currentTab = tabs.find((t) => t.id === activeTab);
+  const totalRequired = orderRequired.length;
+  const doneRequired = orderRequired.filter(Boolean).length;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!productId) {
+      setActiveTab('order');
+      toast.warning('بيانات ناقصة', 'اختر المنتج المراد تصنيعه');
+      return;
+    }
+    if (parseLocalizedNumber(plannedQuantity) <= 0) {
+      setActiveTab('order');
+      toast.warning('بيانات ناقصة', 'الكمية المخططة يجب أن تكون أكبر من صفر');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(isEdit ? `/api/production-batches/${id}` : '/api/production-batches', {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          section: activeSection,
+          productId,
+          plannedQuantity,
+          formulaVersionId: formulaVersionId || undefined,
+          excludedPackagingIds,
+          reservedPackagingIds,
+          plannedStartDate: plannedStartDate || undefined,
+          plannedEndDate: plannedEndDate || undefined,
+          consumptionWarehouseId: consumptionWarehouseId || undefined,
+          outputWarehouseId: outputWarehouseId || undefined,
+          notes: notes || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (json?.success) {
+        toast.success(isEdit ? 'تم الحفظ' : 'تم الإنشاء', json.message || 'تم حفظ دفعة التصنيع');
+        const newId = isEdit ? id : json.data?.id;
+        router.push(newId ? `${base}/production/${newId}` : `${base}/production`);
+      } else {
+        toast.error('فشل الحفظ', json?.error || 'حدث خطأ أثناء حفظ دفعة التصنيع');
+      }
+    } catch {
+      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div data-section="production" className="form-tinted prod-shell" style={moduleCssVars('production')}>
+      <PageHeader
+        icon={<Factory />}
+        title={isEdit ? 'تعديل أمر التصنيع' : 'أمر إنتاج جديد'}
+        subtitle={isEdit ? 'تحديث الكميات والمواعيد المخططة' : 'إنشاء دفعة تصنيع جديدة'}
+        actions={
+          <ButtonLink variant="back" href={isEdit ? `${base}/production/${id}` : `${base}/production`} >
+            <ArrowRight size={18} />
+            رجوع
+          </ButtonLink>
+        }
+      />
+
+      {loading ? (
+        <CardShell className="card-body text-center py-16 font-bold text-[color:var(--c-slate-500)]">
+          جاري التحميل...
+        </CardShell>
+      ) : (
+        <FormPage
+          onSubmit={submit}
+          grid={false}
+          above={
+            <>
+              <FormTabs
+                tabs={tabs}
+                active={activeTab}
+                onChange={(id) => setActiveTab(id as 'order' | 'plan' | 'pricing')}
+              />
+
+              {preview && preview.shortages.length > 0 ? (
+            <ProdAlert tone="warn" icon={<AlertTriangle size={18} />}>
+              <b>نواقص لازم توفيرها قبل بدء التصنيع ({preview.shortages.length} صنف)</b>
+              <div className="prod-short-list">
+                {preview.shortages.map((line) => {
+                  const shortageQty = Math.max(
+                    0,
+                    (Number(line.requiredQty) || 0) - (Number(line.available) || 0)
+                  );
+                  return (
+                    <span className="prod-short-item" key={`short-${line.kind}-${line.id}`}>
+                      {line.name}
+                      {line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}
+                      ينقص <b>{fmtShortage(shortageQty)}</b>
+                    </span>
+                  );
+                })}
+              </div>
+                </ProdAlert>
+              ) : null}
+            </>
+          }
+          title={currentTab?.label ?? 'بيانات الأمر'}
+            subtitle={
+              activeTab === 'plan' && preview
+                ? `التركيبة: ${preview.formulaName}`
+                : TAB_META[activeTab].sub
+            }
+            icon={currentTab?.icon}
+            progress={
+              <FormProgress done={doneRequired} total={totalRequired} />
+            }
+            footer={
+              <FormFooter align="start">
+                <HeaderActionButton
+                  label={saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إنشاء أمر التصنيع'}
+                  icon={saving ? <span className="loading-spinner w-4 h-4" /> : <Save size={20} />}
+                  color={SC}
+                  colorLight={SC_LIGHT}
+                  index={0}
+                  type="submit"
+                  disabled={saving}
+                />
+                <HeaderActionButton
+                  label="إلغاء"
+                  icon={<X size={20} />}
+                  color={PFV_COLORS.red600}
+                  colorLight={PFV_COLORS.red100}
+                  index={1}
+                  href={`${base}/production`}
+                />
+              </FormFooter>
+            }
+          >
+            {activeTab === 'order' && (
+              <div className="form-grid-2">
+                {!sectionId && (
+                  <Field label={<><FieldIcon><LayoutGrid size={15} /></FieldIcon>القسم</>} required htmlFor="section">
+                    <Select
+                      options={[
+                        { value: 'perfumes', label: 'قسم العطور' },
+                        { value: 'cosmetics', label: 'قسم التجميل' },
+                        { value: 'detergents', label: 'قسم المنظفات' },
+                      ]}
+                      value={section}
+                      onChange={(v) => setSection(v as SectionId)}
+                    />
+                  </Field>
+                )}
+                <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} required htmlFor="productId">
+                  <Select
+                    placeholder="اختر المنتج"
+                    options={products.map((product) => ({
+                      value: product.id,
+                      label: `${getLocalizedName(product.name)}${product.code ? ` — ${product.code}` : ''}`,
+                    }))}
+                    value={productId}
+                    onChange={setProductId}
+                    searchable
+                    searchPlaceholder="ابحث باسم المنتج..."
+                  />
+                </Field>
+                {productId && formulaVersions.length > 0 && (
+                  <Field
+                    label={<><FieldIcon><Layers size={15} /></FieldIcon>نسخة التركيبة</>}
+                    htmlFor="formulaVersionId"
+                  >
+                    <Select
+                      placeholder="أحدث نسخة"
+                      options={formulaVersions.map((v) => ({
+                        value: v.id,
+                        label: `نسخة ${v.version}${v.changeReason ? ` — ${v.changeReason}` : ''}`,
+                      }))}
+                      value={formulaVersionId}
+                      onChange={setFormulaVersionId}
+                    />
+                  </Field>
+                )}
+                <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>الكمية المخططة</>} required htmlFor="plannedQuantity">
+                  <NumberField
+                    id="plannedQuantity"
+                    value={plannedQuantity}
+                    onChange={setPlannedQuantity}
+                  />
+                </Field>
+                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
+                  <DateTimePicker
+                    id="plannedStartDate"
+                    value={plannedStartDate}
+                    onChange={setPlannedStartDate}
+                    ariaLabel="تاريخ البدء المخطط"
+                  />
+                </Field>
+                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} htmlFor="plannedEndDate">
+                  <DateTimePicker
+                    id="plannedEndDate"
+                    value={plannedEndDate}
+                    onChange={setPlannedEndDate}
+                    ariaLabel="تاريخ الانتهاء المخطط"
+                  />
+                </Field>
+                <WarehouseSelect
+                  label="مستودع استهلاك الخامات"
+                  placeholder="أكبر مستودع يحمل الصنف (تلقائي)"
+                  value={consumptionWarehouseId}
+                  onChange={setConsumptionWarehouseId}
+                  options={warehouseOptions}
+                  hint="تُخصم منه خامات التصنيع عند الإكمال."
+                />
+                <WarehouseSelect
+                  label="مستودع المنتج النهائي"
+                  placeholder="الافتراضي (المستودع الرئيسي)"
+                  value={outputWarehouseId}
+                  onChange={setOutputWarehouseId}
+                  options={warehouseOptions}
+                  hint="يُضاف إليه المنتج بعد اكتمال التصنيع."
+                />
+                <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات</>} htmlFor="notes" className="sm:col-span-2">
+                  <Textarea
+                    bare
+                    id="notes"
+                    className="min-h-[var(--p-px-100)]"
+                    value={notes}
+                    onChange={setNotes}
+                  />
+                </Field>
+              </div>
+            )}
+
+            {activeTab === 'plan' && (
+              previewLoading ? (
+                <div className="py-8 text-center font-bold text-[color:var(--c-slate-500)]">جاري حساب خطة الإنتاج...</div>
+              ) : previewError ? (
+                <div className="flex items-center gap-2 dsr-control border border-[color:var(--c-amber-200)] bg-[color:var(--c-amber-50)] px-4 py-3 font-bold text-[color:var(--c-amber-800)]">
+                  <AlertTriangle size={18} />
+                  {previewError}
+                </div>
+              ) : preview ? (
+                <>
+                  <div className="prod-plan-meta">
+                    <span className="prod-chip">
+                      معامل التحجيم: <b>{formatNumber(Number(preview.scale))}</b>
+                    </span>
+                    <RMStatusPill
+                      bg={preview.status === 'ready' ? PFV_COLORS.green600 : PFV_COLORS.red600}
+                      border={preview.status === 'ready' ? PFV_COLORS.green700 : PFV_COLORS.red700}
+                    >
+                      {preview.status === 'ready' ? 'جاهز للتصنيع' : `ناقص ${preview.shortages.length} صنف`}
+                    </RMStatusPill>
+                  </div>
+
+                  {rawLines.length > 0 && (
+                    <ProdBlock
+                      title="الخامات"
+                      count={rawLines.length}
+                      icon={<Beaker size={15} />}
+                      note={
+                        rawShortageCount > 0
+                          ? `${rawShortageCount} صنف ناقص`
+                          : 'كل الخامات متوفرة'
+                      }
+                    >
+                      <ProdTable minWidth={980} label="بيان الخامات">
+                        <THead>
+                          <TR>
+                            <TH className="rm-col-text">المادة الخام</TH>
+                            <TH>المطلوب</TH>
+                            <TH>المتاح</TH>
+                            <TH>الفائض</TH>
+                            <TH>الناقص</TH>
+                            <TH>التغطية</TH>
+                            <TH>الحالة</TH>
+                            <TH>التكلفة</TH>
+                          </TR>
+                        </THead>
+                        <TBody>
+                          {rawLines.map((line) => {
+                            const required = Number(line.requiredQty) || 0;
+                            const available = Number(line.available) || 0;
+                            const shortageQty = Math.max(0, required - available);
+                            const surplusQty = Number(line.surplusQty) || 0;
+                            return (
+                              <TR key={`raw-${line.id}`}>
+                                <TD className="rm-col-text">
+                                  <ProdItem name={line.name} code={line.code} image={line.image} />
+                                </TD>
+                                <TD>
+                                  <span className="inline-flex items-center gap-1">
+                                    <span className="prod-num">{formatNumber(required)}</span>
+                                    {line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}
+                                  </span>
+                                </TD>
+                                <TD>
+                                  <span className="prod-num">{formatNumber(available)}</span>
+                                  <ProdWarehouseChips
+                                    stocks={line.warehouseStocks}
+                                    format={formatNumber}
+                                  />
+                                </TD>
+                                <TD>
+                                  {surplusQty > 0 ? (
+                                    <span className="prod-num text-[color:var(--c-emerald-700)]">
+                                      {formatNumber(surplusQty)}
+                                    </span>
+                                  ) : (
+                                    <span className="prod-empty-cell">—</span>
+                                  )}
+                                </TD>
+                                <TD>
+                                  {shortageQty > 0 ? (
+                                    <span className="prod-num text-[color:var(--c-red-600)]">
+                                      {formatNumber(shortageQty)}
+                                    </span>
+                                  ) : (
+                                    <span className="prod-empty-cell">—</span>
+                                  )}
+                                </TD>
+                                <TD>
+                                  <ProdCoverage required={required} available={available} />
+                                </TD>
+                                <TD>
+                                  {line.sufficient !== false ? (
+                                    <RMStatusPill bg={PFV_COLORS.green600} border={PFV_COLORS.green700}>
+                                      متوفر
+                                    </RMStatusPill>
+                                  ) : line.optional ? (
+                                    <RMStatusPill bg={PFV_COLORS.amber500} border={PFV_COLORS.amber600}>
+                                      اختياري
+                                    </RMStatusPill>
+                                  ) : (
+                                    <RMStatusPill bg={PFV_COLORS.red600} border={PFV_COLORS.red700}>
+                                      ناقص
+                                    </RMStatusPill>
+                                  )}
+                                </TD>
+                                <TD>
+                                  <RMMoney value={line.cost ?? 0} />
+                                </TD>
+                              </TR>
+                            );
+                          })}
+                        </TBody>
+                      </ProdTable>
+                    </ProdBlock>
+                  )}
+
+                  {allPackaging.length > 0 && (
+                    <ProdBlock
+                      title="العبوات"
+                      count={allPackaging.length}
+                      icon={<Package size={15} />}
+                      note={
+                        packShortageCount > 0
+                          ? `${packShortageCount} عبوة ناقصة · حدّد حالة كل عبوة`
+                          : 'حدّد حالة كل عبوة: مستخدمة · محجوزة · مستبعدة'
+                      }
+                    >
+                      <ProdTable minWidth={880} label="بيان العبوات">
+                        <THead>
+                          <TR>
+                            <TH className="rm-col-text">العبوة</TH>
+                            <TH>المطلوب</TH>
+                            <TH>المتاح</TH>
+                            <TH>الناقص</TH>
+                            <TH>التغطية</TH>
+                            <TH>الحالة في الدفعة</TH>
+                          </TR>
+                        </THead>
+                        <TBody>
+                          {allPackaging.map((line) => {
+                            const required = Number(line.requiredQty) || 0;
+                            const available = Number(line.available) || 0;
+                            const shortageQty = Math.max(0, required - available);
+                            const state = packState(line.id);
+                            const meta = [
+                              line.capacity && Number(line.capacity) > 0
+                                ? `${formatNumber(Number(line.capacity))}${
+                                    line.capacityUnit ? ` ${line.capacityUnit}` : ''
+                                  }`
+                                : '',
+                              line.material || '',
+                              line.dimensions || '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ');
+                            return (
+                              <TR
+                                key={`pkg-${line.id}`}
+                                
+                               className="pfv-auto-2" style={{ ['--pfv-dyn-2' as string]: state === 'excluded' ? 0.72 : 1 }}>
+                                <TD className="rm-col-text">
+                                  <ProdItem
+                                    name={line.name}
+                                    code={line.code}
+                                    image={line.image}
+                                    meta={meta}
+                                  />
+                                </TD>
+                                <TD>
+                                  <span className="prod-num">{formatNumber(required)}</span>
+                                </TD>
+                                <TD>
+                                  <span className="prod-num">{formatNumber(available)}</span>
+                                </TD>
+                                <TD>
+                                  {shortageQty > 0 ? (
+                                    <span className="prod-num text-[color:var(--c-red-600)]">
+                                      {formatNumber(shortageQty)}
+                                    </span>
+                                  ) : (
+                                    <span className="prod-empty-cell">—</span>
+                                  )}
+                                </TD>
+                                <TD>
+                                  <ProdCoverage required={required} available={available} />
+                                </TD>
+                                <TD>
+                                  <PackStateControl
+                                    value={state}
+                                    onChange={(next) => setPackagingState(line.id, next)}
+                                  />
+                                </TD>
+                              </TR>
+                            );
+                          })}
+                        </TBody>
+                      </ProdTable>
+                    </ProdBlock>
+                  )}
+
+                  {preview.status === 'ready' && (
+                    <ProdAlert tone="success" icon={<CheckCircle2 size={18} />}>
+                      جميع المكوّنات متوفرة — سيتم إنشاء الأمر بحالة «جاهز للبدء».
+                    </ProdAlert>
+                  )}
+                </>
+              ) : (
+                <ProdEmpty
+                  icon={<Layers size={26} />}
+                  title="اختار المنتج والكمية الأول"
+                  hint="هيتحسب تلقائيًا توفر الخامات والعبوات المطلوبة."
+                />
+              )
+            )}
+
+            {activeTab === 'pricing' && (
+              previewLoading ? (
+                <div className="py-8 text-center font-bold text-[color:var(--c-slate-500)]">جاري حساب التكلفة والربح...</div>
+              ) : previewError ? (
+                <div className="flex items-center gap-2 dsr-control border border-[color:var(--c-amber-200)] bg-[color:var(--c-amber-50)] px-4 py-3 font-bold text-[color:var(--c-amber-800)]">
+                  <AlertTriangle size={18} />
+                  {previewError}
+                </div>
+              ) : preview ? (
+                <ProdPricing
+                  batchSize={orderSize}
+                  batchUnit={preview.unit}
+                  pieceCount={pieces}
+                  pieceWeight={pieceWeight}
+                  pieceWeightUnit={pieceWeightUnit}
+                  materialCost={materialCost}
+                  packagingCost={packagingCost}
+                  totalCost={totalCost}
+                  sellPrice={sellPrice}
+                  onSellPriceChange={setSellPrice}
+                  format={formatNumber}
+                  currency={currency}
+                />
+              ) : (
+                <ProdEmpty
+                  icon={<Coins size={26} />}
+                  title="محتاج بيانات الطلبية الأول"
+                  hint="اختار المنتج والكمية عشان نحسب تكلفة الطلبية والربح المتوقع."
+                />
+              )
+            )}
+        </FormPage>
+      )}
+    </div>
+  );
+}

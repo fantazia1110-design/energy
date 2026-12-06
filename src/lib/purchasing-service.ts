@@ -1,0 +1,1128 @@
+/**
+ * خدمة المشتريات والاستلام — أوامر الشراء، الاستلام (GRN)، تحديث المخزون
+ * وسجل الأسعار ومتوسط التكلفة، حساب المورد ومدفوعاته. كل الحركات في معاملة واحدة.
+ */
+import { eq, and, desc, sql, inArray } from 'drizzle-orm';
+import { v4 as uuidv4 } from 'uuid';
+import {
+  purchaseOrders,
+  purchaseOrderLines,
+  goodsReceipts,
+  goodsReceiptLines,
+  supplierAccountMovements,
+  supplierPayments,
+  suppliers,
+  rawMaterials,
+  rawMaterialPrices,
+  packagingItems,
+  products,
+  units,
+  currencies,
+  warehouses,
+} from '@/db/schema';
+import { add, dec, div, mul, sub, toFixed, gt, gte, isZero, type Dec } from './decimal';
+import { maxFromNumbers, seqNumberFor } from './seq-number';
+import { moveStock } from './inventory-service';
+import { methodAccountKey, postEntry } from './accounting-service';
+import type { DbClient, DbExecutor } from './server-db';
+import { DEFAULT_CURRENCY_CODE } from './currencies';
+
+export type PurchaseItemType = 'raw_material' | 'packaging' | 'product';
+
+export class PurchaseError extends Error {
+  status = 400;
+  details?: unknown;
+  constructor(message: string, details?: unknown) {
+    super(message);
+    this.name = 'PurchaseError';
+    this.details = details;
+    // بعض الاستدعاءات تمرّر { status: 404 } كتفاصيل — نرفع الحالة الصحيحة للاستجابة.
+    if (details && typeof details === 'object' && 'status' in details) {
+      const status = Number((details as { status?: unknown }).status);
+      if (Number.isInteger(status) && status >= 400 && status <= 599) this.status = status;
+    }
+  }
+}
+
+const ITEM_LABELS: Record<PurchaseItemType, string> = {
+  raw_material: 'المادة الخام',
+  packaging: 'صنف التعبئة',
+  product: 'المنتج',
+};
+
+function normalizeItemType(value: unknown): PurchaseItemType {
+  if (value === 'raw_material' || value === 'packaging' || value === 'product') return value;
+  throw new PurchaseError('نوع الصنف غير معروف (raw_material / packaging / product)');
+}
+
+function localizedName(name: unknown): string {
+  if (!name) return 'بدون اسم';
+  if (typeof name === 'string') return name;
+  if (typeof name === 'object') {
+    const n = name as { ar?: string; en?: string };
+    return n.ar || n.en || 'بدون اسم';
+  }
+  return 'بدون اسم';
+}
+
+async function loadItem(tx: DbExecutor, itemType: PurchaseItemType, itemId: string) {
+  if (itemType === 'raw_material') {
+    const [row] = await (tx as DbExecutor)
+      .select()
+      .from(rawMaterials)
+      .where(eq(rawMaterials.id, itemId))
+      .limit(1);
+    return row ?? null;
+  }
+  if (itemType === 'packaging') {
+    const [row] = await (tx as DbExecutor)
+      .select()
+      .from(packagingItems)
+      .where(eq(packagingItems.id, itemId))
+      .limit(1);
+    return row ?? null;
+  }
+  const [row] = await (tx as DbExecutor)
+    .select()
+    .from(products)
+    .where(eq(products.id, itemId))
+    .limit(1);
+  return row ?? null;
+}
+
+/** المتوسط المرجّح المتحرك: (كمية قديمة×تكلفة قديمة + كمية واردة×سعر) ÷ الإجمالي */
+function movingAverage(oldQty: Dec, oldAvg: Dec, inQty: Dec, inPrice: Dec): Dec {
+  const totalQty = add(oldQty, inQty);
+  if (!gt(totalQty, 0)) return oldAvg;
+  return div(add(mul(oldQty, oldAvg), mul(inQty, inPrice)), totalQty);
+}
+
+/* ============================================================
+   أوامر الشراء
+   ============================================================ */
+
+export interface PurchaseLineInput {
+  itemType: PurchaseItemType | string;
+  itemId: string;
+  unitId?: string | null;
+  quantity: string | number;
+  unitPrice: string | number;
+  discountAmount?: string | number;
+  notes?: string | null;
+}
+
+export interface CreatePurchaseOrderParams {
+  supplierId: string;
+  section?: string | null;
+  orderDate?: string | null;
+  expectedDate?: string | null;
+  discountAmount?: string | number;
+  taxAmount?: string | number;
+  notes?: string | null;
+  organizationId?: string | null;
+  createdBy?: string | null;
+  /** رقم الأمر — اتركه فارغًا (أو لا تُرسله) للترقيم التلقائي PO-YYYY-NNNN */
+  poNumber?: string | null;
+  // Phase 1d: عملة العملية (اختيارية — الافتراضي من جدول isDefault، ولا تخمين EGP مسبق إن غاب الأساس).
+  currencyCode?: string | null;
+  lines: PurchaseLineInput[];
+}
+
+/**
+ * Phase 1d: تثبيت عملة العملية + سعر الصرف وقت الإنشاء (لا إعادة تقييم لاحقًا).
+ * تحقق من وجود العملة ونشاطها وسعرها — مرفوض عند التثبيت المخالف. لا تحويل صامت.
+ */
+export async function loadPinnedCurrency(tx: DbExecutor, requested?: string | null) {
+  const rows = await (tx as DbExecutor).select().from(currencies);
+  const norm = (c?: string | null) => String(c || '').trim().toUpperCase();
+  const baseRow = rows.find((r) => r.isDefault) || rows.find((r) => norm(r.code) === DEFAULT_CURRENCY_CODE);
+  const base = baseRow ? norm(baseRow.code) : DEFAULT_CURRENCY_CODE;
+  const code = norm(requested) || base;
+  const row = rows.find((r) => norm(r.code) === code);
+  if (!requested && !row) return { currency_code: code, base_currency_code: base, exchange_rate: null as string | null };
+  if (!row) throw new PurchaseError(`عملة غير موجودة: ${code}`, { status: 400 });
+  if (!row.isActive) throw new PurchaseError(`عملة غير نشطة: ${code}`, { status: 400 });
+  const rate = String((row as { rate?: unknown }).rate ?? '1');
+  if (!Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new PurchaseError(`سعر صرف غير صالح: ${code}`, { status: 400 });
+  return { currency_code: code, base_currency_code: base, exchange_rate: code === base ? '1' : rate };
+}
+
+export async function createPurchaseOrder(tx: DbExecutor, params: CreatePurchaseOrderParams) {
+  if (!params.supplierId) throw new PurchaseError('المورد مطلوب');
+  const lines = Array.isArray(params.lines) ? params.lines : [];
+  if (lines.length === 0) throw new PurchaseError('يجب إضافة بند واحد على الأقل');
+
+  const [supplier] = await (tx as DbExecutor)
+    .select()
+    .from(suppliers)
+    .where(eq(suppliers.id, params.supplierId))
+    .limit(1);
+  if (!supplier) throw new PurchaseError('المورد غير موجود', { status: 404 });
+
+  const now = new Date();
+  const prepared: Array<{
+    itemType: PurchaseItemType;
+    itemId: string;
+    unitId: string | null;
+    quantity: Dec;
+    unitPrice: Dec;
+    discount: Dec;
+    lineTotal: Dec;
+    notes: string | null;
+  }> = [];
+
+  for (const [index, line] of lines.entries()) {
+    const itemType = normalizeItemType(line.itemType);
+    if (!line.itemId) throw new PurchaseError(`البند رقم ${index + 1}: الصنف مطلوب`);
+    const item = await loadItem(tx, itemType, line.itemId);
+    if (!item) throw new PurchaseError(`البند رقم ${index + 1}: ${ITEM_LABELS[itemType]} غير موجود`);
+
+    const quantity = dec(line.quantity);
+    if (!gt(quantity, 0)) throw new PurchaseError(`البند رقم ${index + 1}: الكمية يجب أن تكون أكبر من صفر`);
+    const unitPrice = dec(line.unitPrice);
+    if (gt(unitPrice, 0) === false && unitPrice < 0n) {
+      throw new PurchaseError(`البند رقم ${index + 1}: السعر لا يمكن أن يكون سالباً`);
+    }
+    const discount = dec(line.discountAmount ?? '0');
+    const lineTotal = sub(mul(quantity, unitPrice), discount);
+    if (lineTotal < 0n) throw new PurchaseError(`البند رقم ${index + 1}: إجمالي البند سالب`);
+
+    prepared.push({
+      itemType,
+      itemId: line.itemId,
+      unitId: line.unitId || null,
+      quantity,
+      unitPrice,
+      discount,
+      lineTotal,
+      notes: line.notes?.trim() || null,
+    });
+  }
+
+  const subtotal = prepared.reduce<bigint>((s, l) => s + l.lineTotal, 0n);
+  const orderDiscount = dec(params.discountAmount ?? '0');
+  const tax = dec(params.taxAmount ?? '0');
+  // الخصم على الأمر لا يتجاوز المجموع الفرعي — بدون هذا الحارس اختلف الإجمالي المحفوظ عن المعاينة المعروضة.
+  if (gt(orderDiscount, subtotal)) throw new PurchaseError('خصم على الأمر أكبر من المجموع الفرعي');
+  const total = add(sub(subtotal, orderDiscount), tax);
+  if (total < 0n) throw new PurchaseError('إجمالي أمر الشراء لا يمكن أن يكون سالباً');
+
+  /* رقم الأمر: المكتوب يدويًا (بعد فحص التكرار) أو تلقائي PO-YYYY-NNNN من الأكبر الحالي */
+  const requestedPo = String(params.poNumber ?? '').trim();
+  let poNumber: string;
+  if (requestedPo) {
+    if (requestedPo.length > 50) {
+      throw new PurchaseError('رقم الأمر طويل جدًا — الحد الأقصى 50 حرفًا');
+    }
+    const [existing] = await (tx as DbExecutor)
+      .select({ id: purchaseOrders.id })
+      .from(purchaseOrders)
+      .where(eq(purchaseOrders.poNumber, requestedPo))
+      .limit(1);
+    if (existing) {
+      throw new PurchaseError(`رقم الأمر «${requestedPo}» مستخدم بالفعل — اختر رقمًا آخر أو اتركه فارغًا للترقيم التلقائي`);
+    }
+    poNumber = requestedPo;
+  } else {
+    await (tx as DbExecutor).execute(sql`select pg_advisory_xact_lock(hashtext('doc-number:po'))`);
+    const countResult = await (tx as DbExecutor)
+      .select({ poNumber: purchaseOrders.poNumber })
+      .from(purchaseOrders)
+      .where(sql`${purchaseOrders.poNumber} LIKE ${`PO-${now.getFullYear()}-%`}`);
+    poNumber = seqNumberFor('PO', now, maxFromNumbers(countResult.map((r) => r.poNumber), 'PO', now.getFullYear()));
+  }
+
+  const poId = uuidv4();
+  // Phase 1d: تثبيت عملة أمر الشراء وقت إنشائه.
+  const poPin = await loadPinnedCurrency(tx, params.currencyCode);
+  const [po] = await (tx as DbExecutor)
+    .insert(purchaseOrders)
+    .values({
+      id: poId,
+      organizationId: params.organizationId || null,
+      section: params.section || null,
+      poNumber,
+      supplierId: params.supplierId,
+      orderDate: params.orderDate ? new Date(params.orderDate) : now,
+      expectedDate: params.expectedDate ? new Date(params.expectedDate) : null,
+      status: 'draft',
+      subtotal: toFixed(subtotal, 2),
+      discountAmount: toFixed(orderDiscount, 2),
+      taxAmount: toFixed(tax, 2),
+      total: toFixed(total, 2),
+      paidAmount: '0',
+      currencyCode: poPin.currency_code,
+      baseCurrencyCode: poPin.base_currency_code,
+      exchangeRate: poPin.exchange_rate,
+      notes: params.notes || null,
+      createdBy: params.createdBy || null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
+
+  await (tx as DbExecutor).insert(purchaseOrderLines).values(
+    prepared.map((l) => ({
+      id: uuidv4(),
+      poId,
+      itemType: l.itemType,
+      itemId: l.itemId,
+      unitId: l.unitId,
+      quantity: toFixed(l.quantity, 4),
+      unitPrice: toFixed(l.unitPrice, 4),
+      discountAmount: toFixed(l.discount, 2),
+      lineTotal: toFixed(l.lineTotal, 2),
+      receivedQuantity: '0',
+      notes: l.notes,
+      createdAt: now,
+    }))
+  );
+
+  return po;
+}
+
+export async function approvePurchaseOrder(tx: DbExecutor, poId: string) {
+  const [po] = await (tx as DbExecutor)
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .for('update')
+    .limit(1);
+  if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+  if (po.status === 'cancelled') throw new PurchaseError('أمر الشراء ملغى');
+  if (po.status === 'received') throw new PurchaseError('أمر الشراء مستلم بالكامل');
+  const [updated] = await (tx as DbExecutor)
+    .update(purchaseOrders)
+    .set({ status: 'approved', updatedAt: new Date() })
+    .where(eq(purchaseOrders.id, poId))
+    .returning();
+  return updated;
+}
+
+export async function cancelPurchaseOrder(tx: DbExecutor, poId: string) {
+  const [po] = await (tx as DbExecutor)
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .for('update')
+    .limit(1);
+  if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+  if (po.status === 'received' || po.status === 'partial') {
+    throw new PurchaseError('لا يمكن إلغاء أمر شراء تم استلامه جزئياً أو كلياً');
+  }
+  if (po.status === 'cancelled') return po;
+  const [updated] = await (tx as DbExecutor)
+    .update(purchaseOrders)
+    .set({ status: 'cancelled', updatedAt: new Date() })
+    .where(eq(purchaseOrders.id, poId))
+    .returning();
+  return updated;
+}
+
+/* ============================================================
+   الاستلام (GRN)
+   ============================================================ */
+
+export interface ReceiptLineInput {
+  poLineId?: string | null;
+  itemType: PurchaseItemType | string;
+  itemId: string;
+  unitId?: string | null;
+  quantity: string | number;
+  unitPrice: string | number;
+  batchNumber?: string | null;
+  expiryDate?: string | null;
+  notes?: string | null;
+}
+
+export interface ReceiveGoodsParams {
+  supplierId?: string | null;
+  poId?: string | null;
+  section?: string | null;
+  receiptDate?: string | null;
+  isCredit?: boolean;
+  notes?: string | null;
+  organizationId?: string | null;
+  createdBy?: string | null;
+  // Phase 1d: عملة الاستلام (اختيارية — الافتراضي من isDefault).
+  currencyCode?: string | null;
+  /** المستودع الذي تُستلم فيه الأصناف (اختياري — الافتراضي: المستودع الافتراضي) */
+  warehouseId?: string | null;
+  lines: ReceiptLineInput[];
+}
+
+export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams) {
+  const lines = Array.isArray(params.lines) ? params.lines : [];
+  if (lines.length === 0) throw new PurchaseError('يجب إضافة بند استلام واحد على الأقل');
+
+  let po: typeof purchaseOrders.$inferSelect | undefined;
+  if (params.poId) {
+    [po] = await (tx as DbExecutor)
+      .select()
+      .from(purchaseOrders)
+      .where(eq(purchaseOrders.id, params.poId))
+      .for('update')
+      .limit(1);
+    if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+    if (po.status === 'cancelled') throw new PurchaseError('أمر الشراء ملغى');
+    if (po.status === 'received') throw new PurchaseError('أمر الشراء مستلم بالكامل');
+    // G4: الاستلام المرتبط بأمر شراء يشترط الاعتماد. الاستلام المباشر (بدون poId) مسموح كحالة موثقة.
+    if (po.status === 'draft') throw new PurchaseError('يجب اعتماد أمر الشراء قبل الاستلام');
+  }
+
+  const supplierId = params.supplierId || po?.supplierId;
+  if (!supplierId) throw new PurchaseError('المورد مطلوب');
+
+  const [supplier] = await (tx as DbExecutor)
+    .select()
+    .from(suppliers)
+    .where(eq(suppliers.id, supplierId))
+    .for('update')
+    .limit(1);
+  if (!supplier) throw new PurchaseError('المورد غير موجود', { status: 404 });
+
+  const warehouseId = params.warehouseId?.trim() || null;
+  if (warehouseId) {
+    const [wh] = await (tx as DbExecutor)
+      .select({ id: warehouses.id, isActive: warehouses.isActive })
+      .from(warehouses)
+      .where(eq(warehouses.id, warehouseId))
+      .limit(1);
+    if (!wh) throw new PurchaseError('المستودع المحدد غير موجود', { status: 404 });
+    if (!wh.isActive) throw new PurchaseError('المستودع المحدد غير مفعّل');
+  }
+
+  const now = new Date();
+  const receiptId = uuidv4();
+  const prepared: Array<{
+    poLineId: string | null;
+    itemType: PurchaseItemType;
+    itemId: string;
+    unitId: string | null;
+    quantity: Dec;
+    unitPrice: Dec;
+    lineTotal: Dec;
+    batchNumber: string | null;
+    expiryDate: Date | null;
+    notes: string | null;
+  }> = [];
+
+  for (const [index, line] of lines.entries()) {
+    const itemType = normalizeItemType(line.itemType);
+    if (!line.itemId) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: الصنف مطلوب`);
+    // ربط بند الاستلام ببند أمر شراء: يجب أن يتبع نفس أمر الشراء المطلوب وأن يطابق الصنف والنوع،
+    // وإلا أمكن رفع receivedQuantity لأمر آخر (Corruption silently).
+    if (line.poLineId) {
+      if (!po) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: ربط بند بأمر شراء يتطلب poId`);
+      const [poLine] = await (tx as DbExecutor)
+        .select()
+        .from(purchaseOrderLines)
+        .where(eq(purchaseOrderLines.id, line.poLineId))
+        .limit(1);
+      if (!poLine) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: بند أمر الشراء غير موجود`);
+      if (poLine.poId !== po.id) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: بند أمر الشراء يتبع أمرًا آخر`);
+      if (String(poLine.itemId) !== String(line.itemId)) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: الصنف لا يطابق بند أمر الشراء`);
+      if (String(poLine.itemType) !== String(itemType)) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: نوع الصنف لا يطابق بند أمر الشراء`);
+      // سقف الاستلام: لا يُقبل أكثر من المتبقي في بند أمر الشراء.
+      // بدون هذا الحارس كان الاستلام الزائد يُقبل بصمت (مخزون زائد + متوسط تكلفة خاطئ + رصيد مورد خاطئ).
+      const alreadyReceived = dec(poLine.receivedQuantity);
+      const remainingQty = sub(dec(poLine.quantity), alreadyReceived);
+      const requestedQty = dec(line.quantity);
+      if (gt(requestedQty, remainingQty)) {
+        throw new PurchaseError(
+          `بند الاستلام رقم ${index + 1}: الكمية (${toFixed(requestedQty, 2)}) تتجاوز المتبقي في أمر الشراء (${toFixed(remainingQty, 2)})`
+        );
+      }
+    }
+    const item = await loadItem(tx, itemType, line.itemId);
+    if (!item) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: ${ITEM_LABELS[itemType]} غير موجود`);
+
+    const quantity = dec(line.quantity);
+    if (!gt(quantity, 0)) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: الكمية يجب أن تكون أكبر من صفر`);
+    const unitPrice = dec(line.unitPrice);
+    if (unitPrice < 0n) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: السعر لا يمكن أن يكون سالباً`);
+
+    // Phase 1d: منع تحويل وحدة غير متوافقة بصمت (D10). نفس العائلة → تحويل بنسبة عوامل الوحدات؛
+    // عائلة مختلفة/غير معروفة = رفض مفهوم (لا الضرب الصامت السابق).
+    if (line.unitId && (item as { unitId?: string | null }).unitId && line.unitId !== (item as { unitId: string }).unitId) {
+      const [lineUnit] = await (tx as DbExecutor).select().from(units).where(eq(units.id, line.unitId)).limit(1);
+      const [stockUnit] = await (tx as DbExecutor)
+        .select()
+        .from(units)
+        .where(eq(units.id, (item as { unitId: string }).unitId))
+        .limit(1);
+      if (!lineUnit || !stockUnit) {
+        throw new PurchaseError(`بند الاستلام رقم ${index + 1}: وحدة قياس غير معروفة — لا يمكن الاستلام.`);
+      }
+      if (String((lineUnit as { type?: unknown }).type) !== String((stockUnit as { type?: unknown }).type)) {
+        throw new PurchaseError(`بند الاستلام رقم ${index + 1}: وحدة الشراء غير متوافقة مع وحدة التخزين — لا يمكن الاستلام.`);
+      }
+    }
+
+    prepared.push({
+      poLineId: line.poLineId || null,
+      itemType,
+      itemId: line.itemId,
+      unitId: line.unitId || null,
+      quantity,
+      unitPrice,
+      lineTotal: mul(quantity, unitPrice),
+      batchNumber: line.batchNumber?.trim() || null,
+      expiryDate: line.expiryDate ? new Date(line.expiryDate) : null,
+      notes: line.notes?.trim() || null,
+    });
+  }
+
+  const total = prepared.reduce<bigint>((s, l) => s + l.lineTotal, 0n);
+
+  // تثبيت عملة الاستلام مرة واحدة (لا اختيار عشوائي ولا ثلاث قراءات متباينة).
+  const receiptPin = await loadPinnedCurrency(tx, params.currencyCode ?? (po as { currencyCode?: string | null } | undefined)?.currencyCode);
+
+  const grnRows = await (tx as DbExecutor)
+    .select({ grnNumber: goodsReceipts.grnNumber })
+    .from(goodsReceipts)
+    .where(sql`${goodsReceipts.grnNumber} LIKE ${`GRN-${now.getFullYear()}-%`}`);
+  const grnNumber = `GRN-${now.getFullYear()}-${String(maxFromNumbers(grnRows.map((r) => r.grnNumber), 'GRN', now.getFullYear()) + 1).padStart(4, '0')}`;
+
+  const [receipt] = await (tx as DbExecutor)
+    .insert(goodsReceipts)
+    .values({
+      id: receiptId,
+      organizationId: params.organizationId || po?.organizationId || null,
+      section: params.section || po?.section || null,
+      grnNumber,
+      poId: po?.id || null,
+      supplierId,
+      receiptDate: params.receiptDate ? new Date(params.receiptDate) : now,
+      status: 'posted',
+      isCredit: Boolean(params.isCredit),
+      total: toFixed(total, 2),
+      // Phase 1d: تثبيت عملة الاستلام وقت تسجيله (أو وراثة من أمر الشراء إن لم يُطلب صراحةً).
+      currencyCode: receiptPin.currency_code,
+      baseCurrencyCode: receiptPin.base_currency_code,
+      exchangeRate: receiptPin.exchange_rate,
+      warehouseId,
+      notes: params.notes || null,
+      createdBy: params.createdBy || null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
+
+  await (tx as DbExecutor).insert(goodsReceiptLines).values(
+    prepared.map((l) => ({
+      id: uuidv4(),
+      receiptId,
+      poLineId: l.poLineId,
+      itemType: l.itemType,
+      itemId: l.itemId,
+      unitId: l.unitId,
+      quantity: toFixed(l.quantity, 4),
+      unitPrice: toFixed(l.unitPrice, 4),
+      lineTotal: toFixed(l.lineTotal, 2),
+      batchNumber: l.batchNumber,
+      expiryDate: l.expiryDate ? l.expiryDate.toISOString().slice(0, 10) : null,
+      notes: l.notes,
+      createdAt: now,
+    }))
+  );
+
+  for (const line of prepared) {
+    // الرصيد الحالي ومتوسط التكلفة قبل الاستلام
+    const item = await loadItem(tx, line.itemType, line.itemId);
+    const oldQty = item ? dec(item.currentQuantity) : 0n;
+    const oldAvg = item ? dec((item as { avgCost?: string }).avgCost ?? '0') : 0n;
+
+    // زيادة المخزون (يسجّل حركة مخزون)
+    await moveStock(tx, {
+      itemType: line.itemType,
+      itemId: line.itemId,
+      delta: line.quantity,
+      movementType: 'purchase',
+      referenceType: 'goods_receipt',
+      referenceId: receiptId,
+      unitId: line.unitId,
+      warehouseId,
+      organizationId: params.organizationId || po?.organizationId || null,
+      createdBy: params.createdBy || null,
+      notes: `استلام مشتريات ${grnNumber}`,
+    });
+
+    const newAvg = movingAverage(oldQty, oldAvg, line.quantity, line.unitPrice);
+
+    if (line.itemType === 'raw_material') {
+      await (tx as DbExecutor)
+        .update(rawMaterials)
+        .set({
+          currentPrice: toFixed(line.unitPrice, 4),
+          avgCost: toFixed(newAvg, 6),
+          updatedAt: now,
+        })
+        .where(eq(rawMaterials.id, line.itemId));
+      await (tx as DbExecutor).insert(rawMaterialPrices).values({
+        id: uuidv4(),
+        rawMaterialId: line.itemId,
+        price: toFixed(line.unitPrice, 4),
+        effectiveDate: now,
+        supplierId,
+        notes: `استلام مشتريات ${grnNumber}`,
+        createdAt: now,
+      });
+    } else if (line.itemType === 'packaging') {
+      await (tx as DbExecutor)
+        .update(packagingItems)
+        .set({
+          currentPrice: toFixed(line.unitPrice, 4),
+          avgCost: toFixed(newAvg, 6),
+          updatedAt: now,
+        })
+        .where(eq(packagingItems.id, line.itemId));
+    } else {
+      await (tx as DbExecutor)
+        .update(products)
+        .set({
+          purchasePrice: toFixed(line.unitPrice, 4),
+          avgCost: toFixed(newAvg, 6),
+          updatedAt: now,
+        })
+        .where(eq(products.id, line.itemId));
+    }
+
+    // تحديث الكمية المستلمة في بند أمر الشراء
+    if (line.poLineId) {
+      await (tx as DbExecutor)
+        .update(purchaseOrderLines)
+        .set({
+          receivedQuantity: sql`${purchaseOrderLines.receivedQuantity} + ${toFixed(line.quantity, 4)}`,
+        })
+        .where(eq(purchaseOrderLines.id, line.poLineId));
+    }
+  }
+
+  // تحديث حالة أمر الشراء (كامل/جزئي)
+  if (po) {
+    const poLines = await (tx as DbExecutor)
+      .select()
+      .from(purchaseOrderLines)
+      .where(eq(purchaseOrderLines.poId, po.id));
+    const fullyReceived = poLines.every((l) => gte(dec(l.receivedQuantity), dec(l.quantity)));
+    const anyReceived = poLines.some((l) => gt(dec(l.receivedQuantity), 0));
+    const status = fullyReceived ? 'received' : anyReceived ? 'partial' : po.status;
+    await (tx as DbExecutor)
+      .update(purchaseOrders)
+      .set({ status, updatedAt: now })
+      .where(eq(purchaseOrders.id, po.id));
+  }
+
+  // الآجل: نزيد رصيد المورد بمقدار الاستلام ونُسجّل حركة الحساب
+  if (params.isCredit) {
+    const balanceBefore = dec(supplier.balance);
+    const balanceAfter = add(balanceBefore, total);
+    await (tx as DbExecutor)
+      .update(suppliers)
+      .set({ balance: toFixed(balanceAfter, 2), updatedAt: now })
+      .where(eq(suppliers.id, supplierId));
+    await (tx as DbExecutor).insert(supplierAccountMovements).values({
+      id: uuidv4(),
+      supplierId,
+      movementType: 'credit',
+      amount: toFixed(total, 2),
+      balanceBefore: toFixed(balanceBefore, 2),
+      balanceAfter: toFixed(balanceAfter, 2),
+      referenceType: 'receipt',
+      referenceId: receiptId,
+      description: `استلام مشتريات ${grnNumber} (آجل)`,
+      createdAt: now,
+    });
+  }
+
+  // قيد الاستلام: المخزون مدين حسب نوع البند، والمقابل مورد دائن (آجل) أو صندوق دائن (نقدي)
+  {
+    const byType = new Map<string, Dec>();
+    for (const l of prepared) {
+      const key = l.itemType === 'raw_material' ? 'inv_raw' : l.itemType === 'packaging' ? 'inv_packaging' : 'inv_product';
+      byType.set(key, add(byType.get(key) ?? dec(0), l.lineTotal));
+    }
+    await postEntry(tx, {
+      sourceType: 'goods_receipt',
+      sourceId: receiptId,
+      description: `استلام مشتريات ${grnNumber}`,
+      date: now,
+      section: params.section ?? null,
+      organizationId: params.organizationId || null,
+      createdBy: params.createdBy || null,
+      lines: [
+        ...[...byType].map(([account, v]) => ({ account, debit: v })),
+        params.isCredit
+          ? { account: 'ap_suppliers', credit: total, partyType: 'supplier' as const, partyId: supplierId }
+          : { account: 'cash', credit: total },
+      ],
+    });
+  }
+
+  return { receipt, total };
+}
+
+/* ============================================================
+   مدفوعات الموردين
+   ============================================================ */
+
+export interface SupplierPaymentParams {
+  supplierId: string;
+  amount: string | number;
+  paymentMethod?: string;
+  paymentDate?: string | null;
+  referenceNumber?: string | null;
+  notes?: string | null;
+  organizationId?: string | null;
+  createdBy?: string | null;
+}
+
+export async function createSupplierPayment(tx: DbExecutor, params: SupplierPaymentParams) {
+  if (!params.supplierId) throw new PurchaseError('المورد مطلوب');
+  const amount = dec(params.amount);
+  if (!gt(amount, 0)) throw new PurchaseError('مبلغ الدفعة يجب أن يكون أكبر من صفر');
+
+  const [supplier] = await (tx as DbExecutor)
+    .select()
+    .from(suppliers)
+    .where(eq(suppliers.id, params.supplierId))
+    .for('update')
+    .limit(1);
+  if (!supplier) throw new PurchaseError('المورد غير موجود', { status: 404 });
+
+  const now = new Date();
+  const balanceBefore = dec(supplier.balance);
+  // سقف مدفوعات المورد (G9): لا دفع يتجاوز الدين المستحق — يمنع رصيدًا سالبًا صامتًا.
+  if (gt(amount, balanceBefore)) {
+    throw new PurchaseError('مبلغ الدفعة يتجاوز رصيد المورد المستحق', {
+      balance: toFixed(balanceBefore, 2),
+      amount: toFixed(amount, 2),
+    });
+  }
+  const balanceAfter = sub(balanceBefore, amount);
+  const paymentId = uuidv4();
+
+  await (tx as DbExecutor).insert(supplierPayments).values({
+    id: paymentId,
+    organizationId: params.organizationId || null,
+    supplierId: params.supplierId,
+    amount: toFixed(amount, 2),
+    paymentMethod: params.paymentMethod || 'cash',
+    paymentDate: params.paymentDate ? new Date(params.paymentDate) : now,
+    referenceNumber: params.referenceNumber || null,
+    notes: params.notes || null,
+    createdBy: params.createdBy || null,
+    createdAt: now,
+  });
+
+  await (tx as DbExecutor)
+    .update(suppliers)
+    .set({ balance: toFixed(balanceAfter, 2), updatedAt: now })
+    .where(eq(suppliers.id, params.supplierId));
+
+  await postEntry(tx, {
+    sourceType: 'supplier_payment',
+    sourceId: paymentId,
+    description: 'سداد للمورد',
+    date: now,
+    organizationId: params.organizationId || null,
+    createdBy: params.createdBy || null,
+    lines: [
+      { account: 'ap_suppliers', debit: amount, partyType: 'supplier' as const, partyId: params.supplierId },
+      { account: methodAccountKey(params.paymentMethod), credit: amount },
+    ],
+  });
+
+  await (tx as DbExecutor).insert(supplierAccountMovements).values({
+    id: uuidv4(),
+    supplierId: params.supplierId,
+    movementType: 'debit',
+    amount: toFixed(amount, 2),
+    balanceBefore: toFixed(balanceBefore, 2),
+    balanceAfter: toFixed(balanceAfter, 2),
+    referenceType: 'payment',
+    referenceId: paymentId,
+    description: `سداد للمورد${params.referenceNumber ? ` — ${params.referenceNumber}` : ''}`,
+    createdAt: now,
+  });
+
+  return { id: paymentId, amount: toFixed(amount, 2), balanceAfter: toFixed(balanceAfter, 2) };
+}
+
+export interface SuggestedOrderLine {
+  itemType: 'raw_material' | 'packaging' | 'product';
+  itemId: string;
+  name: string;
+  quantity: string;
+  unitPrice: string;
+  supplierId: string | null;
+}
+
+/**
+ * يحوّل نواقص أمر تصنيع إلى أوامر شراء فعلية — واحدة لكل مورد.
+ * كل صنف ناقص يذهب لمورده: المادة الخام لموردها، والعبوة لموردها.
+ * النتيجة: أمر شراء «مسودة» لكل مورد ينتظر الاعتماد من صفحة المشتريات.
+ */
+export async function createPurchaseOrdersFromShortages(
+  tx: DbExecutor,
+  params: {
+    section?: string | null;
+    lines: SuggestedOrderLine[];
+    notes?: string | null;
+    organizationId?: string | null;
+    createdBy?: string | null;
+    /** يُضاف لكل أمر: مرجع أمر التصنيع */
+    referenceNumber?: string | null;
+  }
+): Promise<
+  Array<{
+    poId: string;
+    poNumber: string;
+    supplierId: string;
+    supplierName: string;
+    lines: number;
+    total: string;
+  }>
+> {
+  const bySupplier = new Map<string, SuggestedOrderLine[]>();
+  for (const line of params.lines) {
+    if (!line.supplierId) continue;
+    const list = bySupplier.get(line.supplierId) || [];
+    list.push(line);
+    bySupplier.set(line.supplierId, list);
+  }
+  if (bySupplier.size === 0) {
+    throw new PurchaseError('لا توجد نواقص قابلة للتحويل — كل بند إما متوفر أو بلا مورد');
+  }
+
+  const now = new Date();
+  await (tx as DbExecutor).execute(sql`select pg_advisory_xact_lock(hashtext('doc-number:po'))`);
+  const existing = await (tx as DbExecutor)
+    .select({ poNumber: purchaseOrders.poNumber })
+    .from(purchaseOrders);
+  let seq = maxFromNumbers(existing.map((r) => r.poNumber), 'PO', now.getFullYear());
+
+  const created: Array<{
+    poId: string;
+    poNumber: string;
+    supplierId: string;
+    supplierName: string;
+    lines: number;
+    total: string;
+  }> = [];
+
+  for (const [supplierId, lines] of bySupplier.entries()) {
+    const [supplier] = await (tx as DbExecutor)
+      .select({ name: suppliers.name })
+      .from(suppliers)
+      .where(eq(suppliers.id, supplierId))
+      .limit(1);
+    if (!supplier) continue;
+
+    const poNumber = seqNumberFor('PO', now, seq);
+    seq += 1;    const po = await createPurchaseOrder(tx, {
+      supplierId,
+      section: params.section ?? null,
+      orderDate: now.toISOString(),
+      discountAmount: '0',
+      taxAmount: '0',
+      notes: params.notes ?? null,
+      poNumber,
+      organizationId: params.organizationId ?? null,
+      createdBy: params.createdBy ?? null,
+      lines: lines.map((l) => ({
+        itemType: l.itemType,
+        itemId: l.itemId,
+        quantity: l.quantity,
+        unitPrice: l.unitPrice,
+        discountAmount: '0',
+        notes: l.name,
+      })),
+    });
+
+    created.push({
+      poId: po.id,
+      poNumber: po.poNumber,
+      supplierId,
+      supplierName: localizedName(supplier.name),
+      lines: lines.length,
+      total: po.total,
+    });
+  }
+
+  if (created.length === 0) {
+    throw new PurchaseError('تعذّر إنشاء أوامر الشراء — تحقق من بيانات الموردين');
+  }
+  return created;
+}
+
+/* ============================================================
+   القراءة / التقارير
+   ============================================================ */
+
+export async function listPurchaseOrders(
+  dbClient: DbClient,
+  filters: { supplierId?: string | null; status?: string | null; section?: string | null; limit?: number } = {}
+) {
+  const conditions = [];
+  if (filters.supplierId) conditions.push(eq(purchaseOrders.supplierId, filters.supplierId));
+  if (filters.status) conditions.push(eq(purchaseOrders.status, filters.status));
+  if (filters.section) conditions.push(eq(purchaseOrders.section, filters.section));
+
+  const rows = await dbClient
+    .select({
+      id: purchaseOrders.id,
+      poNumber: purchaseOrders.poNumber,
+      section: purchaseOrders.section,
+      supplierId: purchaseOrders.supplierId,
+      supplierName: suppliers.name,
+      orderDate: purchaseOrders.orderDate,
+      expectedDate: purchaseOrders.expectedDate,
+      status: purchaseOrders.status,
+      subtotal: purchaseOrders.subtotal,
+      discountAmount: purchaseOrders.discountAmount,
+      taxAmount: purchaseOrders.taxAmount,
+      total: purchaseOrders.total,
+      paidAmount: purchaseOrders.paidAmount,
+      notes: purchaseOrders.notes,
+      createdAt: purchaseOrders.createdAt,
+    })
+    .from(purchaseOrders)
+    .leftJoin(suppliers, eq(purchaseOrders.supplierId, suppliers.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(purchaseOrders.createdAt))
+    .limit(Math.min(500, filters.limit || 100));
+
+  return rows.map((r) => ({ ...r, supplierName: localizedName(r.supplierName) }));
+}
+
+export async function getPurchaseOrder(dbClient: DbClient, poId: string) {
+  const [po] = await dbClient
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .limit(1);
+  if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+
+  const lines = await dbClient
+    .select({
+      id: purchaseOrderLines.id,
+      itemType: purchaseOrderLines.itemType,
+      itemId: purchaseOrderLines.itemId,
+      unitId: purchaseOrderLines.unitId,
+      quantity: purchaseOrderLines.quantity,
+      unitPrice: purchaseOrderLines.unitPrice,
+      discountAmount: purchaseOrderLines.discountAmount,
+      lineTotal: purchaseOrderLines.lineTotal,
+      receivedQuantity: purchaseOrderLines.receivedQuantity,
+      notes: purchaseOrderLines.notes,
+      unitSymbol: units.symbol,
+    })
+    .from(purchaseOrderLines)
+    .leftJoin(units, eq(purchaseOrderLines.unitId, units.id))
+    .where(eq(purchaseOrderLines.poId, poId));
+
+  const itemIds = lines.map((l) => l.itemId);
+  const names = new Map<string, string>();
+  if (itemIds.length) {
+    const rms = await dbClient
+      .select({ id: rawMaterials.id, name: rawMaterials.name })
+      .from(rawMaterials)
+      .where(inArray(rawMaterials.id, itemIds));
+    const pkgs = await dbClient
+      .select({ id: packagingItems.id, name: packagingItems.name })
+      .from(packagingItems)
+      .where(inArray(packagingItems.id, itemIds));
+    for (const r of [...rms, ...pkgs]) names.set(r.id, localizedName(r.name));
+  }
+
+  const [supplier] = await dbClient
+    .select({ name: suppliers.name })
+    .from(suppliers)
+    .where(eq(suppliers.id, po.supplierId))
+    .limit(1);
+
+  return {
+    ...po,
+    supplierName: localizedName(supplier?.name),
+    lines: lines.map((l) => ({ ...l, itemName: names.get(l.itemId) || ITEM_LABELS[l.itemType as PurchaseItemType] || 'صنف' })),
+  };
+}
+
+export async function listGoodsReceipts(
+  dbClient: DbClient,
+  filters: { supplierId?: string | null; poId?: string | null; section?: string | null; limit?: number } = {}
+) {
+  const conditions = [];
+  if (filters.supplierId) conditions.push(eq(goodsReceipts.supplierId, filters.supplierId));
+  if (filters.poId) conditions.push(eq(goodsReceipts.poId, filters.poId));
+  if (filters.section) conditions.push(eq(goodsReceipts.section, filters.section));
+
+  const rows = await dbClient
+    .select({
+      id: goodsReceipts.id,
+      grnNumber: goodsReceipts.grnNumber,
+      section: goodsReceipts.section,
+      poId: goodsReceipts.poId,
+      supplierId: goodsReceipts.supplierId,
+      supplierName: suppliers.name,
+      receiptDate: goodsReceipts.receiptDate,
+      status: goodsReceipts.status,
+      isCredit: goodsReceipts.isCredit,
+      total: goodsReceipts.total,
+      notes: goodsReceipts.notes,
+      warehouseId: goodsReceipts.warehouseId,
+      warehouseName: warehouses.name,
+      createdAt: goodsReceipts.createdAt,
+    })
+    .from(goodsReceipts)
+    .leftJoin(suppliers, eq(goodsReceipts.supplierId, suppliers.id))
+    .leftJoin(warehouses, eq(goodsReceipts.warehouseId, warehouses.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(goodsReceipts.createdAt))
+    .limit(Math.min(500, filters.limit || 100));
+
+  return rows.map((r) => ({
+    ...r,
+    supplierName: localizedName(r.supplierName),
+    warehouseName: r.warehouseName ? localizedName(r.warehouseName) : null,
+  }));
+}
+
+export async function getGoodsReceipt(dbClient: DbClient, receiptId: string) {
+  const [receipt] = await dbClient
+    .select()
+    .from(goodsReceipts)
+    .where(eq(goodsReceipts.id, receiptId))
+    .limit(1);
+  if (!receipt) throw new PurchaseError('إذن الاستلام غير موجود', { status: 404 });
+
+  const lines = await dbClient
+    .select({
+      id: goodsReceiptLines.id,
+      poLineId: goodsReceiptLines.poLineId,
+      itemType: goodsReceiptLines.itemType,
+      itemId: goodsReceiptLines.itemId,
+      unitId: goodsReceiptLines.unitId,
+      quantity: goodsReceiptLines.quantity,
+      unitPrice: goodsReceiptLines.unitPrice,
+      lineTotal: goodsReceiptLines.lineTotal,
+      batchNumber: goodsReceiptLines.batchNumber,
+      expiryDate: goodsReceiptLines.expiryDate,
+      notes: goodsReceiptLines.notes,
+      unitSymbol: units.symbol,
+    })
+    .from(goodsReceiptLines)
+    .leftJoin(units, eq(goodsReceiptLines.unitId, units.id))
+    .where(eq(goodsReceiptLines.receiptId, receiptId));
+
+  return { ...receipt, lines };
+}
+
+export async function getSupplierAccount(dbClient: DbClient, supplierId: string) {
+  const [supplier] = await dbClient
+    .select()
+    .from(suppliers)
+    .where(eq(suppliers.id, supplierId))
+    .limit(1);
+  if (!supplier) throw new PurchaseError('المورد غير موجود', { status: 404 });
+
+  const movements = await dbClient
+    .select()
+    .from(supplierAccountMovements)
+    .where(eq(supplierAccountMovements.supplierId, supplierId))
+    .orderBy(desc(supplierAccountMovements.createdAt))
+    .limit(300);
+
+  const receipts = await dbClient
+    .select({
+      id: goodsReceipts.id,
+      grnNumber: goodsReceipts.grnNumber,
+      receiptDate: goodsReceipts.receiptDate,
+      total: goodsReceipts.total,
+      isCredit: goodsReceipts.isCredit,
+    })
+    .from(goodsReceipts)
+    .where(eq(goodsReceipts.supplierId, supplierId))
+    .orderBy(desc(goodsReceipts.createdAt))
+    .limit(100);
+
+  const payments = await dbClient
+    .select()
+    .from(supplierPayments)
+    .where(eq(supplierPayments.supplierId, supplierId))
+    .orderBy(desc(supplierPayments.createdAt))
+    .limit(100);
+
+  return {
+    supplier: { ...supplier, name: localizedName(supplier.name), balance: supplier.balance },
+    movements,
+    receipts,
+    payments,
+  };
+}
+
+/**
+ * تقرير مشتريات: إجمالي المشتريات والمدفوعات والرصيد لكل مورد.
+ * نُجمّع كل جدول على حدة (GROUP BY) ثم ندمج في JS — تفادياً لعدم موثوقية
+ * الاستعلامات الفرعية المترابطة في هذه النسخة من Drizzle.
+ */
+export async function purchasesSummary(dbClient: DbClient, filters: { section?: string | null } = {}) {
+  // فلتر القسم: بدونه تختلط أقسام البرنامج في تقرير المشتريات وبطاقات الإحصائيات.
+  const supplierConditions = [eq(suppliers.isActive, true)];
+  if (filters.section) supplierConditions.push(eq(suppliers.section, filters.section));
+
+  const supplierRows = await dbClient
+    .select({
+      supplierId: suppliers.id,
+      supplierName: suppliers.name,
+      balance: suppliers.balance,
+    })
+    .from(suppliers)
+    .where(and(...supplierConditions))
+    .orderBy(desc(suppliers.createdAt));
+
+  const receiptConditions = [eq(goodsReceipts.status, 'posted')];
+  if (filters.section) receiptConditions.push(eq(goodsReceipts.section, filters.section));
+
+  const receivedRows = await dbClient
+    .select({
+      supplierId: goodsReceipts.supplierId,
+      total: sql<string>`COALESCE(SUM(${goodsReceipts.total}), 0)`,
+    })
+    .from(goodsReceipts)
+    .where(and(...receiptConditions))
+    .groupBy(goodsReceipts.supplierId);
+
+  const paidRows = await dbClient
+    .select({
+      supplierId: supplierPayments.supplierId,
+      total: sql<string>`COALESCE(SUM(${supplierPayments.amount}), 0)`,
+    })
+    .from(supplierPayments)
+    .groupBy(supplierPayments.supplierId);
+
+  const orderRows = await dbClient
+    .select({
+      supplierId: purchaseOrders.supplierId,
+      count: sql<number>`COUNT(*)::int`,
+    })
+    .from(purchaseOrders)
+    .groupBy(purchaseOrders.supplierId);
+
+  const receivedMap = new Map(receivedRows.map((r) => [r.supplierId, r.total]));
+  const paidMap = new Map(paidRows.map((r) => [r.supplierId, r.total]));
+  const orderMap = new Map(orderRows.map((r) => [r.supplierId, r.count]));
+
+  return supplierRows.map((r) => ({
+    supplierId: r.supplierId,
+    supplierName: localizedName(r.supplierName),
+    balance: r.balance,
+    totalReceived: receivedMap.get(r.supplierId) ?? '0',
+    totalPaid: paidMap.get(r.supplierId) ?? '0',
+    ordersCount: orderMap.get(r.supplierId) ?? 0,
+  }));
+}
+
+export { isZero };

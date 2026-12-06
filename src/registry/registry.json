@@ -1,0 +1,263 @@
+{
+  "system": "BRAVO ERP — Unified Master Template System",
+  "registryVersion": "0.1.1",
+  "phase": 1,
+  "description": "Living registry of implemented BRAVO design-system components. Planned components are never listed as implemented.",
+  "legend": {
+    "active": "Implemented and available now from exactly one canonical source; ui paths are compatibility facades.",
+    "deprecated": "Kept for compatibility; do not use in new code.",
+    "orphan": "File exists but is not imported; kept per Phase 0 rule (decision in a later phase).",
+    "planned": "Future template/component, not implemented in Phase 0."
+  },
+  "foundations": [
+    {
+      "name": "Design tokens (section colors)",
+      "path": "src/config/sections.ts",
+      "exports": ["SECTIONS", "MODULE_COLORS", "sectionCssVars", "moduleCssVars", "sectionColor", "sectionStyleVars", "getSectionFromPathname"],
+      "responsibility": "Single source of truth for section/module colors injected as --sc / --section-color* variables.",
+      "status": "active",
+      "notes": "Must not be replaced in Phase 0. Section identity stays derived from this file."
+    },
+    {
+      "name": "Global styles",
+      "path": "src/app/globals/",
+      "exports": [".btn*", ".card", ".input", ".select-popup", ".empty-state", ".badge*", ".table", ".modal-*", ".toast-*"],
+      "responsibility": "All component class styles (Tailwind v4 entry + custom CSS).",
+      "status": "active",
+      "notes": "Do not modify in Phase 0. Any unification uses existing classes only."
+    },
+    {
+      "name": "Adaptive layer (print/media/overflow guards)",
+      "path": "src/app/adaptive.css",
+      "exports": ["media/safe-area/print/reduced-motion rules"],
+      "responsibility": "Single source for media, safe-area, dvh/svh, overflow-clip, print sheet and reduced-motion rules. Static :root tokens in globals.css govern all sizes.",
+      "status": "active",
+      "notes": "The removed sizing-control engine is not a competing implementation: static sizing tokens in globals.css are the only sizing source. Import order in app/layout.tsx is part of the cascade contract."
+    },
+    {
+      "name": "Server money engine",
+      "path": "src/lib/decimal.ts",
+      "exports": ["dec", "add", "sub", "mul", "div", "scaleDec", "percentOf", "isPercentTotalValid", "toFixed"],
+      "responsibility": "Stored money math (bigint x10^6, single rounding). Display must never be reused for calculation.",
+      "status": "active",
+      "notes": "Do not change formulas in Phase 0. Unification is visual only."
+    }
+  ],
+  "components": [
+    {
+      "name": "Select",
+      "path": "src/components/ui/Select.tsx",
+      "exports": ["Select", "SelectOption"],
+      "responsibility": "Searchable dropdown (portal to body, flip-above, Arabic normalizeAr search, Escape/ArrowDown/Enter in search input).",
+      "usedIn": ["32 views (filters, forms)"],
+      "status": "active",
+      "phase0Note": "Popup positioning refactored onto usePortalPopup. Search/selection/rendering unchanged."
+    },
+    {
+      "name": "UnitSelect",
+      "path": "src/components/ui/UnitSelect.tsx",
+      "exports": ["UnitSelect", "UnitSelectOption", "unitOptionsFromSettings", "unitFromSettings"],
+      "responsibility": "Measurement-unit dropdown sourced from settings (measurement-units-updated sync). No search.",
+      "usedIn": ["RawMaterialForm", "FormulaLabView", "MeasureField-adjacent flows"],
+      "status": "active",
+      "phase0Note": "Popup positioning refactored onto usePortalPopup. Settings sync and rendering unchanged."
+    },
+    {
+      "name": "ActionMenu",
+      "path": "src/components/ui/ActionMenu.tsx",
+      "exports": ["ActionMenu", "ActionMenuItem"],
+      "responsibility": "Three-dot row/overflow menu (portal, flip-above, divider/danger/href).",
+      "usedIn": ["PricingDraftsView (export formats)"],
+      "status": "active",
+      "phase0Note": "Popup positioning refactored onto usePortalPopup. Items/rendering unchanged."
+    },
+    {
+      "name": "HeaderImportExport",
+      "path": "src/components/ui/HeaderImportExport.tsx",
+      "exports": ["HeaderImportExport", "HeaderExportItem"],
+      "responsibility": "Header import/export button + menu (import always present, export list or single).",
+      "usedIn": ["11 views via SectionHeaderBar"],
+      "status": "active",
+      "phase0Note": "Popup positioning refactored onto usePortalPopup. Import/export/file handling unchanged."
+    },
+    {
+      "name": "usePortalPopup",
+      "path": "src/components/ui/usePortalPopup.ts",
+      "exports": ["usePortalPopup", "PORTAL_POPUP_MARGIN"],
+      "responsibility": "Shared popup shell: open state, positioning (flip-above, screen bounds, safe margin), scroll/resize reposition, outside-click close, Escape close, listener cleanup.",
+      "usedIn": ["Select", "UnitSelect", "ActionMenu", "HeaderImportExport"],
+      "status": "active",
+      "phase0Note": "New in Phase 0. Only positioning/lifecycle is shared; each consumer keeps its own width/align/Escape/height behavior via options."
+    },
+    {
+      "name": "DataTable",
+      "path": "src/components/ui/DataTable.tsx",
+      "exports": ["DataTable", "DataTableProps"],
+      "responsibility": "Standard data table (columns, skeleton loading, empty branch, pagination, row click, mobile data-label).",
+      "usedIn": ["RawMaterialsView (list) + 19 other views"],
+      "status": "active",
+      "phase0Note": "NOT refactored onto EmptyState in Phase 0: EmptyState carries extra flex alignment classes that override .empty-state-icon grid; table empty branch stays identical. See TEMPLATE-SYSTEM.md."
+    },
+    {
+      "name": "EmptyState",
+      "path": "src/components/ui/EmptyState.tsx",
+      "exports": ["EmptyState"],
+      "responsibility": "Standalone empty state (icon + title + description + action + children).",
+      "status": "active",
+      "phase0Note": "Central empty component for new code. DataTable keeps its minimal title-only branch until a pixel-identical merge is proven."
+    },
+    {
+      "name": "Modal",
+      "path": "src/components/ui/Modal.tsx",
+      "exports": ["Modal"],
+      "responsibility": "Shared dialog (portal, sizes sm/md/lg/xl/full, tone, Escape, autofocus, section color inheritance).",
+      "usedIn": ["24 views"],
+      "status": "active"
+    },
+    {
+      "name": "DeleteConfirm",
+      "path": "src/components/ui/DeleteConfirm.tsx",
+      "exports": ["DeleteConfirm"],
+      "responsibility": "Destructive confirmation wrapper around Modal (tone=dark).",
+      "usedIn": ["18 views"],
+      "status": "active"
+    },
+    {
+      "name": "HeaderActionButton",
+      "path": "src/components/ui/HeaderActionButton.tsx",
+      "exports": ["HeaderActionButton"],
+      "responsibility": "Header action button (solid/ghost/danger, href or onClick, icon+label).",
+      "usedIn": ["34 views"],
+      "status": "active",
+      "notes": "Canonical implementation lives in src/design/primitives/Button.tsx; this path is a compatibility facade."
+    },
+    {
+      "name": "SectionHeaderBar",
+      "path": "src/components/ui/SectionHeaderBar.tsx",
+      "exports": ["SectionHeaderBar"],
+      "responsibility": "List header (title/icon/search/filter/select/stats/import-export/primary). Composes HeaderActionButton + HeaderImportExport.",
+      "usedIn": ["17 views"],
+      "status": "active",
+      "notes": "Canonical implementation lives in src/components/shell/SectionHeaderBar.tsx; this path is a compatibility facade. PageHeader is a separate header shape for detail/form screens, not a duplicate implementation."
+    },
+    {
+      "name": "PageHeader",
+      "path": "src/components/ui/PageHeader.tsx",
+      "exports": ["PageHeader"],
+      "responsibility": "Details/form header (icon/title/subtitle/search/actions/children).",
+      "usedIn": ["18 views"],
+      "status": "active",
+      "notes": "Canonical implementation lives in src/components/shell/PageHeader.tsx; this path is a compatibility facade. It shares only the PageHeaderChrome shell with SectionHeaderBar."
+    },
+    {
+      "name": "ActionButton",
+      "path": "src/components/ui/ActionButton.tsx",
+      "exports": ["ActionButton", "ActionTone"],
+      "responsibility": "Tone-based action button (primary/save/success/warning/danger/info/neutral).",
+      "status": "active",
+      "notes": "Canonical implementation lives in src/design/primitives/Button.tsx; this path is a compatibility facade."
+    },
+    {
+      "name": "Field / FieldAddon / FieldIcon",
+      "path": "src/components/ui/Field.tsx, FieldAddon.tsx, FieldIcon.tsx",
+      "exports": ["Field", "FieldAddon", "FieldIcon"],
+      "responsibility": "Label/helper/error wrappers and currency/unit addons for fields.",
+      "usedIn": ["12 views"],
+      "status": "active"
+    },
+    {
+      "name": "MeasureField / NumberField / AutoGrowTextarea",
+      "path": "src/components/ui/MeasureField.tsx, NumberField.tsx, AutoGrowTextarea.tsx",
+      "exports": ["MeasureField", "NumberField", "AutoGrowTextarea"],
+      "responsibility": "Measurement/currency numeric input, decimal input, auto-height textarea.",
+      "status": "active"
+    },
+    {
+      "name": "FormCard / FormTabs / FormFooter",
+      "path": "src/components/ui/FormCard.tsx, FormTabs.tsx",
+      "exports": ["FormCard", "FormFooter", "FormTabs"],
+      "responsibility": "Form section shell and multi-tab shell (presentational only, no submit logic).",
+      "usedIn": ["16 views"],
+      "status": "active"
+    },
+    {
+      "name": "StatusBadge / RMStatusPill",
+      "path": "src/components/ui/StatusBadge.tsx, rm-table.tsx",
+      "exports": ["StatusBadge", "RMStatusPill", "RMTableCard", "RMCode", "RMMoney"],
+      "responsibility": "Status/stock/payment/approval badges plus raw-materials table kit.",
+      "usedIn": ["22 views + RawMaterialsView"],
+      "status": "active",
+      "notes": "Canonical implementations live in src/design/primitives/{Badge,Card,Table,Text}.tsx; this path is a compatibility facade. RMMoney keeps its table-specific decimals/code/size behavior, so it is a distinct presentation of the shared Text primitive rather than a second implementation."
+    },
+    {
+      "name": "MoneyAmount / CurrencyBadge / UnitBadge",
+      "path": "src/components/ui/MoneyAmount.tsx, CurrencyBadge.tsx, UnitBadge.tsx",
+      "exports": ["MoneyAmount", "CurrencyBadge", "UnitBadge"],
+      "responsibility": "Money display (number + currency badge) and unit display with category visuals.",
+      "usedIn": ["23 views + MeasureField"],
+      "status": "active"
+    },
+    {
+      "name": "StatCard",
+      "path": "src/components/ui/StatCard.tsx",
+      "exports": ["StatCard"],
+      "responsibility": "Statistic/summary card (gradient, hover invert, trend).",
+      "usedIn": ["27 views"],
+      "status": "active"
+    },
+    {
+      "name": "SupplierCard / ProductCard",
+      "path": "src/components/ui/SupplierCard.tsx, ProductCard.tsx",
+      "exports": ["SupplierCard", "ProductCard", "CardStat", "PRODUCT_DESIGNS"],
+      "responsibility": "Grid cards for suppliers/products (14 product designs persisted in localStorage).",
+      "status": "active",
+      "notes": "Canonical implementations live in src/design/primitives/card/{SupplierCard,ProductCard,ProductCard.parts}.tsx with CardStat as the shared shell; these paths are compatibility facades. The two cards keep distinct data contracts and are not merged."
+    },
+    {
+      "name": "Toast / useToast",
+      "path": "src/components/ui/Toast.tsx",
+      "exports": ["ToastProvider", "useToast"],
+      "responsibility": "Toast notifications (success/error/info/warning, max 5, 10s).",
+      "usedIn": ["36 views"],
+      "status": "active"
+    },
+    {
+      "name": "AppShell / Sidebar / SectionSidebar / TemplatesSidebar / BottomNav / ScrollButtons / SmoothScroll",
+      "path": "src/components/ui/AppShell.tsx, Sidebar.tsx, SectionSidebar.tsx, TemplatesSidebar.tsx, BottomNav.tsx, ScrollButtons.tsx, SmoothScroll.tsx",
+      "exports": ["AppShell", "Sidebar", "SectionSidebar", "TemplatesSidebar", "BottomNav"],
+      "responsibility": "Application shell and navigation by route/section. Injects --sc / --section-color* vars.",
+      "status": "active",
+      "notes": "Canonical implementations live in src/components/shell/{AppShell,Sidebar,SectionSidebar,TemplatesSidebar,BottomNav,ScrollButtons,SmoothScroll}.tsx, all built on the same Brand/toggle/collapse/logout chrome helpers. These paths are compatibility facades; the three sidebars keep distinct route contracts and are not merged."
+    },
+    {
+      "name": "SectionPage / TemplateBlockView / StableSpan / CountryFlag / VcTag / badgeTone",
+      "path": "src/components/ui/*",
+      "exports": ["SectionPage", "TemplateBlockView", "Stable", "CountryFlag", "VcTag", "useBadgeTone", "badgeGradient"],
+      "responsibility": "Section dashboard, template gallery (18 block kinds), hydration-stable span, flags, visual-control tags, badge tone helpers.",
+      "status": "active"
+    },
+    {
+      "name": "Button / TextField / SearchField / ChoiceFields / Display (Avatar/Tooltip/Popover/Progress/Skeleton/Spinner/Divider/Breadcrumb/Pagination/Accordion/Stepper) / Dialogs (Confirm/Result/Drawer) / Feedback (InlineAlert/Error/Loading/Permission/Connection)",
+      "path": "src/design/primitives/Button.tsx + field/ChoiceFields.tsx + ui/Display.tsx + overlay/Dialogs.tsx + feedback/Feedback.tsx",
+      "exports": ["Button", "TextField", "SearchField", "Checkbox", "Radio", "Switch", "FileUpload", "Avatar", "Tooltip", "Popover", "Progress", "Skeleton", "Spinner", "Divider", "Breadcrumb", "Pagination", "Accordion", "Stepper", "ConfirmDialog", "ResultDialog", "Drawer", "InlineAlert", "ErrorState", "LoadingState", "PermissionState", "ConnectionState"],
+      "responsibility": "Unified button/field/selector/display/dialog/feedback primitives. Buttons map to .btn* visuals; selectors reuse usePortalPopup; display/feedback reuse .alert/.skeleton/.progress classes.",
+      "status": "active"
+    }
+  ],
+  "templatesPlanned": [
+    {"name": "ListPageTemplate", "status": "active", "path": "src/components/templates/ListPageTemplate.tsx", "notes": "SectionHeaderBar + DataTable + EmptyState. Pilot: Suppliers."},
+    {"name": "DetailsPageTemplate", "status": "active", "path": "src/components/templates/FormTemplates.tsx (DetailTemplate)"},
+    {"name": "CreatePageTemplate / EditPageTemplate / FormPageTemplate", "status": "active", "path": "src/components/templates/FormTemplates.tsx (FormTemplate)"},
+    {"name": "FinancialPageTemplate", "status": "active", "path": "src/components/templates/DomainTemplates.tsx (FinancialPageTemplate)", "notes": "ListPage preset + financial-table. Margin decisions preserved (no formula change)."},
+    {"name": "InventoryPageTemplate", "status": "active", "path": "src/components/templates/DomainTemplates.tsx (InventoryPageTemplate)", "notes": "ListPage preset + inventory-table. Units via UnitSelect/MeasureField."},
+    {"name": "FormulaPageTemplate", "status": "active", "path": "src/components/templates/DomainTemplates.tsx (FormulaPageTemplate)", "notes": "ListPage preset + formula-table. Dynamic rows remain domain-owned."},
+    {"name": "DashboardTemplate / SettingsTemplate", "status": "active", "path": "src/components/templates/DashboardTemplate.tsx"}
+  ],
+  "rules": [
+    "New code must use the central component for its element; no local button/field/modal/table copy.",
+    "Display formatting must be imported from display-format only (utils re-export is legacy, Phase 1).",
+    "No calculation from display text; stored values stay numeric and currency-agnostic.",
+    "Section color always comes from src/config/sections.ts; no local section colors.",
+    "EmptyState is the central empty component for new code; DataTable keeps its minimal branch until pixel-identical merge is proven."
+  ]
+}

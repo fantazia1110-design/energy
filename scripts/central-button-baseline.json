@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "note": "استثناءات موروثة فقط؛ لا تُضف إدخالات جديدة. التنسيق المباشر على HeaderActionButton ممنوع بلا استثناءات (headerInlineProps يبقى فارغاً).",
+  "rules": {
+    "ghostVariant": {
+      "src/components/formula/LabWizard.tsx": 2
+    },
+    "rawShapeClasses": {
+      "src/components/sections/views/DebtsCollectView.tsx": {
+        "btn": 1
+      },
+      "src/components/sections/views/FormulaFormView/view.tsx": {
+        "btn": 2
+      },
+      "src/components/sections/views/FormulasView.tsx": {
+        "btn": 1
+      },
+      "src/components/sections/views/PricingDraftsView.tsx": {
+        "btn": 5
+      },
+      "src/components/sections/views/ProductionDetailView.tsx": {
+        "btn": 2
+      },
+      "src/components/sections/views/RawMaterialsView/view.tsx": {
+        "btn": 1
+      },
+      "src/components/sections/views/SuppliersForm.tsx": {
+        "btn": 1,
+        "btn-back": 1
+      },
+      "src/components/sections/views/SuppliersView.tsx": {
+        "btn": 1
+      },
+      "src/components/settings/BackupHistoryView.tsx": {
+        "btn": 1
+      },
+      "src/components/shell/HomeWelcomeBanner.tsx": {
+        "hw-btn": 1
+      },
+      "src/components/shell/SectionPage.parts.tsx": {
+        "bravo-quick-action": 3
+      }
+    },
+    "headerInlineProps": {}
+  }
+}

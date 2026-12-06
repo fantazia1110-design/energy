@@ -1,0 +1,112 @@
+/* ══════════════════════════════════════════════════════════════════════
+   المصدر الوحيد لشكل وتأثيرات كل أشرطة التمرير في البرنامج
+   ------------------------------------------------------------------
+   كل الصفحات والأقسام والجداول والقوائم المنسدلة والنوافذ والـtextarea
+   تقرأ من هنا فقط. أي قاعدة scrollbar في ملف آخر تُشال، مفيش استثناءات
+   شكلية إلا لون المقبض: القوائم المنسدلة بيضاء على خلفية ملوّنة، وباقي
+   الصفحات بلون القسم الفرعي --sc، ما عدا سكرول القائمة الجانبية فبلون القسم الرئيسي --section-color (ثابت عبر كل الوحدات جوّه القسم).
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* الهندسة الموحّدة: 8px قناة، 4px مقبض مرئي بعد خصم الحدود الشفافة،
+     أطراف المقبض متراجعة 2px، بلا ظل، وأدنى طول 18px. */
+  --u-scroll-size: 0.5rem;
+  --u-scroll-track: var(--ds-color-transparent);
+  --u-scroll-radius: 62.4375rem;
+  /* حدود متناظرة 2px: المقبض المرئي يبقى 4px في الاتجاهين.
+     الحدّ القديم 3px على المحور الرأسي كان بيخلّي السكرول الأفقي 2px بس فما يبانش. */
+  --u-scroll-inset: calc(0.125rem * var(--density));
+  --u-scroll-inset-hover: calc(0.0625rem * var(--density));
+  --u-scroll-min: 18px;
+}
+
+/* متغيرات العنصر على العنصر نفسه، مش :root، عشان تقرا --sc المحلي. */
+html:root:root,
+html:root:root * {
+  --u-scroll-thumb: var(--sc, var(--primary, var(--scrollbarunified-c-2563eb)));
+  --u-scroll-thumb-hover: color-mix(in srgb, var(--u-scroll-thumb) 84%, var(--scrollbarunified-c-0f172a));
+}
+
+/* القوائم المنسدلة خلفيتها ملوّنة أصلاً، فمقبضها الأبيض هو الجزء
+   المقروء منها. دي ألوان فقط — الشكل والتأثير من المتغيرات فوق. */
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup, .lab-tinted-popup.lab-tinted-popup) {
+  --u-scroll-thumb: var(--scrollbarunified-rgba-255-255-255-0-58);
+  --u-scroll-thumb-hover: var(--scrollbarunified-rgba-255-255-255-0-88);
+  --u-scroll-track: var(--scrollbarunified-rgba-255-255-255-0-1);
+}
+
+/* سكرول القائمة الجانبية بلون القسم الرئيسي نفسه، مش لون الوحدة الحالية:
+   --sc بيتغيّر من صفحة لصفحة جوّه نفس القسم (بنفسجي للتركيبات، سماوي
+   للمنتجات...) بينما --section-color ثابت (أزرق/بنفسجي/برتقالي). المتغيرين
+   الاتنين اتكتبوا هنا على العنصر لأن --u-scroll-thumb-hover يقرا --u-scroll-thumb المحلي. */
+html body #bravo-workspace.app-shell > .sidebar.sidebar .sidebar-nav {
+  --u-scroll-thumb: var(--section-color, var(--sc, var(--primary, var(--scrollbarunified-c-2563eb))));
+  --u-scroll-thumb-hover: color-mix(in srgb, var(--u-scroll-thumb) 84%, var(--scrollbarunified-c-0f172a));
+}
+
+/* فايرفوكس والمتصفحات اللي ما بتدعمش ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  html:root:root,
+  html:root:root * {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--u-scroll-thumb) var(--u-scroll-track) !important;
+  }
+}
+
+/* كروم/إيدج: auto ضروري عشان قواعد ::-webkit-scrollbar تشتغل.
+   gutter:auto عشان ما يتحجزش فراغ جانبي ويقصّ الجداول. */
+html:root:root,
+html:root:root * {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+  scrollbar-gutter: auto !important;
+}
+
+html:root:root::-webkit-scrollbar,
+html:root:root *::-webkit-scrollbar {
+  width: var(--u-scroll-size) !important;
+  height: var(--u-scroll-size) !important;
+}
+
+html:root:root::-webkit-scrollbar-track,
+html:root:root *::-webkit-scrollbar-track {
+  background: var(--u-scroll-track) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: var(--u-scroll-radius) !important;
+  background-clip: padding-box !important;
+}
+
+html:root:root::-webkit-scrollbar-thumb,
+html:root:root *::-webkit-scrollbar-thumb {
+  background: var(--u-scroll-thumb) !important;
+  border: var(--u-scroll-inset) solid var(--ds-color-transparent) !important;
+  border-radius: var(--u-scroll-radius) !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+  min-width: var(--u-scroll-min) !important;
+  min-height: var(--u-scroll-min) !important;
+}
+
+html:root:root::-webkit-scrollbar-thumb:hover,
+html:root:root *::-webkit-scrollbar-thumb:hover {
+  background: var(--u-scroll-thumb-hover) !important;
+  border-width: var(--u-scroll-inset-hover) !important;
+}
+
+html:root:root::-webkit-scrollbar-corner,
+html:root:root *::-webkit-scrollbar-corner {
+  background: var(--ds-color-transparent) !important;
+}
+
+/* الحالات اللي صُمّمت أصلاً بدون شريط مرئي — متعريفين هنا كمان عشان
+   يفضلوا ضمن المصدر الواحد ولا يظهرولنا سكرول بعد التوحيد. */
+html:root:root :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body) {
+  scrollbar-width: none !important;
+  scrollbar-color: var(--ds-color-transparent) var(--ds-color-transparent) !important;
+}
+html:root:root :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body)::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}

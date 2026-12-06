@@ -1,0 +1,168 @@
+# ============================================================
+#  BRAVO — .gitignore
+#  الهدف: منع أي ملف Derived أو ثقيل أو مؤقت من دخول المستودع
+# ============================================================
+
+# ---------- dependencies ----------
+/node_modules
+/.pnp
+.pnp.*
+
+# ---------- next.js ----------
+/.next/
+/out/
+next-env.d.ts
+
+# ---------- production ----------
+/build
+/dist
+/dist-desktop
+
+# ---------- typescript ----------
+*.tsbuildinfo
+
+# ---------- logs (كل المخرجات) ----------
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------- test / coverage ----------
+/coverage
+/test-results
+/playwright-report
+
+# ---------- env / secrets ----------
+.env
+.env*.local
+*.pem
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ---------- vercel ----------
+.vercel
+
+# ============================================================
+#  Specifically: مستودع سطح المكتب (Electron)
+# ============================================================
+
+# ثنائيات Node و PostgreSQL المدمجة — تُنزَّل بـ scripts، لا تُحفظ
+/desktop-resources/node/
+/desktop-resources/pg/
+/desktop-resources/db/*.sql
+/desktop-resources/db/*.dump
+/desktop-resources/db/*.tar
+# exception approved 2026-11-10: curated bootstrap files required for fresh desktop installs (no customer data)
+!/desktop-resources/db/schema.sql
+!/desktop-resources/db/seed.sql
+
+# قواعد بيانات محلية / نسخ
+*.sqlite
+*.sqlite3
+*.dump
+
+# ============================================================
+#  Specifically: ملفات مؤقتة ونسخ احتياطية يدوية
+#  (المشروع فيه تاريخ من النسخ اليدوي — مايتسجلش في git)
+# ============================================================
+
+*.zip
+*.7z
+*.rar
+
+# نسخ احتياطية بنمط .bak-<name>
+.bak-*
+*.bak
+
+# مجلدات النسخ الاحتياطية اليدوية
+/.reorder-backup-v2/
+/.backup*/
+
+# ملفات مؤقتة
+.tmp-*
+*.tmp
+*.tmp.*
+/src/**/*.tmp.*
+
+# لقطات شاشة يدوية في الجذر (نتيجة اختبار بصري)
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+
+# ============================================================
+#  Specifically: أدوات AI والمعاينة
+# ============================================================
+
+# جلسات المتصفح المحفوظة
+/.playwright-cli/
+/.playwright-mcp/
+
+# مخرجات器械 مؤقتة
+/.devcontainer/.cache/
+
+# ============================================================
+#  Specifically: ملفات مصدرية مؤقتة
+# ============================================================
+
+# سكربتات فحص مؤقتة كانت في الجذر
+/db-check-temp.js
+/src/currencies-check.tmp.js
+# Playwright E2E artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+/.next-build/
+/.next-verify/
+/next-build-bak/
+
+# Untracked build/verify artefacts (local only)
+/desktop-fresh-*/
+/.next-runtime-verify-*/
+
+# ============================================================
+#  Specifically: CSS مؤقت للتصميم (يُدمج في motion.css ثم يُحذف)
+#  حارس design:markers يفشل إذا وُجد أحدها في المستودع.
+# ============================================================
+/src/design/_scratch-*.css
+/src/design/_scratch*.css
+
+# ============================================================
+#  Specifically: تنظيف ما قبل النشر على GitHub (2026-12-02)
+# ============================================================
+
+# نسخ احتياطية بأي صيغة (بما فيها *.bak-* و *.bak-pre-*)
+*.bak*
+
+# مخرجات أدوات AI / جلسات مؤقتة
+/.freebuff/
+/.freebuff-logs/
+/.cloud-attachments/
+
+# سكربتات تشخيص لمرة واحدة
+/check-db.js
+/diag-formulas.tmp.mjs
+
+# لقطات تصميم/بحث مؤقتة
+/screenshots/
+/image-search/
+
+# أصول لقطات الاختبار (يبقى JSON والسكربتات الصغيرة فقط)
+/docs/testing/evidence/**/*.png
+/docs/testing/evidence/**/*.jpg
+/docs/testing/evidence/**/*.jpeg
+/docs/testing/evidence/**/*.webp
+/docs/testing/evidence/**/*.gif
+/docs/testing/evidence/**/*.exe
+/docs/testing/evidence/**/*.orig
+/docs/testing/evidence/**/*.log
+
+# نسخ قواعد بيانات احتياطية
+/desktop-resources/db.backup-*/

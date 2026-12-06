@@ -1,0 +1,129 @@
+/* ============================================================
+   أقسام التركيبات — كروت ملونة
+   المصدر: src/components/sections/views/CategoryManagerView.tsx
+   كل كارت يقرأ لون القسم من --cat-c / --cat-cl / --cat-glow
+   ============================================================ */
+
+.bravo-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: var(--gap-r110);
+  padding: calc(0.2rem * var(--density)) calc(0.1rem * var(--density)) calc(0.35rem * var(--density));
+}
+
+.bravo-cat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--categorymanager-c-e8ecf2);
+  border-radius: var(--rad-18);
+  background: var(--cmv-white, var(--categorymanager-c-fff));
+  box-shadow: 0 8px 22px -16px var(--categorymanager-rgba-15-23-42-0-3);
+  transition: transform var(--ds-duration-normal) ease, box-shadow var(--ds-duration-normal) ease, border-color var(--ds-duration-normal) ease;
+}
+
+.bravo-cat-card:hover {
+  transform: translateY(calc(-6px * var(--ds-hover-lift-scale, 1)));
+  border-color: var(--cat-c);
+  box-shadow: 0 20px 36px -18px var(--cat-glow);
+}
+
+/* غطاء ملون أعلى الكارت */
+.bravo-cat-card__cover {
+  position: relative;
+  height: 88px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cat-cl), var(--cat-c));
+}
+
+.bravo-cat-card__cover::before,
+.bravo-cat-card__cover::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.bravo-cat-card__cover::before {
+  width: 150px;
+  height: 150px;
+  top: -74px;
+  left: -34px;
+  background: var(--categorymanager-rgba-255-255-255-0-16);
+}
+
+.bravo-cat-card__cover::after {
+  width: 96px;
+  height: 96px;
+  bottom: -58px;
+  right: -18px;
+  background: var(--categorymanager-rgba-0-0-0-0-07);
+}
+
+/* صورة القسم فوق الغطاء */
+.bravo-cat-card__avatar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 78px;
+  height: 78px;
+  margin-top: calc(-2.5rem * var(--density));
+  margin-inline-start: calc(1.1rem * var(--density));
+  border: 3px solid var(--cmv-white, var(--categorymanager-c-fff));
+  border-radius: var(--rad-18);
+  background: var(--cat-cl);
+  object-fit: cover;
+  box-shadow: 0 10px 18px -8px var(--cat-glow);
+}
+
+.bravo-cat-card__body {
+  padding: 0 calc(1.1rem * var(--density)) calc(1rem * var(--density));
+}
+
+.bravo-cat-card__name {
+  margin: calc(0.65rem * var(--density)) 0 calc(0.45rem * var(--density));
+  font-size: var(--fs-r102);
+  font-weight: 800;
+  color: var(--categorymanager-c-1f2937);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bravo-cat-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  direction: ltr;
+  font-family: var(--font-code);
+  font-size: var(--fs-r72);
+  font-weight: 600;
+  color: var(--categorymanager-c-64748b);
+}
+
+.bravo-cat-card__swatch {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border-radius: var(--r-base-4);
+  background: var(--cat-c);
+  box-shadow: inset 0 0 0 1px var(--categorymanager-rgba-0-0-0-0-1);
+}
+
+/* شريط الإجراءات */
+.bravo-cat-card__actions {
+  display: flex;
+  gap: var(--gap-r55);
+  margin-top: auto;
+  padding: calc(0.7rem * var(--density)) calc(1.1rem * var(--density));
+  border-top: 1px solid var(--categorymanager-c-eef1f5);
+  background: var(--categorymanager-c-fbfcfe);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bravo-cat-card { transition: none; }
+  .bravo-cat-card:hover { transform: none; }
+}

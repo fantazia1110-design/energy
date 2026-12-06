@@ -1,0 +1,200 @@
+{
+  "note": "سقف النسخ اليدوية لكل ملف. يُنزَّل فقط (npm run templates:baseline) بعد الاستبدال بالقالب؛ ممنوع رفعه.",
+  "templates": {
+    "button": "Button / HeaderActionButton / ActionButton",
+    "field": "Field / TextField / NumberField / Select",
+    "badge": "StatusBadge / UnitBadge / CurrencyBadge",
+    "tabbar": "PageTabs / FormTabs / ViewModeToggle",
+    "statcard": "StatCard / StatRow"
+  },
+  "total": {
+    "button": 1,
+    "field": 33,
+    "badge": 218,
+    "tabbar": 0,
+    "statcard": 0
+  },
+  "files": {
+    "src/app/print/invoice/[id]/page.tsx": {
+      "badge": 1
+    },
+    "src/components/formula/CostEntryTables/view.tsx": {
+      "badge": 3
+    },
+    "src/components/formula/CostTable.tsx": {
+      "badge": 3
+    },
+    "src/components/formula/FormulaDesignCard.tsx": {
+      "badge": 1
+    },
+    "src/components/formula/IngredientTemplate.tsx": {
+      "badge": 5
+    },
+    "src/components/formula/MaterialPickerModal.tsx": {
+      "badge": 4
+    },
+    "src/components/formula/MethodStepsCard.tsx": {
+      "badge": 6
+    },
+    "src/components/formula/ProductPricingSection.tsx": {
+      "badge": 5
+    },
+    "src/components/formula/SectionFilterGallery.tsx": {
+      "badge": 1
+    },
+    "src/components/production/ProductionShortageDocument.tsx": {
+      "badge": 6
+    },
+    "src/components/production/production-ui.tsx": {
+      "badge": 3
+    },
+    "src/components/purchases/PurchaseOrderDocument.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/DateField.tsx": {
+      "button": 1,
+      "field": 1
+    },
+    "src/components/sections/ManualEntryModal.tsx": {
+      "field": 3,
+      "badge": 1
+    },
+    "src/components/sections/OpeningBalancesModal.tsx": {
+      "field": 4
+    },
+    "src/components/sections/views/AccountsTreeView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/AgingView.tsx": {
+      "badge": 2
+    },
+    "src/components/sections/views/CustomersView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/DebtsCollectDetailView.tsx": {
+      "badge": 11
+    },
+    "src/components/sections/views/DebtsCollectView.tsx": {
+      "badge": 19
+    },
+    "src/components/sections/views/ExpenseForm.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/ExpensesView.tsx": {
+      "badge": 3
+    },
+    "src/components/sections/views/FormulaDetailView.tsx": {
+      "badge": 25
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx": {
+      "badge": 9
+    },
+    "src/components/sections/views/FormulaLabView.parts.tsx": {
+      "badge": 2
+    },
+    "src/components/sections/views/FormulaLabView.tsx": {
+      "badge": 3
+    },
+    "src/components/sections/views/FormulasView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/InventoryView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/JournalView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/LedgerView.tsx": {
+      "field": 1
+    },
+    "src/components/sections/views/PackagingView.tsx": {
+      "badge": 4
+    },
+    "src/components/sections/views/PricingDraftsView.tsx": {
+      "badge": 3
+    },
+    "src/components/sections/views/ProductDetailView.tsx": {
+      "badge": 2
+    },
+    "src/components/sections/views/ProductionDetailView.tsx": {
+      "badge": 13
+    },
+    "src/components/sections/views/ProductionFormView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/ProductsView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/PurchasesView.tsx": {
+      "badge": 14
+    },
+    "src/components/sections/views/QualityManagerView.tsx": {
+      "badge": 2
+    },
+    "src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "badge": 3
+    },
+    "src/components/sections/views/RawMaterialForm/view.tsx": {
+      "badge": 2
+    },
+    "src/components/sections/views/RawMaterialsView/view.tsx": {
+      "badge": 4
+    },
+    "src/components/sections/views/ReportsView.tsx": {
+      "badge": 1
+    },
+    "src/components/sections/views/SupplierDetailsView.tsx": {
+      "badge": 3
+    },
+    "src/components/settings/AuditLogsView.tsx": {
+      "badge": 1
+    },
+    "src/components/settings/BackupHistoryView.tsx": {
+      "badge": 20
+    },
+    "src/components/settings/BadgeSection.tsx": {
+      "field": 2,
+      "badge": 4
+    },
+    "src/components/settings/ColorsSection.tsx": {
+      "field": 2
+    },
+    "src/components/settings/CurrenciesManagerView.tsx": {
+      "badge": 2
+    },
+    "src/components/settings/FeaturedCurrenciesCard.tsx": {
+      "badge": 5
+    },
+    "src/components/settings/GlowSection.tsx": {
+      "field": 1,
+      "badge": 3
+    },
+    "src/components/settings/HoverSection.tsx": {
+      "field": 3
+    },
+    "src/components/settings/NavSection.tsx": {
+      "field": 3
+    },
+    "src/components/settings/PopupSection.tsx": {
+      "field": 2
+    },
+    "src/components/settings/SettingsView.tsx": {
+      "badge": 5
+    },
+    "src/components/settings/ShapesSection.tsx": {
+      "field": 2
+    },
+    "src/components/settings/StyleControlsSection.tsx": {
+      "field": 5
+    },
+    "src/components/settings/TableSection.tsx": {
+      "field": 4
+    },
+    "src/components/settings/UnitsManagerView.tsx": {
+      "badge": 4
+    },
+    "src/sections/formulas/pages/formula-store-gate.tsx": {
+      "badge": 1
+    }
+  }
+}

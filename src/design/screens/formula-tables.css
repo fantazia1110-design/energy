@@ -1,0 +1,129 @@
+/* CostTable — نُقلت من المكوّن إلى طبقة التصميم دون تغيير أي قيمة. */
+[data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-trigger,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-trigger:hover,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-trigger:focus,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-trigger:focus-visible,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-trigger:active {
+        width: 100%;
+        height: 100%;
+        padding: 0 calc(0.85rem * var(--density));
+        background: var(--ds-color-transparent) !important;
+        border: 0 solid var(--ds-color-transparent) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        filter: none !important;
+        outline: none !important;
+        transform: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-value,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-placeholder,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-chevron {
+        color: var(--formulatables-c-ffffff) !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-value,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-placeholder {
+        flex: 1 1 auto !important;
+        min-width: 0;
+        text-align: center !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .orange-pick-box .select-wrapper {
+        box-shadow: none !important;
+        filter: none !important;
+        background: var(--ds-color-transparent) !important;
+        backdrop-filter: none !important;
+      }
+      /* ظل زر الحذف: أحمر دافئ صريح */
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .cost-del-btn,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .cost-del-btn:hover,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .cost-del-btn:active,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .cost-del-btn:focus-visible {
+        box-shadow: 0 4px 12px -3px var(--formulatables-rgba-185-28-28-0-55) !important;
+        filter: none !important;
+        text-shadow: none !important;
+      }
+      /* شارة العملة بلون صفها (--sc الممرر من المربع/الصف) لا بلون الكارت */
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .currency-badge {
+        border-color: color-mix(in srgb, var(--sc, var(--formulatables-c-f59e0b)) 70%, var(--ds-color-white)) !important;
+        background:
+          radial-gradient(120% 160% at 22% 14%, var(--formulatables-rgba-255-255-255-0-4), var(--ds-color-transparent) 46%),
+          linear-gradient(135deg, color-mix(in srgb, var(--sc, var(--formulatables-c-d97706)) 82%, var(--ds-color-white)), var(--sc, var(--formulatables-c-d97706)) 45%, color-mix(in srgb, var(--sc, var(--formulatables-c-d97706)) 78%, black) 80%) !important;
+        box-shadow:
+          inset 0 1px 0 var(--formulatables-rgba-255-255-255-0-45),
+          0 3px 10px -4px color-mix(in srgb, var(--sc, var(--formulatables-c-b45309)) 60%, var(--ds-color-transparent)),
+          0 0 14px -5px color-mix(in srgb, var(--sc, var(--formulatables-c-d97706)) 85%, var(--ds-color-transparent)) !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl .currency-badge:hover {
+        box-shadow:
+          inset 0 1px 0 var(--formulatables-rgba-255-255-255-0-5),
+          0 5px 14px -4px color-mix(in srgb, var(--sc, var(--formulatables-c-d97706)) 60%, var(--ds-color-transparent)),
+          0 0 20px -4px color-mix(in srgb, var(--sc, var(--formulatables-c-fbbf24)) 90%, var(--ds-color-transparent)) !important;
+      }
+      /* إخفاء أسهم العداد من خانات الأرقام */
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input[type="number"]::-webkit-outer-spin-button,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        margin: 0 !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input[type="number"] {
+        -moz-appearance: textfield !important;
+        appearance: textfield !important;
+      }
+      /* منع أي إطار/هالة عند الضغط على الخانات والأزرار */
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:focus,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:focus-visible,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:active,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl button:focus,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl button:focus-visible {
+        outline: none !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:focus,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:focus-visible,
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl input:active {
+        box-shadow: none !important;
+      }
+      [data-section="formula-lab"] :not(.modal) :not(.fixed) .costtbl * {
+        -webkit-tap-highlight-color: var(--ds-color-transparent);
+      }
+
+      /* ===== القائمة المنسدلة = نسخة طبق الأصل من قائمة اسماء المواد بجدول المكونات =====
+         ملاحظة مهمة: البوب أب ينزل في body (portal) فقواعده لازم تكون عامة
+         بدون .costtbl — نفس الطريقة المستخدمة في .lab-gold-popup بالمعمل.
+         اللون فقط (±المتغيرات) يأتي من لون الجدول: --tp-base / --tp-deep / --tp-soft */
+      .lab-tinted-popup.select-popup {
+        --select-search-bg: var(--tp-search, var(--formulatables-c-4c1d95));
+        --select-search-fg: var(--formulatables-c-ffffff);
+        --select-search-ph: var(--tp-soft, var(--formulatables-c-ddd6fe));
+        --select-search-line: var(--formulatables-rgba-255-255-255-0-32);
+        --select-search-focus: var(--formulatables-rgba-255-255-255-0-12);
+        background: linear-gradient(180deg, var(--tp-deep, var(--formulatables-c-5b21b6)), var(--tp-base, var(--formulatables-c-7c3aed))) !important;
+        border: 2.5px solid var(--tp-soft, var(--formulatables-c-c4b5fd)) !important;
+        border-top: 3px solid var(--tp-soft, var(--formulatables-c-c4b5fd)) !important;
+        box-shadow: 0 18px 42px -12px color-mix(in srgb, var(--tp-base, var(--formulatables-c-7c3aed)) 55%, var(--ds-color-transparent)) !important;
+      }
+      .lab-tinted-popup .select-option {
+        justify-content: center !important;
+        text-align: center !important;
+        color: var(--formulatables-c-ffffff) !important;
+        border: none !important;
+        border-bottom: 2px solid var(--formulatables-rgba-255-255-255-0-55) !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: calc(0.7rem * var(--density)) calc(0.95rem * var(--density)) !important;
+      }
+      .lab-tinted-popup .select-option:last-child { border-bottom: none !important; }
+      .lab-tinted-popup .select-option:hover {
+        background: var(--formulatables-rgba-255-255-255-0-2) !important;
+        filter: brightness(1.06) !important;
+        color: var(--formulatables-c-ffffff) !important;
+        box-shadow: inset 0 0 0 1px var(--formulatables-rgba-255-255-255-0-45) !important;
+        transform: none !important;
+      }
+      .lab-tinted-popup .select-option.selected {
+        background: var(--formulatables-rgba-255-255-255-0-14) !important;
+        color: var(--formulatables-c-ffffff) !important;
+        box-shadow: inset 3px 0 0 var(--tp-soft, var(--formulatables-c-ddd6fe)) !important;
+      }
+      .lab-tinted-popup .select-empty { color: var(--formulatables-rgba-255-255-255-0-85) !important; }
+

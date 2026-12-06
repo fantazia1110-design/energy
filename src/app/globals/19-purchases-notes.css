@@ -1,0 +1,916 @@
+/* ============================================================
+   أمر الشراء والملاحظات
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ============================================================
+   purchase-flush-table: نافذتا الشراء تلاصقان الجدول بلا فراغات جانبية
+   ============================================================ */
+.purchase-flush-table .modal-body {
+  padding: calc(1.5rem * var(--density)) !important;
+}
+
+/* جداول الشراء: بدون أي scrollbar أفقي (الإخفاء في scrollbar-unified.css) */
+.purch-table-wrap {
+  overflow-x: hidden !important;
+  overflow-y: hidden;
+}
+
+/* زر حذف بند داخل جدول أمر الشراء/الاستلام - موحد وله اثر hover */
+.rm-line-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-xl);
+  background: var(--pnt-c-ffffff);
+  border: 1.75px solid var(--pnt-c-fecaca);
+  color: var(--pnt-c-dc2626);
+  cursor: pointer;
+  transition: transform var(--ds-t-0p25) ease-out, box-shadow var(--ds-t-0p25) ease-out, background-color var(--ds-t-0p25) ease-out, color var(--ds-t-0p25) ease-out;
+  box-shadow: 0 1px 2px var(--pnt-rgba-220-38-38-0-15);
+}
+.rm-line-del:hover {
+  background: var(--pnt-c-dc2626);
+  color: var(--pnt-c-ffffff);
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04);
+  box-shadow: 0 10px 18px -6px var(--pnt-rgba-220-38-38-0-5), 0 1px 2px var(--pnt-rgba-15-23-42-0-08);
+}
+.rm-line-del:active {
+  transform: scale(0.96);
+}
+.rm-line-del svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rm-line-del {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--pnt-c-fee2e2);
+  border: 1.5px solid var(--pnt-c-fca5a5);
+  box-shadow: inset 0 1px 0 var(--pnt-rgba-255-255-255-0-9), 0 2px 4px -1px var(--pnt-rgba-220-38-38-0-25);
+}
+.rm-line-del svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5px !important;
+  stroke: var(--pnt-c-b91c1c);
+}
+.rm-line-del:hover {
+  background: var(--pnt-c-dc2626);
+  border-color: var(--pnt-c-b91c1c);
+  box-shadow: inset 0 1px 0 var(--pnt-rgba-255-255-255-0-4), 0 8px 16px -6px var(--pnt-rgba-220-38-38-0-45);
+}
+.rm-line-del:hover svg {
+  stroke: var(--pnt-c-ffffff);
+  stroke-width: 2.5px !important;
+}
+
+.rm-line-del {
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: var(--radius-xl);
+}
+.rm-line-del svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ============================================================
+   أمر شراء جديد — ترتيب النافذة: بيانات ← بنود ← ملخص الأمر ← ملاحظات
+   (العناصر مكدّسة بالترتيب العربي، والأيقونات بنمط .field-3d-icon مثل باقي الحقول)
+   ============================================================ */
+.po-order-grid {
+  display: grid;
+  gap: var(--gap-r100);
+  grid-template-areas: 'data' 'items' 'summary' 'notes';
+}
+.po-area-data,
+.po-area-items,
+.po-area-notes,
+.po-area-summary {
+  min-width: 0;
+}
+.po-area-data { grid-area: data; }
+.po-area-items { grid-area: items; }
+.po-area-notes { grid-area: notes; }
+.po-area-summary { grid-area: summary; }
+
+/* تباعد إضافي بين رأس قسم "بنود الأمر" وجدول البنود */
+.card.po-area-items.po-area-items > .card-body {
+  padding: calc(1rem * var(--density)) 0 0 !important;
+}
+
+/* أزرار التحديد السريع لموعد الاستلام — بلون الفورم الصلب مثل أزرار الفورم الملوّنة */
+.po-quick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r50);
+  margin-top: calc(0.2rem * var(--density));
+  flex-wrap: wrap;
+}
+.po-quick-label {
+  font-size: var(--fs-r81);
+  font-weight: 800;
+  color: var(--sc, var(--pnt-c-0369a1));
+}
+.po-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  padding: var(--ds-badge-pad);
+  border-radius: var(--rad-pill);
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 72%, var(--pnt-c-ffffff));
+  background: linear-gradient(135deg, var(--sc, var(--pnt-c-0369a1)), color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 76%, var(--pnt-c-000000)));
+  color: var(--pnt-c-ffffff);
+  font-size: var(--ds-badge-font-size);
+  font-weight: 800;
+  text-shadow: 0 1px 1px var(--pnt-rgba-0-0-0-0-25);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1.5px 0 var(--pnt-rgba-255-255-255-0-35),
+    0 2px 6px -2px color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 55%, var(--ds-color-transparent));
+  transition: filter var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out, box-shadow var(--ds-duration-fast) ease-out;
+}
+.po-quick-chip:hover {
+  filter: brightness(1.1) saturate(1.05);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  box-shadow:
+    inset 0 1.5px 0 var(--pnt-rgba-255-255-255-0-4),
+    0 5px 12px -4px color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 65%, var(--ds-color-transparent));
+}
+.po-quick-chip:focus-visible {
+  outline: 2px solid var(--sc, var(--pnt-c-0369a1));
+  outline-offset: 2px;
+}
+
+/* ===== ملخص الأمر (مدمج وبجانب بعض) ===== */
+.po-summary-body {
+  display: flex;
+  flex-direction: column;
+  padding: calc(1rem * var(--density)) calc(1.1rem * var(--density)) calc(1.15rem * var(--density)) !important;
+}
+.po-sum-merged {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r85);
+  padding: calc(0.9rem * var(--density));
+  border: 1px solid var(--border, var(--pnt-c-e2e8f0));
+  border-radius: calc(0.95rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(180deg, var(--pnt-c-ffffff), color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 2%, var(--pnt-c-ffffff)));
+}
+.po-sum-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: calc(0.75rem * var(--density)) calc(0.9rem * var(--density));
+}
+.po-sum-adjust-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-r45);
+}
+.po-sum-cell {
+  min-width: 0;
+}
+.po-sum-stat .po-sum-row,
+.po-sum-row-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r75);
+  padding: calc(0.7rem * var(--density)) calc(0.8rem * var(--density));
+  border: 1px solid var(--border, var(--pnt-c-e2e8f0));
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1));
+  background: var(--pnt-c-ffffff);
+  height: 100%;
+}
+.po-sum-row-net-inline {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 28%, var(--pnt-c-bae6fd));
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 5%, var(--pnt-c-ffffff));
+}
+.po-sum-row-net-inline .po-sum-row-label {
+  color: var(--text-primary, var(--pnt-c-0f172a));
+  font-weight: 800;
+}
+.po-sum-row-label {
+  font-size: var(--fs-r86);
+  font-weight: 700;
+  color: var(--text-secondary, var(--pnt-c-475569));
+  line-height: 1.4;
+}
+.po-sum-row-hint {
+  font-size: var(--fs-r74);
+  font-weight: 600;
+  color: var(--text-muted, var(--pnt-c-64748b));
+  margin-inline-start: calc(0.25rem * var(--density));
+}
+.po-sum-row-value {
+  font-size: var(--fs-r100);
+  font-weight: 800;
+  color: var(--sc, var(--pnt-c-0369a1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.po-sum-row-net-inline .po-sum-row-value {
+  font-size: var(--fs-r105);
+}
+.po-sum-field {
+  padding: calc(0.75rem * var(--density)) calc(0.8rem * var(--density));
+  border: 1px solid var(--border, var(--pnt-c-e2e8f0));
+  border-radius: calc(0.8rem * var(--ds-radius-scale, 1));
+  background: var(--pnt-c-ffffff);
+}
+.po-sum-block { margin: 0; }
+.po-sum-block .measure-field { width: 100%; }
+.po-sum-tax-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r50);
+}
+.po-sum-tax-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-r30);
+  padding: calc(0.22rem * var(--density));
+  border-radius: calc(0.7rem * var(--ds-radius-scale, 1));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 18%, var(--pnt-c-e2e8f0));
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 4%, var(--pnt-c-ffffff));
+}
+.po-sum-tax-btn {
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  padding: calc(0.42rem * var(--density)) calc(0.5rem * var(--density));
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  color: var(--sc, var(--pnt-c-0369a1));
+  transition: all var(--ds-t-0p16) ease-out;
+}
+.po-sum-tax-btn.is-active {
+  color: var(--pnt-c-ffffff);
+  background: linear-gradient(150deg, var(--sc, var(--pnt-c-0369a1)), color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 78%, var(--pnt-c-000000)));
+  box-shadow: inset 0 1px 0 var(--pnt-rgba-255-255-255-0-3), 0 2px 5px -2px color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 45%, var(--ds-color-transparent));
+}
+.po-sum-help {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r40);
+  margin: calc(0.05rem * var(--density)) 0 0;
+  font-size: var(--fs-r78);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-muted, var(--pnt-c-64748b));
+}
+.po-sum-help svg {
+  flex-shrink: 0;
+  margin-top: calc(0.1rem * var(--density));
+  color: var(--sc, var(--pnt-c-0369a1));
+}
+
+/* الإجمالي المتوقع (مدمج داخل الملخص) */
+.po-sum-total-row {
+  margin-top: calc(0.15rem * var(--density));
+  padding: calc(0.75rem * var(--density)) calc(0.85rem * var(--density));
+  border-radius: calc(0.85rem * var(--ds-radius-scale, 1));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 22%, var(--pnt-c-bae6fd));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 10%, var(--pnt-c-ffffff)) 0%, var(--pnt-c-ffffff) 60%, color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 4%, var(--pnt-c-ffffff)) 100%);
+  box-shadow: inset 0 1px 0 var(--pnt-rgba-255-255-255-0-85);
+}
+.po-sum-total-row-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-r75);
+  flex-wrap: wrap;
+}
+.po-sum-total-titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r10);
+  min-width: 0;
+}
+.po-sum-total-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  font-size: var(--fs-r92);
+  font-weight: 900;
+  color: var(--text-primary, var(--pnt-c-0f172a));
+  line-height: 1.25;
+}
+.po-sum-total-label svg {
+  color: var(--sc, var(--pnt-c-0369a1));
+  flex-shrink: 0;
+}
+.po-sum-total-sub {
+  font-size: var(--fs-r76);
+  font-weight: 600;
+  color: var(--text-muted, var(--pnt-c-64748b));
+  line-height: 1.35;
+}
+.po-sum-total-value {
+  color: var(--sc, var(--pnt-c-0369a1));
+  font-weight: 900;
+  line-height: 1.1;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+/* ===== ملاحظات (إعادة تصميم) ===== */
+.po-notes-body {
+  padding: calc(0.9rem * var(--density)) calc(1.1rem * var(--density)) calc(1.1rem * var(--density)) !important;
+}
+.po-notes-body .field {
+  margin: 0;
+}
+.po-notes-body textarea {
+  min-height: 8.5rem;
+  line-height: 1.7;
+}
+
+/* خطأ البنود — سطر تنبيه أحمر أسفل جدول البنود عند محاولة الحفظ ببنود غير صالحة */
+.po-line-error {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  margin-top: calc(0.6rem * var(--density));
+  padding: calc(0.4rem * var(--density)) calc(0.6rem * var(--density));
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--pnt-c-fecaca);
+  background: var(--pnt-c-fef2f2);
+  color: var(--pnt-c-b91c1c);
+  font-size: var(--fs-r80);
+  font-weight: 700;
+}
+.po-line-error svg { flex-shrink: 0; }
+
+/* بعد الحفظ: الفورم للعرض فقط + بانر نجاح يعرض رقم الأمر مع زر طباعة */
+.po-form-locked {
+  pointer-events: none;
+  opacity: 0.65;
+  filter: saturate(0.75);
+  user-select: none;
+}
+.po-saved-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r75);
+  margin-bottom: calc(1rem * var(--density));
+  padding: calc(0.65rem * var(--density)) calc(0.85rem * var(--density));
+  border-radius: calc(0.9rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--pnt-c-a7f3d0);
+  background: linear-gradient(180deg, var(--pnt-c-ecfdf5), var(--pnt-c-f0fdf4));
+  box-shadow: 0 6px 16px -8px var(--pnt-rgba-6-95-70-0-35), inset 0 1.5px 0 var(--pnt-rgba-255-255-255-0-9);
+}
+.po-saved-banner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: calc(0.8rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(150deg, var(--pnt-c-10b981), var(--pnt-c-047857));
+  color: var(--pnt-c-ffffff);
+  box-shadow: inset 0 1.5px 0 var(--pnt-rgba-255-255-255-0-4), 0 3px 8px -2px var(--pnt-rgba-6-95-70-0-5);
+}
+.po-saved-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.05rem * var(--density));
+  min-width: 0;
+  font-size: var(--fs-r85);
+  font-weight: 700;
+  color: var(--pnt-c-065f46);
+}
+.po-saved-banner-num {
+  font-size: var(--fs-r105);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--pnt-c-047857);
+  font-variant-numeric: tabular-nums;
+}
+.po-saved-banner-note {
+  font-size: var(--fs-r72);
+  font-weight: 600;
+  color: var(--pnt-c-059669);
+}
+.po-saved-print {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  padding: calc(0.45rem * var(--density)) calc(0.9rem * var(--density));
+  border-radius: calc(0.7rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--pnt-c-047857);
+  background: var(--pnt-c-ffffff);
+  color: var(--pnt-c-047857);
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease-out, color var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out;
+}
+.po-saved-print:hover {
+  background: var(--pnt-c-047857);
+  color: var(--pnt-c-ffffff);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+.po-saved-print:focus-visible {
+  outline: 2px solid var(--pnt-c-047857);
+  outline-offset: 2px;
+}
+
+/* DateTimePicker — نافذة منبثقة احترافية (تكملة .select-popup) تتلون بلون الفورم */
+.dtp-wrap {
+  width: 100%;
+  position: relative;
+}
+.dtp-wrap.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.dtp-capsule {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--field-h, 2.75rem);
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border, var(--pnt-c-e2e8f0));
+  background: var(--pnt-rgba-255-255-255-0-92);
+  box-shadow: 0 1px 2px var(--pnt-rgba-15-23-42-0-06), inset 0 1px 0 var(--pnt-c-ffffff);
+  overflow: hidden;
+  transition: border-color var(--ds-t-0p2), box-shadow var(--ds-t-0p2), background var(--ds-t-0p2);
+}
+.dtp-capsule:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--primary, var(--pnt-c-2563eb))) 45%, var(--border, var(--pnt-c-e2e8f0)));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--primary, var(--pnt-c-2563eb))) 4%, var(--pnt-c-ffffff)), var(--pnt-c-ffffff));
+}
+.dtp-capsule:focus-within,
+.dtp-capsule.open {
+  border-color: color-mix(in srgb, var(--sc, var(--primary, var(--pnt-c-2563eb))) 60%, var(--border, var(--pnt-c-e2e8f0)));
+  background: var(--pnt-c-ffffff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, var(--primary, var(--pnt-c-2563eb))) 22%, var(--ds-color-transparent)), inset 0 1px 0 var(--pnt-c-ffffff);
+}
+.dtp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: var(--ds-color-transparent);
+  outline: none;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--fs-r95);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  /* لون النص مشتق من لون القسم نفسه، مع حبر النص لضمان AA على الأبيض */
+  color: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 80%, var(--ds-theme-text-primary));
+  padding: 0 calc(0.5rem * var(--density));
+  caret-color: var(--sc, var(--pnt-c-2563eb));
+}
+.dtp-input::placeholder {
+  color: var(--pnt-c-94a3b8);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.dtp-input[readonly] {
+  cursor: pointer;
+}
+.dtp-input:disabled {
+  cursor: not-allowed;
+}
+.dtp-input-invalid {
+  color: var(--pnt-c-dc2626);
+}
+.dtp-iconbtn {
+  flex: 0 0 auto;
+  width: 2.6rem;
+  height: 100%;
+  border: none;
+  border-inline-start: 1.5px solid color-mix(in srgb, var(--sc, var(--primary, var(--pnt-c-2563eb))) 16%, var(--pnt-c-e2e8f0));
+  background: var(--ds-color-transparent);
+  color: var(--sc, var(--pnt-c-0369a1));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--ds-t-0p2), background-color var(--ds-t-0p2);
+}
+.dtp-iconbtn:hover {
+  color: var(--sc, var(--pnt-c-2563eb));
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 10%, var(--ds-color-transparent));
+}
+.dtp-capsule.open .dtp-iconbtn {
+  color: var(--sc, var(--pnt-c-2563eb));
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 14%, var(--ds-color-transparent));
+}
+.dtp-iconbtn:focus-visible {
+  outline: 2px solid var(--sc, var(--pnt-c-2563eb));
+  outline-offset: -2px;
+}
+.dtp-iconbtn:disabled {
+  cursor: not-allowed;
+}
+
+/* النافذة المنبثقة — نفس لغة tinted-popup: تدرّج بلون الفورم مع نص أبيض */
+.dtp-popup {
+  z-index: var(--z-popup);
+  background: linear-gradient(180deg, var(--sc, var(--pnt-c-2563eb)), color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 68%, var(--pnt-c-ffffff)));
+  border: 2px solid color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 60%, var(--pnt-c-ffffff));
+  border-top: 3px solid color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 60%, var(--pnt-c-ffffff));
+  border-radius: calc(1.1rem * var(--ds-radius-scale, 1));
+  box-shadow: 0 18px 42px -12px color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 65%, var(--ds-color-transparent));
+  padding: calc(0.7rem * var(--density)) calc(0.75rem * var(--density)) calc(0.75rem * var(--density));
+  direction: rtl;
+  color: var(--pnt-c-ffffff);
+  user-select: none;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+.dtp-popup button:focus-visible {
+  outline: 2px solid var(--pnt-c-ffffff);
+  outline-offset: 1px;
+}
+.dtp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  padding: calc(0.1rem * var(--density)) calc(0.15rem * var(--density)) calc(0.55rem * var(--density));
+}
+.dtp-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-r45);
+  font-weight: 900;
+  font-size: var(--fs-r102);
+  color: var(--pnt-c-ffffff);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.dtp-title-year {
+  font-size: var(--fs-r82);
+  font-weight: 800;
+  color: var(--pnt-rgba-255-255-255-0-82);
+  font-variant-numeric: tabular-nums;
+}
+.dtp-nav {
+  width: 2rem;
+  height: 2rem;
+  border-radius: calc(0.65rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--pnt-rgba-255-255-255-0-35);
+  background: var(--pnt-rgba-255-255-255-0-12);
+  color: var(--pnt-c-ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--ds-t-0p15), color var(--ds-t-0p15), transform var(--ds-t-0p15);
+}
+.dtp-nav:hover {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+.dtp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: calc(0.125rem * var(--density));
+  margin-bottom: calc(0.3rem * var(--density));
+  border-bottom: 1.5px solid var(--pnt-rgba-255-255-255-0-3);
+  padding-bottom: calc(0.3rem * var(--density));
+}
+.dtp-week span {
+  text-align: center;
+  font-size: var(--fs-r68);
+  font-weight: 800;
+  color: var(--pnt-rgba-255-255-255-0-88);
+  padding: calc(0.2rem * var(--density)) 0;
+}
+.dtp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: calc(0.125rem * var(--density));
+}
+.dtp-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(0.65rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid var(--ds-color-transparent);
+  background: var(--ds-color-transparent);
+  color: var(--pnt-c-ffffff);
+  font-weight: 700;
+  font-size: var(--fs-r85);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--ds-t-0p15), color var(--ds-t-0p15), transform var(--ds-t-0p15);
+}
+.dtp-day:hover:not(:disabled) {
+  background: var(--pnt-rgba-255-255-255-0-22);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+.dtp-day.outside {
+  opacity: 0.32;
+  font-weight: 600;
+}
+.dtp-day.today {
+  box-shadow: inset 0 0 0 2px var(--pnt-rgba-255-255-255-0-9);
+}
+.dtp-day.selected,
+.dtp-day.selected:hover {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  font-weight: 900;
+  border-color: var(--pnt-c-ffffff);
+  box-shadow: 0 3px 8px var(--pnt-rgba-0-0-0-0-28);
+}
+.dtp-day:disabled {
+  opacity: 0.18;
+  cursor: default;
+}
+
+/* قسم الوقت — أعمدة تمرير للساعات والدقائق */
+.dtp-time {
+  margin-top: calc(0.55rem * var(--density));
+  background: var(--pnt-rgba-255-255-255-0-14);
+  border: 1.5px solid var(--pnt-rgba-255-255-255-0-28);
+  border-radius: calc(0.9rem * var(--ds-radius-scale, 1));
+  padding: calc(0.45rem * var(--density)) calc(0.55rem * var(--density)) calc(0.55rem * var(--density));
+}
+.dtp-time-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(0.25rem * var(--density)) calc(0.3rem * var(--density));
+}
+.dtp-time-label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  font-size: var(--fs-r73);
+  font-weight: 800;
+  color: var(--pnt-rgba-255-255-255-0-92);
+}
+.dtp-time-chip {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  font-weight: 900;
+  font-size: var(--ds-badge-font-size);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  border-radius: var(--rad-full);
+  padding: var(--ds-badge-pad);
+  box-shadow: 0 1px 3px var(--pnt-rgba-0-0-0-0-25);
+  white-space: nowrap;
+}
+.dtp-time-col-labels {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 2.6rem;
+  gap: var(--gap-r40);
+  text-align: center;
+  font-size: var(--fs-r62);
+  font-weight: 800;
+  color: var(--pnt-rgba-255-255-255-0-75);
+  padding: 0 calc(0.1rem * var(--density)) calc(0.18rem * var(--density));
+}
+.dtp-time-col-sep-spacer {
+  width: 1.1rem;
+}
+.dtp-time-meridiem-spacer {
+  width: 2.6rem;
+}
+.dtp-time-cols {
+  display: flex;
+  gap: var(--gap-r40);
+  height: 6.5rem;
+}
+.dtp-time-col {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.125rem * var(--density));
+  padding: calc(3px * var(--density));
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  background: var(--pnt-rgba-0-0-0-0-14);
+}
+.dtp-time-col-sep {
+  display: flex;
+  align-items: center;
+  font-weight: 900;
+  font-size: var(--fs-r115);
+  color: var(--pnt-rgba-255-255-255-0-8);
+}
+.dtp-time-item {
+  border: none;
+  background: var(--ds-color-transparent);
+  color: var(--pnt-rgba-255-255-255-0-92);
+  font-weight: 700;
+  font-size: var(--fs-r85);
+  font-variant-numeric: tabular-nums;
+  padding: calc(0.26rem * var(--density)) 0;
+  border-radius: calc(0.45rem * var(--ds-radius-scale, 1));
+  cursor: pointer;
+  transition: background-color var(--ds-t-0p12), color var(--ds-t-0p12);
+}
+.dtp-time-item:hover {
+  background: var(--pnt-rgba-255-255-255-0-2);
+  color: var(--pnt-c-ffffff);
+}
+.dtp-time-item.selected {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  font-weight: 900;
+}
+.dtp-meridiem-col {
+  flex: 0 0 2.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.25rem * var(--density));
+  padding: calc(3px * var(--density));
+  border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
+  background: var(--pnt-rgba-0-0-0-0-14);
+}
+.dtp-meridiem-item {
+  flex: 1;
+  border: 1.5px solid var(--pnt-rgba-255-255-255-0-28);
+  background: var(--pnt-rgba-255-255-255-0-06);
+  color: var(--pnt-rgba-255-255-255-0-9);
+  font-weight: 800;
+  font-size: var(--fs-r72);
+  border-radius: calc(0.45rem * var(--ds-radius-scale, 1));
+  cursor: pointer;
+  transition: background-color var(--ds-t-0p15), color var(--ds-t-0p15), border-color var(--ds-t-0p15);
+}
+.dtp-meridiem-item:hover {
+  background: var(--pnt-rgba-255-255-255-0-18);
+  color: var(--pnt-c-ffffff);
+}
+.dtp-meridiem-item.selected {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  border-color: var(--pnt-c-ffffff);
+  font-weight: 900;
+  box-shadow: 0 2px 5px var(--pnt-rgba-0-0-0-0-25);
+}
+
+/* تذييل النافذة — أزرار الإجراء */
+.dtp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  margin-top: calc(0.55rem * var(--density));
+  padding-top: calc(0.5rem * var(--density));
+  border-top: 1.5px solid var(--pnt-rgba-255-255-255-0-3);
+}
+.dtp-foot-end {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+}
+.dtp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-r35);
+  border-radius: var(--rad-full);
+  padding: calc(0.38rem * var(--density)) calc(0.9rem * var(--density));
+  font-size: var(--fs-r80);
+  font-weight: 800;
+  border: 1.5px solid var(--ds-color-transparent);
+  cursor: pointer;
+  transition: background-color var(--ds-t-0p15), color var(--ds-t-0p15), transform var(--ds-t-0p15), box-shadow var(--ds-t-0p15);
+}
+.dtp-btn-ghost {
+  background: var(--ds-color-transparent);
+  color: var(--pnt-rgba-255-255-255-0-85);
+}
+.dtp-btn-ghost:hover {
+  background: var(--pnt-rgba-255-255-255-0-16);
+  color: var(--pnt-c-ffffff);
+}
+.dtp-btn-outline {
+  background: var(--pnt-rgba-255-255-255-0-12);
+  border-color: var(--pnt-rgba-255-255-255-0-5);
+  color: var(--pnt-c-ffffff);
+}
+.dtp-btn-outline:hover {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+}
+.dtp-btn-solid {
+  background: var(--pnt-c-ffffff);
+  color: var(--sc, var(--pnt-c-2563eb));
+  box-shadow: 0 2px 5px var(--pnt-rgba-0-0-0-0-25);
+}
+.dtp-btn-solid:hover {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 5px 12px -2px var(--pnt-rgba-0-0-0-0-35);
+}
+
+/* DateTimePicker — نسخة مضغوطة للخلايا الضيقة (جداول البنود) */
+.dtp-capsule-sm {
+  height: 2.25rem;
+  border-width: 1.5px;
+}
+.dtp-capsule-sm .dtp-input {
+  font-size: var(--fs-r80);
+  letter-spacing: 0;
+  padding: 0;
+}
+.dtp-capsule-sm .dtp-input::placeholder {
+  letter-spacing: 0.02em;
+}
+.dtp-capsule-sm .dtp-iconbtn {
+  width: 2.1rem;
+}
+.dtp-capsule-sm .dtp-iconbtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* خانات الأرقام في جداول البنود — تتسع لأرقام كبيرة من غير قص (10,000 وما فوق) */
+.purch-table-wrap td {
+  padding: calc(0.5rem * var(--density)) calc(0.375rem * var(--density)) !important;
+  vertical-align: middle;
+}
+/* رأس الجدول: يتبع محاذاة الخلية نفسها (الصنف من البداية، الأرقام في الوسط)
+   بدل الوسط المفروض على كل العناوين من القواعد العامة. */
+.purch-table-wrap thead th {
+  vertical-align: middle;
+  padding: calc(0.7rem * var(--density)) calc(0.5rem * var(--density)) !important;
+  font-size: var(--fs-r92) !important;
+}
+.purch-table-wrap th:first-child,
+.purch-table-wrap td:first-child {
+  text-align: start !important;
+}
+/* الحقول داخل خلايا البنود تملأ عرض الخلية حتى لا تتفاوت أحجام الحقول */
+.purch-table-wrap td > .input,
+.purch-table-wrap td > .number-field,
+.purch-table-wrap td > .select-wrapper,
+.purch-table-wrap td > .dtp-capsule,
+.purch-table-wrap td > div {
+  width: 100%;
+  min-width: 0;
+}
+.purch-table-wrap .input {
+  font-size: var(--fs-r85);
+  font-weight: 700;
+  padding: calc(0.45rem * var(--density)) calc(0.25rem * var(--density));
+  border-radius: var(--radius-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.purch-table-wrap .number-field,
+.purch-table-wrap input[inputmode="decimal"] {
+  font-variant-numeric: tabular-nums;
+}
+.purch-table-wrap .select-trigger {
+  padding: calc(0.45rem * var(--density)) calc(0.6rem * var(--density));
+  font-size: var(--fs-r85);
+  border-radius: calc(0.65rem * var(--ds-popup-radius-scale, 1));
+}
+
+/* ---------- تبويبات المشتريات: نفس شكل تبويبات الفورم ----------
+   المطلوب مطابقة «البيانات الأساسية / التفاصيل / المخزون والسعر /
+   السلامة والتخزين»: نفس الـpill بتاع `.form-tabs` / `.form-tab`
+   ولون القسم الفرعي `--sc` (مشتريات) مش ألوان `--section-*` بتاعة القسم
+   الأب. كل القواعد مقصورة على `.tabs-purchases` عشان ما تلمسش باقي الفورمات. */
+html body [data-section="purchases"] .tabs-purchases.form-tabs {
+  gap: calc(0.5rem * var(--density)) !important;
+  padding: calc(6px * var(--density)) !important;
+  margin-bottom: calc(1.5rem * var(--density)) !important;
+  border: 1.5px solid var(--ds-color-transparent) !important;
+  border-bottom: 1.5px solid var(--ds-color-transparent) !important;
+  border-radius: var(--rad-20) !important;
+  background:
+    linear-gradient(var(--pnt-rgba-255-255-255-0-8), var(--pnt-rgba-255-255-255-0-8)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent)), color-mix(in srgb, var(--sc) 18%, var(--ds-color-transparent)) 45%, color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent))) border-box !important;
+  box-shadow: inset 0 1px 2px var(--pnt-rgba-15-23-42-0-05), 0 8px 20px -12px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent)) !important;
+}
+html body [data-section="purchases"] .tabs-purchases .form-tab:not(.active) {
+  min-height: 44px !important;
+  padding: calc(0.55rem * var(--density)) calc(1.15rem * var(--density)) !important;
+  border-color: color-mix(in srgb, var(--sc) 38%, var(--ds-color-transparent)) !important;
+  color: var(--sc) !important;
+}
+html body [data-section="purchases"] .tabs-purchases .form-tab:not(.active) .form-tab-state {
+  background: color-mix(in srgb, var(--sc) 14%, var(--pnt-c-ffffff)) !important;
+  color: var(--sc) !important;
+}
+html body [data-section="purchases"] .tabs-purchases .form-tab.active {
+  min-height: 44px !important;
+  padding: calc(0.55rem * var(--density)) calc(1.15rem * var(--density)) !important;
+  border-color: var(--pnt-rgba-255-255-255-0-9) !important;
+  background: var(--sc) !important;
+  color: var(--pnt-c-ffffff) !important;
+}
+html body [data-section="purchases"] .tabs-purchases .form-tab.active .form-tab-icon,
+html body [data-section="purchases"] .tabs-purchases .form-tab.active .form-tab-label {
+  color: var(--pnt-c-ffffff) !important;
+}

@@ -1,0 +1,109 @@
+/* ══════════════════════════════════════════════════════════════════════
+   الطبقة الموحّدة لكل القوائم المنسدلة
+   ------------------------------------------------------------------
+   كل القوائم (Select / UnitSelect / ActionMenu / استيراد-تصدير /
+   منتقي المواد / منتقي التاريخ) اتولدت في document.body عبر portal،
+   فقواعدها لازم تكون عامة. الملف ده último ما يتحمّل في layout عشان
+   يفوز على 18-responsive-scrollbars والقواعد القديمة المتفرّقة.
+
+   الهدف: اسكرول بلون مختلف عن خلفية القائمة + نص أبيض في المنتصف
+   ومسافات منتظمة في كل القوائم من غير استثناءات.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---------- (1) خلفية القائمة: لون القسم، يخلي النص الأبيض مقروء ----------
+   شكل الاسكرول وتأثيراته بقوا في scrollbar-unified.css — المصدر الوحيد. */
+.select-popup.select-popup,
+.dtp-popup.dtp-popup {
+  --popup-accent: var(--sc, var(--primary, var(--dropdownunified-c-2563eb)));
+  background: linear-gradient(
+    180deg,
+    var(--popup-accent),
+    color-mix(in srgb, var(--popup-accent) 74%, var(--dropdownunified-c-0f172a))
+  ) !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  direction: rtl;
+}
+
+/* ---------- (3) نصوص الخيارات: بيضاء، في المنتصف، بتباعد واحد ---------- */
+.select-option.select-option,
+.bravo-unit-option.bravo-unit-option {
+  color: var(--dropdownunified-c-ffffff) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+  padding: var(--ds-shape-option-pad-y) var(--ds-shape-option-pad-x) !important;
+}
+.select-option-label {
+  text-align: center !important;
+}
+.select-option:hover,
+.select-option.selected,
+.select-option:disabled:hover,
+.select-option .select-option-label {
+  color: var(--dropdownunified-c-ffffff) !important;
+}
+/* الخيارات الخطرة تفضل مميزة بدرجة وردية فاتحة بدل الأحمر الداكن القديم */
+.select-option.action-menu-danger {
+  color: var(--dropdownunified-c-fecaca) !important;
+}
+.select-empty {
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-align: center !important;
+}
+.select-search-input {
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-align: center !important;
+}
+.select-search-input::placeholder {
+  color: var(--dropdownunified-rgba-255-255-255-0-75) !important;
+}
+
+/* ---------- (4) زر وحدة القياس: نص أبيض متوسط قبل الضغط وبعده ----------
+   قاعدة 15-template-gallery-fields.css كانت بفرض `color: var(--text-primary)
+   !important` و`justify-content: space-between` على الزر، فكان النص أسود
+   ومزاح.هنا بنغلبها بنفس الـspecificity + ترتيب التحميل، وبنستخدم grid
+   (عمود فاضي | النص | السهم) عشان النص يتوسط فعليًا جوه الزر مش بس text-align. */
+.unit-select.unit-select > .unit-select-trigger.unit-select-trigger {
+  --unit-trigger-accent: var(--sc, var(--primary, var(--dropdownunified-c-2563eb)));
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  justify-items: center !important;
+  text-align: center !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  background: linear-gradient(
+    180deg,
+    var(--unit-trigger-accent),
+    color-mix(in srgb, var(--unit-trigger-accent) 74%, var(--dropdownunified-c-0f172a))
+  ) !important;
+  border-color: color-mix(in srgb, var(--unit-trigger-accent) 70%, var(--dropdownunified-c-ffffff)) !important;
+  text-shadow: 0 1px 2px var(--dropdownunified-rgba-0-0-0-0-28) !important;
+}
+.unit-select.unit-select .unit-select-value.unit-select-value {
+  grid-column: 2;
+  justify-self: center !important;
+  text-align: center !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  text-shadow: 0 1px 2px var(--dropdownunified-rgba-0-0-0-0-28) !important;
+}
+.unit-select.unit-select .unit-select-chevron.unit-select-chevron {
+  grid-column: 3;
+  justify-self: end !important;
+  color: var(--dropdownunified-c-ffffff) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- (5) البحث المثبّت: ما يتداخلش مع الخيارات عند النزول ----------
+   .tinted-popup كان بيحط للبحث خلفية شفافة var(--dropdownunified-rgba-255-255-255-12)، فلما
+   القائمة تتنزّل الخيارات كانت تظهر من جوه حقل البحث وتتداخل مع كلماته.
+   خلفية صلبة بلون القائمة + حد سفلي وظل خفيف بيخلي البحث سطح مستقل:
+   الخيارات تطلع تحته بس ما تبانش من خلاله. */
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.select-search {
+  background: var(--popup-accent, var(--sc, var(--primary, var(--dropdownunified-c-2563eb)))) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--dropdownunified-rgba-255-255-255-0-32) !important;
+  border-radius: var(--ds-shape-radius) var(--ds-shape-radius) 0 0 !important;
+  box-shadow: 0 10px 16px -12px var(--dropdownunified-rgba-15-23-42-0-55) !important;
+  z-index: 5 !important;
+}

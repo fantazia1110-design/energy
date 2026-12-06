@@ -1,0 +1,274 @@
+.modal-close svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ——— لوحة التحليلات الموحّدة (SectionDashboardInsights) ———
+   المصدر الوحيد لشكل الرسوم والشرائح والروابط داخل لوحات الأقسام.
+   كل لون/حافة/توهّج مشتق من لون القسم --sc أو من توكنات التصميم. */
+
+/* بطاقة الإحصائيات: شكل ومقاس واحد لكل الأقسام.
+   المقاسات من --ds-stat-* والتأثيرات ثلاثية الأبعاد من --ds-pkg-icon-3d-*
+   في tokens.css؛ حالات المرور/الوقوف في motion.css. */
+.bravo-stat-card {
+  min-height: var(--ds-stat-min-height);
+  padding: var(--ds-stat-padding);
+  gap: var(--ds-stat-gap);
+  justify-content: space-between;
+  border: var(--ds-shape-border-width) solid var(--sc);
+  border-radius: var(--ds-stat-radius);
+}
+
+.bravo-stat-card-icon {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-stat-icon-size);
+  height: var(--ds-stat-icon-size);
+  border: var(--ds-pkg-icon-3d-border);
+  border-radius: var(--ds-pkg-icon-3d-radius);
+  background: var(--icon-bg, var(--ds-pkg-icon-3d-bg));
+  color: var(--icon-color, var(--ds-pkg-icon-3d-ink));
+  box-shadow: var(--ds-pkg-icon-3d-shadow);
+}
+.bravo-stat-card-icon svg {
+  width: 55%;
+  height: 55%;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent)));
+}
+
+/* ترتيب القراءة في RTL: الرقم أولًا ثم الاسم ثم الوصف، والأيقونة في أقصى اليسار */
+.bravo-stat-card-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  text-align: start;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bravo-stat-card-value {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  font-family: var(--ds-number-font);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ds-stat-value-font);
+  font-weight: var(--fw-heavy);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.bravo-stat-card-heading {
+  margin: 0;
+  font-size: var(--ds-stat-heading-font);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+.bravo-stat-card-subtitle {
+  align-self: flex-start;
+  margin-block-start: auto;
+  margin-block-end: 0;
+  margin-inline: 0;
+  /* نفس ارتفاع الشارة الموحّدة: سطر الوصف ما يكبرش لما فيه مبلغ،
+     وكل الكروت تفضل بنفس الارتفاع من غير تغيير مقاس الشارة. */
+  display: flex;
+  align-items: center;
+  min-height: var(--ds-badge-height);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bravo-analytics {
+  display: grid;
+  gap: var(--gap-r125);
+}
+
+.bravo-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--gap-r125);
+}
+
+.bravo-analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-r100);
+  font-size: var(--fs-r80);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.bravo-analytics-legend i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: calc(0.2rem * var(--ds-radius-scale, 1));
+  margin-inline-end: calc(0.35rem * var(--density));
+  background: var(--sc);
+}
+
+.bravo-analytics-legend .is-cost i {
+  background: color-mix(in srgb, var(--text-secondary) 65%, var(--ds-surface-soft));
+}
+
+.bravo-analytics-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-r60);
+  height: 190px;
+  margin-block-start: calc(0.85rem * var(--density));
+  direction: ltr;
+}
+
+.bravo-analytics-bar-group {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-r45);
+}
+
+.bravo-analytics-bars {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--gap-r20);
+}
+
+.bravo-analytics-bar {
+  width: 38%;
+  max-width: 26px;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) calc(0.5rem * var(--ds-radius-scale, 1)) calc(0.15rem * var(--ds-radius-scale, 1)) calc(0.15rem * var(--ds-radius-scale, 1));
+  background: linear-gradient(to top, color-mix(in srgb, var(--sc) 58%, var(--ds-surface-soft)), var(--sc));
+  box-shadow: inset 0 1px 0 var(--ds-white-a45);
+  transition: var(--ds-fx-surface);
+}
+
+.bravo-analytics-bar.is-cost {
+  background: linear-gradient(to top, color-mix(in srgb, var(--text-secondary) 42%, var(--ds-surface-soft)), var(--text-secondary));
+}
+
+.bravo-analytics-bar[data-level='1'] { height: 10%; }
+.bravo-analytics-bar[data-level='2'] { height: 20%; }
+.bravo-analytics-bar[data-level='3'] { height: 30%; }
+.bravo-analytics-bar[data-level='4'] { height: 40%; }
+.bravo-analytics-bar[data-level='5'] { height: 50%; }
+.bravo-analytics-bar[data-level='6'] { height: 60%; }
+.bravo-analytics-bar[data-level='7'] { height: 70%; }
+.bravo-analytics-bar[data-level='8'] { height: 80%; }
+.bravo-analytics-bar[data-level='9'] { height: 90%; }
+.bravo-analytics-bar[data-level='10'] { height: 100%; }
+
+.bravo-analytics-month {
+  font-size: var(--fs-r75);
+  font-weight: 800;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.bravo-analytics-empty {
+  margin: calc(1rem * var(--density)) 0;
+  font-size: var(--fs-r85);
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.bravo-analytics-note {
+  margin: calc(0.9rem * var(--density)) 0 0;
+  padding-block-start: calc(0.75rem * var(--density));
+  border-block-start: 1px solid var(--ds-border-soft);
+  font-size: var(--fs-r85);
+  color: var(--text-secondary);
+}
+
+.bravo-analytics-rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gap-r60);
+}
+
+.bravo-analytics-rank li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(0.35rem * var(--density)) calc(0.75rem * var(--density));
+  padding: calc(0.6rem * var(--density)) calc(0.75rem * var(--density));
+  border: 1px solid var(--ds-border-soft);
+  border-radius: calc(0.85rem * var(--ds-radius-scale, 1));
+  background: var(--ds-surface-soft);
+  transition: var(--ds-fx-surface);
+}
+
+.bravo-analytics-rank-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-r85);
+  font-weight: 800;
+}
+
+.bravo-analytics-rank-value {
+  display: flex;
+  align-items: center;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  /* أصحّ من لون القسم على خلفية فاتحة — تباين يمرّ بـ WCAG AA */
+  color: color-mix(in srgb, var(--sc) 45%, var(--ds-ink-strong));
+}
+
+.bravo-analytics-rank-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--rad-pill);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sc) 12%, var(--ds-surface-soft));
+}
+
+.bravo-analytics-rank-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 55%, var(--ds-surface-soft)), var(--sc));
+  transition: width var(--ds-transition-normal);
+}
+
+.bravo-analytics-rank-fill[data-level='1'] { width: 10%; }
+.bravo-analytics-rank-fill[data-level='2'] { width: 20%; }
+.bravo-analytics-rank-fill[data-level='3'] { width: 30%; }
+.bravo-analytics-rank-fill[data-level='4'] { width: 40%; }
+.bravo-analytics-rank-fill[data-level='5'] { width: 50%; }
+.bravo-analytics-rank-fill[data-level='6'] { width: 60%; }
+.bravo-analytics-rank-fill[data-level='7'] { width: 70%; }
+.bravo-analytics-rank-fill[data-level='8'] { width: 80%; }
+.bravo-analytics-rank-fill[data-level='9'] { width: 90%; }
+.bravo-analytics-rank-fill[data-level='10'] { width: 100%; }
+
+.bravo-analytics-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-r75);
+  margin-block-start: calc(1rem * var(--density));
+  padding-block-start: calc(0.9rem * var(--density));
+  border-block-start: 1px solid var(--ds-border-soft);
+}

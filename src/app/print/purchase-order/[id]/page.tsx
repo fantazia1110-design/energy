@@ -1,0 +1,45 @@
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return [{ id: 'demo-1' }, { id: 'demo-2' }];
+}
+
+import { getOrganizationProfile } from '@/lib/organization-profile';
+import { notFound } from 'next/navigation';
+import { db } from '@/db';
+import { organizations } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { getPurchaseOrder } from '@/lib/purchasing-service';
+import PurchaseOrderDocument from '@/components/purchases/PurchaseOrderDocument';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * عرض فاتورة أمر الشراء — المستند فقط، بصفحة مستقلة لمن يفتحه برابط مباشر.
+ * نفس المكوّن الذي يظهر داخل نفس الصفحة (طبقة المعاينة بدون أي أزرار).
+ */
+export default async function PurchaseOrderPrintPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  let po: Awaited<ReturnType<typeof getPurchaseOrder>>;
+  try {
+    po = await getPurchaseOrder(db, id);
+  } catch {
+    notFound();
+  }
+
+  const org = await getOrganizationProfile(po.organizationId ?? null);
+
+  return (
+    <PurchaseOrderDocument
+      variant="page"
+      po={{
+        ...po,
+        organization: org
+          ? { id: org.id, name: org.name, address: org.address ?? null, phone: org.phone ?? null, email: org.email ?? null, taxNumber: org.taxNumber ?? null }
+          : null,
+      }}
+    />
+  );
+}

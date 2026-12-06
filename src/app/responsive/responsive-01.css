@@ -1,0 +1,452 @@
+
+/* ════════════════════════════════════════════════════════════════════════════
+   نظام المقاسات والاستجابة — المصدر الوحيد (ملف واحد)
+   كل قواعد العرض/الارتفاع/الشبكات/الجداول/القوائم حسب المقاس موجودة هنا.
+   الملفات الأخرى تحتفظ بالثيمات والحركات وألوان المكونات فقط.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── الطبقة القديمة الموحّدة (من adaptive.css) ── */
+/* ============================================================
+   BRAVO — Adaptive Design Layer
+   طبقة تكيفية فوق globals.css و design-overrides.css
+   - لا تغيّر الهوية البصرية ولا الألوان إطلاقًا
+   - توحيد Tokens للمسافات/الخطوط/التخطيط/التحكم
+   - Tablet / Mobile / Laptop / Desktop / Large Desktop
+   - iOS (Safe Area + iPhone/iPad + Safari dvh) + Android
+   - RTL/LTR عبر Logical Properties
+   ============================================================ */
+
+/* ---------- 1) Tokens الموحدة (Spacing / Typography / Layout / Controls) ---------- */
+:root {
+  /* Spacing و--lh-tight: مصدرهما الوحيد الآن src/design/foundations.css. */
+
+  /* Typography — fluid بلا كسر لقيم SizingProvider الافتراضية */
+  --fs-title: clamp(1.35rem, 1.15rem + 1.2vw, 2.05rem);
+  --fs-body: var(--sizing-body-font-size, 0.95rem);
+  --lh-body: 1.7;
+
+  /* Layout */
+  --sidebar-w: var(--sizing-sidebar-width, var(--sidebar-width, 300px));
+
+  /* Controls */
+  --field-h: var(--sizing-field-height, 3rem);
+  --touch-min: 44px;
+  --touch-comfort: 48px;
+  /* WCAG 2.2 AA: أصغر هدف تفاعلي 24×24 بكسل بعد أي تحجيم */
+  --touch-target-min: 24px;
+
+  /* Safe Areas — iOS Dynamic Island / Notch / Home Indicator */
+  --sat: var(--sat, 0px);
+  --sar: var(--sar, 0px);
+  --sab: var(--sab, 0px);
+  --sal: var(--sal, 0px);
+}
+
+/* ---------- 2) Viewport — Safari + iOS (100dvh/svh/lvh) ---------- */
+@supports (height: 100dvh) {
+  body { min-height: 100dvh; }
+  .sidebar { height: 100dvh; }
+  .modal-overlay { height: 100dvh; }
+  .modal { max-height: calc(100dvh - 2rem); }
+}
+@supports (height: 100svh) {
+  body { min-height: 100svh; }
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-tap-highlight-color: var(--ds-color-transparent);
+  overscroll-behavior-y: none;
+  /* منع التمرير المزدوج داخل الحوارات على iOS */
+  -webkit-overflow-scrolling: touch;
+}
+.modal-body,
+.sidebar-nav,
+.select-popup,
+.table-container {
+  -webkit-overflow-scrolling: touch;
+}
+/* iOS 17+ Keyboard-safe: لا يُخفى زر الحفظ خلف الكيبورد (visualViewport) */
+.modal-overlay { padding-bottom: max(1.5rem, var(--sab)); }
+
+/* ---------- 3) اللمس والكيبورد وإمكانية الوصول ---------- */
+@media (hover: none), (pointer: coarse) {
+  /* إلغاء تأثيرات Hover كميزة وحيدة — تبقى المركبة: تأثيرات خفيفة دون رفع */
+  .btn:hover:not(:disabled),
+  .card:hover,
+  .stat-card:hover,
+  .nav-item:hover,
+  .rm-action-btn:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+  /* أهداف لمس لا تقل عن 44px */
+  .btn, .btn-sm, .btn-icon { min-height: var(--touch-min); }
+  .nav-item { min-height: 3.25rem; }
+  .select-trigger { min-height: var(--touch-comfort); }
+  .input { min-height: var(--field-h); }
+  .tab { min-height: var(--touch-min); }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* مؤشر دقيق: حافظ على تأثيرات الوقوف الحالية */
+}
+/* حلقة التركيز مصدرها الوحيد src/design/badge-unified.css (القسم 7). */
+@media (prefers-reduced-motion: reduce) {
+  /* انتقالات أخف بدل القتل: 0.2s لكلها حتى تُرى التأثيرات بوضوح لكن برقوق */
+  html[data-reduce="on"] .btn, html[data-reduce="on"] .card,
+  html[data-reduce="on"] .stat-card, html[data-reduce="on"] .nav-item { transition-duration: var(--ds-t-0p2) !important; }
+}
+
+/* ---------- 4) الترويسة والعناوين والتخطيط العام ---------- */
+.page-title { font-size: var(--fs-title) !important; }
+.page-header { flex-wrap: wrap; }
+@media (max-width: 767px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: var(--gap-r90);
+  }
+  .page-header .page-header-icon,
+  .page-header > div:first-child > div.w-14:first-child,
+  .page-header > div:first-child > div.w-16:first-child {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+  .page-header-search {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .page-header-actions {
+    width: 100%;
+  }
+  .page-header-actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: var(--touch-comfort);
+  }
+  .main-content {
+    padding-inline: max(0.85rem, var(--sal, 0px)) max(0.85rem, var(--sar, 0px)) !important;
+    padding-bottom: calc(var(--layout-block-gutter) + 0.75rem) !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .page-header-search { flex-basis: 12rem; width: 12rem; min-width: 12rem; max-width: 12rem; }
+}
+@media (min-width: 1920px) {
+  /* Large Desktop: حد أقصى اختياري للمحتوى فقط إن اختاره المستخدم —
+     الإزاحة الجانبية تبقى مادية كما في globals.css (السايدبار يمين دائمًا) */
+  .main-content {
+    max-width: var(--sizing-content-max-width, none);
+    margin-right: var(--sizing-sidebar-width, 300px);
+    margin-left: auto;
+  }
+}
+
+/* ---------- 5) الشبكات والبطاقات حسب الجهاز ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .main-content .grid.grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .main-content .grid.grid-cols-4 .card.card-body { min-height: var(--ds-size-99); }
+}
+@media (max-width: 767px) {
+  /* Mobile: شبكتان مرنتان أو عمود واحد — لا ضغط أفظع على الشاشة */
+  .main-content .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--gap-r75) !important;
+  }
+  .main-content .grid.grid-cols-3 { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gap-r85) !important; }
+  .main-content .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--gap-r75) !important;
+    margin-bottom: calc(1.25rem * var(--density)) !important;
+  }
+  .main-content .grid.grid-cols-4 > .card.card-body {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: calc(0.9rem * var(--density)) !important;
+    min-height: var(--ds-size-96) !important;
+    gap: var(--gap-r60) !important;
+  }
+  .stat-card { padding: calc(1.05rem * var(--density)) !important; border-radius: calc(1.1rem * var(--ds-radius-scale, 1)) !important; }
+  .stat-value { font-size: var(--fs-r145) !important; }
+  .stat-icon { width: 2.75rem !important; height: 2.75rem !important; }
+  .bravo-stat-card {
+    --ds-stat-min-height: 88px;
+    --ds-stat-padding: 0.55rem 0.7rem;
+    --ds-stat-icon-size: 2rem;
+    --ds-stat-value-font: clamp(1.15rem, 5vw, 1.5rem);
+  }
+  .sup-grid { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gap-r85) !important; }
+  .two-col-layout { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gap-r100) !important; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+  .sup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .main-content .grid.grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 479px) {
+  .main-content .grid.grid-cols-2,
+  .main-content .grid.grid-cols-4 { grid-template-columns: minmax(0, 1fr) !important; }
+  .btn { font-size: var(--fs-r85) !important; }
+}
+
+/* ---------- 6) النماذج والحقول ---------- */
+@media (max-width: 767px) {
+  .card-body, .card-header, .card-footer { padding: calc(1.05rem * var(--density)) !important; }
+  .input { font-size: var(--fs-r100) !important; /* >=16px لمنع Zoom التلقائي في iOS */ }
+  .input, .select-trigger, .field-addon { min-height: var(--touch-comfort) !important; }
+  .input-label { font-size: var(--fs-r95) !important; }
+  .modal-body .grid.grid-cols-2,
+  .card-body .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr) !important; }
+  .modal-body .grid.grid-cols-3,
+  .card-body .grid.grid-cols-3 { grid-template-columns: minmax(0, 1fr) !important; }
+  .form-grid .input-label { height: auto !important; align-items: center !important; }
+  /* أزرار الحفظ/الإلغاء تملأ العرض وسهلة الوصول */
+  .modal-footer { padding: calc(0.95rem * var(--density)) !important; }
+  .modal-footer > * { flex: 1 1 100% !important; justify-content: center !important; min-height: var(--touch-comfort) !important; }
+  /* منع تداخل Keyboards: فوتر النوافذ ثابت أسفل الشاشة */
+  .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+  .modal { width: 100% !important; max-width: 100% !important; max-height: calc(100dvh - var(--sab) - var(--sat)) !important; border-radius: calc(1.4rem * var(--ds-radius-scale, 1)) calc(1.4rem * var(--ds-radius-scale, 1)) 0 0 !important; }
+  .modal.max-w-sm, .modal.max-w-md, .modal.max-w-lg, .modal.max-w-xl, .modal.max-w-4xl { max-width: 100% !important; }
+}
+/* Tablet — توزيع عمودين للنماذج عند ملاءمته */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .card-body .grid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+/* ---------- 7) الجداول المتكيفة ---------- */
+/* Desktop/Laptop: تمرير أفقي انسيابي عند الحاجة فقط */
+.table-container {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+/* Laptop: أعمدة ثانوية — إخفاء ناعم عبر كلاسات اختيارية دون فقد المعلومة */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .table th, .table td { padding: calc(0.9rem * var(--density)) calc(1rem * var(--density)) !important; }
+}
+/* Tablet: أعمدة مختصرة */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .table th, .table td { padding: calc(0.8rem * var(--density)) calc(0.7rem * var(--density)) !important; font-size: var(--fs-r88) !important; }
+  .table-container { margin-inline: calc(-0.85rem * var(--density)); padding-inline: calc(0.85rem * var(--density)); }
+}
+/* كل المقاسات: الشكل نسخة كاملة من الديسكتوب (نفس الرأس/الترتيب/الألوان/التأثيرات).
+   التكيّف الوحيد هو مقياس الملاءمة في الطبقة الأخيرة بنهاية هذا الملف —
+   بلا بطاقات، بلا تمرير أفقي، وبلا رأس لاصق. */
+/* Laptop Landscape + Small Laptop: تسميات أوضح */
+@media (max-width: 1279px) {
+  .table td .flex.items-center.gap-2 { flex-wrap: wrap !important; }
+}
+
+/* ---------- 8) النوافذ والقوائم المنبثقة ---------- */
+/* مساحة العمل المتاحة للنافذة: تُقاس من عرض القائمة الجانبية الفعّال ومن الحواف،
+   فتكبر وتنكمش مع نظام المقاسات ولا تتداخل مع القائمة (مفتوحة/مطوية/درج). */
+:root {
+  --sizing-modal-sidebar-inset: var(--layout-sidebar-w, var(--sizing-sidebar-width, 300px));
+  /* الحاشية نفسها اللي بياخدها هيدر الصفحة من مساحة المحتوى. */
+  --sizing-modal-page-pad: var(--sizing-content-side-padding, 2rem);
+  /* 100% داخل صندوق محتوى الـoverlay = نفس حدود الهيدر بالضبط. */
+  --sizing-modal-workspace-w: 100%;
+}
+@media (min-width: 1025px) {
+  :root:has(.sidebar.collapsed) {
+    --sizing-modal-sidebar-inset: var(--layout-sidebar-collapsed-w, 72px);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  :root { --sizing-modal-sidebar-inset: 0px; --sizing-modal-page-pad: calc(1.5rem * var(--density)); }
+}
+@media (max-width: 639px) {
+  :root { --sizing-modal-sidebar-inset: 0px; --sizing-modal-page-pad: 0px; }
+}
+.modal-overlay { padding-bottom: max(1.5rem, var(--sab)); }
+.modal { max-width: min(var(--sizing-modal-max-width, 36rem), var(--sizing-modal-workspace-w)); }
+.modal-body { min-height: 0; }
+.modal-footer { padding-bottom: max(1.5rem, var(--sab, 0px)); }
+.select-popup {
+  max-width: calc(100vw - 1.5rem) !important;
+  max-height: min(18rem, calc(100dvh - 10rem)) !important;
+  overscroll-behavior: contain;
+}
+.action-menu-popup { max-width: calc(100vw - 1.5rem) !important; }
+.tooltip::after {
+  max-width: min(80vw, 18rem) !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+@media (max-width: 767px) {
+  .toast-container { top: auto !important; bottom: max(0.75rem, var(--sab)) !important; }
+  /* Tabs قابلة للتمرير الأفقي على الهاتف */
+  .tabs { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+  .tab { white-space: nowrap !important; flex-shrink: 0 !important; }
+  .filter-chips { flex-wrap: wrap !important; }
+}
+
+/* ---------- 9) التنقل: Sidebar / Drawer ----------
+   التنقل السفلي أُزيل من الهيكل؛ زر القائمة الجانبية هو مدخل التنقل الوحيد
+   على الشاشات الصغيرة، ويبقى ظاهرًا ومريحًا لللمس بلا حجب لشعار الدرّج. */
+/* Laptop-small (1024–1279): عرض السايدبار يبقى من إعدادات المستخدم (بلا تجاوز) */
+/* Tablet & Mobile (≤1024): Drawer كما هو — نفس حد globals.css حتى لا يبقى margin
+   عند 1024 تحديدًا (كان 300px ميتًا بينما اللوحة مختفية). */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: min(86vw, var(--sidebar-width)) !important;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    padding-top: var(--sat) !important;
+    padding-bottom: var(--sab) !important;
+  }
+  .main-content { margin-right: 0 !important; }
+  /* إخفاء زر الطي على الهاتف (لا معنى له) */
+  @media (max-width: 767px) {
+    .nav-collapse { display: none !important; }
+  }
+}
+
+/* زر القائمة: زر عائم دائري بنفس لغة أزرار طلوع/نزول الصفحة، يجلس مباشرة فوق
+   عمودها في أسفل اليسار. بلا نص — الأيقونة وحدها. الألوان والتأثيرات من متغيرات
+   القسم المركزية، وهذا الملف يضبط المقاس والموضع فقط. */
+@media (max-width: 1024px) {
+  .sidebar-toggle {
+    position: fixed !important;
+    top: auto !important;
+    right: auto !important;
+    left: calc(var(--sal) + 1rem) !important;
+    bottom: calc(var(--rs-scroll-fab-space, 0px) + 0.75rem) !important;
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    cursor: pointer;
+    border-radius: var(--rad-pill) !important;
+    border: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--ds-color-white)) !important;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--sc, var(--primary)) 78%, var(--ds-color-white)), var(--sc, var(--primary))) !important;
+    color: var(--ds-color-white) !important;
+    box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--sc, var(--primary)) 70%, var(--ds-color-transparent)) !important;
+    z-index: 70 !important;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: var(--ds-color-transparent);
+    transition: transform var(--ds-t-0p25, 250ms) ease, box-shadow var(--ds-t-0p25, 250ms) ease !important;
+  }
+  .sidebar-toggle > svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 auto;
+    color: var(--ds-color-white) !important;
+  }
+  .sidebar-toggle-label { display: none !important; }
+  .sidebar-toggle:hover {
+    transform: scale(1.08) !important;
+    box-shadow: 0 16px 36px -6px color-mix(in srgb, var(--sc, var(--primary)) 85%, var(--ds-color-transparent)) !important;
+  }
+  .sidebar-toggle:active { transform: scale(0.96) !important; }
+}
+/* على اللوحات (768–1024) أزرار التمرير 56px — كبر الزر عشان يطابقها */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .sidebar-toggle {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+  }
+}
+
+/* ترويسة الصفحة: سطر واحد على الشاشات الواسعة فقط.
+   على اللابتوب الصغير (1025–1279) مع 300px سايدبار + أزرار nowrap كان الرأس
+   يُقصّ — سمحنا بالالتفاف هناك بدل إخفاء الأزرار. المصدر النهائي للهندسة:
+   src/app/responsive-system.css */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .page-header {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .page-header > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .page-header-actions {
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+  }
+  .page-header-search {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 8rem;
+  }
+}
+@media (min-width: 1280px) {
+  .page-header {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .page-header > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .page-header-actions {
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+  }
+  .page-header-search {
+    flex: 0 1 14rem;
+    width: auto;
+    min-width: 10rem;
+  }
+}
+
+/* iPad: Sidebar أرفع + محتوى مريح عند 1024 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .main-content { padding: calc(1.5rem * var(--density)) calc(1.5rem * var(--density)) calc(2.5rem * var(--density)); }
+}
+
+/* ---------- 10) أقسام خاصة ---------- */
+/* المعمل (Formula Lab): شبكة المكونات تتحول لأقسام رأسية على الهاتف */
+@media (max-width: 767px) {
+  [data-section="formula-lab"] .card-body .grid.grid-cols-3 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: var(--gap-r85) !important;
+  }
+  [data-section="formula-lab"] .pd-bits { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .formula-lab-container { gap: var(--gap-r110) !important; }
+}
+/* POS: أزرار كبيرة للمس */
+@media (max-width: 1023px) {
+  [data-section="pos"] .btn,
+  .pos-grid .btn { min-height: var(--touch-comfort) !important; }
+}
+/* المبيعات/الفواتير: ملخص مالي يثبت أسفل الشاشة على الهاتف */
+@media (max-width: 767px) {
+  .invoice-summary-sticky {
+    position: sticky !important;
+    bottom: max(0.75rem, var(--sab)) !important;
+    z-index: 20 !important;
+  }
+}
+
+/* ---------- 11) RTL / LTR — Logical Properties ----------
+   السايدبار مثبّت فيزيائيًا على اليمين في كلتا اللغتين (right:0 + margin-right)
+   فلا نقلب هندسة الـ Layout في LTR؛ الاتجاه يبدّل النصوص فقط. */
+[dir="ltr"] .toast-progress { transform-origin: left; }
+[dir="ltr"] .table th { text-align: left !important; }
+[dir="ltr"] .table td { text-align: left !important; }
+.sidebar, .toast-container { isolation: isolate; }
+/* الأيقونات الاتجاهية لا تُقلب إلا تلك المخصصة */
+[dir="ltr"] .nav-item.active::after { inset-inline-end: 0; }
+/* منع تداخل الأرقام方向ًا في كلتا اللغتين */
+.money, .money-number { direction: ltr; unicode-bidi: embed; }
+
+/* ---------- 12) Portrait / Landscape profiles ---------- */
+@media (orientation: landscape) and (max-width: 1023px) {
+  .sidebar { height: 100dvh !important; }
+  .sidebar-nav { max-height: calc(100dvh - 220px) !important; }
+  .modal-overlay { align-items: center !important; padding: calc(1rem * var(--density)) !important; }
+  .modal { max-height: calc(100dvh - 2rem) !important; border-radius: calc(1.2rem * var(--ds-radius-scale, 1)) !important; }
+}

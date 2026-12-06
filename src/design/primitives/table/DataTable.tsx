@@ -1,0 +1,237 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  TablePagination,
+  TABLE_PAGE_SIZE,
+  type TablePaginationProps,
+} from '@/design/primitives/Pagination';
+
+interface Column<T> {
+  key: string;
+  header: React.ReactNode;
+  render?: (item: T, index: number) => React.ReactNode;
+  className?: string;
+  /** كلاس للرأس فقط (وضع plain) — يسمح بمحاذاة مختلفة عن الخلية. */
+  headerClassName?: string;
+  /** محاذاة قيم الخلايا لو مختلفة عن محاذاة الرأس (الأرقام: الرأس متوسّط والقيمة start) */
+  cellAlign?: 'start' | 'center' | 'end';
+  /**
+   * محاذاة العمود — بتتطبّق على الرأس والخلية مع بعض عشان
+   * العنوان يبقى فوق محتواه بالظبط (start = من اليمين في RTL).
+   * الافتراضي: center (مناسب للأرقام والشارات).
+   */
+  align?: 'start' | 'center' | 'end' | (string & {});
+}
+
+export type { Column };
+
+/**
+ * كلاس المحاذاة — بيتضاف للرأس والخلية مع بعض عشان العنوان
+ * يبقى فوق محتواه بالظبط (start = من اليمين في RTL).
+ * بنستخدم كلاس مش inline style عشان الطبقة الموحّدة للجداول
+ * (src/app/tables.css) هي اللي تتحكم في المحاذاة.
+ */
+function alignClass(align?: Column<unknown>['align']): string {
+  if (align === 'start') return ' rm-col-text';
+  if (align === 'end') return ' rm-col-end';
+  return '';
+}
+
+/** محاذاة قيمة الخلية لوحدها (الرأس يفضل متوسّط): الأرقام start + أرقام ثابتة العرض. الشكل في tables-standard.css */
+function cellAlignClass(a: 'start' | 'center' | 'end'): string {
+  return ` dt-cell-${a}`;
+}
+
+export interface DataTableProps<T> {
+  columns: Column<T>[];
+  data: T[];
+  keyExtractor: (item: T, index: number) => string;
+  onRowClick?: (item: T) => void;
+  isLoading?: boolean;
+  emptyMessage?: string;
+  /** أيقونة معبرة للحالة الفارغة (افتراضي: صندوق بريد) — تُعرض بيضاء داخل شريحة 3D بلون القسم */
+  emptyIcon?: React.ReactNode;
+  pagination?: TablePaginationProps;
+  /**
+   * التقسيم التلقائي لصفوف الجدول على صفحات من 25 عند عدم تمرير `pagination`.
+   * يُوقف في الجداول التي تدير ظهور صفوفها بنفسها (مثل «عرض المزيد»).
+   */
+  autoPaginate?: boolean;
+  rowWrapper?: ({ children, item }: { children: React.ReactNode; item: T }) => React.ReactNode;
+  /** أصناف إضافية على عنصر <table> — لضبط عرض الأعمدة وحجم الخط. */
+  tableClassName?: string;
+  /**
+   * `card` (افتراضي) = بطاقة + رأس ملوّن + تأثير وقوف على الصفوف.
+   * `plain` = نفس <table className="table"> الخام بلا أي غلاف أو تلوين إضافي،
+   * للشاشات القديمة اللي لازم تفضل مطابقة بصريًا 100% أثناء الترحيل.
+   */
+  variant?: 'card' | 'plain';
+  /** وضع `plain` فقط: صنف <table> الأساسي (افتراضي: table). */
+  tableBaseClassName?: string;
+  /**
+   * وضع `plain` فقط: صف يُعرض عندما تكون البيانات فارغة (بدل بطاقة empty-state).
+   */
+  emptyRow?: React.ReactNode;
+  /** وضع `plain` فقط: كلاسات الغلاف حول الجدول (افتراضي: overflow-x-auto). */
+  wrapperClassName?: string;
+}
+
+function DefaultTableRow<T>({ children, onRowClick, className }: { children: React.ReactNode; onRowClick?: () => void, className?: string }) {
+  return (
+    <tr
+      onClick={onRowClick}
+      className={`bravo-dt-row transition-all duration-200 ease-out ${onRowClick ? 'cursor-pointer' : ''} ${className || ''}`}
+      style={{ position: 'relative' }}
+    >
+      {children}
+    </tr>
+  );
+}
+
+export default function DataTable<T>({
+  columns,
+  data,
+  keyExtractor,
+  onRowClick,
+  isLoading,
+  emptyMessage = 'لا توجد بيانات',
+  emptyIcon,
+  pagination,
+  autoPaginate = true,
+  rowWrapper: RowWrapper,
+  tableClassName,
+  tableBaseClassName = 'table',
+  variant = 'card',
+  emptyRow,
+  wrapperClassName = 'overflow-x-auto',
+}: DataTableProps<T>) {
+  const [autoPage, setAutoPage] = useState(1);
+  const autoTotalPages = Math.max(1, Math.ceil(data.length / TABLE_PAGE_SIZE));
+  const useAutoPagination = autoPaginate && !pagination && data.length > TABLE_PAGE_SIZE;
+  const activePage = Math.min(autoPage, autoTotalPages);
+  const resolvedPagination: TablePaginationProps | undefined = pagination ?? (
+    useAutoPagination
+      ? { currentPage: activePage, totalPages: autoTotalPages, onPageChange: setAutoPage }
+      : undefined
+  );
+  const visibleData = useAutoPagination
+    ? data.slice((activePage - 1) * TABLE_PAGE_SIZE, activePage * TABLE_PAGE_SIZE)
+    : data;
+
+  /* الوضع البسيط: نفس بنية <table className="table"> المكتوبة يدويًا في الشاشات
+     القديمة — بدون .bravo-table-card ولا تلوين رأس ولا كلاسات صفوف. الشريط
+     الموحّد يُضاف فقط عند تجاوز عدد الصفوف حجم الصفحة. */
+  if (variant === 'plain') {
+    const plainTable = (
+      <table className={`${tableBaseClassName}${tableClassName ? ` ${tableClassName}` : ''}`}>
+        <thead>
+          <tr>
+            {columns.map((col) => (
+              <th key={col.key} className={col.headerClassName || col.className || undefined}>{col.header}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {visibleData.map((item, idx) => (
+            <tr key={keyExtractor(item, idx)}>
+              {columns.map((col) => (
+                <td key={col.key} className={col.className || undefined}>
+                  {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {visibleData.length === 0 ? emptyRow ?? null : null}
+        </tbody>
+      </table>
+    );
+    return (
+      <>
+        <div className={wrapperClassName || undefined}>{plainTable}</div>
+        {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
+      </>
+    );
+  }
+  if (isLoading) {
+    return (
+      <div className="table-container">
+        <table className={`table${tableClassName ? ' ' + tableClassName : ''}`}>
+          <thead>
+            <tr>
+              {columns.map(col => (
+                <th key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[...Array(5)].map((_, i) => (
+              <tr key={i}>
+                {columns.map((col) => (
+                  <td key={col.key} className={alignClass(col.align)}>
+                    <div className="skeleton h-4 w-full max-w-[var(--p-px-200)]" />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <div className="empty-state">
+        <div className="empty-state-icon">
+          {emptyIcon ?? (
+            <svg className="empty-state-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+          )}
+        </div>
+        <p className="empty-state-title">{emptyMessage}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bravo-table-card">
+      <div className="table-container overflow-x-auto">
+        <table className={`table bravo-data-table${tableClassName ? ' ' + tableClassName : ''}`}>
+          <thead>
+            <tr>
+              {columns.map((col) => (
+                <th key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visibleData.map((item, idx) => {
+              const rowContent = columns.map((col) => (
+                <td
+                  key={col.key}
+                  data-label={typeof col.header === 'string' ? col.header : undefined}
+                  className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
+                >
+                  {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                </td>
+              ));
+
+              if (RowWrapper) {
+                return <RowWrapper key={keyExtractor(item, idx)} item={item}>{rowContent}</RowWrapper>;
+              }
+              return <DefaultTableRow key={keyExtractor(item, idx)} onRowClick={() => onRowClick?.(item)} className="group default-hover">{rowContent}</DefaultTableRow>;
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
+    </div>
+  );
+}

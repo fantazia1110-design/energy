@@ -1,0 +1,10 @@
+{
+  "routes": 253,
+  "routeHash": "5452eeb853d5",
+  "counts": {
+    "rawControls": 0,
+    "inlineStyles": 1872,
+    "hexLiterals": 2740,
+    "importantDeclarations": 4023
+  }
+}

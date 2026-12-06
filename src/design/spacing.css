@@ -1,0 +1,21 @@
+/* ============================================================
+   مقياس المسافات المركزي (ديسكتوب). غيّر رمزًا فتتغير كل البطاقات والترويسات.
+   الموبايل له ملفه (phone-ui.css) فلا يُمسّ هنا.
+   ============================================================ */
+:root {
+  --space-card-x: calc(1.75rem * var(--density));      /* الحشو الأفقي لرأس/جسم/تذييل البطاقة */
+  --space-card-head-y: calc(1.5rem * var(--density));
+  --space-card-body-y: calc(1.75rem * var(--density));
+  --space-card-foot-y: calc(1.5rem * var(--density));
+  --space-page-head-gap: calc(1rem * var(--density));  /* بين عناصر ترويسة الصفحة */
+  --space-page-head-mb: calc(1.75rem * var(--density));   /* بين الترويسة والمحتوى — بالبكسل المرئي بعد التحجيم */
+  --space-actions-gap: calc(0.75rem * var(--density)); /* بين أزرار صف الإجراءات */
+  --space-field-gap: calc(1rem * var(--density));      /* بين الحقول */
+}
+@media (min-width: 769px) {
+  html body .card-header:not(#_):not(#__):not(#___) { padding: var(--space-card-head-y) var(--space-card-x) !important; }
+  html body .card-body:not(#_):not(#__):not(#___)   { padding: var(--space-card-body-y) var(--space-card-x) !important; }
+  html body .card-footer:not(#_):not(#__):not(#___) { padding: var(--space-card-foot-y) var(--space-card-x) !important; }
+  html body .page-header:not(#_):not(#__):not(#___) { column-gap: var(--space-page-head-gap) !important; margin-bottom: calc(var(--space-page-head-mb) / var(--rs-header-fit-zoom, 1)) !important; }
+  html body .form-actions:not(#_):not(#__):not(#___) { gap: var(--space-actions-gap) !important; align-items: center !important; }
+}

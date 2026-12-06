@@ -1,0 +1,31 @@
+/* ============================================================
+   المبلغ الموحّد: الرقم ورمز العملة الصغير بجانبه على سطر واحد، في كل الصفحات والجداول والكروت.
+   المصدر الوحيد لتخطيط .money / .rm-money (يُحمَّل بعد قواعد الجداول القديمة).
+   ============================================================ */
+html body :is(.money, .rm-money):not(#_):not(#__):not(#___) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: baseline !important;
+  gap: .3em !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  direction: ltr;
+}
+html body :is(.money, .rm-money) > .num-text:not(#_):not(#__):not(#___),
+html body :is(.money, .rm-money) > .money-number:not(#_):not(#__):not(#___) {
+  display: inline !important;
+  width: auto !important;
+}
+/* رمز العملة النصي يجي بعد الرقم */
+html body :is(.money, .rm-money) > .currency-badge--text:not(#_):not(#__):not(#___) {
+  order: 1 !important;
+  display: inline !important;
+}
+
+/* حجم رمز العملة النصي: يتغير من هنا فقط */
+:root { --money-symbol-size: .95em; }
+html body .currency-badge.currency-badge--text:not(#_):not(#__):not(#___) {
+  font-size: var(--money-symbol-size) !important;
+  opacity: .8;
+}

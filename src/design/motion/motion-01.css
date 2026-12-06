@@ -1,0 +1,439 @@
+/* ============================================================
+   BRAVO — المصدر الوحيد لحالات المرور/الوقوف (hover/idle) للمكوّنات
+   المركزية. كل مدة/منحنى/رفع يُقرأ من --ds-* في tokens.css؛
+   لا قيم حركية مكتوبة يدويًا هنا ولا useState في المكوّنات.
+   ============================================================ */
+
+/* ——— القوائم المنسدلة ومنتقيات التاريخ — حركة فتح واحدة لكلهم ———
+   إزاحة صغيرة + تلاشٍ بس، بدون scale (كان بيعمل رعشة مع إعادة التموضع)،
+   والمدة والمنحنى من التوكنات المركزية. */
+@keyframes popup-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) {
+  animation: popup-in var(--ds-duration-fast) ease-out both;
+}
+
+/* ——— HeaderActionButton (Button.tsx) ——— */
+.hdr-action-btn {
+  transform: translateY(0); /* الحالة الافتراضية — تحفظ matrix(1,0,0,1,0,0) بعد انتهاء slide-up */
+  will-change: transform, box-shadow;
+  --ds-shadow-header-soft: 0 4px 12px -6px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 55%, var(--ds-color-transparent));
+  --ds-shadow-header: 0 8px 16px -4px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 40%, var(--ds-color-transparent));
+}
+/* قواعد globals.css العامة `[data-section] button` (خصوصية 0,2,1) تُخفيه؛
+   نرفع الخصوصية محليًا فقط لتثبيت البصمة الحركية دون لمس بقية الأزرار. */
+html body .hdr-action-btn.hdr-action-btn--solid,
+html body .hdr-action-btn.hdr-action-btn--compact {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--ds-duration-fast);
+  transition-timing-function: ease-out;
+  will-change: transform, box-shadow;
+}
+
+.hdr-action-btn--solid {
+  box-shadow: var(--ds-shadow-header-soft);
+  transition: var(--ds-fx-header);
+}
+.hdr-action-btn--solid:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  box-shadow: var(--ds-shadow-header);
+}
+
+.hdr-action-btn--compact {
+  background: var(--ds-color-white);
+  color: var(--mot-c-475569);
+  border: 1.5px solid color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 24%, var(--ds-color-transparent));
+  box-shadow: var(--ds-shadow-header-soft);
+  transition: var(--ds-fx-header);
+}
+.hdr-action-btn--compact:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  background: var(--mot-c-f8fafc);
+  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  box-shadow: var(--ds-shadow-header);
+}
+.hdr-action-btn--compact[data-active='true'],
+.hdr-action-btn--compact[data-active='true']:not(:disabled):hover {
+  background: color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 12%, var(--ds-color-transparent));
+  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+}
+
+.hdr-action-btn--danger {
+  background: var(--ds-color-red-600);
+  color: var(--ds-color-white);
+  border: 1.5px solid var(--mot-rgba-255-255-255-0-45);
+}
+.hdr-action-btn--danger:not(:disabled):hover {
+  background: var(--mot-c-b91c1c);
+  color: var(--ds-color-white);
+}
+
+/* أيقونات الأزرار: بلا تكبير/دوران/فلتر — الرفع الرأسي للزر هو التأثير الوحيد،
+   مطابق للشارات والشرائح في المصدر الوحيد badge-unified.css. */
+.hdr-mini-icon, .hdr-solid-icon {
+  transform: none;
+  filter: none;
+  transition: transform var(--ds-duration-fast) ease-out;
+}
+
+/* لمعة المرور: تُرسم دائمًا ويُتحكّم بها بـ opacity في CSS */
+.hdr-shine { opacity: 0; }
+.hdr-action-btn:not(:disabled):hover .hdr-shine {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— StatCard (Card.tsx) ———
+   ألوان كل كارت تصل كمتغيرات CSS من الجذّ (--sc / --sc-light /
+   --icon-bg / --icon-color). الحركة والمرور هنا فقط، بلا useState.
+   توهّج المرور مشتق من --sc عبر color-mix، فيعمل مع الألوان الثابتة
+   ومع متغيرات بالِتة البرنامج على حد سواء. */
+.bravo-stat-card {
+  /* خلفية مسطحة بلون القسم — بدون أي تدرج أبيض أو لمعة (طلب صاحب المشروع) */
+  background: var(--sc);
+  box-shadow: 0 8px 18px -6px var(--sc);
+  color: var(--ds-color-white);
+  transform: translateY(0);
+  transition: var(--ds-fx-surface);
+  will-change: transform, box-shadow;
+}
+.bravo-stat-card:hover {
+  background: var(--ds-color-white);
+  box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--sc) 40%, var(--ds-color-transparent));
+  color: var(--sc);
+  transform: var(--ds-hover-lift);
+}
+
+.bravo-stat-card-icon {
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal),
+    background-color var(--ds-transition-normal), color var(--ds-transition-normal),
+    box-shadow var(--ds-transition-normal), border-color var(--ds-transition-normal);
+  will-change: transform;
+}
+.bravo-stat-card:hover .bravo-stat-card-icon {
+  border-color: color-mix(in srgb, var(--sc) 58%, var(--ds-color-white));
+  box-shadow: var(--ds-pkg-icon-3d-shadow-hover);
+  color: var(--icon-color, var(--ds-pkg-icon-3d-ink));
+  transform: scale(1.05);
+  filter: none;
+}
+
+.bravo-stat-card-value {
+  color: var(--ds-color-white);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-value { color: var(--sc); }
+
+.bravo-stat-card-heading {
+  color: var(--mot-rgba-255-255-255-0-92);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-heading { color: var(--mot-c-475569); }
+
+.bravo-stat-card-subtitle--text {
+  color: var(--mot-rgba-255-255-255-0-95);
+  transition: color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-subtitle--text {
+  color: var(--mot-c-334155);
+}
+
+.bravo-stat-card-trend {
+  background: var(--mot-rgba-0-0-0-0-22);
+  border: 1px solid var(--mot-rgba-255-255-255-0-3);
+  transition: background-color var(--ds-transition-normal), border-color var(--ds-transition-normal);
+}
+.bravo-stat-card:hover .bravo-stat-card-trend {
+  background: var(--mot-rgba-16-185-129-0-12);
+  border-color: var(--mot-rgba-16-185-129-0-4);
+}
+
+/* ——— DataTable row (DataTable.tsx) ———
+   الحالة الافتراضية والحالة الواقفة في طبقة واحدة. الألوان الثابتة للجداول
+   (design-overrides.css) تظل أعلى أولوية لمنع انتشار التوهج للخلية المجاورة. */
+.bravo-dt-row {
+  background-color: var(--ds-color-transparent);
+  transform: translateY(0) scale(1);
+  box-shadow: none;
+  z-index: 0;
+  border-left: 4px solid var(--ds-color-transparent);
+  transition: transform var(--ds-transition-fast), box-shadow var(--ds-transition-fast),
+    border-color var(--ds-transition-fast), background-color var(--ds-transition-fast);
+}
+
+/* ——— HeaderImportExport (HeaderImportExport.tsx) ———
+   القاعدة العامة `[data-section] button:not(:disabled)` (خصوصية 0,2,1) تفرض
+   will-change:transform؛ نرفع الخصوصية محليًا فقط لاستعادة بصمة الزر الأصلية. */
+html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
+  will-change: transform, box-shadow;
+}
+
+.bravo-hdr-io-btn {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px -2px rgba(var(--io-rgb), 0.25);
+  will-change: transform, box-shadow;
+  transition: var(--ds-fx-surface);
+}
+.bravo-hdr-io-btn:not(:disabled):hover {
+  transform: var(--ds-hover-lift);
+  box-shadow: 0 8px 16px -4px rgba(var(--io-rgb), 0.4);
+}
+.bravo-hdr-io-icon {
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  will-change: transform;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal);
+}
+.bravo-hdr-io-btn:not(:disabled):hover .bravo-hdr-io-icon {
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 4px 8px rgba(var(--io-rgb), 0.3));
+}
+.bravo-hdr-io-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-hdr-io-btn:not(:disabled):hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— SupplierCard (SupplierCard.tsx) ———
+   الظل/الإطار يُمرَّر كمتغيرات CSS من المكوّن لأنه مشتق من لون القسم،
+   أما الحركة فمن توكنات --ds-* هنا فقط. */
+.bravo-sup-card {
+  transform: none;
+  box-shadow: var(--sup-idle-shadow);
+  border: var(--sup-idle-border);
+  transition: transform var(--ds-transition-bounce), box-shadow var(--ds-transition-slow),
+    border-color var(--ds-transition-normal);
+}
+.bravo-sup-card:hover {
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--sup-hover-shadow);
+  border: var(--sup-hover-border);
+}
+.bravo-sup-card[data-selected='true'],
+.bravo-sup-card[data-selected='true']:hover {
+  box-shadow: var(--sup-selected-shadow);
+  border: var(--sup-selected-border);
+}
+.bravo-sup-card-visual {
+  transform: scale(1);
+  transition: transform var(--ds-transition-normal);
+}
+.bravo-sup-card:hover .bravo-sup-card-visual {
+  transform: scale(1.08) translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-sup-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.bravo-sup-card:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+
+/* ——— SectionPage.parts.tsx ———
+   كل القيم المشتقة من لون القسم تُمرَّر كمتغيرات CSS من المكوّن،
+   والحركة/الحالات في هذه الطبقة وحدها. */
+
+/* QuickActionLink */
+.bravo-quick-action {
+  /* زر فعلي: خلفيته لونه هو ونصه أبيض — مش كارت بيضا بحد ملوّن */
+  background: linear-gradient(145deg, var(--qa-color-light), var(--qa-color));
+  transform: translateY(0);
+  box-shadow: var(--qa-idle-shadow, 0 4px 14px -4px var(--mot-rgba-0-0-0-0-15));
+  border: 1.5px solid color-mix(in srgb, var(--qa-color) 45%, var(--ds-color-transparent));
+  color: var(--ds-color-white);
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    border-color var(--ds-transition-normal), background var(--ds-transition-normal);
+}
+.bravo-quick-action:hover {
+  background: linear-gradient(145deg, var(--qa-color), var(--qa-color-light));
+  transform: translateY(calc(-6px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--qa-hover-shadow);
+  border-color: color-mix(in srgb, var(--qa-color) 80%, var(--ds-color-transparent));
+  color: var(--ds-color-white);
+}
+.bravo-quick-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-quick-action:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-quick-action-icon {
+  background: color-mix(in srgb, var(--ds-color-white) 20%, var(--ds-color-transparent));
+  border: 1.5px solid color-mix(in srgb, var(--ds-color-white) 28%, var(--ds-color-transparent));
+  transform: scale(1) rotate(0deg);
+  filter: none;
+  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal), background var(--ds-transition-normal);
+}
+.bravo-quick-action:hover .bravo-quick-action-icon {
+  background: color-mix(in srgb, var(--ds-color-white) 32%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--ds-color-white) 42%, var(--ds-color-transparent));
+  transform: scale(1.1) rotate(6deg);
+  filter: drop-shadow(0 6px 12px var(--mot-rgba-0-0-0-0-3));
+}
+.bravo-quick-action-label {
+  color: var(--ds-color-white);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--qa-color) 35%, var(--ds-color-transparent));
+  transition: color var(--ds-transition-normal), text-shadow var(--ds-transition-normal);
+}
+.bravo-quick-action:hover .bravo-quick-action-label {
+  color: var(--ds-color-white);
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--qa-color) 55%, var(--ds-color-transparent));
+}
+
+/* AddButton */
+.bravo-add-btn {
+  background: var(--ab-color);
+  box-shadow: var(--ab-idle-shadow);
+  transform: translateY(0);
+  will-change: transform, box-shadow;
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
+    background-color var(--ds-transition-normal);
+}
+.bravo-add-btn:hover {
+  background: var(--ab-hover-bg);
+  box-shadow: var(--ab-hover-shadow);
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-add-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.bravo-add-btn:hover::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-add-btn-icon {
+  transform: scale(1) rotate(0deg);
+  transition: transform var(--ds-transition-normal);
+  will-change: transform;
+}
+.bravo-add-btn:hover .bravo-add-btn-icon {
+  transform: scale(1.1) rotate(6deg);
+}
+
+/* ListItem */
+.bravo-list-item {
+  background: var(--ds-color-transparent);
+  transform: translateX(0);
+  box-shadow: none;
+  border-radius: 0;
+}
+.bravo-list-item:hover {
+  background: var(--li-hover-bg);
+  transform: translateX(8px);
+  box-shadow: var(--li-hover-shadow);
+  border-radius: calc(0.75rem * var(--ds-radius-scale, 1)) 0 0 calc(0.75rem * var(--ds-radius-scale, 1));
+}
+.bravo-list-item-visual {
+  background: var(--li-visual-idle-bg);
+  transform: scale(1) rotate(0deg);
+  box-shadow: none;
+  color: inherit;
+  transition: transform var(--ds-transition-bounce), background var(--ds-transition-bounce),
+    box-shadow var(--ds-transition-normal), color var(--ds-transition-normal);
+}
+.bravo-list-item:hover .bravo-list-item-visual {
+  background: var(--li-visual-hover-bg);
+  transform: scale(1.15) rotate(8deg);
+  box-shadow: var(--li-visual-hover-shadow);
+  color: var(--ds-color-white);
+}
+.bravo-list-item-title {
+  transform: translateY(0);
+  transition: transform var(--ds-transition-fast), color var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-title {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+.bravo-list-item-subtitle {
+  color: var(--mot-c-64748b);
+  transition: color var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-subtitle {
+  color: var(--mot-c-475569);
+}
+.bravo-list-item-value {
+  background: var(--ds-color-transparent);
+  padding: 0;
+  border-radius: calc(0.5rem * var(--ds-radius-scale, 1));
+  transition: background-color var(--ds-transition-fast), padding var(--ds-transition-fast);
+}
+.bravo-list-item:hover .bravo-list-item-value {
+  background: var(--li-color-soft);
+  padding: calc(0.25rem * var(--density)) calc(0.6rem * var(--density));
+}
+
+/* ——— Landing page (page.tsx) ——— */
+.bravo-landing-section {
+  border: 2.5px solid var(--mot-c-e2e8f0);
+  box-shadow: 0 6px 24px -4px var(--mot-rgba-0-0-0-0-08);
+  transform: translateY(0) scale(1);
+}
+.bravo-landing-section:hover {
+  border-color: var(--lc-color);
+  box-shadow: var(--lc-hover-shadow);
+  transform: translateY(calc(-10px * var(--ds-hover-lift-scale, 1))) scale(1.02);
+}
+.bravo-landing-image {
+  transform: scale(1);
+  filter: brightness(0.95);
+  transition: transform var(--ds-transition-slow), filter var(--ds-transition-normal);
+}
+.bravo-landing-section:hover .bravo-landing-image {
+  transform: scale(1.08);
+  filter: brightness(1.05);
+}
+.bravo-landing-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.bravo-landing-section:hover .bravo-landing-media::after {
+  opacity: 1;
+  animation: var(--ds-fx-shine);
+}
+.bravo-landing-stat {
+  transform: translateY(0);
+  box-shadow: none;
+  transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal);
+}
+.bravo-landing-section:hover .bravo-landing-stat {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: var(--lc-stat-hover-shadow);
+}

@@ -1,0 +1,2991 @@
+{
+  "version": 1,
+  "note": "Centralization ratchet: identities are frozen, only reductions are allowed. Never run --update in CI.",
+  "generatedAt": "2026-11-27",
+  "strictRules": [
+    "component-ids",
+    "cross-section"
+  ],
+  "rules": {
+    "ui-import-boundary": {
+      "edges": [
+        {
+          "from": "src/app/cosmetics/page.tsx",
+          "spec": "@/components/ui/SectionPage",
+          "names": "SectionPage"
+        },
+        {
+          "from": "src/app/detergents/page.tsx",
+          "spec": "@/components/ui/SectionPage",
+          "names": "SectionPage"
+        },
+        {
+          "from": "src/app/layout.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "ToastProvider"
+        },
+        {
+          "from": "src/app/perfumes/page.tsx",
+          "spec": "@/components/ui/SectionPage",
+          "names": "SectionPage"
+        },
+        {
+          "from": "src/app/templates/page.tsx",
+          "spec": "@/components/ui/TemplateBlockView",
+          "names": "TemplateBlockView"
+        },
+        {
+          "from": "src/app/templates/page.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/formula/CostEntryTables/view.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/formula/CostTable.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/formula/CostTable.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/formula/CostTable.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/formula/FormulaDesignCard.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/formula/FormulaDesignCard.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/formula/IngredientTemplate.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/formula/LabWizard.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/formula/LabWizard.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/formula/LabWizard.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill }"
+        },
+        {
+          "from": "src/components/formula/LinesNoteCard.tsx",
+          "spec": "@/components/ui/AutoGrowTextarea",
+          "names": "AutoGrowTextarea"
+        },
+        {
+          "from": "src/components/formula/MaterialPickerModal.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/formula/MaterialPickerModal.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/formula/MaterialPickerModal.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/formula/MaterialPickerModal.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/formula/MethodStepsCard.tsx",
+          "spec": "@/components/ui/AutoGrowTextarea",
+          "names": "AutoGrowTextarea"
+        },
+        {
+          "from": "src/components/formula/ProductPricingSection.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "{ FormCard }"
+        },
+        {
+          "from": "src/components/formula/ProductPricingSection.tsx",
+          "spec": "@/components/ui/UnitSelect",
+          "names": "UnitSelect"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/products/ProductBarcodesPanel.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/AcademyLessonView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/AcademyLessonView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/AcademyLessonView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/CategoryManagerView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/CustomerDetailView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/CustomerDetailView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/CustomerDetailView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/CustomerDetailView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/CustomerDetailView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/CustomerFormView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/CustomerPaymentView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/CustomerStatementView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/CustomerStatementView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/CustomerStatementView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/CustomerStatementView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/CustomerStatementView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMMoney, RMCode }"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/CustomersView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectDetailView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/DebtsCollectView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/DebtsView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/FormTabs",
+          "names": "FormTabs, { type FormTab }"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ExpenseForm.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMMoney, RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/ExpensesView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/FormulaCalculatorView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/FormulaCalculatorView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/FormulaCalculatorView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/FormulaCalculatorView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/FormulaDetailView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/FormulaFormView/view.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/UnitSelect",
+          "names": "UnitSelect"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/FormulaLabView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/viewColumns",
+          "names": "{ imageColumn, actionsColumn }"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/ViewModeToggle",
+          "names": "ViewModeToggle"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/FormulasView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/FormulaVersionsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/FormulaVersionsView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/FormulaVersionsView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/InventoryAddView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/InventoryMovementsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/InventoryMovementsView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/InventoryMovementsView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/InventoryView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceDetailView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceDetailView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceDetailView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceDetailView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceDetailView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/InvoiceFormView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/InvoicesView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/viewColumns",
+          "names": "{ imageColumn }"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/ViewModeToggle",
+          "names": "ViewModeToggle"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/SupplierCard",
+          "names": "{ CardStat }"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/ImagePicker",
+          "names": "ImagePicker"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/EmptyState",
+          "names": "EmptyState"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/PackagingView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/PosView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/viewColumns",
+          "names": "{ imageColumn, actionsColumn }"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/ViewModeToggle",
+          "names": "ViewModeToggle"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/ActionMenu",
+          "names": "ActionMenu"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/HeaderImportExport",
+          "names": "HeaderImportExport"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/PricingDraftsView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/sections/views/ProductDetailView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/ProductDetailView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/ProductDetailView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ProductDetailView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ProductDetailView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/ImagePicker",
+          "names": "ImagePicker"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/ProductFormView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMMoney, RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductionDetailView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMMoney, RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/FormTabs",
+          "names": "type { FormTab }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/FormTabs",
+          "names": "FormTabs"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionFormView.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ProductionView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/viewColumns",
+          "names": "{ imageColumn, actionsColumn }"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/ViewModeToggle",
+          "names": "ViewModeToggle"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/ProductCard",
+          "names": "{ ProductCard, PRODUCT_GRID, type ProductData }"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/ProductsView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/AutoFitText",
+          "names": "AutoFitText"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/UnitSelect",
+          "names": "UnitSelect"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/PurchasesView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/QualityManagerView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialDetailsView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/UnitSelect",
+          "names": "UnitSelect"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge, { useCurrencySymbol }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/FormTabs",
+          "names": "FormTabs, { type FormTab }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialForm/view.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesListView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMCode }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesListView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesListView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesListView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesListView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/MeasureField",
+          "names": "MeasureField"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialPricesView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill }"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/RawMaterialsView/view.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/ReportDetailView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/ReportsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/UnitBadge",
+          "names": "UnitBadge"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/rm-table",
+          "names": "{ RMStatusPill, RMMoney }"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/CurrencyBadge",
+          "names": "CurrencyBadge"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/SalesView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/SupplierDetailsView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/SupplierMaterialsView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard, { FormFooter }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/FormTabs",
+          "names": "FormTabs, { type FormTab }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersForm.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/viewColumns",
+          "names": "{ imageColumn, actionsColumn }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/ViewModeToggle",
+          "names": "ViewModeToggle"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/EmptyState",
+          "names": "EmptyState"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/SupplierCard",
+          "names": "{ SupplierCard, SUPPLIER_GRID, type Supplier }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/MoneyAmount",
+          "names": "MoneyAmount"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/StableSpan",
+          "names": "Stable"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/SuppliersView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/Field",
+          "names": "Field"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/sections/views/WarehousesView.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/components/settings/AcademyView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/settings/AuditLogsView.tsx",
+          "spec": "@/components/ui/DateTimePicker",
+          "names": "DateTimePicker"
+        },
+        {
+          "from": "src/components/settings/AuditLogsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/settings/BackupHistoryView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/settings/BooksView.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/settings/BooksView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/CountryFlag",
+          "names": "CountryFlag"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/settings/CurrenciesManagerView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/settings/FeaturedCurrenciesCard.tsx",
+          "spec": "@/components/ui/CountryFlag",
+          "names": "CountryFlag"
+        },
+        {
+          "from": "src/components/settings/SettingsView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/NumberField",
+          "names": "NumberField"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/HeaderActionButton",
+          "names": "HeaderActionButton"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/Modal",
+          "names": "Modal"
+        },
+        {
+          "from": "src/components/settings/UnitsManagerView.tsx",
+          "spec": "@/components/ui/DeleteConfirm",
+          "names": "DeleteConfirm"
+        },
+        {
+          "from": "src/components/shell/SectionHeaderBar.tsx",
+          "spec": "@/components/ui/HeaderImportExport",
+          "names": "HeaderImportExport"
+        },
+        {
+          "from": "src/components/shell/SectionPage.parts.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/shell/SectionPage.tsx",
+          "spec": "@/components/ui/Select",
+          "names": "Select"
+        },
+        {
+          "from": "src/components/shell/SectionPage.tsx",
+          "spec": "@/components/ui/FormCard",
+          "names": "FormCard"
+        },
+        {
+          "from": "src/components/shell/SectionPage.tsx",
+          "spec": "@/components/ui/Toast",
+          "names": "{ useToast }"
+        },
+        {
+          "from": "src/components/shell/SectionPage.tsx",
+          "spec": "@/components/ui/StatusBadge",
+          "names": "StatusBadge"
+        },
+        {
+          "from": "src/components/shell/SectionPage.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/templates/DashboardTemplate.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/templates/DashboardTemplate.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/templates/FormTemplates.tsx",
+          "spec": "@/components/ui/PageHeader",
+          "names": "PageHeader"
+        },
+        {
+          "from": "src/components/templates/ListPageTemplate.tsx",
+          "spec": "@/components/ui/StatCard",
+          "names": "StatCard"
+        },
+        {
+          "from": "src/components/templates/ListPageTemplate.tsx",
+          "spec": "@/components/ui/EmptyState",
+          "names": "EmptyState"
+        },
+        {
+          "from": "src/components/templates/ListPageTemplate.tsx",
+          "spec": "@/components/ui/DataTable",
+          "names": "DataTable"
+        },
+        {
+          "from": "src/components/templates/ListPageTemplate.tsx",
+          "spec": "@/components/ui/SectionHeaderBar",
+          "names": "SectionHeaderBar"
+        },
+        {
+          "from": "src/sections/raw-materials/data/fields.tsx",
+          "spec": "@/components/ui/FieldIcon",
+          "names": "FieldIcon"
+        }
+      ]
+    },
+    "ui-facade-only": {
+      "exempt": []
+    },
+    "component-ids": {
+      "exempt": []
+    },
+    "raw-surface-budget": {
+      "files": {
+        "src/app/design-overrides.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 37
+        },
+        "src/app/globals/02-typography-buttons-cards.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 26
+        },
+        "src/app/globals/03-toasts-badges.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 9
+        },
+        "src/app/globals/04-tables-stats-shell.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 47
+        },
+        "src/app/globals/05-overlays-cards.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 3
+        },
+        "src/app/globals/06-states-utilities.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 19
+        },
+        "src/app/globals/07-layout-spacing-colors.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 276
+        },
+        "src/app/globals/08-forms-dropdowns-details.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 134
+        },
+        "src/app/globals/09-suppliers-formulas.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 102
+        },
+        "src/app/globals/10-raw-materials-lab.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 169
+        },
+        "src/app/globals/11-pricing.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 191
+        },
+        "src/app/globals/12-hover-unified.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 91
+        },
+        "src/app/globals/13-pricing-result-sidebar.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 266
+        },
+        "src/app/globals/14-raw-materials-fixes.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 159
+        },
+        "src/app/globals/15-template-gallery-fields.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 140
+        },
+        "src/app/globals/16-form-tinted-quality.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 116
+        },
+        "src/app/globals/17-pricing-wizard.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 218
+        },
+        "src/app/globals/18-responsive-scrollbars.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 291
+        },
+        "src/app/globals/19-purchases-notes.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 31
+        },
+        "src/app/globals/20-inventory-tabs.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 20
+        },
+        "src/app/packaging.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 1
+        },
+        "src/app/page.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 6,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/app/print/invoice/[id]/page.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 1
+        },
+        "src/app/production.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 9
+        },
+        "src/app/responsive-system.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 761
+        },
+        "src/app/tables.css": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 533
+        },
+        "src/components/formula/CostEntryTables/view.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 21,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/CostTable.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 14,
+          "hexLiterals": 10,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/IngredientTemplate.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 10,
+          "hexLiterals": 6,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/LabWizard.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 5,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/LinesNoteCard.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/MaterialPickerModal.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 20,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/MethodStepsCard.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 11,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/ProductPricingSection.presentation.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 6,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/formula/ProductPricingSection.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/production/production-ui.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/production/ProductionShortageDocument.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 14
+        },
+        "src/components/products/ProductBarcodesPanel.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 2
+        },
+        "src/components/purchases/PurchaseOrderDocument.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 20
+        },
+        "src/components/purchases/PurchaseOrderInvoice.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 2
+        },
+        "src/components/sections/views/CategoryManagerView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 9,
+          "hexLiterals": 1,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/CustomerFormView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/CustomerPaymentView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/CustomersView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 6,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/DebtsCollectView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/DebtsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 3,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ExpenseForm.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 4,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ExpensesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 10,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/FormulaCalculatorView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/FormulaFormView/view.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 5,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/FormulaLabView.parts.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 21,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/FormulaLabView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/InventoryAddView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/InvoiceDetailView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/InvoiceFormView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/InvoicesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 9,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/PackagingView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 13,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/PosView.parts.ts": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 2
+        },
+        "src/components/sections/views/PricingDraftsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 20,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ProductDetailView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ProductFormView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ProductionDetailView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ProductionFormView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ProductsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 3,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/PurchasesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 5,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/QualityManagerView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 1,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/RawMaterialDetailsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 11,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/RawMaterialForm/view.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 7,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/RawMaterialPricesListView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/RawMaterialPricesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 7,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/RawMaterialsView/view.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 4,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ReportDetailView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 2,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/ReportsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 3,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/SalesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 7,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/SupplierDetailsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 13,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/SuppliersForm.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 4,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/SuppliersView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 9,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/sections/views/WarehousesView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 8,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/settings/BackupHistoryView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 21,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/settings/FeaturedCurrenciesCard.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 4,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/settings/SettingsView.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 13,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/shell/AppShell.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 1,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/shell/SectionPage.parts.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 6,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/shell/SectionPage.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 16,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/shell/SectionSidebar.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 13,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/components/shell/Sidebar.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 5,
+          "hexLiterals": 0,
+          "importantDeclarations": 6
+        },
+        "src/components/shell/TemplatesSidebar.tsx": {
+          "rawControls": 0,
+          "inlineStyles": 7,
+          "hexLiterals": 0,
+          "importantDeclarations": 0
+        },
+        "src/lib/visual-control.ts": {
+          "rawControls": 0,
+          "inlineStyles": 0,
+          "hexLiterals": 0,
+          "importantDeclarations": 3
+        }
+      }
+    },
+    "section-isolation": {
+      "edges": []
+    }
+  }
+}

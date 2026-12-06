@@ -1,0 +1,12 @@
+{
+  "note": "نسخ دوال معروفة (تقلّص فقط): drag handlers، downloadFile، hexToRgb، حالات الديون. راجع QA-FINDINGS.md.",
+  "accepted": [
+    "duplicate-function|0aaf4bf8461f",
+    "duplicate-function|1ef99a3b10f3",
+    "duplicate-function|5521ec999b8e",
+    "duplicate-function|628b6001d60d",
+    "duplicate-function|6506a4ed2336",
+    "duplicate-function|c8cb0c7693ff",
+    "duplicate-function|c9698f63a31b"
+  ]
+}

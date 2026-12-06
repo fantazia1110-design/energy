@@ -1,0 +1,148 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { formulas, categories, units } from '@/db/schema';
+import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
+import { parseSectionValue } from '@/lib/api-section';
+import { createFormula, FormulaError, type FormulaInput } from '@/lib/formula-service';
+import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
+
+// هذه الواجهة تحتاج قاعدة بيانات وقت التشغيل ولا يمكن توليدها مسبقاً وقت البناء
+export const dynamic = 'force-dynamic';
+
+// الحصول على جميع التركيبات
+export async function GET(request: NextRequest) {
+  /* القراءة عامة زي باقي واجهات الأقسام (raw-materials/products/...) في نظام
+     العمل بلا دخول. الجلسة اختيارية: لو موجودة نقيد النتائج على المؤسسة،
+     ولو غائبة نعرض كل التركيبات النشطة. التعديلات لسه محمية أدناه. */
+  const session = await getSessionFromRequest(request.headers);
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const categoryId = searchParams.get('category');
+    const status = searchParams.get('status');
+    const section = parseSectionValue(searchParams.get('section'));
+    const page = parseInt(searchParams.get('page') || '1');
+    const limit = Math.min(500, parseInt(searchParams.get('limit') || '100'));
+    const offset = (page - 1) * limit;
+
+    const conditions: SQL[] = [eq(formulas.isActive, true)];
+    if (session) {
+      conditions.push(or(eq(formulas.organizationId, session.organizationId), isNull(formulas.organizationId))!);
+    }
+    if (section) conditions.push(eq(formulas.section, section));
+    if (categoryId) conditions.push(eq(formulas.categoryId, categoryId));
+    if (status) conditions.push(sql`${formulas.status}::text = ${status}`);
+    const whereClause = and(...conditions);
+
+    const formulasList = await db.select({
+      id: formulas.id,
+      code: formulas.code,
+      section: formulas.section,
+      name: formulas.name,
+      categoryId: formulas.categoryId,
+      description: formulas.description,
+      baseBatchSize: formulas.baseBatchSize,
+      batchUnitId: formulas.batchUnitId,
+      targetPh: formulas.targetPh,
+      status: formulas.status,
+      currentVersion: formulas.currentVersion,
+      isActive: formulas.isActive,
+      createdAt: formulas.createdAt,
+      categoryName: categories.name,
+      unitSymbol: units.symbol,
+    })
+    .from(formulas)
+    .leftJoin(categories, eq(formulas.categoryId, categories.id))
+    .leftJoin(units, eq(formulas.batchUnitId, units.id))
+    .where(whereClause)
+    .orderBy(desc(formulas.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+    // حساب العدد الإجمالي بنفس شروط الفلترة
+    const countResult = await db.select({ count: sql<number>`count(*)` })
+      .from(formulas)
+      .where(whereClause);
+
+    const total = Number(countResult[0]?.count || 0);
+
+    return NextResponse.json({
+      success: true,
+      data: formulasList,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching formulas:', error);
+    return NextResponse.json(
+      { success: false, error: 'حدث خطأ أثناء جلب التركيبات' },
+      { status: 500 }
+    );
+  }
+}
+
+// إنشاء تركيبة جديدة — مع تحقق صارم من أن مجموع النسب 100%
+export async function POST(request: NextRequest) {
+  const session = await getSessionFromRequest(request.headers);
+  if (!session) {
+    return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 });
+  }
+  if (!checkMutationOriginAndCsrf(request.headers, session)) {
+    return NextResponse.json({ success: false, error: 'CSRF أو مصدر غير موثوق' }, { status: 403 });
+  }
+  try {
+    const body = await request.json();
+    const section = parseSectionValue(body.section);
+    if (!section) {
+      return NextResponse.json(
+        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { status: 400 }
+      );
+    }
+
+    const input: FormulaInput = {
+      ...body,
+      section,
+      organizationId: session.organizationId,
+      createdBy: session.userId,
+      ingredients: body.ingredients || [],
+    };
+
+    const result = await db.transaction(async (tx) => {
+      const created = await createFormula(tx, input);
+      await recordAudit(tx, {
+        userId: input.createdBy ?? null,
+        organizationId: input.organizationId ?? null,
+        action: 'create',
+        entityType: 'formula',
+        entityId: created.formula.id,
+        newData: { code: created.formula.code, name: created.formula.name, versionId: created.versionId },
+        ...requestAuditContext(request),
+      });
+      return created;
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: result.formula,
+      versionId: result.versionId,
+      message: 'تم إنشاء التركيبة بنجاح',
+    });
+  } catch (error) {
+    if (error instanceof FormulaError) {
+      return NextResponse.json(
+        { success: false, error: error.message, details: error.details },
+        { status: error.status }
+      );
+    }
+    console.error('Error creating formula:', error);
+    return NextResponse.json(
+      { success: false, error: 'حدث خطأ أثناء إنشاء التركيبة' },
+      { status: 500 }
+    );
+  }
+}

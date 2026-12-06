@@ -1,0 +1,85 @@
+'use client';
+import { P } from '../../design/system/palette';
+
+import React from 'react';
+import { useDesign } from '@/components/providers/DesignProvider';
+import { Button } from '@/design/primitives/Button';
+import { CardShell } from '@/design/primitives/Card';
+
+import SettingsCardHead from './SettingsCardHead';
+/**
+ * قسم «الجداول»: ارتفاع الصف، وزن خط رأس الجدول، وحدود الصفوف.
+ * ارتفاع الصف يمر عبر --sizing-table-cell-py الموجود أصلًا (12 قاعدة تقرأه).
+ * وزن الرأس والحدود مقيّدة بـ data-ds-thead / data-ds-table، فلا أثر قبل التغيير.
+ */
+export function TableSection() {
+  const { active, updateActive } = useDesign();
+  const effects = active.effects;
+  const pct = Math.round(Number(effects.tableRowScale ?? '1') * 100);
+
+  const setRowScale = (value: number) => updateActive({ effects: { ...effects, tableRowScale: String(value / 100) } });
+  const setHeadWeight = (value: string) => updateActive({ effects: { ...effects, tableHeadWeight: value } });
+  const setBorder = (value: 'default' | 'unified' | 'none') => updateActive({ effects: { ...effects, tableBorder: value } });
+  const setBorderColor = (value: string) => updateActive({ effects: { ...effects, tableBorderColor: value, tableBorder: effects.tableBorder === 'none' ? 'unified' : effects.tableBorder } });
+
+  return (
+    <CardShell data-testid="table-section">
+      <SettingsCardHead title="التصميم — الجداول" />
+      <div className="card-body space-y-4">
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">ارتفاع الصف</span>
+          <input type="range" min={70} max={150} step={5} value={pct}
+            onChange={(e) => setRowScale(Number(e.target.value))}
+            aria-label="ارتفاع الصف" className="flex-1" />
+          <code className="w-16 text-xs opacity-70">{pct}%</code>
+        </label>
+        <p className="text-xs opacity-70">100% = المظهر الحالي (حشو رأسي var(--p-rem-0-75)).</p>
+
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">نمط رأس الجدول</span>
+          <select className="input" value={effects.tableHeadWeight ?? '900'}
+            onChange={(e) => setHeadWeight(e.target.value)} aria-label="نمط رأس الجدول">
+            <option value="900">عريض جدًا (الحالي)</option>
+            <option value="700">عريض</option>
+            <option value="600">شبه عريض</option>
+            <option value="500">عادي</option>
+          </select>
+        </label>
+
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">حدود الصفوف</span>
+          <select className="input" value={effects.tableBorder ?? 'default'}
+            onChange={(e) => setBorder(e.target.value as 'default' | 'unified' | 'none')} aria-label="حدود الصفوف">
+            <option value="default">افتراضي (لكل جدول حدوده)</option>
+            <option value="unified">لون موحّد لكل الجداول</option>
+            <option value="none">بلا حدود</option>
+          </select>
+        </label>
+
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">لون الحدود الموحّد</span>
+          <input type="color" value={effects.tableBorderColor ?? P['d6deea']}
+            onChange={(e) => setBorderColor(e.target.value)} aria-label="لون الحدود الموحّد" />
+          <code className="text-xs opacity-70">{effects.tableBorderColor ?? ''}</code>
+        </label>
+
+        <div className="overflow-x-auto dsr-control border" style={{ borderColor: 'var(--border)' }}>
+          <table className="table w-full">
+            <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th></tr></thead>
+            <tbody>
+              <tr><td>معاينة ١</td><td>12</td><td>150</td></tr>
+              <tr><td>معاينة ٢</td><td>8</td><td>90</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div className="card-footer">
+        <Button variant="outline" onClick={() => updateActive({ effects: { ...effects, tableRowScale: '1', tableHeadWeight: '900', tableBorder: 'default', tableBorderColor: P['d6deea'] } })}>
+          إرجاع الجداول للأصل
+        </Button>
+      </div>
+    </CardShell>
+  );
+}
+
+export default TableSection;

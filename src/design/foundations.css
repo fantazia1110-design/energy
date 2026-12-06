@@ -1,0 +1,361 @@
+/* ============================================================
+   BRAVO — طبقة الأساسات (Foundations)
+   ------------------------------------------------------------
+   المصدر الوحيد للقيم الثابتة التي لا تتغيّر مع الثيم:
+   مقياس الأحجام، الأوزان، المسافات، z-index، أحجام الأيقونات.
+   الخطوط صارت في fonts/*.css، والأرقام في numbers.css.
+
+   القواعد:
+   1) أي ملف CSS آخر يقرأ من هنا فقط — لا يكتب خطًا أو مقياسًا خاصًا به.
+   2) أي مكوّن جديد يستخدم var(--font-*) و var(--fs-*) و var(--sp-*).
+   3) القيم هنا مطابقة للقيم المستخدمة حاليًا في globals.css
+      حتى يكون الترحيل بلا أي تغيير بصري (zero visual change).
+   4) الخط العربي لا يقبل letter-spacing — اتركه صفرًا دون تباعد حرفي.
+   ============================================================ */
+
+:root {
+  /* ——— P5 النظام المركزي: لوحة ألوان Tailwind كمتغيرات (قيم مطابقة تمامًا لـ tailwind theme) ———
+     بدل text-slate-500 في الـ TSX صار text-[color:var(--c-slate-500)]؛ غيّر اللون من هنا لكل البرنامج. */
+  --c-amber-100: var(--p-oklch-96-2-0-059-95-617);
+  --c-amber-200: var(--p-oklch-92-4-0-12-95-746);
+  --c-amber-300: var(--p-oklch-87-9-0-169-91-605);
+  --c-amber-400: var(--p-oklch-82-8-0-189-84-429);
+  --c-amber-50: var(--p-oklch-98-7-0-022-95-277);
+  --c-amber-500: var(--p-oklch-76-9-0-188-70-08);
+  --c-amber-600: var(--p-oklch-66-6-0-179-58-318);
+  --c-amber-700: var(--p-oklch-55-5-0-163-48-998);
+  --c-amber-800: var(--p-oklch-47-3-0-137-46-201);
+  --c-blue-100: var(--p-oklch-93-2-0-032-255-585);
+  --c-blue-200: var(--p-oklch-88-2-0-059-254-128);
+  --c-blue-300: var(--p-oklch-80-9-0-105-251-813);
+  --c-blue-50: var(--p-oklch-97-0-014-254-604);
+  --c-blue-500: var(--p-oklch-62-3-0-214-259-815);
+  --c-blue-600: var(--p-oklch-54-6-0-245-262-881);
+  --c-blue-700: var(--p-oklch-48-8-0-243-264-376);
+  --c-blue-800: var(--p-oklch-42-4-0-199-265-638);
+  --c-cyan-100: var(--p-oklch-95-6-0-045-203-388);
+  --c-cyan-600: var(--p-oklch-60-9-0-126-221-723);
+  --c-emerald-100: var(--p-oklch-95-0-052-163-051);
+  --c-emerald-200: var(--p-oklch-90-5-0-093-164-15);
+  --c-emerald-300: var(--p-oklch-84-5-0-143-164-978);
+  --c-emerald-400: var(--p-oklch-76-5-0-177-163-223);
+  --c-emerald-50: var(--p-oklch-97-9-0-021-166-113);
+  --c-emerald-500: var(--p-oklch-69-6-0-17-162-48);
+  --c-emerald-600: var(--p-oklch-59-6-0-145-163-225);
+  --c-emerald-700: var(--p-oklch-50-8-0-118-165-612);
+  --c-emerald-800: var(--p-oklch-43-2-0-095-166-913);
+  --c-gray-100: var(--p-oklch-96-7-0-003-264-542);
+  --c-gray-50: var(--p-oklch-98-5-0-002-247-839);
+  --c-gray-600: var(--p-oklch-44-6-0-03-256-802);
+  --c-gray-700: var(--p-oklch-37-3-0-034-259-733);
+  --c-green-100: var(--p-oklch-96-2-0-044-156-743);
+  --c-green-200: var(--p-oklch-92-5-0-084-155-995);
+  --c-green-400: var(--p-oklch-79-2-0-209-151-711);
+  --c-green-50: var(--p-oklch-98-2-0-018-155-826);
+  --c-green-500: var(--p-oklch-72-3-0-219-149-579);
+  --c-green-600: var(--p-oklch-62-7-0-194-149-214);
+  --c-green-700: var(--p-oklch-52-7-0-154-150-069);
+  --c-green-800: var(--p-oklch-44-8-0-119-151-328);
+  --c-orange-50: var(--p-oklch-98-0-016-73-684);
+  --c-orange-500: var(--p-oklch-70-5-0-213-47-604);
+  --c-orange-600: var(--p-oklch-64-6-0-222-41-116);
+  --c-pink-100: var(--p-oklch-94-8-0-028-342-258);
+  --c-pink-600: var(--p-oklch-59-2-0-249-0-584);
+  --c-purple-100: var(--p-oklch-94-6-0-033-307-174);
+  --c-purple-600: var(--p-oklch-55-8-0-288-302-321);
+  --c-purple-700: var(--p-oklch-49-6-0-265-301-924);
+  --c-purple-800: var(--p-oklch-43-8-0-218-303-724);
+  --c-purple-900: var(--p-oklch-38-1-0-176-304-987);
+  --c-red-100: var(--p-oklch-93-6-0-032-17-717);
+  --c-red-200: var(--p-oklch-88-5-0-062-18-334);
+  --c-red-300: var(--p-oklch-80-8-0-114-19-571);
+  --c-red-400: var(--p-oklch-70-4-0-191-22-216);
+  --c-red-50: var(--p-oklch-97-1-0-013-17-38);
+  --c-red-500: var(--p-oklch-63-7-0-237-25-331);
+  --c-red-600: var(--p-oklch-57-7-0-245-27-325);
+  --c-red-700: var(--p-oklch-50-5-0-213-27-518);
+  --c-red-800: var(--p-oklch-44-4-0-177-26-899);
+  --c-sky-200: var(--p-oklch-90-1-0-058-230-902);
+  --c-sky-800: var(--p-oklch-44-3-0-11-240-79);
+  --c-slate-100: var(--p-oklch-96-8-0-007-247-896);
+  --c-slate-200: var(--p-oklch-92-9-0-013-255-508);
+  --c-slate-300: var(--p-oklch-86-9-0-022-252-894);
+  --c-slate-400: var(--p-oklch-70-4-0-04-256-788);
+  --c-slate-50: var(--p-oklch-98-4-0-003-247-858);
+  --c-slate-500: var(--p-oklch-55-4-0-046-257-417);
+  --c-slate-600: var(--p-oklch-44-6-0-043-257-281);
+  --c-slate-700: var(--p-oklch-37-2-0-044-257-287);
+  --c-slate-800: var(--p-oklch-27-9-0-041-260-031);
+  --c-slate-900: var(--p-oklch-20-8-0-042-265-755);
+  --c-stone-600: var(--p-oklch-44-4-0-011-73-639);
+  --c-violet-200: var(--p-oklch-89-4-0-057-293-283);
+  --c-violet-300: var(--p-oklch-81-1-0-111-293-571);
+  --c-violet-400: var(--p-oklch-70-2-0-183-293-541);
+  --c-violet-50: var(--p-oklch-96-9-0-016-293-756);
+  --c-violet-500: var(--p-oklch-60-6-0-25-292-717);
+  --c-violet-600: var(--p-oklch-54-1-0-281-293-009);
+  --c-violet-700: var(--p-oklch-49-1-0-27-292-581);
+  --c-violet-800: var(--p-oklch-43-2-0-232-292-759);
+  --c-yellow-100: var(--p-oklch-97-3-0-071-103-193);
+  --c-yellow-500: var(--p-oklch-79-5-0-184-86-047);
+
+  /* ——— P2 النظام المركزي: أحجام الخط والمسافات (gap) بقيم مطابقة تمامًا للمكتوب سابقًا (zero visual change) ———
+     الاسم = القيمة × 100 بالـ rem: --fs-r78 = 0.78rem. */
+  --fs-r62: calc(0.62rem);
+  --fs-r66: calc(0.66rem);
+  --fs-r68: calc(0.68rem);
+  --fs-r70: calc(0.7rem);
+  --fs-r72: calc(0.72rem);
+  --fs-r74: calc(0.74rem);
+  --fs-r75: calc(0.75rem);
+  --fs-r76: calc(0.76rem);
+  --fs-r78: calc(0.78rem);
+  --fs-r80: calc(0.8rem);
+  --fs-r82: calc(0.82rem);
+  --fs-r84: calc(0.84rem);
+  --fs-r85: calc(0.85rem);
+  --fs-r86: calc(0.86rem);
+  --fs-r88: calc(0.88rem);
+  --fs-r90: calc(0.9rem);
+  --fs-r92: calc(0.92rem);
+  --fs-r95: calc(0.95rem);
+  --fs-r98: calc(0.98rem);
+  --fs-r100: calc(1rem);
+  --fs-r102: calc(1.02rem);
+  --fs-r105: calc(1.05rem);
+  --fs-r110: calc(1.1rem);
+  --fs-r115: calc(1.15rem);
+  --fs-r118: calc(1.18rem);
+  --fs-r120: calc(1.2rem);
+  /* مضاعف حجم الخط — كل مقياس الخطوط يمر عليه. 1 = الوضع الحالي بالحرف. */
+  --font-scale: 1;
+  --fs-r125: calc(1.25rem);
+  --fs-r130: calc(1.3rem);
+  --fs-r135: calc(1.35rem);
+  --fs-r145: calc(1.45rem);
+  --fs-r150: calc(1.5rem);
+  --fs-r200: calc(2rem);
+  /* سلّم إضافي: قيم كانت حرفية في الملفات ونُقلت كما هي بالحرف */
+  --fs-r81: calc(0.8125rem);
+  --fs-r87: calc(0.875rem);
+  --fs-r93: calc(0.925rem);
+  --fs-r112: calc(1.125rem);
+  --fs-r137: calc(1.375rem);
+  --fs-px11: 11px;
+  --fs-px13: 13px;
+  --fs-hero: clamp(1.9rem, 3.2vw, 2.7rem);
+  /* أحجام نسبية (em) — نفس القيم بالحرف، لكن مسمّاة */
+  /* مقياس px مطابق بالحرف للأنماط المضمّنة في TSX (اسم --px-* لتفادي تعارض --sp-*) */
+  --px-1: 1px;
+  --px-1-5: 1.5px;
+  --px-2: 2px;
+  --px-2-5: 2.5px;
+  --px-3: 3px;
+  --px-4: 4px;
+  --px-6: 6px;
+  --px-8: 8px;
+  --px-9: 9px;
+  --px-10: 10px;
+  --px-12: 12px;
+  --px-14: 14px;
+  --px-16: 16px;
+  --px-18: 18px;
+  --px-20: 20px;
+  --px-22: 22px;
+  --px-24: 24px;
+  --px-26: 26px;
+  --px-28: 28px;
+  --px-30: 30px;
+  --px-32: 32px;
+  --px-36: 36px;
+  --px-40: 40px;
+  --px-42: 42px;
+  --px-44: 44px;
+  --px-45: 45px;
+  --px-60: 60px;
+  --px-64: 64px;
+  --px-72: 72px;
+  --px-260: 260px;
+  /* rem مطابق بالحرف */
+  --rem-0-85: 0.85rem;
+  --rem-0-5: 0.5rem;
+  --rem-0-75: 0.75rem;
+  --rem-0-9: 0.9rem;
+  --rem-0-8: 0.8rem;
+  --rem-0-92: 0.92rem;
+  --rem-1: 1rem;
+  --rem-1-1: 1.1rem;
+  --rem-0-4: 0.4rem;
+  --rem-0-6: 0.6rem;
+  --rem-0-65: 0.65rem;
+  --rem-1-05: 1.05rem;
+  --rem-0-95: 0.95rem;
+  --rem-0-55: 0.55rem;
+  --rem-0-3: 0.3rem;
+  --rem-1-6: 1.6rem;
+  --rem-2: 2rem;
+  --rem-1-25: 1.25rem;
+  --rem-1-375: 1.375rem;
+  --rem-0-125: 0.125rem;
+  --rem-0-25: 0.25rem;
+  --rem-5: 5rem;
+  --rem-75: 75rem;
+  --rem-85: 85rem;
+  --rem-0-2: 0.2rem;
+  --rem-0-35: 0.35rem;
+  --rem-2-5: 2.5rem;
+  --ds-color-violet-700: var(--p-6d28d9);
+  --ds-color-red-200: var(--p-fecaca);
+  --ds-color-slate-300: var(--p-cbd5e1);
+  --ds-color-black-06: var(--p-rgba-0-0-0-0-06);
+  --ds-color-black-35: var(--p-rgba-0-0-0-0-35);
+  --ds-color-black-45: var(--p-rgba-0-0-0-0-45);
+  --ds-color-white-40: var(--p-rgba-255-255-255-0-4);
+  --ds-color-white-45: var(--p-rgba-255-255-255-0-45);
+  --fs-em-48: .48em;
+  --fs-em-62: .62em;
+  --fs-em-72: .72em;
+  --fs-em-78: .78em;
+  --fs-em-80: .8em;
+  --fs-em-85: .85em;
+  /* جذر التحجيم: القيمة الحرفية الوحيدة المسموحة (تعريف توكن) */
+  --fs-root: calc(16px * var(--font-scale));
+  /* ظلال واجهة الموبايل */
+  --ds-shadow-sheet-1: 0 -6px 24px var(--p-rgba-15-23-42-0-08);
+  --ds-shadow-sheet-2: 0 -6px 20px var(--p-rgba-15-23-42-0-10);
+  --ds-shadow-sheet-3: 0 -12px 40px var(--p-rgba-15-23-42-0-25);
+  --ds-shadow-icon-drop: 0 2px 6px var(--p-rgba-15-23-42-0-18);
+  /* مضاعف كثافة المسافات — كل مقياس الفراغات يمر عليه. 1 = الوضع الحالي بالحرف. */
+  --density: 1;
+  --gap-r10: calc(0.1rem * var(--density));
+  --gap-r15: calc(0.15rem * var(--density));
+  --gap-r18: calc(0.18rem * var(--density));
+  --gap-r20: calc(0.2rem * var(--density));
+  --gap-r25: calc(0.25rem * var(--density));
+  --gap-r30: calc(0.3rem * var(--density));
+  --gap-r35: calc(0.35rem * var(--density));
+  --gap-r40: calc(0.4rem * var(--density));
+  --gap-r45: calc(0.45rem * var(--density));
+  --gap-r50: calc(0.5rem * var(--density));
+  --gap-r55: calc(0.55rem * var(--density));
+  --gap-r60: calc(0.6rem * var(--density));
+  --gap-r65: calc(0.65rem * var(--density));
+  --gap-r70: calc(0.7rem * var(--density));
+  --gap-r75: calc(0.75rem * var(--density));
+  --gap-r80: calc(0.8rem * var(--density));
+  --gap-r85: calc(0.85rem * var(--density));
+  --gap-r90: calc(0.9rem * var(--density));
+  --gap-r100: calc(1rem * var(--density));
+  --gap-r110: calc(1.1rem * var(--density));
+  --gap-r125: calc(1.25rem * var(--density));
+
+  /* ——— مقياس الاستدارة (Radius) — Phase 1 النظام المركزي ———
+     قيم مطابقة تمامًا للقيم التي كانت مكتوبة داخل الملفات (zero visual change). */
+  --rad-7: calc(0.4375rem * var(--ds-radius-scale, 1));
+  --rad-8: calc(0.5rem * var(--ds-radius-scale, 1));
+  --rad-9: calc(0.5625rem * var(--ds-radius-scale, 1));
+  --rad-10: calc(0.625rem * var(--ds-radius-scale, 1));
+  --rad-12: calc(0.75rem * var(--ds-radius-scale, 1));
+  --rad-13: calc(0.8125rem * var(--ds-radius-scale, 1));
+  --rad-14: calc(0.875rem * var(--ds-radius-scale, 1));
+  --rad-15: calc(0.9375rem * var(--ds-radius-scale, 1));
+  --rad-16: calc(1rem * var(--ds-radius-scale, 1));
+  --rad-18: calc(1.125rem * var(--ds-radius-scale, 1));
+  --rad-20: calc(1.25rem * var(--ds-radius-scale, 1));
+  --rad-24: calc(1.5rem * var(--ds-radius-scale, 1));
+  --rad-pill: 62.4375rem;
+  --rad-full: 624.938rem;
+
+  /* ——— 1) عائلات الخطوط ———
+     انتقلت لملفات مستقلة: fonts/arabic.css و fonts/english.css و
+     fonts/french.css. الأرقام خطها في numbers.css. لا تُعرَّف هنا. */
+
+  /* ——— 2) مقياس أحجام الخط ——— */
+  --fs-2xs: calc(0.68rem * var(--font-scale));
+  --fs-xs: calc(0.75rem * var(--font-scale));
+  --fs-sm: calc(0.85rem * var(--font-scale));
+
+  /* ——— 3) أوزان الخط ——— */
+  --fw-bold: 700;
+  --fw-heavy: 900;
+
+  /* ——— 4) ارتفاعات السطر والتباعد الحرفي ———
+     المصدر الوحيد لـ --lh-tight: القيمة الفعّالة كانت 1.3 (كانت responsive-system.css
+     تتجاوز 1.25 هنا)، فنُقلت هنا كما هي حتى لا يتغيّر أي عنصر. */
+  --lh-tight: 1.3;
+
+  /* ——— 5) مقياس المسافات (0.25rem خطوة) ———
+     المصدر الوحيد لمقياس --sp-*: كان موزعًا بين هذا الملف و responsive-system.css. */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+
+  /* ——— 6) طبقات التراكب (z-index) ——— */
+  --z-raised: 1;
+  --z-toast: 9999;
+  /* النوافذ المنبثقة فوق كل عناصر الواجهة (الهيدر/الدرج/أزرار الطفو/الرسائل). */
+  --z-modal: 10000;
+  /* القوائم والمنتقيات المولّدة في body تظهر فوق النافذة المنبثقة نفسها،
+     لأنها أدوات تحكّم جوّه النافذة مش طبقة أقل منها. */
+  --z-popup: calc(var(--z-modal) + 1);
+
+  /* ——— 8) الظلال الثابتة (غير المرتبطة بالثيم) ———
+     ظلال الكروت/الأزرار القابلة للثيم تبقى في tokens.css (--ds-*). */
+  --sh-2: 0 4px 12px -2px rgb(0 0 0 / 0.1);
+}
+
+/* سلّم أحجام إضافي — نفس القيم الحرفية، بس بيتبع --font-scale */
+:root {
+  --fs-r56: calc(0.56rem);
+  --fs-r58: calc(0.58rem);
+  --fs-r60: calc(0.6rem);
+  --fs-r63: calc(0.63rem);
+  --fs-r64: calc(0.64rem);
+  --fs-r65: calc(0.65rem);
+  --fs-r67: calc(0.67rem);
+  --fs-r71: calc(0.71rem);
+  --fs-r73: calc(0.73rem);
+  --fs-r83: calc(0.83rem);
+  --fs-r87: calc(0.87rem);
+  --fs-r94: calc(0.94rem);
+  --fs-r96: calc(0.96rem);
+  --fs-r104: calc(1.04rem);
+  --fs-r108: calc(1.08rem);
+  --fs-r112: calc(1.12rem);
+  --fs-r114: calc(1.14rem);
+  --fs-r122: calc(1.22rem);
+  --fs-r128: calc(1.28rem);
+  --fs-r134: calc(1.34rem);
+  --fs-r140: calc(1.4rem);
+  --fs-r155: calc(1.55rem);
+  --fs-r160: calc(1.6rem);
+  --fs-r162: calc(1.62rem);
+  --fs-r165: calc(1.65rem);
+  --fs-r170: calc(1.7rem);
+  --fs-r175: calc(1.75rem);
+  --fs-r180: calc(1.8rem);
+  --fs-r185: calc(1.85rem);
+  --fs-r190: calc(1.9rem);
+  --fs-r205: calc(2.05rem);
+  --fs-r210: calc(2.1rem);
+  --fs-r220: calc(2.2rem);
+  --fs-r250: calc(2.5rem);
+  --fs-r260: calc(2.6rem);
+  --fs-r280: calc(2.8rem);
+  --fs-r300: calc(3rem);
+  --fs-r320: calc(3.2rem);
+  --fs-r420: calc(4.2rem);
+}
+
+/* ظلال متبقية — رموز مركزية بدل القيم الحرفية */
+:root {
+  --ds-shadow-ring-current: 0 0 0 3px color-mix(in srgb, currentColor 18%, var(--ds-color-transparent));
+  --ds-shadow-spread-inset: 0 0 0 60px var(--ds-color-transparent) inset;
+  --ds-shadow-lift-sm: 0 0 4px 8px -2px var(--p-rgba-15-23-42-0-18);
+  --ds-shadow-icon-lift: 0 4px 8px -2px var(--p-rgba-15-23-42-0-18);
+}
