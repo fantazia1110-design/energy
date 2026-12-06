@@ -6,6 +6,31 @@ import { Droplets, Hash, Percent, Ruler, Weight } from 'lucide-react';
 import { getProgramCurrencyCode, refresh as refreshCurrencies, DEFAULT_CURRENCY_SYMBOL } from '@/lib/currencies';
 import { currencySymbol } from '@/lib/display-format';
 import { useBadgeTone, badgeGradient } from '@/design/primitives/badgeTone';
+import { CONTROL_EVENT, readPolicy } from '@/design/system/control/policy';
+
+/**
+ * لغة عرض شارة العملة (currencyBadgeLanguage):
+ * auto/ar = رمز العملة العربي الحالي، en/fr = كود العملة (EGP/USD).
+ * القراءة من السياسة مرة واحدة + إبطال الكاش عند أي تغيير في التحكم المركزي
+ * حتى لا تتكرر قراءة localStorage في كل شارة من آلاف الشارات.
+ */
+let cachedBadgeLang: string | null = null;
+function getBadgeLang(): string {
+  if (cachedBadgeLang === null) {
+    const raw = readPolicy().currency_units?.currencyBadgeLanguage?.value;
+    cachedBadgeLang = typeof raw === 'string' ? raw : 'auto';
+  }
+  return cachedBadgeLang;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener(CONTROL_EVENT, () => {
+    cachedBadgeLang = null;
+  });
+}
+function subscribeBadgeLang(onChange: () => void): () => void {
+  window.addEventListener(CONTROL_EVENT, onChange);
+  return () => window.removeEventListener(CONTROL_EVENT, onChange);
+}
 
 /**
  * Canonical Badge primitive family — the single source for every badge variant
@@ -256,7 +281,9 @@ export function CurrencyBadge({
   const globalStyle = useCurrencyStyle();
   const style = variant ?? globalStyle; /* variant صريح يتفوق على الإعداد المركزي */
   const autoSymbol = useCurrencySymbol(symbol || currencySymbol());
-  const display = symbol || autoSymbol || currencySymbol();
+  const badgeLang = React.useSyncExternalStore(subscribeBadgeLang, getBadgeLang, () => 'auto');
+  const showCode = badgeLang === 'en' || badgeLang === 'fr';
+  const display = symbol || (showCode ? getProgramCurrencyCode() : autoSymbol) || currencySymbol();
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const tone = useBadgeTone(accent, ref);
 

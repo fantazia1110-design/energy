@@ -173,7 +173,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const url = await processImageUpload(file, 5);
+    const url = await processImageUpload(file);
     if (url) setFormulaImage(url);
   }, []);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);

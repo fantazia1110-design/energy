@@ -27,6 +27,21 @@ const DS_RADIUS_BASE_PX = 24;
  * الجسور مع بقية النظام تعمل فقط عند التعديل، عشان الشكل الافتراضي مايتغيرش أبدًا
  * ولو تغيّرت القيم الافتراضية في specs.ts لاحقًا.
  */
+/** حد رفع الصور الفعلي (ميجابايت) من محرك الصور والوسائط. */
+export function policyUploadMaxMb(fallback = 5): number {
+  if (typeof window === 'undefined') return fallback;
+  const raw = Number(readValue(readPolicy(), 'media', 'maxUploadMb', 5));
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+}
+
+/** جودة ضغط الصور (0–1) من محرك الصور والوسائط. */
+export function policyCompressionQuality(fallback = 0.82): number {
+  if (typeof window === 'undefined') return fallback;
+  const raw = Number(readValue(readPolicy(), 'media', 'compressionQuality', 82));
+  if (!Number.isFinite(raw) || raw <= 0) return fallback;
+  return Math.min(1, Math.max(0.4, raw / 100));
+}
+
 /** حجم الصفحة الفعلي للجداول — يقرأ «عدد الصفوف في الصفحة» من التحكم المركزي. */
 export function policyPageSize(fallback = 20): number {
   if (typeof window === 'undefined') return fallback;

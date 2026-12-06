@@ -369,7 +369,7 @@ export default function SuppliersForm({
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        const dataUrl = await processImageUpload(file, 5, (msg) => toast.warning('صورة كبيرة', msg));
+                        const dataUrl = await processImageUpload(file, undefined, (msg) => toast.warning('صورة كبيرة', msg));
                         if (dataUrl) setFormData((prev) => ({ ...prev, image: dataUrl, emoji: '' }));
                       }} />
                   </label>

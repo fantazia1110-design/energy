@@ -411,3 +411,10 @@ Last updated: 2026-11-06
 **الالتزام بالبوابات**: `bridge.css` ملف كامل **بلا `!important` وبلا `:not(#_)`**، وكل قواعده بتشتغل عند «غير الافتراضي» ⇒ الافتراضي = صفر تغيير بصري. `:root[data-density=...]` استُخدم بدل `html[data-density=...]` لتفادي تكرار محدد موجود في `responsive-02.css` (الفحص رصدها فورًا واتصلحت).
 
 **التحقق**: `tsc` 0 · `eslint` 0 · `design-guard` ✓ 1049 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · CSS المخدوم فيه `data-text-clarity`/`data-wide-layout`/`data-press`/`data-shimmer`/`data-sticky-head` · المسارات: `/` `/detergents` `/cosmetics` `/detergents/settings` `/detergents/inventory` `/settings/control` كلها **200**.
+
+## Batch 34 — ربط محرك الوسائط ولغة شارات العملات
+- **`media.maxUploadMb`**: بقى حد الرفع الفعلي في `src/lib/image-upload.ts` — `processImageUpload(file, maxMB = policyUploadMaxMb())`، و**اتشال الثابت `5`** من الأربع نقاط اللي كانت بتفرضه (FormulaFormView · FormulaLabView · SuppliersForm · ImagePicker) فالمحرك هو المصدر الوحيد.
+- **`media.compressionQuality`**: جودة `toDataURL('image/jpeg', …)` في ضغط الصور بقت `policyCompressionQuality()` (الافتراضي 82% = 0.82 بدل 0.85 المزروعة) وتُقصّ بين 0.4 و1.
+- **`currency_units.currencyBadgeLanguage`**: شارة العملة بقت تقرأ السياسة عبر `useSyncExternalStore` + كاش module-level يُبطَل بـ`CONTROL_EVENT` (صفر قراءة localStorage لكل شارة من آلاف الشارات): `auto`/`ar` = الرمز العربي الحالي، و`en`/`fr` = كود العملة.
+- **دوال سياسة جديدة** في `policy.ts`: `policyPageSize` · `policyUploadMaxMb` · `policyCompressionQuality` · `isOverridden` — كلها قراءة فقط مع fallback آمن على السيرفر.
+- **التحقق**: `tsc` 0 · `eslint` 0 أخطاء (3 تحذيرات قديمة في FormulaLabView) · `design-guard` ✓ 1049 · `css:check` ✓ بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · المسارات 200.

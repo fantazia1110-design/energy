@@ -335,7 +335,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const dataUrl = await processImageUpload(file, 5, (msg) => toast.warning('صورة كبيرة', msg));
+    const dataUrl = await processImageUpload(file, undefined, (msg) => toast.warning('صورة كبيرة', msg));
     if (dataUrl) {
       compressImage(dataUrl, (out) => setImage(out));
     }
