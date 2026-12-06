@@ -1,7 +1,7 @@
 import type { EngineSpec, EngineId, SettingSpec } from './types';
 
 /**
- * BRAVO — المواصفة القياسية لكل محركات الإعدادات (10 محركات / 46 إعدادًا).
+ * BRAVO — المواصفة القياسية لكل محركات الإعدادات (10 محركات / 54 إعدادًا).
  *
  * لا تُكتب قيم ألوان أو مقاسات في الشاشات: كل إعداد يُقرأ من هنا.
  * ترتيب هذه المصفوفة هو ترتيب الظهور في شاشة التحكم المركزي.
@@ -20,7 +20,7 @@ export const ENGINES: EngineSpec[] = [
     id: 'theme',
     labelAr: 'محرك الثيمات والألوان',
     labelEn: 'Theme Engine',
-    descriptionAr: 'الثيم العام للمنصة وألوان الأقسام الستة الرئيسية.',
+    descriptionAr: 'الثيم العام للمنصة، ألوان الأقسام الستة، حجم الخط العام، وتوضيح النصوص العالي.',
     icon: 'Palette',
     accent: 'engine-theme',
   },
@@ -68,7 +68,7 @@ export const ENGINES: EngineSpec[] = [
     id: 'currency_units',
     labelAr: 'محرك العملات والوحدات',
     labelEn: 'Currency & Units',
-    descriptionAr: 'العملة الأساسية، خانات المبالغ، فترة الصرف، وإلزام الكثافة.',
+    descriptionAr: 'العملة الأساسية، المزامنة التلقائية للصرف، شكل ولمعان شارات العملات، وخانات المبالغ.',
     icon: 'Coins',
     accent: 'engine-currency',
   },
@@ -137,7 +137,7 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   ]),
   bool('layout', 'showMobileBottomBar', 'القائمة السفلية للهاتف', 'Mobile bottom bar', true),
 
-  /* ── 2) الثيمات والألوان (7) ── */
+  /* ── 2) الثيمات والألوان (9) ── */
   select('theme', 'preset', 'الثيم العام للمنصة', 'Global theme preset', 'dark_luxury', [
     { value: 'dark_luxury', labelAr: 'الداكن الفاخر' },
     { value: 'royal_purple', labelAr: 'البنفسجي الملكي' },
@@ -152,6 +152,8 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   color('theme', 'deptColorInventory', 'لون المخازن', 'Inventory color', '#059669'),
   color('theme', 'deptColorManufacturing', 'لون التصنيع', 'Manufacturing color', '#E11D48'),
   color('theme', 'deptColorAccounting', 'لون الحسابات', 'Accounting color', '#1E3A8A'),
+  num('theme', 'fontScale', 'حجم خط البرنامج بالكامل', 'Global font scale', 100, 85, 135, '%'),
+  bool('theme', 'highContrastText', 'توضيح النصوص العالي (WCAG)', 'High contrast text', true),
 
   /* ── 3) الحركة (7) ── */
   bool('animation', 'pageTransitions', 'انتقالات الصفحات', 'Page transitions', true),
@@ -206,16 +208,44 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
     { value: 'FR', labelAr: 'فرنسا' },
   ]),
 
-  /* ── 8) العملات والوحدات (4) ── */
+  /* ── 8) العملات والوحدات (10) ── */
   select('currency_units', 'baseCurrency', 'العملة الأساسية', 'Base currency', 'EGP', [
     { value: 'EGP', labelAr: 'جنيه مصري' },
     { value: 'USD', labelAr: 'دولار أمريكي' },
+    { value: 'EUR', labelAr: 'يورو أوروبي' },
     { value: 'SAR', labelAr: 'ريال سعودي' },
     { value: 'AED', labelAr: 'درهم إماراتي' },
-    { value: 'EUR', labelAr: 'اليورو الأوروبي' },
+    { value: 'KWD', labelAr: 'دينار كويتي' },
+    { value: 'QAR', labelAr: 'ريال قطري' },
+    { value: 'BHD', labelAr: 'دينار بحريني' },
+    { value: 'OMR', labelAr: 'ريال عماني' },
+    { value: 'JOD', labelAr: 'دينار أردني' },
+    { value: 'MAD', labelAr: 'درهم مغربي' },
+    { value: 'GBP', labelAr: 'جنيه إسترليني' },
+    { value: 'TRY', labelAr: 'ليرة تركية' },
+    { value: 'CHF', labelAr: 'فرنك سويسري' },
+  ]),
+  bool('currency_units', 'autoSyncFx', 'تحديث أسعار الصرف تلقائيًا', 'Auto-sync FX rates', true, 'الأسعار مربوطة بالدولار الأمريكي كنقطة مرجعية.'),
+  bool('currency_units', 'showCurrencyChips', 'شارة العملة بجانب كل سعر', 'Currency chip beside every price', true),
+  bool('currency_units', 'currencyGleamEnabled', 'لمعان شارات العملات المتحرّك', 'Animated currency gleam', true),
+  select('currency_units', 'currencyGleamSpeed', 'سرعة لمعان شارة العملة', 'Currency gleam speed', 'balanced', [
+    { value: 'calm', labelAr: 'هادئ' },
+    { value: 'balanced', labelAr: 'متوازن' },
+    { value: 'lively', labelAr: 'نشيط' },
+  ]),
+  select('currency_units', 'currencyGleamIntensity', 'شدة لمعان شارة العملة', 'Currency gleam intensity', 'rich', [
+    { value: 'soft', labelAr: 'خفيف' },
+    { value: 'rich', labelAr: 'فاخر' },
+    { value: 'brilliant', labelAr: 'قوي' },
+  ]),
+  select('currency_units', 'currencyBadgeLanguage', 'لغة عرض شارات العملات', 'Currency badge language', 'auto', [
+    { value: 'auto', labelAr: 'تلقائي حسب لغة البرنامج' },
+    { value: 'ar', labelAr: 'عربي دائمًا' },
+    { value: 'en', labelAr: 'إنجليزي دائمًا' },
+    { value: 'fr', labelAr: 'فرنسي دائمًا' },
   ]),
   num('currency_units', 'moneyDecimals', 'الخانات العشرية للمبالغ', 'Money decimals', 2, 0, 4),
-  num('currency_units', 'fxRefreshHours', 'فترة تحديث أسعار الصرف', 'FX refresh period', 12, 1, 168, 'ساعة'),
+  num('currency_units', 'fxRefreshHours', 'فترة تحديث أسعار الصرف', 'FX refresh period', 1, 1, 168, 'ساعة'),
   bool('currency_units', 'requireDensityForConversion', 'إلزام الكثافة عند التحويل', 'Require density for conversion', true),
 
   /* ── 9) الصلاحيات وسير العمل (4) ── */

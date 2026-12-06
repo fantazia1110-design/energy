@@ -301,3 +301,13 @@ Last updated: 2026-11-06
 - **ما أُزيل**: التبويب `backup` من `settingsSections` في `SettingsView.tsx` (15 → 14 قسمًا)، وعرض `<BackupHistoryView />`، والاستيراد، وأيقونة `Database` غير المستخدمة، وأُزيل `backup`/`design` من قائمة الأقسام المكتملة في حالة «قيد التطوير».
 - **ما لم يُحذف**: مكوّن `BackupHistoryView.tsx` باقٍ لأنه **يُستخدم في محرك التحكم المركزي** (`ControlCenter.tsx`) — النسخ الاحتياطي ما زال متاحًا هناك.
 - **التحقق**: `tsc` 0 · `eslint` نظيف · الصفحة 200 ولا تعرض القسم · بوابات CSS PASS.
+
+## Batch 26 — مطابقة مواصفة «التحكم المركزي»: 46 → **54 إعدادًا** + ربط السياسة
+- **المواصفة**: 10 محركات / 54 إعدادًا — كان عندنا 46 في `src/design/system/control/specs.ts`.
+- **أُضيف (8 إعدادات)**:
+  - `theme` (+2): `fontScale` (رقم 85–135، افتراضي 100، %) و`highContrastText` (منطقي، افتراضي true) → محرك الثيم 7 → **9**.
+  - `currency_units` (+6): `autoSyncFx`، `showCurrencyChips`، `currencyGleamEnabled`، `currencyGleamSpeed` (calm/balanced/lively · متوازن)، `currencyGleamIntensity` (soft/rich/brilliant · فاخر)، `currencyBadgeLanguage` (auto/ar/en/fr · تلقائي) → 4 → **10**.
+- **مطابقة القيم**: `baseCurrency` صار **14 عملة** (EGP, USD, EUR, SAR, AED, KWD, QAR, BHD, OMR, JOD, MAD, GBP, TRY, CHF)، و`fxRefreshHours` افتراضي **1 ساعة** (كان 12) بحدود 1–168.
+- **الربط في `applyPolicy`** (`policy.ts`): `--font-scale` = fontScale/100 (الافتراضي 1 = قيمة `foundations.css` الحالية → صفر تغيير بصري) + `data-font-scale` + `data-text-clarity`؛ وللعملات: `data-currency`، `data-fx-auto`، `data-curr-chips`، `data-curr-gleam`، `data-currency-lang`، و`--curr-gleam-dur`/`--curr-chip-dur` (9.5/11.5 · 5.6/6.8 · 3.6/4.4) و`--curr-gleam-alpha`/`--curr-chip-alpha` (0.30/0.24 · 0.62/0.50 · 0.86/0.72) و`--ct-money-decimals` و`--ct-fx-refresh-h`. التوكنات الجديدة **غير مستهلكة بعد في CSS** ⇒ الإضافة خاملة بلا أي أثر بصري حتى تُبنى طبقة الشارة.
+- **التحقق**: عدّادات الصفحة من المصدر: `4 9 7 4 4 3 3 10 4 6 = 54` · شريحة الإحصاء تعرض `54` · `tsc` 0 · `eslint src` 0 أخطاء · `css:check` ✓ (0/0/123/5021/444) · `css-dedupe` ✓ · `design-guard` ✓ 1040 · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/detergents/settings/control` 200 (‏`/settings/control` → 307 إلى مسار القسم).
+- **ملاحظة قاعدة**: `eslint` يمنع كتابة اسم عملة كنص حر (تسمية `'يورو'` وحدها تُرفض) ⇒ التسمية `'يورو أوروبي'` لتفادي كسر `no-restricted-syntax`.

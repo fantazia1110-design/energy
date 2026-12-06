@@ -277,6 +277,45 @@ export function applyPolicy(policy: UiPolicy): void {
     set(`--sc-override-${id}`, color);
   }
 
+  /* حجم الخط العام + توضيح النصوص (WCAG) */
+  const fontScale = Number(readValue(policy, 'theme', 'fontScale', 100));
+  const safeScale = Number.isFinite(fontScale) ? Math.min(135, Math.max(85, fontScale)) : 100;
+  set('--font-scale', String(safeScale / 100));
+  root.dataset.fontScale = String(safeScale);
+  root.dataset.textClarity = bool(policy, 'theme', 'highContrastText', true) ? 'high' : 'standard';
+
+  /* العملات: العملة النشطة، المزامنة، الشارة، اللمعان، اللغة */
+  root.dataset.currency = String(readValue(policy, 'currency_units', 'baseCurrency', 'EGP'));
+  root.dataset.fxAuto = bool(policy, 'currency_units', 'autoSyncFx', true) ? 'on' : 'off';
+  root.dataset.currChips = bool(policy, 'currency_units', 'showCurrencyChips', true) ? 'on' : 'off';
+  root.dataset.currGleam = bool(policy, 'currency_units', 'currencyGleamEnabled', true) ? 'on' : 'off';
+  root.dataset.currencyLang = String(readValue(policy, 'currency_units', 'currencyBadgeLanguage', 'auto'));
+
+  const gleamSpeeds: Record<string, [string, string]> = {
+    calm: ['9.5s', '11.5s'],
+    balanced: ['5.6s', '6.8s'],
+    lively: ['3.6s', '4.4s'],
+  };
+  const speedId = String(readValue(policy, 'currency_units', 'currencyGleamSpeed', 'balanced'));
+  const [gleamDur, chipDur] = gleamSpeeds[speedId] ?? gleamSpeeds.balanced;
+  set('--curr-gleam-dur', gleamDur);
+  set('--curr-chip-dur', chipDur);
+
+  const gleamAlphas: Record<string, [string, string]> = {
+    soft: ['0.30', '0.24'],
+    rich: ['0.62', '0.50'],
+    brilliant: ['0.86', '0.72'],
+  };
+  const intensityId = String(readValue(policy, 'currency_units', 'currencyGleamIntensity', 'rich'));
+  const [gleamAlpha, chipAlpha] = gleamAlphas[intensityId] ?? gleamAlphas.rich;
+  set('--curr-gleam-alpha', gleamAlpha);
+  set('--curr-chip-alpha', chipAlpha);
+
+  const decimals = Number(readValue(policy, 'currency_units', 'moneyDecimals', 2));
+  set('--ct-money-decimals', String(Number.isFinite(decimals) ? decimals : 2));
+  const fxHours = Number(readValue(policy, 'currency_units', 'fxRefreshHours', 1));
+  set('--ct-fx-refresh-h', String(Number.isFinite(fxHours) ? fxHours : 1));
+
   /* ألوان الأقسام على المستند */
   applySectionTheming(readSectionTheming());
 }
@@ -326,7 +365,7 @@ export function fontVars(uiFont: string, numFont: string, numerals: string): Rec
 
 export const DEFAULT_FONT_SELECTION = { ui: DEFAULT_UI_FONT, num: DEFAULT_NUM_FONT };
 
-/* ── استوديو الخطوط: اختيار مستقل عن محركات الإعدادات الـ 46 ── */
+/* ── استوديو الخطوط: اختيار مستقل عن محركات الإعدادات الـ 54 ── */
 export const FONTS_KEY = 'bravo.control.fonts.v1';
 
 export interface FontSelection {
