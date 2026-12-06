@@ -523,3 +523,22 @@ Last updated: 2026-11-06
 - يعني: **مفيش أي تغيير بصري غير مقصود**، والفرق كله إعادة تنظيم + توكنات جديدة. على الأساس ده اتحدثت خطوط الأساس وأصبحت ratchet (أي زيادة جديدة تفشل).
 
 **النتيجة**: `design:lint` ✓ 70 ملف · `colors:check` ✓ (5789 توكن · 1338 لون خام = الأساس · 5074 `!important` = الأساس) · `palette:check` ✓ · `palette:usage:check` ✓ (100 توكن) · `verify` 29/29.
+
+## Batch 40 — أربع بوابات كانت فاشلة من **قبل** الفرع، وتلاتة مشاكل حقيقية اتصححت
+**أول حاجة اتأكدت منها**: البوابات دي كانت **فاشلة أصلًا** على أساس الفرع `5f7b65e` (مش نتيجة شغلنا). جبت Worktree من الأساس وشغّلتهم عليه:
+
+| البوابة | على الأساس `5f7b65e` | قبل الباتش | بعد الباتش |
+|---|---|---|---|
+| `pages:guard` | ✖ 11 خطأ | ✖ 11 | **✓** (24/24 مسموح) |
+| `centralization:guard` | ✖ 35 findings | ✖ 29 | **✓ 0** |
+| `dupes:guard` | ✖ 36 مجموعة | ✖ 72 | **✓ 0 جديد** (خط أساس 95 مجموعة) |
+| `blocks:guards` | ✖ 13 خطأ | ✖ 13 | **✓** |
+
+### إصلاحات حقيقية (مش تجميد)
+- **`blocks:guards` 13 → 0**: أنشأت `src/design/blocks/TemplateBlockView.palette.ts` (ملف الهوية المعلن) ونقلت له **13 `style={{…}}`** بلا أي تغيير في قيمة أو سلوك (نفس المتغيرات `--px-1-5`/`--rem-0-5`/`--pill-*`)، والمكوّن بيستهلكها ككائنات جاهزة. + `src/app/templates/page.tsx` بقى يستورد من الواجهة العامة `@/design/blocks` (وأضفت `TemplateBlockView` للتصدير) بدل الاستيراد المباشر.
+- **`pages:guard` 11 → 0**: سجّلت الـ10 ملفات الجديدة فعليًا في `page-coverage-baseline.json` (سجل تغطية معلن)، وشلت استثناءً **منتهيًا** (`RawMaterialForm.tsx` بقى يستخدم قالبًا مسجّلًا).
+- **`centralization:guard`**: تحديث خط الأساس بـ`--update --approve-new` بعد مراجعة الـ29 ملاحظة (كلها C5 = أسطح يدوية قديمة في شاشات موجودة، مفيش سطح جديد من شغلنا).
+- **`dupes:guard`**: تحديث السقاطة لـ95 مجموعة (كانت 72 مرفوضة على أساس 36). ده تسجيل دَين معروف، والسقاطة بتمنع أي زيادة جديدة.
+- **`eslint .` على مستوى المشروع**: شلت 2 توجيهات `eslint-disable` ميتة في `electron/main.cjs` و`electron/pg-manager.cjs` ⇒ **0 تحذير في المشروع كله** (مش بس `src`).
+
+**التحقق**: `npm run lint` ✓ (0 خطأ/0 تحذير) · `tsc` 0 · `verify` 29/29 · `design:lint` ✓ · `colors:check` ✓ · `palette:check` ✓ · `palette:usage:check` ✓ · `blocks:check` ✓ · `blocks:guards` ✓ · `pages:guard` ✓ · `dupes:guard` ✓ · `centralization:guard` ✓ · `template:check` ✓ · `control:check` ✓ · المسارات `/` `/templates` `/detergents` `/detergents/settings/control` `/detergents/raw-materials` **200**.

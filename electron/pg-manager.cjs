@@ -54,7 +54,6 @@ async function runSqlFile(client, filePath, tag) {
 
 async function findFreeDbPort() {
   for (let port = DB_PORT_PREFERRED; port <= DB_PORT_SCAN_LAST; port += 1) {
-    // eslint-disable-next-line no-await-in-loop
     if (await isPortFree(port)) {
       activeDbPort = port;
       return port;

@@ -15,7 +15,6 @@ const BRAVO_PORT = 17249;
 
 async function getPort() {
   for (let port = BRAVO_PORT; port < BRAVO_PORT + 10; port += 1) {
-    // eslint-disable-next-line no-await-in-loop
     const free = await new Promise((resolve) => {
       const srv = net.createServer();
       srv.unref();

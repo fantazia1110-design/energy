@@ -1,5 +1,15 @@
 'use client';
 import { P } from '../system/palette';
+import {
+  BODY_ROW_STYLE,
+  CELL_STYLE,
+  FILE_CELL_STYLE,
+  HEAD_ROW_STYLE,
+  TABLE_STYLE,
+  statCardStyle,
+  statValueStyle,
+  statusPillStyle,
+} from './TemplateBlockView.palette';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import FormTabs from '@/design/primitives/FormTabs';
 import type { FormTab } from '@/design/primitives/FormTabs';
@@ -474,19 +484,19 @@ function InventoryBlock({ section }: { section: SectionTemplate }) {
           { label: 'مشتركة', value: inv.components.filter((c) => c.shared).length, tone: P['16a34a'] },
           { label: 'مالهاش قالب', value: inv.noTemplate.length, tone: inv.noTemplate.length ? P['dc2626'] : P['16a34a'] },
         ].map((s) => (
-          <div key={s.label} className="dsr-control p-3 text-center" style={{ border: `var(--px-1-5) solid ${s.tone}33`, background: `${s.tone}0d` }}>
-            <p className="text-2xl font-black m-0 num-text" style={{ color: s.tone }}>{s.value}</p>
+          <div key={s.label} className="dsr-control p-3 text-center" style={statCardStyle(s.tone)}>
+            <p className="text-2xl font-black m-0 num-text" style={statValueStyle(s.tone)}>{s.value}</p>
             <p className="si-tbv-4 text-xs font-bold m-0" >{s.label}</p>
           </div>
         ))}
       </div>
 
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="جدول المكوّنات القابل للتمرير">
-        <Table className="w-full" style={{ fontSize: 'var(--rem-0-85)', borderCollapse: 'collapse' }}>
+        <Table className="w-full" style={TABLE_STYLE}>
           <THead>
-            <TR style={{ background: 'var(--sc, var(--tbv-blue-600))', color: 'var(--tbv-white)' }}>
+            <TR style={HEAD_ROW_STYLE}>
               {['المكوّن', 'الملف', 'مشترك؟', 'له قالب؟'].map((h) => (
-                <TH key={h} className="text-start p-2 font-black" style={{ padding: 'var(--rem-0-5) var(--rem-0-75)' }}>{h}</TH>
+                <TH key={h} className="text-start p-2 font-black" style={CELL_STYLE}>{h}</TH>
               ))}
             </TR>
           </THead>
@@ -494,16 +504,16 @@ function InventoryBlock({ section }: { section: SectionTemplate }) {
             {inv.components.map((c) => {
               const templated = !inv.noTemplate.includes(c.name);
               return (
-                <TR key={c.name} style={{ borderBottom: 'var(--px-1) solid var(--border)' }}>
-                  <TD className="font-black" style={{ padding: 'var(--rem-0-5) var(--rem-0-75)' }}>{`<${c.name} />`}</TD>
-                  <TD className="si-tbv-4" style={{ padding: 'var(--rem-0-5) var(--rem-0-75)', direction: 'ltr', textAlign: 'left' }}>{c.file}</TD>
-                  <TD style={{ padding: 'var(--rem-0-5) var(--rem-0-75)' }}>
-                    <span className="rm-status-pill" style={{ ['--pill-bg' as string]: c.shared ? 'var(--tbv-green-600)' : 'var(--tbv-red-600)', ['--pill-border' as string]: c.shared ? 'var(--tbv-green-900)' : 'var(--tbv-red-900)' }}>
+                <TR key={c.name} style={BODY_ROW_STYLE}>
+                  <TD className="font-black" style={CELL_STYLE}>{`<${c.name} />`}</TD>
+                  <TD className="si-tbv-4" style={FILE_CELL_STYLE}>{c.file}</TD>
+                  <TD style={CELL_STYLE}>
+                    <span className="rm-status-pill" style={statusPillStyle(c.shared)}>
                       {c.shared ? 'مشترك' : 'مش مشترك'}
                     </span>
                   </TD>
-                  <TD style={{ padding: 'var(--rem-0-5) var(--rem-0-75)' }}>
-                    <span className="rm-status-pill" style={{ ['--pill-bg' as string]: templated ? 'var(--tbv-green-600)' : 'var(--tbv-red-600)', ['--pill-border' as string]: templated ? 'var(--tbv-green-900)' : 'var(--tbv-red-900)' }}>
+                  <TD style={CELL_STYLE}>
+                    <span className="rm-status-pill" style={statusPillStyle(templated)}>
                       {templated ? 'أيوه' : 'لأ'}
                     </span>
                   </TD>

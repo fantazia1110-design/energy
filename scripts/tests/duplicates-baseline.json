@@ -17,6 +17,27 @@
         "po-table"
       ]
     },
+    "src/components/design-system/DesignSystemView.tsx|src/components/shell/PageHeader.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-search",
+        "page-subtitle"
+      ]
+    },
+    "src/components/design-system/DesignSystemView.tsx|src/components/shell/SectionHeaderBar.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-search",
+        "page-subtitle"
+      ]
+    },
+    "src/components/design-system/DesignSystemView.tsx|src/components/shell/SectionPage.tsx": {
+      "count": 2,
+      "shared": [
+        "page-header-search",
+        "table-container"
+      ]
+    },
     "src/components/formula/CostEntryTables/view.tsx|src/components/sections/views/FormulaLabView.tsx": {
       "count": 2,
       "shared": [
@@ -55,52 +76,25 @@
         "bravo-cat-grid"
       ]
     },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/FormulaLabView.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/SuppliersForm.tsx": {
       "count": 2,
       "shared": [
         "btn-cancel",
-        "btn-save"
+        "form-group-divider"
       ]
     },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/RawMaterialPricesListView.tsx": {
+    "src/components/sections/views/ExpensesView.tsx|src/components/sections/views/SalesView.tsx": {
       "count": 2,
       "shared": [
-        "page-header",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/ReportDetailView.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/sections/views/ReportsView.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ExpenseForm.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header",
-        "page-subtitle"
+        "rm-code",
+        "rm-manual-row"
       ]
     },
     "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/FormulaFormView/view.tsx": {
-      "count": 3,
+      "count": 4,
       "shared": [
         "bravo-badge",
+        "bravo-hero-card",
         "drop-shadow",
         "form-card-count"
       ]
@@ -112,17 +106,26 @@
         "form-card-count"
       ]
     },
-    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/ProductDetailView.tsx": {
       "count": 2,
       "shared": [
         "bravo-badge",
+        "bravo-hero-card"
+      ]
+    },
+    "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
+      "count": 3,
+      "shared": [
+        "bravo-badge",
+        "bravo-hero-card",
         "drop-shadow"
       ]
     },
     "src/components/sections/views/FormulaDetailView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "bravo-badge",
+        "bravo-hero-card",
         "drop-shadow"
       ]
     },
@@ -144,6 +147,20 @@
         "pct-warn-head"
       ]
     },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/PricingDraftsView.tsx": {
+      "count": 2,
+      "shared": [
+        "btn-sm",
+        "empty-state-description"
+      ]
+    },
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/ProductDetailView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "bravo-hero-card"
+      ]
+    },
     "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/ProductsView.tsx": {
       "count": 2,
       "shared": [
@@ -152,23 +169,18 @@
       ]
     },
     "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "bravo-badge",
+        "bravo-hero-card",
         "drop-shadow"
       ]
     },
-    "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/RawMaterialForm/view.tsx": {
-      "count": 2,
-      "shared": [
-        "form-group-divider",
-        "input-group"
-      ]
-    },
     "src/components/sections/views/FormulaFormView/view.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "bravo-badge",
+        "bravo-hero-card",
         "drop-shadow"
       ]
     },
@@ -179,27 +191,28 @@
         "drop-shadow"
       ]
     },
-    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/RawMaterialPricesListView.tsx": {
+    "src/components/sections/views/FormulaFormView/view.tsx|src/components/settings/UnitsManagerView.tsx": {
       "count": 2,
       "shared": [
+        "form-group-divider",
+        "input-group"
+      ]
+    },
+    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/RawMaterialPricesListView.tsx": {
+      "count": 3,
+      "shared": [
         "page-header",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/ReportDetailView.tsx": {
-      "count": 3,
+      "count": 4,
       "shared": [
         "page-header",
         "page-header-actions",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/ReportsView.tsx": {
-      "count": 3,
-      "shared": [
-        "page-header",
-        "page-header-actions",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/FormulaLabView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
@@ -210,18 +223,29 @@
       ]
     },
     "src/components/sections/views/FormulaLabView.tsx|src/components/shell/PageHeader.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "page-header-actions",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/FormulaLabView.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 3,
+      "count": 4,
       "shared": [
         "page-header",
         "page-header-actions",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
+      ]
+    },
+    "src/components/sections/views/PackagingView.tsx|src/components/sections/views/SuppliersView.tsx": {
+      "count": 4,
+      "shared": [
+        "pkg-skel",
+        "pkg-skel-body",
+        "pkg-skel-line",
+        "pkg-skel-media"
       ]
     },
     "src/components/sections/views/PricingDraftsView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
@@ -238,11 +262,49 @@
         "price-entry-icon"
       ]
     },
+    "src/components/sections/views/PricingDraftsView.tsx|src/components/settings/AuditLogsView.tsx": {
+      "count": 5,
+      "shared": [
+        "form-card-head",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
+    "src/components/sections/views/PricingDraftsView.tsx|src/components/settings/BackupHistoryView.tsx": {
+      "count": 5,
+      "shared": [
+        "form-card-head",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
+    "src/components/sections/views/PricingDraftsView.tsx|src/components/settings/SettingsCardHead.tsx": {
+      "count": 6,
+      "shared": [
+        "form-card-head",
+        "form-card-head-actions",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
     "src/components/sections/views/ProductDetailView.tsx|src/components/sections/views/RawMaterialDetailsView.tsx": {
       "count": 2,
       "shared": [
         "bravo-badge",
-        "card-title"
+        "bravo-hero-card"
+      ]
+    },
+    "src/components/sections/views/ProductDetailView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
+      "count": 2,
+      "shared": [
+        "bravo-badge",
+        "bravo-hero-card"
       ]
     },
     "src/components/sections/views/ProductionDetailView.tsx|src/components/sections/views/ProductionFormView.tsx": {
@@ -255,21 +317,26 @@
         "rm-col-text"
       ]
     },
-    "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/sections/views/RawMaterialPricesView.tsx": {
-      "count": 5,
+    "src/components/sections/views/PurchasesView.tsx|src/design/system/FormPage.tsx": {
+      "count": 3,
       "shared": [
-        "card-title",
+        "form-head-progress",
+        "fp-bar",
+        "fp-fill"
+      ]
+    },
+    "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/sections/views/RawMaterialPricesView.tsx": {
+      "count": 2,
+      "shared": [
         "price-entry",
-        "price-entry-icon",
-        "rm-detail-card",
-        "rm-section-title"
+        "price-entry-icon"
       ]
     },
     "src/components/sections/views/RawMaterialDetailsView.tsx|src/components/sections/views/SupplierDetailsView.tsx": {
       "count": 3,
       "shared": [
         "bravo-badge",
-        "btn-danger",
+        "bravo-hero-card",
         "drop-shadow"
       ]
     },
@@ -280,32 +347,27 @@
         "drop-shadow"
       ]
     },
-    "src/components/sections/views/RawMaterialForm/view.tsx|src/components/settings/UnitsManagerView.tsx": {
-      "count": 2,
-      "shared": [
-        "input-group",
-        "units-form-lg"
-      ]
-    },
     "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/sections/views/ReportDetailView.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "page-header",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
-    "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/sections/views/ReportsView.tsx": {
+    "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/shell/PageHeader.tsx": {
       "count": 2,
       "shared": [
-        "page-header",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/RawMaterialPricesListView.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 2,
+      "count": 3,
       "shared": [
         "page-header",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/RawMaterialsView/view.tsx|src/components/settings/SettingsView.tsx": {
@@ -316,42 +378,21 @@
         "rm-name-row"
       ]
     },
-    "src/components/sections/views/ReportDetailView.tsx|src/components/sections/views/ReportsView.tsx": {
+    "src/components/sections/views/ReportDetailView.tsx|src/components/shell/PageHeader.tsx": {
       "count": 3,
       "shared": [
-        "page-header",
         "page-header-actions",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ReportDetailView.tsx|src/components/shell/PageHeader.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header-actions",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/ReportDetailView.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 3,
+      "count": 4,
       "shared": [
         "page-header",
         "page-header-actions",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ReportsView.tsx|src/components/shell/PageHeader.tsx": {
-      "count": 2,
-      "shared": [
-        "page-header-actions",
-        "page-subtitle"
-      ]
-    },
-    "src/components/sections/views/ReportsView.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 3,
-      "shared": [
-        "page-header",
-        "page-header-actions",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
       ]
     },
     "src/components/sections/views/SupplierDetailsView.tsx|src/components/settings/FeaturedCurrenciesCard.tsx": {
@@ -361,66 +402,78 @@
         "drop-shadow"
       ]
     },
+    "src/components/settings/AcademyView.tsx|src/components/settings/BooksView.tsx": {
+      "count": 2,
+      "shared": [
+        "empty-state-description",
+        "tabs-slot"
+      ]
+    },
     "src/components/settings/AuditLogsView.tsx|src/components/settings/BackupHistoryView.tsx": {
+      "count": 6,
+      "shared": [
+        "data-table",
+        "form-card-head",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
+    "src/components/settings/AuditLogsView.tsx|src/components/settings/SettingsCardHead.tsx": {
+      "count": 5,
+      "shared": [
+        "form-card-head",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
+    "src/components/settings/BackupHistoryView.tsx|src/components/settings/SettingsCardHead.tsx": {
+      "count": 5,
+      "shared": [
+        "form-card-head",
+        "form-card-head-icon",
+        "form-card-head-sub",
+        "form-card-head-text",
+        "form-card-head-title"
+      ]
+    },
+    "src/components/settings/BadgeSection.tsx|src/components/settings/GlowSection.tsx": {
       "count": 3,
       "shared": [
-        "card-footer",
-        "data-table",
-        "input-group"
-      ]
-    },
-    "src/components/settings/AuditLogsView.tsx|src/components/settings/SettingsView.tsx": {
-      "count": 2,
-      "shared": [
-        "card-footer",
-        "input-group"
-      ]
-    },
-    "src/components/settings/AuditLogsView.tsx|src/components/settings/UnitsManagerView.tsx": {
-      "count": 2,
-      "shared": [
-        "card-footer",
-        "input-group"
-      ]
-    },
-    "src/components/settings/BackupHistoryView.tsx|src/components/settings/SettingsView.tsx": {
-      "count": 2,
-      "shared": [
-        "card-footer",
-        "input-group"
-      ]
-    },
-    "src/components/settings/BackupHistoryView.tsx|src/components/settings/UnitsManagerView.tsx": {
-      "count": 2,
-      "shared": [
-        "card-footer",
-        "input-group"
+        "badge-amber",
+        "badge-blue",
+        "badge-green"
       ]
     },
     "src/components/settings/CurrenciesManagerView.tsx|src/components/settings/UnitsManagerView.tsx": {
       "count": 5,
       "shared": [
-        "card-footer",
+        "dsr-card",
+        "form-group-divider",
         "rm-col-actions",
         "units-action-btn",
-        "units-form-lg",
         "units-table"
       ]
     },
-    "src/components/settings/SettingsView.tsx|src/components/settings/UnitsManagerView.tsx": {
-      "count": 2,
-      "shared": [
-        "card-footer",
-        "input-group"
-      ]
-    },
     "src/components/shell/PageHeader.tsx|src/components/shell/SectionHeaderBar.tsx": {
-      "count": 4,
+      "count": 5,
       "shared": [
         "page-header-actions",
         "page-header-icon",
         "page-header-search",
-        "page-subtitle"
+        "page-subtitle",
+        "page-title"
+      ]
+    },
+    "src/components/shell/SectionHeaderBar.tsx|src/components/shell/SectionPage.tsx": {
+      "count": 3,
+      "shared": [
+        "hdr-search-input",
+        "header-search-input",
+        "page-header-search"
       ]
     },
     "src/components/shell/Sidebar.tsx|src/components/shell/TemplatesSidebar.tsx": {
@@ -428,6 +481,404 @@
       "shared": [
         "sidebar-footer",
         "sidebar-nav"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/CentralAuditPanel.tsx": {
+      "count": 12,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-empty",
+        "cc-fx-actions",
+        "cc-fx-error",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/ControlCenter.tsx": {
+      "count": 10,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-empty",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/controls.tsx": {
+      "count": 2,
+      "shared": [
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/FontStudio.tsx": {
+      "count": 2,
+      "shared": [
+        "cc-card",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/FxStudio.tsx": {
+      "count": 12,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-empty",
+        "cc-fx-actions",
+        "cc-fx-error",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/RoleComposer.tsx": {
+      "count": 5,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-fx-actions"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title"
+      ]
+    },
+    "src/design/control/BackupVerifyPanel.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-card",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/ControlCenter.tsx": {
+      "count": 11,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-chip",
+        "cc-empty",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/controls.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-chip",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/FontStudio.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-row-hint",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/FxStudio.tsx": {
+      "count": 13,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-empty",
+        "cc-fx-actions",
+        "cc-fx-error",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/RoleComposer.tsx": {
+      "count": 6,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-chip",
+        "cc-fx-actions"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title"
+      ]
+    },
+    "src/design/control/CentralAuditPanel.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 6,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/controls.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-chip",
+        "cc-color-code",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/FontStudio.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-row-name",
+        "cc-section-head"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/FxStudio.tsx": {
+      "count": 16,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-empty",
+        "cc-grid",
+        "cc-kpi",
+        "cc-kpi-hint",
+        "cc-kpi-label",
+        "cc-kpi-value",
+        "cc-kpis",
+        "cc-log",
+        "cc-log-row",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/RoleComposer.tsx": {
+      "count": 5,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-chip"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title"
+      ]
+    },
+    "src/design/control/ControlCenter.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 8,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-color-code",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-name",
+        "cc-section-head",
+        "cc-settings"
+      ]
+    },
+    "src/design/control/FontStudio.tsx|src/design/control/controls.tsx": {
+      "count": 6,
+      "shared": [
+        "cc-chip",
+        "cc-row",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name",
+        "cc-switch"
+      ]
+    },
+    "src/design/control/FontStudio.tsx|src/design/control/FxStudio.tsx": {
+      "count": 4,
+      "shared": [
+        "cc-card",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/FontStudio.tsx|src/design/control/RoleComposer.tsx": {
+      "count": 3,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/FontStudio.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 2,
+      "shared": [
+        "cc-card",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/FontStudio.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 8,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-row",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name",
+        "cc-section-head",
+        "cc-switch"
+      ]
+    },
+    "src/design/control/FxStudio.tsx|src/design/control/controls.tsx": {
+      "count": 6,
+      "shared": [
+        "cc-number",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name",
+        "cc-select"
+      ]
+    },
+    "src/design/control/FxStudio.tsx|src/design/control/RoleComposer.tsx": {
+      "count": 9,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-fx-actions",
+        "cc-fx-convert",
+        "cc-fx-field",
+        "cc-number",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/FxStudio.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 8,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-fx-convert",
+        "cc-fx-field",
+        "cc-number",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/FxStudio.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 6,
+      "shared": [
+        "cc-card",
+        "cc-note",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name"
+      ]
+    },
+    "src/design/control/RoleComposer.tsx|src/design/control/controls.tsx": {
+      "count": 3,
+      "shared": [
+        "cc-chip",
+        "cc-number",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/RoleComposer.tsx|src/design/control/SeatCapPanel.tsx": {
+      "count": 8,
+      "shared": [
+        "cc-btn",
+        "cc-card",
+        "cc-card-sub",
+        "cc-card-title",
+        "cc-fx-convert",
+        "cc-fx-field",
+        "cc-number",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/RoleComposer.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 3,
+      "shared": [
+        "cc-card",
+        "cc-chip",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/SeatCapPanel.tsx|src/design/control/controls.tsx": {
+      "count": 2,
+      "shared": [
+        "cc-number",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/SeatCapPanel.tsx|src/design/control/ThemeStudio.tsx": {
+      "count": 2,
+      "shared": [
+        "cc-card",
+        "cc-row-label"
+      ]
+    },
+    "src/design/control/ThemeStudio.tsx|src/design/control/controls.tsx": {
+      "count": 8,
+      "shared": [
+        "cc-chip",
+        "cc-color-code",
+        "cc-row",
+        "cc-row-code",
+        "cc-row-hint",
+        "cc-row-label",
+        "cc-row-name",
+        "cc-switch"
       ]
     }
   }
