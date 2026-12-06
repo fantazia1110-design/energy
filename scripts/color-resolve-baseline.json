@@ -1,9 +1,16 @@
 {
   "note": "BRAVO colour resolver snapshot — compare with --compare, never hand-edit",
-  "files": 100,
-  "definitions": 6368,
-  "rawColorLiterals": 4584,
-  "importantDeclarations": 5339,
+  "files": 74,
+  "definitions": 6235,
+  "rawColorLiterals": 1338,
+  "importantDeclarations": 5074,
+  "perFile": {
+    "src/design/button-field-own-colour.css": 3,
+    "src/design/foundations.css": 1,
+    "src/design/system/control/control.css": 48,
+    "src/design/system/palette.css": 1274,
+    "src/design/tokens.css": 12
+  },
   "tokens": {
     "--02typographybuttonscards-c-059669": "#059669",
     "--02typographybuttonscards-c-0f172a": "#0f172a",
@@ -218,6 +225,7 @@
     "--accent": "#8b5cf6",
     "--amn-red-600": "#dc2626",
     "--amn-slate-200": "#e2e8f0",
+    "--anim-ms": "220ms",
     "--aud-red-600": "#dc2626",
     "--background": "#f0f4f8",
     "--badge-amber-bg": "#f59e0b",
@@ -610,19 +618,44 @@
     "--cmv-white": "#ffffff",
     "--components-c-0f172a": "#0f172a",
     "--components-c-1f2937": "#1f2937",
+    "--components-c-2563eb": "#2563eb",
     "--components-c-64748b": "#64748b",
     "--components-c-cbd5e1": "#cbd5e1",
     "--components-c-dc2626": "#dc2626",
     "--components-c-fff": "#fff",
     "--components-rgba-255-255-255-0-8": "rgba(255,255,255,0.8)",
+    "--ct-accent": "#d4af37",
+    "--ct-accent-2": "#38bdf8",
+    "--ct-bg-base": "#080a10",
+    "--ct-bg-elevated": "#171c2b",
+    "--ct-bg-surface": "#10141f",
     "--ct-black-30": "rgba(0,0,0,0.3)",
     "--ct-black-35": "rgba(0,0,0,0.35)",
+    "--ct-border": "#232a3a",
+    "--ct-engine-animation": "#a855f7",
+    "--ct-engine-currency": "#eab308",
+    "--ct-engine-layout": "#38bdf8",
+    "--ct-engine-localization": "#0ea5e9",
+    "--ct-engine-media": "#f59e0b",
+    "--ct-engine-security": "#ef4444",
+    "--ct-engine-table": "#10b981",
+    "--ct-engine-theme": "#d4af37",
+    "--ct-engine-visual": "#f472b6",
+    "--ct-engine-workflow": "#6366f1",
+    "--ct-max-width": "2560px",
+    "--ct-page-size": "20",
     "--ct-red-600": "#dc2626",
     "--ct-red-700": "#b91c1c",
+    "--ct-text": "#f8fafc",
+    "--ct-text-2": "#a8b3c7",
     "--ct-white": "#ffffff",
     "--ct-white-10": "rgba(255,255,255,0.1)",
     "--ct-white-70": "rgba(255,255,255,0.7)",
     "--ct-white-80": "rgba(255,255,255,.8)",
+    "--curr-a": [
+      "0.5",
+      "0.62"
+    ],
     "--cus-amber-600": "#d97706",
     "--cus-blue-600": "#2563eb",
     "--cus-cyan-600": "#0891b2",
@@ -1064,7 +1097,10 @@
     "--ds-theme-table-selection-fallback": "#3b82f6",
     "--ds-theme-text-muted": "#5f6f84",
     "--ds-theme-text-primary": "#0f172a",
-    "--ds-theme-text-secondary": "#475569",
+    "--ds-theme-text-secondary": [
+      "#475569",
+      "color-mix(insrgb,#0f172a68%,transparent)"
+    ],
     "--ds-theme-warning": "#f59e0b",
     "--ds-theme-warning-bg": "#fef3c7",
     "--ds-theme-warning-glow": "rgba(245,158,11,0.4)",
@@ -1100,6 +1136,7 @@
     "--efm-slate-200": "#e2e8f0",
     "--efm-white": "#ffffff",
     "--efm-white-30": "rgba(255,255,255,0.3)",
+    "--engine-color": "#d4af37",
     "--error": "#ef4444",
     "--error-bg": "#fee2e2",
     "--error-glow": "rgba(239,68,68,0.4)",
@@ -1208,35 +1245,17 @@
     "--fd-av-8": "0_4px_10px_rgba(254,240,138,0.55)",
     "--fd-av-9": "0_6px_18px_-6px_rgba(0,0,0,0.5)",
     "--fd-black": "#000000",
-    "--fd-black-20": [
-      "color-mix(insrgb,#00000020%,transparent)",
-      "rgba(0,0,0,0.20)"
-    ],
-    "--fd-black-35": [
-      "color-mix(insrgb,#00000035%,transparent)",
-      "rgba(0,0,0,0.35)"
-    ],
-    "--fd-black-40": [
-      "color-mix(insrgb,#00000040%,transparent)",
-      "rgba(0,0,0,0.4)"
-    ],
-    "--fd-black-45": [
-      "color-mix(insrgb,#00000045%,transparent)",
-      "rgba(0,0,0,0.45)"
-    ],
-    "--fd-black-50": [
-      "color-mix(insrgb,#00000050%,transparent)",
-      "rgba(0,0,0,0.5)"
-    ],
+    "--fd-black-20": "rgba(0,0,0,0.20)",
+    "--fd-black-35": "rgba(0,0,0,0.35)",
+    "--fd-black-40": "rgba(0,0,0,0.4)",
+    "--fd-black-45": "rgba(0,0,0,0.45)",
+    "--fd-black-50": "rgba(0,0,0,0.5)",
     "--fd-blue-400": "#60a5fa",
     "--fd-blue-600": "#2563eb",
     "--fd-c-111827": "#111827",
     "--fd-c-312e81": "#312e81",
     "--fd-c-a7f3d0": "#a7f3d0",
-    "--fd-c-a7f3d0-28": [
-      "color-mix(insrgb,#a7f3d028%,transparent)",
-      "rgba(167,243,208,0.28)"
-    ],
+    "--fd-c-a7f3d0-28": "rgba(167,243,208,0.28)",
     "--fd-c-ddd6fe": "#ddd6fe",
     "--fd-c-ffb4a2": "#ffb4a2",
     "--fd-cyan-400": "#22d3ee",
@@ -1246,15 +1265,9 @@
     "--fd-emerald-500": "#10b981",
     "--fd-emerald-600": "#059669",
     "--fd-emerald-700": "#047857",
-    "--fd-emerald-700-65": [
-      "color-mix(insrgb,#04785765%,transparent)",
-      "rgba(4,120,87,0.65)"
-    ],
+    "--fd-emerald-700-65": "rgba(4,120,87,0.65)",
     "--fd-emerald-800": "#065f46",
-    "--fd-emerald-800-70": [
-      "color-mix(insrgb,#065f4670%,transparent)",
-      "rgba(6,95,70,0.7)"
-    ],
+    "--fd-emerald-800-70": "rgba(6,95,70,0.7)",
     "--fd-green-400": "#4ade80",
     "--fd-green-600": "#16a34a",
     "--fd-indigo-400": "#818cf8",
@@ -1266,22 +1279,13 @@
     "--fd-pink-500": "#ec4899",
     "--fd-pink-600": "#db2777",
     "--fd-red-200": "#fecaca",
-    "--fd-red-200-28": [
-      "color-mix(insrgb,#fecaca28%,transparent)",
-      "rgba(254,202,202,0.28)"
-    ],
+    "--fd-red-200-28": "rgba(254,202,202,0.28)",
     "--fd-red-500": "#ef4444",
     "--fd-red-600": "#dc2626",
-    "--fd-red-600-65": [
-      "color-mix(insrgb,#dc262665%,transparent)",
-      "rgba(220,38,38,0.65)"
-    ],
+    "--fd-red-600-65": "rgba(220,38,38,0.65)",
     "--fd-red-700": "#b91c1c",
     "--fd-red-800": "#991b1b",
-    "--fd-red-800-70": [
-      "color-mix(insrgb,#991b1b70%,transparent)",
-      "rgba(153,27,27,0.7)"
-    ],
+    "--fd-red-800-70": "rgba(153,27,27,0.7)",
     "--fd-red-900": "#7f1d1d",
     "--fd-rose-400": "#fb7185",
     "--fd-rose-600": "#e11d48",
@@ -1304,123 +1308,39 @@
     "--fd-teal-600": "#0d9488",
     "--fd-violet-300": "#c4b5fd",
     "--fd-violet-400": "#a78bfa",
-    "--fd-violet-400-35": [
-      "color-mix(insrgb,#a78bfa35%,transparent)",
-      "rgba(167,139,250,0.35)"
-    ],
+    "--fd-violet-400-35": "rgba(167,139,250,0.35)",
     "--fd-violet-50": "#f5f3ff",
-    "--fd-violet-500": [
-      "#8b5cf6",
-      "#a855f7"
-    ],
-    "--fd-violet-500-12": [
-      "color-mix(insrgb,#a855f712%,transparent)",
-      "rgba(139,92,246,0.12)"
-    ],
+    "--fd-violet-500": "#8b5cf6",
+    "--fd-violet-500-12": "rgba(139,92,246,0.12)",
     "--fd-violet-600": "#7c3aed",
-    "--fd-violet-600-30": [
-      "color-mix(insrgb,#7c3aed30%,transparent)",
-      "rgba(124,58,237,0.3)"
-    ],
-    "--fd-violet-600-60": [
-      "color-mix(insrgb,#7c3aed60%,transparent)",
-      "rgba(124,58,237,0.6)"
-    ],
-    "--fd-violet-600-a06": [
-      "#7c3aed06",
-      "color-mix(insrgb,#7c3aed6%,transparent)"
-    ],
-    "--fd-violet-600-a08": [
-      "#7c3aed08",
-      "color-mix(insrgb,#7c3aed8%,transparent)"
-    ],
-    "--fd-violet-600-a10": [
-      "#7c3aed10",
-      "color-mix(insrgb,#7c3aed10%,transparent)"
-    ],
-    "--fd-violet-600-a44": [
-      "#7c3aed44",
-      "color-mix(insrgb,#7c3aed44%,transparent)"
-    ],
-    "--fd-violet-600-a4d": [
-      "#7c3aed4d",
-      "color-mix(insrgb,#7c3aed30%,transparent)"
-    ],
-    "--fd-violet-600-a50": [
-      "#7c3aed50",
-      "color-mix(insrgb,#7c3aed50%,transparent)"
-    ],
-    "--fd-violet-600-a55": [
-      "#7c3aed55",
-      "color-mix(insrgb,#7c3aed55%,transparent)"
-    ],
+    "--fd-violet-600-30": "rgba(124,58,237,0.3)",
+    "--fd-violet-600-60": "rgba(124,58,237,0.6)",
+    "--fd-violet-600-a06": "#7c3aed06",
+    "--fd-violet-600-a08": "#7c3aed08",
+    "--fd-violet-600-a10": "#7c3aed10",
+    "--fd-violet-600-a44": "#7c3aed44",
+    "--fd-violet-600-a4d": "#7c3aed4d",
+    "--fd-violet-600-a50": "#7c3aed50",
+    "--fd-violet-600-a55": "#7c3aed55",
     "--fd-violet-700": "#6d28d9",
     "--fd-violet-800": "#5b21b6",
-    "--fd-violet-800-80": [
-      "color-mix(insrgb,#5b21b680%,transparent)",
-      "rgba(91,33,182,0.8)"
-    ],
+    "--fd-violet-800-80": "rgba(91,33,182,0.8)",
     "--fd-white": "#ffffff",
-    "--fd-white-02": [
-      "color-mix(insrgb,#ffffff2%,transparent)",
-      "rgba(255,255,255,0.02)"
-    ],
-    "--fd-white-07": [
-      "color-mix(insrgb,#ffffff7%,transparent)",
-      "rgba(255,255,255,0.07)"
-    ],
-    "--fd-white-08": [
-      "color-mix(insrgb,#ffffff8%,transparent)",
-      "rgba(255,255,255,0.08)"
-    ],
-    "--fd-white-10": [
-      "color-mix(insrgb,#ffffff10%,transparent)",
-      "rgba(255,255,255,0.10)"
-    ],
-    "--fd-white-12": [
-      "color-mix(insrgb,#ffffff12%,transparent)",
-      "rgba(255,255,255,0.12)"
-    ],
-    "--fd-white-14": [
-      "color-mix(insrgb,#ffffff14%,transparent)",
-      "rgba(255,255,255,0.14)"
-    ],
-    "--fd-white-25": [
-      "color-mix(insrgb,#ffffff25%,transparent)",
-      "rgba(255,255,255,0.25)"
-    ],
-    "--fd-white-28": [
-      "color-mix(insrgb,#ffffff28%,transparent)",
-      "rgba(255,255,255,0.28)"
-    ],
-    "--fd-white-35": [
-      "color-mix(insrgb,#ffffff35%,transparent)",
-      "rgba(255,255,255,0.35)"
-    ],
-    "--fd-white-45": [
-      "color-mix(insrgb,#ffffff45%,transparent)",
-      "rgba(255,255,255,0.45)"
-    ],
-    "--fd-white-60": [
-      "color-mix(insrgb,#ffffff60%,transparent)",
-      "rgba(255,255,255,0.6)"
-    ],
-    "--fd-white-70": [
-      "color-mix(insrgb,#ffffff70%,transparent)",
-      "rgba(255,255,255,0.7)"
-    ],
-    "--fd-white-75": [
-      "color-mix(insrgb,#ffffff75%,transparent)",
-      "rgba(255,255,255,0.75)"
-    ],
-    "--fd-white-85": [
-      "color-mix(insrgb,#ffffff85%,transparent)",
-      "rgba(255,255,255,0.85)"
-    ],
-    "--fd-white-90": [
-      "color-mix(insrgb,#ffffff90%,transparent)",
-      "rgba(255,255,255,0.9)"
-    ],
+    "--fd-white-02": "rgba(255,255,255,0.02)",
+    "--fd-white-07": "rgba(255,255,255,0.07)",
+    "--fd-white-08": "rgba(255,255,255,0.08)",
+    "--fd-white-10": "rgba(255,255,255,0.10)",
+    "--fd-white-12": "rgba(255,255,255,0.12)",
+    "--fd-white-14": "rgba(255,255,255,0.14)",
+    "--fd-white-25": "rgba(255,255,255,0.25)",
+    "--fd-white-28": "rgba(255,255,255,0.28)",
+    "--fd-white-35": "rgba(255,255,255,0.35)",
+    "--fd-white-45": "rgba(255,255,255,0.45)",
+    "--fd-white-60": "rgba(255,255,255,0.6)",
+    "--fd-white-70": "rgba(255,255,255,0.7)",
+    "--fd-white-75": "rgba(255,255,255,0.75)",
+    "--fd-white-85": "rgba(255,255,255,0.85)",
+    "--fd-white-90": "rgba(255,255,255,0.9)",
     "--fd-yellow-300": "#fde047",
     "--fd-yellow-500": "#eab308",
     "--fd-yellow-700": "#a16207",
@@ -1800,10 +1720,7 @@
     "--fs-r105": "calc(1.05rem)",
     "--fs-r108": "calc(1.08rem)",
     "--fs-r110": "calc(1.1rem)",
-    "--fs-r112": [
-      "calc(1.125rem)",
-      "calc(1.12rem)"
-    ],
+    "--fs-r112": "calc(1.12rem)",
     "--fs-r114": "calc(1.14rem)",
     "--fs-r115": "calc(1.15rem)",
     "--fs-r118": "calc(1.18rem)",
@@ -1862,10 +1779,7 @@
     "--fs-r84": "calc(0.84rem)",
     "--fs-r85": "calc(0.85rem)",
     "--fs-r86": "calc(0.86rem)",
-    "--fs-r87": [
-      "calc(0.875rem)",
-      "calc(0.87rem)"
-    ],
+    "--fs-r87": "calc(0.87rem)",
     "--fs-r88": "calc(0.88rem)",
     "--fs-r90": "calc(0.9rem)",
     "--fs-r92": "calc(0.92rem)",
@@ -2349,6 +2263,18 @@
     "--ivv-slate-200": "#e2e8f0",
     "--ivv-slate-300": "#cbd5e1",
     "--ivv-slate-800": "#1e293b",
+    "--kpi-a": [
+      "#10b981",
+      "#6366f1",
+      "#a855f7",
+      "#eab308"
+    ],
+    "--kpi-b": [
+      "#d4af37",
+      "#ef4444",
+      "#f472b6",
+      "#f59e0b"
+    ],
     "--layout-block-gutter": [
       "calc(1.25rem*1)",
       "calc(1.5rem*1)",
@@ -2768,6 +2694,7 @@
     "--p-171717": "#171717",
     "--p-172554": "#172554",
     "--p-1a1240": "#1a1240",
+    "--p-1b1f3b": "#1b1f3b",
     "--p-1c1206": "#1c1206",
     "--p-1c1916": "#1c1916",
     "--p-1c1917": "#1c1917",
@@ -2796,6 +2723,7 @@
     "--p-38bdf8": "#38bdf8",
     "--p-3b0764": "#3b0764",
     "--p-3b2416": "#3b2416",
+    "--p-3b3bb0": "#3b3bb0",
     "--p-3b82f6": "#3b82f6",
     "--p-3b82f614": "#3b82f614",
     "--p-3b82f633": "#3b82f633",
@@ -2841,6 +2769,7 @@
     "--p-756e63": "#756e63",
     "--p-78350f": "#78350f",
     "--p-78716c": "#78716c",
+    "--p-7b5cff": "#7b5cff",
     "--p-7b8494": "#7b8494",
     "--p-7c0b1e": "#7c0b1e",
     "--p-7c2d12": "#7c2d12",
@@ -2966,6 +2895,7 @@
     "--p-e2f5e9": "#e2f5e9",
     "--p-e30a17": "#e30a17",
     "--p-e3ddd0": "#e3ddd0",
+    "--p-e3e6f3": "#e3e6f3",
     "--p-e3eaf4": "#e3eaf4",
     "--p-e4ebf5": "#e4ebf5",
     "--p-e4faf8": "#e4faf8",
@@ -3016,6 +2946,7 @@
     "--p-f0f9ff": "#f0f9ff",
     "--p-f0fdf4": "#f0fdf4",
     "--p-f0fdfa": "#f0fdfa",
+    "--p-f1ecfd": "#f1ecfd",
     "--p-f1f5f9": "#f1f5f9",
     "--p-f3e8ff": "#f3e8ff",
     "--p-f3ecff": "#f3ecff",
@@ -3030,6 +2961,7 @@
     "--p-f5f3ff": "#f5f3ff",
     "--p-f5f5f4": "#f5f5f4",
     "--p-f5f5f5": "#f5f5f5",
+    "--p-f5f8fc": "#f5f8fc",
     "--p-f6d6ff": "#f6d6ff",
     "--p-f6fef9": "#f6fef9",
     "--p-f6fefb": "#f6fefb",
@@ -3082,6 +3014,7 @@
     "--p-fef7e6": "#fef7e6",
     "--p-fef9c3": "#fef9c3",
     "--p-fefce8": "#fefce8",
+    "--p-ff4d6d": "#ff4d6d",
     "--p-ff9933": "#ff9933",
     "--p-ffb36b": "#ffb36b",
     "--p-ffb4a2": "#ffb4a2",
@@ -3726,9 +3659,11 @@
     "--p-rgba-109-40-217-0-08-2": "rgba(109,40,217,0.08)",
     "--p-rgba-109-40-217-0-1": "rgba(109,40,217,0.1)",
     "--p-rgba-109-40-217-0-15": "rgba(109,40,217,0.15)",
+    "--p-rgba-109-40-217-0-28": "rgba(109,40,217,0.28)",
     "--p-rgba-109-40-217-0-3": "rgba(109,40,217,0.3)",
     "--p-rgba-109-40-217-0-4": "rgba(109,40,217,0.4)",
     "--p-rgba-109-40-217-0-7": "rgba(109,40,217,0.7)",
+    "--p-rgba-120-100-255-12": "rgba(120,100,255,.12)",
     "--p-rgba-120-53-15-0-22": "rgba(120,53,15,0.22)",
     "--p-rgba-120-53-15-0-3": "rgba(120,53,15,0.3)",
     "--p-rgba-120-53-15-0-30": "rgba(120,53,15,0.30)",
@@ -3837,10 +3772,12 @@
     "--p-rgba-15-23-42-0-2": "rgba(15,23,42,0.2)",
     "--p-rgba-15-23-42-0-2-2": "rgba(15,23,42,0.2)",
     "--p-rgba-15-23-42-0-22": "rgba(15,23,42,0.22)",
+    "--p-rgba-15-23-42-0-24": "rgba(15,23,42,0.24)",
     "--p-rgba-15-23-42-0-25": "rgba(15,23,42,0.25)",
     "--p-rgba-15-23-42-0-25-2": "rgba(15,23,42,0.25)",
     "--p-rgba-15-23-42-0-28": "rgba(15,23,42,0.28)",
     "--p-rgba-15-23-42-0-3": "rgba(15,23,42,0.3)",
+    "--p-rgba-15-23-42-0-32": "rgba(15,23,42,0.32)",
     "--p-rgba-15-23-42-0-34": "rgba(15,23,42,0.34)",
     "--p-rgba-15-23-42-0-35": "rgba(15,23,42,0.35)",
     "--p-rgba-15-23-42-0-35-2": "rgba(15,23,42,0.35)",
@@ -3849,6 +3786,7 @@
     "--p-rgba-15-23-42-0-42": "rgba(15,23,42,0.42)",
     "--p-rgba-15-23-42-0-45": "rgba(15,23,42,0.45)",
     "--p-rgba-15-23-42-0-45-2": "rgba(15,23,42,0.45)",
+    "--p-rgba-15-23-42-0-52": "rgba(15,23,42,0.52)",
     "--p-rgba-15-23-42-0-55": "rgba(15,23,42,0.55)",
     "--p-rgba-15-23-42-0-55-2": "rgba(15,23,42,0.55)",
     "--p-rgba-15-23-42-0-72": "rgba(15,23,42,0.72)",
@@ -3933,6 +3871,8 @@
     "--p-rgba-21-128-61-9": "rgba(21,128,61,.9)",
     "--p-rgba-21-128-61-95": "rgba(21,128,61,.95)",
     "--p-rgba-21-128-61-95-2": "rgba(21,128,61,.95)",
+    "--p-rgba-21-26-60-08": "rgba(21,26,60,.08)",
+    "--p-rgba-21-26-60-16": "rgba(21,26,60,.16)",
     "--p-rgba-212-175-55-0-2": "rgba(212,175,55,0.2)",
     "--p-rgba-212-175-55-0-25": "rgba(212,175,55,0.25)",
     "--p-rgba-212-175-55-0-35": "rgba(212,175,55,0.35)",
@@ -3990,6 +3930,7 @@
     "--p-rgba-22-163-74-35": "rgba(22,163,74,.35)",
     "--p-rgba-22-163-74-45": "rgba(22,163,74,.45)",
     "--p-rgba-22-163-74-5": "rgba(22,163,74,.5)",
+    "--p-rgba-220-110-230-14": "rgba(220,110,230,.14)",
     "--p-rgba-220-38-38-0-07": "rgba(220,38,38,0.07)",
     "--p-rgba-220-38-38-0-08": "rgba(220,38,38,0.08)",
     "--p-rgba-220-38-38-0-08-2": "rgba(220,38,38,0.08)",
@@ -4027,6 +3968,7 @@
     "--p-rgba-239-68-68-0-55": "rgba(239,68,68,0.55)",
     "--p-rgba-239-68-68-0-65": "rgba(239,68,68,0.65)",
     "--p-rgba-24-16-10-0-32": "rgba(24,16,10,0.32)",
+    "--p-rgba-240-180-41-16": "rgba(240,180,41,.16)",
     "--p-rgba-240-217-168-75": "rgba(240,217,168,.75)",
     "--p-rgba-240-217-168-95": "rgba(240,217,168,.95)",
     "--p-rgba-241-245-249-0-9": "rgba(241,245,249,0.9)",
@@ -4294,6 +4236,9 @@
     "--p-rgba-4-47-20-4": "rgba(4,47,20,.4)",
     "--p-rgba-4-47-20-45": "rgba(4,47,20,.45)",
     "--p-rgba-4-7-22-0-6": "rgba(4,7,22,0.6)",
+    "--p-rgba-40-200-220-16": "rgba(40,200,220,.16)",
+    "--p-rgba-40-30-90-2": "rgba(40,30,90,.2)",
+    "--p-rgba-40-30-90-22": "rgba(40,30,90,.22)",
     "--p-rgba-5-150-105-0-4": "rgba(5,150,105,0.4)",
     "--p-rgba-5-150-105-0-5": "rgba(5,150,105,0.5)",
     "--p-rgba-5-150-105-0-75": "rgba(5,150,105,0.75)",
@@ -4308,6 +4253,7 @@
     "--p-rgba-59-130-246-0-4": "rgba(59,130,246,0.4)",
     "--p-rgba-59-130-246-0-5": "rgba(59,130,246,0.5)",
     "--p-rgba-59-130-246-0-6": "rgba(59,130,246,0.6)",
+    "--p-rgba-59-59-176-35": "rgba(59,59,176,.35)",
     "--p-rgba-6-182-212-0-08": "rgba(6,182,212,0.08)",
     "--p-rgba-6-182-212-0-12": "rgba(6,182,212,0.12)",
     "--p-rgba-6-182-212-0-2": "rgba(6,182,212,0.2)",
@@ -4325,6 +4271,7 @@
     "--p-rgba-69-10-10-12": "rgba(69,10,10,.12)",
     "--p-rgba-69-10-10-32": "rgba(69,10,10,.32)",
     "--p-rgba-69-10-10-55": "rgba(69,10,10,.55)",
+    "--p-rgba-70-150-255-16": "rgba(70,150,255,.16)",
     "--p-rgba-71-85-105-0-08": "rgba(71,85,105,0.08)",
     "--p-rgba-71-85-105-0-25": "rgba(71,85,105,0.25)",
     "--p-rgba-71-85-105-0-35": "rgba(71,85,105,0.35)",
@@ -4390,121 +4337,52 @@
       "rgba(255,255,255,.3)"
     ],
     "--pc-amber-400": "#fbbf24",
-    "--pc-amber-400-12": [
-      "color-mix(insrgb,#fbbf2412%,transparent)",
-      "rgba(251,191,36,0.12)"
-    ],
-    "--pc-amber-400-30": [
-      "color-mix(insrgb,#fbbf2430%,transparent)",
-      "rgba(251,191,36,0.3)"
-    ],
-    "--pc-amber-400-50": [
-      "color-mix(insrgb,#fbbf2450%,transparent)",
-      "rgba(251,191,36,0.5)"
-    ],
+    "--pc-amber-400-12": "rgba(251,191,36,0.12)",
+    "--pc-amber-400-30": "rgba(251,191,36,0.3)",
+    "--pc-amber-400-50": "rgba(251,191,36,0.5)",
     "--pc-amber-600": "#d97706",
     "--pc-black": "#000000",
-    "--pc-black-10": [
-      "color-mix(insrgb,#00000010%,transparent)",
-      "rgba(0,0,0,.1)"
-    ],
-    "--pc-black-20": [
-      "color-mix(insrgb,#00000020%,transparent)",
-      "rgba(0,0,0,.2)"
-    ],
-    "--pc-black-25": [
-      "color-mix(insrgb,#00000025%,transparent)",
-      "rgba(0,0,0,.25)"
-    ],
-    "--pc-black-28": [
-      "color-mix(insrgb,#00000028%,transparent)",
-      "rgba(0,0,0,0.28)"
-    ],
-    "--pc-black-30": [
-      "color-mix(insrgb,#00000030%,transparent)",
-      "rgba(0,0,0,0.3)"
-    ],
-    "--pc-black-32": [
-      "color-mix(insrgb,#00000032%,transparent)",
-      "rgba(0,0,0,.32)"
-    ],
-    "--pc-black-40": [
-      "color-mix(insrgb,#00000040%,transparent)",
-      "rgba(0,0,0,0.4)"
-    ],
+    "--pc-black-10": "rgba(0,0,0,.1)",
+    "--pc-black-20": "rgba(0,0,0,.2)",
+    "--pc-black-25": "rgba(0,0,0,.25)",
+    "--pc-black-28": "rgba(0,0,0,0.28)",
+    "--pc-black-30": "rgba(0,0,0,0.3)",
+    "--pc-black-32": "rgba(0,0,0,.32)",
+    "--pc-black-40": "rgba(0,0,0,0.4)",
     "--pc-blue-100": "#dbeafe",
     "--pc-blue-200": "#bfdbfe",
     "--pc-blue-50": "#eff6ff",
-    "--pc-blue-550": [
-      "#3b82f6",
-      "#4f8ef7"
-    ],
+    "--pc-blue-550": "#4f8ef7",
     "--pc-blue-600": "#2563eb",
     "--pc-blue-800": "#1e40af",
     "--pc-blue-900": "#1e3a8a",
-    "--pc-cream": [
-      "#fffaf0",
-      "#fffdf5"
-    ],
+    "--pc-cream": "#fffdf5",
     "--pc-cyan-600": "#0891b2",
-    "--pc-espresso": [
-      "#1c1206",
-      "#3b2416"
-    ],
+    "--pc-espresso": "#1c1206",
     "--pc-glow-color": "color-mix(insrgb,#7c3aed13%,transparent)",
     "--pc-gold": "#d4af37",
-    "--pc-gold-20": [
-      "color-mix(insrgb,#d4af3720%,transparent)",
-      "rgba(212,175,55,0.2)"
-    ],
-    "--pc-gold-25": [
-      "color-mix(insrgb,#d4af3725%,transparent)",
-      "rgba(212,175,55,0.25)"
-    ],
-    "--pc-gold-35": [
-      "color-mix(insrgb,#d4af3735%,transparent)",
-      "rgba(212,175,55,0.35)"
-    ],
-    "--pc-gold-50": [
-      "color-mix(insrgb,#d4af3750%,transparent)",
-      "rgba(212,175,55,0.5)"
-    ],
-    "--pc-gold-60": [
-      "color-mix(insrgb,#d4af3760%,transparent)",
-      "rgba(212,175,55,0.6)"
-    ],
-    "--pc-gold-dark": [
-      "#aa7c11",
-      "#b8941f"
-    ],
+    "--pc-gold-20": "rgba(212,175,55,0.2)",
+    "--pc-gold-25": "rgba(212,175,55,0.25)",
+    "--pc-gold-35": "rgba(212,175,55,0.35)",
+    "--pc-gold-50": "rgba(212,175,55,0.5)",
+    "--pc-gold-60": "rgba(212,175,55,0.6)",
+    "--pc-gold-dark": "#b8941f",
     "--pc-green-400": "#4ade80",
     "--pc-green-600": "#16a34a",
     "--pc-green-700": "#15803d",
-    "--pc-ground-hover": "radial-gradient(ellipseat50%55%,color-mix(insrgb,#0f172a14%,transparent),color-mix(insrgb,#0f172a5%,transparent)55%,transparent75%)",
-    "--pc-ground-idle": "radial-gradient(ellipseat50%55%,color-mix(insrgb,#0f172a20%,transparent),color-mix(insrgb,#0f172a5%,transparent)55%,transparent75%)",
+    "--pc-ground-hover": "radial-gradient(ellipseat50%55%,rgba(15,23,42,0.14),rgba(15,23,42,0.05)55%,transparent75%)",
+    "--pc-ground-idle": "radial-gradient(ellipseat50%55%,rgba(15,23,42,0.2),rgba(15,23,42,0.05)55%,transparent75%)",
     "--pc-hover-border": "2pxsolid#8b5cf6",
-    "--pc-hover-shadow": "032px64px-18pxcolor-mix(insrgb,#7c3aed27%,transparent),0001pxcolor-mix(insrgb,#7c3aed13%,transparent),inset01px0color-mix(insrgb,#ffffff80%,transparent)",
-    "--pc-idle-border": "1.5pxsolid#f1f5f9",
-    "--pc-idle-shadow": "08px24px-14pxcolor-mix(insrgb,#00000010%,transparent),inset01px0color-mix(insrgb,#ffffff60%,transparent)",
-    "--pc-line": [
-      "#dde4ec",
-      "#e2e8f0"
-    ],
-    "--pc-line-soft": [
-      "#e9edf2",
-      "#f1f5f9"
-    ],
+    "--pc-hover-shadow": "032px64px-18pxcolor-mix(insrgb,#7c3aed27%,transparent),0001pxcolor-mix(insrgb,#7c3aed13%,transparent),inset01px0rgba(255,255,255,.8)",
+    "--pc-idle-border": "1.5pxsolid#e9edf2",
+    "--pc-idle-shadow": "08px24px-14pxrgba(0,0,0,.1),inset01px0rgba(255,255,255,.6)",
+    "--pc-line": "#dde4ec",
+    "--pc-line-soft": "#e9edf2",
     "--pc-neutral-100": "#f5f5f5",
     "--pc-neutral-400": "#a3a3a3",
     "--pc-neutral-800": "#262626",
-    "--pc-neutral-900": [
-      "#171717",
-      "#1c1c1c"
-    ],
-    "--pc-neutral-900-111111": [
-      "#111",
-      "#111111"
-    ],
+    "--pc-neutral-900": "#1c1c1c",
+    "--pc-neutral-900-111111": "#111",
     "--pc-neutral-950": "#0a0a0a",
     "--pc-pink-100": "#fce7f3",
     "--pc-pink-200": "#fbcfe8",
@@ -4512,19 +4390,13 @@
     "--pc-pink-50": "#fdf2f8",
     "--pc-pink-500": "#ec4899",
     "--pc-pink-600": "#db2777",
-    "--pc-pink-600-18": [
-      "color-mix(insrgb,#db277718%,transparent)",
-      "rgba(219,39,119,0.18)"
-    ],
-    "--pc-pink-600-35": [
-      "color-mix(insrgb,#db277735%,transparent)",
-      "rgba(219,39,119,0.35)"
-    ],
+    "--pc-pink-600-18": "rgba(219,39,119,0.18)",
+    "--pc-pink-600-35": "rgba(219,39,119,0.35)",
     "--pc-pink-700": "#be185d",
     "--pc-pink-800": "#9d174d",
     "--pc-pink-900": "#831843",
-    "--pc-product-filter-hover": "drop-shadow(01px2pxcolor-mix(insrgb,#0f172a25%,transparent))drop-shadow(014px20pxcolor-mix(insrgb,#0f172a30%,transparent))",
-    "--pc-product-filter-idle": "drop-shadow(01px2pxcolor-mix(insrgb,#0f172a25%,transparent))drop-shadow(010px16pxcolor-mix(insrgb,#0f172a28%,transparent))",
+    "--pc-product-filter-hover": "drop-shadow(01px2pxrgba(15,23,42,.25))drop-shadow(014px20pxrgba(15,23,42,.3))",
+    "--pc-product-filter-idle": "drop-shadow(01px2pxrgba(15,23,42,.25))drop-shadow(010px16pxrgba(15,23,42,.28))",
     "--pc-red-400": "#f87171",
     "--pc-red-600": "#dc2626",
     "--pc-sc": "#7c3aed",
@@ -4540,50 +4412,17 @@
     "--pc-slate-700": "#334155",
     "--pc-slate-800": "#1e293b",
     "--pc-slate-900": "#0f172a",
-    "--pc-slate-900-05": [
-      "color-mix(insrgb,#0f172a5%,transparent)",
-      "rgba(15,23,42,0.05)"
-    ],
-    "--pc-slate-900-14": [
-      "color-mix(insrgb,#0f172a14%,transparent)",
-      "rgba(15,23,42,0.14)"
-    ],
-    "--pc-slate-900-16": [
-      "color-mix(insrgb,#0f172a16%,transparent)",
-      "rgba(15,23,42,.16)"
-    ],
-    "--pc-slate-900-20": [
-      "color-mix(insrgb,#0f172a20%,transparent)",
-      "rgba(15,23,42,0.2)"
-    ],
-    "--pc-slate-900-22": [
-      "color-mix(insrgb,#0f172a22%,transparent)",
-      "rgba(15,23,42,.22)"
-    ],
-    "--pc-slate-900-25": [
-      "color-mix(insrgb,#0f172a25%,transparent)",
-      "rgba(15,23,42,.25)"
-    ],
-    "--pc-slate-900-28": [
-      "color-mix(insrgb,#0f172a28%,transparent)",
-      "rgba(15,23,42,.28)"
-    ],
-    "--pc-slate-900-30": [
-      "color-mix(insrgb,#0f172a30%,transparent)",
-      "rgba(15,23,42,.3)"
-    ],
-    "--pc-slate-900-35": [
-      "color-mix(insrgb,#0f172a35%,transparent)",
-      "rgba(15,23,42,0.35)"
-    ],
-    "--pc-slate-900-45": [
-      "color-mix(insrgb,#0f172a45%,transparent)",
-      "rgba(15,23,42,.45)"
-    ],
-    "--pc-slate-900-55": [
-      "color-mix(insrgb,#0f172a55%,transparent)",
-      "rgba(15,23,42,0.55)"
-    ],
+    "--pc-slate-900-05": "rgba(15,23,42,0.05)",
+    "--pc-slate-900-14": "rgba(15,23,42,0.14)",
+    "--pc-slate-900-16": "rgba(15,23,42,.16)",
+    "--pc-slate-900-20": "rgba(15,23,42,0.2)",
+    "--pc-slate-900-22": "rgba(15,23,42,.22)",
+    "--pc-slate-900-25": "rgba(15,23,42,.25)",
+    "--pc-slate-900-28": "rgba(15,23,42,.28)",
+    "--pc-slate-900-30": "rgba(15,23,42,.3)",
+    "--pc-slate-900-35": "rgba(15,23,42,0.35)",
+    "--pc-slate-900-45": "rgba(15,23,42,.45)",
+    "--pc-slate-900-55": "rgba(15,23,42,0.55)",
     "--pc-stock-border": "1.5pxsolidcolor-mix(insrgb,#16a34a27%,transparent)",
     "--pc-stock-c": [
       "#15803d",
@@ -4597,14 +4436,8 @@
       "#16a34a",
       "#dc2626"
     ],
-    "--pc-surface-soft": [
-      "#f4f6fb",
-      "#f8fafc"
-    ],
-    "--pc-surface-tint": [
-      "#eef2f7",
-      "#f1f5f9"
-    ],
+    "--pc-surface-soft": "#f4f6fb",
+    "--pc-surface-tint": "#eef2f7",
     "--pc-violet-400": "#a78bfa",
     "--pc-violet-500": "#8b5cf6",
     "--pc-violet-600": "#7c3aed",
@@ -4612,90 +4445,27 @@
     "--pc-violet-600-20": "color-mix(insrgb,#7c3aed20%,transparent)",
     "--pc-violet-600-27": "color-mix(insrgb,#7c3aed27%,transparent)",
     "--pc-violet-600-33": "color-mix(insrgb,#7c3aed33%,transparent)",
-    "--pc-white": [
-      "#fff",
-      "#ffffff"
-    ],
-    "--pc-white-05": [
-      "color-mix(insrgb,#ffffff5%,transparent)",
-      "rgba(255,255,255,0.05)"
-    ],
-    "--pc-white-07": [
-      "color-mix(insrgb,#ffffff7%,transparent)",
-      "rgba(255,255,255,0.07)"
-    ],
-    "--pc-white-08": [
-      "color-mix(insrgb,#ffffff8%,transparent)",
-      "rgba(255,255,255,0.08)"
-    ],
-    "--pc-white-12": [
-      "color-mix(insrgb,#ffffff12%,transparent)",
-      "rgba(255,255,255,0.12)"
-    ],
-    "--pc-white-18": [
-      "color-mix(insrgb,#ffffff18%,transparent)",
-      "rgba(255,255,255,0.18)"
-    ],
-    "--pc-white-20": [
-      "color-mix(insrgb,#ffffff20%,transparent)",
-      "rgba(255,255,255,0.2)"
-    ],
-    "--pc-white-22": [
-      "color-mix(insrgb,#ffffff22%,transparent)",
-      "rgba(255,255,255,0.22)"
-    ],
-    "--pc-white-25": [
-      "color-mix(insrgb,#ffffff25%,transparent)",
-      "rgba(255,255,255,.25)"
-    ],
-    "--pc-white-28": [
-      "color-mix(insrgb,#ffffff28%,transparent)",
-      "rgba(255,255,255,0.28)"
-    ],
-    "--pc-white-35": [
-      "color-mix(insrgb,#ffffff35%,transparent)",
-      "rgba(255,255,255,0.35)"
-    ],
-    "--pc-white-40": [
-      "color-mix(insrgb,#ffffff40%,transparent)",
-      "rgba(255,255,255,0.4)"
-    ],
-    "--pc-white-45": [
-      "color-mix(insrgb,#ffffff45%,transparent)",
-      "rgba(255,255,255,0.45)"
-    ],
-    "--pc-white-50": [
-      "color-mix(insrgb,#ffffff50%,transparent)",
-      "rgba(255,255,255,0.5)"
-    ],
-    "--pc-white-55": [
-      "color-mix(insrgb,#ffffff55%,transparent)",
-      "rgba(255,255,255,0.55)"
-    ],
-    "--pc-white-60": [
-      "color-mix(insrgb,#ffffff60%,transparent)",
-      "rgba(255,255,255,.6)"
-    ],
-    "--pc-white-70": [
-      "color-mix(insrgb,#ffffff70%,transparent)",
-      "rgba(255,255,255,0.7)"
-    ],
-    "--pc-white-72": [
-      "color-mix(insrgb,#ffffff72%,transparent)",
-      "rgba(255,255,255,0.72)"
-    ],
-    "--pc-white-75": [
-      "color-mix(insrgb,#ffffff75%,transparent)",
-      "rgba(255,255,255,.75)"
-    ],
-    "--pc-white-80": [
-      "color-mix(insrgb,#ffffff80%,transparent)",
-      "rgba(255,255,255,.8)"
-    ],
-    "--pc-white-90": [
-      "color-mix(insrgb,#ffffff90%,transparent)",
-      "rgba(255,255,255,0.9)"
-    ],
+    "--pc-white": "#fff",
+    "--pc-white-05": "rgba(255,255,255,0.05)",
+    "--pc-white-07": "rgba(255,255,255,0.07)",
+    "--pc-white-08": "rgba(255,255,255,0.08)",
+    "--pc-white-12": "rgba(255,255,255,0.12)",
+    "--pc-white-18": "rgba(255,255,255,0.18)",
+    "--pc-white-20": "rgba(255,255,255,0.2)",
+    "--pc-white-22": "rgba(255,255,255,0.22)",
+    "--pc-white-25": "rgba(255,255,255,.25)",
+    "--pc-white-28": "rgba(255,255,255,0.28)",
+    "--pc-white-35": "rgba(255,255,255,0.35)",
+    "--pc-white-40": "rgba(255,255,255,0.4)",
+    "--pc-white-45": "rgba(255,255,255,0.45)",
+    "--pc-white-50": "rgba(255,255,255,0.5)",
+    "--pc-white-55": "rgba(255,255,255,0.55)",
+    "--pc-white-60": "rgba(255,255,255,.6)",
+    "--pc-white-70": "rgba(255,255,255,0.7)",
+    "--pc-white-72": "rgba(255,255,255,0.72)",
+    "--pc-white-75": "rgba(255,255,255,.75)",
+    "--pc-white-80": "rgba(255,255,255,.8)",
+    "--pc-white-90": "rgba(255,255,255,0.9)",
     "--pchip-bd": [
       "#bbf7d0",
       "#fcd34d",
@@ -5370,8 +5140,8 @@
     "--prd-c-fff7f7": "#fff7f7",
     "--prd-c-fffbeb": "#fffbeb",
     "--prd-c-ffffff": "#ffffff",
-    "--prd-rgba-15-23-42-0-22": "rgb(152342/0.22)",
-    "--prd-rgba-255-255-255-0-35": "rgb(255255255/0.35)",
+    "--prd-rgba-15-23-42-0-22": "rgba(15,23,42,0.22)",
+    "--prd-rgba-255-255-255-0-35": "rgba(255,255,255,0.35)",
     "--primary": [
       "#3b82f6",
       "#6d28d9",
@@ -5706,6 +5476,7 @@
     "--rad-pill": "62.4375rem",
     "--radius": "calc(0.75rem*1)",
     "--radius-2xl": "calc(2rem*1)",
+    "--radius-card": "14px",
     "--radius-full": "50%",
     "--radius-lg": "calc(1.25rem*1)",
     "--radius-md": "calc(1rem*1)",
@@ -5950,6 +5721,9 @@
       "#f97316",
       "color-mix(insrgb,#dc262662%,#1c1916)"
     ],
+    "--sc-a": "#d97706",
+    "--sc-b": "#fbbf24",
+    "--sc-c": "#92400e",
     "--sc-light": [
       "#eff6ff",
       "#f5f3ff",
@@ -6091,6 +5865,14 @@
     "--sizing-card-padding": "calc(1.75rem*1)",
     "--sizing-content-max-width": "none",
     "--sizing-content-side-padding": "calc(2rem*1)",
+    "--sizing-density-gap": [
+      "0.8",
+      "1.18"
+    ],
+    "--sizing-density-pad": [
+      "0.8",
+      "1.18"
+    ],
     "--sizing-field-height": "3rem",
     "--sizing-fluid-body": "clamp(0.85rem,0.8rem+0.2vw,calc(0.95rem))",
     "--sizing-fluid-pad": "clamp(0.9rem,0.7rem+0.9vw,calc(2rem*1))",
@@ -6463,6 +6245,9 @@
     "--text-muted": "#5f6f84",
     "--text-primary": "#0f172a",
     "--text-secondary": "#475569",
+    "--tone": "#dc2626",
+    "--tone-soft": "color-mix(insrgb,#dc262612%,#ffffff)",
+    "--tone-soft-2": "color-mix(insrgb,#dc26264%,#ffffff)",
     "--touch-comfort": "48px",
     "--touch-min": "44px",
     "--touch-target-min": "24px",
@@ -6492,8 +6277,8 @@
     "--tst-white": "#ffffff",
     "--tst-white-35": "rgba(255,255,255,0.35)",
     "--tw-ring-color": [
-      "color-mix(insrgb,#7c3aed33%,transparent)",
-      "color-mix(insrgb,#7c3aed44%,transparent)"
+      "#7c3aed44",
+      "color-mix(insrgb,#7c3aed33%,transparent)"
     ],
     "--u-scroll-inset": "calc(0.125rem*1)",
     "--u-scroll-inset-hover": "calc(0.0625rem*1)",

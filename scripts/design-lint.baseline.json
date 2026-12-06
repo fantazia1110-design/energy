@@ -1,4 +1,66 @@
 {
-  "totals": {},
-  "counts": {}
+  "generatedAt": "2026-12-06T20:55:02.410Z",
+  "totals": {
+    "radius-percent": 4,
+    "radius-px": 19,
+    "font-literal": 61,
+    "safe-area": 0,
+    "color-white": 10,
+    "color-transparent": 129,
+    "shadow-literal": 3,
+    "color-literal": 1240,
+    "tsx-inline-style": 0
+  },
+  "counts": {
+    "src/design/currency-gleam.css": {
+      "radius-percent": 1,
+      "color-transparent": 2
+    },
+    "src/design/section-gap.css": {
+      "font-literal": 2
+    },
+    "src/design/system/buttons-unified.css": {
+      "font-literal": 1,
+      "color-transparent": 12
+    },
+    "src/design/system/control/bridge.css": {
+      "color-transparent": 1
+    },
+    "src/design/system/control/control.css": {
+      "radius-percent": 2,
+      "radius-px": 6,
+      "font-literal": 40,
+      "color-white": 8,
+      "color-transparent": 96,
+      "shadow-literal": 3,
+      "color-literal": 48
+    },
+    "src/design/system/form-system.css": {
+      "color-transparent": 4
+    },
+    "src/design/system/formula-badges.css": {
+      "radius-px": 1,
+      "font-literal": 1
+    },
+    "src/design/system/palette.css": {
+      "color-white": 2,
+      "color-literal": 1192
+    },
+    "src/design/system/ui-parts.css": {
+      "radius-percent": 1,
+      "radius-px": 8,
+      "font-literal": 7,
+      "color-transparent": 9
+    },
+    "src/design/tables-standard.css": {
+      "font-literal": 2
+    },
+    "src/design/theme-cards.css": {
+      "color-transparent": 5
+    },
+    "src/design/unify-batch-a.css": {
+      "radius-px": 4,
+      "font-literal": 8
+    }
+  }
 }
