@@ -125,6 +125,9 @@ import '../design/system/form-system.css';
 import '../design/system/buttons-unified.css';
 /* محرك التحكم المركزي: طبقة ألوان الأقسام وشاشة الإعدادات — آخر طبقة بصرية. */
 import '../design/system/control/control.css';
+/* جسر التحكم المركزي: سمات data-* بتتحول لتأثير فعلي في كل الشاشات
+   (كثافة/اتساع/توضيح نصوص/حركة/تثبيت رؤوس) — بعد control.css مباشرة. */
+import '../design/system/control/bridge.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

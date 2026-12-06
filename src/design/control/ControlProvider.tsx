@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   CONTROL_EVENT,
+  isOverridden,
   applyFontSelection,
   applyPolicy,
   applySectionTheming,
@@ -22,6 +23,8 @@ import {
 } from '@/design/system/control/policy';
 import { buildDefaultPolicy } from '@/design/system/control/policy';
 import type { EngineId, SettingState, UiPolicy } from '@/design/system/control/types';
+import { getNumberLocale, setNumberLocale } from '@/lib/number-format';
+import { DATE_FORMAT_EVENT } from '@/lib/display-format';
 import { fetchServerPolicy, initControlSync } from '@/lib/control-sync';
 
 interface ControlContextValue {
@@ -141,6 +144,17 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
     writeSectionTheming(on);
     setSectionTheming(on);
   }, []);
+
+  /* جسر شكل الأرقام: «شكل الأرقام» في التحكم المركزي يكتب في إعدادات الأرقام
+     الفعلية (نفس مصدر formatNumber) — فقط عند تغييره عن الافتراضي. */
+  useEffect(() => {
+    if (!isOverridden(policy, 'localization', 'numeralStyle')) return;
+    const style = String(policy.localization?.numeralStyle?.value ?? 'western');
+    const desired = style === 'arabic_indic' ? 'ar-EG' : 'en-US';
+    if (getNumberLocale() === desired) return;
+    setNumberLocale(desired);
+    window.dispatchEvent(new Event(DATE_FORMAT_EVENT));
+  }, [policy]);
 
   const refreshLog = useCallback(() => setChangelog(readChangeLog()), []);
 

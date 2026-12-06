@@ -1,11 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import {
   TablePagination,
   TABLE_PAGE_SIZE,
   type TablePaginationProps,
 } from '@/design/primitives/Pagination';
+import { CONTROL_EVENT, policyPageSize } from '@/design/system/control/policy';
+
+/* حجم الصفحة من التحكم المركزي بلا وميض ولا اختلاف بين السيرفر والمتصفح:
+   getServerSnapshot = الثابت (25)، وبعد الترطيب نقرأ السياسة الفعلية.
+   أي تغيير في المحرك ينشر CONTROL_EVENT فيُعاد الحساب فورًا. */
+function subscribePageSize(onChange: () => void): () => void {
+  window.addEventListener(CONTROL_EVENT, onChange);
+  return () => window.removeEventListener(CONTROL_EVENT, onChange);
+}
 
 interface Column<T> {
   key: string;
@@ -107,8 +116,13 @@ export default function DataTable<T>({
   wrapperClassName = 'overflow-x-auto',
 }: DataTableProps<T>) {
   const [autoPage, setAutoPage] = useState(1);
-  const autoTotalPages = Math.max(1, Math.ceil(data.length / TABLE_PAGE_SIZE));
-  const useAutoPagination = autoPaginate && !pagination && data.length > TABLE_PAGE_SIZE;
+  const pageSize = useSyncExternalStore(
+    subscribePageSize,
+    () => policyPageSize(TABLE_PAGE_SIZE),
+    () => TABLE_PAGE_SIZE,
+  );
+  const autoTotalPages = Math.max(1, Math.ceil(data.length / pageSize));
+  const useAutoPagination = autoPaginate && !pagination && data.length > pageSize;
   const activePage = Math.min(autoPage, autoTotalPages);
   const resolvedPagination: TablePaginationProps | undefined = pagination ?? (
     useAutoPagination
@@ -116,7 +130,7 @@ export default function DataTable<T>({
       : undefined
   );
   const visibleData = useAutoPagination
-    ? data.slice((activePage - 1) * TABLE_PAGE_SIZE, activePage * TABLE_PAGE_SIZE)
+    ? data.slice((activePage - 1) * pageSize, activePage * pageSize)
     : data;
 
   /* الوضع البسيط: نفس بنية <table className="table"> المكتوبة يدويًا في الشاشات

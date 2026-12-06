@@ -380,3 +380,34 @@ Last updated: 2026-11-06
   | `bravo_program_currency_v1` | عملة البرنامج |
   | `bravo_currencies_rates_refreshed_at_v1` | وقت آخر تحديث أسعار |
 - **التحقق:** `tsc` 0 · `eslint` نظيف · `design-guard` ✓ 1047 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · `/settings/control` 200 · `POST /api/v1/settings` 401 بلا جلسة.
+
+## Batch 33 — ربط كل مفتاح في التحكم المركزي بالنظام الفعلي (Control Bridge)
+**الفجوة اللي اتقفلت**: كان المحرك بيكتب ٥٤ إعدادًا على `<html>` لكن معظمها كان بيأثر في شاشة التحكم بس. الملف الجديد `src/design/system/control/bridge.css` + جسور في `policy.ts`/`ControlProvider`/`AppShell`/`DataTable` بيخلّوا كل مفتاح ليه أثر حقيقي في كل الشاشات.
+
+| مفتاح المحرك | قبل | بعد |
+|---|---|---|
+| `theme.preset` (6 ثيمات) | يغيّر شاشة التحكم فقط | **غير الافتراضي ⇒ يعيد تلوين الواجهة كاملة** عبر `--ds-theme-{primary,primary-light,primary-dark,accent,background,surface,surface-hover,border,text-primary,text-secondary}` + `color-scheme` (والرجوع للافتراضي يشيل التجاوزات) |
+| `theme.fontScale` | `--font-scale` (كان مربوط أصلًا) | + `data-font-scale` — يتحكم في `--fs-*` و`--fs-root` في كل الشاشات |
+| `theme.highContrastText` | سمة بلا مستهلك | `[data-text-clarity='standard']` يقلّل تباين النص الثانوي (الافتراضي high = صفر قاعدة) |
+| `theme.deptColor*` (6 ألوان) | مربوط في `AppShell` عبر `--sc-a/b/c` | مؤكَّد + يظهر في هالة القسم وشريط الهوية والشارات |
+| `animation.glowEffects` | سمة بلا مستهلك | `--ds-glow-scale: 0` ⇒ يطفي توهج الشارات/الأزرار + إيقاف حركة شريط الهوية |
+| `animation.hoverEffects` | سمة بلا مستهلك | `--ds-hover-lift-scale: 0` ⇒ يلغي رفعة التحويم |
+| `animation.zoomPreview` | سمة بلا مستهلك | `[data-zoom='off']` يلغي انتقال/تكبير الصور |
+| `animation.skeletonShimmer` | سمة بلا مستهلك | `[data-shimmer='off']` يوقف اللمعان ويشيل خلفيته |
+| `animation.pressRipple` | سمة بلا مستهلك | `[data-press='off']` يلغي انضغاط الأزرار |
+| `visual_effects.borderRadiusPx` | كان `--radius-card` (شاشة التحكم فقط) | غير 14 ⇒ `--ds-radius-scale` ⇒ **كل استدارات النظام** |
+| `visual_effects.*` glass/shadow/ambient | مستهلك واحد | سليم للتحكم + `ambient` مربوط بهالة الشاشة كاملة |
+| `table_grid.pageSize` | `--ct-page-size` (صفر مستهلك) | `DataTable` يقرأها عبر `useSyncExternalStore` (getServerSnapshot = 25 لتفادي اختلاف الترطيب) ⇒ كل الجداول |
+| `table_grid.stickyHeaders` | سمة بلا مستهلك | `[data-sticky-head='off']` يلغي التثبيت |
+| `layout.density` | كان يغيّر حشو خلايا الجدول فقط | `:root[data-density='compact'/'spacious']` يضبط `--sizing-density-pad/gap` ⇒ الحشو والفراغات في كل الشاشات (الافتراضي comfortable = صفر قاعدة) |
+| `layout.maxWidth` | `--ct-max-width` (مستهلك واحد) | `[data-wide-layout='narrow'/'medium']` يضبط `max-width` المحتوى فعليًا |
+| `localization.numeralStyle` | سمة بلا مستهلك | `ControlProvider` يزامنها مع `setNumberLocale` (نفس مصدر `formatNumber`) ويطلق `bravo:format-changed` — فقط عند التغيير عن الافتراضي |
+| `currency_units.*` | — | لمعة/تفضيلات/مزامنة مربوطة في الدفعات 27–28 |
+
+**إضافات**:
+- `SeatCapPanel`: تعديل `ui.seats.cap` (GET/PUT `/api/settings`) — السقف اللي `toggle_seat` بيفرضه بـ409.
+- عنوان شاشة التحكم بقى يشرح إن كل مفتاح مربوط بالنظام الفعلي.
+
+**الالتزام بالبوابات**: `bridge.css` ملف كامل **بلا `!important` وبلا `:not(#_)`**، وكل قواعده بتشتغل عند «غير الافتراضي» ⇒ الافتراضي = صفر تغيير بصري. `:root[data-density=...]` استُخدم بدل `html[data-density=...]` لتفادي تكرار محدد موجود في `responsive-02.css` (الفحص رصدها فورًا واتصلحت).
+
+**التحقق**: `tsc` 0 · `eslint` 0 · `design-guard` ✓ 1049 · `css:check` ✓ `0/0/123/5021/444` بلا زيادة · `css-dedupe` ✓ · `design-surfaces --ratchet` ✓ · `template-guard` ✓ · CSS المخدوم فيه `data-text-clarity`/`data-wide-layout`/`data-press`/`data-shimmer`/`data-sticky-head` · المسارات: `/` `/detergents` `/cosmetics` `/detergents/settings` `/detergents/inventory` `/settings/control` كلها **200**.

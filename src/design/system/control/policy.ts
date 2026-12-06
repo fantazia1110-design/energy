@@ -17,6 +17,31 @@ export const THEMING_KEY = 'bravo.control.section-theming.v1';
 export const VIEW_PREFS_KEY = 'bravo.control.view-prefs.v1';
 export const CONTROL_EVENT = 'bravo:control-changed';
 
+/** القيمة الافتراضية لنصف قطر الزوايا في المواصفة — الجسر يبدأ منها. */
+export const DEFAULT_RADIUS_PX = 14;
+/** نصف قطر الشارات/الكروت الحالي في نظام التصميم (1.5rem) — أساس تحويل المقياس. */
+const DS_RADIUS_BASE_PX = 24;
+
+/**
+ * هل الإعداد مُعدَّل عن قيمته الافتراضية في المواصفة؟
+ * الجسور مع بقية النظام تعمل فقط عند التعديل، عشان الشكل الافتراضي مايتغيرش أبدًا
+ * ولو تغيّرت القيم الافتراضية في specs.ts لاحقًا.
+ */
+/** حجم الصفحة الفعلي للجداول — يقرأ «عدد الصفوف في الصفحة» من التحكم المركزي. */
+export function policyPageSize(fallback = 20): number {
+  if (typeof window === 'undefined') return fallback;
+  const raw = Number(readValue(readPolicy(), 'table_grid', 'pageSize', '20'));
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+}
+
+export function isOverridden(policy: UiPolicy, engine: EngineId, key: string): boolean {
+  const spec = DEFAULT_SETTINGS_SPECS.find((s) => s.engine === engine && s.key === key);
+  const cell = policy[engine]?.[key];
+  if (!spec || !cell) return false;
+  if (cell.enabled === false) return false;
+  return JSON.stringify(cell.value) !== JSON.stringify(spec.defaultValue);
+}
+
 /** سطر في سجل التغييرات المحلي. */
 export interface ChangeLogEntry {
   id: string;
@@ -315,6 +340,52 @@ export function applyPolicy(policy: UiPolicy): void {
   set('--ct-money-decimals', String(Number.isFinite(decimals) ? decimals : 2));
   const fxHours = Number(readValue(policy, 'currency_units', 'fxRefreshHours', 1));
   set('--ct-fx-refresh-h', String(Number.isFinite(fxHours) ? fxHours : 1));
+
+  /* ── الجسر مع بقية نظام التصميم ──────────────────────────────
+     المحركات بتتحكم في توكنات التصميم الفعلية (مش متغيرات التحكم المركزي بس):
+     · اللمعان  → --ds-glow-scale
+     · التحويم → --ds-hover-lift-scale
+     · الزوايا  → --ds-radius-scale (فقط لو الإعداد اتغيّر عن 14px)
+     · الثيم    → --ds-theme-* (فقط لو الثيم المختار غير الافتراضي)
+     القاعدة: الافتراضي مايلمسش أي توكن ⇒ الشكل الحالي زي ما هو بالحرف. */
+  set('--ds-glow-scale', bool(policy, 'animation', 'glowEffects', true) ? '1' : '0');
+  set('--ds-hover-lift-scale', bool(policy, 'animation', 'hoverEffects', true) ? '1' : '0');
+
+  if (radius !== DEFAULT_RADIUS_PX) {
+    set('--ds-radius-scale', String(Math.round((radius / DS_RADIUS_BASE_PX) * 1000) / 1000));
+  } else {
+    root.style.removeProperty('--ds-radius-scale');
+  }
+
+  if (preset.id !== DEFAULT_THEME_ID) {
+    set('--ds-theme-primary', preset.accent);
+    set('--ds-theme-primary-light', preset.accentSecondary);
+    set('--ds-theme-primary-dark', preset.accent);
+    set('--ds-theme-accent', preset.accentSecondary);
+    set('--ds-theme-background', preset.bgBase);
+    set('--ds-theme-surface', preset.bgSurface);
+    set('--ds-theme-surface-hover', preset.bgElevated);
+    set('--ds-theme-border', preset.border);
+    set('--ds-theme-text-primary', preset.textPrimary);
+    set('--ds-theme-text-secondary', preset.textSecondary);
+    root.style.colorScheme = preset.mode === 'light' ? 'light' : 'dark';
+  } else {
+    for (const key of [
+      '--ds-theme-primary',
+      '--ds-theme-primary-light',
+      '--ds-theme-primary-dark',
+      '--ds-theme-accent',
+      '--ds-theme-background',
+      '--ds-theme-surface',
+      '--ds-theme-surface-hover',
+      '--ds-theme-border',
+      '--ds-theme-text-primary',
+      '--ds-theme-text-secondary',
+    ]) {
+      root.style.removeProperty(key);
+    }
+    root.style.removeProperty('color-scheme');
+  }
 
   /* ألوان الأقسام على المستند */
   applySectionTheming(readSectionTheming());

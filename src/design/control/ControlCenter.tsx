@@ -22,6 +22,7 @@ import FxStudio from './FxStudio';
 import BackupVerifyPanel from './BackupVerifyPanel';
 import CentralAuditPanel from './CentralAuditPanel';
 import RoleComposer from './RoleComposer';
+import SeatCapPanel from './SeatCapPanel';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import BackupHistoryView from '@/components/settings/BackupHistoryView';
@@ -93,6 +94,8 @@ export default function ControlCenter() {
             <p className="cc-subtitle">
               مكان واحد يضبط كل شيء: التخطيط، الثيمات، الحركة، المؤثرات، الجداول، الوسائط، اللغة، العملات،
               سير العمل، والأمان والنسخ الاحتياطي — مع هوية لونية كاملة لكل قسم من أقسام النظام الـ 17.
+              كل مفتاح هنا مربوط بالنظام الفعلي: الثيم يعيد تلوين الواجهة كاملة وقت اختيار غير الثيم الافتراضي،
+              وحجم الخط والزوايا واللمعان والتحويم والأرقام وحجم صفحة الجداول بتتطبق فورًا على كل الشاشات.
             </p>
           </div>
           <div className="cc-header-actions">
@@ -211,6 +214,7 @@ export default function ControlCenter() {
               <strong>{String(policy.security_backup?.maxDevicesPerUser?.value ?? 2)}</strong>، ومنع مشاركة الحساب ={' '}
               <strong>{policy.security_backup?.preventAccountSharing?.value === true ? 'مفعّل' : 'متوقف'}</strong>.
             </div>
+            <SeatCapPanel />
             <UsersSection />
             <RolesSection />
             <RoleComposer />
