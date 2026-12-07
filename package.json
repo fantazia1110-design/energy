@@ -42,6 +42,7 @@
     "template:check:strict": "node scripts/template-check.cjs --strict",
     "design:guard": "node scripts/design-guard.mjs",
     "design:guard:strict": "node scripts/guard-design.mjs --strict",
+    "motion:tokens:check": "node scripts/motion-tokens-check.mjs",
     "design:markers": "node scripts/design-marker-guard.mjs",
     "design:surfaces": "node scripts/design-surfaces.mjs --ratchet",
     "design:surfaces:update": "node scripts/design-surfaces.mjs --update",

@@ -331,7 +331,7 @@ body {
     z-index: 70 !important;
     touch-action: manipulation;
     -webkit-tap-highlight-color: var(--ds-color-transparent);
-    transition: transform var(--ds-t-0p25, 250ms) ease, box-shadow var(--ds-t-0p25, 250ms) ease !important;
+    transition: transform var(--ds-t-0p25, 250ms) var(--ds-ease-default), box-shadow var(--ds-t-0p25, 250ms) var(--ds-ease-default) !important;
   }
   .sidebar-toggle > svg {
     width: 1.5rem;
@@ -2117,7 +2117,7 @@ body > :is(.modal-overlay, .po-invoice-overlay) {
   overflow: hidden;
   transform: translateX(100%) !important;
   visibility: hidden;
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.28s;
+  transition: transform var(--ds-t-0p28) var(--ds-ease-standard), visibility var(--ds-t-0p28);
   /* السايدبار جوّه مساحة العمل المكبّرة: القسمة مرتين توصّله لأسفل الشاشة
      بعد ما المتصفح يضرب المعامل في الوحدة وفي العنصر نفسه. */
   height: calc(100dvh / (var(--rs-zoom) * var(--rs-zoom)));

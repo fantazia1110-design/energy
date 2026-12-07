@@ -371,7 +371,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   box-shadow: 0 1px 3px var(--tbl-rgba-15-23-42-0-2) !important;
   position: relative !important;
   overflow: hidden !important;
-  transition: transform var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease, filter var(--ds-t-0p16) ease !important;
+  transition: transform var(--ds-t-0p16) var(--ds-ease-default), box-shadow var(--ds-t-0p16) var(--ds-ease-default), filter var(--ds-t-0p16) var(--ds-ease-default) !important;
 }
 /* ألوان الأنواع */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip,
@@ -404,7 +404,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::after {
   opacity: 1;
-  animation: rmChipShine var(--ds-shine-dur) ease;
+  animation: rmChipShine var(--ds-shine-dur) var(--ds-ease-default);
 }
 @keyframes rmChipShine {
   from { transform: translateX(-120%); }
@@ -445,7 +445,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   line-height: 1.4 !important;
   position: relative !important;
   overflow: hidden !important;
-  transition: transform var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease, filter var(--ds-t-0p16) ease !important;
+  transition: transform var(--ds-t-0p16) var(--ds-ease-default), box-shadow var(--ds-t-0p16) var(--ds-ease-default), filter var(--ds-t-0p16) var(--ds-ease-default) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) !important;
@@ -483,7 +483,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   white-space: nowrap !important;
   overflow: visible !important;
   transform: none !important;
-  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+  transition: filter var(--ds-t-0p16) var(--ds-ease-default), box-shadow var(--ds-t-0p16) var(--ds-ease-default) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn span {
   white-space: nowrap !important;
@@ -677,7 +677,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-name-chip,
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-code {
   position: relative !important;
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p3) ease, filter var(--ds-t-0p3) ease !important;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), filter var(--ds-t-0p3) var(--ds-ease-default) !important;
 }
 
 [data-section="raw-materials"] .rm-table-card .table.table.table.table tbody td .rm-name-chip:hover,
@@ -747,11 +747,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   isolation: isolate !important;
   transform-origin: center !important;
   transition:
-    transform var(--ds-t-0p35) cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow var(--ds-t-0p35) ease,
-    border-color var(--ds-t-0p35) ease,
-    filter var(--ds-t-0p35) ease,
-    letter-spacing var(--ds-t-0p35) ease !important;
+    transform var(--ds-t-0p35) var(--ds-ease-soft-out), box-shadow var(--ds-t-0p35) var(--ds-ease-default), border-color var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default), letter-spacing var(--ds-t-0p35) var(--ds-ease-default) !important;
 }
 
 /* اللمعة: طبقة بحجم الشارة، بتمر من أولها لآخرها وتُقصّ بالـ overflow */
@@ -777,7 +773,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 [data-section="raw-materials"] .rm-table-card .rm-name-row > .rm-name-chip:hover::before,
 [data-section="raw-materials"] .rm-table-card .rm-code:hover::before {
   opacity: 1;
-  animation: shineSweep var(--ds-shine-dur) ease-out forwards;
+  animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards;
 }
 
 /* الوقوف: نفس تأثير شارة العملة الأصلي */
@@ -801,7 +797,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::before,
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover::before {
   opacity: 1 !important;
-  animation: shineSweep var(--ds-shine-dur) ease-out forwards !important;
+  animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards !important;
 }
 
 /* و::after (اللمعة القديمة) يفضل ملغي */
@@ -820,7 +816,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip:hover::before,
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-code:hover::before {
   opacity: 1 !important;
-  animation: shineSweep var(--ds-shine-dur) ease-in-out infinite !important;
+  animation: shineSweep var(--ds-shine-dur) var(--ds-ease-in-out) infinite !important;
 }
 
 /* 24) شارات الحالة (متوفر/منخفض/نفد): قصّ صارم — قاعدة عمود التصنيف
@@ -1011,7 +1007,7 @@ background: var(--sc, var(--tbl-c-3b82f6)) !important;
   color: var(--tbl-c-0f172a) !important;
   height: auto !important;
   overflow-wrap: anywhere;
-  transition: background-color var(--ds-t-0p35) ease, color var(--ds-t-0p35) ease !important;
+  transition: background-color var(--ds-t-0p35) var(--ds-ease-default), color var(--ds-t-0p35) var(--ds-ease-default) !important;
 }
 
 :is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td:first-child {
@@ -1196,7 +1192,7 @@ background: var(--sc, var(--tbl-c-3b82f6)) !important;
   white-space: nowrap !important;
   overflow: visible !important;
   transform: none !important;
-  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+  transition: filter var(--ds-t-0p16) var(--ds-ease-default), box-shadow var(--ds-t-0p16) var(--ds-ease-default) !important;
 }
 
 :is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) tbody td .rm-action-btn span {
@@ -1247,7 +1243,7 @@ td:has(> div > .rm-action-btn) .rm-action-btn {
   white-space: nowrap !important;
   overflow: visible !important;
   transform: none !important;
-  transition: filter var(--ds-t-0p16) ease, box-shadow var(--ds-t-0p16) ease !important;
+  transition: filter var(--ds-t-0p16) var(--ds-ease-default), box-shadow var(--ds-t-0p16) var(--ds-ease-default) !important;
 }
 
 td.rm-col-actions .rm-action-btn span,
@@ -1345,7 +1341,7 @@ table tbody td > :is(img, .view-col-thumb) {
 html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th {
   position: relative !important;
   overflow: hidden !important;
-  transition: filter var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease !important;
+  transition: filter var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default) !important;
 }
 html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover {
   filter: brightness(1.15) !important;
@@ -1366,7 +1362,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead 
 }
 html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover::before {
   opacity: 1;
-  animation: shineSweep var(--ds-shine-dur) ease-out forwards;
+  animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards;
 }
 /* إلغاء أي تلوين أو رفع قديم لصف كامل — يبقى أثر الخانة وحدها */
 html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover,
@@ -1838,7 +1834,7 @@ background: var(--sc, var(--prd-c-0d9488));
   height: 100%;
   border-radius: inherit;
   background: var(--prd-c-16a34a);
-  transition: width var(--ds-t-0p3) ease;
+  transition: width var(--ds-t-0p3) var(--ds-ease-default);
 }
 
 .prod-cov[data-tone='warn'] .prod-cov-fill {
@@ -1888,7 +1884,7 @@ background: var(--sc, var(--prd-c-0d9488));
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
-  transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), color var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 
 .prod-seg button:hover:not(:disabled):not([aria-pressed='true']) {
@@ -2481,7 +2477,7 @@ background: var(--sc, var(--prd-c-0d9488));
   height: 148px;
   background: linear-gradient(100deg, var(--packaging-c-f1f5f9) 30%, var(--packaging-c-e2e8f0) 45%, var(--packaging-c-f1f5f9) 60%);
   background-size: 300% 100%;
-  animation: pkgShimmer var(--ds-t-1p5) linear infinite;
+  animation: pkgShimmer var(--ds-t-1p5) var(--ds-ease-linear) infinite;
 }
 
 .pkg-skel-body {
@@ -2496,7 +2492,7 @@ background: var(--sc, var(--prd-c-0d9488));
   border-radius: var(--rad-7);
   background: linear-gradient(100deg, var(--packaging-c-f1f5f9) 30%, var(--packaging-c-e2e8f0) 45%, var(--packaging-c-f1f5f9) 60%);
   background-size: 300% 100%;
-  animation: pkgShimmer var(--ds-t-1p5) linear infinite;
+  animation: pkgShimmer var(--ds-t-1p5) var(--ds-ease-linear) infinite;
 }
 
 .pkg-skel-line.w-60 { width: 60%; }

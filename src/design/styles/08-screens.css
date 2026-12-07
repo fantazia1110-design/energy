@@ -123,10 +123,7 @@
           box-shadow: inset 0 1px 0 var(--flab-rgba-255-255-255-95), 0 20px 44px -36px color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 65%, var(--ds-color-transparent)) !important;
           overflow: hidden;
           transition:
-            transform var(--ds-t-0p55) cubic-bezier(.22,1,.36,1),
-            border-color var(--ds-t-0p35) ease,
-            box-shadow var(--ds-duration-bounce) cubic-bezier(.22,1,.36,1),
-            background var(--ds-t-0p45) ease !important;
+            transform var(--ds-t-0p55) var(--ds-ease-emphasized), border-color var(--ds-t-0p35) var(--ds-ease-default), box-shadow var(--ds-duration-bounce) var(--ds-ease-emphasized), background var(--ds-t-0p45) var(--ds-ease-default) !important;
           will-change: transform;
         }
         [data-section="formula-lab"] .lab-step.is-locked .lab-step-content::before {
@@ -164,7 +161,7 @@
         }
         [data-section="formula-lab"] .lab-step.is-locked .lab-step-content:hover::after,
         [data-section="formula-lab"] .lab-step.is-locked .lab-step-content:focus-within::after {
-          animation: labLockedCardShine var(--ds-shine-dur) cubic-bezier(.22,.61,.36,1);
+          animation: labLockedCardShine var(--ds-shine-dur) var(--ds-ease-smooth);
         }
         [data-section="formula-lab"] .lab-step-locked {
           position: relative;
@@ -198,7 +195,7 @@
           margin-bottom: calc(0.75rem * var(--density));
           perspective: 620px;
           isolation: isolate;
-          transition: transform var(--ds-duration-bounce) cubic-bezier(.22,1,.36,1), filter var(--ds-duration-bounce) ease;
+          transition: transform var(--ds-duration-bounce) var(--ds-ease-emphasized), filter var(--ds-duration-bounce) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-orb-glow {
           position: absolute;
@@ -208,8 +205,8 @@
           background: radial-gradient(circle, color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 38%, var(--ds-color-transparent)), var(--ds-color-transparent) 68%);
           filter: blur(12px);
           opacity: .75;
-          animation: labLockedGlow var(--ds-t-5p2) ease-in-out infinite;
-          transition: filter var(--ds-duration-slow) ease;
+          animation: labLockedGlow var(--ds-t-5p2) var(--ds-ease-in-out) infinite;
+          transition: filter var(--ds-duration-slow) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-orb-tilt {
           position: relative;
@@ -219,7 +216,7 @@
           width: 100%;
           height: 100%;
           transform-style: preserve-3d;
-          animation: labLockedOrbTilt var(--ds-t-4p4) ease-in-out infinite;
+          animation: labLockedOrbTilt var(--ds-t-4p4) var(--ds-ease-in-out) infinite;
           will-change: transform;
         }
         [data-section="formula-lab"] .lab-step-locked-orb-inner {
@@ -237,7 +234,7 @@
             inset 0 2px 3px var(--flab-rgba-255-255-255-65),
             inset 0 -10px 16px var(--flab-rgba-0-0-0-16),
             0 22px 36px -14px color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 85%, var(--ds-color-transparent));
-          transition: transform var(--ds-duration-slow) cubic-bezier(.34,1.56,.64,1), filter var(--ds-t-0p35) ease, box-shadow var(--ds-t-0p35) ease;
+          transition: transform var(--ds-duration-slow) var(--ds-ease-spring), filter var(--ds-t-0p35) var(--ds-ease-default), box-shadow var(--ds-t-0p35) var(--ds-ease-default);
           backface-visibility: hidden;
           will-change: transform;
           overflow: hidden;
@@ -265,18 +262,18 @@
           transform: translateX(-180%) skewX(-18deg);
           opacity: 0;
           pointer-events: none;
-          animation: labLockedIdleShine var(--ds-shine-dur) ease-in-out infinite;
+          animation: labLockedIdleShine var(--ds-shine-dur) var(--ds-ease-in-out) infinite;
         }
         [data-section="formula-lab"] .lab-step-locked:hover .lab-step-locked-orb-inner::after,
         [data-section="formula-lab"] .lab-step-locked:focus .lab-step-locked-orb-inner::after {
           opacity: 1;
-          animation: labLockedShine var(--ds-shine-dur) ease-out forwards;
+          animation: labLockedShine var(--ds-shine-dur) var(--ds-ease-out) forwards;
         }
         [data-section="formula-lab"] .lab-step-locked-orb-inner svg {
           position: relative;
           z-index: 1;
           filter: drop-shadow(0 2px 2px var(--flab-rgba-0-0-0-28));
-          transition: transform var(--ds-t-0p45) cubic-bezier(.34,1.56,.64,1);
+          transition: transform var(--ds-t-0p45) var(--ds-ease-spring);
         }
         [data-section="formula-lab"] .lab-step-locked-orb-lock {
           position: absolute;
@@ -300,7 +297,7 @@
           inset: -5px;
           border-radius: var(--radius-full);
           border: 1.5px solid color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 38%, var(--ds-color-transparent));
-          animation: labLockedLockPulse var(--ds-t-2p8) ease-out infinite;
+          animation: labLockedLockPulse var(--ds-t-2p8) var(--ds-ease-out) infinite;
           pointer-events: none;
         }
         [data-section="formula-lab"] .lab-step-locked-tag {
@@ -318,7 +315,7 @@
           font-size: var(--ds-badge-font-size) !important;
           font-weight: 900;
           box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 55%, var(--ds-color-transparent)), inset 0 1px 0 var(--flab-c-ffffff);
-          transition: transform var(--ds-t-0p3) cubic-bezier(.34,1.56,.64,1), border-color var(--ds-t-0p3) ease, background var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease;
+          transition: transform var(--ds-t-0p3) var(--ds-ease-spring), border-color var(--ds-t-0p3) var(--ds-ease-default), background var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-tag-label {
           color: var(--locked-muted, var(--flab-c-6d28d9));
@@ -362,7 +359,7 @@
           font-weight: 900 !important;
           line-height: 1.5;
           letter-spacing: -.02em;
-          transition: transform var(--ds-t-0p35) cubic-bezier(.22,1,.36,1), color var(--ds-t-0p3) ease, letter-spacing var(--ds-t-0p3) ease, text-shadow var(--ds-t-0p3) ease;
+          transition: transform var(--ds-t-0p35) var(--ds-ease-emphasized), color var(--ds-t-0p3) var(--ds-ease-default), letter-spacing var(--ds-t-0p3) var(--ds-ease-default), text-shadow var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked strong::after {
           content: '';
@@ -376,7 +373,7 @@
           opacity: 0;
           transform: translateX(-50%);
           pointer-events: none;
-          transition: width var(--ds-t-0p38) cubic-bezier(.22,1,.36,1), opacity var(--ds-t-0p3) ease;
+          transition: width var(--ds-t-0p38) var(--ds-ease-emphasized), opacity var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked p {
           color: var(--locked-muted, var(--flab-c-6d28d9)) !important;
@@ -392,7 +389,7 @@
           font-weight: 600 !important;
           line-height: 1.85 !important;
           text-wrap: balance;
-          transition: color var(--ds-t-0p3) ease, transform var(--ds-t-0p3) ease;
+          transition: color var(--ds-t-0p3) var(--ds-ease-default), transform var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-gate {
           display: flex;
@@ -407,7 +404,7 @@
           border: 1.5px solid color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 26%, var(--flab-c-ffffff));
           background: var(--ds-color-white);
           box-shadow: inset 0 1px 0 var(--flab-c-ffffff), 0 14px 28px -28px color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 62%, var(--ds-color-transparent));
-          transition: transform var(--ds-t-0p3) cubic-bezier(.22,1,.36,1), border-color var(--ds-t-0p3) ease, background var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease;
+          transition: transform var(--ds-t-0p3) var(--ds-ease-emphasized), border-color var(--ds-t-0p3) var(--ds-ease-default), background var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-gate-label {
           display: inline-flex;
@@ -423,7 +420,7 @@
           line-height: 1.5;
           letter-spacing: -.01em;
           white-space: nowrap;
-          transition: color var(--ds-t-0p3) ease;
+          transition: color var(--ds-t-0p3) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-gate-label::before {
           content: '';
@@ -460,13 +457,13 @@
           font-weight: 800;
           line-height: 1.45;
           box-shadow: inset 0 1px 0 var(--flab-c-ffffff), 0 6px 12px -12px color-mix(in srgb, var(--locked-main, var(--flab-c-7c3aed)) 70%, var(--ds-color-transparent));
-          transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), border-color var(--ds-t-0p25) ease, background var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease;
+          transition: transform var(--ds-t-0p25) var(--ds-ease-spring), border-color var(--ds-t-0p25) var(--ds-ease-default), background var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-gate-list li svg {
           flex: none;
           color: var(--locked-main, var(--flab-c-7c3aed));
           opacity: .9;
-          transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), opacity var(--ds-t-0p25) ease;
+          transition: transform var(--ds-t-0p25) var(--ds-ease-spring), opacity var(--ds-t-0p25) var(--ds-ease-default);
         }
         [data-section="formula-lab"] .lab-step-locked-gate-list li.is-missing {
           background: var(--flab-c-fee2e2);
@@ -528,7 +525,7 @@
         [data-section="formula-lab"] .lab-step-guide-body li.is-met,
         [data-section="formula-lab"] .lab-step-locked-gate-list li.is-missing,
         [data-section="formula-lab"] .lab-step-locked-gate-list li.is-met {
-          transition: transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease !important;
+          transition: transform var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default) !important;
         }
         [data-section="formula-lab"] .lab-step-guide-body li.is-missing:hover,
         [data-section="formula-lab"] .lab-step-locked-gate-list li.is-missing:hover {
@@ -839,10 +836,10 @@
         [data-section="formula-lab"] .table td:first-child { text-align: right; }
         [data-section="formula-lab"] .lab-pick { transition: var(--ds-fx-fast-ease); }
         [data-section="formula-lab"] .lab-pick:hover { transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))); border-color: var(--sc-88); }
-        [data-section="formula-lab"] .lab-pick-add { transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), filter var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease; }
+        [data-section="formula-lab"] .lab-pick-add { transition: transform var(--ds-t-0p25) var(--ds-ease-spring), filter var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default); }
         [data-section="formula-lab"] .lab-pick-add:hover { transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.05); filter: brightness(1.1); border-color: var(--ds-color-amber-200); }
         /* حُذفت قاعدتان لـ .text-[13px] و .text-[11px]: محدد غير صالح في CSS (كان المتصفح يُسقطه أصلًا). */
-        [data-section="formula-lab"] .lab-pop { animation: labPop var(--ds-duration-slow) ease-out; }
+        [data-section="formula-lab"] .lab-pop { animation: labPop var(--ds-duration-slow) var(--ds-ease-out); }
         @keyframes labPop { from { transform: scale(0.9); opacity: 0.5; } to { transform: scale(1); opacity: 1; } }
 
         /* ===== تفاعلية الصفحة: مرور + ضغط + حركة لكل العناصر ===== */
@@ -890,7 +887,7 @@
         [data-section="formula-lab"] .input { transition: var(--ds-fx-input-pop) !important; }
         [data-section="formula-lab"] .input:hover:not(:focus):not(.lab-gold-input) { transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.01); border-color: var(--ds-color-amber-600) !important; background: var(--ds-color-white) !important; }
         [data-section="formula-lab"] .input:active { transform: translateY(1px) scale(0.99); }
-        [data-section="formula-lab"] .select-trigger { transition: transform var(--ds-t-0p2) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease !important; }
+        [data-section="formula-lab"] .select-trigger { transition: transform var(--ds-t-0p2) var(--ds-ease-spring), box-shadow var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default) !important; }
         [data-section="formula-lab"] .select-trigger:active { transform: translateY(1px) scale(0.99); }
 
         /* ===== تكبير وتوسيع النوافذ المنبثقة ===== */
@@ -907,10 +904,10 @@
         [data-section="formula-lab"] .modal input.lab-pick-search { font-size: var(--fs-r100) !important; min-height: 2.6rem !important; padding: calc(0.5rem * var(--density)) calc(0.9rem * var(--density)) !important; border-radius: calc(0.7rem * var(--ds-popup-radius-scale, 1)) !important; }
         [data-section="formula-lab"] .modal .lab-formula-list { flex: 1 1 auto !important; min-height: 0 !important; max-height: 600px !important; overflow-y: auto !important; }
         [data-section="formula-lab"] .modal .lab-pick { min-width: 0 !important; border-radius: calc(var(--rad-18) * var(--ds-popup-radius-scale, 1)) !important; }
-        [data-section="formula-lab"] .modal .lab-pick-add { transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), filter var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease !important; }
+        [data-section="formula-lab"] .modal .lab-pick-add { transition: transform var(--ds-t-0p25) var(--ds-ease-spring), filter var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default) !important; }
         [data-section="formula-lab"] .modal .lab-pick:hover { border-color: var(--ds-color-amber-600) !important; }
         [data-section="formula-lab"] .modal .lab-pick-add:hover { transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.05) !important; background: var(--ds-flat-amber) !important; color: var(--ds-color-white) !important; border-color: var(--flab-c-ffd867) !important; box-shadow: 0 14px 28px -8px var(--flab-rgba-217-119-6-65), 0 0 0 3px var(--flab-rgba-251-191-36-35) !important; filter: none !important; }
-        [data-section="formula-lab"] .modal-header .btn-icon.btn-ghost { color: var(--ds-color-white) !important; background: var(--flab-rgba-255-255-255-0-16) !important; border: 1.5px solid var(--flab-rgba-255-237-213-0-95) !important; transition: all var(--ds-t-0p2) ease !important; }
+        [data-section="formula-lab"] .modal-header .btn-icon.btn-ghost { color: var(--ds-color-white) !important; background: var(--flab-rgba-255-255-255-0-16) !important; border: 1.5px solid var(--flab-rgba-255-237-213-0-95) !important; transition: all var(--ds-t-0p2) var(--ds-ease-default) !important; }
         [data-section="formula-lab"] .modal-header .btn-icon.btn-ghost svg { color: var(--ds-color-white) !important; background: var(--ds-color-transparent) !important; padding: 0 !important; width: var(--ds-size-22) !important; height: var(--ds-size-22) !important; box-shadow: none !important; }
         [data-section="formula-lab"] .modal-header .btn-icon.btn-ghost:hover { background: var(--ds-color-white) !important; color: var(--ds-color-amber-deep) !important; border-color: var(--ds-color-amber-200) !important; box-shadow: 0 10px 20px -8px var(--flab-rgba-120-53-15-0-6) !important; transform: scale(1.12) rotate(90deg) !important; }
         [data-section="formula-lab"] .modal-header .btn-icon.btn-ghost:hover svg { color: var(--ds-color-amber-deep) !important; }
@@ -1183,11 +1180,11 @@
 
 @keyframes pctWarnIn { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
                           @keyframes pctShine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-                          .pct-warn-card { animation: pctWarnIn var(--ds-t-0p45) cubic-bezier(.22,1,.36,1) both; }
+                          .pct-warn-card { animation: pctWarnIn var(--ds-t-0p45) var(--ds-ease-emphasized) both; }
                           .pct-warn-card:hover { box-shadow: 0 0 18px var(--formulaform-rgba-255-255-255-1), 0 18px 40px -16px var(--formulaform-rgba-185-28-28-85); }
                           .pct-warn-head { position:relative; overflow:hidden; }
-                          .pct-warn-head::before { content:''; position:absolute; inset:0; background:var(--ds-shine-gradient) 200% 0 / 200% 100% no-repeat; opacity:0; transition:opacity var(--ds-t-0p25) ease; pointer-events:none; }
-                          .pct-warn-head:hover::before { opacity:1; animation: pctShine var(--ds-shine-dur) ease-out forwards; }
+                          .pct-warn-head::before { content:''; position:absolute; inset:0; background:var(--ds-shine-gradient) 200% 0 / 200% 100% no-repeat; opacity:0; transition:opacity var(--ds-t-0p25) var(--ds-ease-default); pointer-events:none; }
+                          .pct-warn-head:hover::before { opacity:1; animation: pctShine var(--ds-shine-dur) var(--ds-ease-out) forwards; }
 
 /* ── src/design/screens/formula-detail.css ─────────────────────────────────────────────── */
 /* FormulaDetailView — أنماط .wm-step-badge الموحّدة انتقلت إلى src/design/components.css. */
@@ -1288,7 +1285,7 @@
   border-radius: var(--rad-16);
   background: var(--cfg-c-fff);
   overflow: hidden;
-  transition: border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease;
+  transition: border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default);
 }
 
 .sfg-card:hover {
@@ -1364,7 +1361,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--gap-r25);
-  transition: background var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), color var(--ds-duration-fast) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 
 .sfg-choose:hover { background: var(--cfg-c-fffbeb); transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))); }
@@ -1410,7 +1407,7 @@
   cursor: pointer;
   font-family: inherit;
   color: var(--cfg-c-1e293b);
-  transition: transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease, opacity var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default), border-color var(--ds-duration-fast) var(--ds-ease-default), background var(--ds-duration-fast) var(--ds-ease-default), opacity var(--ds-duration-fast) var(--ds-ease-default);
 }
 
 .sfg-item:hover { transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))); box-shadow: 0 10px 18px -10px var(--cat-c); }
@@ -1775,7 +1772,7 @@
   border: none;
   background: var(--ds-color-transparent);
   box-shadow: none;
-  transition: flex-basis var(--ds-t-0p24) ease, opacity var(--ds-t-0p24) ease;
+  transition: flex-basis var(--ds-t-0p24) var(--ds-ease-default), opacity var(--ds-t-0p24) var(--ds-ease-default);
 }
 .sfg-filter[data-style="10"] .sfg-img {
   width: 56px;

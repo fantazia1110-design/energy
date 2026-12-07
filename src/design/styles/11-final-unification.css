@@ -229,7 +229,7 @@ html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-selec
   background-color: var(--ds-input-bg, var(--p-ffffff)) !important;
   box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-0-85) !important;
   outline: none !important;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+  transition: border-color var(--ds-t-0p18) var(--ds-ease-default), box-shadow var(--ds-t-0p18) var(--ds-ease-default), background-color var(--ds-t-0p18) var(--ds-ease-default) !important;
 }
 /* hover: حدود بلون القسم أوضح + ظل خفيف بلونه */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
@@ -558,7 +558,7 @@ html body :is(.form-actions, .card-footer, .form-footer) :is(.hdr-action-btn, .b
   border-radius: var(--r-card);
   padding: 14px;
   cursor: pointer;
-  transition: box-shadow .18s ease, transform .18s ease;
+  transition: box-shadow var(--ds-t-0p18) var(--ds-ease-default), transform var(--ds-t-0p18) var(--ds-ease-default);
 }
 .rmv-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px var(--p-rgba-15-23-42-45); }
 .rmv-head { display: flex; align-items: flex-start; gap: 10px; }

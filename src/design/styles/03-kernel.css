@@ -182,7 +182,7 @@ a.btn:hover:not(:disabled) {
 .card-body .grid > a,
 .card-body .grid > a:hover {
   color: var(--02typographybuttonscards-c-ffffff) !important;
-  transition: transform var(--ds-t-0p35) ease, box-shadow var(--ds-t-0p35) ease, border var(--ds-t-0p35) ease !important;
+  transition: transform var(--ds-t-0p35) var(--ds-ease-default), box-shadow var(--ds-t-0p35) var(--ds-ease-default), border var(--ds-t-0p35) var(--ds-ease-default) !important;
 }
 
 /* ===== الأزرار المتقدمة ===== */
@@ -418,7 +418,7 @@ a.btn:hover:not(:disabled) {
 .field-3d-icon,
 .modal-head-icon,
 .del-head-icon {
-  transition: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), background-color var(--ds-t-0p3) var(--ds-ease-out);
 }
 
 /* ===== البطاقات المتقدمة ===== */
@@ -539,8 +539,7 @@ a.btn:hover:not(:disabled) {
 
 /* ===== بطاقات سجل الأسعار — تنظيم وتأثيرات وقوف ===== */
 .price-entry {
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p3) ease,
-    border-color var(--ds-t-0p3) ease, background var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), border-color var(--ds-t-0p3) var(--ds-ease-default), background var(--ds-t-0p3) var(--ds-ease-default);
 }
 .price-entry:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
@@ -554,8 +553,7 @@ a.btn:hover:not(:disabled) {
   box-shadow: 0 6px 16px -6px var(--sc, var(--02typographybuttonscards-rgba-59-130-246-0-6));
 }
 .price-entry-icon {
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), background var(--ds-t-0p3) ease,
-    color var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), background var(--ds-t-0p3) var(--ds-ease-default), color var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default);
 }
 
 /* ===== مربعات بيانات اللقطة (سجل التسعير) — ألوان + مرور ووقوف ===== */
@@ -577,8 +575,7 @@ a.btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--sc, var(--02typographybuttonscards-c-d97706)) 40%, var(--pnt-c-ffffff));
   border: 2px solid var(--sc, var(--02typographybuttonscards-c-d97706));
   box-shadow: 0 8px 18px -8px var(--sc, var(--02typographybuttonscards-c-d97706));
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out,
-    filter var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
   will-change: transform, box-shadow;
 }
 .pd-bit:hover {
@@ -677,7 +674,7 @@ a.btn:hover:not(:disabled) {
   cursor: default;
   background: var(--02typographybuttonscards-c-ffffff);
   border: 2px solid var(--02typographybuttonscards-c-fecaca);
-  transition: transform var(--ds-t-0p25) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-spring), box-shadow var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default);
 }
 .rm-delete-card:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.02);
@@ -741,8 +738,7 @@ a.btn:hover:not(:disabled) {
   border: 2px solid var(--border);
   text-align: start;
   cursor: pointer;
-  transition: transform var(--ds-t-0p22) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p22) ease,
-    background var(--ds-t-0p22) ease;
+  transition: transform var(--ds-t-0p22) var(--ds-ease-spring), box-shadow var(--ds-t-0p22) var(--ds-ease-default), background var(--ds-t-0p22) var(--ds-ease-default);
 }
 .rm-restore-choice:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
@@ -755,7 +751,7 @@ a.btn:hover:not(:disabled) {
   border-radius: var(--rad-12);
   display: grid;
   place-items: center;
-  transition: background var(--ds-t-0p22) ease, color var(--ds-t-0p22) ease, transform var(--ds-t-0p25) cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background var(--ds-t-0p22) var(--ds-ease-default), color var(--ds-t-0p22) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-spring);
 }
 .rm-restore-choice:hover .rm-restore-icon {
   transform: scale(1.1);
@@ -806,12 +802,12 @@ a.btn:hover:not(:disabled) {
      معتم بالكامل (بتتحط من Toast.tsx)، فالـblur كان مش ظاهر خالص
      وبيشتغل مع كل إشعار بيظهر. */
   pointer-events: auto;
-  animation: toastIn var(--ds-duration-bounce) cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: toastIn var(--ds-duration-bounce) var(--ds-ease-spring);
   border: 1px solid var(--03toastsbadges-rgba-255-255-255-0-15);
 }
 
 .toast-latest {
-  animation: toastInLatest var(--ds-t-0p55) cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: toastInLatest var(--ds-t-0p55) var(--ds-ease-spring);
 }
 
 @keyframes toastIn {
@@ -866,7 +862,7 @@ a.btn:hover:not(:disabled) {
   cursor: pointer;
   flex-shrink: 0;
   box-shadow: inset 0 1px 0 var(--03toastsbadges-c-ffffff), 0 2px 6px var(--03toastsbadges-rgba-0-0-0-0-22);
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), background-color var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), background-color var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 
 .toast-close:hover {
@@ -887,7 +883,7 @@ a.btn:hover:not(:disabled) {
   height: 4px;
   transform-origin: right;
   animation-name: toastProgress;
-  animation-timing-function: linear;
+  animation-timing-function: var(--ds-ease-linear);
   animation-fill-mode: forwards;
   border-radius: 0 0 var(--r-base-16) var(--r-base-16);
 }
@@ -932,7 +928,7 @@ a.btn:hover:not(:disabled) {
   background: linear-gradient(100deg, var(--ds-color-transparent) 20%, var(--03toastsbadges-rgba-255-255-255-0-55) 50%, var(--ds-color-transparent) 80%);
   transform: rotate(0deg) translateX(-30%);
   opacity: 0;
-  transition: opacity var(--ds-t-0p3) ease, transform var(--ds-duration-bounce) cubic-bezier(0.34, 1.2, 0.64, 1);
+  transition: opacity var(--ds-t-0p3) var(--ds-ease-default), transform var(--ds-duration-bounce) var(--ds-ease-spring-weak);
 }
 /* توهج خلفي بلون الزر */
 .rm-action-btn::after {
@@ -942,7 +938,7 @@ a.btn:hover:not(:disabled) {
   border-radius: inherit;
   background: radial-gradient(120% 120% at 50% 0%, var(--03toastsbadges-rgba-255-255-255-0-35), var(--03toastsbadges-rgba-255-255-255-0) 60%);
   opacity: 0;
-  transition: opacity var(--ds-t-0p35) ease;
+  transition: opacity var(--ds-t-0p35) var(--ds-ease-default);
   pointer-events: none;
 }
 .rm-action-btn:hover {
@@ -971,7 +967,7 @@ a.btn:hover:not(:disabled) {
   transform: translateY(1px) scale(0.96) rotate(0deg);
   filter: none;
   box-shadow: inset 0 3px 8px -2px var(--03toastsbadges-c-1e293b);
-  transition: transform var(--ds-t-0p12) ease, box-shadow var(--ds-t-0p12) ease;
+  transition: transform var(--ds-t-0p12) var(--ds-ease-default), box-shadow var(--ds-t-0p12) var(--ds-ease-default);
 }
 /* التأثير التحضيري للتوقّف (ما قبل اللمس) */
 .rm-action-btn:focus-visible {
@@ -1157,7 +1153,7 @@ a.btn:hover:not(:disabled) {
   right: 0;
   top: 0;
   z-index: 40;
-  transition: transform var(--transition-slow), width var(--ds-t-0p3) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--transition-slow), width var(--ds-t-0p3) var(--ds-ease-standard);
   /* عمود مرن: الهيدر ثابت، القائمة تتمدد وتُمرَّر، والتذييل ملتصق بالأسفل */
   display: flex;
   flex-direction: column;
@@ -1202,7 +1198,7 @@ a.btn:hover:not(:disabled) {
   width: 200%;
   height: 200%;
   background: radial-gradient(circle, var(--04tablesstatsshell-rgba-255-255-255-0-1) 0%, var(--ds-color-transparent) 50%);
-  animation: pulse-slow var(--ds-t-4) ease-in-out infinite;
+  animation: pulse-slow var(--ds-t-4) var(--ds-ease-in-out) infinite;
 }
 
 @keyframes pulse-slow {
@@ -1219,7 +1215,7 @@ a.btn:hover:not(:disabled) {
   color: var(--04tablesstatsshell-c-334155);
   font-size: var(--fs-r95);
   font-weight: 700;
-  transition: opacity var(--ds-t-0p25) ease, transform var(--ds-t-0p25) ease, color var(--ds-t-0p25) ease, background-color var(--ds-t-0p25) ease, background-image var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, border-radius var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease, text-shadow var(--ds-t-0p25) ease;
+  transition: opacity var(--ds-t-0p25) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-default), color var(--ds-t-0p25) var(--ds-ease-default), background-color var(--ds-t-0p25) var(--ds-ease-default), background-image var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), border-radius var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default), filter var(--ds-t-0p25) var(--ds-ease-default), text-shadow var(--ds-t-0p25) var(--ds-ease-default);
   cursor: pointer;
   position: relative;
   overflow: hidden;
@@ -1477,7 +1473,7 @@ a.btn:hover:not(:disabled) {
     inset 0 2px 3px var(--05overlayscards-rgba-255-255-255-0-95),
     inset 0 -3px 6px color-mix(in srgb, var(--sc, var(--05overlayscards-c-2563eb)) 28%, var(--ds-color-transparent)),
     0 8px 16px -6px var(--05overlayscards-rgba-0-0-0-0-5);
-  transition: background-color var(--ds-t-0p35) ease, filter var(--ds-t-0p35) ease;
+  transition: background-color var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default);
 }
 .modal-title .modal-head-icon svg {
   width: 1.35rem;
@@ -1647,8 +1643,8 @@ a.btn:hover:not(:disabled) {
   to { transform: scale(1); opacity: 1; }
 }
 
-.animate-slide-up { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1); }
-.animate-scale-in { animation: scale-in var(--ds-t-0p35) cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.animate-slide-up { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth); }
+.animate-scale-in { animation: scale-in var(--ds-t-0p35) var(--ds-ease-back); }
 
 /* تأخير الأنيميشن للعناصر المتعددة */
 
@@ -1661,7 +1657,7 @@ a.btn:hover:not(:disabled) {
 .empty-state {
   text-align: center;
   padding: calc(5rem * var(--density)) calc(2rem * var(--density));
-  animation: bounce-in var(--ds-duration-bounce) ease-out;
+  animation: bounce-in var(--ds-duration-bounce) var(--ds-ease-out);
 }
 
 .empty-state-icon {
@@ -1680,8 +1676,8 @@ a.btn:hover:not(:disabled) {
     0 10px 18px -10px color-mix(in srgb, var(--sc, var(--06statesutilities-c-3b82f6)) 55%, var(--ds-color-transparent)),
     inset 0 2px 3px var(--06statesutilities-rgba-255-255-255-0-6),
     inset 0 -8px 14px var(--06statesutilities-rgba-0-0-0-0-22);
-  animation: emptyFloat var(--ds-t-3p4) ease-in-out infinite;
-  transition: scale var(--ds-t-0p3) ease-out;
+  animation: emptyFloat var(--ds-t-3p4) var(--ds-ease-in-out) infinite;
+  transition: scale var(--ds-t-0p3) var(--ds-ease-out);
 }
 /* لمعة بتلف باستمرار على الشريحة */
 .empty-state-icon::after {
@@ -1751,7 +1747,7 @@ a.btn:hover:not(:disabled) {
   align-items: flex-start;
   gap: var(--gap-r100);
   font-weight: 600;
-  animation: slide-in-right var(--ds-t-0p3) ease-out;
+  animation: slide-in-right var(--ds-t-0p3) var(--ds-ease-out);
   box-shadow: var(--shadow);
 }
 
@@ -1784,7 +1780,7 @@ a.btn:hover:not(:disabled) {
   border: 4px solid var(--border);
   border-top-color: var(--primary);
   border-radius: var(--radius-full);
-  animation: spin var(--ds-t-0p8) linear infinite;
+  animation: spin var(--ds-t-0p8) var(--ds-ease-linear) infinite;
 }
 
 @keyframes spin {
@@ -1846,7 +1842,7 @@ a.btn:hover:not(:disabled) {
   background: var(--06statesutilities-rgba-4-7-22-0-6);
   backdrop-filter: blur(2px);
   z-index: 39;
-  animation: fade-in var(--ds-t-0p2) ease-out;
+  animation: fade-in var(--ds-t-0p2) var(--ds-ease-out);
 }
 
 /* ============================================================
@@ -2032,7 +2028,7 @@ a.btn:hover:not(:disabled) {
    .page-header من غير ما نلمسها. */
 .page-header > *,
 .page-header .page-header-actions > * {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
 }
 .page-header > *:first-child { animation-delay: 0.05s !important; }
 .page-header > *:last-child:not(.page-header-actions) { animation-delay: 0.12s !important; }
@@ -2051,7 +2047,7 @@ a.btn:hover:not(:disabled) {
      بتاخد نفس التأثير تلقائيًا من الكيفريم الموحّد. */
 .main-content tbody tr,
 .main-content .rm-action-btn {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
 }
 .main-content tbody tr:nth-child(1) { animation-delay: 0.1s !important; }
 .main-content tbody tr:nth-child(2) { animation-delay: 0.17s !important; }
@@ -2068,11 +2064,11 @@ a.btn:hover:not(:disabled) {
    (الكاردات اللي ليها تأخير inline خايدة، والكاردات جوه المودالات محطوطة على
    document.body فمشمولاش عشان مش تحت .main-content.) */
 .page-title:not(.page-header .page-title) {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
   animation-delay: 0.05s !important;
 }
 .main-content .card {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
 }
 
 /* ===== قالب دخول «التكلفة وتسعير الطلبية» في معمل التركيبات — نفس تأثير باقي الصفحة =====
@@ -2083,17 +2079,17 @@ a.btn:hover:not(:disabled) {
 
 /* كارت تكاليف التشغيل يُدخل كوحدة واحدة */
 .main-content .op-main {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
   animation-delay: 0.35s !important;
 }
 /* أي كارت تكلفة عام (costtbl) — نفس الدخول */
 .main-content .costtbl {
-  animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards;
   animation-delay: 0.35s !important;
 }
 
 /* كروت التسعير بالترتيب: تسعير المنتج ← شريط النتيجة ← المخرجات ← ملخص الطلبية */
-.main-content .pp-stack > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-stack > * { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; }
 .main-content .pp-stack > *:nth-child(1) { animation-delay: 0.55s !important; }
 .main-content .pp-stack > *:nth-child(2) { animation-delay: 0.63s !important; }
 .main-content .pp-stack > *:nth-child(3) { animation-delay: 0.71s !important; }
@@ -2106,7 +2102,7 @@ a.btn:hover:not(:disabled) {
 .main-content .pp-stack tbody tr { animation-delay: 0.9s !important; }
 
 /* بنود التشغيل (كل بند مربع) — بتظهر بتتابع عادي زي صفوف الجداول */
-.main-content .op-items-grid > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .op-items-grid > * { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; }
 .main-content .op-items-grid > *:nth-child(1) { animation-delay: 0.42s !important; }
 .main-content .op-items-grid > *:nth-child(2) { animation-delay: 0.48s !important; }
 .main-content .op-items-grid > *:nth-child(3) { animation-delay: 0.54s !important; }
@@ -2116,7 +2112,7 @@ a.btn:hover:not(:disabled) {
 .main-content .op-items-grid > *:nth-child(n+7) { animation-delay: 0.78s !important; }
 
 /* مربعات إحصائيات الفئات بعد بنود التشغيل */
-.main-content .op-stats-grid > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .op-stats-grid > * { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; }
 .main-content .op-stats-grid > *:nth-child(1) { animation-delay: 0.9s !important; }
 .main-content .op-stats-grid > *:nth-child(2) { animation-delay: 0.96s !important; }
 .main-content .op-stats-grid > *:nth-child(3) { animation-delay: 1.02s !important; }
@@ -2125,10 +2121,10 @@ a.btn:hover:not(:disabled) {
 .main-content .op-stats-grid > *:nth-child(n+6) { animation-delay: 1.2s !important; }
 
 /* شريط إجمالي التكاليف التشغيلية */
-.main-content .op-total-card { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; animation-delay: 1.3s !important; }
+.main-content .op-total-card { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; animation-delay: 1.3s !important; }
 
 /* أرقام شريط نتيجة التسعير — بتتابع مع شريط النتيجة */
-.main-content .pp-res-grp-tiles > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-res-grp-tiles > * { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; }
 .main-content .pp-res-grp-tiles > *:nth-child(1) { animation-delay: 0.68s !important; }
 .main-content .pp-res-grp-tiles > *:nth-child(2) { animation-delay: 0.74s !important; }
 .main-content .pp-res-grp-tiles > *:nth-child(3) { animation-delay: 0.8s !important; }
@@ -2136,7 +2132,7 @@ a.btn:hover:not(:disabled) {
 .main-content .pp-res-grp-tiles > *:nth-child(n+5) { animation-delay: 0.9s !important; }
 
 /* صفوف شريط توزيع التكلفة (المواد + تكاليف التشغيل) — بتتابع مع كارت ملخص الطلبية */
-.main-content .pp-dist-grp > * { animation: slide-up var(--ds-duration-bounce) cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.main-content .pp-dist-grp > * { animation: slide-up var(--ds-duration-bounce) var(--ds-ease-smooth) backwards; }
 .main-content .pp-dist-grp > *:nth-child(1) { animation-delay: 0.85s !important; }
 .main-content .pp-dist-grp > *:nth-child(2) { animation-delay: 0.91s !important; }
 .main-content .pp-dist-grp > *:nth-child(3) { animation-delay: 0.97s !important; }
@@ -2277,7 +2273,7 @@ a.btn:hover:not(:disabled) {
   border-radius: calc(0.6rem * var(--ds-radius-scale, 1));
   box-shadow: 0 2px 6px -1px var(--p-rgba-15-23-42-0-25);
   flex-shrink: 0;
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out);
 }
 
 .page-header-filters-btn:hover svg {
@@ -2536,12 +2532,12 @@ a.btn:hover:not(:disabled) {
 .table td .font-medium{font-size:var(--fs-r100)!important;font-weight:900!important}
 .table td .text-xs{font-style:italic!important}
 .table td .flex.items-center.gap-2{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:var(--gap-r40)!important}
-.table td a.btn,.table td button.btn{display:inline-flex!important;align-items:center!important;gap:var(--gap-r35)!important;padding: calc(.42rem * var(--density)) calc(.8rem * var(--density)) !important;border-radius: calc(.55rem * var(--ds-radius-scale, 1)) !important;font-size:var(--fs-r78)!important;font-weight:800!important;border:1.5px solid var(--p-e2e8f0)!important;background:var(--p-f8fafc)!important;color:var(--p-334155)!important;overflow:hidden!important;position:relative!important;transition:transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, color var(--ds-t-0p3) ease-out!important}
+.table td a.btn,.table td button.btn{display:inline-flex!important;align-items:center!important;gap:var(--gap-r35)!important;padding: calc(.42rem * var(--density)) calc(.8rem * var(--density)) !important;border-radius: calc(.55rem * var(--ds-radius-scale, 1)) !important;font-size:var(--fs-r78)!important;font-weight:800!important;border:1.5px solid var(--p-e2e8f0)!important;background:var(--p-f8fafc)!important;color:var(--p-334155)!important;overflow:hidden!important;position:relative!important;transition:transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), background-color var(--ds-t-0p3) var(--ds-ease-out), color var(--ds-t-0p3) var(--ds-ease-out)!important}
 .table td a.btn:hover,.table td button.btn:hover{transform:translateY(calc(-4px * var(--ds-hover-lift-scale, 1)))!important;box-shadow:0 8px 16px -4px var(--p-rgba-15-23-42-0-4)!important;border-color:currentColor!important}
 .table td a.btn::after,.table td button.btn::after{content:attr(title)!important;position:static!important;inset:auto!important;opacity:1!important;background:none!important;color:inherit!important;display:inline!important;white-space:nowrap!important;transform:none!important;width:auto!important;height:auto!important}
 .table td a.btn::before,.table td button.btn::before{content:''!important;position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;background:var(--ds-shine-gradient)!important;pointer-events:none!important;display:none!important}
-.table td a.btn:hover::before,.table td button.btn:hover::before{display:block!important;animation:shineSweep var(--ds-shine-dur) ease-out forwards!important}
-.table td a.btn svg,.table td button.btn svg{width:var(--ds-size-16) !important;height:var(--ds-size-16) !important;padding:0!important;box-sizing:content-box!important;flex:none!important;background:var(--ds-color-transparent)!important;border-radius:0!important;color:inherit!important;box-shadow:none!important;filter:none!important;transition:transform var(--ds-t-0p3) ease-out!important}
+.table td a.btn:hover::before,.table td button.btn:hover::before{display:block!important;animation:shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards!important}
+.table td a.btn svg,.table td button.btn svg{width:var(--ds-size-16) !important;height:var(--ds-size-16) !important;padding:0!important;box-sizing:content-box!important;flex:none!important;background:var(--ds-color-transparent)!important;border-radius:0!important;color:inherit!important;box-shadow:none!important;filter:none!important;transition:transform var(--ds-t-0p3) var(--ds-ease-out)!important}
 .table td a.btn:hover svg,.table td button.btn:hover svg{transform:scale(1.1) rotate(6deg)!important}
 .table td .gap-2>*:nth-child(1):hover:not(.rm-action-btn){background:var(--p-0369a1)!important;border-color:var(--p-0369a1)!important;color:var(--p-fff)!important}
 .table td .gap-2>*:nth-child(2):hover:not(.rm-action-btn){background:var(--p-047857)!important;border-color:var(--p-047857)!important;color:var(--p-fff)!important}
@@ -2595,7 +2591,7 @@ a.btn:hover:not(:disabled) {
 }
 
 .animate-product-float {
-  animation: productFloat var(--ds-t-4) ease-in-out infinite;
+  animation: productFloat var(--ds-t-4) var(--ds-ease-in-out) infinite;
 }
 .animate-product-float:hover {
   animation-play-state: paused;
@@ -2776,7 +2772,7 @@ a.btn:hover:not(:disabled) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  transition: filter var(--ds-t-0p35) ease;
+  transition: filter var(--ds-t-0p35) var(--ds-ease-default);
 }
 .modal-overlay[data-tone="dark"] .modal-header::after,
 .modal-overlay[data-tone="danger"] .modal-header::after {
@@ -2855,7 +2851,7 @@ a.btn:hover:not(:disabled) {
   font-size: var(--fs-r95);
   color: var(--text-primary);
   cursor: pointer;
-  transition: border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, background var(--ds-t-0p2) ease;
+  transition: border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), background var(--ds-t-0p2) var(--ds-ease-default);
 }
 .select-trigger:hover,
 .select-trigger:focus {
@@ -2992,7 +2988,7 @@ textarea.lab-gold-input:focus-visible {
 /* قوائم الصفوف — الوقوف توهج موف صافي بدون أي عناصر بيضاء */
 [data-section="formula-lab"] .group\/row .select-trigger,
 [data-section="formulas"] .group\/row .select-trigger {
-  transition: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p35) ease, border-color var(--ds-t-0p35) ease, background-color var(--ds-t-0p35) ease !important;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p35) var(--ds-ease-default), border-color var(--ds-t-0p35) var(--ds-ease-default), background-color var(--ds-t-0p35) var(--ds-ease-default) !important;
 }
 /* خلايا اسم الخامة والوحدة — ممنوع أي مربع/هالة/حلقة خلف المربع عند الوقوف */
 [data-section="formula-lab"] .ing-pick-cell,
@@ -3188,7 +3184,7 @@ textarea.lab-gold-input:focus-visible {
   font-size: var(--fs-r95);
   color: var(--text-primary);
   cursor: pointer;
-  transition: background var(--ds-t-0p15) ease, color var(--ds-t-0p15) ease, transform var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+  transition: background var(--ds-t-0p15) var(--ds-ease-default), color var(--ds-t-0p15) var(--ds-ease-default), transform var(--ds-t-0p15) var(--ds-ease-default), box-shadow var(--ds-t-0p15) var(--ds-ease-default);
 }
 .select-option:hover {
   background: var(--sc-soft);
@@ -3228,7 +3224,7 @@ textarea.lab-gold-input:focus-visible {
   background: var(--ds-color-transparent);
   color: var(--text-muted, var(--fdd-c-64748b));
   cursor: pointer;
-  transition: background var(--ds-t-0p15) ease, color var(--ds-t-0p15) ease, transform var(--ds-t-0p15) ease, border-color var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+  transition: background var(--ds-t-0p15) var(--ds-ease-default), color var(--ds-t-0p15) var(--ds-ease-default), transform var(--ds-t-0p15) var(--ds-ease-default), border-color var(--ds-t-0p15) var(--ds-ease-default), box-shadow var(--ds-t-0p15) var(--ds-ease-default);
 }
 .action-menu-trigger:hover,
 .action-menu-trigger[aria-expanded="true"] {
@@ -3278,7 +3274,7 @@ textarea.lab-gold-input:focus-visible {
   font-size: var(--fs-r90) !important;
   font-weight: 700 !important;
   line-height: 1.6 !important;
-  transition: background var(--ds-t-0p15) ease, border-color var(--ds-t-0p15) ease;
+  transition: background var(--ds-t-0p15) var(--ds-ease-default), border-color var(--ds-t-0p15) var(--ds-ease-default);
 }
 .select-search-input::placeholder {
   font-weight: 600 !important;
@@ -3573,7 +3569,7 @@ textarea.lab-gold-input:focus-visible {
   box-shadow:
     0 4px 12px -5px color-mix(in srgb, var(--stat-t, var(--sf-c-334155)) 65%, var(--ds-color-transparent)),
     inset 0 1px 0 var(--sf-rgba-255-255-255-0-32);
-  transition: transform var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease, border-color var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default), border-color var(--ds-t-0p3) var(--ds-ease-default);
 }
 /* حافة فاتحة على جهة البداية — بتدي إحساس بالحواف على اللون الملوّن */
 .sup-stat::before {
@@ -3806,7 +3802,7 @@ textarea.lab-gold-input:focus-visible {
     inset 0 1px 0 var(--sf-rgba-255-255-255-0-7),
     inset 0 12px 24px -16px color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 70%, var(--ds-color-transparent)),
     0 16px 40px -18px color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 62%, var(--ds-color-transparent));
-  transition: transform var(--ds-t-0p35) cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow var(--ds-t-0p35) ease, border-color var(--ds-t-0p35) ease, background var(--ds-t-0p35) ease;
+  transition: transform var(--ds-t-0p35) var(--ds-ease-soft-out), box-shadow var(--ds-t-0p35) var(--ds-ease-default), border-color var(--ds-t-0p35) var(--ds-ease-default), background var(--ds-t-0p35) var(--ds-ease-default);
 }
 /* شريط علوي ملوّن بحليات ناعمة + توهّج */
 [data-section="formulas"] .calc-card::before {
@@ -3868,7 +3864,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
     0 5px 14px -6px color-mix(in srgb, var(--chip-bg, var(--sc, var(--sf-c-7c3aed))) 65%, var(--ds-color-transparent));
   overflow: hidden;
   isolation: isolate;
-  transition: transform var(--ds-t-0p35) cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow var(--ds-t-0p35) ease, filter var(--ds-t-0p35) ease;
+  transition: transform var(--ds-t-0p35) var(--ds-ease-soft-out), box-shadow var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default);
 }
 [data-section="formulas"] .calc-badge::after {
   content: '';
@@ -3941,7 +3937,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   50% { transform: translateY(-10px); }
 }
 .animate-float {
-  animation: floatY var(--ds-t-5) ease-in-out infinite;
+  animation: floatY var(--ds-t-5) var(--ds-ease-in-out) infinite;
 }
 .animate-float:hover {
   animation-play-state: paused;
@@ -3954,7 +3950,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   50% { transform: translateY(-8px) rotate(-10deg) scale(1.18); }
 }
 .animate-warn {
-  animation: warnBounce var(--ds-t-1p1) ease-in-out infinite;
+  animation: warnBounce var(--ds-t-1p1) var(--ds-ease-in-out) infinite;
 }
 
 /* لمبة النصائح المنورة: حركة نابضة + توهج ذهبي */
@@ -3963,7 +3959,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   50% { filter: drop-shadow(0 0 16px var(--sf-rgba-250-204-21-0-95)); }
 }
 .animate-tip {
-  animation: warnBounce var(--ds-t-1p1) ease-in-out infinite, tipGlow var(--ds-t-1p1) ease-in-out infinite;
+  animation: warnBounce var(--ds-t-1p1) var(--ds-ease-in-out) infinite, tipGlow var(--ds-t-1p1) var(--ds-ease-in-out) infinite;
 }
 
 /* ===== كروت التحذيرات والنصائح (قسم التركيبات) — ألوان صلبة ===== */
@@ -4137,7 +4133,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
 [data-section="raw-materials"] .rm-table-card .table tbody tr {
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
-  transition: transform var(--ds-t-0p35) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p35) ease, background-color var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p35) var(--ds-ease-spring), box-shadow var(--ds-t-0p35) var(--ds-ease-default), background-color var(--ds-t-0p3) var(--ds-ease-default);
 }
 [data-section="raw-materials"] .rm-table-card .table td {
   background: var(--rml-c-ffffff) !important;
@@ -4148,7 +4144,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   font-size: var(--fs-r100) !important;
   font-weight: 800 !important;
   color: var(--rml-c-0f172a) !important;
-  transition: background-color var(--ds-t-0p35) ease, color var(--ds-t-0p35) ease;
+  transition: background-color var(--ds-t-0p35) var(--ds-ease-default), color var(--ds-t-0p35) var(--ds-ease-default);
 }
 [data-section="raw-materials"] .rm-table-card .table tbody tr:nth-child(even) td {
   background: var(--rml-c-fafbfd) !important;
@@ -4167,7 +4163,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
 /* حركة الصف عند الوقوف: انزلاق ناعم + توهّج سفلي ملوّن يلتف حول حواف الصف (بدل الحد السفلي الصلب) */
 [data-section="raw-materials"] .rm-table-card .rm-row {
   position: relative;
-  transition: transform var(--ds-t-0p35) cubic-bezier(0.22,1,0.36,1), box-shadow var(--ds-t-0p35) ease !important;
+  transition: transform var(--ds-t-0p35) var(--ds-ease-emphasized), box-shadow var(--ds-t-0p35) var(--ds-ease-default) !important;
 }
 
 /* رقم الترتيب: دائرة كود زرقاء أنيقة */
@@ -4186,7 +4182,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   letter-spacing: 0.05em;
   white-space: nowrap;
   box-shadow: 0 3px 8px -3px var(--rml-rgba-37-99-235-0-55), inset 0 1px 0 var(--rml-rgba-255-255-255-0-35) !important;
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34,1.56,0.64,1), box-shadow var(--ds-duration-normal) ease, background var(--ds-duration-normal) ease, color var(--ds-duration-normal) ease, border-color var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring), box-shadow var(--ds-duration-normal) var(--ds-ease-default), background var(--ds-duration-normal) var(--ds-ease-default), color var(--ds-duration-normal) var(--ds-ease-default), border-color var(--ds-duration-normal) var(--ds-ease-default);
   cursor: default;
   font-variant-numeric: tabular-nums;
 }
@@ -4205,7 +4201,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   letter-spacing: 0.05em;
   white-space: nowrap;
   box-shadow: 0 3px 8px -3px var(--rml-rgba-37-99-235-0-55), inset 0 1px 0 var(--rml-rgba-255-255-255-0-35) !important;
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34,1.56,0.64,1), box-shadow var(--ds-duration-normal) ease, background var(--ds-duration-normal) ease, color var(--ds-duration-normal) ease, border-color var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring), box-shadow var(--ds-duration-normal) var(--ds-ease-default), background var(--ds-duration-normal) var(--ds-ease-default), color var(--ds-duration-normal) var(--ds-ease-default), border-color var(--ds-duration-normal) var(--ds-ease-default);
   cursor: default;
   font-variant-numeric: tabular-nums;
 }
@@ -4356,7 +4352,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   padding: calc(0.15rem * var(--density)) calc(0.5rem * var(--density));
   border-radius: calc(0.4rem * var(--ds-radius-scale, 1));
   background: var(--rml-c-eff6ff);
-  transition: color var(--ds-t-0p25) ease, background var(--ds-t-0p25) ease, transform var(--ds-t-0p25) ease;
+  transition: color var(--ds-t-0p25) var(--ds-ease-default), background var(--ds-t-0p25) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-default);
 }
 /* غلاف شفاف يحمل UnitBadge للكمية */
 [data-section="raw-materials"] .rm-price-card:hover,
@@ -4375,7 +4371,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   background: var(--ds-color-transparent);
   color: inherit;
   border: none;
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34,1.56,0.64,1);
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring);
 }
 [data-section="raw-materials"] .rm-unit-pill:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.08);
@@ -4398,7 +4394,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
 /* شارة حالة المادة — وقوف مستقل */
 [data-section="raw-materials"] .rm-table-card td span[style*="9999px"]:not(.rm-qty-chip) {
   display: inline-flex !important;
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34,1.56,0.64,1), box-shadow var(--ds-t-0p3) ease, filter var(--ds-t-0p3) ease !important;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), filter var(--ds-t-0p3) var(--ds-ease-default) !important;
 }
 [data-section="raw-materials"] .rm-table-card td span[style*="9999px"]:not(.rm-qty-chip):hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.08) !important;
@@ -4468,7 +4464,7 @@ input[type="number"] {
 /* شارات الحالة — وقوف مستقل */
 .rm-table-card td span[style*="9999px"] {
   display: inline-flex;
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34,1.56,0.64,1), box-shadow var(--ds-t-0p3) ease, filter var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), filter var(--ds-t-0p3) var(--ds-ease-default);
 }
 /* شارة الكود — لون القسم الصلب، تنقلب بيضاء عند الوقوف */
 .rm-table-card .table td .font-mono {
@@ -4484,7 +4480,7 @@ input[type="number"] {
   letter-spacing: 0.05em;
   white-space: nowrap;
   box-shadow: 0 3px 8px -3px var(--sc, var(--rml-c-3b82f6)), inset 0 1px 0 var(--rml-rgba-255-255-255-0-35);
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34,1.56,0.64,1), box-shadow var(--ds-duration-normal) ease, background var(--ds-duration-normal) ease, color var(--ds-duration-normal) ease, border-color var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring), box-shadow var(--ds-duration-normal) var(--ds-ease-default), background var(--ds-duration-normal) var(--ds-ease-default), color var(--ds-duration-normal) var(--ds-ease-default), border-color var(--ds-duration-normal) var(--ds-ease-default);
   cursor: default;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
@@ -4595,7 +4591,7 @@ input[type="number"] {
   filter: none !important;
   padding: calc(.4rem * var(--density)) calc(.55rem * var(--density));
   font-size: var(--fs-r105);
-  transition: border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease !important;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-default), background var(--ds-duration-fast) var(--ds-ease-default) !important;
 }
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .op-white-field:hover {
   background: linear-gradient(145deg, var(--rml-c-fde68a) 0%, var(--rml-c-fcd34d) 100%) !important;
@@ -4703,7 +4699,7 @@ input[type="number"] {
   background: var(--tone-9);
   border: 1.5px solid var(--rml-c-ffd867);
   box-shadow: inset 0 1px 0 var(--rml-rgba-255-255-255-0-55);
-  transition: background var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+  transition: background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default);
 }
 .frm-card:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -4997,7 +4993,7 @@ input[type="number"] {
   color: var(--prc-c-ffffff);
   background: var(--ds-color-transparent);
   text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45);
-  transition: background-color var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-default), color var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 .box-switch button:hover {
   background: var(--prc-rgba-255-255-255-0-22);
@@ -5070,7 +5066,7 @@ input[type="number"] {
   border: 1.5px solid var(--pp-line, var(--ds-color-amber-600)55);
   background: var(--prc-c-ffffff);
   box-shadow: 0 6px 16px -12px var(--pp-shadow, var(--prc-rgba-120-53-15-6));
-  transition: transform var(--ds-t-0p26) ease, box-shadow var(--ds-t-0p26) ease;
+  transition: transform var(--ds-t-0p26) var(--ds-ease-default), box-shadow var(--ds-t-0p26) var(--ds-ease-default);
 }
 .pp-run-table:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
@@ -5108,7 +5104,7 @@ input[type="number"] {
   font-weight: 800;
   font-size: var(--fs-r88);
   color: var(--pp-ink, var(--prc-c-3f2d10));
-  transition: background var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-run-head,
 .pp-run-row,
@@ -5257,7 +5253,7 @@ input[type="number"] {
   border: 2px solid var(--prc-c-15803d);
   color: var(--prc-c-ffffff);
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-35), 0 10px 22px -14px var(--prc-rgba-21-128-61-9);
-  transition: box-shadow var(--ds-duration-normal) ease, transform var(--ds-duration-normal) ease;
+  transition: box-shadow var(--ds-duration-normal) var(--ds-ease-default), transform var(--ds-duration-normal) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-sugg-panel:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -5299,7 +5295,7 @@ input[type="number"] {
   white-space: nowrap;
   text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-4);
   box-shadow: 0 5px 12px -5px var(--prc-rgba-0-60-30-9);
-  transition: transform var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default);
 }
 .pp-sugg-toggle {
   margin-inline-start: auto;
@@ -5408,7 +5404,7 @@ input[type="number"] {
   text-shadow: 0 1px 3px var(--prc-rgba-120-53-15-9);
   z-index: 2;
   pointer-events: none;
-  transition: transform var(--ds-t-0p25) cubic-bezier(.34, 1.56, .64, 1), text-shadow var(--ds-t-0p25) ease;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-spring), text-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-sugg-btn.pp-sugg-best:hover::after {
   transform: scale(1.35) rotate(12deg);
@@ -5464,7 +5460,7 @@ input[type="number"] {
   white-space: nowrap;
   text-shadow: 0 1px 2px var(--prc-rgba-120-53-15-0-45) !important;
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55), 0 4px 10px -5px var(--prc-rgba-120-53-15-0-8);
-  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-hint-unit:hover {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
@@ -5484,7 +5480,7 @@ input[type="number"] {
   white-space: nowrap;
   cursor: default;
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55), 0 4px 10px -5px var(--prc-rgba-120-53-15-0-8);
-  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-label .pp-hint:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04) !important;
@@ -5507,7 +5503,7 @@ input[type="number"] {
   font-weight: 900;
   text-shadow: 0 1px 2px var(--prc-rgba-0-0-0-0-35);
   cursor: pointer;
-  transition: filter var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease;
+  transition: filter var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-auto-btn:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
@@ -5518,7 +5514,7 @@ input[type="number"] {
 /* مربعات ملخص الطلبية عند الخسارة: أحمر مع تأثير وقوف واضح */
 /* ===== شارة نطاق الأرقام: لون كل جدول + hover ===== */
 .pp-scope {
-  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .pp-scope:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04);
@@ -5565,7 +5561,7 @@ input[type="number"] {
   background: linear-gradient(145deg, var(--prc-c-fcd34d), var(--ds-color-amber-600));
   border: 1.5px solid var(--prc-rgba-255-255-255-0-7);
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-55);
-  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .op-mini-chip:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.04);
@@ -5590,7 +5586,7 @@ input[type="number"] {
 }
 /* كارت الإجمالي — رفع وظلمة عند الوقوف */
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .op-total-card {
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow var(--ds-duration-normal) ease, filter var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring-soft), box-shadow var(--ds-duration-normal) var(--ds-ease-default), filter var(--ds-duration-normal) var(--ds-ease-default);
 }
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .op-total-card:hover {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
@@ -5612,7 +5608,7 @@ input[type="number"] {
 }
 /* شبكة إحصائيات الفئات — رفع وظلمة عند الوقوف */
 [data-section="formula-lab"] .op-stats-grid > div {
-  transition: transform var(--ds-duration-normal) cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow var(--ds-duration-normal) ease, filter var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-spring-soft), box-shadow var(--ds-duration-normal) var(--ds-ease-default), filter var(--ds-duration-normal) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .op-stats-grid > div:hover {
   transform: translateY(calc(-5px * var(--ds-hover-lift-scale, 1))) scale(1.02);
@@ -5651,7 +5647,7 @@ input[type="number"] {
   padding: calc(0.55rem * var(--density)) calc(0.8rem * var(--density));
   outline: none;
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-75);
-  transition: border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-default), background var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 .modal .op-white-field:hover {
   background: linear-gradient(145deg, var(--ds-color-amber-200) 0%, var(--prc-c-fcd34d) 100%);
@@ -5869,7 +5865,7 @@ input[type="number"] {
   border-radius: calc(var(--rad-pill) * var(--ds-popup-radius-scale, 1));
   background: linear-gradient(90deg, var(--prc-rgba-255-255-255-75), var(--prc-c-ffffff));
   box-shadow: 0 0 6px var(--prc-rgba-255-255-255-55);
-  transition: width var(--ds-duration-bounce) ease;
+  transition: width var(--ds-duration-bounce) var(--ds-ease-default);
 }
 
 /* ===== قائمة فئة بند تكاليف التشغيل: كهرماني متناسق ===== */
@@ -5884,7 +5880,7 @@ input[type="number"] {
   background: linear-gradient(145deg, var(--cat-c, var(--prc-c-fbbf24)) 0%, var(--cat-deep, var(--ds-color-amber-600)) 100%);
   box-shadow: inset 0 1px 0 var(--prc-rgba-255-255-255-0-38), 0 6px 14px -8px var(--cat-deep, var(--ds-color-amber-600));
   overflow: hidden;
-  transition: filter var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease !important;
+  transition: filter var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default) !important;
 }
 /* شبكة البنود والإحصائيات: أعمدها تلقائية حسب المساحة */
 [data-section="formula-lab"] :not(.modal) :not(.fixed) .op-cat-box:hover {
@@ -6148,7 +6144,7 @@ input[type="number"] {
   border: 2px solid var(--pchip2);
   box-shadow: inset 0 1px 0 var(--hov-rgba-255-255-255-8), 0 26px 54px -26px var(--pshadow);
   overflow: hidden;
-  animation: ppUp var(--ds-t-0p3) ease-out both;
+  animation: ppUp var(--ds-t-0p3) var(--ds-ease-out) both;
 }
 
 /* ═══ الشريط الموحّد ═══ */
@@ -6160,7 +6156,7 @@ input[type="number"] {
   border-radius: var(--rad-18);
   background: var(--prow);
   border: 1.5px solid var(--pborder);
-  animation: ppUp var(--ds-t-0p3) ease-out both;
+  animation: ppUp var(--ds-t-0p3) var(--ds-ease-out) both;
 }
 .pp-pres-bar-top { display: flex; align-items: center; gap: var(--gap-r50); flex-wrap: wrap; }
 .pp-pres-bar-title {
@@ -6186,7 +6182,7 @@ input[type="number"] {
   padding: calc(.34rem * var(--density)) calc(.75rem * var(--density)); border-radius: var(--rad-full);
   background: var(--prow2); border: 1.5px solid var(--pborder);
   color: var(--ptext); font-weight: 900; font-size: var(--fs-r78);
-  transition: background var(--ds-t-0p16) ease, transform var(--ds-t-0p16) ease;
+  transition: background var(--ds-t-0p16) var(--ds-ease-default), transform var(--ds-t-0p16) var(--ds-ease-default);
 }
 .pp-pres-bar-btn:hover { background: var(--prow-hi); transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))); }
 
@@ -6196,12 +6192,12 @@ input[type="number"] {
 .pp-pres-bar-fill {
   position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--rad-pill);
   background: var(--tone-3) !important;
-  transition: width var(--ds-duration-slow) ease;
+  transition: width var(--ds-duration-slow) var(--ds-ease-default);
 }
 .pp-pres-bar-head {
   position: absolute; top: 50%; width: 16px; height: 16px;
   margin-top: calc(-0.5rem * var(--density)); margin-inline-start: calc(-0.5rem * var(--density)); border-radius: var(--rad-pill);
-  transition: inset-inline-start var(--ds-duration-slow) ease;
+  transition: inset-inline-start var(--ds-duration-slow) var(--ds-ease-default);
 }
 .pp-pres-bar-tick { position: absolute; top: -2px; width: 2px; height: 16px; margin-inline-start: calc(-0.0625rem * var(--density)); border-radius: var(--r-base-2);}
 
@@ -6212,7 +6208,7 @@ input[type="number"] {
   background: var(--pbg3); border: 1px solid var(--pborder);
   color: var(--plabel); font-weight: 800; font-size: var(--fs-r72);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: background var(--ds-t-0p16) ease, color var(--ds-t-0p16) ease, transform var(--ds-t-0p16) ease;
+  transition: background var(--ds-t-0p16) var(--ds-ease-default), color var(--ds-t-0p16) var(--ds-ease-default), transform var(--ds-t-0p16) var(--ds-ease-default);
 }
 .pp-pres-bar-step i {
   display: grid; place-items: center; width: 17px; height: 17px; border-radius: var(--rad-pill);
@@ -6233,7 +6229,7 @@ input[type="number"] {
   border: 2px solid var(--hov-rgba-255-255-255-7);
   box-shadow: inset 0 1px 0 var(--hov-rgba-255-255-255-55), 0 20px 40px -22px var(--pshadow);
   color: var(--ds-color-white);
-  animation: ppUp var(--ds-t-0p3) ease-out both;
+  animation: ppUp var(--ds-t-0p3) var(--ds-ease-out) both;
 }
 .pp-pres-hero-tx { flex: 1 1 200px; min-width: 0; text-align: center; }
 .pp-pres-hero-step { display: block; font-size: var(--fs-r76); font-weight: 900; letter-spacing: .6px; opacity: .95; text-transform: uppercase; text-align: center; }
@@ -6248,8 +6244,8 @@ input[type="number"] {
   padding: calc(.7rem * var(--density)) calc(.8rem * var(--density)); border-radius: var(--rad-15);
   background: var(--prow); border: 1.5px solid var(--pborder);
   text-align: center; align-items: center;
-  animation: ppUp var(--ds-t-0p26) ease-out both;
-  transition: background var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease;
+  animation: ppUp var(--ds-t-0p26) var(--ds-ease-out) both;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-pres-card:hover { background: var(--prow-hi); transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))); }
 .pp-pres-card-l { font-size: var(--fs-r78); font-weight: 800; color: var(--plabel); }
@@ -6262,8 +6258,8 @@ input[type="number"] {
   padding: calc(.5rem * var(--density)) calc(.7rem * var(--density)); border-radius: var(--rad-13);
   background: var(--prow); border-inline-start: 4px solid var(--pchip2);
   color: var(--ptext); font-weight: 700; font-size: var(--fs-r85); line-height: 1.7; text-align: center;
-  animation: ppUp var(--ds-t-0p26) ease-out both;
-  transition: background var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease;
+  animation: ppUp var(--ds-t-0p26) var(--ds-ease-out) both;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-pres-notes li:hover { background: var(--prow-hi); transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))); }
 .pp-pres-notes li svg { flex-shrink: 0;}
@@ -6275,7 +6271,7 @@ input[type="number"] {
   padding: calc(.55rem * var(--density)) calc(1.1rem * var(--density)); border-radius: var(--rad-full);
   background: var(--prow); border: 1.5px solid var(--pborder);
   color: var(--ptext); font-weight: 900; font-size: var(--fs-r90);
-  transition: background var(--ds-t-0p16) ease, transform var(--ds-t-0p16) ease;
+  transition: background var(--ds-t-0p16) var(--ds-ease-default), transform var(--ds-t-0p16) var(--ds-ease-default);
 }
 .pp-pres-navb:hover { background: var(--prow-hi); transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))); }
 .pp-pres-navb.is-main { background: var(--tone-3); border-color: var(--pchip-bd); color: var(--ds-color-white); }
@@ -6298,7 +6294,7 @@ input[type="number"] {
   display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--rad-10); cursor: pointer;
   border: 2px solid var(--pchip-bd);
   box-shadow: 0 6px 14px -6px var(--pshadow);
-  transition: transform var(--ds-t-0p16) ease, filter var(--ds-t-0p16) ease;
+  transition: transform var(--ds-t-0p16) var(--ds-ease-default), filter var(--ds-t-0p16) var(--ds-ease-default);
 }
 .pp-pres-sq button:hover { filter: brightness(1.08); transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))); }
 .pp-pres-sq b {
@@ -6443,7 +6439,7 @@ input[type="number"] {
 
 /* ═══ الرموز: أيقونات PNG ملوّنة — بدون أي دائرة أو خلفية وراها ═══ */
 .pp-pres-art { position: relative; display: grid; place-items: center; flex-shrink: 0; }
-.pp-pres-art-in { position: relative; display: grid; place-items: center; animation: ppSymbolBob var(--ds-t-2p4) ease-in-out infinite; will-change: transform; }
+.pp-pres-art-in { position: relative; display: grid; place-items: center; animation: ppSymbolBob var(--ds-t-2p4) var(--ds-ease-in-out) infinite; will-change: transform; }
 .pp-pres-glyph-img {
   width: 172px;
   height: 172px;
@@ -6473,7 +6469,7 @@ input[type="number"] {
   align-items: stretch;
   /* نفس تدرّج .pp-sugg-panel */
   color: var(--ds-color-white);
-  animation: ppUp var(--ds-t-0p32) ease-out both;
+  animation: ppUp var(--ds-t-0p32) var(--ds-ease-out) both;
 }
 
 /* --- الكارد الكبير: أفضل مربع — رقم ضخم + شرح كامل للربح --- */
@@ -6565,7 +6561,7 @@ input[type="number"] {
   z-index: 1;
   will-change: transform;
   transform: translateX(var(--pp-shine-from, -160%));
-  transition: opacity var(--ds-duration-fast) ease;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease-default);
 }
 /* اتجاه الحركة بينعكس في RTL عشان اللمعة تعدّي من الجهة الصح دايمًا */
 [dir="rtl"] .pp-res-tile::after,
@@ -6573,7 +6569,7 @@ input[type="number"] {
 [dir="ltr"] .pp-res-tile::after,
 [dir="ltr"] .pp-res-hero::after { --pp-shine-from: -160%; --pp-shine-to: 160%; }
 .pp-res-tile:hover::after,
-.pp-res-hero:hover::after { opacity: 1; animation: ppShine var(--ds-shine-dur) ease-out; }
+.pp-res-hero:hover::after { opacity: 1; animation: ppShine var(--ds-shine-dur) var(--ds-ease-out); }
 @keyframes ppShine {
   from { transform: translateX(var(--pp-shine-from, -160%)); }
   to { transform: translateX(var(--pp-shine-to, 160%)); }
@@ -7076,7 +7072,7 @@ input[type="number"] {
   height: 100%;
   min-width: 4px;
   box-shadow: inset -1.5px 0 0 var(--hov-rgba-255-255-255-55);
-  transition: filter var(--ds-t-0p2) ease, opacity var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease;
+  transition: filter var(--ds-t-0p2) var(--ds-ease-default), opacity var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default);
   transform-origin: bottom;
   cursor: default;
 }
@@ -7153,7 +7149,7 @@ input[type="number"] {
 .pp-dist-row {
   --d-c: var(--hov-c-7c3aed);
   border-radius: var(--rad-9);
-  transition: background var(--ds-duration-fast) ease, transform var(--ds-duration-fast) ease;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-dist-row-in {
   position: relative;
@@ -7165,7 +7161,7 @@ input[type="number"] {
   border-radius: var(--rad-9);
   overflow: hidden;
   cursor: default;
-  transition: background var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: background var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-dist-row:hover .pp-dist-row-in {
   background: var(--hov-rgba-255-255-255-95);
@@ -7180,7 +7176,7 @@ input[type="number"] {
   height: 12px;
   border-radius: var(--r-base-4);
   box-shadow: 0 1px 3px var(--hov-rgba-0-0-0-25), inset 0 1px 0 var(--hov-rgba-255-255-255-45);
-  transition: transform var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-dist-row:hover .pp-dist-dot { transform: scale(1.22) rotate(-6deg); }
 .pp-dist-name {
@@ -7251,11 +7247,11 @@ input[type="number"] {
   border: 1.5px solid var(--hov-rgba-255-255-255-55);
   border-radius: var(--rad-pill);
   padding: calc(.35rem * var(--density)) calc(1.1rem * var(--density));
-  transition: transform var(--ds-duration-fast) ease, filter var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), filter var(--ds-duration-fast) var(--ds-ease-default);
 }
 .pp-acc-all:hover { transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))); filter: brightness(1.1); }
 .pp-acc-all:active { transform: translateY(0); }
-.pp-sum-cat { transition: filter var(--ds-duration-fast) ease; }
+.pp-sum-cat { transition: filter var(--ds-duration-fast) var(--ds-ease-default); }
 
 /* صورة المنتج جوّه هيرو البريزنتيشن — صغيرة فوق الأيقونة */
 .pp-pres-prod {
@@ -7368,9 +7364,9 @@ input[type="number"] {
 
 .sidebar-nav .nav-sub-item:hover svg {
   transform: scale(1.15) rotate(5deg);
-  transition: transform var(--ds-t-0p25) ease;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-default);
 }
-.sidebar-nav .nav-sub-item svg { transition: transform var(--ds-t-0p25) ease; }
+.sidebar-nav .nav-sub-item svg { transition: transform var(--ds-t-0p25) var(--ds-ease-default); }
 
 /* أزرار الصفحة الرئيسية ولوحة التحكم — نفس المسطّح عشان يبقى الشكل واحد */
 .sidebar-nav .nav-flat,
@@ -7467,7 +7463,7 @@ input[type="number"] {
   pointer-events: none;
   background: linear-gradient(115deg, var(--ds-color-transparent) 18%, var(--hov-rgba-255-255-255-62) 45%, var(--hov-rgba-255-255-255-0) 72%);
   transform: translateX(-130%);
-  transition: transform var(--ds-t-0p6) cubic-bezier(.22, 1, .36, 1);
+  transition: transform var(--ds-t-0p6) var(--ds-ease-emphasized);
 }
 .sidebar .nav-item:hover::after { transform: translateX(130%); }
 .sidebar .nav-item > span { position: relative; z-index: 1; }
@@ -7513,7 +7509,7 @@ input[type="number"] {
   border: 1.5px solid var(--ds-color-transparent);
   font-weight: 700;
   box-shadow: 0 1px 3px var(--hov-rgba-36-28-79-12);
-  transition: background var(--ds-t-0p25) ease, transform var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, color var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease;
+  transition: background var(--ds-t-0p25) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default), color var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default);
 }
 .sidebar-nav .nav-sub-item > span { position: relative; z-index: 1; }
 .sidebar-nav .nav-sub-item::after {
@@ -7524,7 +7520,7 @@ input[type="number"] {
   pointer-events: none;
   background: linear-gradient(115deg, var(--ds-color-transparent) 20%, var(--hov-rgba-255-255-255-6) 45%, var(--hov-rgba-255-255-255-0) 72%);
   transform: translateX(-130%);
-  transition: transform var(--ds-t-0p6) cubic-bezier(.22, 1, .36, 1);
+  transition: transform var(--ds-t-0p6) var(--ds-ease-emphasized);
 }
 .sidebar-nav .nav-sub-item:hover::after { transform: translateX(130%); }
 .sidebar-nav .nav-sub-item:hover {
@@ -7554,7 +7550,7 @@ input[type="number"] {
   background: var(--ds-color-transparent) !important;
   border: 1.5px solid var(--ds-color-transparent) !important;
   box-shadow: none !important;
-  transition: background var(--ds-t-0p22) ease, border-color var(--ds-t-0p22) ease, color var(--ds-t-0p22) ease, transform var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease;
+  transition: background var(--ds-t-0p22) var(--ds-ease-default), border-color var(--ds-t-0p22) var(--ds-ease-default), color var(--ds-t-0p22) var(--ds-ease-default), transform var(--ds-t-0p22) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default);
 }
 .sidebar-nav .nav-caret:hover,
 .sidebar .nav-collapse:hover {
@@ -7608,15 +7604,12 @@ input[type="number"] {
   border: 1.5px solid var(--prs-c-e2e8f0) !important;
   background: var(--prs-c-ffffff) !important;
   transition:
-    background var(--ds-t-0p2) ease,
-    border-color var(--ds-t-0p2) ease,
-    box-shadow var(--ds-t-0p22) ease,
-    transform var(--ds-duration-fast) cubic-bezier(.34, 1.56, .64, 1);
+    background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-spring);
 }
 .sidebar .nav-item > span > span:first-child {
   color: var(--prs-c-334155);
   font-weight: 700;
-  transition: color var(--ds-t-0p2) ease;
+  transition: color var(--ds-t-0p2) var(--ds-ease-default);
 }
 
 /* — البلاطة: رمز الوحدة مجسّم — */
@@ -7639,8 +7632,7 @@ input[type="number"] {
     inset 0 1px 0 var(--prs-rgba-255-255-255-6),
     inset 0 -2px 4px var(--prs-rgba-0-0-0-22) !important;
   transition:
-    transform var(--ds-t-0p24) cubic-bezier(.34, 1.56, .64, 1),
-    box-shadow var(--ds-t-0p24) ease;
+    transform var(--ds-t-0p24) var(--ds-ease-spring), box-shadow var(--ds-t-0p24) var(--ds-ease-default);
 }
 .sidebar .nav-item-icon svg {
   color: var(--prs-c-ffffff) !important;
@@ -7682,7 +7674,7 @@ input[type="number"] {
   border-radius: calc(.55rem * var(--ds-radius-scale, 1));
   background: var(--ds-color-transparent);
   color: var(--prs-c-94a3b8);
-  transition: background var(--ds-t-0p2) ease, color var(--ds-t-0p2) ease, transform var(--ds-t-0p22) ease, border-color var(--ds-t-0p2) ease;
+  transition: background var(--ds-t-0p2) var(--ds-ease-default), color var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p22) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default);
 }
 .sidebar .nav-caret:hover {
   background: var(--prs-c-f1f5f9);
@@ -7703,7 +7695,7 @@ input[type="number"] {
   border: 1.5px solid var(--prs-c-e2e8f0) !important;
   background: var(--prs-c-ffffff) !important;
   color: var(--prs-c-334155) !important;
-  transition: background var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p22) ease, transform var(--ds-duration-fast) ease;
+  transition: background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .sidebar .nav-flat:hover {
   background: var(--prs-c-f8fafc) !important;
@@ -8127,7 +8119,7 @@ input[type="number"] {
 .sidebar .nav-group-heading::after { content: ''; flex: 1 1 auto; border-top: 1px solid color-mix(in srgb, var(--section-color) 18%, var(--ds-color-transparent)); }
 .sidebar .nav-group-heading::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: var(--rad-pill);}
 .sidebar .nav-logout {
-  transition: background-color var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, transform var(--ds-duration-fast) ease;
+  transition: background-color var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-duration-fast) var(--ds-ease-default);
 }
 .sidebar .nav-logout .nav-logout-icon,
 .sidebar .nav-logout .nav-logout-icon svg {
@@ -8163,7 +8155,7 @@ input[type="number"] {
   box-shadow: 0 8px 16px -8px var(--section-color) !important;
 }
 .sidebar .sidebar-nav .nav-caret svg {
-  transition: transform var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default);
 }
 .sidebar .sidebar-nav .nav-caret.is-open svg {
   transform: rotate(180deg) !important;
@@ -8251,7 +8243,7 @@ input[type="number"] {
   cursor: pointer;
   padding: 0 !important;
   margin: 0 !important;
-  transition: background var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease, color var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease !important;
+  transition: background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), color var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default) !important;
 }
 .sidebar .nav-row-pair > .nav-caret:hover {
   transform: translateY(-50%) !important;
@@ -8270,7 +8262,7 @@ input[type="number"] {
 .sidebar .nav-row-pair > .nav-caret svg { pointer-events: none; }
 .sidebar .nav-row-pair > .nav-caret .nav-caret-icon,
 .sidebar .nav-row-pair > .nav-caret svg {
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring-soft) !important;
 }
 .sidebar .nav-row-pair > .nav-caret.is-open .nav-caret-icon,
 .sidebar .nav-row-pair > .nav-caret.is-open svg {
@@ -8776,7 +8768,7 @@ input[type="number"] {
   overflow: hidden;
   /* لمعة خفيفة من فوق + ظل ناعم — بيدي إحساس تاج مش مستطيل */
   box-shadow: inset 0 1px 0 var(--14rawmaterialsfixes-rgba-255-255-255-0-75), 0 1px 2px var(--14rawmaterialsfixes-rgba-15-23-42-0-1);
-  transition: transform var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+  transition: transform var(--ds-t-0p15) var(--ds-ease-default), box-shadow var(--ds-t-0p15) var(--ds-ease-default);
 }
 :is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-val {
   flex: 1 1 auto;
@@ -8943,10 +8935,7 @@ textarea.input,
   color: var(--text-primary);
   cursor: pointer;
   transition:
-    border-color var(--ds-t-0p2) ease,
-    box-shadow var(--ds-t-0p2) ease,
-    transform var(--ds-t-0p2) ease,
-    background-color var(--ds-t-0p2) ease;
+    border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), background-color var(--ds-t-0p2) var(--ds-ease-default);
 }
 
 /* الوقوف: حد بلون القسم جوه حافة الخانة فقط */
@@ -9146,10 +9135,7 @@ input[type="number"] {
   min-height: var(--field-h);
   transform: none !important;
   transition:
-    border-color var(--ds-t-0p2) ease,
-    box-shadow var(--ds-t-0p2) ease,
-    transform var(--ds-t-0p2) ease,
-    background-color var(--ds-t-0p2) ease;
+    border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), background-color var(--ds-t-0p2) var(--ds-ease-default);
 }
 
 .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:hover {
@@ -9330,11 +9316,7 @@ input[type="number"] {
   overflow: hidden;
   box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--btn-c, var(--btn-primary, var(--15templategalleryfields-c-4f46e5))) 25%, var(--ds-color-transparent));
   transition:
-    transform var(--ds-t-0p2) ease,
-    box-shadow var(--ds-t-0p2) ease,
-    filter var(--ds-t-0p2) ease,
-    background var(--ds-t-0p2) ease,
-    border-color var(--ds-t-0p2) ease;
+    transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default), background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default);
 }
 
 .btn-save svg,
@@ -9385,7 +9367,7 @@ input[type="number"] {
   border-radius: var(--radius-xl, 1.5rem);
   box-shadow: 0 4px 12px -2px var(--15templategalleryfields-rgba-0-0-0-0-45);
   --btn-shadow-c: var(--15templategalleryfields-rgba-255-255-255-0-45);
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
 }
 
 .btn.btn-dark-ghost:hover:not(:disabled) {
@@ -9583,10 +9565,7 @@ input.input,
   box-shadow: inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-25);
   cursor: default;
   transition:
-    transform var(--ds-t-0p25) cubic-bezier(0.34, 1.56, 0.64, 1),
-    background var(--ds-t-0p25) ease,
-    border-color var(--ds-t-0p25) ease,
-    box-shadow var(--ds-t-0p25) ease;
+    transform var(--ds-t-0p25) var(--ds-ease-spring), background var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 
 .modal .del-warn-card:hover {
@@ -9610,7 +9589,7 @@ input.input,
   color: var(--15templategalleryfields-c-ffffff);
   border: 2px solid var(--15templategalleryfields-rgba-255-255-255-0-35);
   box-shadow: 0 8px 20px -8px var(--15templategalleryfields-rgba-0-0-0-0-9);
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow var(--ds-t-0p3) ease, filter var(--ds-t-0p3) ease;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), filter var(--ds-t-0p3) var(--ds-ease-default);
 }
 
 .modal .del-warn-card:hover .del-warn-icon {
@@ -9657,10 +9636,7 @@ input.input,
   text-shadow: 0 1px 3px var(--15templategalleryfields-rgba-0-0-0-0-4);
   cursor: default;
   transition:
-    transform var(--ds-t-0p25) cubic-bezier(0.34, 1.56, 0.64, 1),
-    background var(--ds-t-0p25) ease,
-    border-color var(--ds-t-0p25) ease,
-    box-shadow var(--ds-t-0p25) ease;
+    transform var(--ds-t-0p25) var(--ds-ease-spring), background var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 
 .modal .del-warn-alert:hover {
@@ -9674,7 +9650,7 @@ input.input,
   flex-shrink: 0;
   margin-top: calc(0.1875rem * var(--density));
   color: var(--15templategalleryfields-c-ffffff);
-  transition: transform var(--ds-t-0p3) cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring);
 }
 
 .modal .del-warn-alert:hover svg { transform: scale(1.14) rotate(6deg); }
@@ -9703,7 +9679,7 @@ input.input,
   border-radius: var(--rad-full);
   background: var(--sc, var(--15templategalleryfields-c-2563eb));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, var(--15templategalleryfields-c-2563eb)) 22%, var(--ds-color-transparent));
-  transition: box-shadow var(--ds-t-0p25) ease;
+  transition: box-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 
 .input-group:hover .rm-field-hint {
@@ -9753,12 +9729,7 @@ input.input,
   white-space: nowrap;
   will-change: transform, box-shadow, filter, border-color;
   transition:
-    transform var(--ds-t-0p35) cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow var(--ds-t-0p35) ease,
-    border-color var(--ds-t-0p35) ease,
-    background-color var(--ds-t-0p35) ease,
-    filter var(--ds-t-0p35) ease,
-    letter-spacing var(--ds-t-0p35) ease;
+    transform var(--ds-t-0p35) var(--ds-ease-soft-out), box-shadow var(--ds-t-0p35) var(--ds-ease-default), border-color var(--ds-t-0p35) var(--ds-ease-default), background-color var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default), letter-spacing var(--ds-t-0p35) var(--ds-ease-default);
 }
 
 /* لمعة عادية نفسها التاني عند الوقوف */
@@ -9835,7 +9806,7 @@ input.input,
   font-size: var(--fs-r78);
   font-weight: 900;
   flex-shrink: 0;
-  transition: background-color var(--ds-t-0p3) ease, color var(--ds-t-0p3) ease, box-shadow var(--ds-t-0p3) ease;
+  transition: background-color var(--ds-t-0p3) var(--ds-ease-default), color var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default);
 }
 
 .form-tab.active .form-tab-state {
@@ -10074,7 +10045,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
     inset 0 1px 0 var(--p-rgba-255-255-255-0-4),
     inset 0 -3px 8px var(--p-rgba-0-0-0-0-18),
     0 2px 0 color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-transparent));
-  transition: box-shadow var(--ds-t-0p35) ease, filter var(--ds-t-0p35) ease;
+  transition: box-shadow var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default);
 }
 .form-tinted.modal .modal-header::after {
   content: '';
@@ -10176,7 +10147,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 .form-tinted .select-trigger,
 .form-tinted .measure-field,
 .form-tinted .field-addon:not(.input-error) {
-  transition: border-color var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, background-color var(--ds-t-0p25) ease, transform var(--ds-t-0p25) ease;
+  transition: border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default), background-color var(--ds-t-0p25) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-default);
 }
 /* تأثير وقوف موحّد لكل الخانات (إدخال/قوائم/مركّبة) — زي زر القائمة */
 .form-tinted .input:not(.input-error):hover,
@@ -10216,7 +10187,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-weight: 900;
   line-height: var(--ds-badge-line-height);
   cursor: pointer;
-  transition: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, background var(--ds-t-0p2) ease, color var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), background var(--ds-t-0p2) var(--ds-ease-default), color var(--ds-t-0p2) var(--ds-ease-default);
   box-shadow: 0 2px 8px -4px color-mix(in srgb, var(--qc, var(--ds-primary-light)) 60%, var(--ds-color-transparent));
 }
 .quality-pill:hover {
@@ -10257,7 +10228,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   color: var(--p-ffffff);
   text-align: center;
   cursor: pointer;
-  transition: transform var(--ds-duration-normal) ease, box-shadow var(--ds-duration-normal) ease, border-color var(--ds-duration-normal) ease, opacity var(--ds-duration-normal) ease;
+  transition: transform var(--ds-duration-normal) var(--ds-ease-default), box-shadow var(--ds-duration-normal) var(--ds-ease-default), border-color var(--ds-duration-normal) var(--ds-ease-default), opacity var(--ds-duration-normal) var(--ds-ease-default);
   box-shadow:
     0 18px 32px -18px color-mix(in srgb, var(--qc, var(--ds-primary-light)) 82%, var(--ds-color-transparent)),
     inset 0 1px 0 var(--p-rgba-255-255-255-0-6),
@@ -10374,7 +10345,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
     drop-shadow(0 2px 3px var(--p-rgba-0-0-0-0-4))
     drop-shadow(0 0 6px var(--p-rgba-255-206-61-0-7));
   transform-origin: center;
-  animation: qStarPop var(--ds-duration-bounce) cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: qStarPop var(--ds-duration-bounce) var(--ds-ease-spring) backwards;
 }
 .quality-btn-stars .q-star.on:nth-child(1) { animation-delay: 0.05s; }
 .quality-btn-stars .q-star.on:nth-child(2) { animation-delay: 0.16s; }
@@ -10399,7 +10370,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: linear-gradient(180deg, color-mix(in srgb, var(--qc, var(--ds-primary-light)) 74%, var(--p-ffffff)), var(--qc, var(--ds-primary-light)) 55%, color-mix(in srgb, var(--qc, var(--ds-primary-light)) 72%, var(--ds-text-primary)));
   box-shadow: 0 0 12px color-mix(in srgb, var(--qc, var(--ds-primary-light)) 80%, var(--ds-color-transparent)), inset 0 1px 0 var(--p-rgba-255-255-255-0-7);
   overflow: hidden;
-  transition: width var(--ds-t-0p6) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--ds-t-0p6) var(--ds-ease-emphasized);
 }
 .quality-btn-progress i::after {
   content: '';
@@ -10444,7 +10415,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
     0 4px 10px -2px var(--p-rgba-0-0-0-0-45),
     inset 0 1px 0 var(--p-rgba-255-255-255-1-2),
     inset 0 -2px 4px var(--p-rgba-0-0-0-0-12);
-  animation: qBadgePulse var(--ds-t-1p8) ease-in-out infinite;
+  animation: qBadgePulse var(--ds-t-1p8) var(--ds-ease-in-out) infinite;
 }
 .quality-btn.quality-on {
   border-color: var(--p-rgba-255-255-255-0-82);
@@ -10801,7 +10772,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
    والأزرار كانت بتتحرك 4px فوقها → الترويسة بتتزحزح. هنا بنثبّت الصف
    وبندي أزرار بألوانها (تسمية = بنفسجي، حذف = أحمر، مقارنة = كهرماني). */
 .pd-row {
-  transition: box-shadow var(--ds-t-0p3) ease, border-color var(--ds-t-0p3) ease, background-color var(--ds-t-0p3) ease;
+  transition: box-shadow var(--ds-t-0p3) var(--ds-ease-default), border-color var(--ds-t-0p3) var(--ds-ease-default), background-color var(--ds-t-0p3) var(--ds-ease-default);
 }
 .pd-row:hover {
   transform: none;
@@ -10821,8 +10792,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: var(--p-ffffff);
   border: 1.5px solid var(--p-e2e8f0);
   color: var(--p-475569);
-  transition: transform var(--ds-t-0p25) ease-out, background-color var(--ds-t-0p25) ease-out, color var(--ds-t-0p25) ease-out,
-    box-shadow var(--ds-t-0p25) ease-out, border-color var(--ds-t-0p25) ease-out;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-out), background-color var(--ds-t-0p25) var(--ds-ease-out), color var(--ds-t-0p25) var(--ds-ease-out), box-shadow var(--ds-t-0p25) var(--ds-ease-out), border-color var(--ds-t-0p25) var(--ds-ease-out);
 }
 .pd-btn:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -10873,7 +10843,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   letter-spacing: 0.01em;
   border-width: 1.5px;
   border-radius: var(--rad-pill);
-  transition: box-shadow var(--ds-t-0p25) ease, transform var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, background-color var(--ds-t-0p25) ease, color var(--ds-t-0p25) ease;
+  transition: box-shadow var(--ds-t-0p25) var(--ds-ease-default), transform var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), background-color var(--ds-t-0p25) var(--ds-ease-default), color var(--ds-t-0p25) var(--ds-ease-default);
 }
 .pd-chip-time:hover {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
@@ -10883,7 +10853,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   height: 0.5rem;
   border-radius: var(--radius-full);
   flex-shrink: 0;
-  animation: pd-chip-pulse var(--ds-t-2p2) ease-in-out infinite;
+  animation: pd-chip-pulse var(--ds-t-2p2) var(--ds-ease-in-out) infinite;
 }
 @keyframes pd-chip-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -10957,7 +10927,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border: 2px solid var(--p-ffffff);
   box-shadow: 0 10px 20px -9px var(--p-rgba-249-115-22-0-95), inset 0 1.5px 0 var(--p-rgba-255-255-255-0-5);
   text-shadow: 0 1px 2px var(--p-rgba-120-53-15-0-5);
-  transition: transform var(--ds-t-0p25) ease-out, box-shadow var(--ds-t-0p25) ease-out, filter var(--ds-t-0p25) ease-out;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-out), box-shadow var(--ds-t-0p25) var(--ds-ease-out), filter var(--ds-t-0p25) var(--ds-ease-out);
 }
 .pd-profit-label {
   font-size: var(--fs-r80);
@@ -11024,8 +10994,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
     inset 0 -2px 4px color-mix(in srgb, var(--sc, var(--ds-primary)) 28%, var(--ds-color-transparent)),
     0 4px 10px -3px color-mix(in srgb, var(--sc, var(--ds-primary)) 60%, var(--ds-color-transparent));
   animation: none;
-  transition: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out,
-    box-shadow var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out);
 }
 [data-section="formula-lab"].form-tinted .input-group:hover .input-label:not(:has(.field-3d-icon))::before {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.08);
@@ -11099,7 +11068,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   display: block;
   height: 100%;
   border-radius: inherit;
-  transition: width var(--ds-t-0p45) cubic-bezier(.22, 1, .36, 1);
+  transition: width var(--ds-t-0p45) var(--ds-ease-emphasized);
 }
 [data-section="formula-lab"] .lab-wizard-steps {
   list-style: none;
@@ -11273,7 +11242,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border: 1.5px solid var(--p-f0d9a8);
   border-radius: var(--r-base-22);
   box-shadow: 0 12px 30px -26px var(--p-rgba-120-53-15-55);
-  transition: transform var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease, border-color var(--ds-t-0p22) ease;
+  transition: transform var(--ds-t-0p22) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default), border-color var(--ds-t-0p22) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-step-card:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -11446,7 +11415,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-size: var(--fs-r80);
   font-weight: 900;
   cursor: pointer;
-  transition: transform var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), color var(--ds-duration-fast) var(--ds-ease-default), background var(--ds-duration-fast) var(--ds-ease-default), border-color var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-step-guide-toggle:hover {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
@@ -11600,8 +11569,8 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border: 1.5px solid var(--p-f0d9a8);
   border-radius: var(--rad-12);
   box-shadow: 0 8px 20px -18px var(--p-rgba-120-53-15-6);
-  animation: lab-step-guide-in var(--ds-t-0p2) ease both;
-  transition: border-color var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease, background var(--ds-t-0p22) ease;
+  animation: lab-step-guide-in var(--ds-t-0p2) var(--ds-ease-default) both;
+  transition: border-color var(--ds-t-0p22) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default), background var(--ds-t-0p22) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-step-guide-body:hover {
   border-color: var(--p-e8b85b);
@@ -11634,7 +11603,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-weight: 800;
   line-height: 1.4;
   box-shadow: 0 3px 8px -7px var(--p-rgba-120-53-15-55);
-  transition: transform var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default), border-color var(--ds-duration-fast) var(--ds-ease-default), background var(--ds-duration-fast) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-step-guide-body li:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -11681,7 +11650,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 }
 [data-section="formula-lab"] .lab-step-content {
   border-radius: var(--rad-24);
-  transition: box-shadow var(--ds-t-0p25) ease;
+  transition: box-shadow var(--ds-t-0p25) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-step.is-current .lab-step-content {
   box-shadow: none;
@@ -11714,7 +11683,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: var(--p-dc2626);
   color: var(--p-ffffff);
   box-shadow: 0 12px 28px -16px var(--p-rgba-127-29-29-75);
-  transition: transform var(--ds-t-0p22) ease, border-color var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease;
+  transition: transform var(--ds-t-0p22) var(--ds-ease-default), border-color var(--ds-t-0p22) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -11737,7 +11706,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: var(--p-ffffff);
   border: 1.5px solid var(--p-ffffff);
   color: var(--p-b91c1c);
-  transition: transform var(--ds-t-0p22) ease, box-shadow var(--ds-t-0p22) ease;
+  transition: transform var(--ds-t-0p22) var(--ds-ease-default), box-shadow var(--ds-t-0p22) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert:hover .lab-stock-alert-icon {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) rotate(-4deg) scale(1.06);
@@ -11757,7 +11726,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-size: var(--fs-r82);
   font-weight: 800;
   line-height: 1.6;
-  transition: text-shadow var(--ds-t-0p2) ease;
+  transition: text-shadow var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert:hover .lab-stock-alert-head strong,
 [data-section="formula-lab"] .lab-stock-alert:hover .lab-stock-alert-head p {
@@ -11783,7 +11752,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   color: var(--p-7f1d1d);
   font-size: var(--fs-r72);
   font-weight: 700;
-  transition: transform var(--ds-t-0p2) ease, border-color var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, background-color var(--ds-t-0p2) ease;
+  transition: transform var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), background-color var(--ds-t-0p2) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert-list li:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
@@ -11807,7 +11776,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   gap: var(--gap-r25);
   padding: calc(.15rem * var(--density)) calc(.35rem * var(--density));
   border-radius: var(--r-base-6);
-  transition: transform var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), background-color var(--ds-duration-fast) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert-list li > span:hover {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
@@ -11823,7 +11792,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: var(--p-fee2e2);
   color: var(--p-991b1b);
   font-weight: 900;
-  transition: transform var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: transform var(--ds-duration-fast) var(--ds-ease-default), background-color var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 [data-section="formula-lab"] .lab-stock-alert-list .is-shortage:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
@@ -11857,7 +11826,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   position: relative !important;
   overflow: hidden !important;
   isolation: isolate !important;
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out !important;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), background-color var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out) !important;
   will-change: transform, box-shadow;
 }
 
@@ -11895,7 +11864,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   box-shadow: 0 12px 22px -8px var(--p-rgba-154-52-18-58), inset 0 1px 0 var(--p-rgba-255-255-255-35) !important;
 }
 [data-section="formula-lab"] button.lab-wizard-btn:hover:not(:disabled)::after {
-  animation: rmPillShine var(--ds-shine-dur) ease-out forwards !important;
+  animation: rmPillShine var(--ds-shine-dur) var(--ds-ease-out) forwards !important;
 }
 [data-section="formula-lab"] button.lab-wizard-btn.is-ghost {
   border-color: var(--ds-color-amber-600) !important;
@@ -11949,7 +11918,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 }
 
 [data-section="formula-lab"] .lab-wizard-step-btn {
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), background var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
 }
 [data-section="formula-lab"] .lab-wizard-step-btn:hover:not(:disabled) {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
@@ -11976,7 +11945,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   background: var(--tone-5);
   color: var(--p-ffffff);
   box-shadow: 0 4px 12px -2px var(--p-rgba-249-115-22-25);
-  transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
   will-change: transform, box-shadow;
 }
 [data-section="formula-lab"] .lab-wizard-btn::before {
@@ -11991,7 +11960,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 [data-section="formula-lab"] .lab-wizard-btn > * {
   position: relative;
   z-index: 2;
-  transition: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
 }
 [data-section="formula-lab"] .lab-wizard-btn:hover:not(:disabled) {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
@@ -12065,7 +12034,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current .lab-wizard-step-text b {
   color: var(--p-ffffff);
-  transition: text-shadow var(--ds-t-0p3) ease-out;
+  transition: text-shadow var(--ds-t-0p3) var(--ds-ease-out);
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:hover:not(:disabled) .lab-wizard-step-text b,
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current.is-hovered .lab-wizard-step-text b {
@@ -12345,7 +12314,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 1px var(--p-rgba-4-120-87-22));
-  animation: labCheckPop var(--ds-t-0p42) cubic-bezier(.34, 1.56, .64, 1) both;
+  animation: labCheckPop var(--ds-t-0p42) var(--ds-ease-spring) both;
 }
 [data-section="formula-lab"] .lab-step.is-done .lab-step-card-index,
 [data-section="formula-lab"] #lab-step-4.lab-step.is-done .lab-step-card-index {
@@ -12389,7 +12358,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border-radius: var(--rad-14);
   border: none;
   cursor: pointer;
-  transition: transform var(--ds-t-0p15) ease, box-shadow var(--ds-t-0p15) ease;
+  transition: transform var(--ds-t-0p15) var(--ds-ease-default), box-shadow var(--ds-t-0p15) var(--ds-ease-default);
   position: relative;
   overflow: hidden;
 }
@@ -12400,7 +12369,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border-radius: var(--rad-14);
   border: 2px solid var(--ds-color-transparent);
   pointer-events: none;
-  transition: border-color var(--ds-t-0p15) ease;
+  transition: border-color var(--ds-t-0p15) var(--ds-ease-default);
 }
 .frm-swatch[aria-pressed="true"]::after {
   border-color: var(--p-ffffff);
@@ -12414,7 +12383,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
   font-size: var(--fs-r100);
   outline: none;
-  transition: border-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease;
+  transition: border-color var(--ds-duration-fast) var(--ds-ease-default), box-shadow var(--ds-duration-fast) var(--ds-ease-default);
 }
 .op-white-field::placeholder {
   color: var(--p-rgba-255-255-255-55);
@@ -12627,7 +12596,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   justify-content: center;
   color: var(--pnt-c-dc2626);
   cursor: pointer;
-  transition: transform var(--ds-t-0p25) ease-out, box-shadow var(--ds-t-0p25) ease-out, background-color var(--ds-t-0p25) ease-out, color var(--ds-t-0p25) ease-out;
+  transition: transform var(--ds-t-0p25) var(--ds-ease-out), box-shadow var(--ds-t-0p25) var(--ds-ease-out), background-color var(--ds-t-0p25) var(--ds-ease-out), color var(--ds-t-0p25) var(--ds-ease-out);
 }
 .rm-line-del:hover {
   color: var(--pnt-c-ffffff);
@@ -12720,7 +12689,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   box-shadow:
     inset 0 1.5px 0 var(--pnt-rgba-255-255-255-0-35),
     0 2px 6px -2px color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 55%, var(--ds-color-transparent));
-  transition: filter var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out, box-shadow var(--ds-duration-fast) ease-out;
+  transition: filter var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-fast) var(--ds-ease-out), box-shadow var(--ds-duration-fast) var(--ds-ease-out);
 }
 .po-quick-chip:hover {
   filter: brightness(1.1) saturate(1.05);
@@ -12833,7 +12802,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-size: var(--fs-r82);
   font-weight: 800;
   color: var(--sc, var(--pnt-c-0369a1));
-  transition: all var(--ds-t-0p16) ease-out;
+  transition: all var(--ds-t-0p16) var(--ds-ease-out);
 }
 .po-sum-tax-btn.is-active {
   color: var(--pnt-c-ffffff);
@@ -12998,7 +12967,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   font-size: var(--fs-r82);
   font-weight: 800;
   cursor: pointer;
-  transition: background-color var(--ds-duration-fast) ease-out, color var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out), color var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-fast) var(--ds-ease-out);
 }
 .po-saved-print:hover {
   background: var(--pnt-c-047857);
