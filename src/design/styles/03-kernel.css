@@ -63,7 +63,6 @@
   /* ألوان الحالات */
   --success: var(--ds-theme-success);
   --success-bg: var(--ds-theme-success-bg);
-  --success-glow: var(--ds-theme-success-glow);
   --warning: var(--ds-theme-warning);
   --warning-bg: var(--ds-theme-warning-bg);
   --error: var(--ds-theme-error);
@@ -72,8 +71,6 @@
   --info: var(--ds-theme-info);
   --info-bg: var(--ds-theme-info-bg);
   /* [Group 4/7] ألوان الفئات — Category Colors (6) */
-  --skin-care: var(--ds-theme-skin-care);
-  --personal-care: var(--ds-theme-personal-care);
   --raw-materials: var(--ds-theme-raw-materials);
   /* [Group 5/7] الظلال — Shadow (8) */
   /* الظلال المتقدمة */
@@ -82,7 +79,6 @@
   --shadow-md: var(--ds-theme-shadow-md);
   --shadow-lg: var(--ds-theme-shadow-lg);
   --shadow-xl: var(--ds-theme-shadow-xl);
-  --shadow-glow: 0 0 calc(40px * var(--ds-glow-scale, 1)) calc(-10px * var(--ds-glow-scale, 1)) var(--primary-glow);
   /* مقاس توهّج الشارات: 1em = قد خط الشارة نفسها، بيكبر ويصغر معاها.
      مصدر واحد لكل الشارات (حالة/عملة/وحدة/حاسبة) في البرنامج كله. */
   --badge-glow-size: 1em;
@@ -3125,7 +3121,6 @@ textarea.lab-gold-input:focus-visible {
   --select-search-bg: var(--fdd-c-fff5f5);
   --select-search-line: var(--fdd-rgba-220-38-38-0-25);
   --select-search-ph: var(--fdd-c-ef4444);
-  --select-search-fg: var(--fdd-c-7f1d1d);
   --select-search-focus: var(--fdd-rgba-220-38-38-0-08);
   border: 1px solid var(--fdd-c-fecaca);
   border-top: 3px solid var(--fdd-c-dc2626);
@@ -4026,7 +4021,6 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   --smooth-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --smooth-fast: 0.35s;
   --smooth-med: 0.55s;
-  --sec-glow: color-mix(in srgb, var(--sc) 32%, var(--ds-color-transparent));
   --sec-glow-strong: color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent));
   --sec-border: color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent));
 }
@@ -5230,8 +5224,6 @@ input[type="number"] {
   --pp-edge: var(--prc-c-15803d);
   --pp-ink: var(--prc-c-14532d);
   --pp-num: var(--prc-c-166534);
-  --pp-piece: var(--prc-c-15803d);
-  --pp-piece-bg: var(--prc-c-ecfdf5);
   --pp-zebra: var(--prc-c-f6fef9);
   --pp-line: var(--prc-c-16a34a4d);
   --pp-soft: var(--prc-c-f0fdf4);
@@ -5245,8 +5237,6 @@ input[type="number"] {
   --pp-edge: var(--prc-c-991b1b);
   --pp-ink: var(--prc-c-7f1d1d);
   --pp-num: var(--prc-c-b91c1c);
-  --pp-piece: var(--prc-c-b91c1c);
-  --pp-piece-bg: var(--prc-c-fef2f2);
   --pp-zebra: var(--prc-c-fff7f7);
   --pp-line: var(--prc-c-dc26264d);
   --pp-soft: var(--prc-c-fef2f2);
@@ -6981,7 +6971,6 @@ input[type="number"] {
  * ══════════════════════════════════════════════════════════════════════ */
 .pp-dist-bar {
   /* الألوان بتتحسب من هنا — حالة الخسارة بتقلب المتغيّرات بس */
-  --pd: var(--hov-c-22c55e);
   --pd-deep: var(--hov-c-166534);
   --pd-ink: var(--hov-c-14532d);
   --pd-mid: var(--hov-c-4d7c5f);
@@ -7004,7 +6993,6 @@ input[type="number"] {
   /* الإزاحة الأفقية Shared بين الرأس والسطر عشان العناوين تعدّ تحت الأرقام بالظبط */
   --pp-dist-inset: calc(0.35rem * var(--density));
   --pp-dist-grpb: 0px;
-  --pp-dist-grpbd: 1.5px;
   margin-top: calc(0.9rem * var(--density));
   padding: calc(.85rem * var(--density)) calc(.9rem * var(--density)) calc(.9rem * var(--density));
   border-radius: var(--rad-16);
@@ -7014,7 +7002,6 @@ input[type="number"] {
 }
 /* الخسارة — نفس الشكل، كل الألوان بتتحول لأحمر */
 .pp-dist-bar.is-loss {
-  --pd: var(--hov-c-ef4444);
   --pd-deep: var(--hov-c-991b1b);
   --pd-ink: var(--hov-c-7f1d1d);
   --pd-mid: var(--hov-c-a76565);
@@ -9981,7 +9968,6 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 }
 .tinted-popup .select-search {
   --select-search-bg: var(--ftq-rgba-255-255-255-0-12);
-  --select-search-fg: var(--ftq-c-ffffff);
   --select-search-ph: var(--ftq-rgba-255-255-255-0-72);
   --select-search-line: var(--ftq-rgba-255-255-255-0-26);
   --select-search-focus: var(--ftq-rgba-255-255-255-0-2);
@@ -12466,7 +12452,6 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   --sizing-table-cell-py: calc(0.75rem * var(--density));
   --sizing-modal-max-width: 36rem;
   --sizing-touch: 44px;
-  --sizing-fluid-title: clamp(1.4rem, 1rem + 1.2vw, var(--sizing-title-font-size));
   --sizing-fluid-body: clamp(0.85rem, 0.8rem + 0.2vw, var(--sizing-body-font-size));
   --sizing-fluid-small: clamp(0.75rem, 0.72rem + 0.15vw, var(--sizing-small-font-size));
   --sizing-fluid-pad: clamp(0.9rem, 0.7rem + 0.9vw, var(--sizing-content-side-padding));

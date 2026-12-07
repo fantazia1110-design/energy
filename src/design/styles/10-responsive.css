@@ -36,7 +36,6 @@
   --lh-body: 1.7;
 
   /* Layout */
-  --sidebar-w: var(--sizing-sidebar-width, var(--sidebar-width, 300px));
 
   /* Controls */
   --field-h: var(--sizing-field-height, 3rem);

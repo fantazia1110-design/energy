@@ -1679,7 +1679,7 @@ html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not
   --space-page-head-gap: calc(1rem * var(--density));  /* بين عناصر ترويسة الصفحة */
   --space-page-head-mb: calc(1.75rem * var(--density));   /* بين الترويسة والمحتوى — بالبكسل المرئي بعد التحجيم */
   --space-actions-gap: calc(0.75rem * var(--density)); /* بين أزرار صف الإجراءات */
-  --space-field-gap: calc(1rem * var(--density));      /* بين الحقول */
+        /* بين الحقول */
 }
 @media (min-width: 769px) {
   html body .card-header:not(#_):not(#__):not(#___) { padding: var(--space-card-head-y) var(--space-card-x) !important; }
@@ -1731,11 +1731,7 @@ html body .modal:not(#_):not(#__):not(#___) {
   --card-bg: var(--p-rgba-255-255-255-0-95);
   /* سلّم الظلال الموحّد (5 مستويات) — المستوى 3 هو المعتمد للبطاقات حاليًا.
      غيّر --shadow-level لتحريك كل البطاقات بين المستويات من مكان واحد. */
-  --shadow-1: 0 1px 2px var(--p-rgba-15-23-42-0-08);
-  --shadow-2: 0 2px 6px -1px var(--p-rgba-15-23-42-0-10);
   --shadow-3: 0 8px 16px -4px var(--p-rgba-15-23-42-0-12);
-  --shadow-4: 0 14px 28px -8px var(--p-rgba-15-23-42-0-18);
-  --shadow-5: 0 24px 48px -12px var(--p-rgba-15-23-42-0-25);
   --shadow-level: 3;
   --card-shadow: var(--shadow-3);
 }
@@ -2206,7 +2202,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --fd-indigo-400: var(--p-818cf8);
   --fd-emerald-600: var(--p-059669);
   --fd-emerald-400: var(--p-34d399);
-  --fd-emerald-800: var(--p-065f46);
   --fd-red-600: var(--ds-color-red-600);
   --fd-red-800: var(--p-991b1b);
   --fd-black: var(--p-000000);
@@ -2218,13 +2213,9 @@ html body .card:not(#_):not(#__):not(#___) {
   --pp-grad-deep-red: linear-gradient(145deg, var(--p-b91c1c), var(--p-7f1d1d));
   --pp-grad-deep-amber: linear-gradient(145deg, var(--p-d97706), var(--p-b45309));
   --pp-grad-amber: linear-gradient(145deg, var(--p-fbbf24), var(--p-d97706));
-  --pp-grad-amber-soft: linear-gradient(145deg, var(--p-fcd34d), var(--p-f59e0b));
   --pp-grad-green: linear-gradient(145deg, var(--p-16a34a), var(--p-15803d));
-  --pp-grad-green-soft: linear-gradient(145deg, var(--p-4ade80), var(--p-15803d));
   --pp-grad-red: linear-gradient(145deg, var(--p-dc2626), var(--p-991b1b));
-  --pp-grad-red-soft: linear-gradient(145deg, var(--p-f87171), var(--p-b91c1c));
   --pp-grad-violet: linear-gradient(145deg, var(--p-a78bfa), var(--p-7c3aed));
-  --pp-grad-violet-soft: linear-gradient(145deg, var(--p-c4b5fd), var(--p-7c3aed));
   --pp-border-gold: var(--p-d97706);
   --pp-border-green: var(--p-059669);
   --pp-border-red: var(--p-991b1b);
@@ -2333,7 +2324,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --pc-product-filter-idle: drop-shadow(0 1px 2px var(--pc-slate-900-25)) drop-shadow(0 10px 16px var(--pc-slate-900-28));
   --pc-product-filter-hover: drop-shadow(0 1px 2px var(--pc-slate-900-25)) drop-shadow(0 14px 20px var(--pc-slate-900-30));
 
-  --pc-black: var(--p-000000);
   --pc-violet-400: var(--p-a78bfa);
   --pc-violet-600-13: color-mix(in srgb, var(--pc-violet-600) 13%, transparent);
   --pc-violet-600-20: color-mix(in srgb, var(--pc-violet-600) 20%, transparent);
@@ -2511,19 +2501,14 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-emerald-100: var(--p-oklch-95-0-052-163-051);
   --c-emerald-200: var(--p-oklch-90-5-0-093-164-15);
   --c-emerald-300: var(--p-oklch-84-5-0-143-164-978);
-  --c-emerald-400: var(--p-oklch-76-5-0-177-163-223);
   --c-emerald-50: var(--p-oklch-97-9-0-021-166-113);
   --c-emerald-500: var(--p-oklch-69-6-0-17-162-48);
-  --c-emerald-600: var(--p-oklch-59-6-0-145-163-225);
   --c-emerald-700: var(--p-oklch-50-8-0-118-165-612);
   --c-emerald-800: var(--p-oklch-43-2-0-095-166-913);
   --c-gray-100: var(--p-oklch-96-7-0-003-264-542);
   --c-gray-50: var(--p-oklch-98-5-0-002-247-839);
   --c-gray-600: var(--p-oklch-44-6-0-03-256-802);
-  --c-gray-700: var(--p-oklch-37-3-0-034-259-733);
   --c-green-100: var(--p-oklch-96-2-0-044-156-743);
-  --c-green-200: var(--p-oklch-92-5-0-084-155-995);
-  --c-green-400: var(--p-oklch-79-2-0-209-151-711);
   --c-green-50: var(--p-oklch-98-2-0-018-155-826);
   --c-green-500: var(--p-oklch-72-3-0-219-149-579);
   --c-green-600: var(--p-oklch-62-7-0-194-149-214);
@@ -2532,8 +2517,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-orange-50: var(--p-oklch-98-0-016-73-684);
   --c-orange-500: var(--p-oklch-70-5-0-213-47-604);
   --c-orange-600: var(--p-oklch-64-6-0-222-41-116);
-  --c-pink-100: var(--p-oklch-94-8-0-028-342-258);
-  --c-pink-600: var(--p-oklch-59-2-0-249-0-584);
   --c-purple-100: var(--p-oklch-94-6-0-033-307-174);
   --c-purple-600: var(--p-oklch-55-8-0-288-302-321);
   --c-purple-700: var(--p-oklch-49-6-0-265-301-924);
@@ -2547,7 +2530,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-red-500: var(--p-oklch-63-7-0-237-25-331);
   --c-red-600: var(--p-oklch-57-7-0-245-27-325);
   --c-red-700: var(--p-oklch-50-5-0-213-27-518);
-  --c-red-800: var(--p-oklch-44-4-0-177-26-899);
   --c-sky-200: var(--p-oklch-90-1-0-058-230-902);
   --c-sky-800: var(--p-oklch-44-3-0-11-240-79);
   --c-slate-100: var(--p-oklch-96-8-0-007-247-896);
@@ -2570,7 +2552,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-violet-700: var(--p-oklch-49-1-0-27-292-581);
   --c-violet-800: var(--p-oklch-43-2-0-232-292-759);
   --c-yellow-100: var(--p-oklch-97-3-0-071-103-193);
-  --c-yellow-500: var(--p-oklch-79-5-0-184-86-047);
 
   /* ——— P2 النظام المركزي: أحجام الخط والمسافات (gap) بقيم مطابقة تمامًا للمكتوب سابقًا (zero visual change) ———
      الاسم = القيمة × 100 بالـ rem: --fs-r78 = 0.78rem. */
@@ -2610,7 +2591,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --fs-r200: calc(2rem);
   /* سلّم إضافي: قيم كانت حرفية في الملفات ونُقلت كما هي بالحرف */
   --fs-r81: calc(0.8125rem);
-  --fs-r93: calc(0.925rem);
   --fs-r137: calc(1.375rem);
   --fs-px11: 11px;
   --fs-px13: 13px;
@@ -2669,12 +2649,8 @@ html body .card:not(#_):not(#__):not(#___) {
   --rem-1-375: 1.375rem;
   --rem-0-125: 0.125rem;
   --rem-0-25: 0.25rem;
-  --rem-5: 5rem;
-  --rem-75: 75rem;
-  --rem-85: 85rem;
   --rem-0-2: 0.2rem;
   --rem-0-35: 0.35rem;
-  --rem-2-5: 2.5rem;
   --ds-color-violet-700: var(--p-6d28d9);
   --ds-color-red-200: var(--p-fecaca);
   --ds-color-slate-300: var(--p-cbd5e1);
@@ -2685,10 +2661,8 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-color-white-45: var(--p-rgba-255-255-255-0-45);
   --fs-em-48: .48em;
   --fs-em-62: .62em;
-  --fs-em-72: .72em;
   --fs-em-78: .78em;
   --fs-em-80: .8em;
-  --fs-em-85: .85em;
   /* جذر التحجيم: القيمة الحرفية الوحيدة المسموحة (تعريف توكن) */
   --fs-root: calc(16px * var(--font-scale));
   /* ظلال واجهة الموبايل */
@@ -2761,10 +2735,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
   --sp-4: 1rem;
-  --sp-5: 1.25rem;
-  --sp-6: 1.5rem;
-  --sp-8: 2rem;
-  --sp-10: 2.5rem;
 
   /* ——— 6) طبقات التراكب (z-index) ——— */
   --z-raised: 1;
@@ -2799,7 +2769,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --fs-r108: calc(1.08rem);
   --fs-r112: calc(1.12rem);
   --fs-r114: calc(1.14rem);
-  --fs-r122: calc(1.22rem);
   --fs-r128: calc(1.28rem);
   --fs-r134: calc(1.34rem);
   --fs-r140: calc(1.4rem);
@@ -2812,8 +2781,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --fs-r180: calc(1.8rem);
   --fs-r185: calc(1.85rem);
   --fs-r190: calc(1.9rem);
-  --fs-r205: calc(2.05rem);
-  --fs-r210: calc(2.1rem);
   --fs-r220: calc(2.2rem);
   --fs-r250: calc(2.5rem);
   --fs-r260: calc(2.6rem);

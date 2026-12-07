@@ -19,19 +19,15 @@
    خارج #bravo-workspace — فلازم تلاقي نفس لون القسم. */
 :where(html, #bravo-workspace, #bravo-workspace *) {
   --sc-cn: var(--sc, var(--ds-theme-primary));
-  --sc-cn-tint: color-mix(in srgb, var(--sc-cn) 7%, var(--ds-theme-surface));
-  --sc-cn-tint-2: color-mix(in srgb, var(--sc-cn) 14%, var(--ds-theme-surface));
   --sc-cn-line: color-mix(in srgb, var(--sc-cn) 32%, var(--ds-theme-surface));
   --sc-cn-line-strong: color-mix(in srgb, var(--sc-cn) 55%, var(--ds-theme-surface));
   /* النص فوق أي سطح ملوّن أبيض دائمًا (قرار صاحب المشروع) — لا نستخدم
      --sc-on لأنه بيرجع حبرًا غامقًا للألوان الفاتحة فتطلع نصوص سوداء. */
   --sc-cn-ink: var(--ds-color-white);
-  --sc-cn-ink-deep: color-mix(in srgb, var(--sc-cn) 80%, var(--ds-ink-strong));
   /* لون واحد فقط لكل العناصر: لون القسم بالحرف (طلب صاحب المشروع — مفيش
      درجة تانية على الشاشة). التغميق ٨٪ للنشط/الهوفر مش لون جديد. */
   --sc-cn-solid: var(--sc-cn);
   --sc-cn-solid-deep: color-mix(in srgb, var(--sc-cn) 88%, var(--ds-ink-strong));
-  --sc-cn-glow: color-mix(in srgb, var(--sc-cn) 26%, var(--ds-color-transparent));
   --sc-cn-ring: 0 0 0 3px color-mix(in srgb, var(--sc-cn) 22%, var(--ds-color-transparent));
 
   --btn-c: var(--sc-cn-solid);
