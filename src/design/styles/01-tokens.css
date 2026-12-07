@@ -2420,13 +2420,13 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-pkg-placeholder-emoji-shadow-supplier: none;
   --ds-pkg-kpi-min-height: 70px;
   /* بطاقة إحصائية موحّدة — المقاسات من مصدر واحد، والتأثيرات في motion.css */
-  --ds-stat-min-height: 104px;
+  --ds-stat-min-height: 96px;
   --ds-stat-padding: 0.7rem 0.85rem;
   --ds-stat-gap: calc(0.55rem * var(--density));
   --ds-stat-radius: calc(1rem * var(--ds-radius-scale, 1));
-  --ds-stat-icon-size: 2.35rem;
-  --ds-stat-value-font: clamp(1.3rem, 2vw, 1.85rem);
-  --ds-stat-heading-font: calc(0.95rem * var(--font-scale));
+  --ds-stat-icon-size: 1.95rem;
+  --ds-stat-value-font: clamp(1.15rem, 1.6vw, 1.45rem);
+  --ds-stat-heading-font: calc(0.85rem * var(--font-scale));
   --ds-pkg-icon-3d-size: 28px;
   --ds-pkg-icon-3d-size-sm: 24px;
   --ds-pkg-icon-3d-radius: calc(0.625rem * var(--ds-radius-scale, 1));

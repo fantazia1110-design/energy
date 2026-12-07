@@ -117,16 +117,15 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 }
 
 .bravo-stat-card:hover {
-  transform: translateY(calc(-5px * var(--ds-hover-lift-scale, 1)));
+  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
   box-shadow:
-    0 22px 38px -22px color-mix(in srgb, var(--sc) 85%, var(--ds-color-transparent)),
-    0 6px 14px -8px color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent));
-  border-color: color-mix(in srgb, var(--sc) 30%, var(--ds-color-white));
-  filter: saturate(1.06);
+    0 14px 26px -20px color-mix(in srgb, var(--sc) 80%, var(--ds-color-transparent)),
+    0 3px 8px -6px color-mix(in srgb, var(--sc) 50%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--sc) 32%, var(--ds-color-white));
 }
 
 .bravo-stat-card:active {
-  transform: translateY(-1px) scale(0.995);
+  transform: translateY(0);
 }
 
 .bravo-stat-card-icon {
@@ -141,31 +140,7 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 }
 
 .bravo-stat-card:hover .bravo-stat-card-icon {
-  transform: scale(1.12) rotate(-6deg);
-  box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--ds-ink-strong) 60%, var(--ds-color-transparent));
-}
-
-/* لمعة موحّدة تعبر البطاقة عند المرور — نفس الإحساس في كل الشاشات */
-.bravo-stat-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    var(--ds-color-transparent) 38%,
-    color-mix(in srgb, var(--ds-color-white) 22%, var(--ds-color-transparent)) 50%,
-    var(--ds-color-transparent) 62%
-  );
-  transform: translateX(-130%);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform var(--ds-transition-slow, 700ms) ease, opacity var(--ds-transition-fast, 200ms) ease;
-  z-index: 1;
-}
-
-.bravo-stat-card:hover::after {
-  transform: translateX(130%);
-  opacity: 1;
+  transform: scale(1.05);
 }
 
 .bravo-stat-card-value {
@@ -175,7 +150,6 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 
 .bravo-stat-card:hover .bravo-stat-card-value {
   color: var(--ds-color-white);
-  transform: scale(1.04);
 }
 
 .bravo-stat-card-heading {
@@ -213,10 +187,6 @@ html body .hdr-action-btn.hdr-action-btn--compact {
     filter: none !important;
     transition: none !important;
   }
-  .bravo-stat-card::after,
-  .bravo-stat-card:hover::after {
-    display: none !important;
-  }
 }
 
 /* نفس السلوك مع مفتاح «تقليل الحركة» داخل البرنامج */
@@ -228,11 +198,6 @@ html[data-reduce='on'] .bravo-stat-card-value,
 html[data-reduce='on'] .bravo-stat-card:hover .bravo-stat-card-value {
   transform: none !important;
   transition: none !important;
-}
-
-html[data-reduce='on'] .bravo-stat-card::after,
-html[data-reduce='on'] .bravo-stat-card:hover::after {
-  display: none !important;
 }
 
 .bravo-stat-card-trend {

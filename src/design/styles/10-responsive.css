@@ -182,10 +182,10 @@ body {
   .stat-value { font-size: var(--fs-r145) !important; }
   .stat-icon { width: 2.75rem !important; height: 2.75rem !important; }
   .bravo-stat-card {
-    --ds-stat-min-height: 88px;
-    --ds-stat-padding: 0.55rem 0.7rem;
-    --ds-stat-icon-size: 2rem;
-    --ds-stat-value-font: clamp(1.15rem, 5vw, 1.5rem);
+    --ds-stat-min-height: 82px;
+    --ds-stat-padding: 0.55rem 0.65rem;
+    --ds-stat-icon-size: 1.75rem;
+    --ds-stat-value-font: clamp(1.05rem, 4.6vw, 1.3rem);
   }
   .sup-grid { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gap-r85) !important; }
   .two-col-layout { grid-template-columns: minmax(0, 1fr) !important; gap: var(--gap-r100) !important; }

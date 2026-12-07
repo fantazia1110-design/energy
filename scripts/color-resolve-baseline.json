@@ -3,7 +3,7 @@
   "files": 15,
   "definitions": 6249,
   "rawColorLiterals": 1333,
-  "importantDeclarations": 5135,
+  "importantDeclarations": 5130,
   "perFile": {
     "src/design/styles/01-tokens.css": 1287,
     "src/design/styles/11-final-unification.css": 3,
@@ -983,17 +983,17 @@
     "--ds-size-96": "96px",
     "--ds-size-99": "99px",
     "--ds-stat-gap": "calc(0.55rem*1)",
-    "--ds-stat-heading-font": "calc(0.95rem*1)",
+    "--ds-stat-heading-font": "calc(0.85rem*1)",
     "--ds-stat-icon-size": [
-      "2.35rem",
-      "2rem"
+      "1.75rem",
+      "1.95rem"
     ],
     "--ds-stat-min-height": [
-      "104px",
-      "88px"
+      "82px",
+      "96px"
     ],
     "--ds-stat-padding": [
-      "0.55rem0.7rem",
+      "0.55rem0.65rem",
       "0.7rem0.85rem"
     ],
     "--ds-stat-radius": [
@@ -1001,8 +1001,8 @@
       "calc(1rem*1)"
     ],
     "--ds-stat-value-font": [
-      "clamp(1.15rem,5vw,1.5rem)",
-      "clamp(1.3rem,2vw,1.85rem)"
+      "clamp(1.05rem,4.6vw,1.3rem)",
+      "clamp(1.15rem,1.6vw,1.45rem)"
     ],
     "--ds-surface-soft": "#f8fafc",
     "--ds-surface-solid": "#fff",
@@ -6286,7 +6286,7 @@
     "--tsb-ink": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)62%,#0f172a)",
     "--tsb-red-200": "#fecaca",
     "--tsb-red-600": "#dc2626",
-    "--tsb-title-ink": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)85%,#0f172a)",
+    "--tsb-title-ink": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)72%,#0f172a)",
     "--tsb-white": "#ffffff",
     "--tsb-white-14": "rgba(255,255,255,.14)",
     "--tsb-white-16": "rgba(255,255,255,.16)",

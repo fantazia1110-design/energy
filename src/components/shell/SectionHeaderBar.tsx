@@ -134,7 +134,7 @@ export default function SectionHeaderBar({
     >
       <div className="flex items-center gap-4">
         <PageHeaderChrome
-          className="page-header-icon w-14 h-14 dsr-control flex items-center justify-center shadow-lg"
+          className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm"
           sc={color}
           scLight={colorLight}
           icon={headerIcon}

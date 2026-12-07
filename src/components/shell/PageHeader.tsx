@@ -47,7 +47,7 @@ export default function PageHeader({
       <div className="flex items-center gap-4 min-w-0">
         {icon && (
           <PageHeaderChrome
-            className="page-header-icon w-14 h-14 dsr-control flex items-center justify-center shadow-lg shrink-0"
+            className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm shrink-0"
             sc={sc}
             scLight={scLight}
             icon={React.isValidElement(icon)

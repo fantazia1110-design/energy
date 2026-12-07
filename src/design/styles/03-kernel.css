@@ -1480,10 +1480,10 @@ a.btn:hover:not(:disabled) {
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 60px;
-  height: 4px;
+  width: 42px;
+  height: 3px;
   background: var(--sc, var(--primary));
-  border-radius: var(--r-base-2);
+  border-radius: var(--rad-pill);
 }
 
 /* السطر التوضيحي أسفل العنوان — بلون القسم وسميك، أكبر من النص العادي ويظهر كوصف بسيط بدون خط تحته */
@@ -1493,16 +1493,6 @@ a.btn:hover:not(:disabled) {
   display: block;
   line-height: 1.5;
   margin-bottom: calc(0.25rem * var(--density));
-}
-
-[data-section="suppliers"] .page-title,
-[data-section="suppliers"] .page-title[class] {
-  /* قسم الموردين بياخد لونه من القسم نفسه — لا لون ثابت مكتوب هنا */
-  color: var(--sc, var(--lsc-c-2563eb)) !important;
-}
-
-[data-section="suppliers"] .page-title::after {
-  background: var(--sc, var(--lsc-c-2563eb)) !important;
 }
 
 /* ===== المودال ===== */
@@ -2242,44 +2232,24 @@ a.btn:hover:not(:disabled) {
   height: 15px;
 }
 
-/* أيقونة هيدر الصفحة: لمعة ورفعة عند الوقوف — لكل صفحات البرنامج.
-   المحدد البنيوي يغطي الهيدرات المخصصة اللي أيقونتها أول div بمقاس w-14،
-   بجانب كلاس page-header-icon المستخدم في الهيدر الموحّد */
+/* أيقونة هيدر الصفحة: بدون لمعان — رفعة خفيفة وظل ناعم فقط عند الوقوف */
 .page-header-icon,
-.page-header > div:first-child > div.w-14:first-child {
+.page-header > div:first-child > div.w-14:first-child,
+.page-header > div:first-child > div.w-12:first-child {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
   transition: var(--ds-fx-lift-filter-shadow);
 }
-.page-header-icon::after,
-.page-header > div:first-child > div.w-14:first-child::after {
-  content: '';
-  position: absolute;
-  top: -40%;
-  bottom: -40%;
-  left: 0;
-  width: 55%;
-  background: var(--ds-shine-gradient);
-  transform: translateX(-135%) skewX(-20deg);
-  pointer-events: none;
-  z-index: 1;
-}
 .page-header-icon > *,
-.page-header > div:first-child > div.w-14:first-child > * {
+.page-header > div:first-child > div.w-14:first-child > *,
+.page-header > div:first-child > div.w-12:first-child > * {
   position: relative;
   z-index: 2;
 }
 .page-header-icon:hover,
-.page-header > div:first-child > div.w-14:first-child:hover {
-  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1))) scale(1.04);
-  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--sc, var(--lsc-c-2563eb)) 55%, var(--ds-color-transparent));
-  filter: brightness(1.07) saturate(1.08);
-}
-.page-header-icon:hover::after,
-.page-header > div:first-child > div.w-14:first-child:hover::after {
-  /* نفس لمعة هيدر الفورم: بتحافظ على الانحناءة وظهور/اختفاء واحد */
-  animation: var(--ds-fx-pill-shine);
+.page-header > div:first-child > div.w-14:first-child:hover,
+.page-header > div:first-child > div.w-12:first-child:hover {
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+  box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--sc, var(--lsc-c-2563eb)) 60%, var(--ds-color-transparent));
 }
 
 /* صندوق بحث مصغّر داخل الهيدر (المواد الخام وغيره) */
@@ -2777,7 +2747,7 @@ a.btn:hover:not(:disabled) {
 [data-section]:not([data-section="dashboard"]) .page-header h1,
 [data-section="dashboard"] .page-title,
 [data-section="dashboard"] .page-header h1 {
-  --tsb-title-ink: color-mix(in srgb, var(--sc) 85%, var(--ds-theme-text-primary));
+  --tsb-title-ink: color-mix(in srgb, var(--sc) 72%, var(--ds-theme-text-primary));
   color: var(--tsb-title-ink) !important;
 }
 
@@ -11211,23 +11181,11 @@ input.input,
 
 
 
-/* ===== هوية قسم التسعير: عنوان ونص متدرّج ===== */
-[data-section="formula-lab"].pd-page .page-title {
-  background: var(--grad-4) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: var(--ds-color-transparent) !important;
-  color: var(--ds-color-transparent) !important;
-}
-[data-section="formula-lab"].pd-page .page-title::after {
-  background: var(--grad-4) !important;
-}
+/* عنوان قسم التسعير: حبر واحد بلون القسم — أُلغي النص المتدرّج (طلب صاحب المشروع) */
+[data-section="formula-lab"].pd-page .page-title,
 [data-section="formula-lab"].pd-page .page-subtitle {
-  background: var(--grad-4) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: var(--ds-color-transparent) !important;
-  color: var(--ds-color-transparent) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 /* ── src/app/globals/legacy-formula-lab.css ─────────────────────────────────────────────── */
@@ -12313,20 +12271,14 @@ input.input,
 [data-section="formula-lab"] .page-subtitle,
 [data-section="formula-lab"].pd-page .page-title,
 [data-section="formula-lab"].pd-page .page-subtitle {
-  background: var(--grad-2) !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  -webkit-text-fill-color: var(--ds-color-transparent) !important;
-  color: var(--ds-color-transparent) !important;
-}
-[data-section="formula-lab"] .page-title::after,
-[data-section="formula-lab"].pd-page .page-title::after {
-  background: var(--grad-2) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 [data-section="formula-lab"].pd-page .page-header .w-14,
 [data-section="formula-lab"].pd-page .page-header .w-16,
 [data-section="formula-lab"].pd-page .page-header-icon {
-  background: var(--grad-2) !important;
+  background: var(--sc-cn-solid, var(--sc)) !important;
+  background-image: none !important;
 }
 [data-section="formula-lab"] .lab-wizard-progress > span {
   box-shadow: 0 0 12px var(--pwz-rgba-217-119-6-45) !important;

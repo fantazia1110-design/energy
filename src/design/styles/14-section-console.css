@@ -57,39 +57,35 @@ html[data-section-theming='on'] #bravo-workspace {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   2) الهيدر — شريط بلون القسم
+   2) الهيدر — كارت أبيض + شريط لون القسم على الطرف + أيقونة مصمتة
+   (بلا تدرّجات ولا زخرفة: سطح مسطّح + حدّ + ظل خفيف)
    ───────────────────────────────────────────────────────────── */
 [data-section-header-bar],
 .page-header {
-  background: var(--sc-cn-tint) !important;
-  border: 1px solid var(--sc-cn-line) !important;
-  border-radius: var(--ds-radius) !important;
-  box-shadow: none !important;
-}
-
-/* أزرار الهيدر: مصمتة بلون القسم */
-.page-header-actions .hdr-action-btn,
-.page-header-actions .bravo-hdr-io-btn,
-.page-header-actions .hdr-io-btn,
-.page-header-actions .notification-bell-btn {
-  background: var(--sc-cn-solid) !important;
+  position: relative;
+  background: var(--ds-theme-surface) !important;
   background-image: none !important;
-  border: 1px solid var(--sc-cn-line-strong) !important;
-  color: var(--sc-cn-ink) !important;
-  box-shadow: none !important;
+  border: 1px solid var(--sc-cn-line) !important;
+  border-inline-start: 4px solid var(--sc-cn) !important;
+  border-radius: 1.15rem !important;
+  padding: 0.8rem 1.05rem !important;
+  margin-bottom: 1.6rem !important;
+  box-shadow:
+    0 10px 26px -24px color-mix(in srgb, var(--sc-cn) 65%, var(--ds-color-transparent)),
+    0 1px 2px -1px color-mix(in srgb, var(--sc-cn) 28%, var(--ds-color-transparent)) !important;
 }
 
-.page-header-actions .hdr-action-btn *,
-.page-header-actions .bravo-hdr-io-btn *,
-.page-header-actions .notification-bell-btn * {
-  color: var(--sc-cn-ink) !important;
+.page-header > * {
+  position: relative;
+  z-index: 1;
 }
 
-.page-header-actions .hdr-action-btn:hover,
-.page-header-actions .bravo-hdr-io-btn:hover,
-.page-header-actions .notification-bell-btn:hover {
-  background: var(--sc-cn-solid-deep) !important;
-  border-color: var(--sc-cn-solid-deep) !important;
+@media (max-width: 767px) {
+  [data-section-header-bar],
+  .page-header {
+    padding: 0.65rem 0.8rem !important;
+    border-radius: 1rem !important;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────
