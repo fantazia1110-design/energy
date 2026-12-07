@@ -107,8 +107,6 @@
     "@imgly/background-removal": "^1.7.0",
     "@types/jsbarcode": "^3.11.4",
     "@types/uuid": "^10.0.0",
-    "clsx": "^2.1.1",
-    "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "exceljs": "^4.4.0",
     "jsbarcode": "^3.12.3",
@@ -117,7 +115,6 @@
     "pg": "^8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "tailwind-merge": "^3.6.0",
     "uuid": "^14.0.1"
   },
   "devDependencies": {
@@ -127,6 +124,8 @@
     "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "7zip-bin": "^5.2.0",
+    "app-builder-bin": "^5.0.0-alpha.10",
     "drizzle-kit": "0.31.10",
     "electron": "^33.4.11",
     "electron-builder": "^25.1.8",
@@ -134,11 +133,8 @@
     "eslint-config-next": "16.2.6",
     "playwright-core": "^1.63.0",
     "postcss": "8.5.8",
-    "puppeteer-core": "^25.8.0",
     "tailwindcss": "4.1.17",
-    "typescript": "5.9.3",
-    "7zip-bin": "^5.2.0",
-    "app-builder-bin": "^5.0.0-alpha.10"
+    "typescript": "5.9.3"
   },
   "build": {
     "appId": "com.bravo.desktop",
