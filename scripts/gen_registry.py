@@ -1,8 +1,27 @@
 # -*- coding: utf-8 -*-
-"""يولّد سجل مكونات القسم من الكود نفسه — بشمول كل الاستيرادات غير المباشرة."""
-import json, re
+"""يولّد سجل مكونات القسم من الكود نفسه — بشمول كل الاستيرادات غير المباشرة.
+
+⚠️ الحالة (B80): المولّد **مجمَّد** ولا يُنتج مخرجات صحيحة على الشجرة الحالية.
+   السبب: imports_of()/ui_used() بيتتبّعوا `src/components/ui` فقط، وبعد ترحيل
+   الواجهات لـ`src/design/primitives` و`src/design/system` بقى عدد المكوّنات
+   المكتشَفة = صفر، فأي كتابة كانت هتصفّر `uses` في templates.ts وتخرّب الكتالوج.
+   (حصل فعلًا مرة، واترجعت يدويًا.)
+
+   إجراءات الحماية المضافة:
+   1) الافتراضي **dry-run** — لا يكتب أي ملف. الكتابة تحتاج `--write`.
+   2) فحص سلامة: لو صفر مكوّنات → يخرج بكود 2 قبل أي كتابة.
+   3) لا يكتب templates.ts لو كان هيصفّر قائمة `uses` لبلوك فيه أسماء.
+
+   لإعادة تشغيله لاحقًا: وسّع imports_of() ليغطي طبقات design/*، ثم قارن
+   خرجه بالملف الحي قبل `--write`.
+"""
+import json, re, sys
 from pathlib import Path
 from collections import deque
+
+# وضع التشغيل: الافتراضي معاينة فقط (لا يكتب أي ملف).
+# الكتابة تحتاج --write صريح + نجاح فحص السلامة في القسم 7.
+WRITE = '--write' in sys.argv
 
 ROOT = Path('.').resolve()
 SRC = ROOT / 'src'
@@ -196,7 +215,7 @@ L = [
     "  label: string;",
     "  views: string[];",
     "  components: RegistryComponent[];",
-    "  /** مستخدم في القسم ومع��ولاه قالب */",
+    "  /** مستخدم في القسم ومعمول له قالب */",
     "  noTemplate: string[];",
     "  /** مكتوب في التمبليت بس مش مستخدم فعليًا في القسم */",
     "  orphanTemplate: string[];",
@@ -239,7 +258,19 @@ L += [
     "  };",
     "})();",
 ]
-(ROOT / 'src/config/component-registry.ts').write_text('\n'.join(L) + '\n', encoding='utf-8')
+# فحص سلامة: نموذج الاستيراد لازم يشوف مكوّنات. لو صفر → المولّد أقدم من الكود.
+TOTAL_COMPONENTS = sum(len(v['components']) for v in out.values())
+if TOTAL_COMPONENTS == 0:
+    print('✖ توقف: صفر مكوّنات مكتشفة — imports_of() لا يطابق بنية الاستيراد الحالية.')
+    print('   الملف المولَّد الحي (src/config/component-registry.ts) مش بيتكتب من هنا لحد ما يتصلح النموذج.')
+    sys.exit(2)
+
+REGISTRY_OUT = ROOT / 'src/config/component-registry.ts'
+NEW_REGISTRY = '\n'.join(L) + '\n'
+if WRITE:
+    REGISTRY_OUT.write_text(NEW_REGISTRY, encoding='utf-8')
+else:
+    print('[dry-run] لن يُكتب component-registry.ts — استخدم --write بعد مراجعة الفرق')
 
 # ---------- 7) تصحيح قوائم uses للبلوكات الشرطية (table/select/form kit) ----------
 # البلوكات دي بترسم بس الأجزاء المستخدمة فعلاً في القسم، فقائمها النصية
@@ -258,6 +289,7 @@ for i, l in enumerate(lines):
     sec_at[i] = cur_sec
 
 fixed = 0
+ZEROED = []
 for i, l in enumerate(lines):
     m = re.search(r"kind:\s*'(table-kit|select-kit|form-kit|badges|stats|modal|form-parts)'", l)
     if not m:
@@ -268,16 +300,29 @@ for i, l in enumerate(lines):
     keep = [n for n in names if n in used]
     if keep == names:
         continue
+    if not keep and names:
+        # لا نسمح بتصفير قائمة uses لبلوك كان فيه أسماء:
+        # معناه نموذج الاستيراد في السكربت مش شايف مكوّنات القسم الحالية،
+        # والكتابة هنا بتخرّب templates.ts (حصل فعلًا).
+        ZEROED.append((sec, m.group(1), names))
+        continue
     new_uses = ', '.join(f"'<{n} />'" for n in keep)
-    if not keep:
-        # القسم ده مش بيستخدم حاجة من الطقم — نشيل البلوك كله
-        # نتركه في الملف لكن بنعلّمه
-        pass
     lines[i] = re.sub(r"uses: \[[^\]]*\]", f"uses: [{new_uses}]", l)
     fixed += 1
 
-if fixed:
+if ZEROED:
+    print('✖ توقف: بلوكات هتتصفّر uses — نموذج الاستيراد مش لاقي مكوّنات القسم.')
+    for sec, kind, names in ZEROED[:5]:
+        print(f'   {sec}/{kind}: {", ".join(names)}')
+    print('✖ لم يُكتب أي ملف. أصلح imports_of() أولًا.')
+    if WRITE:
+        sys.exit(2)
+    fixed = 0
+
+if fixed and WRITE:
     tp.write_text(''.join(lines), encoding='utf-8', newline='')
+elif fixed:
+    print(f'[dry-run] كان هيتصحح {fixed} قائمة uses — لم يُكتب templates.ts')
 
 print('WROTE src/config/component-registry.ts')
 print('uses lists corrected:', fixed)
