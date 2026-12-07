@@ -1649,19 +1649,20 @@ html body .card:not(#_):not(#__):not(#___) {
    مُعرَّف على * (لا :root) حتى تُحسب var(--section-color) وغيرها عند كل عنصر بقيمته المحلية.
    ============================================================ */
 *{
-  --grad-1: var(--section-color);
-  --grad-2: var(--ds-color-amber-600);
-  --grad-3: var(--pchip2);
-  --grad-4: var(--ftq-c-f97316);
-  --grad-5: var(--ds-color-amber-600);
-  --grad-6: var(--ds-color-amber-600);
-  --grad-7: var(--fl-amber-600);
-  --grad-8: color-mix(in srgb, var(--sc, var(--primary)) 7%, var(--ds-color-white));
-  --grad-9: var(--rml-c-d97706);
-  --grad-10: color-mix(in srgb, var(--sc, var(--primary)) 22%, var(--ds-color-transparent));
-  --grad-11: color-mix(in srgb, var(--sc, var(--primary)) 4%, var(--ds-color-white));
-  --grad-12: var(--fsf-c-d97706);
-  --grad-13: var(--fl-orange-50);
+  /* كانت --grad-1..13: بقت قيم لون مسطّحة (B57/B62) — الاسم بقى --tone-N */
+  --tone-1: var(--section-color);
+  --tone-2: var(--ds-color-amber-600);
+  --tone-3: var(--pchip2);
+  --tone-4: var(--p-f97316);
+  --tone-5: var(--ds-color-amber-600);
+  --tone-6: var(--ds-color-amber-600);
+  --tone-7: var(--fl-amber-600);
+  --tone-8: color-mix(in srgb, var(--sc, var(--primary)) 7%, var(--ds-color-white));
+  --tone-9: var(--rml-c-d97706);
+  --tone-10: color-mix(in srgb, var(--sc, var(--primary)) 22%, var(--ds-color-transparent));
+  --tone-11: color-mix(in srgb, var(--sc, var(--primary)) 4%, var(--ds-color-white));
+  --tone-12: var(--fsf-c-d97706);
+  --tone-13: var(--fl-orange-50);
 }
 
 /* ── src/design/tokens.css ─────────────────────────────────────────────── */

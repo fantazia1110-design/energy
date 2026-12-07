@@ -822,7 +822,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
 }
 
 .si-formula-lab-1.si-formula-lab-1.si-formula-lab-1 {
-  background: var(--grad-7);
+  background: var(--tone-7);
 }
 
 .si-formula-lab-2.si-formula-lab-2.si-formula-lab-2 {
@@ -842,7 +842,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   min-width: 0;
   padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
   border-radius: var(--rad-18);
-  background: var(--grad-13);
+  background: var(--tone-13);
   border: 1.5px solid var(--fl-amber-200);
   box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
 }
@@ -909,7 +909,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   min-width: 0;
   padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
   border-radius: var(--rad-18);
-  background: var(--grad-13);
+  background: var(--tone-13);
   border: 1.5px solid var(--fl-amber-200);
   box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
 }
@@ -934,7 +934,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   min-width: 0;
   padding: calc(.75rem * var(--density)) calc(.9rem * var(--density));
   border-radius: var(--rad-18);
-  background: var(--grad-13);
+  background: var(--tone-13);
   border: 1.5px solid var(--fl-amber-200);
   box-shadow: 0 10px 24px -22px var(--fl-amber-600-60), inset 0 1px 0 var(--fl-white-90);
 }
@@ -1169,7 +1169,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   gap: var(--gap-r50);
   border-radius: calc(.9rem * var(--ds-radius-scale, 1));
   border: 1.5px solid var(--fl-amber-250);
-  background: var(--grad-7);
+  background: var(--tone-7);
   padding: 0 calc(.9rem * var(--density));
   transition: transform var(--ds-t-0p25) cubic-bezier(.34,1.56,.64,1), box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease, filter var(--ds-t-0p25) ease;
 }
@@ -1248,7 +1248,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   font-weight: 900;
   font-size: var(--fs-r80);
   color: var(--fl-white);
-  background: var(--grad-7);
+  background: var(--tone-7);
   border: 1.5px solid var(--fl-amber-250);
   border-radius: var(--rad-full);
   padding: calc(.15rem * var(--density)) calc(.75rem * var(--density));
@@ -1282,7 +1282,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   display: flex;
   align-items: center;
   gap: var(--gap-r50);
-  background: var(--grad-7);
+  background: var(--tone-7);
   border-radius: var(--rad-12);
   padding: calc(.45rem * var(--density)) calc(.65rem * var(--density));
   border: 1.5px solid var(--fl-amber-250);
@@ -1326,7 +1326,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   display: flex;
   align-items: center;
   gap: var(--gap-r55);
-  background: var(--grad-7);
+  background: var(--tone-7);
   border-radius: var(--rad-12);
   padding: calc(.45rem * var(--density)) calc(.65rem * var(--density));
   border: 1.5px solid var(--fl-amber-250);
@@ -2089,11 +2089,11 @@ background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-f
 [data-section="formula-lab"] #lab-step-3 .form-card-head,
 [data-section="formula-lab"] #lab-step-4 .form-card-head,
 [data-section="formula-lab"] #lab-step-5 .form-card-head {
-  background: var(--grad-12) !important;
+  background: var(--tone-12) !important;
 }
 [data-section="formula-lab"] #lab-step-4 .lab-step-card-head,
 [data-section="formula-lab"] #lab-step-4 .form-card-head {
-  background: var(--grad-12) !important;
+  background: var(--tone-12) !important;
 }
 
 [data-section="formulas"] .card {

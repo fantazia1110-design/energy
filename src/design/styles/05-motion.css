@@ -29,8 +29,8 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) {
 .hdr-action-btn {
   transform: translateY(0); /* الحالة الافتراضية — تحفظ matrix(1,0,0,1,0,0) بعد انتهاء slide-up */
   will-change: transform, box-shadow;
-  --ds-shadow-header-soft: 0 4px 12px -6px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 55%, var(--ds-color-transparent));
-  --ds-shadow-header: 0 8px 16px -4px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 40%, var(--ds-color-transparent));
+  --ds-shadow-header-soft: 0 4px 12px -6px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--p-2563eb))) 55%, var(--ds-color-transparent));
+  --ds-shadow-header: 0 8px 16px -4px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--p-2563eb))) 40%, var(--ds-color-transparent));
 }
 /* قواعد globals.css العامة `[data-section] button` (خصوصية 0,2,1) تُخفيه؛
    نرفع الخصوصية محليًا فقط لتثبيت البصمة الحركية دون لمس بقية الأزرار. */
@@ -53,32 +53,32 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 
 .hdr-action-btn--compact {
   background: var(--ds-color-white);
-  color: var(--mot-c-475569);
-  border: 1.5px solid color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 24%, var(--ds-color-transparent));
+  color: var(--p-475569);
+  border: 1.5px solid color-mix(in srgb, var(--hdr-accent, var(--sc, var(--p-2563eb))) 24%, var(--ds-color-transparent));
   box-shadow: var(--ds-shadow-header-soft);
   transition: var(--ds-fx-header);
 }
 .hdr-action-btn--compact:not(:disabled):hover {
   transform: var(--ds-hover-lift);
-  background: var(--mot-c-f8fafc);
-  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
-  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  background: var(--p-f8fafc);
+  color: var(--hdr-accent, var(--sc, var(--p-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--p-2563eb)));
   box-shadow: var(--ds-shadow-header);
 }
 .hdr-action-btn--compact[data-active='true'],
 .hdr-action-btn--compact[data-active='true']:not(:disabled):hover {
-  background: color-mix(in srgb, var(--hdr-accent, var(--sc, var(--mot-c-2563eb))) 12%, var(--ds-color-transparent));
-  color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
-  border-color: var(--hdr-accent, var(--sc, var(--mot-c-2563eb)));
+  background: color-mix(in srgb, var(--hdr-accent, var(--sc, var(--p-2563eb))) 12%, var(--ds-color-transparent));
+  color: var(--hdr-accent, var(--sc, var(--p-2563eb)));
+  border-color: var(--hdr-accent, var(--sc, var(--p-2563eb)));
 }
 
 .hdr-action-btn--danger {
   background: var(--ds-color-red-600);
   color: var(--ds-color-white);
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-45);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-45);
 }
 .hdr-action-btn--danger:not(:disabled):hover {
-  background: var(--mot-c-b91c1c);
+  background: var(--p-b91c1c);
   color: var(--ds-color-white);
 }
 
@@ -229,13 +229,13 @@ html[data-reduce='on'] .bravo-stat-card:hover::after {
 }
 
 .bravo-stat-card-trend {
-  background: var(--mot-rgba-0-0-0-0-22);
-  border: 1px solid var(--mot-rgba-255-255-255-0-3);
+  background: var(--p-rgba-0-0-0-0-22);
+  border: 1px solid var(--p-rgba-255-255-255-0-3);
   transition: background-color var(--ds-transition-normal), border-color var(--ds-transition-normal);
 }
 .bravo-stat-card:hover .bravo-stat-card-trend {
-  background: var(--mot-rgba-16-185-129-0-12);
-  border-color: var(--mot-rgba-16-185-129-0-4);
+  background: var(--p-rgba-16-185-129-0-12);
+  border-color: var(--p-rgba-16-185-129-0-4);
 }
 
 /* ——— DataTable row (DataTable.tsx) ———
@@ -342,7 +342,7 @@ html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
   /* زر فعلي: خلفيته لونه هو ونصه أبيض — مش كارت بيضا بحد ملوّن */
   background: var(--qa-color);
   transform: translateY(0);
-  box-shadow: var(--qa-idle-shadow, 0 4px 14px -4px var(--mot-rgba-0-0-0-0-15));
+  box-shadow: var(--qa-idle-shadow, 0 4px 14px -4px var(--p-rgba-0-0-0-0-15));
   border: 1.5px solid color-mix(in srgb, var(--qa-color) 45%, var(--ds-color-transparent));
   color: var(--ds-color-white);
   transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
@@ -379,7 +379,7 @@ html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
   background: color-mix(in srgb, var(--ds-color-white) 32%, var(--ds-color-transparent));
   border-color: color-mix(in srgb, var(--ds-color-white) 42%, var(--ds-color-transparent));
   transform: scale(1.1) rotate(6deg);
-  filter: drop-shadow(0 6px 12px var(--mot-rgba-0-0-0-0-3));
+  filter: drop-shadow(0 6px 12px var(--p-rgba-0-0-0-0-3));
 }
 .bravo-quick-action-label {
   color: var(--ds-color-white);
@@ -462,11 +462,11 @@ html body .bravo-hdr-io-btn.bravo-hdr-io-btn {
   transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
 }
 .bravo-list-item-subtitle {
-  color: var(--mot-c-64748b);
+  color: var(--p-64748b);
   transition: color var(--ds-transition-fast);
 }
 .bravo-list-item:hover .bravo-list-item-subtitle {
-  color: var(--mot-c-475569);
+  color: var(--p-475569);
 }
 .bravo-list-item-value {
   background: var(--ds-color-transparent);
@@ -495,8 +495,8 @@ a.si-hpg-17:focus-visible {
 }
 
 .bravo-landing-section {
-  border: 2.5px solid var(--mot-c-e2e8f0);
-  box-shadow: 0 6px 24px -4px var(--mot-rgba-0-0-0-0-08);
+  border: 2.5px solid var(--p-e2e8f0);
+  box-shadow: 0 6px 24px -4px var(--p-rgba-0-0-0-0-08);
   transform: translateY(0) scale(1);
 }
 .bravo-landing-section:hover {
@@ -552,17 +552,17 @@ a.si-hpg-17:focus-visible {
   transform: scale(1.02);
 }
 .bravo-landing-settings {
-  background: var(--mot-rgba-109-40-217-0-08);
-  color: var(--mot-c-7c3aed);
+  background: var(--p-rgba-109-40-217-0-08);
+  color: var(--p-7c3aed);
   box-shadow: none;
   transition: transform var(--ds-transition-normal), box-shadow var(--ds-transition-normal),
     background-color var(--ds-transition-normal), color var(--ds-transition-normal);
 }
 .bravo-landing-settings:hover {
-  background: var(--mot-c-7c3aed);
+  background: var(--p-7c3aed);
   color: var(--ds-color-white);
   transform: scale(1.1) rotate(30deg);
-  box-shadow: 0 4px 14px -2px var(--mot-rgba-109-40-217-0-4);
+  box-shadow: 0 4px 14px -2px var(--p-rgba-109-40-217-0-4);
 }
 /* ==== Batch B1: formula CostTable / IngredientTemplate / LinesNote / MaterialPicker / LabWizard ==== */
 /* ============================================================
@@ -576,7 +576,7 @@ a.si-hpg-17:focus-visible {
 
 /* CostStaticLabel */
 .bravo-cost-static {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: var(--bravo-cost-static-shadow-idle);
   filter: var(--ds-filter-normal);
   z-index: 1;
@@ -590,7 +590,7 @@ a.si-hpg-17:focus-visible {
 
 /* CostPickBox */
 .bravo-cost-pick {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: var(--bravo-cost-pick-shadow-idle);
   filter: var(--ds-filter-normal);
   z-index: 1;
@@ -632,7 +632,7 @@ a.si-hpg-17:focus-visible {
 
 /* CostCard */
 .bravo-cost-card {
-  box-shadow: 0 8px 24px -14px var(--mot-rgba-0-0-0-1), inset 0 1px 0 var(--mot-rgba-255-255-255-6);
+  box-shadow: 0 8px 24px -14px var(--p-rgba-0-0-0-1), inset 0 1px 0 var(--p-rgba-255-255-255-6);
 }
 .bravo-cost-card:hover {
   transform: translateY(calc(-8px * var(--ds-hover-lift-scale, 1)));
@@ -657,7 +657,7 @@ a.si-hpg-17:focus-visible {
 
 /* IngValueBox: act = hov && !foc (عادي) / hov || foc (issue) */
 .bravo-ing-value-box {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: var(--bravo-ing-v-shadow-idle);
   filter: var(--ds-filter-normal);
   z-index: 1;
@@ -694,7 +694,7 @@ a.si-hpg-17:focus-visible {
 
 /* IngPickBox: act = hov (عادي) / hov || foc (issue) */
 .bravo-ing-pick-box {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: var(--bravo-ing-p-shadow-idle);
   filter: var(--ds-filter-normal);
   z-index: 1;
@@ -726,7 +726,7 @@ a.si-hpg-17:focus-visible {
 
 /* IngUnitPill */
 .bravo-ing-unit-pill {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: var(--bravo-ing-pill-shadow-idle);
   filter: var(--ds-filter-normal);
 }
@@ -738,13 +738,13 @@ a.si-hpg-17:focus-visible {
 
 /* IngSummaryCard */
 .bravo-ing-summary-card {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
-  box-shadow: 0 2px 8px -2px var(--mot-rgba-0-0-0-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
+  box-shadow: 0 2px 8px -2px var(--p-rgba-0-0-0-0-18);
   z-index: 1;
 }
 .bravo-ing-summary-card:hover {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-35);
-  box-shadow: 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-35);
+  box-shadow: 0 0 18px var(--p-rgba-255-255-255-0-12), 0 14px 28px -6px var(--p-rgba-0-0-0-0-35);
   z-index: 10;
 }
 .bravo-ing-summary-card:hover::after {
@@ -786,7 +786,7 @@ html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:focus-withi
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
   border-color: var(--bravo-lab-step-hover-solid);
   background: var(--bravo-lab-step-hover-solid);
-  box-shadow: 0 14px 28px -12px rgba(var(--bravo-lab-step-rgb), .7), inset 0 1px 0 var(--mot-rgba-255-255-255-4);
+  box-shadow: 0 14px 28px -12px rgba(var(--bravo-lab-step-rgb), .7), inset 0 1px 0 var(--p-rgba-255-255-255-4);
   filter: brightness(1.06) saturate(1.08);
 }
 html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled),
@@ -800,8 +800,8 @@ html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:focus-withi
 }
 html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-dot,
 html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):focus-within:not(:disabled) .lab-wizard-step-dot {
-  border-color: var(--mot-rgba-255-255-255-7);
-  background: var(--mot-rgba-255-255-255-22);
+  border-color: var(--p-rgba-255-255-255-7);
+  background: var(--p-rgba-255-255-255-22);
   color: var(--ds-color-white);
 }
 html body .lab-wizard-step-btn.bravo-lab-step-btn.bravo-lab-step-btn:not(.is-done):hover:not(:disabled) .lab-wizard-step-text,
@@ -842,25 +842,25 @@ html body .lab-wizard-step-btn.bravo-lab-step-btn:focus-within:not(:disabled)::a
   border-color: var(--ds-color-amber-deep) !important;
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) {
-  background: var(--mot-c-c2410c) !important;
-  border-color: var(--mot-c-9a3412) !important;
+  background: var(--p-c2410c) !important;
+  border-color: var(--p-9a3412) !important;
   color: var(--ds-color-white) !important;
-  box-shadow: 0 14px 24px -8px var(--mot-rgba-146-64-14-68), inset 0 1px 0 var(--mot-rgba-255-255-255-42) !important;
+  box-shadow: 0 14px 24px -8px var(--p-rgba-146-64-14-68), inset 0 1px 0 var(--p-rgba-255-255-255-42) !important;
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) .lab-wizard-step-dot {
-  border-color: var(--mot-rgba-255-255-255-75) !important;
-  background: var(--mot-c-f97316) !important;
+  border-color: var(--p-rgba-255-255-255-75) !important;
+  background: var(--p-f97316) !important;
   color: var(--ds-color-white) !important;
   transform: scale(1.1) rotate(6deg) !important;
-  filter: drop-shadow(0 4px 8px var(--mot-rgba-124-45-18-3)) !important;
+  filter: drop-shadow(0 4px 8px var(--p-rgba-124-45-18-3)) !important;
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) .lab-wizard-step-text b {
-  text-shadow: 0 1px 4px var(--mot-rgba-124-45-18-35) !important;
+  text-shadow: 0 1px 4px var(--p-rgba-124-45-18-35) !important;
 }
 [data-section="formula-lab"] .lab-wizard-step-item .lab-wizard-step-btn.is-current:not(.is-locked):focus-within:not(:disabled) {
   border-color: var(--ds-color-transparent) !important;
-  background: var(--mot-rgba-251-191-36-13) !important;
-  box-shadow: 0 14px 26px -26px var(--mot-rgba-217-119-6-55) !important;
+  background: var(--p-rgba-251-191-36-13) !important;
+  box-shadow: 0 14px 26px -26px var(--p-rgba-217-119-6-55) !important;
 }
 /* ==== Batch B2: formula CostEntryTables / ProductPricingSection ==== */
 /* ============================================================
@@ -883,14 +883,14 @@ html body .bravo-mode-pill {
   background: var(--ds-color-transparent);
 }
 html body .bravo-mode-pill.bravo-mode-pill--active {
-  background: var(--mot-c-fff7ed);
+  background: var(--p-fff7ed);
 }
 html body .bravo-mode-pill:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
   filter: brightness(1.04);
 }
 html body .bravo-mode-pill:not(.bravo-mode-pill--active):hover {
-  background: var(--mot-rgba-255-255-255-09);
+  background: var(--p-rgba-255-255-255-09);
 }
 html body .bravo-mode-pill:active {
   transform: scale(0.96);
@@ -910,11 +910,11 @@ html body .bravo-op-edit:active {
 
 /* زر تكرار البند. */
 html body .bravo-op-dup {
-  box-shadow: 0 4px 10px -4px var(--mot-rgba-251-191-36-5);
+  box-shadow: 0 4px 10px -4px var(--p-rgba-251-191-36-5);
 }
 html body .bravo-op-dup:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.1);
-  box-shadow: 0 8px 16px -6px var(--mot-rgba-251-191-36-7);
+  box-shadow: 0 8px 16px -6px var(--p-rgba-251-191-36-7);
 }
 html body .bravo-op-dup:active {
   transform: scale(0.9);
@@ -922,12 +922,12 @@ html body .bravo-op-dup:active {
 
 /* زر حذف البند — الخلفية نفسها بتتغير مع الـhover، فاتولت للـcustom prop. */
 .bravo-op-del {
-  --op-del-bg: var(--mot-c-991b1b);
+  --op-del-bg: var(--p-991b1b);
 }
 html body .bravo-op-del:hover {
-  --op-del-bg: var(--mot-c-7f1d1d);
+  --op-del-bg: var(--p-7f1d1d);
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.1);
-  box-shadow: 0 10px 18px -6px var(--mot-rgba-127-29-29-9);
+  box-shadow: 0 10px 18px -6px var(--p-rgba-127-29-29-9);
 }
 html body .bravo-op-del:active {
   transform: scale(0.9);
@@ -935,34 +935,34 @@ html body .bravo-op-del:active {
 
 /* شريحة مقياس (MetricChip). */
 html body .bravo-metric-chip {
-  border: 1.5px solid var(--mot-rgba-255-255-255-4);
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-18), 0 4px 10px -6px var(--mot-rgba-0-0-0-4);
+  border: 1.5px solid var(--p-rgba-255-255-255-4);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-18), 0 4px 10px -6px var(--p-rgba-0-0-0-4);
 }
 html body .bravo-metric-chip:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
-  border-color: var(--mot-rgba-255-255-255-75);
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-28), 0 8px 16px -8px var(--mot-rgba-0-0-0-55);
+  border-color: var(--p-rgba-255-255-255-75);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-28), 0 8px 16px -8px var(--p-rgba-0-0-0-55);
   filter: var(--ds-filter-bright);
 }
 
 /* كارت إحصائيات الفئة (StatBox). */
 html body .bravo-cost-stat-box {
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-35);
 }
 html body .bravo-cost-stat-box:hover {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
   filter: brightness(1.05);
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-45);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-45);
 }
 
 /* زر تعديل الفئة جوّه كارت الإحصائيات — ألوانه من الفئة. */
 .bravo-stat-edit {
   --sb-fg: var(--sb-c);
-  --sb-bg: var(--mot-rgba-255-255-255-96);
+  --sb-bg: var(--p-rgba-255-255-255-96);
   box-shadow: var(--sb-sh);
 }
 html body .bravo-stat-edit:hover {
-  --sb-fg: var(--mot-c-ffffff);
+  --sb-fg: var(--p-ffffff);
   --sb-bg: var(--sb-deep);
   transform: scale(1.1);
   box-shadow: var(--sb-sh-hover);
@@ -971,33 +971,33 @@ html body .bravo-stat-edit:hover {
 /* زر حذف الفئة جوّه كارت الإحصائيات — كان مخفي بـ opacity:0. */
 .bravo-stat-remove {
   --sb-rm-op: 0;
-  --sb-rm-bg: var(--mot-c-991b1b);
+  --sb-rm-bg: var(--p-991b1b);
 }
 html body .bravo-stat-remove:hover {
   --sb-rm-op: 1;
-  --sb-rm-bg: var(--mot-c-7f1d1d);
+  --sb-rm-bg: var(--p-7f1d1d);
   transform: scale(1.12);
 }
 
 /* زر «إضافة بند» جوّه كارت الإحصائيات. */
 html body .bravo-stat-add {
-  box-shadow: 0 4px 10px -5px var(--mot-rgba-0-0-0-4);
+  box-shadow: 0 4px 10px -5px var(--p-rgba-0-0-0-4);
 }
 html body .bravo-stat-add:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 8px 16px -6px var(--mot-rgba-0-0-0-5);
+  box-shadow: 0 8px 16px -6px var(--p-rgba-0-0-0-5);
 }
 
 /* أزرار طبيعة التكلفة في فورم الفئة — الـhover للـغير مختار بس. */
 html body .bravo-kind-btn {
-  box-shadow: 0 2px 8px -4px var(--mot-rgba-0-0-0-15), inset 0 1px 0 var(--mot-rgba-255-255-255-15);
+  box-shadow: 0 2px 8px -4px var(--p-rgba-0-0-0-15), inset 0 1px 0 var(--p-rgba-255-255-255-15);
 }
 html body .bravo-kind-btn.bravo-kind-btn--active {
   box-shadow: var(--kb-sh-active);
 }
 html body .bravo-kind-btn:not(.bravo-kind-btn--active):hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 6px 16px -6px var(--mot-rgba-0-0-0-2), inset 0 1px 0 var(--mot-rgba-255-255-255-25);
+  box-shadow: 0 6px 16px -6px var(--p-rgba-0-0-0-2), inset 0 1px 0 var(--p-rgba-255-255-255-25);
 }
 
 /* مربع إجمالي تكاليف التشغيل. */
@@ -1014,11 +1014,11 @@ html body .bravo-op-total-box:hover {
 
 /* مربع نتيجة (Out) — الظل واللمعة. */
 html body .bravo-pp-out {
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-5), 0 6px 14px -8px var(--pp-shadow, var(--mot-rgba-120-53-15-55));
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-5), 0 6px 14px -8px var(--pp-shadow, var(--p-rgba-120-53-15-55));
 }
 html body .bravo-pp-out:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.015);
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-6), 0 14px 24px -10px var(--pp-shadow-hover, var(--mot-rgba-120-53-15-75));
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-6), 0 14px 24px -10px var(--pp-shadow-hover, var(--p-rgba-120-53-15-75));
   filter: brightness(1.07);
 }
 .bravo-pp-out::after {
@@ -1059,7 +1059,7 @@ html body .bravo-pp-out:hover {
 html body [data-section] .pp-sugg-btn.bravo-pp-sugg-btn:not(.bravo-pp-sugg-btn--best):hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
   filter: var(--ds-filter-bright);
-  box-shadow: 0 18px 32px -12px var(--mot-rgba-21-128-61-9);
+  box-shadow: 0 18px 32px -12px var(--p-rgba-21-128-61-9);
 }
 html body [data-section] .pp-sugg-btn.bravo-pp-sugg-btn.bravo-pp-sugg-btn--best:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
@@ -1083,17 +1083,17 @@ html body [data-section] .pp-sugg-btn.bravo-pp-sugg-btn.bravo-pp-sugg-btn--best:
 
 /* مجموعة نتائج (Group). */
 html body .bravo-pp-group {
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-4), 0 10px 22px -10px var(--mot-rgba-0-0-0-55);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-4), 0 10px 22px -10px var(--p-rgba-0-0-0-55);
 }
 html body .bravo-pp-group:hover {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-5), 0 20px 32px -12px var(--mot-rgba-0-0-0-7);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-5), 0 20px 32px -12px var(--p-rgba-0-0-0-7);
   filter: brightness(1.05);
 }
 
 /* صفوف جدول الملخص (مواد + بنود تشغيل). */
 html body .bravo-pp-row {
-  background: var(--pp-row-bg, var(--mot-c-ffffff));
+  background: var(--pp-row-bg, var(--p-ffffff));
   box-shadow: none;
 }
 html body .bravo-pp-row:hover {
@@ -1132,52 +1132,52 @@ html body .bravo-pp-summary:hover {
 
 /* ① بطاقة «تركيبة جاهزة مستوردة» — الحاوية */
 html body .bravo-fl-import-card {
-  box-shadow: 0 4px 12px -9px var(--mot-rgba-4-120-87-55);
+  box-shadow: 0 4px 12px -9px var(--p-rgba-4-120-87-55);
 }
 html body .bravo-fl-import-card:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 12px 24px -10px var(--mot-rgba-4-120-87-75);
+  box-shadow: 0 12px 24px -10px var(--p-rgba-4-120-87-75);
   filter: brightness(1.03);
 }
 
 /* ② شارة التحقق داخل البطاقة */
 html body .bravo-fl-import-badge {
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-35), 0 6px 14px -7px var(--mot-rgba-4-120-87-85);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-35), 0 6px 14px -7px var(--p-rgba-4-120-87-85);
 }
 html body .bravo-fl-import-badge:hover {
   transform: scale(1.09) rotate(-4deg);
-  box-shadow: inset 0 1px 0 var(--mot-rgba-255-255-255-45), 0 10px 20px -8px var(--mot-rgba-4-120-87-95);
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-45), 0 10px 20px -8px var(--p-rgba-4-120-87-95);
 }
 
 /* ③ وسم «تركيبة جاهزة مستوردة» */
 html body .bravo-fl-import-tag {
-  background: var(--mot-c-d1fae5);
-  box-shadow: 0 3px 8px -5px var(--mot-rgba-4-120-87-7);
+  background: var(--p-d1fae5);
+  box-shadow: 0 3px 8px -5px var(--p-rgba-4-120-87-7);
 }
 html body .bravo-fl-import-tag:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
-  background: var(--mot-c-a7f3d0);
-  box-shadow: 0 6px 12px -5px var(--mot-rgba-4-120-87-8);
+  background: var(--p-a7f3d0);
+  box-shadow: 0 6px 12px -5px var(--p-rgba-4-120-87-8);
 }
 
 /* ④ وسم القسم */
 html body .bravo-fl-import-cat {
   background: var(--ds-color-white);
-  box-shadow: 0 3px 8px -5px var(--mot-rgba-4-120-87-55);
+  box-shadow: 0 3px 8px -5px var(--p-rgba-4-120-87-55);
 }
 html body .bravo-fl-import-cat:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1))) scale(1.03);
-  background: var(--mot-c-ecfdf5);
-  box-shadow: 0 6px 12px -5px var(--mot-rgba-4-120-87-7);
+  background: var(--p-ecfdf5);
+  box-shadow: 0 6px 12px -5px var(--p-rgba-4-120-87-7);
 }
 
 /* ⑤ كارت بيانات التركيبة (.mt-4) */
 html body .bravo-fl-info-card {
-  box-shadow: 0 8px 24px -14px var(--mot-rgba-217-119-6-3), inset 0 1px 0 var(--mot-rgba-255-255-255-7);
+  box-shadow: 0 8px 24px -14px var(--p-rgba-217-119-6-3), inset 0 1px 0 var(--p-rgba-255-255-255-7);
 }
 html body .bravo-fl-info-card:hover {
   transform: translateY(calc(-8px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 32px 64px -18px var(--mot-c-d9770644), 0 0 0 1px var(--mot-c-d9770622), inset 0 1px 0 var(--mot-rgba-255-255-255-8);
+  box-shadow: 0 32px 64px -18px var(--p-d9770644), 0 0 0 1px var(--p-d9770622), inset 0 1px 0 var(--p-rgba-255-255-255-8);
 }
 
 /* ⑥ شريط بحث مودال الاستيراد (.lab-search-wrap)
@@ -1185,31 +1185,31 @@ html body .bravo-fl-info-card:hover {
    و:focus-within أخص عند تركيز حقل البحث). قاعدتنا تُطابق قيمة الـ JS
    بدون !important حتى تظل قواعد globals منتصرة كما كانت في النسخة الأصلية. */
 html body .bravo-fl-search {
-  box-shadow: 0 8px 20px -10px var(--mot-rgba-217-119-6-55), inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+  box-shadow: 0 8px 20px -10px var(--p-rgba-217-119-6-55), inset 0 1px 0 var(--p-rgba-255-255-255-35);
 }
 html body [data-section="formula-lab"] .modal .lab-search-wrap.bravo-fl-search:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 14px 28px -10px var(--mot-rgba-217-119-6-7), inset 0 1px 0 var(--mot-rgba-255-255-255-4);
+  box-shadow: 0 14px 28px -10px var(--p-rgba-217-119-6-7), inset 0 1px 0 var(--p-rgba-255-255-255-4);
 }
 
 /* ⑦ صفّ التركيبة في قائمة الاستيراد (.lab-pick)
    قاعدة `[data-section] .lab-pick:hover` العامة تضع translateY(calc(-3px * var(--ds-hover-lift-scale, 1)))؛
    الخصوصية الأعلى هنا تستعيد قيمة الـ JS الأصلية translateY(-2px). */
 html body [data-section="formula-lab"] .modal .lab-pick.bravo-fl-pick {
-  box-shadow: 0 10px 24px -12px var(--mot-rgba-217-119-6-0-45);
+  box-shadow: 0 10px 24px -12px var(--p-rgba-217-119-6-0-45);
 }
 html body [data-section="formula-lab"] .modal .lab-pick.bravo-fl-pick:hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 18px 36px -14px var(--mot-rgba-217-119-6-0-6);
+  box-shadow: 0 18px 36px -14px var(--p-rgba-217-119-6-0-6);
 }
 
 /* ⑧ مربعات معاينة محتويات التركيبة (ستة مربعات متطابقة الحركة) */
 html body .bravo-fl-pick-stat {
-  box-shadow: 0 10px 22px -10px var(--mot-rgba-217-119-6-6), inset 0 1px 0 var(--mot-rgba-255-255-255-35);
+  box-shadow: 0 10px 22px -10px var(--p-rgba-217-119-6-6), inset 0 1px 0 var(--p-rgba-255-255-255-35);
 }
 html body .bravo-fl-pick-stat:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 14px 26px -8px var(--mot-rgba-217-119-6-65);
+  box-shadow: 0 14px 26px -8px var(--p-rgba-217-119-6-65);
 }
 
 
@@ -1224,11 +1224,11 @@ html body .bravo-fl-pick-stat:hover {
 
 /* ——— WarnStat ——— */
 html body .bravo-warn-stat-parts.bravo-warn-stat-parts {
-  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
+  box-shadow: inset 0 0 0 2px var(--p-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
   z-index: 1;
 }
 html body .bravo-warn-stat-parts.bravo-warn-stat-parts:hover {
-  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-85), 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  box-shadow: inset 0 0 0 2px var(--p-rgba-255-255-255-0-85), 0 0 18px var(--p-rgba-255-255-255-0-12), 0 14px 28px -6px var(--p-rgba-0-0-0-0-35);
   z-index: 10;
 }
 .bravo-warn-stat-parts::after {
@@ -1247,13 +1247,13 @@ html body .bravo-warn-stat-parts.bravo-warn-stat-parts:hover {
 
 /* ——— ValueBox ——— */
 html body .bravo-vbox.bravo-vbox {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: 0 4px 12px -4px rgba(var(--bravo-vbox-rgb), 0.45);
   z-index: 1;
 }
 html body .bravo-vbox.bravo-vbox:hover {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-4);
-  box-shadow: 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-4);
+  box-shadow: 0 0 18px var(--p-rgba-255-255-255-0-12), 0 14px 28px -6px var(--p-rgba-0-0-0-0-35);
   z-index: 10;
 }
 .bravo-vbox::after {
@@ -1282,14 +1282,14 @@ html body .bravo-vbox.bravo-vbox:hover {
    act = hov && !foc  ⇒  :hover:not(:focus-within).
    التركيز هنا بصري فقط (يمنع توهج المرور)، لذلك :focus-within كافٍ بلا JS. */
 html body .bravo-lab-ing.bravo-lab-ing {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: 0 4px 12px -4px rgba(var(--bravo-lab-ing-rgb), 0.45);
   filter: var(--ds-filter-normal);
   z-index: 1;
 }
 html body .bravo-lab-ing.bravo-lab-ing:hover:not(:focus-within) {
-  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
-  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-ing-rgb), 0.65);
+  border: 1.5px solid var(--p-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--p-rgba-255-237-213-0-95), 0 0 20px var(--p-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-ing-rgb), 0.65);
   filter: var(--ds-filter-bright);
   z-index: 10;
 }
@@ -1317,14 +1317,14 @@ html body .bravo-lab-ing.bravo-lab-ing:hover:not(:focus-within) {
 
 /* ——— LabPickBox ——— */
 html body .bravo-lab-pick.bravo-lab-pick {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: 0 4px 12px -4px rgba(var(--bravo-lab-pick-rgb), 0.45);
   filter: var(--ds-filter-normal);
   z-index: 1;
 }
 html body .bravo-lab-pick.bravo-lab-pick:hover {
-  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
-  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-pick-rgb), 0.65);
+  border: 1.5px solid var(--p-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--p-rgba-255-237-213-0-95), 0 0 20px var(--p-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-lab-pick-rgb), 0.65);
   filter: var(--ds-filter-bright);
   z-index: 10;
 }
@@ -1352,14 +1352,14 @@ html body .bravo-lab-pick.bravo-lab-pick:hover {
 
 /* ——— LabOrangePickBox ——— */
 html body .bravo-orange-pick.bravo-orange-pick {
-  border: 1.5px solid var(--mot-rgba-255-255-255-0-18);
+  border: 1.5px solid var(--p-rgba-255-255-255-0-18);
   box-shadow: 0 4px 12px -4px rgba(var(--bravo-orange-pick-rgb), 0.45);
   filter: var(--ds-filter-normal);
   z-index: 1;
 }
 html body .bravo-orange-pick.bravo-orange-pick:hover {
-  border: 1.5px solid var(--mot-rgba-255-237-213-0-95);
-  box-shadow: 0 0 0 2px var(--mot-rgba-255-237-213-0-95), 0 0 20px var(--mot-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-orange-pick-rgb), 0.65);
+  border: 1.5px solid var(--p-rgba-255-237-213-0-95);
+  box-shadow: 0 0 0 2px var(--p-rgba-255-237-213-0-95), 0 0 20px var(--p-rgba-251-146-60-0-5), 0 14px 28px -6px rgba(var(--bravo-orange-pick-rgb), 0.65);
   filter: var(--ds-filter-bright);
   z-index: 10;
 }
@@ -1395,11 +1395,11 @@ html body .bravo-orange-pick.bravo-orange-pick:hover {
 
 /* الحالة الافتراضية: الظل الخافت + z-index منخفض (كانت inline في JS). */
 .bravo-warn-stat {
-  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
+  box-shadow: inset 0 0 0 2px var(--p-rgba-255-255-255-0-45), 0 2px 8px -2px rgba(var(--bravo-warn-rgb), 0.5);
   z-index: 1;
 }
 .bravo-warn-stat:hover {
-  box-shadow: inset 0 0 0 2px var(--mot-rgba-255-255-255-0-85), 0 0 18px var(--mot-rgba-255-255-255-0-12), 0 14px 28px -6px var(--mot-rgba-0-0-0-0-35);
+  box-shadow: inset 0 0 0 2px var(--p-rgba-255-255-255-0-85), 0 0 18px var(--p-rgba-255-255-255-0-12), 0 14px 28px -6px var(--p-rgba-0-0-0-0-35);
   z-index: 10;
 }
 
@@ -1468,11 +1468,11 @@ html body .bravo-orange-pick.bravo-orange-pick:hover {
 /* ⑦ شارة عدد التركيبات في رأس «تصفية حسب القسم» (hovCount سابقًا). */
 html body .bravo-fm-count-badge.bravo-fm-count-badge {
   transform: translateY(0);
-  box-shadow: 0 5px 14px -6px var(--mot-rgba-124-58-237-5);
+  box-shadow: 0 5px 14px -6px var(--p-rgba-124-58-237-5);
 }
 html body .bravo-fm-count-badge.bravo-fm-count-badge:hover {
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
-  box-shadow: 0 12px 24px -8px var(--mot-rgba-124-58-237-7);
+  box-shadow: 0 12px 24px -8px var(--p-rgba-124-58-237-7);
 }
 
 /* ——— _scratch-c7.css ——— */
@@ -1528,9 +1528,9 @@ html body .bravo-fm-count-badge.bravo-fm-count-badge:hover {
 /* ——— parent: bravo-contact-box ———
    الخلفية/الظل/الإطار/الإزاحة كانوا يتكتبوا في style مباشرة حسب hov. */
 html body .bravo-contact-box.bravo-contact-box {
-  background: var(--mot-c-f8fafc);
-  box-shadow: 0 1px 3px var(--mot-rgba-0-0-0-0-04);
-  border: 1.5px solid var(--mot-c-cbd5e1);
+  background: var(--p-f8fafc);
+  box-shadow: 0 1px 3px var(--p-rgba-0-0-0-0-04);
+  border: 1.5px solid var(--p-cbd5e1);
   transform: translateY(0);
 }
 html body .bravo-contact-box.bravo-contact-box:hover {
@@ -1566,7 +1566,7 @@ html body .bravo-contact-box:hover .bravo-contact-box-icon.bravo-contact-box-ico
 
 /* ——— title: bravo-contact-box-title ——— */
 html body .bravo-contact-box .bravo-contact-box-title.bravo-contact-box-title {
-  color: var(--mot-c-334155);
+  color: var(--p-334155);
 }
 html body .bravo-contact-box:hover .bravo-contact-box-title.bravo-contact-box-title {
   color: var(--bravo-contact-c);
@@ -1642,11 +1642,11 @@ html body .bravo-pd-log-toggle.bravo-pd-log-toggle:hover {
 
 /* Neutral marker: values only, no direct visual effect on its own. */
 .bravo-inv-row {
-  --bravo-inv-shadow-selected-idle: inset 0 0 0 1px var(--mot-rgba-37-99-235-0-35);
-  --bravo-inv-shadow-selected-hover: inset 0 0 0 1px var(--mot-rgba-37-99-235-0-35), var(--shadow-md);
+  --bravo-inv-shadow-selected-idle: inset 0 0 0 1px var(--p-rgba-37-99-235-0-35);
+  --bravo-inv-shadow-selected-hover: inset 0 0 0 1px var(--p-rgba-37-99-235-0-35), var(--shadow-md);
   --bravo-inv-shadow-hover: var(--shadow-md);
-  --bravo-inv-border-selected: 4px solid var(--mot-c-2563eb);
-  --bravo-inv-border-hover: 4px solid var(--sc, var(--mot-c-4f46e5));
+  --bravo-inv-border-selected: 4px solid var(--p-2563eb);
+  --bravo-inv-border-hover: 4px solid var(--sc, var(--p-4f46e5));
   --bravo-inv-bg-hover: var(--surface-hover);
 }
 
@@ -1713,8 +1713,8 @@ html body .table tbody tr.bravo-prod-row.bravo-prod-row[data-selected='false']:h
    التعريف الافتراضي هنا ويتبدّل قيمة عند المرور فقط للخيار غير المختار
    (الخيار المختار يملك قيم inline مباشرة فلا يتأثر بالمرور). */
 html body .bravo-rm-unit-chip.bravo-rm-unit-chip {
-  --bravo-rm-unit-chip-bg: var(--mot-c-ffffff);
-  --bravo-rm-unit-chip-border: var(--mot-c-93c5fd);
+  --bravo-rm-unit-chip-bg: var(--p-ffffff);
+  --bravo-rm-unit-chip-border: var(--p-93c5fd);
 }
 html body .bravo-rm-unit-chip.bravo-rm-unit-chip:hover {
   --bravo-rm-unit-chip-bg: var(--bravo-rm-unit-chip-light);
@@ -1742,12 +1742,12 @@ html body .bravo-rm-unit-chip.bravo-rm-unit-chip:hover {
    data-um-active='true'. الزر غير النشط يقرأ bg/border من
    المتغيرين --um-cat-* فيتبدّلان هنا إلى --um-light / --um-main. */
 html body .bravo-um-cat-btn.bravo-um-cat-btn {
-  --um-cat-bg: var(--um-idle-bg, var(--mot-c-ffffff));
-  --um-cat-border: var(--um-idle-border, var(--mot-c-93c5fd));
+  --um-cat-bg: var(--um-idle-bg, var(--p-ffffff));
+  --um-cat-border: var(--um-idle-border, var(--p-93c5fd));
 }
 html body .bravo-um-cat-btn.bravo-um-cat-btn:not([data-um-active='true']):hover {
-  --um-cat-bg: var(--um-light, var(--mot-c-eff6ff));
-  --um-cat-border: var(--um-main, var(--mot-c-3b82f6));
+  --um-cat-bg: var(--um-light, var(--p-eff6ff));
+  --um-cat-border: var(--um-main, var(--p-3b82f6));
 }
 
 /* ——— صفوف الجدول ———
@@ -1756,28 +1756,28 @@ html body .bravo-um-cat-btn.bravo-um-cat-btn:not([data-um-active='true']):hover 
    الخلفية الأساسية تقرأ --um-idle-bg (تتغير مع idx % 2) والمرور
    يقرأ --um-softer مع شريط --um-bright. */
 html body .bravo-um-row.bravo-um-row {
-  background: var(--um-idle-bg, var(--mot-c-ffffff));
+  background: var(--um-idle-bg, var(--p-ffffff));
   box-shadow: none;
 }
 html body .bravo-um-row.bravo-um-row:not([data-um-drag-active='true']):hover {
-  background: var(--um-softer, var(--mot-c-dbeafe));
-  box-shadow: inset 3px 0 0 0 var(--um-bright, var(--mot-c-60a5fa));
+  background: var(--um-softer, var(--p-dbeafe));
+  box-shadow: inset 3px 0 0 0 var(--um-bright, var(--p-60a5fa));
 }
 
 /* ——— زرا «تعديل» و«حذف» ———
    الخلفية مثبّتة في الحالتين (كان onMouseEnter/Leave يعيدان كتابة
    نفس القيمة inline). --btn-c يبقى كما هو لظل .rm-action-btn. */
 html body .bravo-um-edit.bravo-um-edit {
-  background: var(--um-action-bg, var(--mot-c-2563eb));
+  background: var(--um-action-bg, var(--p-2563eb));
 }
 html body .bravo-um-edit.bravo-um-edit:hover {
-  background: var(--um-action-bg, var(--mot-c-2563eb));
+  background: var(--um-action-bg, var(--p-2563eb));
 }
 html body .bravo-um-delete.bravo-um-delete {
-  background: var(--um-action-bg, var(--mot-c-dc2626));
+  background: var(--um-action-bg, var(--p-dc2626));
 }
 html body .bravo-um-delete.bravo-um-delete:hover {
-  background: var(--um-action-bg, var(--mot-c-dc2626));
+  background: var(--um-action-bg, var(--p-dc2626));
 }
 
 
@@ -1793,13 +1793,13 @@ html body .bravo-um-delete.bravo-um-delete:hover {
 /* 1) أزرار اختيار العملة/الفئة (Chips)
    الحالة active تبقى بأسلوبها Inline كما هي — تُستبعد هنا صراحةً. */
 html body .bravo-cm-cat-btn:not(.bravo-cm-cat-btn--active) {
-  background: var(--cm-idle-bg, var(--mot-c-ffffff));
-  border-color: var(--cm-idle-border, var(--cm-soft, var(--mot-c-fde68a)));
+  background: var(--cm-idle-bg, var(--p-ffffff));
+  border-color: var(--cm-idle-border, var(--cm-soft, var(--p-fde68a)));
 }
 
 html body .bravo-cm-cat-btn:not(.bravo-cm-cat-btn--active):hover {
-  background: var(--cm-light, var(--mot-c-fffbeb));
-  border-color: var(--cm-main, var(--mot-c-d97706));
+  background: var(--cm-light, var(--p-fffbeb));
+  border-color: var(--cm-main, var(--p-d97706));
 }
 
 /* 2) صفوف الجدول أثناء السحب/الوقوف
@@ -1808,22 +1808,22 @@ html body .bravo-cm-cat-btn:not(.bravo-cm-cat-btn--active):hover {
    تمامًا كما كان يفعل «if (dragId) return» في المعالج القديم،
    وظلّ السحب (overId/dragId) يظل inline في المكوّن ولا يتأثر هنا. */
 html body .bravo-cm-row {
-  background: var(--cm-idle-bg, var(--mot-c-ffffff));
+  background: var(--cm-idle-bg, var(--p-ffffff));
   box-shadow: none;
 }
 
 html body .bravo-cm-row:not(.bravo-cm-row--dragging):hover {
-  background: var(--cm-softer, var(--mot-c-fef3c7));
-  box-shadow: inset 3px 0 0 0 var(--cm-bright, var(--mot-c-f59e0b));
+  background: var(--cm-softer, var(--p-fef3c7));
+  box-shadow: inset 3px 0 0 0 var(--cm-bright, var(--p-f59e0b));
 }
 
 /* 3) زر «تعيين كعملة البرنامج»: SC.bright → SC.main عند الوقوف */
 html body .bravo-cm-default-btn {
-  background: var(--cm-bright, var(--mot-c-f59e0b));
+  background: var(--cm-bright, var(--p-f59e0b));
 }
 
 html body .bravo-cm-default-btn:hover {
-  background: var(--cm-main, var(--mot-c-d97706));
+  background: var(--cm-main, var(--p-d97706));
 }
 
 
@@ -1832,8 +1832,8 @@ html body .bravo-cm-default-btn:hover {
    يُدمج لاحقًا في motion.css من قِبل المُشرف. لا يلمس lab-shine نفسه. */
 
 .bravo-sp-lab-action {
-  background: var(--mot-c-fff);
-  color: var(--mot-c-000);
+  background: var(--p-fff);
+  color: var(--p-000);
   transform: translateY(0);
   box-shadow: none;
   transition: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, color var(--ds-t-0p3) ease-out;
@@ -1841,7 +1841,7 @@ html body .bravo-cm-default-btn:hover {
 
 .bravo-sp-lab-action:hover {
   background: var(--sp-action-color);
-  color: var(--mot-c-fff);
+  color: var(--p-fff);
   transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
   box-shadow: var(--sp-action-shadow);
 }
@@ -2016,7 +2016,7 @@ input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="c
 textarea:not(.lab-search-input):hover, select:hover {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 35%, var(--border)) !important;
   /* بدون !important حتى تحافظ الخلفيات inline/المخصصة (شفاف أو ملون) على نفسها */
-  background: var(--grad-11);
+  background: var(--tone-11);
   box-shadow: none !important;
   transform: none !important;
 }
