@@ -458,7 +458,7 @@ const [showFilters, setShowFilters] = useState(false);
         stats={
           <>
             {statCards.map((card, index) => (
-              <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} color={card.color} colorLight={card.colorLight} index={index} />
+              <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} index={index} />
             ))}
           </>
         }

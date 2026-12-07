@@ -484,10 +484,10 @@ export default function UnitsManagerView() {
     <div className="um-root">
       {/* بطاقات إحصائيات سريعة — مطابقة لشكل باقي الإحصائيات في البرنامج */}
       <StatRow>
-        <StatCard label="إجمالي الوحدات" value={stats.total} icon={<Ruler size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={0} />
-        <StatCard label="وحدات الوزن" value={stats.weight} icon={<Weight size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={1} />
-        <StatCard label="وحدات الحجم" value={stats.volume} icon={<Droplets size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={2} />
-        <StatCard label="وحدات العدد" value={stats.count} icon={<Hash size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={3} />
+        <StatCard label="إجمالي الوحدات" value={stats.total} icon={<Ruler size={20} />} index={0} />
+        <StatCard label="وحدات الوزن" value={stats.weight} icon={<Weight size={20} />} index={1} />
+        <StatCard label="وحدات الحجم" value={stats.volume} icon={<Droplets size={20} />} index={2} />
+        <StatCard label="وحدات العدد" value={stats.count} icon={<Hash size={20} />} index={3} />
       </StatRow>
 
       <CardShell>

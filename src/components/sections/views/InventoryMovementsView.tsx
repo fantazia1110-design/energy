@@ -139,10 +139,10 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
       />
 
       <StatRow>
-        <StatCard label="عدد الحركات" value={formatNumber(movements.length, 0)} icon={<Boxes size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-        <StatCard label="إجمالي الوارد" value={formatNumber(inboundTotal, 2)} icon={<ArrowUpRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-        <StatCard label="إجمالي الصادر" value={formatNumber(outboundTotal, 2)} icon={<ArrowDownRight size={20} />} color="var(--sp-red-600)" colorLight="var(--sp-red-400)" index={2} />
-        <StatCard label="صافي التغير" value={formatNumber(inboundTotal - outboundTotal, 2)} icon={<Scale size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={3} />
+        <StatCard label="عدد الحركات" value={formatNumber(movements.length, 0)} icon={<Boxes size={20} />} index={0} />
+        <StatCard label="إجمالي الوارد" value={formatNumber(inboundTotal, 2)} icon={<ArrowUpRight size={20} />} index={1} />
+        <StatCard label="إجمالي الصادر" value={formatNumber(outboundTotal, 2)} icon={<ArrowDownRight size={20} />} index={2} />
+        <StatCard label="صافي التغير" value={formatNumber(inboundTotal - outboundTotal, 2)} icon={<Scale size={20} />} index={3} />
       </StatRow>
 
       <CardShell className="card-body mb-4">

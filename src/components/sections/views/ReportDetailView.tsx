@@ -395,8 +395,8 @@ export default function ReportDetailView({
             label={card.label}
             value={card.value}
             icon={card.icon}
-            color={card.color}
-            colorLight={card.colorLight}
+           
+           
             subtitle={card.subtitle}
             index={index}
           />

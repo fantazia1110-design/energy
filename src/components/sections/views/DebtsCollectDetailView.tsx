@@ -286,10 +286,10 @@ export default function DebtsCollectDetailView({ sectionId, debtId }: { sectionI
           <>
             {/* ملخص العميل */}
             <StatRow>
-              <StatCard label="إجمالي المديونية" value={<MoneyAmount plain value={debt.totalDebt} />} icon={<CreditCard size={20} />} color={DCV_COLORS.red600} colorLight={DCV_COLORS.red500} />
-              <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={debt.remainingDebt} />} icon={<DollarSign size={20} />} color={DCV_COLORS.amber500} colorLight={DCV_COLORS.amber500} />
-              <StatCard label="المسدد" value={<MoneyAmount plain value={debt.paidAmount} />} icon={<CheckCircle size={20} />} color={DCV_COLORS.green600} colorLight={DCV_COLORS.green600} />
-              <StatCard label="الفواتير" value={<Stable>{formatNumber(debt.invoicesCount, 0)}</Stable>} icon={<FileText size={20} />} color={DCV_COLORS.sky600} colorLight={DCV_COLORS.sky600} />
+              <StatCard label="إجمالي المديونية" value={<MoneyAmount plain value={debt.totalDebt} />} icon={<CreditCard size={20} />} />
+              <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={debt.remainingDebt} />} icon={<DollarSign size={20} />} />
+              <StatCard label="المسدد" value={<MoneyAmount plain value={debt.paidAmount} />} icon={<CheckCircle size={20} />} />
+              <StatCard label="الفواتير" value={<Stable>{formatNumber(debt.invoicesCount, 0)}</Stable>} icon={<FileText size={20} />} />
             </StatRow>
 
             {/* بيانات العميل */}

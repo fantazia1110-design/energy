@@ -437,12 +437,12 @@ key: 'select',
         stats={
           <>
             {[
-              { label: 'إجمالي الفواتير', value: formatNumber(totalInvoices), icon: <FileText size={20} />, color: INV_COLORS.orange700, colorLight: INV_COLORS.orange300 },
-              { label: 'إجمالي المبالغ', value: <MoneyAmount plain value={totalAmount} />, icon: <FileText size={20} />, color: INV_COLORS.blue600, colorLight: INV_COLORS.blue400 },
-              { label: 'إجمالي المدفوع', value: <MoneyAmount plain value={totalPaid} />, icon: <FileText size={20} />, color: INV_COLORS.green600, colorLight: INV_COLORS.green400 },
-              { label: 'إجمالي المتبقي', value: <MoneyAmount plain value={totalRemaining} />, icon: <FileText size={20} />, color: INV_COLORS.red600, colorLight: INV_COLORS.red400 },
+              { label: 'إجمالي الفواتير', value: formatNumber(totalInvoices), icon: <FileText size={20} /> },
+              { label: 'إجمالي المبالغ', value: <MoneyAmount plain value={totalAmount} />, icon: <FileText size={20} /> },
+              { label: 'إجمالي المدفوع', value: <MoneyAmount plain value={totalPaid} />, icon: <FileText size={20} /> },
+              { label: 'إجمالي المتبقي', value: <MoneyAmount plain value={totalRemaining} />, icon: <FileText size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }

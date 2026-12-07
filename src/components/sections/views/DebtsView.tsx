@@ -314,12 +314,12 @@ export default function DebtsView({ sectionId }: { sectionId?: SectionId }) {
   const statsContent = (
     <>
       {[
-        { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <TrendingDown size={20} />, color: DBV_COLORS.rose600, colorLight: DBV_COLORS.rose300 },
-        { label: 'عملاء لديهم مديونية', value: formatNumber(customersWithDebt), icon: <Users size={20} />, color: DBV_COLORS.blue600, colorLight: DBV_COLORS.blue400 },
-        { label: 'حالات متأخرة', value: formatNumber(warningCount, 0), icon: <AlertTriangle size={20} />, color: DBV_COLORS.orange600, colorLight: DBV_COLORS.orange400 },
-        { label: 'حالات حرجة', value: formatNumber(criticalCount, 0), icon: <AlertTriangle size={20} />, color: DBV_COLORS.red600, colorLight: DBV_COLORS.red400 },
+        { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <TrendingDown size={20} /> },
+        { label: 'عملاء لديهم مديونية', value: formatNumber(customersWithDebt), icon: <Users size={20} /> },
+        { label: 'حالات متأخرة', value: formatNumber(warningCount, 0), icon: <AlertTriangle size={20} /> },
+        { label: 'حالات حرجة', value: formatNumber(criticalCount, 0), icon: <AlertTriangle size={20} /> },
       ].map((c, i) => (
-        <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+        <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
       ))}
     </>
   );

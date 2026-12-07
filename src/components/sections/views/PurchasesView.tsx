@@ -932,10 +932,10 @@ export default function PurchasesView({
       {/* الإحصائيات */}
       {showStats && (
         <StatRow>
-          <StatCard label="إجمالي المشتريات" value={<MoneyAmount plain value={totals.received} />} icon={<Package size={20} />} color={PURCHASES_COLORS.sky600} colorLight={PURCHASES_COLORS.sky400} index={0} />
-          <StatCard label="إجمالي المدفوع" value={<MoneyAmount plain value={totals.paid} />} icon={<Wallet size={20} />} color={PURCHASES_COLORS.green600} colorLight={PURCHASES_COLORS.green400} index={1} />
-          <StatCard label="الرصيد المستحق" value={<MoneyAmount plain value={totals.outstanding} />} icon={<CreditCard size={20} />} color={PURCHASES_COLORS.red600} colorLight={PURCHASES_COLORS.red400} index={2} />
-          <StatCard label="عدد الموردين" value={formatNumber(totals.suppliers)} icon={<Truck size={20} />} color={PURCHASES_COLORS.violet600} colorLight={PURCHASES_COLORS.violet400} index={3} />
+          <StatCard label="إجمالي المشتريات" value={<MoneyAmount plain value={totals.received} />} icon={<Package size={20} />} index={0} />
+          <StatCard label="إجمالي المدفوع" value={<MoneyAmount plain value={totals.paid} />} icon={<Wallet size={20} />} index={1} />
+          <StatCard label="الرصيد المستحق" value={<MoneyAmount plain value={totals.outstanding} />} icon={<CreditCard size={20} />} index={2} />
+          <StatCard label="عدد الموردين" value={formatNumber(totals.suppliers)} icon={<Truck size={20} />} index={3} />
         </StatRow>
       )}
 
@@ -1038,10 +1038,10 @@ export default function PurchasesView({
           ) : account ? (
             <>
               <StatRow>
-                <StatCard label="المورد" value={displayName(account.supplier.name)} icon={<Truck size={20} />} color={PURCHASES_COLORS.warmGray600} colorLight={PURCHASES_COLORS.warmGray400} index={0} />
-                <StatCard label="الرصيد المستحق للمورد" value={<MoneyAmount plain value={parseFloat(account.supplier.balance) || 0} />} icon={<CreditCard size={20} />} color={PURCHASES_COLORS.red600} colorLight={PURCHASES_COLORS.red400} index={1} />
-                <StatCard label="عدد الحركات" value={formatNumber(account.movements.length)} icon={<FileText size={20} />} color={PURCHASES_COLORS.sky600} colorLight={PURCHASES_COLORS.sky400} index={2} />
-                <StatCard label="آخر حركة" value={account.movements.length ? formatDate(account.movements.reduce((a, m) => (m.createdAt > a ? m.createdAt : a), account.movements[0].createdAt)) : '—'} icon={<CalendarClock size={20} />} color={PURCHASES_COLORS.violet600} colorLight={PURCHASES_COLORS.violet400} index={3} />
+                <StatCard label="المورد" value={displayName(account.supplier.name)} icon={<Truck size={20} />} index={0} />
+                <StatCard label="الرصيد المستحق للمورد" value={<MoneyAmount plain value={parseFloat(account.supplier.balance) || 0} />} icon={<CreditCard size={20} />} index={1} />
+                <StatCard label="عدد الحركات" value={formatNumber(account.movements.length)} icon={<FileText size={20} />} index={2} />
+                <StatCard label="آخر حركة" value={account.movements.length ? formatDate(account.movements.reduce((a, m) => (m.createdAt > a ? m.createdAt : a), account.movements[0].createdAt)) : '—'} icon={<CalendarClock size={20} />} index={3} />
               </StatRow>
 
               <CardShell className="rm-table-card">

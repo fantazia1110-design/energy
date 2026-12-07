@@ -338,7 +338,7 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
       }
     }
     const opts = Array.from(map.entries())
-      .map(([name, value]) => ({ value: name, label: name, color: value.color, firstCode: value.firstCode }))
+      .map(([name, value]) => ({ value: name, label: name, firstCode: value.firstCode }))
       .sort((a, b) => compareMaterialCodes(a.firstCode, b.firstCode));
     return [{ value: '', label: 'الكل' }, ...opts];
   }, [materials]);
@@ -1109,8 +1109,8 @@ render: (item: RawMaterial) => {
                 label={card.label}
                 value={formatNumber(card.value, 0)}
                 icon={card.icon}
-                color={card.color}
-                colorLight={card.colorLight}
+               
+               
                 index={index}
               />
             ))}

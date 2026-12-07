@@ -187,7 +187,7 @@ export default function AcademyView() {
             { c: BKV_COLORS.violet600, l: BKV_COLORS.violet400, icon: <BookOpen size={20} /> },
             { c: BKV_COLORS.amber600, l: BKV_COLORS.amber400, icon: <GraduationCap size={20} /> },
           ][i];
-          return <StatCard key={s.label} label={s.label} value={fmt.number(s.value, 0)} icon={tone.icon} color={tone.c} colorLight={tone.l} index={i} />;
+          return <StatCard key={s.label} label={s.label} value={fmt.number(s.value, 0)} icon={tone.icon} index={i} />;
         })}
       </StatRow>
 

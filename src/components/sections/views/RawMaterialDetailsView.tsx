@@ -403,28 +403,28 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* بطاقات سريعة */}
       {showStats && (
         <StatRow>
-          <StatCard label="الحالة" value={status} color={statusColor} colorLight={statusColorLight} icon={statusIcon} />
+          <StatCard label="الحالة" value={status} icon={statusIcon} />
           <StatCard
             label="الكمية المتاحة"
             value={formatNumber(available)}
             subtitle={view.unitSymbol ? <UnitBadge symbol={view.unitSymbol} unitType={view.unitType} size="sm" /> : undefined}
-            color="var(--rmf-blue-500)"
-            colorLight="var(--sp-blue-400)"
+           
+           
             icon={<Weight size={24} />}
           />
           <StatCard
             label="السعر الحالي"
             value={formatNumber(view.currentPrice)}
             subtitle={<CurrencyBadge variant="text" size="sm" />}
-            color="var(--sp-teal-600)"
-            colorLight="var(--sp-teal-400)"
+           
+           
             icon={<Tag size={24} />}
           />
           <StatCard
             label="المورد"
             value={view.supplierName || '—'}
-            color="var(--fl-amber-700)"
-            colorLight="var(--sp-amber-500)"
+           
+           
             icon={<Building2 size={24} />}
           />
         </StatRow>

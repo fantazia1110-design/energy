@@ -574,12 +574,12 @@ render: (item: ProductionBatch) => (
         stats={
           <>
             {[
-              { label: 'إجمالي الطلبيات', value: formatNumber(totalBatches), icon: <Factory size={20} />, color: PRODUCTION_COLORS.teal600, colorLight: PRODUCTION_COLORS.teal400 },
-              { label: 'جاري التصنيع', value: formatNumber(inProgress), icon: <Play size={20} />, color: PRODUCTION_COLORS.orange600, colorLight: PRODUCTION_COLORS.orange400 },
-              { label: 'ناقص مواد', value: formatNumber(shortages), icon: <AlertTriangle size={20} />, color: PRODUCTION_COLORS.red600, colorLight: PRODUCTION_COLORS.red400 },
-              { label: 'مكتملة', value: formatNumber(completed), icon: <CheckCircle size={20} />, color: PRODUCTION_COLORS.green600, colorLight: PRODUCTION_COLORS.green400 },
+              { label: 'إجمالي الطلبيات', value: formatNumber(totalBatches), icon: <Factory size={20} /> },
+              { label: 'جاري التصنيع', value: formatNumber(inProgress), icon: <Play size={20} /> },
+              { label: 'ناقص مواد', value: formatNumber(shortages), icon: <AlertTriangle size={20} /> },
+              { label: 'مكتملة', value: formatNumber(completed), icon: <CheckCircle size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }

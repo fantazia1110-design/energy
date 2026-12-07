@@ -876,7 +876,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
             { label: 'نقدي متوقع', value: shiftStats ? <MoneyAmount plain value={shiftStats.expectedCash} /> : '—', icon: <Banknote size={20} /> },
             { label: 'مرتجعات', value: shiftStats ? <MoneyAmount plain value={shiftStats.returnsTotal} /> : '—', icon: <RotateCcw size={20} /> },
           ].map((c, i) => (
-            <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={STAT_TONES[i].main} colorLight={STAT_TONES[i].light} index={i} />
+            <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
           ))}
         </StatRow>
         )}

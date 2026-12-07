@@ -670,16 +670,16 @@ export default function PackagingView({
         label="أصناف التعبئة"
         value={formatNumber(data.length, 0)}
         icon={<Package size={22} />}
-        color={color.main}
-        colorLight={color.light}
+       
+       
         index={0}
       />
       <StatCard
         label="قيمة المخزون"
         value={<MoneyAmount plain value={totals.value} />}
         icon={<Wallet size={22} />}
-        color={PKG_COLORS.green600}
-        colorLight={PKG_COLORS.green400}
+       
+       
         index={1}
       />
       <StatCard
@@ -687,16 +687,16 @@ export default function PackagingView({
         value={formatNumber(totals.low, 0)}
         subtitle={totals.low > 0 ? 'تحتاج إعادة طلب' : 'كل الأصناف آمنة'}
         icon={<AlertTriangle size={22} />}
-        color={PKG_COLORS.red600}
-        colorLight={PKG_COLORS.red400}
+       
+       
         index={2}
       />
       <StatCard
         label="إجمالي المتوفر"
         value={formatNumber(totals.qty, 0)}
         icon={<Boxes size={22} />}
-        color={PKG_COLORS.blue600}
-        colorLight={PKG_COLORS.blue400}
+       
+       
         index={3}
       />
     </>

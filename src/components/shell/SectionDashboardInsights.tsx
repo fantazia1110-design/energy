@@ -51,10 +51,10 @@ export default function SectionDashboardInsights({
   ];
 
   const operations = [
-    { label: 'إجمالي المصروفات', value: <MoneyAmount plain value={insights?.expenses ?? 0} />, hint: 'مصروفات القسم', icon: <Wallet size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
-    { label: 'الديون المستحقة', value: <MoneyAmount plain value={insights?.debts.total ?? 0} />, hint: <><CountText value={insights?.debts.overdue ?? 0} /> متأخرة من <CountText value={insights?.debts.customers ?? 0} /> عميل</>, icon: <Users size={20} />, color: 'var(--sp-red-600)', colorLight: 'var(--sp-red-400)' },
-    { label: 'أرصدة الموردين', value: <MoneyAmount plain value={purchases?.balances ?? 0} />, hint: <><CountText value={purchases?.suppliers ?? 0} /> مورد • <CountText value={purchases?.orders ?? 0} /> أمر شراء</>, icon: <Truck size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
-    { label: 'قيمة المخزون', value: <MoneyAmount plain value={insights?.inventory.value ?? 0} />, hint: <><CountText value={insights?.inventory.items ?? 0} /> صنف بالتكلفة</>, icon: <Boxes size={20} />, color: 'var(--sp-violet-600)', colorLight: 'var(--sp-violet-400)' },
+    { label: 'إجمالي المصروفات', value: <MoneyAmount plain value={insights?.expenses ?? 0} />, hint: 'مصروفات القسم', icon: <Wallet size={20} /> },
+    { label: 'الديون المستحقة', value: <MoneyAmount plain value={insights?.debts.total ?? 0} />, hint: <><CountText value={insights?.debts.overdue ?? 0} /> متأخرة من <CountText value={insights?.debts.customers ?? 0} /> عميل</>, icon: <Users size={20} /> },
+    { label: 'أرصدة الموردين', value: <MoneyAmount plain value={purchases?.balances ?? 0} />, hint: <><CountText value={purchases?.suppliers ?? 0} /> مورد • <CountText value={purchases?.orders ?? 0} /> أمر شراء</>, icon: <Truck size={20} /> },
+    { label: 'قيمة المخزون', value: <MoneyAmount plain value={insights?.inventory.value ?? 0} />, hint: <><CountText value={insights?.inventory.items ?? 0} /> صنف بالتكلفة</>, icon: <Boxes size={20} /> },
   ];
 
   const inventoryStats = [
@@ -83,7 +83,7 @@ export default function SectionDashboardInsights({
     <div className="bravo-analytics">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {headline.map((card, index) => (
-          <StatCard key={card.title} title={card.title} value={card.value} subtitle={card.subtitle} icon={card.icon} delay={index + 1} color={card.color} colorLight={card.colorLight} />
+          <StatCard key={card.title} title={card.title} value={card.value} subtitle={card.subtitle} icon={card.icon} delay={index + 1} />
         ))}
       </div>
 
@@ -164,8 +164,8 @@ export default function SectionDashboardInsights({
                   subtitle={metric.hint}
                   icon={metric.icon}
                   delay={index + 5}
-                  color={metric.color}
-                  colorLight={metric.colorLight}
+                 
+                 
                 />
               ))}
             </StatRow>
@@ -194,8 +194,8 @@ export default function SectionDashboardInsights({
               subtitle={stat.subtitle}
               icon={stat.icon}
               delay={index + 9}
-              color={stat.color}
-              colorLight={stat.colorLight}
+             
+             
             />
           ))}
         </div>

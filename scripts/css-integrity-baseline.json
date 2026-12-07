@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T02:40:19.804Z",
+ "generatedAt": "2026-12-07T02:52:51.231Z",
  "brokenVars": [],
  "conflicts": [],
  "duplicateSelectors": [
@@ -19,6 +19,7 @@
   ".main-content",
   ".page-title",
   ".modal",
+  ".empty-state-icon",
   ".tooltip::after",
   ".page-header",
   ".card-header, .card-footer",
@@ -94,9 +95,12 @@
   "html body .btn:not(#_):not(#__)",
   "html body :is(.btn-sm, .table td .btn):not(#_):not(#__)"
  ],
- "importantTotal": 5078,
+ "importantTotal": 5081,
  "specificityTotal": 444,
  "duplicateRootDefs": [],
- "conflictingSelectorProps": [],
+ "conflictingSelectorProps": [
+  ".empty-state-icon :: color",
+  ".empty-state-icon :: background"
+ ],
  "emptyRules": 0
 }

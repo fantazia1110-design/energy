@@ -420,10 +420,10 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
       {/* الإحصائيات */}
       {showStats && (
         <StatRow>
-          <StatCard label="إجمالي المديونيات" value=<MoneyAmount plain value={totalDebt} /> icon={<CreditCard size={20} />} color={DBC_COLORS.red600} colorLight={DBC_COLORS.red400} />
-          <StatCard label="المتبقي للتحصيل" value=<MoneyAmount plain value={totalRemaining} /> icon={<DollarSign size={20} />} color={DBC_COLORS.amber500} colorLight={DBC_COLORS.amber400} />
-          <StatCard label="المسدد" value=<MoneyAmount plain value={totalPaid} /> icon={<CheckCircle size={20} />} color={DBC_COLORS.green600} colorLight={DBC_COLORS.green400} />
-          <StatCard label="معدل التحصيل" value={totalDebt > 0 ? `${Math.round((totalPaid / totalDebt) * 100)}%` : '0%'} icon={<BarChart3 size={20} />} color={DBC_COLORS.violet600} colorLight={DBC_COLORS.violet400} />
+          <StatCard label="إجمالي المديونيات" value={<MoneyAmount plain value={totalDebt} />} icon={<CreditCard size={20} />} />
+          <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={totalRemaining} />} icon={<DollarSign size={20} />} />
+          <StatCard label="المسدد" value={<MoneyAmount plain value={totalPaid} />} icon={<CheckCircle size={20} />} />
+          <StatCard label="معدل التحصيل" value={totalDebt > 0 ? `${Math.round((totalPaid / totalDebt) * 100)}%` : '0%'} icon={<BarChart3 size={20} />} />
         </StatRow>
       )}
 

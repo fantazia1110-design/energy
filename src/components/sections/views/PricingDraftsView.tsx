@@ -687,10 +687,10 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
 
       {/* الأرقام */}
       <StatRow>
-        <StatCard label="التركيبات في السجل" value={<Stable>{formatNumber(realGroups.length, 0)}</Stable>} icon={<Layers size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={0} />
-        <StatCard label="نسخ محفوظة" value={<Stable>{formatNumber(totalShots, 0)}</Stable>} icon={<History size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={1} />
-        <StatCard label="مساحة التخزين" value={<Stable>{formatNumber(usage.pct, 0)}%</Stable>} icon={<Archive size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={2} />
-        <StatCard label="متوسط النسخ لكل تركيبة" value={<Stable>{formatNumber(realGroups.length ? totalShots / realGroups.length : 0, 1)}</Stable>} icon={<TrendingUp size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={3} />
+        <StatCard label="التركيبات في السجل" value={<Stable>{formatNumber(realGroups.length, 0)}</Stable>} icon={<Layers size={20} />} gradientIcon index={0} />
+        <StatCard label="نسخ محفوظة" value={<Stable>{formatNumber(totalShots, 0)}</Stable>} icon={<History size={20} />} gradientIcon index={1} />
+        <StatCard label="مساحة التخزين" value={<Stable>{formatNumber(usage.pct, 0)}%</Stable>} icon={<Archive size={20} />} gradientIcon index={2} />
+        <StatCard label="متوسط النسخ لكل تركيبة" value={<Stable>{formatNumber(realGroups.length ? totalShots / realGroups.length : 0, 1)}</Stable>} icon={<TrendingUp size={20} />} gradientIcon index={3} />
       </StatRow>
 
       {/* سجل كل تركيبة — شبكة أو جدول بنفس هيكل العبوات والتغليف */}

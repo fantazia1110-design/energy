@@ -403,12 +403,12 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
         stats={
           <>
             {[
-              { label: 'مبيعات اليوم', value: <MoneyAmount plain value={salesStats.todaySales} />, icon: <TrendingUp size={20} />, color: SLS_COLORS.green600, colorLight: SLS_COLORS.green400 },
-              { label: 'مبيعات الأسبوع', value: <MoneyAmount plain value={salesStats.weekSales} />, icon: <Calendar size={20} />, color: SLS_COLORS.blue600, colorLight: SLS_COLORS.blue400 },
-              { label: 'طلبات اليوم', value: formatNumber(salesStats.todayOrders), icon: <ShoppingCart size={20} />, color: SLS_COLORS.violet600, colorLight: SLS_COLORS.violet400 },
-              { label: 'متوسط قيمة الطلب', value: <MoneyAmount plain value={salesStats.avgOrderValue} />, icon: <CreditCard size={20} />, color: SLS_COLORS.amber600, colorLight: SLS_COLORS.amber400 },
+              { label: 'مبيعات اليوم', value: <MoneyAmount plain value={salesStats.todaySales} />, icon: <TrendingUp size={20} /> },
+              { label: 'مبيعات الأسبوع', value: <MoneyAmount plain value={salesStats.weekSales} />, icon: <Calendar size={20} /> },
+              { label: 'طلبات اليوم', value: formatNumber(salesStats.todayOrders), icon: <ShoppingCart size={20} /> },
+              { label: 'متوسط قيمة الطلب', value: <MoneyAmount plain value={salesStats.avgOrderValue} />, icon: <CreditCard size={20} /> },
             ].map((c, i) => (
-              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
             ))}
           </>
         }

@@ -7,16 +7,18 @@ import { ChevronLeft, Plus, type LucideIcon } from 'lucide-react';
 import { TR } from '@/design/primitives/Table';
 import { FormCard } from '@/design/primitives/Card';
 
-export function QuickActionLink({ action, index }: { action: { label: string; href: string; icon: React.ReactNode; color: string; colorLight: string }; index: number; sectionColor: string; }) {
+/* لون الإجراء السريع = لون القسم فقط (مفيش لون لكل إجراء). */
+export function QuickActionLink({ action, index, sectionColor }: { action: { label: string; href: string; icon: React.ReactNode }; index: number; sectionColor: string; }) {
+  const sc = sectionColor || 'var(--sc)';
   return (
     <Link href={action.href}
       className="bravo-quick-action group relative flex flex-col items-center justify-center overflow-hidden animate-slide-up spp-auto-1"
       style={{
         ['--spp-dyn-1' as string]: `${0.6 + index * 0.1}s`,
-        ['--qa-color' as string]: action.color,
-        ['--qa-color-light' as string]: action.colorLight,
-        ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${action.color} 28%, transparent)`,
-        ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${action.color} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${action.color} 35%, transparent)`,
+        ['--qa-color' as string]: sc,
+        ['--qa-color-light' as string]: `color-mix(in srgb, ${sc} 78%, var(--ds-color-white))`,
+        ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${sc} 28%, transparent)`,
+        ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${sc} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${sc} 35%, transparent)`,
       }}>
       <div className="bravo-quick-action-icon">{action.icon}</div>
       <span className="bravo-quick-action-label">{action.label}</span>

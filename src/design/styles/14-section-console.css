@@ -27,11 +27,10 @@
      --sc-on لأنه بيرجع حبرًا غامقًا للألوان الفاتحة فتطلع نصوص سوداء. */
   --sc-cn-ink: var(--ds-color-white);
   --sc-cn-ink-deep: color-mix(in srgb, var(--sc-cn) 80%, var(--ds-ink-strong));
-  /* سطح مصمت بلون القسم أغمق ٢٨٪ — يحمل النص الأبيض بتباين ≥ 4.5 في كل
-     الأقسام الـ17 والوحدات كلها (أدنى نسبة 4.55:1 عند أزرق العملاء)،
-     ويفضل نفس اللون بصريًا. */
-  --sc-cn-solid: color-mix(in srgb, var(--sc-cn) 72%, var(--ds-ink-strong));
-  --sc-cn-solid-deep: color-mix(in srgb, var(--sc-cn) 60%, var(--ds-ink-strong));
+  /* لون واحد فقط لكل العناصر: لون القسم بالحرف (طلب صاحب المشروع — مفيش
+     درجة تانية على الشاشة). التغميق ٨٪ للنشط/الهوفر مش لون جديد. */
+  --sc-cn-solid: var(--sc-cn);
+  --sc-cn-solid-deep: color-mix(in srgb, var(--sc-cn) 88%, var(--ds-ink-strong));
   --sc-cn-glow: color-mix(in srgb, var(--sc-cn) 26%, var(--ds-color-transparent));
   --sc-cn-ring: 0 0 0 3px color-mix(in srgb, var(--sc-cn) 22%, var(--ds-color-transparent));
 
@@ -225,5 +224,14 @@ table thead th {
 
 .modal-header *,
 .modal-title {
+  color: var(--ds-color-white) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8) أيقونة الحالة الفارغة: لون القسم المسطّح (كانت تدرّج ٣ درجات)
+   ───────────────────────────────────────────────────────────── */
+.empty-state-icon {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
   color: var(--ds-color-white) !important;
 }

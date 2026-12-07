@@ -263,10 +263,10 @@ export default function InvoiceDetailView({
       </Modal>
 
       <StatRow>
-        <StatCard title="إجمالي الفاتورة" value={<MoneyAmount plain value={Number(invoice.total) || 0} />} icon={<FileText />} color={IDV_COLORS.amber700} colorLight={IDV_COLORS.amber400} />
-        <StatCard title="المدفوع" value={<MoneyAmount plain value={Number(invoice.paidAmount) || 0} />} icon={<CreditCard />} color={IDV_COLORS.green600} colorLight={IDV_COLORS.green400} />
-        <StatCard title="المتبقي" value={<MoneyAmount plain value={Number(invoice.remainingAmount) || 0} />} icon={<CalendarDays />} color={IDV_COLORS.red600} colorLight={IDV_COLORS.red400} />
-        <StatCard title="عدد البنود" value={formatNumber(invoice.items.length)} icon={<Building2 />} color={IDV_COLORS.blue600} colorLight={IDV_COLORS.blue400} />
+        <StatCard title="إجمالي الفاتورة" value={<MoneyAmount plain value={Number(invoice.total) || 0} />} icon={<FileText />} />
+        <StatCard title="المدفوع" value={<MoneyAmount plain value={Number(invoice.paidAmount) || 0} />} icon={<CreditCard />} />
+        <StatCard title="المتبقي" value={<MoneyAmount plain value={Number(invoice.remainingAmount) || 0} />} icon={<CalendarDays />} />
+        <StatCard title="عدد البنود" value={formatNumber(invoice.items.length)} icon={<Building2 />} />
       </StatRow>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">

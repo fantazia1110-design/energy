@@ -421,10 +421,10 @@ render: (item: Expense) => (
         showStats={showStats}
         stats={
           <>
-            <StatCard label="إجمالي المصروفات" value={<MoneyAmount plain value={totalExpenses} />} icon={<TrendingDown size={20} />} color={MODULE_COLORS['expenses'].main} colorLight={MODULE_COLORS['expenses'].light} index={0} />
-            <StatCard label="عدد المصروفات" value={formatNumber(visibleExpenses.length)} icon={<Receipt size={20} />} color={MODULE_COLORS['expenses'].main} colorLight={MODULE_COLORS['expenses'].light} index={1} />
-            <StatCard label="متوسط المصروف" value={<MoneyAmount plain value={visibleExpenses.length ? totalExpenses / visibleExpenses.length : 0} />} icon={<FileText size={20} />} color={MODULE_COLORS['expenses'].main} colorLight={MODULE_COLORS['expenses'].light} index={2} />
-            <StatCard label="أعلى تصنيف" subtitle={topExpenseCategory.name} value={<MoneyAmount plain value={topExpenseCategory.total} />} icon={<Megaphone size={20} />} color={MODULE_COLORS['expenses'].main} colorLight={MODULE_COLORS['expenses'].light} index={3} />
+            <StatCard label="إجمالي المصروفات" value={<MoneyAmount plain value={totalExpenses} />} icon={<TrendingDown size={20} />} index={0} />
+            <StatCard label="عدد المصروفات" value={formatNumber(visibleExpenses.length)} icon={<Receipt size={20} />} index={1} />
+            <StatCard label="متوسط المصروف" value={<MoneyAmount plain value={visibleExpenses.length ? totalExpenses / visibleExpenses.length : 0} />} icon={<FileText size={20} />} index={2} />
+            <StatCard label="أعلى تصنيف" subtitle={topExpenseCategory.name} value={<MoneyAmount plain value={topExpenseCategory.total} />} icon={<Megaphone size={20} />} index={3} />
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}

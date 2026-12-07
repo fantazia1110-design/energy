@@ -76,29 +76,29 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
           label="عدد المواد"
           value={<Stable>{formatNumber(stats.count, 0)}</Stable>}
           icon={<Package size={22} />}
-          color={RMPL_COLORS.blue600}
-          colorLight={RMPL_COLORS.blue400}
+         
+         
         />
         <StatCard
           label="متوسط السعر"
           value={<Stable><MoneyAmount plain value={stats.average} /></Stable>}
           icon={<TrendingUp size={22} />}
-          color={RMPL_COLORS.cyan600}
-          colorLight={RMPL_COLORS.cyan400}
+         
+         
         />
         <StatCard
           label="أعلى سعر"
           value={<Stable><MoneyAmount plain value={stats.highest} /></Stable>}
           icon={<Layers size={22} />}
-          color={RMPL_COLORS.violet600}
-          colorLight={RMPL_COLORS.violet400}
+         
+         
         />
         <StatCard
           label="أقل سعر"
           value={<Stable><MoneyAmount plain value={stats.lowest} /></Stable>}
           icon={<History size={22} />}
-          color={RMPL_COLORS.blue600}
-          colorLight={RMPL_COLORS.blue400}
+         
+         
         />
       </StatRow>
 

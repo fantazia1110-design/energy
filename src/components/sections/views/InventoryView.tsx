@@ -480,12 +480,12 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
         stats={
           <>
             {[
-              { label: 'قيمة المخزون', value: <MoneyAmount plain value={totalValue} />, icon: <Warehouse size={20} />, color: IV_COLORS.red600, colorLight: IV_COLORS.red400 },
-              { label: 'المواد الخام', value: <MoneyAmount plain value={rawMaterialsValue} />, icon: <FlaskConical size={20} />, color: IV_COLORS.purple600, colorLight: IV_COLORS.purple500 },
-              { label: 'المنتجات', value: <MoneyAmount plain value={productsValue} />, icon: <Package size={20} />, color: IV_COLORS.green600, colorLight: IV_COLORS.green400 },
-              { label: 'مخزون منخفض', value: formatNumber(lowStockCount, 0), icon: <AlertTriangle size={20} />, color: IV_COLORS.orange600, colorLight: IV_COLORS.orange400 },
+              { label: 'قيمة المخزون', value: <MoneyAmount plain value={totalValue} />, icon: <Warehouse size={20} /> },
+              { label: 'المواد الخام', value: <MoneyAmount plain value={rawMaterialsValue} />, icon: <FlaskConical size={20} /> },
+              { label: 'المنتجات', value: <MoneyAmount plain value={productsValue} />, icon: <Package size={20} /> },
+              { label: 'مخزون منخفض', value: formatNumber(lowStockCount, 0), icon: <AlertTriangle size={20} /> },
             ].map((c, i) => (
-              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
             ))}
           </>
         }

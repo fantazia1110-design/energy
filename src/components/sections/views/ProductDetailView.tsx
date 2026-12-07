@@ -132,10 +132,10 @@ export default function ProductDetailView({ sectionId, id }: { sectionId?: Secti
         />
 
         <StatRow>
-          <StatCard label="سعر التجزئة" value={<Stable><MoneyAmount plain value={Number(dbProduct.retailPrice || 0)} /></Stable>} icon={<Package size={22} />} color={PDV_COLORS.cyan600} colorLight={PDV_COLORS.cyan400} />
-          <StatCard label="سعر الجملة" value={<Stable><MoneyAmount plain value={Number(dbProduct.wholesalePrice || 0)} /></Stable>} icon={<Package size={22} />} color={PDV_COLORS.blue600} colorLight={PDV_COLORS.blue400} />
-          <StatCard label="تكلفة الإنتاج" value={<Stable><MoneyAmount plain value={Number(dbProduct.productionCost || 0)} /></Stable>} icon={<Package size={22} />} color={PDV_COLORS.amber600} colorLight={PDV_COLORS.amber400} />
-          <StatCard label="الكمية الحالية" value={<Stable>{formatNumber(Number(dbProduct.currentQuantity || 0))}</Stable>} icon={<Package size={22} />} color={PDV_COLORS.green600} colorLight={PDV_COLORS.green400} />
+          <StatCard label="سعر التجزئة" value={<Stable><MoneyAmount plain value={Number(dbProduct.retailPrice || 0)} /></Stable>} icon={<Package size={22} />} />
+          <StatCard label="سعر الجملة" value={<Stable><MoneyAmount plain value={Number(dbProduct.wholesalePrice || 0)} /></Stable>} icon={<Package size={22} />} />
+          <StatCard label="تكلفة الإنتاج" value={<Stable><MoneyAmount plain value={Number(dbProduct.productionCost || 0)} /></Stable>} icon={<Package size={22} />} />
+          <StatCard label="الكمية الحالية" value={<Stable>{formatNumber(Number(dbProduct.currentQuantity || 0))}</Stable>} icon={<Package size={22} />} />
         </StatRow>
 
         <CardShell>

@@ -108,10 +108,10 @@ export default function LedgerView() {
       ) : (
         <>
           <StatRow>
-            <StatCard label="رصيد ما قبل الفترة" value={money((Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<BookText size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={0} />
-            <StatCard label="إجمالي المدين" value={money(data.rows.reduce((s, r) => s + (Number(r.debit) || 0), 0))} icon={<ArrowUpRight size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={1} />
-            <StatCard label="إجمالي الدائن" value={money(data.rows.reduce((s, r) => s + (Number(r.credit) || 0), 0))} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={2} />
-            <StatCard label="الرصيد الحالي" value={money(withRunning.length ? withRunning[withRunning.length - 1].running : (Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<Wallet size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={3} />
+            <StatCard label="رصيد ما قبل الفترة" value={money((Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<BookText size={20} />} index={0} />
+            <StatCard label="إجمالي المدين" value={money(data.rows.reduce((s, r) => s + (Number(r.debit) || 0), 0))} icon={<ArrowUpRight size={20} />} index={1} />
+            <StatCard label="إجمالي الدائن" value={money(data.rows.reduce((s, r) => s + (Number(r.credit) || 0), 0))} icon={<ArrowDownRight size={20} />} index={2} />
+            <StatCard label="الرصيد الحالي" value={money(withRunning.length ? withRunning[withRunning.length - 1].running : (Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<Wallet size={20} />} index={3} />
           </StatRow>
           <div className="mb-3 rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-4">
             <div className="text-xs text-[color:var(--sys-text-3)]">الحساب</div>

@@ -109,10 +109,10 @@ export default function AgingView() {
       />
 
         <StatRow>
-          <StatCard label="إجمالي المستحق" value={money(totals.t)} icon={<Hourglass size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-          <StatCard label="حتى 30 يوم" value={money(totals.a)} icon={<CalendarClock size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-          <StatCard label="من 31 إلى 90 يوم" value={money(totals.b + totals.c)} icon={<Calendar size={20} />} color="var(--sp-amber-600)" colorLight="var(--sp-amber-400)" index={2} />
-          <StatCard label="أكثر من 90 يوم" value={money(totals.d)} icon={<AlertTriangle size={20} />} color="var(--sp-red-600)" colorLight="var(--sp-red-400)" index={3} />
+          <StatCard label="إجمالي المستحق" value={money(totals.t)} icon={<Hourglass size={20} />} index={0} />
+          <StatCard label="حتى 30 يوم" value={money(totals.a)} icon={<CalendarClock size={20} />} index={1} />
+          <StatCard label="من 31 إلى 90 يوم" value={money(totals.b + totals.c)} icon={<Calendar size={20} />} index={2} />
+          <StatCard label="أكثر من 90 يوم" value={money(totals.d)} icon={<AlertTriangle size={20} />} index={3} />
         </StatRow>
       {loading ? (
         <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>

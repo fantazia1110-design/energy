@@ -543,7 +543,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       {currencies.length > 1 && <FeaturedCurrenciesCard currencies={currencies} baseCode={programCode || 'EGP'} onSelectCode={setProgramCode} onReorder={(next) => { saveCurrencies(next); setCurrencies(refresh()); void syncCurrenciesToDb(next); }} />}
 
             <StatRow>
-        <StatCard label="إجمالي العملات" value={stats.total} icon={<Coins size={20} />} color={SC.main} colorLight={SC.bright} index={0} />
+        <StatCard label="إجمالي العملات" value={stats.total} icon={<Coins size={20} />} index={0} />
         <StatCard
           label="أعلى سعر صرف"
           value={stats.top ? (
@@ -554,8 +554,8 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
           ) : '—'}
           subtitle={stats.top ? formatFactor(displayedRate(stats.top, currencies)) : undefined}
           icon={<TrendingUp size={20} />}
-          color={SC.main}
-          colorLight={SC.bright}
+         
+         
           index={1}
         />
         <StatCard
@@ -568,11 +568,11 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
           ) : '—'}
           subtitle={stats.lowest ? formatFactor(displayedRate(stats.lowest, currencies)) : undefined}
           icon={<TrendingDown size={20} />}
-          color={SC.main}
-          colorLight={SC.bright}
+         
+         
           index={2}
         />
-        <StatCard label="عملة البرنامج" value={<span  className="cmr-auto-6"><CountryFlag code={programCode} size={22} /><span dir="ltr" lang="en">{programCode}</span></span>} icon={<Star size={20} />} color={SC.main} colorLight={SC.bright} index={3} />
+        <StatCard label="عملة البرنامج" value={<span  className="cmr-auto-6"><CountryFlag code={programCode} size={22} /><span dir="ltr" lang="en">{programCode}</span></span>} icon={<Star size={20} />} index={3} />
       </StatRow>
 
 

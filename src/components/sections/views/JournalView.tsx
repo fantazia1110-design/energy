@@ -118,10 +118,10 @@ export default function JournalView() {
       />
 
           <StatRow>
-            <StatCard label="عدد القيود" value={rows.length} icon={<Hash size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-            <StatCard label="إجمالي المدين" value={money(rows.reduce((s, r) => s + (Number(r.totalDebit) || 0), 0))} icon={<ArrowUpRight size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={1} />
-            <StatCard label="إجمالي الدائن" value={money(rows.reduce((s, r) => s + (Number(r.totalCredit) || 0), 0))} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={2} />
-            <StatCard label="عدد السطور" value={rows.reduce((s, r) => s + (Number(r.lines) || 0), 0)} icon={<ListOrdered size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={3} />
+            <StatCard label="عدد القيود" value={rows.length} icon={<Hash size={20} />} index={0} />
+            <StatCard label="إجمالي المدين" value={money(rows.reduce((s, r) => s + (Number(r.totalDebit) || 0), 0))} icon={<ArrowUpRight size={20} />} index={1} />
+            <StatCard label="إجمالي الدائن" value={money(rows.reduce((s, r) => s + (Number(r.totalCredit) || 0), 0))} icon={<ArrowDownRight size={20} />} index={2} />
+            <StatCard label="عدد السطور" value={rows.reduce((s, r) => s + (Number(r.lines) || 0), 0)} icon={<ListOrdered size={20} />} index={3} />
           </StatRow>
       {loading ? (
         <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>

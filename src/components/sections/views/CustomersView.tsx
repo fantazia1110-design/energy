@@ -450,12 +450,12 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         stats={
           <>
             {[
-              { label: 'إجمالي العملاء', value: formatNumber(totalCustomers), icon: <Users size={20} />, color: CUS_COLORS.sky500, colorLight: CUS_COLORS.sky300 },
-              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={totalPurchases} />, icon: <CreditCard size={20} />, color: CUS_COLORS.green600, colorLight: CUS_COLORS.green400 },
-              { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <CreditCard size={20} />, color: CUS_COLORS.red600, colorLight: CUS_COLORS.red400 },
-              { label: 'عملاء لديهم مديونية', value: formatNumber(displayCustomers.filter((c) => parseFloat(c.balance) > 0).length), icon: <Users size={20} />, color: CUS_COLORS.orange600, colorLight: CUS_COLORS.orange400 },
+              { label: 'إجمالي العملاء', value: formatNumber(totalCustomers), icon: <Users size={20} /> },
+              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={totalPurchases} />, icon: <CreditCard size={20} /> },
+              { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <CreditCard size={20} /> },
+              { label: 'عملاء لديهم مديونية', value: formatNumber(displayCustomers.filter((c) => parseFloat(c.balance) > 0).length), icon: <Users size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }

@@ -180,29 +180,29 @@ export default function CustomerDetailView({
           label="الرصيد المستحق"
           value={<Stable><MoneyAmount plain value={Math.max(0, balance)} /></Stable>}
           icon={<Wallet size={22} />}
-          color={CDV_COLORS.red600}
-          colorLight={CDV_COLORS.red400}
+         
+         
         />
         <StatCard
           label="إجمالي المشتريات"
           value={<Stable><MoneyAmount plain value={Number(customer.totalPurchases || 0)} /></Stable>}
           icon={<FileText size={22} />}
-          color={CDV_COLORS.blue600}
-          colorLight={CDV_COLORS.blue400}
+         
+         
         />
         <StatCard
           label="إجمالي المدفوعات"
           value={<Stable><MoneyAmount plain value={Number(customer.totalPayments || 0)} /></Stable>}
           icon={<CreditCard size={22} />}
-          color={CDV_COLORS.green600}
-          colorLight={CDV_COLORS.green400}
+         
+         
         />
         <StatCard
           label="حد الائتمان"
           value={<Stable><MoneyAmount plain value={Number(customer.creditLimit || 0)} /></Stable>}
           icon={<Wallet size={22} />}
-          color={CDV_COLORS.violet600}
-          colorLight={CDV_COLORS.violet400}
+         
+         
         />
       </StatRow>
 

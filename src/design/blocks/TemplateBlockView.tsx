@@ -330,8 +330,8 @@ function StatsBlock({
             label={d.label}
             value={d.value ?? '0'}
             icon={<StatIcon def={d} />}
-            color={d.color || sc}
-            colorLight={d.colorLight || scLight}
+           
+           
             index={i}
           />
         ))}

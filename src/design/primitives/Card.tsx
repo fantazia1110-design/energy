@@ -114,13 +114,6 @@ interface StatCardProps {
   delay?: number;
   index?: number;
   className?: string;
-  /**
-   * @deprecated لون الكارت بقى لون القسم نفسه (`--sc`) — القيم دي بتتجاهَل.
-   * سايبينها في الواجهة عشان كل مستهلكي المكوّن ما يتكسروش.
-   */
-  color?: string;
-  /** @deprecated نفس السبب — الكارت بياخد `--sc-light` من القسم. */
-  colorLight?: string;
   /** أيقونة الكارت بمربع متدرّج بدل الأبيض */
   gradientIcon?: boolean;
 }

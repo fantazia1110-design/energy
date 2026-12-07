@@ -692,10 +692,10 @@ export default function WarehousesView({
       {/* الإحصائيات */}
       {showStats && (
         <StatRow>
-          <StatCard label="المستودعات" value={formatNumber(totals.count, 0)} icon={<Warehouse size={20} />} color={MAIN_COLOR} colorLight={WH_COLORS.indigo400} index={0} />
-          <StatCard label="الأصناف" value={formatNumber(totals.items)} icon={<Boxes size={20} />} color={WH_COLORS.cyan600} colorLight={WH_COLORS.cyan400} index={1} />
-          <StatCard label="إجمالي الكميات" value={formatNumber(totals.qty)} icon={<Package size={20} />} color={WH_COLORS.teal600} colorLight={WH_COLORS.teal400} index={2} />
-          <StatCard label="قيمة المخزون" value={formatNumber(totals.value)} icon={<FlaskConical size={20} />} color={WH_COLORS.orange700} colorLight={WH_COLORS.orange400} index={3} />
+          <StatCard label="المستودعات" value={formatNumber(totals.count, 0)} icon={<Warehouse size={20} />} index={0} />
+          <StatCard label="الأصناف" value={formatNumber(totals.items)} icon={<Boxes size={20} />} index={1} />
+          <StatCard label="إجمالي الكميات" value={formatNumber(totals.qty)} icon={<Package size={20} />} index={2} />
+          <StatCard label="قيمة المخزون" value={formatNumber(totals.value)} icon={<FlaskConical size={20} />} index={3} />
         </StatRow>
       )}
 

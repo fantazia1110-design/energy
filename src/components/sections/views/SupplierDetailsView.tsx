@@ -259,10 +259,10 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
       {/* STATS — شريط أفقي منظم */}
       {showStats && (
         <StatRow>
-          <StatCard label="مادة خام موردة" value={formatNumber(supplier.materialsCount, 0)} icon={<Package size={26} />} color={SD_COLORS.blue600} colorLight={SD_COLORS.blue400} />
-          <StatCard label="قيمة المواد الموردة" value={<MoneyAmount plain value={supplier.totalMaterialsValue || 0} />} icon={<DollarSign size={26} />} color={SD_COLORS.amber600} colorLight={SD_COLORS.amber400} />
-          <StatCard label="المستحقات" value={<MoneyAmount plain value={supplier.balance || 0} />} icon={<AlertTriangle size={26} />} color={SD_COLORS.red600} colorLight={SD_COLORS.red400} />
-          <StatCard label="الحالة" value={supplier.isActive ? 'نشط' : 'غير نشط'} icon={supplier.isActive ? <CheckCircle size={26} /> : <XCircle size={26} />} color={supplier.isActive ? SD_COLORS.green600 : SD_COLORS.red600} colorLight={supplier.isActive ? SD_COLORS.green400 : SD_COLORS.red400} />
+          <StatCard label="مادة خام موردة" value={formatNumber(supplier.materialsCount, 0)} icon={<Package size={26} />} />
+          <StatCard label="قيمة المواد الموردة" value={<MoneyAmount plain value={supplier.totalMaterialsValue || 0} />} icon={<DollarSign size={26} />} />
+          <StatCard label="المستحقات" value={<MoneyAmount plain value={supplier.balance || 0} />} icon={<AlertTriangle size={26} />} />
+          <StatCard label="الحالة" value={supplier.isActive ? 'نشط' : 'غير نشط'} icon={supplier.isActive ? <CheckCircle size={26} /> : <XCircle size={26} />} />
         </StatRow>
       )}
 

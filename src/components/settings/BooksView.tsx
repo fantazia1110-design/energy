@@ -140,12 +140,12 @@ export default function BooksView() {
 
       <StatRow>
         {[
-          { label: 'كتاب متاح', value: fmt.number(published.length, 0), icon: <BookOpen size={20} />, color: BKV_COLORS.violet600, colorLight: BKV_COLORS.violet400 },
-          { label: 'كتاب مجاني', value: fmt.number(published.filter((b) => b.isFree).length, 0), icon: <Download size={20} />, color: BKV_COLORS.green600, colorLight: BKV_COLORS.green400 },
-          { label: 'عملية تحميل', value: fmt.number(books.reduce((s, b) => s + (b.downloadCount ?? 0), 0), 0), icon: <Download size={20} />, color: BKV_COLORS.violet600, colorLight: BKV_COLORS.violet400 },
-          { label: 'تصنيف', value: fmt.number(usedTopics.length, 0), icon: <Star size={20} />, color: BKV_COLORS.amber600, colorLight: BKV_COLORS.amber400 },
+          { label: 'كتاب متاح', value: fmt.number(published.length, 0), icon: <BookOpen size={20} /> },
+          { label: 'كتاب مجاني', value: fmt.number(published.filter((b) => b.isFree).length, 0), icon: <Download size={20} /> },
+          { label: 'عملية تحميل', value: fmt.number(books.reduce((s, b) => s + (b.downloadCount ?? 0), 0), 0), icon: <Download size={20} /> },
+          { label: 'تصنيف', value: fmt.number(usedTopics.length, 0), icon: <Star size={20} /> },
         ].map((c, i) => (
-          <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+          <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
         ))}
       </StatRow>
 

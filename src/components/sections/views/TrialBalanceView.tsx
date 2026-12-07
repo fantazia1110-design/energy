@@ -92,10 +92,10 @@ export default function TrialBalanceView() {
       ) : (
         <>
           <StatRow>
-            <StatCard label="مجموع المدين" value={money(data.totals.debit)} icon={<ArrowUpRight size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-            <StatCard label="مجموع الدائن" value={money(data.totals.credit)} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-            <StatCard label="عدد الحسابات" value={data.rows.length} icon={<ListOrdered size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={2} />
-            <StatCard label="الفرق بين المدين والدائن" value={money((Number(data.totals.debit) || 0) - (Number(data.totals.credit) || 0))} icon={<Scale size={20} />} color={data.balanced ? 'var(--sp-green-600)' : 'var(--sp-red-600)'} colorLight={data.balanced ? 'var(--sp-green-400)' : 'var(--sp-red-400)'} index={3} />
+            <StatCard label="مجموع المدين" value={money(data.totals.debit)} icon={<ArrowUpRight size={20} />} index={0} />
+            <StatCard label="مجموع الدائن" value={money(data.totals.credit)} icon={<ArrowDownRight size={20} />} index={1} />
+            <StatCard label="عدد الحسابات" value={data.rows.length} icon={<ListOrdered size={20} />} index={2} />
+            <StatCard label="الفرق بين المدين والدائن" value={money((Number(data.totals.debit) || 0) - (Number(data.totals.credit) || 0))} icon={<Scale size={20} />} index={3} />
           </StatRow>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <StatusBadge

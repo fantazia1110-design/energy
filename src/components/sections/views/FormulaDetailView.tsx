@@ -544,7 +544,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(formula.ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-violet-600)" cl="var(--fd-violet-400)" />
                 <IngSummaryCard label="الكمية الكلية" value={formatQty(effTargetUnit, effUnit)} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-blue-600)" cl="var(--fd-blue-400)" />
                 <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-emerald-600)" cl="var(--fd-emerald-400)" />
-                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value=<MoneyAmount plain value={scaledRawCost} /> icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
+                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={<MoneyAmount plain value={scaledRawCost} />} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
                 </div>
               </div>
           </FormCard>

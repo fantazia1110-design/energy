@@ -250,12 +250,12 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
       {showStats && (
         <StatRow>
               {[
-                { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} />, color: RPV_COLORS.green600, colorLight: RPV_COLORS.green400 },
-                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} />, color: RPV_COLORS.red600, colorLight: RPV_COLORS.red400 },
-                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <DollarSign size={20} />, color: RPV_COLORS.blue600, colorLight: RPV_COLORS.blue400, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
-                { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} />, color: RPV_COLORS.blue600, colorLight: RPV_COLORS.blue400 },
+                { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} /> },
+                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} /> },
+                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <DollarSign size={20} />, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
+                { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} /> },
               ].map((s, i) => (
-                <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} subtitle={s.subtitle} index={i} />
+                <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} subtitle={s.subtitle} index={i} />
               ))}
         </StatRow>
       )}

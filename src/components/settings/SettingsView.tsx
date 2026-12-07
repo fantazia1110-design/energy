@@ -627,10 +627,10 @@ export default function SettingsView() {
           </Button>
         </div>
       <StatRow>
-        <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-        <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-        <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={2} />
-        <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={3} />
+        <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} index={0} />
+        <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} index={1} />
+        <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} index={2} />
+        <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} index={3} />
       </StatRow>
 
         {/* أقسام الإعدادات — صف أفقي كامل العرض فوق المحتوى */}

@@ -196,10 +196,10 @@ export default function AccountsTreeView() {
       )}
 
       <StatRow>
-        <StatCard label="حساب العملاء (1200)" value={money(totals?.ar ?? '0')} subtitle="مطابق لمجموع أرصدة العملاء في كشف الحساب" icon={<Users size={20} />} index={0} color="var(--sc)" colorLight="var(--sc)" />
-        <StatCard label="حساب الموردون (2100)" value={money(totals?.ap ?? '0')} subtitle="مطابق لمجموع أرصدة الموردين" icon={<Truck size={20} />} index={1} color="var(--sc)" colorLight="var(--sc)" />
-        <StatCard label="إجمالي الأصول" value={money(String(sumRoots('asset')))} subtitle="مجموع أرصدة حسابات الأصول" icon={<Scale size={20} />} index={2} color="var(--sc)" colorLight="var(--sc)" />
-        <StatCard label="إجمالي الخصوم" value={money(String(sumRoots('liability')))} subtitle="مجموع أرصدة حسابات الخصوم" icon={<ListTree size={20} />} index={3} color="var(--sc)" colorLight="var(--sc)" />
+        <StatCard label="حساب العملاء (1200)" value={money(totals?.ar ?? '0')} subtitle="مطابق لمجموع أرصدة العملاء في كشف الحساب" icon={<Users size={20} />} index={0} />
+        <StatCard label="حساب الموردون (2100)" value={money(totals?.ap ?? '0')} subtitle="مطابق لمجموع أرصدة الموردين" icon={<Truck size={20} />} index={1} />
+        <StatCard label="إجمالي الأصول" value={money(String(sumRoots('asset')))} subtitle="مجموع أرصدة حسابات الأصول" icon={<Scale size={20} />} index={2} />
+        <StatCard label="إجمالي الخصوم" value={money(String(sumRoots('liability')))} subtitle="مجموع أرصدة حسابات الخصوم" icon={<ListTree size={20} />} index={3} />
       </StatRow>
 
       <DataTable<FlatNode>
