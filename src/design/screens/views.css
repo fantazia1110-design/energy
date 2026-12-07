@@ -463,12 +463,7 @@
   --pill-border: var(--fcd-cat-deep);
   --bu-c: var(--fcd-cat) !important;
   justify-self: stretch;
-  background: var(--fcd-cat)
-    135deg,
-    color-mix(in srgb, var(--fcd-cat) 70%, var(--formulacarddesigns-c-ffffff)) 0%,
-    var(--fcd-cat) 62%,
-    var(--fcd-cat-deep) 100%
-  );
+  background: var(--fcd-cat);
 }
 .fcd-d3 .fcd-cat .fcd-count { display: none; }
 .fcd-d3 .fcd-code {

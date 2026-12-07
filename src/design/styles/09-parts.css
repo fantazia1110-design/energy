@@ -24,11 +24,7 @@
 .select-popup.select-popup,
 .dtp-popup.dtp-popup {
   --popup-accent: var(--sc, var(--primary, var(--dropdownunified-c-2563eb)));
-  background: var(--popup-accent)
-    180deg,
-    var(--popup-accent),
-    color-mix(in srgb, var(--popup-accent) 74%, var(--dropdownunified-c-0f172a))
-  ) !important;
+  background: var(--popup-accent) !important;
   color: var(--dropdownunified-c-ffffff) !important;
   direction: rtl;
 }
@@ -81,11 +77,7 @@
   justify-items: center !important;
   text-align: center !important;
   color: var(--dropdownunified-c-ffffff) !important;
-  background: var(--unit-trigger-accent)
-    180deg,
-    var(--unit-trigger-accent),
-    color-mix(in srgb, var(--unit-trigger-accent) 74%, var(--dropdownunified-c-0f172a))
-  ) !important;
+  background: var(--unit-trigger-accent) !important;
   border-color: color-mix(in srgb, var(--unit-trigger-accent) 70%, var(--dropdownunified-c-ffffff)) !important;
   text-shadow: 0 1px 2px var(--dropdownunified-rgba-0-0-0-0-28) !important;
 }
@@ -3425,12 +3417,7 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
   font-variant-numeric: tabular-nums !important;
   color: var(--badgeunified-c-ffffff) !important;
   text-shadow: none !important;
-  background: color-mix(in srgb, var(--bu-c) 52%, var(--badgeunified-c-ffffff))
-    140deg,
-    color-mix(in srgb, var(--bu-c) 52%, var(--badgeunified-c-ffffff)) 0%,
-    var(--bu-c) 55%,
-    color-mix(in srgb, var(--bu-c) 88%, var(--badgeunified-c-000000)) 100%
-  ) !important;
+  background: color-mix(in srgb, var(--bu-c) 52%, var(--badgeunified-c-ffffff)) !important;
   box-shadow: var(--bu-shadow-idle) !important;
 }
 
