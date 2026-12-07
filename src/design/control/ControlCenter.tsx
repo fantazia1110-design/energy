@@ -15,7 +15,8 @@ import {
 import { useControl } from '@/design/control/ControlProvider';
 import { SectionIcon } from '@/design/control/icons';
 import { SettingRow } from '@/design/control/controls';
-import ThemeStudio from '@/design/control/ThemeStudio';
+import SectionsDirectory from '@/design/control/SectionsDirectory';
+import { ColorSourceSection } from '@/components/settings/ColorSourceSection';
 import FontStudio from '@/design/control/FontStudio';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import FxStudio from './FxStudio';
@@ -204,8 +205,13 @@ export default function ControlCenter() {
 
               {engine === 'theme' ? (
                 <>
-                  <ThemeStudio />
+                  <SectionsDirectory />
                   <FontStudio />
+                  <div className="cc-section-head">
+                    <h3>اللوحة الكاملة — مصدر اللون الواحد</h3>
+                    <span className="cc-chip">كل لون في البرنامج من هنا</span>
+                  </div>
+                  <ColorSourceSection />
                 </>
               ) : null}
             </section>
