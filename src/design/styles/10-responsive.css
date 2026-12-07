@@ -2761,7 +2761,7 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
     height: 100% !important;
     min-height: 0 !important;
     padding: calc(1.35rem * var(--density)) !important;
-    background: linear-gradient(205deg, var(--fcd-cat), var(--fcd-cat-deep)) !important;
+    background: var(--fcd-cat-deep) !important;
     border: 0 !important;
   }
   #bravo-workspace [data-section="formulas"] .grid.grid-cols-1 > .fcd-card .fcd-media-frame {

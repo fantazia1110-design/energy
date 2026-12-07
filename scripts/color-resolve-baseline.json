@@ -774,9 +774,9 @@
     "--ds-fx-transform-025": "transform0.25sease",
     "--ds-fx-transform-shadow": "transform0.25sease,box-shadow0.25sease,border-color0.25sease",
     "--ds-glow-scale": "1",
-    "--ds-gradient-amber": "linear-gradient(135deg,#fbbf24,#d97706)",
-    "--ds-gradient-amber-145": "linear-gradient(145deg,#fbbf24,#b45309)",
-    "--ds-gradient-amber-deep": "linear-gradient(135deg,#d97706,#b45309)",
+    "--ds-gradient-amber": "#d97706",
+    "--ds-gradient-amber-145": "#b45309",
+    "--ds-gradient-amber-deep": "#b45309",
     "--ds-header-bg": "#ffffff",
     "--ds-hero-shadow-hover": "026px54px-20pxcolor-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)70%,transparent),inset01px0rgba(255,255,255,0.45)",
     "--ds-hero-shadow-idle": "012px28px-18pxcolor-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)52%,transparent),inset01px0rgba(255,255,255,0.14)",
@@ -1919,16 +1919,16 @@
     "--grad-1": "var(--section-color)",
     "--grad-10": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)22%,transparent)",
     "--grad-11": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)4%,#ffffff)",
-    "--grad-12": "linear-gradient(135deg,#fbbf24,#d97706)",
-    "--grad-13": "linear-gradient(160deg,#fffdf7,#fff7ed)",
-    "--grad-2": "linear-gradient(135deg,#fde68a,#d97706)",
-    "--grad-3": "linear-gradient(145deg,#f87171,#dc2626)",
-    "--grad-4": "linear-gradient(145deg,#fb923c,#f97316)",
-    "--grad-5": "linear-gradient(145deg,#fb923c,#d97706)",
-    "--grad-6": "linear-gradient(145deg,#fbbf24,#d97706)",
-    "--grad-7": "linear-gradient(145deg,#fbbf24,#d97706)",
+    "--grad-12": "#d97706",
+    "--grad-13": "#fff7ed",
+    "--grad-2": "#d97706",
+    "--grad-3": "#dc2626",
+    "--grad-4": "#f97316",
+    "--grad-5": "#d97706",
+    "--grad-6": "#d97706",
+    "--grad-7": "#d97706",
     "--grad-8": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)7%,#ffffff)",
-    "--grad-9": "linear-gradient(145deg,#fbbf24,#d97706)",
+    "--grad-9": "#d97706",
     "--hdr-control-h": [
       "40px",
       "44px"
@@ -2511,8 +2511,8 @@
     "--msc-white-95": "rgba(255,255,255,0.95)",
     "--nav-amber600": "#d97706",
     "--op-del-bg": [
-      "linear-gradient(135deg,#b91c1c,#7f1d1d)",
-      "linear-gradient(135deg,#dc2626,#991b1b)"
+      "#7f1d1d",
+      "#991b1b"
     ],
     "--p-000": "#000",
     "--p-000000": "#000000",
@@ -5015,16 +5015,16 @@
     "--sb-av-3": "0_10px_24px_-6px_rgba(16,185,129,0.7)",
     "--sb-av-4": "0_16px_36px_-6px_rgba(16,185,129,0.9)",
     "--sb-bg": [
-      "linear-gradient(145deg,var(--sb-c),var(--sb-deep))",
-      "rgba(255,255,255,.96)"
+      "rgba(255,255,255,.96)",
+      "var(--sb-deep)"
     ],
     "--sb-fg": [
       "#ffffff",
       "var(--sb-c)"
     ],
     "--sb-rm-bg": [
-      "linear-gradient(145deg,#b91c1c,#7f1d1d)",
-      "linear-gradient(145deg,#dc2626,#991b1b)"
+      "#7f1d1d",
+      "#991b1b"
     ],
     "--sb-rm-op": [
       "0",

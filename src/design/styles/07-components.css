@@ -605,7 +605,7 @@ a.bravo-add-btn:focus-visible {
   width: var(--pg-value, 0%);
   height: 100%;
   border-radius: var(--rad-pill);
-  background: linear-gradient(90deg, var(--pg-color), var(--pg-light));
+  background: var(--pg-color);
   transition: width var(--ds-t-0p3) ease;
 }
 .bravo-progress-label {
@@ -636,7 +636,7 @@ a.bravo-add-btn:focus-visible {
   width: 56px;
   height: 56px;
   border-radius: var(--rad-12);
-  background: linear-gradient(135deg, var(--inv-red-100), var(--inv-red-200));
+  background: var(--inv-red-200);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -706,7 +706,7 @@ a.bravo-add-btn:focus-visible {
 }
 
 /* أنماط مشتقة من SectionPage — مولّدة آليًا من القيم نفسها، مصدرها الوحيد هنا. */
-.sp-auto-1 { background: linear-gradient(135deg, var(--sp-cl), var(--sp-c)); box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--sp-c) 27%, var(--ds-color-transparent)); }
+.sp-auto-1 { background: var(--sp-c); box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--sp-c) 27%, var(--ds-color-transparent)); }
 .sp-auto-2 { color: var(--sp-white); }
 /* عنوان ووصف القسم: لون العنوان مشتق من لون القسم لكن أغمق عشان يعدّي AA على الخلفية الفاتحة. */
 .sp-auto-3 { font-weight: 900; font-size: var(--fs-r220); color: color-mix(in srgb, var(--sp-c) 62%, var(--ds-theme-text-primary)); margin: 0; }
@@ -721,19 +721,19 @@ a.bravo-add-btn:focus-visible {
 .sp-auto-12 { animation-delay: 0.7s; border: 2px solid var(--sp-violet-600-a30); border-top: 4px solid var(--sp-violet-600); }
 .sp-auto-13 { background: linear-gradient(to bottom, var(--sp-violet-600-a08), var(--sp-slate-50-90)); }
 .sp-auto-14 { font-weight: 900; font-size: var(--fs-r150); display: flex; align-items: center; gap: var(--gap-r75); color: var(--sp-violet-600); }
-.sp-auto-15 { background: linear-gradient(135deg, var(--sp-violet-400), var(--sp-violet-600)); }
+.sp-auto-15 { background: var(--sp-violet-600); }
 .sp-auto-16 { animation-delay: 0.8s; border: 2px solid var(--sp-orange-500-a30); border-top: 4px solid var(--sp-orange-500); }
 .sp-auto-17 { background: linear-gradient(to bottom, var(--sp-orange-500-a08), var(--sp-slate-50-90)); }
 .sp-auto-18 { font-weight: 900; font-size: var(--fs-r150); display: flex; align-items: center; gap: var(--gap-r75); color: var(--sp-orange-500); }
-.sp-auto-19 { background: linear-gradient(135deg, var(--sp-orange-400), var(--sp-orange-500)); }
+.sp-auto-19 { background: var(--sp-orange-500); }
 .sp-auto-20 { animation-delay: 0.85s; border: 2px solid var(--sp-emerald-500-a30); border-top: 4px solid var(--sp-emerald-500); }
 .sp-auto-21 { background: linear-gradient(to bottom, var(--sp-emerald-500-a08), var(--sp-slate-50-90)); }
 .sp-auto-22 { font-weight: 900; font-size: var(--fs-r150); display: flex; align-items: center; gap: var(--gap-r75); color: var(--sp-emerald-500); }
-.sp-auto-23 { background: linear-gradient(135deg, var(--sp-emerald-400), var(--sp-emerald-500)); }
+.sp-auto-23 { background: var(--sp-emerald-500); }
 .sp-auto-24 { animation-delay: 0.9s; border: 2px solid var(--sp-cyan-600-a30); border-top: 4px solid var(--sp-cyan-600); }
 .sp-auto-25 { background: linear-gradient(to bottom, var(--sp-cyan-600-a08), var(--sp-slate-50-90)); }
 .sp-auto-26 { font-weight: 900; font-size: var(--fs-r150); display: flex; align-items: center; gap: var(--gap-r75); color: var(--sp-cyan-600); }
-.sp-auto-27 { background: linear-gradient(135deg, var(--sp-cyan-400), var(--sp-cyan-600)); }
+.sp-auto-27 { background: var(--sp-cyan-600); }
 .sp-auto-28 { animation-delay: 1.1s; animation-fill-mode: backwards; border: 2px solid var(--sp-red-600-30); border-top: 4px solid var(--sp-red-600); }
 .sp-auto-29 { background: linear-gradient(to bottom, var(--sp-red-600-08), var(--sp-slate-50-90)); }
 .sp-auto-30 { font-weight: 900; font-size: var(--fs-r150); display: flex; align-items: center; gap: var(--gap-r75); color: var(--sp-red-600); }

@@ -376,16 +376,16 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 /* ألوان الأنواع */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip,
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--ar {
-  background: linear-gradient(135deg, var(--tbl-c-22d3ee) 0%, var(--tbl-c-0e7490) 100%) !important;
+  background: var(--tbl-c-0e7490) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--en {
-  background: linear-gradient(135deg, var(--tbl-c-60a5fa) 0%, var(--tbl-c-1d4ed8) 100%) !important;
+  background: var(--tbl-c-1d4ed8) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--sci {
-  background: linear-gradient(135deg, var(--tbl-c-4ade80) 0%, var(--tbl-c-15803d) 100%) !important;
+  background: var(--tbl-c-15803d) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip--inci {
-  background: linear-gradient(135deg, var(--tbl-c-c084fc) 0%, var(--tbl-c-6d28d9) 100%) !important;
+  background: var(--tbl-c-6d28d9) !important;
 }
 /* لمعان الشارة محبوس جوّاها */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-name-row > .rm-name-chip::after {
@@ -437,7 +437,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
   align-items: center !important;
   justify-content: center !important;
   border-radius: var(--rad-pill) !important;
-  background: linear-gradient(140deg, var(--tbl-c-60a5fa) 0%, var(--tbl-c-2563eb) 55%, var(--tbl-c-1e3a8a) 100%) !important;
+  background: var(--tbl-c-2563eb) !important;
   color: var(--tbl-c-ffffff) !important;
   border: 1px solid var(--tbl-rgba-255-255-255-0-85) !important;
   box-shadow: 0 2px 6px var(--tbl-rgba-37-99-235-0-32), inset 0 1px 0 var(--tbl-rgba-255-255-255-0-55) !important;
@@ -2107,7 +2107,7 @@ background: var(--sc, var(--prd-c-0d9488));
 
 .prod-pricing-hero[data-tone='loss'] {
   border-color: var(--prd-c-fecaca);
-  background: linear-gradient(150deg, var(--prd-c-fef2f2), var(--prd-c-ffffff) 72%);
+  background: var(--prd-c-fef2f2);
 }
 
 .prod-pricing-hero-main {
@@ -2167,11 +2167,11 @@ background: var(--sc, var(--prd-c-0d9488));
 }
 
 .prod-pricing-hero[data-tone='loss'] .prod-pricing-hero-pct {
-  background: linear-gradient(150deg, var(--prd-c-dc2626), var(--prd-c-991b1b));
+  background: var(--prd-c-991b1b);
 }
 
 .prod-pricing-hero[data-tone='neutral'] .prod-pricing-hero-pct {
-  background: linear-gradient(150deg, var(--prd-c-64748b), var(--prd-c-334155));
+  background: var(--prd-c-334155);
 }
 
 .prod-pricing-hero-pct-lb {
@@ -2239,12 +2239,12 @@ background: var(--sc, var(--prd-c-0d9488));
 
 .prod-pricing-group.is-cost {
   border-color: var(--prd-c-bae6fd);
-  background: linear-gradient(180deg, var(--prd-c-f0f9ff), var(--prd-c-ffffff) 70%);
+  background: var(--prd-c-f0f9ff);
 }
 
 .prod-pricing-group.is-sell {
   border-color: var(--prd-c-bbf7d0);
-  background: linear-gradient(180deg, var(--prd-c-f0fdf4), var(--prd-c-ffffff) 70%);
+  background: var(--prd-c-f0fdf4);
 }
 
 .prod-pricing-group-head {
@@ -2472,7 +2472,7 @@ background: var(--sc, var(--prd-c-0d9488));
 .pkg-skel {
   border-radius: var(--rad-24);
   border: 2px solid var(--packaging-c-eef2f7);
-  background: linear-gradient(180deg, var(--packaging-c-ffffff), var(--packaging-c-f8fafc));
+  background: var(--packaging-c-f8fafc);
   overflow: hidden;
   box-shadow: 0 2px 8px -2px var(--packaging-rgba-0-0-0-0-1);
 }

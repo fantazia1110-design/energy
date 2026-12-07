@@ -130,7 +130,7 @@ html {
 }
 
 body {
-  background: linear-gradient(135deg, var(--ds-theme-background) 0%, var(--ds-theme-border) 50%, var(--ds-theme-background) 100%);
+  background: var(--ds-theme-background);
   background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
@@ -314,7 +314,7 @@ a.btn:hover:not(:disabled) {
 }
 
 .btn-red-solid {
-  background: linear-gradient(135deg, var(--02typographybuttonscards-c-ef4444) 0%, var(--02typographybuttonscards-c-dc2626) 100%);
+  background: var(--02typographybuttonscards-c-dc2626);
   border: 1.5px solid var(--02typographybuttonscards-rgba-255-255-255-0-45);
   color: var(--02typographybuttonscards-c-ffffff);
   box-shadow: 0 4px 12px -3px var(--02typographybuttonscards-rgba-220-38-38-0-45);
@@ -331,11 +331,11 @@ a.btn:hover:not(:disabled) {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--surface-hover) 0%, var(--border) 100%);
+  background: var(--border);
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, var(--error) 0%, var(--02typographybuttonscards-c-dc2626) 100%);
+  background: var(--02typographybuttonscards-c-dc2626);
   border: 1.5px solid var(--02typographybuttonscards-rgba-255-255-255-0-45);
   color: var(--ds-color-white);
   /* الظل بلون الزر نفسه (الأحمر)، لا بلون القسم */
@@ -614,7 +614,7 @@ a.btn:hover:not(:disabled) {
   align-items: center;
   justify-content: center;
   gap: var(--gap-r50);
-  background: linear-gradient(135deg, var(--02typographybuttonscards-c-ef4444), var(--02typographybuttonscards-c-dc2626));
+  background: var(--02typographybuttonscards-c-dc2626);
   color: var(--02typographybuttonscards-c-ffffff) !important;
   border: 2px solid var(--02typographybuttonscards-rgba-255-255-255-0-55);
   cursor: pointer;

@@ -44,7 +44,7 @@
   position: relative;
   height: 88px;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--cat-cl), var(--cat-c));
+  background: var(--cat-c);
 }
 
 .bravo-cat-card__cover::before,
@@ -347,7 +347,7 @@
   display: inline-flex; align-items: center; gap: var(--gap-r35);
   min-height: 27px; padding: 0 calc(0.3rem * var(--density)) 0 calc(0.75rem * var(--density));
   border-radius: var(--rad-pill);
-  background: linear-gradient(135deg, var(--fcd-cat-deep), var(--fcd-cat-mid));
+  background: var(--fcd-cat-mid);
   color: var(--formulacarddesigns-c-ffffff); font-size: var(--fs-r71); font-weight: 700; letter-spacing: 0.015em;
   white-space: nowrap; box-shadow: 0 5px 12px -7px var(--fcd-cat-deep);
 }
@@ -420,7 +420,7 @@
 }
 .fcd-d3 .fcd-media {
   height: 100%; padding: calc(1.35rem * var(--density));
-  background: linear-gradient(205deg, var(--fcd-cat), var(--fcd-cat-deep));
+  background: var(--fcd-cat-deep);
 }
 .fcd-d3 .fcd-media-frame {
   background: var(--formulacarddesigns-rgba-255-255-255-0-14); border-color: var(--formulacarddesigns-rgba-255-255-255-0-45);
@@ -463,7 +463,7 @@
   --pill-border: var(--fcd-cat-deep);
   --bu-c: var(--fcd-cat) !important;
   justify-self: stretch;
-  background: linear-gradient(
+  background: var(--fcd-cat)
     135deg,
     color-mix(in srgb, var(--fcd-cat) 70%, var(--formulacarddesigns-c-ffffff)) 0%,
     var(--fcd-cat) 62%,
@@ -478,7 +478,7 @@
   justify-self: stretch;
   font-family: var(--font-code);
   font-size: var(--fs-r72); letter-spacing: 0.05em;
-  background: linear-gradient(135deg, var(--formulacarddesigns-c-60a5fa) 0%, var(--formulacarddesigns-c-2563eb) 62%, var(--formulacarddesigns-c-1e3a8a) 100%);
+  background: var(--formulacarddesigns-c-1e3a8a);
 }
 /* أربع شارات بعرض وارتفاع متطابقين — مهما اختلف طول النص */
 .fcd-d3 :is(.fcd-cat, .fcd-code, .fcd-status, .fcd-quality) {
