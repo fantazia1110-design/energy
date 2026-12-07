@@ -6,9 +6,10 @@
  * المصدر: scripts/css-system.manifest.json  ·  البناء: npm run css:system:build
  * المصادر: design/system/palette.css · design/system/scale.css · design/system/tokens.css · design/system/ui-parts.css · design/spacing.css · design/radius-controls.css · design/cards.css · design/gradients.css · design/tokens.css · design/foundations.css
  * ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
 /* ملاحظة: @import لازم يبقى في أول الورقة قبل أي قاعدة — عشان كده بيتجمّع هنا
-   مع استيراد Tailwind بدل ما يفضل جوه طبقة الخطوط. */
+   مع استيراد Tailwind بدل ما يفضل جوه طبقة الخطوط.
+   الخط نفسه لم يعد يُطلَب من fonts.googleapis.com: صار محليًا في
+   public/fonts/tajawal/*.woff2 ويُعرَّف في 02-fonts.css (@font-face). */
 /* ── src/design/system/palette.css ─────────────────────────────────────────────── */
 /* ============================================================
    BRAVO — لوحة القيم الخام الوحيدة (مولّدة بأداة الترحيل)

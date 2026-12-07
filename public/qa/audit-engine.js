@@ -108,7 +108,20 @@
     /* 3 · الخط والاتجاه */
     var bodyStyle = win.getComputedStyle(body);
     var fontOk = /Tajawal/i.test(bodyStyle.fontFamily);
-    var fontLoaded = doc.fonts ? doc.fonts.check('16px Tajawal') : null;
+    /* التحميل الآن محلي وكسول (font-display: swap): الوجه 400 لا يُطلب إلا عند استخدامه،
+       فـ fonts.check('16px') يُرجع false زورًا. الصح: هل يوجد وجه Tajawal بحالة loaded؟ */
+    var fontLoaded = null;
+    if (doc.fonts) {
+      if (typeof doc.fonts.forEach === 'function') {
+        var anyLoaded = false;
+        doc.fonts.forEach(function (face) {
+          if (/Tajawal/i.test(face.family) && face.status === 'loaded') anyLoaded = true;
+        });
+        fontLoaded = anyLoaded;
+      } else {
+        fontLoaded = doc.fonts.check('16px Tajawal');
+      }
+    }
     if (!fontOk) add('الخط', 'حرج', 'الخط ليس Tajawal: ' + bodyStyle.fontFamily, null);
     else if (fontLoaded === false) add('الخط', 'حرج', 'Tajawal غير محمَّل (fallback)', null);
     if (doc.documentElement.dir !== 'rtl') add('الاتجاه', 'حرج', 'dir="' + doc.documentElement.dir + '" بدل rtl', null);

@@ -58,7 +58,7 @@ const baseConfig: NextConfig = {
     // ????? ~74 ??? JS ?? ?? ??? ?? ??????. ?????? ?? NextJs ?????? ????.
     const routes = [
       {
-        source: "/((?!_next/static|_next/image|favicon.ico|icons/).*)",
+        source: "/((?!_next/static|_next/image|favicon.ico|icons/|fonts/).*)",
         headers: [
           { key: "Cache-Control", value: "no-store, must-revalidate" },
           { key: "Pragma", value: "no-cache" },
