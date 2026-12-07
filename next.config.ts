@@ -2,7 +2,15 @@ import type { NextConfig } from "next";
 
 const isStaticExport = process.env.STATIC_EXPORT === "true";
 
+/**
+ * B94 — مجلد بناء بديل اختياري: يسمح ببناء/تشغيل نسخة تجريبية على منفذ آخر
+ * (مثل NEXT_DIST_DIR=.next-b94) دون المساس بـ`.next` الذي يخدمه المنفذ 3000.
+ * بدون المتغيّر: `.next` كما هو تمامًا — صفر أثر على النشر أو Pages.
+ */
+const DIST_DIR = process.env.NEXT_DIST_DIR || '.next';
+
 const baseConfig: NextConfig = {
+  distDir: DIST_DIR,
   /** يفضح بادئة البناء للمتصفح — كل مسار صورة محلي ياخدها من مكان واحد */
   env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
   /**
@@ -99,6 +107,7 @@ const baseConfig: NextConfig = {
 const nextConfig: NextConfig = isStaticExport
   ? {
       output: "export",
+      distDir: DIST_DIR,
       images: { unoptimized: true },
       env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
       basePath: process.env.BASE_PATH || "",

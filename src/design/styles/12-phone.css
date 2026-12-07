@@ -374,3 +374,72 @@
   .action-menu-popup, .dropdown-menu { max-width: calc(100vw - 1rem) !important; }
   .action-menu-popup button, .action-menu-popup a, .dropdown-menu button, .dropdown-menu a { min-height: 44px !important; }
 }
+
+/* ── B94 — أهداف لمس ≥40px على الهاتف (إضافة فقط، بلا رفع أولوية وبلا حذف) ────────
+   المشكلة: 8 عناصر تفاعلية تحت 40px على 390px (تقرير QA). الحل يتبع طبيعة كل عنصر:
+   • عنصر بارتفاع مثبّت لا يمكن تكبيره؛ نوسّع مساحة اللمس بطبقة شفافة
+     (::after/::before) بلا أي تغيير بصري.
+   • عنصر بلا ارتفاع مثبّت ⇒ حشو رأسي يوصل الهدف إلى 40px.
+   • .btn-sm (36px) مستثنى: ارتفاعه مثبّت بتوكن محروس، وpseudo-element محجوز — فالرفع
+     كان سيعني تعديل توكن محروس أو إضافة أولوية، وكلاهما ممنوع في هذه الدفعة.
+   لا تُكبَّر أي أيقونة، ولا يتغيّر أي ارتفاع صف جدول أو بطاقة. */
+@media (max-width: 767px) {
+  /* 1) .btn-sm (36px): مستثنى — ارتفاعه مثبّت بـheight:var(--btn-h-sm) مع أولوية قصوى
+     في 11-final-unification، و::before/::after محجوزان هناك (content:none/inset:0).
+     تكبيره يعني تغيير توكن محروس أو إضافة أولوية — كلاهما ممنوع. مسجَّل كاستثناء. */
+
+  /* 2) روابط الأقسام: 32px ⇒ 40px بالحشو الرأسي (بلا ارتفاع مثبّت).
+     حشوها يأتي من قاعدة الشارات `.bravo-section-link:not(#a):not(#b)` في طبقة
+     الشارات المحمّلة لاحقًا، فنرفع الخصوصية بنفس نمط المشروع (نفي معرّفات) بدل الأولوية. */
+  .bravo-section-link:not(#qa-touch-a):not(#qa-touch-b):not(#qa-touch-c) {
+    padding-block: 11.2px;
+  }
+
+  /* 3) مبدّل عرض القائمة: 36px ⇒ 44px بطبقة لمس شفافة (ارتفاعه مثبّت) */
+  .view-mode-toggle button {
+    position: relative;
+  }
+  .view-mode-toggle button::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+  }
+
+  /* 4) مفاتيح الإعدادات: 46×25 ⇒ مساحة لمس 62×41 (المقبض يستخدم ::after، فنستخدم ::before) */
+  .cc-switch {
+    position: relative;
+  }
+  .cc-switch::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+  }
+
+  /* 5) قوائم الاختيار في لوحة التحكم: 30px ⇒ 40px (عنصر أصلي لا يقبل pseudo-elements) */
+  .cc-select {
+    min-height: 40px;
+  }
+
+  /* 6) زر إدارة درجات الجودة 26×26 ⇒ 40×40 بطبقة لمس
+     نستثني .quality-btn (بطاقات 287×240) حتى لا تتوسّع بطاقات كبيرة فوق جيرانها. */
+  .si-formula-lab-33 button:not(.quality-btn) {
+    position: relative;
+  }
+  .si-formula-lab-33 button:not(.quality-btn)::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+  }
+
+  /* 7) صفوف الاختيار (checkbox 13×13): الهدف الفعلي هو <label> ⇒ 16px ⇒ 40px */
+  label:has(> input[type="checkbox"]) {
+    min-height: 40px;
+  }
+
+  /* 8) زر صف «الصيغة» داخل تفاصيل البطاقات (206×27): مستثنى — القياس يُظهر أن
+     النقر على مركزه لا يصل إليه أصلًا (عنصر أعلى في ترتيب الرسم يغطّيه)، فأي
+     توسيع للمساحة لا يمنحه هدفًا حقيقيًا. مسجَّل كاستثناء. */
+}

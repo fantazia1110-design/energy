@@ -171,13 +171,39 @@
     /* 7 · أهداف لمس صغيرة (موبايل) */
     if (viewportW <= 480) {
       var small = [];
+      /* B94: حجم الهدف الفعلي = صندوق التخطيط + أي طبقة لمس شفافة (::before/::after
+         بموضع absolute وبإزاحة سالبة وبلا pointer-events:none). العنصر الذي يبقى
+         صندوقه صغيرًا لكن مساحة لمسه ≥ الحدّ لا يُعدّ مخالفة، ويُعرض الرقمان معًا. */
+      var hitBoxOf = function (el3) {
+        var bb = el3.getBoundingClientRect();
+        var t = bb.top, b = bb.bottom, l = bb.left, r = bb.right;
+        ['::before', '::after'].forEach(function (pseudo) {
+          var ps = win.getComputedStyle(el3, pseudo);
+          if (!ps || ps.content === 'none' || ps.content === 'normal') return;
+          if (ps.position !== 'absolute' && ps.position !== 'fixed') return;
+          if (ps.pointerEvents === 'none') return;
+          var pt = parseFloat(ps.top), pb = parseFloat(ps.bottom);
+          var pl = parseFloat(ps.left), pr = parseFloat(ps.right);
+          if (isFinite(pt) && pt < 0) t = Math.min(t, bb.top + pt);
+          if (isFinite(pb) && pb < 0) b = Math.max(b, bb.bottom - pb);
+          if (isFinite(pl) && pl < 0) l = Math.min(l, bb.left + pl);
+          if (isFinite(pr) && pr < 0) r = Math.max(r, bb.right - pr);
+        });
+        return { width: r - l, height: b - t };
+      };
       var targets = body.querySelectorAll('button,a,input,select,textarea,[role="button"]');
       for (var s = 0; s < targets.length && small.length < 6; s += 1) {
         var target = targets[s];
         if (!visible(target)) continue;
-        var tr = rectOf(target);
-        if (tr.width < MIN_TAP || tr.height < MIN_TAP) {
-          small.push(pathOf(target) + ' → ' + Math.round(tr.width) + '×' + Math.round(tr.height));
+        /* حقل داخل <label>: الهدف الحقيقي للمس هو الـlabel كله (النقر عليه يفعّل الحقل) */
+        var lab = target.closest && target.closest('label');
+        var scope = lab && lab !== target ? lab : target;
+        var tr = rectOf(scope);
+        var hb = hitBoxOf(scope);
+        var w = Math.max(tr.width, hb.width), h = Math.max(tr.height, hb.height);
+        if (w < MIN_TAP || h < MIN_TAP) {
+          small.push(pathOf(target) + ' → ' + Math.round(tr.width) + '×' + Math.round(tr.height)
+            + (Math.round(h) !== Math.round(tr.height) ? ' (لمس ' + Math.round(w) + '×' + Math.round(h) + ')' : ''));
         }
       }
       if (small.length) add('أهداف لمس صغيرة', 'تحذير', 'عناصر أصغر من ' + MIN_TAP + 'px', small);
