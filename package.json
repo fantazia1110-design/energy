@@ -5,8 +5,8 @@
   "main": "electron/main.cjs",
   "scripts": {
     "design:lint": "node scripts/design-lint.mjs",
-    "palette:gen": "node scripts/gen-palette-ts.mjs",
-    "palette:check": "node scripts/gen-palette-ts.mjs --check",
+    "palette:gen": "node scripts/palette-gen.mjs",
+    "palette:check": "node scripts/palette-gen.mjs --check",
     "palette:usage": "node scripts/gen-palette-usage.mjs",
     "palette:usage:check": "node scripts/gen-palette-usage.mjs --check",
     "colors:baseline": "node scripts/color-resolve-check.mjs --out scripts/color-resolve-baseline.json",
@@ -33,7 +33,7 @@
     "restart": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/template-guard.mjs && node scripts/css-system.mjs --check && eslint . && npm run css:check --silent",
+    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/palette-gen.mjs --check && node scripts/colors-single-source.mjs && node scripts/template-guard.mjs && node scripts/css-system.mjs --check && eslint . && npm run css:check --silent",
     "lint:scope": "node scripts/central-button-guard.mjs && node scripts/lint-scope.mjs",
     "buttons:guard": "node scripts/central-button-guard.mjs",
     "agents:parallel": "node scripts/agents-parallel.mjs",
@@ -98,7 +98,8 @@
     "css:system:build": "node scripts/css-system.mjs --build",
     "css:system:check": "node scripts/css-system.mjs --check",
     "css:system:list": "node scripts/css-system.mjs --list",
-    "css:system:compare": "node scripts/css-system.mjs --compare HEAD"
+    "css:system:compare": "node scripts/css-system.mjs --compare HEAD",
+    "colors:source": "node scripts/colors-single-source.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

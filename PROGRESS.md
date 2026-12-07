@@ -964,3 +964,28 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 **البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
 `css:system:check` ✓ · `colors:check` ✓ · `control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ ·
 `verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ · المسارات 200.
+
+## Batch 56 — المرحلة ٢: مصدر الألوان الوحيد (مولّد + حارس)
+
+**المطلوب:** `--p-*` مصدر وحيد · `palette.ts` مخرَج مولَّد لا نسخة مستقلة · ربط الوحدات ·
+توكن رسمي للكورسات · تنظيف `themes/policy/specs` · منع أي نسخة جديدة بفحص آلي.
+
+**المنفَّذ:**
+- **`scripts/palette-gen.mjs` (جديد):** يقرأ توكنات `--p-*` من `01-tokens.css` ويكتب
+  `src/design/system/palette.ts` (1280 توكن). أوامر: `palette:gen` / `palette:check`.
+- **`scripts/colors-single-source.mjs` (جديد):** يرفض أي hex/rgb/hsl/oklch يدوي في TS/TSX/CSS
+  خارج المصدر، وأي انحراف في `palette.ts` — مندرج في `npm run lint` كـ`colors:source`.
+- `themes.ts` (10) · `policy.ts` (6) · `specs.ts` (6) · لون الكورسات: كلها بقت `P[…]` من اللوحة.
+- `13-control-system.css`: 43 قيمة يدوية بقت `var(--p-*)`، وحُذفت `--sc-a/-b/-c` الميتة.
+- `01-tokens.css`: +6 توكنات (`080a10, 10141f, 171c2b, 232a3a, a8b3c7, b47806`) و13 ظل بيقرأ من اللوحة.
+- `control-wiring-test.mjs`: صار يترجم `palette.ts` جوه مجلد الاختبار (كان بيفشل مع alias `@/`).
+
+**الأرقام:** hex يدوي في TS خارج `palette.ts` **23 → 0** · لون يدوي في CSS خارج `--p-*`
+**41 → 0** · ألوان خام (ratchet) **1333 → 1283** · نسخ اللوحة **2 → 1**.
+
+**المقارنة البصرية:** سكربت تطبيع (يفكّ `var(--p-*)` ويوحّد صيغ اللون) أثبت أن الفرق كله
+= +6 توكنات جديدة و−3 متغيّرات ميتة وتحويلات بنفس القيمة ⇒ **صفر تغيير بصري**.
+
+**البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
+`css:system:check` ✓ · `colors:check` ✓ · `colors:source` ✓ · `palette:check` ✓ · `control:check` ✓ ·
+`dupes:guard` ✓ · `pages:guard` ✓ · `verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ · الصفحات 200.

@@ -44,6 +44,7 @@
   --p-065f46: #065f46;
   --p-06b6d4: #06b6d4;
   --p-075985: #075985;
+  --p-080a10: #080a10;
   --p-082f49: #082f49;
   --p-0891b2: #0891b2;
   --p-0891b208: #0891b208;
@@ -58,6 +59,7 @@
   --p-0f172a: #0f172a;
   --p-0f2942: #0f2942;
   --p-0f766e: #0f766e;
+  --p-10141f: #10141f;
   --p-10b981: #10b981;
   --p-10b98108: #10b98108;
   --p-10b98130: #10b98130;
@@ -73,6 +75,7 @@
   --p-16a34a: #16a34a;
   --p-16a34a4d: #16a34a4d;
   --p-171717: #171717;
+  --p-171c2b: #171c2b;
   --p-172554: #172554;
   --p-1a1240: #1a1240;
   --p-1c1206: #1c1206;
@@ -89,6 +92,7 @@
   --p-1f3d2a: #1f3d2a;
   --p-22c55e: #22c55e;
   --p-22d3ee: #22d3ee;
+  --p-232a3a: #232a3a;
   --p-241c4f: #241c4f;
   --p-24211d: #24211d;
   --p-2563eb: #2563eb;
@@ -207,9 +211,11 @@
   --p-a855f7: #a855f7;
   --p-a89c8a: #a89c8a;
   --p-a8a29e: #a8a29e;
+  --p-a8b3c7: #a8b3c7;
   --p-aa7c11: #aa7c11;
   --p-b2102c: #b2102c;
   --p-b45309: #b45309;
+  --p-b47806: #b47806;
   --p-b7ebcc: #b7ebcc;
   --p-b8941f: #b8941f;
   --p-b8b3ad: #b8b3ad;
@@ -2187,8 +2193,8 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-modal-overlay: var(--p-rgba-2-6-23-0-5);
   --ds-table-row-hover: var(--p-f8fafc);
   --ds-card-border: var(--p-rgba-255-255-255-0-8);
-  --ds-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.1);
-  --ds-card-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.1);
+  --ds-shadow: 0 8px 16px -4px var(--p-rgba-0-0-0-0-1);
+  --ds-card-shadow: 0 8px 16px -4px var(--p-rgba-0-0-0-0-1);
   /* لون أيقونات الفورم بيتعرف على العنصر نفسه، مش :root، عشان يقرا --sc المحلي. */
 
   /* الحركة: مدة + منحنى في متغير واحد (كما يكتبه applyThemeTokens). */
@@ -2796,12 +2802,12 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-theme-personal-care-bg: var(--p-ffedd5);
   --ds-theme-raw-materials: var(--p-3b82f6);
   --ds-theme-raw-materials-bg: var(--p-dbeafe);
-  --ds-theme-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --ds-theme-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --ds-theme-shadow-md: 0 8px 16px -4px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-  --ds-theme-shadow-lg: 0 16px 32px -8px rgb(0 0 0 / 0.12), 0 8px 16px -8px rgb(0 0 0 / 0.08);
-  --ds-theme-shadow-xl: 0 24px 48px -12px rgb(0 0 0 / 0.15), 0 12px 24px -8px rgb(0 0 0 / 0.1);
-  --ds-theme-shadow-2xl: 0 32px 64px -16px rgb(0 0 0 / 0.2);
+  --ds-theme-shadow-sm: 0 1px 2px 0 var(--p-rgba-0-0-0-0-05);
+  --ds-theme-shadow: 0 4px 6px -1px var(--p-rgba-0-0-0-0-07), 0 2px 4px -2px var(--p-rgba-0-0-0-0-05);
+  --ds-theme-shadow-md: 0 8px 16px -4px var(--p-rgba-0-0-0-0-1), 0 4px 6px -4px var(--p-rgba-0-0-0-0-05);
+  --ds-theme-shadow-lg: 0 16px 32px -8px var(--p-rgba-0-0-0-0-12), 0 8px 16px -8px var(--p-rgba-0-0-0-0-08);
+  --ds-theme-shadow-xl: 0 24px 48px -12px var(--p-rgba-0-0-0-0-15), 0 12px 24px -8px var(--p-rgba-0-0-0-0-1);
+  --ds-theme-shadow-2xl: 0 32px 64px -16px var(--p-rgba-0-0-0-0-2);
 }
 
 /* أحجام المكونات المشتركة (أزرار/حقول/أيقونات/شارات) */
@@ -3166,7 +3172,7 @@ html body .card:not(#_):not(#__):not(#___) {
 
   /* ——— 8) الظلال الثابتة (غير المرتبطة بالثيم) ———
      ظلال الكروت/الأزرار القابلة للثيم تبقى في tokens.css (--ds-*). */
-  --sh-2: 0 4px 12px -2px rgb(0 0 0 / 0.1);
+  --sh-2: 0 4px 12px -2px var(--p-rgba-0-0-0-0-1);
 }
 
 /* سلّم أحجام إضافي — نفس القيم الحرفية، بس بيتبع --font-scale */

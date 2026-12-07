@@ -59,8 +59,7 @@ export const SECTION_THEMES: SectionTheme[] = [
   },
   {
     id: 'courses', nameAr: 'الكورسات والكتب', nameEn: 'Courses & Books', route: '/academy', aliases: ['/books'],
-    /* لون الكورسات — لسه مش في اللوحة، هيتحول لتوكن --p-* في مرحلة المولّد */
-    accent: '#b47806', icon: 'GraduationCap',
+    accent: P['b47806'], icon: 'GraduationCap',
   },
   {
     id: 'control_plane', nameAr: 'إدارة العملاء والتراخيص', nameEn: 'Control Plane', route: '/control-plane', aliases: ['/control'],

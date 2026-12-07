@@ -1,4 +1,5 @@
 import type { EngineSpec, EngineId, SettingSpec } from './types';
+import { P } from '@/design/system/palette';
 
 /**
  * BRAVO — المواصفة القياسية لكل محركات الإعدادات (10 محركات / 54 إعدادًا).
@@ -140,12 +141,12 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   /* ── 2) الثيمات والألوان (9) ── */
   /* الثيمات اتشالت: البرنامج ثيم فاتح واحد، والتمييز اللوني بيجي من لون القسم
      (`--sc`) على الهيدر والأزرار والبطاقات والنوافذ والقوائم. */
-  color('theme', 'deptColorDetergents', 'لون قسم المنظفات', 'Detergents color', '#2563EB'),
-  color('theme', 'deptColorCosmetics', 'لون قسم مستحضرات التجميل', 'Cosmetics color', '#9333EA'),
-  color('theme', 'deptColorPerfumes', 'لون قسم العطور', 'Perfumes color', '#D97706'),
-  color('theme', 'deptColorInventory', 'لون المخازن', 'Inventory color', '#059669'),
-  color('theme', 'deptColorManufacturing', 'لون التصنيع', 'Manufacturing color', '#E11D48'),
-  color('theme', 'deptColorAccounting', 'لون الحسابات', 'Accounting color', '#1E3A8A'),
+  color('theme', 'deptColorDetergents', 'لون قسم المنظفات', 'Detergents color', P['2563eb']),
+  color('theme', 'deptColorCosmetics', 'لون قسم مستحضرات التجميل', 'Cosmetics color', P['9333ea']),
+  color('theme', 'deptColorPerfumes', 'لون قسم العطور', 'Perfumes color', P['d97706']),
+  color('theme', 'deptColorInventory', 'لون المخازن', 'Inventory color', P['059669']),
+  color('theme', 'deptColorManufacturing', 'لون التصنيع', 'Manufacturing color', P['e11d48']),
+  color('theme', 'deptColorAccounting', 'لون الحسابات', 'Accounting color', P['1e3a8a']),
   num('theme', 'fontScale', 'حجم خط البرنامج بالكامل', 'Global font scale', 100, 85, 135, '%'),
   bool('theme', 'highContrastText', 'توضيح النصوص العالي (WCAG)', 'High contrast text', true),
 

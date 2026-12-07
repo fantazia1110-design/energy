@@ -514,26 +514,26 @@ html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-dan
 
 :root {
   /* ألوان محركات الإعدادات العشرة */
-  --ct-engine-layout: #38bdf8;
-  --ct-engine-theme: #d4af37;
-  --ct-engine-animation: #a855f7;
-  --ct-engine-visual: #f472b6;
-  --ct-engine-table: #10b981;
-  --ct-engine-media: #f59e0b;
-  --ct-engine-localization: #0ea5e9;
-  --ct-engine-currency: #eab308;
-  --ct-engine-workflow: #6366f1;
-  --ct-engine-security: #ef4444;
+  --ct-engine-layout: var(--p-38bdf8);
+  --ct-engine-theme: var(--p-d4af37);
+  --ct-engine-animation: var(--p-a855f7);
+  --ct-engine-visual: var(--p-f472b6);
+  --ct-engine-table: var(--p-10b981);
+  --ct-engine-media: var(--p-f59e0b);
+  --ct-engine-localization: var(--p-0ea5e9);
+  --ct-engine-currency: var(--p-eab308);
+  --ct-engine-workflow: var(--p-6366f1);
+  --ct-engine-security: var(--p-ef4444);
 
   /* قيم افتراضية للثيم قبل أول تطبيق للسياسة */
-  --ct-accent: #d4af37;
-  --ct-accent-2: #38bdf8;
-  --ct-bg-base: #080a10;
-  --ct-bg-surface: #10141f;
-  --ct-bg-elevated: #171c2b;
-  --ct-text: #f8fafc;
-  --ct-text-2: #a8b3c7;
-  --ct-border: #232a3a;
+  --ct-accent: var(--p-d4af37);
+  --ct-accent-2: var(--p-38bdf8);
+  --ct-bg-base: var(--p-080a10);
+  --ct-bg-surface: var(--p-10141f);
+  --ct-bg-elevated: var(--p-171c2b);
+  --ct-text: var(--p-f8fafc);
+  --ct-text-2: var(--p-a8b3c7);
+  --ct-border: var(--p-232a3a);
 
   --anim-ms: 220ms;
   --radius-card: 14px;
@@ -541,9 +541,6 @@ html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-dan
   --ct-page-size: 20;
 
   /* ألوان قسم الصفحة — تُكتب على <html> من AppShell حسب المسار */
-  --sc-a: #d97706;
-  --sc-b: #fbbf24;
-  --sc-c: #92400e;
 }
 
 /* ============================================================
@@ -673,14 +670,14 @@ html[data-section-theming='on'] #bravo-workspace::before {
 
 .cc-btn[data-tone='primary'] {
   border-color: color-mix(in srgb, var(--ct-accent) 45%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ct-accent) 90%, #000), color-mix(in srgb, var(--ct-accent) 55%, var(--ct-bg-elevated)));
-  color: color-mix(in srgb, #000 82%, var(--ct-accent));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ct-accent) 90%, var(--p-000)), color-mix(in srgb, var(--ct-accent) 55%, var(--ct-bg-elevated)));
+  color: color-mix(in srgb, var(--p-000) 82%, var(--ct-accent));
 }
 
 .cc-btn[data-tone='danger'] {
-  border-color: color-mix(in srgb, #ef4444 50%, transparent);
-  background: color-mix(in srgb, #ef4444 16%, var(--ct-bg-elevated));
-  color: #fecaca;
+  border-color: color-mix(in srgb, var(--p-ef4444) 50%, transparent);
+  background: color-mix(in srgb, var(--p-ef4444) 16%, var(--ct-bg-elevated));
+  color: var(--p-fecaca);
 }
 
 .cc-btn[data-tone='ghost'] {
@@ -727,8 +724,8 @@ html[data-section-theming='on'] #bravo-workspace::before {
 }
 
 .cc-tab[aria-selected='true'] {
-  color: color-mix(in srgb, #000 80%, var(--ct-accent));
-  background: linear-gradient(135deg, var(--ct-accent), color-mix(in srgb, var(--ct-accent) 60%, #fff));
+  color: color-mix(in srgb, var(--p-000) 80%, var(--ct-accent));
+  background: linear-gradient(135deg, var(--ct-accent), color-mix(in srgb, var(--ct-accent) 60%, var(--p-fff)));
   box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--ct-accent) 90%, transparent);
 }
 
@@ -775,7 +772,7 @@ html[data-hover='on'] .cc-card:hover {
 }
 
 html[data-shadows='on'] .cc-card {
-  box-shadow: 0 22px 45px -32px color-mix(in srgb, #000 80%, transparent);
+  box-shadow: 0 22px 45px -32px color-mix(in srgb, var(--p-000) 80%, transparent);
 }
 
 .cc-card-title {
@@ -934,7 +931,7 @@ html[data-shadows='on'] .cc-card {
   height: 1.55rem;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--ct-border) 90%, transparent);
-  background: color-mix(in srgb, #000 35%, var(--ct-bg-elevated));
+  background: color-mix(in srgb, var(--p-000) 35%, var(--ct-bg-elevated));
   cursor: pointer;
   transition: background var(--anim-ms), border-color var(--anim-ms);
 }
@@ -947,18 +944,18 @@ html[data-shadows='on'] .cc-card {
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 50%;
-  background: #e2e8f0;
+  background: var(--p-e2e8f0);
   transition: transform var(--anim-ms) cubic-bezier(0.22, 1, 0.36, 1), background var(--anim-ms);
 }
 
 .cc-switch[aria-checked='true'] {
-  background: color-mix(in srgb, var(--ct-accent) 75%, #000);
+  background: color-mix(in srgb, var(--ct-accent) 75%, var(--p-000));
   border-color: color-mix(in srgb, var(--ct-accent) 90%, transparent);
 }
 
 .cc-switch[aria-checked='true']::after {
   transform: translateX(1.32rem);
-  background: #fff;
+  background: var(--p-fff);
 }
 
 html[dir='ltr'] .cc-switch[aria-checked='true']::after {
@@ -1161,7 +1158,7 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, #fff 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-fff) 30%, transparent);
 }
 
 /* ── استوديو الخطوط ── */
@@ -1244,7 +1241,7 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   position: relative;
   padding: 0.75rem 0.85rem;
   border-radius: 0.95rem;
-  color: #fff;
+  color: var(--p-fff);
   background: linear-gradient(140deg, var(--kpi-a), var(--kpi-b));
   box-shadow: 0 18px 34px -26px var(--kpi-a);
   overflow: hidden;
@@ -1254,7 +1251,7 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.28), transparent 55%);
+  background: linear-gradient(120deg, var(--p-rgba-255-255-255-0-28), transparent 55%);
   pointer-events: none;
 }
 
@@ -1317,12 +1314,12 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
 }
 
 .cc-diff-old {
-  color: #fca5a5;
+  color: var(--p-fca5a5);
   text-decoration: line-through;
 }
 
 .cc-diff-new {
-  color: #86efac;
+  color: var(--p-86efac);
 }
 
 /* ── الفواصل والعناوين الفرعية ── */
@@ -1367,12 +1364,12 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   justify-content: space-between;
   padding: 0.9rem 1.1rem;
   border-radius: 1rem;
-  color: #f8fafc;
+  color: var(--p-f8fafc);
   background: var(--ds-theme-surface);
   background-image: none;
   color: var(--ds-theme-text-primary);
   border: 1px solid var(--ds-theme-border);
-  box-shadow: 0 18px 40px -30px color-mix(in srgb, #000 90%, transparent);
+  box-shadow: 0 18px 40px -30px color-mix(in srgb, var(--p-000) 90%, transparent);
 }
 
 .cc-entry-copy {
@@ -1385,13 +1382,13 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
 .cc-entry-copy strong {
   font-size: 0.9rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--p-fff);
 }
 
 .cc-entry-copy span {
   font-size: 0.76rem;
   line-height: 1.7;
-  color: color-mix(in srgb, #fff 72%, transparent);
+  color: color-mix(in srgb, var(--p-fff) 72%, transparent);
 }
 
 /* أدوات مسافة صغيرة تُستعمل كأصناف بدل كتابة مقاسات داخل المكوّنات */
@@ -1399,7 +1396,7 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
 .cc-mt { margin-top: 0.75rem; }
 
 .cc-theme-strip {
-  border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-fff) 14%, transparent);
 }
 
 /* ── خلفية التبويبات المضمّنة (لسطح المكتب) ── */

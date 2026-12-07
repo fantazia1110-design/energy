@@ -103,8 +103,15 @@ console.log('4) مواصفة المحركات (specs.ts)');
   const js = ts.transpileModule(src, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: false },
   }).outputText;
+  /* specs.ts بيستورد لوحة الألوان المولَّدة — نترجمها كمان جوه مجلد الاختبار
+     عشان الاختبار يفضل معزول عن aliases المشروع (@/...). */
+  const paletteSrc = readFileSync(new URL('../src/design/system/palette.ts', import.meta.url), 'utf8');
+  const paletteJs = ts.transpileModule(paletteSrc, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: false },
+  }).outputText;
+  writeFileSync(join(work, 'palette.mjs'), paletteJs, 'utf8');
   const specsFile = join(work, 'specs.mjs');
-  writeFileSync(specsFile, js, 'utf8');
+  writeFileSync(specsFile, js.replaceAll("'@/design/system/palette'", "'./palette.mjs'"), 'utf8');
   const { ENGINES, DEFAULT_SETTINGS_SPECS } = await import(pathToFileURL(specsFile).href);
 
   const EXPECTED_ENGINES = [

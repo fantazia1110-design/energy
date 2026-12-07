@@ -1,4 +1,5 @@
 import type { ThemePreset } from './types';
+import { P } from '@/design/system/palette';
 
 /**
  * BRAVO — الثيمات الفاخرة الستة.
@@ -15,9 +16,9 @@ import type { ThemePreset } from './types';
 export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'light_professional', nameAr: 'الفاتح الموحّد (هوية البرنامج)', nameEn: 'Unified Light', mode: 'light',
-    bgBase: '#F0F4F8', bgSurface: '#FFFFFF', bgElevated: '#F8FAFC',
-    accent: '#6D28D9', accentSecondary: '#8B5CF6', accentDeep: '#5B21B6', secondary: '#10B981',
-    textPrimary: '#0F172A', textSecondary: '#475569', border: '#E2E8F0',
+    bgBase: P['f0f4f8'], bgSurface: P['ffffff'], bgElevated: P['f8fafc'],
+    accent: P['6d28d9'], accentSecondary: P['8b5cf6'], accentDeep: P['5b21b6'], secondary: P['10b981'],
+    textPrimary: P['0f172a'], textSecondary: P['475569'], border: P['e2e8f0'],
   },
 ];
 

@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS_SPECS } from './specs';
 import { DEFAULT_NUM_FONT, DEFAULT_UI_FONT, numFontById, uiFontById } from './fonts';
 import { DEFAULT_THEME_ID, THEME_BY_ID } from './themes';
 import type { EngineId, SettingState, UiLanguage, UiPolicy } from './types';
+import { P } from '@/design/system/palette';
 
 /**
  * BRAVO — مخزن سياسة الواجهة (UiPolicy) وتطبيقها على المستند.
@@ -342,12 +343,12 @@ export function applyPolicy(policy: UiPolicy): void {
 
   /* ألوان الأقسام القابلة للتخصيص (ستة ألوان) */
   const deptMap: Array<[string, string]> = [
-    ['detergents', String(readValue(policy, 'theme', 'deptColorDetergents', '#2563EB'))],
-    ['cosmetics', String(readValue(policy, 'theme', 'deptColorCosmetics', '#9333EA'))],
-    ['perfumes', String(readValue(policy, 'theme', 'deptColorPerfumes', '#D97706'))],
-    ['inventory', String(readValue(policy, 'theme', 'deptColorInventory', '#059669'))],
-    ['manufacturing', String(readValue(policy, 'theme', 'deptColorManufacturing', '#E11D48'))],
-    ['accounting', String(readValue(policy, 'theme', 'deptColorAccounting', '#1E3A8A'))],
+    ['detergents', String(readValue(policy, 'theme', 'deptColorDetergents', P['2563eb']))],
+    ['cosmetics', String(readValue(policy, 'theme', 'deptColorCosmetics', P['9333ea']))],
+    ['perfumes', String(readValue(policy, 'theme', 'deptColorPerfumes', P['d97706']))],
+    ['inventory', String(readValue(policy, 'theme', 'deptColorInventory', P['059669']))],
+    ['manufacturing', String(readValue(policy, 'theme', 'deptColorManufacturing', P['e11d48']))],
+    ['accounting', String(readValue(policy, 'theme', 'deptColorAccounting', P['1e3a8a']))],
   ];
   for (const [id, color] of deptMap) {
     set(`--sc-override-${id}`, color);
