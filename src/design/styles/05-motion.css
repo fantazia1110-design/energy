@@ -2034,7 +2034,7 @@ textarea:not(.lab-search-input):focus, textarea:focus-visible, select:focus, sel
   outline: none !important;
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--border)) !important;
   /* بدون !important حتى تحافظ الخلفيات inline/المخصصة على نفسها */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--primary)) 6%, var(--ds-color-white)), var(--ds-color-white));
+  background: color-mix(in srgb, var(--sc, var(--primary)) 6%, var(--ds-color-white));
   box-shadow: none !important;
   transform: none !important;
 }

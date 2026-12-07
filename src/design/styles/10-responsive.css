@@ -326,7 +326,7 @@ body {
     cursor: pointer;
     border-radius: var(--rad-pill) !important;
     border: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--ds-color-white)) !important;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--sc, var(--primary)) 78%, var(--ds-color-white)), var(--sc, var(--primary))) !important;
+    background: var(--sc, var(--primary)) !important;
     color: var(--ds-color-white) !important;
     box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--sc, var(--primary)) 70%, var(--ds-color-transparent)) !important;
     z-index: 70 !important;

@@ -687,7 +687,7 @@ a.bravo-add-btn:focus-visible {
   color: var(--pos-ink);
 }
 .bravo-pos-accent-icon {
-  background: var(--sc-light, var(--surface-hover));
+  background: color-mix(in srgb, var(--sc, var(--surface-hover)) 88%, var(--ds-theme-surface));
 }
 [data-section="pos"] :is(.text-emerald-600, .text-slate-400, .text-slate-500) {
   color: var(--ds-theme-text-secondary);
@@ -2567,8 +2567,8 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 .sidebar .nav-sub-item:hover::before { background: var(--section-color) !important; }
 .sidebar .nav-sub-item.active,
 .sidebar .nav-sub-item.active:hover {
-  background: linear-gradient(135deg, var(--section-color) 0%, var(--section-color-light) 100%) !important;
-  background-image: linear-gradient(135deg, var(--section-color) 0%, var(--section-color-light) 100%) !important;
+  background: var(--section-color) !important;
+  background-image: none !important;
   border-color: var(--ds-white-a35) !important;
   box-shadow: 0 10px 20px -12px var(--section-color) !important;
   color: var(--ds-color-white) !important;
@@ -2651,8 +2651,8 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
    v3 — الهيدر بلون القسم كاملًا + الأسهم: لون القسم عادي، أبيض عند الوقوف
 ============================================================ */
 .sidebar .sidebar-header {
-  background: linear-gradient(135deg, var(--section-color) 0%, var(--section-color-light) 58%, color-mix(in srgb, var(--section-color) 72%, var(--ds-color-black)) 100%) !important;
-  background-image: linear-gradient(135deg, var(--section-color) 0%, var(--section-color-light) 58%, color-mix(in srgb, var(--section-color) 72%, var(--ds-color-black)) 100%) !important;
+  background: var(--section-color) !important;
+  background-image: none !important;
   border-bottom-color: var(--ds-white-a4) !important;
   box-shadow: 0 10px 22px -12px var(--section-color) !important;
 }
@@ -2672,14 +2672,14 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 }
 .sidebar .nav-row-pair > .nav-caret { color: var(--section-color) !important; }
 .sidebar .nav-row-pair > .nav-caret:hover {
-  background: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
-  background-image: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
+  background: var(--section-color) !important;
+  background-image: none !important;
   border-color: var(--section-color) !important;
   color: var(--ds-color-white) !important;
 }
 .sidebar .nav-row-pair > .nav-caret.is-open {
-  background: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
-  background-image: linear-gradient(135deg, var(--section-color), var(--section-color-light)) !important;
+  background: var(--section-color) !important;
+  background-image: none !important;
   border-color: var(--section-color) !important;
   color: var(--ds-color-white) !important;
 }
@@ -3300,7 +3300,7 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   width: 38%;
   max-width: 26px;
   border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) calc(0.5rem * var(--ds-radius-scale, 1)) calc(0.15rem * var(--ds-radius-scale, 1)) calc(0.15rem * var(--ds-radius-scale, 1));
-  background: linear-gradient(to top, color-mix(in srgb, var(--sc) 58%, var(--ds-surface-soft)), var(--sc));
+  background: var(--sc);
   box-shadow: inset 0 1px 0 var(--ds-white-a45);
   transition: var(--ds-fx-surface);
 }
@@ -3392,7 +3392,7 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 55%, var(--ds-surface-soft)), var(--sc));
+  background: var(--sc);
   transition: width var(--ds-transition-normal);
 }
 

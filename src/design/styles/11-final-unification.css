@@ -698,7 +698,7 @@ html body .currency-badge.currency-badge--text:not(#_):not(#__):not(#___) {
    يُحمَّل آخر ملف CSS. الإعداد من المفتاح display.notification_color.
    ============================================================ */
 html body .toast-container.toast-mode-section .toast-item:not(#_):not(#__) {
-  background: linear-gradient(135deg, var(--section-color, var(--ds-color-blue-600)) 0%, var(--section-color-light, var(--ds-color-blue-500)) 100%) !important;
+  background: var(--section-color, var(--ds-color-blue-600)) !important;
   box-shadow: 0 20px 50px -10px color-mix(in srgb, var(--section-color, var(--ds-color-blue-600)) 45%, var(--ds-color-transparent)) !important;
 }
 /* عدّاد الجرس: اللون من NotificationBell.tsx حسب الوضع (أحمر / لون القسم) */

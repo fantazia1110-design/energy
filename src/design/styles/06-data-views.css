@@ -966,12 +966,7 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 
 /* ---------- (ب) الرأس: شريط متدرّج بلون القسم ---------- */
 :is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table):is(.table, .data-table) thead tr th {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 68%, var(--tbl-c-ffffff)) 0%,
-    var(--sc, var(--tbl-c-3b82f6)) 52%,
-    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 82%, var(--tbl-c-000000)) 100%
-  ) !important;
+background: var(--sc, var(--tbl-c-3b82f6)) !important;
   color: var(--tbl-c-ffffff) !important;
   font-size: var(--fs-r110) !important;
   font-weight: 900 !important;
@@ -1448,11 +1443,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
   inset-block: 0;
   inset-inline-start: 0;
   width: 5px;
-  background: linear-gradient(
-    to bottom,
-    var(--sc, var(--prd-c-0d9488)),
-    color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff))
-  );
+background: var(--sc, var(--prd-c-0d9488));
   z-index: 2;
 }
 
@@ -2110,7 +2101,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
   padding: calc(1rem * var(--density)) calc(1.15rem * var(--density));
   border: 1.5px solid color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 30%, var(--prd-c-ffffff));
   border-radius: var(--radius-2xl);
-  background: linear-gradient(150deg, var(--sc-light, var(--prd-c-f0fdfa)), var(--prd-c-ffffff) 72%);
+  background: var(--sc-light, var(--prd-c-f0fdfa));
   box-shadow: 0 12px 28px -22px color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 75%, var(--ds-color-transparent));
 }
 
@@ -2170,7 +2161,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
   min-width: 6.5rem;
   padding: calc(0.55rem * var(--density)) calc(0.95rem * var(--density));
   border-radius: calc(1rem * var(--ds-radius-scale, 1));
-  background: linear-gradient(150deg, var(--sc, var(--prd-c-0d9488)), color-mix(in srgb, var(--sc, var(--prd-c-0d9488)) 60%, var(--prd-c-0f172a)));
+  background: var(--sc, var(--prd-c-0d9488));
   color: var(--prd-c-ffffff);
   box-shadow: inset 0 1px 0 var(--prd-rgba-255-255-255-0-35);
 }
@@ -2399,7 +2390,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
 
 .view-mode-toggle button.active {
   color: var(--packaging-c-ffffff);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 72%, var(--packaging-c-ffffff)), var(--sc));
+  background: var(--sc);
   box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--sc) 75%, var(--ds-color-transparent));
 }
 
@@ -2771,7 +2762,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
   min-height: var(--ds-pkg-kpi-min-height);
   padding: calc(0.55rem * var(--density)) calc(0.7rem * var(--density));
   border-radius: var(--ds-pkg-radius-stat);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 9%, var(--ds-color-white)), var(--ds-surface-soft));
+  background: color-mix(in srgb, var(--sc) 9%, var(--ds-color-white));
   border: var(--ds-pkg-kpi-border);
   box-shadow: var(--ds-pkg-kpi-inner-shadow);
   display: flex;
@@ -2877,7 +2868,7 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody 
 .pkg-detail--entity .pkg-detail-sheet-title i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 32%, var(--ds-color-transparent)), var(--ds-color-transparent));
+  background: color-mix(in srgb, var(--sc) 32%, var(--ds-color-transparent));
 }
 
 .pkg-detail--entity .pkg-detail-sheet-row {

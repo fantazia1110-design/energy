@@ -1808,15 +1808,9 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
 [data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card {
   padding: 0 !important;
   border: 2px solid var(--ds-color-transparent) !important;
-  background:
+background:
     linear-gradient(var(--fsf-c-ffffff), var(--fsf-c-ffffff)) padding-box,
-    linear-gradient(
-      135deg,
-      var(--sc, var(--fsf-c-2563eb)),
-      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 42%, var(--fsf-c-ffffff)) 38%,
-      var(--sc, var(--fsf-c-2563eb)) 68%,
-      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 68%, var(--fsf-c-000000))
-    ) border-box !important;
+    linear-gradient(var(--sc, var(--fsf-c-2563eb)), var(--sc, var(--fsf-c-2563eb))) border-box !important;
   border-radius: var(--form-card-radius) !important;
   overflow: hidden !important;
   box-shadow:
@@ -1830,15 +1824,9 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
 /* رفعة الفورم كلها عند الوقوف — نفس التأثير في كل الأقسام */
 [data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card:hover {
   transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
-  background:
+background:
     linear-gradient(var(--fsf-c-ffffff), var(--fsf-c-ffffff)) padding-box,
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 80%, var(--fsf-c-ffffff)),
-      var(--sc, var(--fsf-c-2563eb)) 42%,
-      color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--fsf-c-ffffff)) 60%,
-      var(--sc, var(--fsf-c-2563eb))
-    ) border-box !important;
+    linear-gradient(var(--sc, var(--fsf-c-2563eb)), var(--sc, var(--fsf-c-2563eb))) border-box !important;
   box-shadow:
     0 30px 55px -20px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 60%, var(--ds-color-transparent)),
     0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 30%, var(--ds-color-transparent)) !important;
@@ -1847,7 +1835,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
 /* جسم الكارت: نفس تدرّج القسم ونفس الانحناء السفلي في كل الفورمات */
 [data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card-body {
   padding: calc(28px * var(--density)) !important;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 7%, var(--fsf-c-ffffff)), var(--fsf-c-ffffff) 32%) !important;
+  background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 7%, var(--fsf-c-ffffff)) !important;
   border-radius: 0 0 var(--form-card-radius) var(--form-card-radius) !important;
 }
 
@@ -1856,12 +1844,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   border: 0 !important;
   border-bottom: 2px solid var(--fsf-rgba-255-255-255-0-55) !important;
   border-radius: var(--form-card-radius) var(--form-card-radius) 0 0 !important;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-000000)),
-    var(--sc, var(--fsf-c-2563eb)) 58%,
-    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 82%, var(--fsf-c-ffffff))
-  ) !important;
+background: var(--sc, var(--fsf-c-2563eb)) !important;
   box-shadow:
     inset 0 1px 0 var(--fsf-rgba-255-255-255-0-4),
     inset 0 -3px 8px var(--fsf-rgba-0-0-0-0-18),
@@ -1884,7 +1867,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   width: var(--ds-size-46);
   height: var(--ds-size-46);
   border-radius: var(--rad-14);
-  background: linear-gradient(145deg, var(--fsf-c-ffffff), color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff)));
+  background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff));
   border: 1.5px solid var(--fsf-rgba-255-255-255-0-9);
   box-shadow:
     inset 0 2px 3px var(--fsf-rgba-255-255-255-0-95),
@@ -1965,12 +1948,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
   flex-shrink: 0;
   color: var(--fsf-c-fff);
   /* أيقونة 3D بتدرج لون الكارت نفسه — إبراز علوي + ظل داخلي سفلي + ظل خارجي */
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--fsf-c-ffffff)) 0%,
-    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 82%, var(--fsf-c-ffffff)) 45%,
-    color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 78%, var(--fsf-c-000000)) 100%
-  );
+background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-ffffff));
   border: 1.5px solid var(--fsf-rgba-255-255-255-0-6);
   box-shadow:
     inset 0 1.5px 0 var(--fsf-rgba-255-255-255-0-7),
@@ -1982,7 +1960,7 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) .select-search.s
    خلفية فاتحة ورمز بلون القسم (--sc)، لا لون ثابت. */
 .modal .form-card-head-icon {
   color: var(--sc, var(--fsf-c-2563eb));
-  background: linear-gradient(145deg, var(--fsf-c-ffffff), color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff)));
+  background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 20%, var(--fsf-c-ffffff));
   border: 1.5px solid var(--fsf-rgba-255-255-255-0-9);
   box-shadow:
     inset 0 2px 3px var(--fsf-rgba-255-255-255-0-95),
@@ -2345,7 +2323,7 @@ html body .form-card-action.bravo-op-header-action:hover {
           animation: rmPillShine var(--ds-shine-dur) ease-out forwards;
         }
 [data-section="formula-lab"] .form-card-action {
-          background: linear-gradient(145deg, color-mix(in srgb, var(--sc, var(--fsf-c-d97706)) 55%, var(--fsf-c-ffffff)), var(--sc, var(--fsf-c-d97706))) !important;
+          background: var(--sc, var(--fsf-c-d97706)) !important;
         }
 [data-section="formula-lab"] .formula-lab-info-card .card-body .form-card-action.is-danger,
         [data-section="formula-lab"] .formula-lab-info-card .form-card-head-actions .form-card-action.is-danger {
@@ -3068,11 +3046,7 @@ html body .form-card-action.bravo-op-header-action:hover {
    نُقل هنا مع نسخة المعمل عشان ما يبقى ولا تعريف لهيدر فورم برّه الملف ده.
    ============================================================ */
 [data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]) .card-header {
-  background: linear-gradient(
-    135deg,
-    var(--sc) 0%,
-    color-mix(in srgb, var(--sc) 72%, var(--fsf-c-000000)) 100%
-  );
+background: var(--sc);
   border-bottom: none;
   box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--sc) 80%, var(--ds-color-transparent));
 }
@@ -3095,11 +3069,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   border-bottom: 0;
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    var(--sc, var(--primary, var(--fsf-c-2563eb))),
-    color-mix(in srgb, var(--sc, var(--primary, var(--fsf-c-2563eb))) 72%, var(--fsf-c-000000))
-  );
+background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--sc, var(--primary, var(--fsf-c-2563eb))) 80%, var(--ds-color-transparent));
 }
 .card-header:not(.form-card-head) > :is(h1, h2, h3, h4, .card-title) {
@@ -3488,12 +3458,7 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
   line-height: 1.35 !important;
   white-space: nowrap !important;
   color: var(--badgeunified-c-ffffff) !important;
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 52%, var(--tbl-c-ffffff)) 0%,
-    var(--sc, var(--tbl-c-3b82f6)) 55%,
-    color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 88%, var(--tbl-c-000000)) 100%
-  ) !important;
+background: var(--sc, var(--tbl-c-3b82f6)) !important;
   border: 1px solid var(--badgeunified-c-ffffff) !important;
   /* الظل والحركة من المصدر الواحد (2b + --ds-fx-badge) — لا نسخة محلية هنا */
   position: relative !important;
