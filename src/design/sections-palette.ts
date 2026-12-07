@@ -4,24 +4,14 @@ import { P } from './system/palette';
  * Consumed by src/config/sections.ts only; no view declares these raw values.
  */
 export const SECTION_PALETTE = {
+  /* لون واحد لكل قسم + درجة فاتحة واحدة. أي درجة تانية (غامق/مضيء/بديل)
+     بتتحسب وقت الحاجة بـ color-mix من نفس اللون — مفيش قيم يدوية مكررة. */
   sections: {
-    detergents: {
-      color: P['2563eb'], colorLight: P['3b82f6'], colorBgFrom: P['3b82f6'],
-      colorShade: P['1d4ed8'], colorOn: P['ffffff'], colorOnHead: P['000000'], colorSolid: P['1d4ed8'],
-    },
-    cosmetics: {
-      color: P['7c3aed'], colorLight: P['8b5cf6'], colorBgFrom: P['8b5cf6'],
-      colorShade: P['6d28d9'], colorOn: P['ffffff'], colorOnHead: P['000000'], colorSolid: P['6d28d9'],
-    },
-    perfumes: {
-      color: P['d97706'], colorLight: P['fbbf24'], colorBgFrom: P['fbbf24'],
-      colorShade: P['b45309'], colorOn: P['ffffff'], colorOnHead: P['000000'], colorSolid: P['b45309'],
-    },
+    detergents: { color: P['2563eb'], colorLight: P['3b82f6'] },
+    cosmetics: { color: P['7c3aed'], colorLight: P['8b5cf6'] },
+    perfumes: { color: P['d97706'], colorLight: P['fbbf24'] },
   },
-  fallback: {
-    color: P['2563eb'], colorLight: P['3b82f6'], solid: P['1d4ed8'],
-    on: P['ffffff'], onHead: P['0f172a'],
-  },
+  fallback: { color: P['2563eb'], colorLight: P['3b82f6'] },
   modules: {
     'raw-materials': { main: P['3b82f6'], light: P['3b82f614'], soft: P['3b82f633'] },
     customers: { main: P['0ea5e9'], light: P['f0f9ff'], soft: P['bae6fd'] },

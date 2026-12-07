@@ -1121,8 +1121,8 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
 }
 
 .cc-section[aria-pressed='true'] {
-  border-color: var(--sec-bright);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sec-bright) 45%, transparent);
+  border-color: var(--sec-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sec-accent) 45%, transparent);
 }
 
 .cc-section-icon {
@@ -1131,9 +1131,9 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 0.6rem;
-  color: var(--sec-bright);
+  color: var(--sec-accent);
   background: color-mix(in srgb, var(--sec-accent) 26%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sec-bright) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sec-accent) 35%, transparent);
 }
 
 .cc-section-name {

@@ -90,7 +90,9 @@ export interface ThemePreset {
   border: string;
 }
 
-/** هوية لونية لقسم واحد من أقسام النظام الـ 17. */
+/** هوية لونية لقسم واحد من أقسام النظام الـ 17.
+ *  لون واحد فقط (`accent`) — أي درجة تانية بتتحسب وقت الحاجة من نفس اللون،
+ *  مفيش bright/deep/alt متعرّفة يدويًا (قرار: لون واحد لكل قسم). */
 export interface SectionTheme {
   id: string;
   nameAr: string;
@@ -99,14 +101,8 @@ export interface SectionTheme {
   route: string;
   /** بادئات إضافية تنتمي لنفس القسم. */
   aliases: string[];
-  /** اللون الرئيسي للقسم. */
+  /** اللون الرسمي للقسم (من لوحة --p-*). */
   accent: string;
-  /** اللون الفاتح/المضيء (للحدود والتوهج). */
-  accentBright: string;
-  /** اللون الغامق (للتدرجات). */
-  accentDeep: string;
-  /** لون ثانوي داخل القسم لمنع تكرار اللون الواحد. */
-  accentAlt: string;
   /** أيقونة lucide بالاسم. */
   icon: string;
 }

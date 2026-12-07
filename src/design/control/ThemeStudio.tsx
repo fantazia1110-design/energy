@@ -75,10 +75,6 @@ export default function ThemeStudio() {
             style={
               {
                 '--sec-accent': s.accent,
-                '--sec-bright': s.accentBright,
-                '--sec-deep': s.accentDeep,
-                '--sec-alt': s.accentAlt,
-                '--sec-bg': s.accentDeep,
               } as React.CSSProperties
             }
             onClick={() => {
@@ -93,10 +89,8 @@ export default function ThemeStudio() {
             <div className="cc-section-name">{s.nameAr}</div>
             <div className="cc-section-route">{s.route}</div>
             <div className="cc-section-dots">
+              {/* لون واحد لكل قسم — مفيش درجات فاتحة/غامقة جانبه */}
               <span className="cc-section-dot" style={{ background: s.accent }} />
-              <span className="cc-section-dot" style={{ background: s.accentBright }} />
-              <span className="cc-section-dot" style={{ background: s.accentDeep }} />
-              <span className="cc-section-dot" style={{ background: s.accentAlt }} />
             </div>
           </button>
         ))}
@@ -117,10 +111,6 @@ export default function ThemeStudio() {
                 <div className="cc-row-code">{s.route}</div>
               </div>
               <div className="cc-section-dots" aria-hidden>
-                <span className="cc-section-dot" style={{ background: s.accent }} />
-                <span className="cc-section-dot" style={{ background: s.accentBright }} />
-                <span className="cc-section-dot" style={{ background: s.accentDeep }} />
-                <span className="cc-section-dot" style={{ background: s.accentAlt }} />
                 <span className="cc-section-dot" style={{ background: s.accent }} />
               </div>
             </div>

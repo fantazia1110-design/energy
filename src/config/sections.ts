@@ -31,22 +31,6 @@ export interface SectionDef {
   image: string;
   color: string;
   colorLight: string;
-  /** الطرف الفاتح لتدرّج سطح القائمة — نفسه colorLight أي طرف
-      تدرّج الرمز في صفحة القسم، فيتطابقان في أعلى القائمة. */
-  colorBgFrom: string;
-  /** الطرف الغامق لتدرّج سطح القائمة — لون القسم مُغمَّق بما يكفي
-      لنص أبيض فوقه (تباين ≥ 4.5:1). */
-  colorShade: string;
-  /** لون النص على سطح القسم — أبيض أو غامق، أيهما أعلى تباين مع
-      لون القسم. يُحسب لكل قسم لأن كهرماني يقبل الغامق بينما
-      الأزرق والبنفسجي يقبلان الأبيض. */
-  colorOn: string;
-  /** لون نص الترويسة: يقع فوق الجزء الفاتح من التدرّج فيحتاج غامقاً.
-      محسوب لكل قسم ليكون تباينه 4.5:1 فأكثر على colorBgFrom. */
-  colorOnHead: string;
-  /** لون القسم مُغمَّق بما يكفي ليبقى نص أبيض فوقه مقروء (تباين ≥ 4.5:1).
-      يُستخدم كلون الصف النشط على خلفية بيضاء. */
-  colorSolid: string;
   icon: LucideIcon;
   /** وصفات الصفحات المسجّلة لهذا القسم — بالمرجع من كتالوج واحد، لا نسخة لكل قسم.
       القسم الجديد يضيف سطرًا هنا فيأخذ كل القوالب والكتل تلقائيًا. */
@@ -64,11 +48,6 @@ export const SECTIONS: Record<SectionId, SectionDef> = {
     image: '/icons/real-detergents.jpg',
     color: SECTION_PALETTE.sections.detergents.color,
     colorLight: SECTION_PALETTE.sections.detergents.colorLight,
-    colorBgFrom: SECTION_PALETTE.sections.detergents.colorBgFrom,
-    colorShade: SECTION_PALETTE.sections.detergents.colorShade,
-    colorOn: SECTION_PALETTE.sections.detergents.colorOn,
-    colorOnHead: SECTION_PALETTE.sections.detergents.colorOnHead,
-    colorSolid: SECTION_PALETTE.sections.detergents.colorSolid,
     icon: Droplets,
     pageRecipes: DEFAULT_PAGE_RECIPES,
   },
@@ -80,11 +59,6 @@ export const SECTIONS: Record<SectionId, SectionDef> = {
     image: '/icons/real-cosmetics.jpg',
     color: SECTION_PALETTE.sections.cosmetics.color,
     colorLight: SECTION_PALETTE.sections.cosmetics.colorLight,
-    colorBgFrom: SECTION_PALETTE.sections.cosmetics.colorBgFrom,
-    colorShade: SECTION_PALETTE.sections.cosmetics.colorShade,
-    colorOn: SECTION_PALETTE.sections.cosmetics.colorOn,
-    colorOnHead: SECTION_PALETTE.sections.cosmetics.colorOnHead,
-    colorSolid: SECTION_PALETTE.sections.cosmetics.colorSolid,
     icon: Sparkles,
     pageRecipes: DEFAULT_PAGE_RECIPES,
   },
@@ -96,13 +70,6 @@ export const SECTIONS: Record<SectionId, SectionDef> = {
     image: '/icons/real-perfumes.jpg',
     color: SECTION_PALETTE.sections.perfumes.color,
     colorLight: SECTION_PALETTE.sections.perfumes.colorLight,
-    /* العطور: درجة الغامق b45309 تقبل الأبيض 5.02:1، وهذا أحسن من
-       الغامق 3.69:1، فنص القائمة أبيض هنا أيضاً. */
-    colorBgFrom: SECTION_PALETTE.sections.perfumes.colorBgFrom,
-    colorShade: SECTION_PALETTE.sections.perfumes.colorShade,
-    colorOn: SECTION_PALETTE.sections.perfumes.colorOn,
-    colorOnHead: SECTION_PALETTE.sections.perfumes.colorOnHead,
-    colorSolid: SECTION_PALETTE.sections.perfumes.colorSolid,
     icon: FlaskConical,
     pageRecipes: DEFAULT_PAGE_RECIPES,
   },
@@ -248,7 +215,6 @@ export function moduleCssVars(
 
 export const FALLBACK_SECTION_COLOR = SECTION_PALETTE.fallback.color;
 export const FALLBACK_SECTION_COLOR_LIGHT = SECTION_PALETTE.fallback.colorLight;
-export const FALLBACK_SECTION_SOLID = SECTION_PALETTE.fallback.solid;
 
 /** يبني خريطة متغيرات CSS للقسم.
  *  بقت تلات أسماء بس — اللي ليها مستهلك فعلي في CSS:

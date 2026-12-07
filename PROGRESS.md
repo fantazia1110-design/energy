@@ -943,3 +943,24 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 **البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
 `colors:check` ✓ · `css:system:check` ✓ · `verify` 29/29 · `test:domain` 34/34 ·
 `control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ · `next build --webpack` ✓ · المسارات 200.
+
+## Batch 55 — المرحلة ١: توحيد نظام الأقسام (لون واحد لكل قسم)
+
+**المطلوب:** إزالة درجات accent/bright/deep/alt المكرّرة · لون أساسي واحد لكل قسم ·
+الحفاظ على محرّر الألوان ومركز التحكم · ربط الأقسام بالمصدر المركزي.
+الخطة الكاملة وحالة المراحل في `docs/architecture/refactor-plan.md`.
+
+**المنفَّذ:**
+- `SectionTheme`: حقل `accent` واحد — `accentBright/accentDeep/accentAlt` اتشالوا (٦٠ قيمة يدوية).
+- ٢٠ إدخال قسم/عالَم بقى لكل واحد لون واحد، و٧٨ من ٨٠ قيمة hex بقت `P['…']` من اللوحة.
+- العوالم الثلاثة اتوحّدت على لون القسم الحقيقي (كانت `#0284c7`/`#c2831a` مختلفين عن `#2563eb`/`#d97706`).
+- `ThemeStudio`: نقطة لون واحدة لكل قسم (كانت ٤) + إلغاء `--sec-bright/-deep/-alt/-bg`،
+  و`13-control-system.css` بقى يستخدم `--sec-accent`.
+- `SECTION_PALETTE`: كل قسم = `color` + `colorLight` (١٨ قيمة ميتة اتشالت)،
+  و`SectionDef` نزل من ٧ حقول ألوان لـ٢، و`FALLBACK_SECTION_SOLID` الميت اتشال.
+
+**النتيجة:** hex داخل `control/sections.ts` 80 → **1** · hex في TS خارج `palette.ts` ~82 → **23**.
+
+**البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
+`css:system:check` ✓ · `colors:check` ✓ · `control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ ·
+`verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ · المسارات 200.
