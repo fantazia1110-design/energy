@@ -1,9 +1,9 @@
 {
   "note": "BRAVO colour resolver snapshot — compare with --compare, never hand-edit",
   "files": 15,
-  "definitions": 6249,
+  "definitions": 6246,
   "rawColorLiterals": 1333,
-  "importantDeclarations": 5130,
+  "importantDeclarations": 5091,
   "perFile": {
     "src/design/styles/01-tokens.css": 1287,
     "src/design/styles/11-final-unification.css": 3,
@@ -6268,9 +6268,6 @@
     "--text-muted": "#5f6f84",
     "--text-primary": "#0f172a",
     "--text-secondary": "color-mix(insrgb,#0f172a68%,transparent)",
-    "--tone": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)",
-    "--tone-soft": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)12%,#ffffff)",
-    "--tone-soft-2": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)4%,#ffffff)",
     "--touch-comfort": "48px",
     "--touch-min": "44px",
     "--touch-target-min": "24px",

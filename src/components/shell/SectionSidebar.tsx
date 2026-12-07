@@ -101,7 +101,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
       <aside
         className={`sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''} ssb-auto-1`}
         
-       style={{ ['--ssb-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--ssb-dyn-2' as string]: collapsed ? 'var(--px-72)' : undefined, ['--section-color' as string]: section.color, ['--section-color-light' as string]: section.colorLight, ['--section-color-soft' as string]: section.color + '1f', ['--section-color-softer' as string]: section.color + '10', ['--section-color-border' as string]: section.color + '26' }}>
+       style={{ ['--ssb-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--ssb-dyn-2' as string]: collapsed ? 'var(--px-72)' : undefined, ['--section-color' as string]: section.color, ['--section-color-light' as string]: section.colorLight, ['--section-color-border' as string]: section.color + '26' }}>
         {/* الهيدر: الشعار وشارة القسم */}
         <Brand
           linkClassName="sidebar-brand"

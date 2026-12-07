@@ -911,3 +911,35 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 **البوابات:** `tsc` 0 · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
 `colors:check` ✓ · `css:system:check` ✓ · `verify` 29/29 · `test:domain` 34/34 ·
 `control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ · `next build --webpack` ✓ · المسارات 200.
+
+## Batch 54 — تدقيق نظام الألوان + تنظيف الكود القديم والقيم الميتة
+
+**السؤال:** «هل كده فيه نظام ألوان تاني وملفات قديمة أو أكواد قديمة أو قيم على قيم؟»
+**الجواب:** أيوه، والتدقيق الكامل (بأرقام) في `docs/architecture/color-audit.md`.
+
+**أهم الأرقام:**
+
+| البند | قبل B54 |
+|---|---|
+| عائلات ألوان موازية | `--p-*` (لوحة) → `--lsc-c-*` → عائلات لكل وحدة (`--mot/--pwz/--ftq/--rm`) → `--ds-*` → `--sc` |
+| نظام تاني في JS | `palette.ts` (411 hex) + `control/sections.ts` (80 hex لـ17 قسم) + `SECTION_PALETTE` (21) |
+| توكنات ميتة | **788** (منها 537 `--p-*`) |
+| متغيّرات CSS ميتة تُحقن من JS | **11** |
+| قيمة على قيمة | **379** (منها **57** `!important` فوق `!important`) |
+| `!important` | 5,076 |
+| قواعد `.stat-card` القديمة | **50** قاعدة (صفر مستهلك) |
+| ملفات CSS مذكورة في التعليقات ومش موجودة | 4 |
+| تدرّجات مشتقة من لون القسم | 61 |
+
+**اللي اتنفّذ:**
+- حذف عائلة الإحصاء القديمة `.stat-card/.stat-value/.stat-label/.stat-icon` — ٣٧ قاعدة كاملة
+  + ٩ محدّدات = **٢٨٧ سطر** (kernel ‑148, parts ‑82, responsive ‑48, overrides ‑9).
+- حذف ١١ متغيّر CSS ميت: بلوك `--sc-a/-b/-c/-alt/-id` من AppShell، و٨ أسماء من
+  `sectionCssVars` + منتجين ميتين في ٣ ملفات sidebar → `sectionCssVars` بقيت ٣ أسماء بس.
+- تسطيح آخر تدرّجين مشتقين من لون القسم (رأس جدول المعمل + أيقونة الهيدر) → لون واحد مسطّح.
+
+**النتيجة:** `!important` 5,076 → **5,036** · سلوك مكرر 91 → **90** · توكنات 5,801 → 5,798.
+
+**البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
+`colors:check` ✓ · `css:system:check` ✓ · `verify` 29/29 · `test:domain` 34/34 ·
+`control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ · `next build --webpack` ✓ · المسارات 200.

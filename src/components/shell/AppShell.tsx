@@ -70,17 +70,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return { ...base, accent: accent || base.accent };
   }, [pathname, policy.theme]);
 
-  const sectionVars = useMemo(
-    () => ({
-      '--sc-a': sectionTheme.accent,
-      '--sc-b': sectionTheme.accentBright,
-      '--sc-c': sectionTheme.accentDeep,
-      '--sc-alt': sectionTheme.accentAlt,
-      '--sc-id': sectionTheme.id,
-    }),
-    [sectionTheme],
-  );
-
   const vars = useMemo(() => {
     const moduleKey = moduleKeyFromPathname(pathname);
     const designMod = moduleKey ? design.active.modules[moduleKey] : undefined;
@@ -90,8 +79,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const resolved = finalMod['--sc'] ? { ...base, ...finalMod } : { ...base, ...sectionModuleVars(section) };
     /* --sc-on: لون نص مقروء فوق لون القسم (للأزرار المصبوغة لون القسم) */
     const scOn = pickOnColor((finalMod['--sc'] as string) || resolved['--sc'] as string);
-    return { ...resolved, '--sc-on': scOn, ...sectionVars };
-  }, [section, pathname, design.active, sectionVars]);
+    return { ...resolved, '--sc-on': scOn };
+  }, [section, pathname, design.active]);
 
   useEffect(() => {
     const root = document.documentElement;

@@ -84,7 +84,6 @@ body {
   /* إلغاء تأثيرات Hover كميزة وحيدة — تبقى المركبة: تأثيرات خفيفة دون رفع */
   .btn:hover:not(:disabled),
   .card:hover,
-  .stat-card:hover,
   .nav-item:hover,
   .rm-action-btn:hover {
     transform: none !important;
@@ -103,8 +102,7 @@ body {
 /* حلقة التركيز مصدرها الوحيد src/design/badge-unified.css (القسم 7). */
 @media (prefers-reduced-motion: reduce) {
   /* انتقالات أخف بدل القتل: 0.2s لكلها حتى تُرى التأثيرات بوضوح لكن برقوق */
-  html[data-reduce="on"] .btn, html[data-reduce="on"] .card,
-  html[data-reduce="on"] .stat-card, html[data-reduce="on"] .nav-item { transition-duration: var(--ds-t-0p2) !important; }
+  html[data-reduce="on"] .btn, html[data-reduce="on"] .card, html[data-reduce="on"] .nav-item { transition-duration: var(--ds-t-0p2) !important; }
 }
 
 /* ---------- 4) الترويسة والعناوين والتخطيط العام ---------- */
@@ -178,9 +176,6 @@ body {
     min-height: var(--ds-size-96) !important;
     gap: var(--gap-r60) !important;
   }
-  .stat-card { padding: calc(1.05rem * var(--density)) !important; border-radius: calc(1.1rem * var(--ds-radius-scale, 1)) !important; }
-  .stat-value { font-size: var(--fs-r145) !important; }
-  .stat-icon { width: 2.75rem !important; height: 2.75rem !important; }
   .bravo-stat-card {
     --ds-stat-min-height: 82px;
     --ds-stat-padding: 0.55rem 0.65rem;
@@ -467,7 +462,7 @@ html {
 @supports (font-size: 1rem) {
   body { font-size: var(--fs-body); line-height: var(--lh-body); }
 }
-.card, .stat-card, .product-card, .sup-card, .table-container { overflow-wrap: anywhere; }
+.card, .product-card, .sup-card, .table-container { overflow-wrap: anywhere; }
 
 /* ---------- 14) منع Overflow أساسي ---------- */
 html, body { overflow-x: clip; }
@@ -633,11 +628,6 @@ html[data-screen-w] .page-subtitle { font-size: var(--sizing-small-font-size, 0.
 /* الأرقام المالية: حجم مستقل محكوم بحدود مقروءة دائمًا */
 html[data-screen-w] .money,
 html[data-screen-w] .money-number,
-html[data-screen-w] .stat-value,
-
-/* ---------- C2) مساحة العمل والقائمة الجانبية ---------- */
-/* ملحوظة: نستثني القائمة المطويّة (`.collapsed`) عمدًا — وإلا كان حكم
-   `!important` على العرض الثابت يمنع الطي تمامًا. */
 html[data-screen-w] .sidebar:not(.collapsed) {
   width: min(var(--sizing-sidebar-width, 300px), 100dvw) !important;
 }
@@ -682,7 +672,6 @@ html[data-screen-w] .card-header,
 html[data-screen-w] .card-footer {
   padding: var(--sizing-card-padding, 1.75rem) !important;
 }
-html[data-screen-w] .stat-card { padding: var(--sizing-card-padding, 1.75rem) !important; }
 html[data-screen-w] .modal {
   max-width: min(var(--sizing-modal-max-width, 36rem), var(--sizing-modal-workspace-w)) !important;
 }
@@ -763,7 +752,6 @@ html[data-screen-view="window"] #bravo-workspace {
 }
 
 /* ---------- C9) المقاسات الصغيرة جدًا: كثافة مضغوطة ---------- */
-html[data-computer-density="compact"] .stat-card { min-height: 0 !important; }
 html[data-computer-density="compact"] .page-header { row-gap: calc(0.5rem * var(--density)) !important; }
 html[data-computer-density="compact"] .card-header,
 html[data-computer-density="compact"] .card-body { padding: var(--sizing-card-padding, 1rem) !important; }
@@ -871,23 +859,10 @@ select.input option {
     font-size: var(--fs-r150);
   }
 
-  .stat-value {
-    font-size: var(--fs-r185);
-  }
-
-  .stat-icon {
-    width: 3.25rem;
-    height: 3.25rem;
-  }
-
   .card-body,
   .card-header,
   .card-footer {
     padding: calc(1.15rem * var(--density));
-  }
-
-  .stat-card {
-    padding: calc(1.25rem * var(--density));
   }
 
   .btn {
@@ -924,10 +899,6 @@ select.input option {
 
   .page-title {
     font-size: var(--fs-r130);
-  }
-
-  .stat-value {
-    font-size: var(--fs-r160);
   }
 
 /* إخفاء نص الأزرار على الشاشات الصغيرة */
@@ -1317,9 +1288,6 @@ select.input option {
     width: calc(100vw - 1.5rem);
     top: max(0.75rem, var(--sat, 0.75rem));
   }
-  .stat-card {
-    min-height: 0;
-  }
   .form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1407,7 +1375,6 @@ select.input option {
 
 /* من src/app/globals/18-responsive-scrollbars.css:287 — @container sizing-preview (max-width: 480px) */
 @container sizing-preview (max-width: 480px) {
-  .sizing-preview-shell .stat-card,
   .sizing-preview-shell .card {
     min-height: 0;
   }
@@ -1492,21 +1459,12 @@ select.input option {
 
 
 /* من src/app/design-overrides.css:298 — @media (max-width: 767px) and (min-width: 640px) */
-@media (max-width: 767px) and (min-width: 640px) {
-  .stat-value.stat-value { font-size: var(--fs-r250) !important; }
-}
 
 
 /* من src/app/design-overrides.css:301 — @media (max-width: 640px) */
-@media (max-width: 640px) {
-  .stat-value.stat-value { font-size: var(--fs-r160) !important; }
-}
 
 
 /* من src/app/design-overrides.css:305 — @media (max-width: 767px) */
-@media (max-width: 767px) {
-  .stat-card.stat-card { padding: calc(1.75rem * var(--density)) !important; }
-}
 
 
 /* ── مقاسات من src/app/packaging.css (2 كتلة) ── */
@@ -2270,12 +2228,6 @@ body > :is(.modal-overlay, .po-invoice-overlay) {
 :where(#bravo-workspace, .modal-overlay, .select-popup) :is(p, span, div, label, a, button, li, h1, h2, h3, h4) {
   overflow-wrap: break-word;
   word-break: normal;
-}
-
-#bravo-workspace .main-content :is(.card, .card-body, .stat-card, .table-container, .table td, .table th,
-                                   [role="tablist"], [role="tab"], .badge, .rm-status-pill) {
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
 }
 
 /* ---------- 5) الشبكات: تنهار حسب المقاس بلا أعمدة دقيقة ---------- */

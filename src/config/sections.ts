@@ -250,41 +250,18 @@ export const FALLBACK_SECTION_COLOR = SECTION_PALETTE.fallback.color;
 export const FALLBACK_SECTION_COLOR_LIGHT = SECTION_PALETTE.fallback.colorLight;
 export const FALLBACK_SECTION_SOLID = SECTION_PALETTE.fallback.solid;
 
-/** يبني خريطة متغيرات CSS للقسم */
+/** يبني خريطة متغيرات CSS للقسم.
+ *  بقت تلات أسماء بس — اللي ليها مستهلك فعلي في CSS:
+ *  `--section-color` / `--section-color-light` / `--section-color-border`.
+ *  باقي الأسماء القديمة (solid/bg-from/bg-to/on/on-head/line/scrim ودرجاتها)
+ *  كانت بتتحقن من غير أي مستهلك = قيم ميتة فوق قيم. */
 export function sectionCssVars(section?: SectionDef | null): Record<string, string> {
   const color = section?.color ?? FALLBACK_SECTION_COLOR;
   const light = section?.colorLight ?? FALLBACK_SECTION_COLOR_LIGHT;
-  const solid = section?.colorSolid ?? color;
-  const bgFrom = section?.colorBgFrom ?? light;
-  const shade = section?.colorShade ?? light;
-  const on = section?.colorOn ?? SECTION_PALETTE.fallback.on;
-  const onHead = section?.colorOnHead ?? SECTION_PALETTE.fallback.onHead;
   return {
     '--section-color': color,
     '--section-color-light': light,
-    '--section-color-soft': `${color}1f`,
-    '--section-color-softer': `${color}10`,
     '--section-color-border': `${color}26`,
-    /* لون القسم مُغمَّق بما يكفي لنص أبيض فوقه — للصف النشط على أبيض */
-    '--section-solid': solid,
-    /* طرفا تدرّج السطح — نفس طرفَي تدرّج رمز القسم في صفحته
-       (SectionPage: linear-gradient(135deg, colorLight, color)):
-       الفاتح في الأعلى، والغامق في الأسفل، فيبدو الرمز ممتداً. */
-    '--section-bg-from': bgFrom,
-    '--section-bg-to': shade,
-    /* لون النص فوق السطح — أبيض صافٍ في المنظفات والتجميل لأن درجتَهما
-       الغامقة تقبله 6.70 و7.10:1. */
-    '--section-on': on,
-    '--section-on-soft': on,
-    /* نص الترويسة: يقع فوق الجزء الفاتح فيحتاج غامقاً */
-    '--section-on-head': onHead,
-    '--section-on-head-soft': `color-mix(in oklab, ${onHead} 76%, ${light})`,
-    /* حدود وخطوط فاتحة تعمل على السطح المشبع */
-    '--section-line': `color-mix(in srgb, ${on} 26%, transparent)`,
-    '--section-line-soft': `color-mix(in srgb, ${on} 14%, transparent)`,
-    /* بطانة بيضاء شفافة توضع فوق السطح */
-    '--section-scrim': `color-mix(in srgb, ${on} 16%, transparent)`,
-    '--section-scrim-strong': `color-mix(in srgb, ${on} 26%, transparent)`,
   };
 }
 
