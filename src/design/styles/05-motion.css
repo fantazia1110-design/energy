@@ -104,28 +104,52 @@ html body .hdr-action-btn.hdr-action-btn--compact {
    فتتصرّف بنفس الشكل في كل الشاشات وتتوقف مع data-reduce. */
 .bravo-stat-card {
   /* الشكل البنيوي في 07-components — هنا الحركة والظل فقط */
+  position: relative;
+  isolation: isolate;
   box-shadow:
     0 10px 24px -18px color-mix(in srgb, var(--sc) 70%, var(--ds-color-transparent)),
     0 2px 6px -4px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent));
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   transition:
     transform var(--ds-transition-normal) cubic-bezier(0.22, 0.8, 0.28, 1),
     box-shadow var(--ds-transition-normal) ease,
-    border-color var(--ds-transition-normal) ease,
-    filter var(--ds-transition-normal) ease;
+    border-color var(--ds-transition-normal) ease;
   will-change: transform, box-shadow;
 }
 
+/* لمعة تعبر البطاقة عند المرور فقط — مش موجودة أصلًا وهي ساكنة.
+   الحاوية overflow:hidden + z-index المحتوى 2 = اللمعة تحت النص. */
+.bravo-stat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ds-shine-gradient);
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    transform var(--ds-transition-slow, 700ms) cubic-bezier(0.22, 0.8, 0.28, 1),
+    opacity var(--ds-transition-fast, 160ms) ease;
+}
+
 .bravo-stat-card:hover {
-  transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
+  transform: translateY(calc(-6px * var(--ds-hover-lift-scale, 1)));
   box-shadow:
-    0 14px 26px -20px color-mix(in srgb, var(--sc) 80%, var(--ds-color-transparent)),
-    0 3px 8px -6px color-mix(in srgb, var(--sc) 50%, var(--ds-color-transparent));
-  border-color: color-mix(in srgb, var(--sc) 32%, var(--ds-color-white));
+    0 26px 42px -22px color-mix(in srgb, var(--sc) 90%, var(--ds-color-transparent)),
+    0 10px 20px -12px color-mix(in srgb, var(--ds-ink-strong) 55%, var(--ds-color-transparent)),
+    0 3px 8px -4px color-mix(in srgb, var(--sc) 60%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--ds-color-white) 62%, var(--sc));
+}
+
+.bravo-stat-card:hover::after {
+  transform: translateX(130%);
+  opacity: 1;
 }
 
 .bravo-stat-card:active {
-  transform: translateY(0);
+  /* استجابة اللمس/الضغط: تنزل لتحت شوية — تبان حتى على الشاشات اللمسية */
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) scale(0.97);
 }
 
 .bravo-stat-card-icon {
@@ -140,7 +164,10 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 }
 
 .bravo-stat-card:hover .bravo-stat-card-icon {
-  transform: scale(1.05);
+  transform: translateY(-2px) scale(1.12) rotate(-5deg);
+  background: color-mix(in srgb, var(--ds-color-white) 26%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--ds-color-white) 55%, var(--ds-color-transparent));
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--ds-ink-strong) 65%, var(--ds-color-transparent));
 }
 
 .bravo-stat-card-value {
@@ -150,6 +177,7 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 
 .bravo-stat-card:hover .bravo-stat-card-value {
   color: var(--ds-color-white);
+  transform: scale(1.04);
 }
 
 .bravo-stat-card-heading {
@@ -174,30 +202,30 @@ html body .hdr-action-btn.hdr-action-btn--compact {
   opacity: 0.95;
 }
 
-/* الحركة تتوقف بالكامل عند تقليل الحركة — سلوك واحد لكل الكروت */
+/* تقليل الحركة: نفس الرفعة (سياسة البرنامج) بسرعة أقصر وبلا لمعة متحركة */
 @media (prefers-reduced-motion: reduce) {
   .bravo-stat-card,
-  .bravo-stat-card:hover,
   .bravo-stat-card:active,
   .bravo-stat-card-icon,
-  .bravo-stat-card:hover .bravo-stat-card-icon,
-  .bravo-stat-card-value,
-  .bravo-stat-card:hover .bravo-stat-card-value {
-    transform: none !important;
-    filter: none !important;
-    transition: none !important;
+  .bravo-stat-card-value {
+    transition-duration: var(--ds-t-0p2) !important;
+  }
+  .bravo-stat-card::after,
+  .bravo-stat-card:hover::after {
+    display: none !important;
   }
 }
 
-/* نفس السلوك مع مفتاح «تقليل الحركة» داخل البرنامج */
 html[data-reduce='on'] .bravo-stat-card,
-html[data-reduce='on'] .bravo-stat-card:hover,
+html[data-reduce='on'] .bravo-stat-card:active,
 html[data-reduce='on'] .bravo-stat-card-icon,
-html[data-reduce='on'] .bravo-stat-card:hover .bravo-stat-card-icon,
-html[data-reduce='on'] .bravo-stat-card-value,
-html[data-reduce='on'] .bravo-stat-card:hover .bravo-stat-card-value {
-  transform: none !important;
-  transition: none !important;
+html[data-reduce='on'] .bravo-stat-card-value {
+  transition-duration: var(--ds-t-0p2) !important;
+}
+
+html[data-reduce='on'] .bravo-stat-card::after,
+html[data-reduce='on'] .bravo-stat-card:hover::after {
+  display: none !important;
 }
 
 .bravo-stat-card-trend {

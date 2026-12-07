@@ -438,11 +438,11 @@ html body [data-section="formula-lab"] .select-trigger:not(#_):not(#__):not(#___
   min-height: var(--field-h, 3rem) !important;
   padding-block: 0 !important;
 }
-/* كارت الإحصاء: زوايا وظل الكارت القياسي بدون توهج ملون */
+/* كارت الإحصاء: الزوايا فقط — الظل (الراحة والهوفر) ملك 05-motion.css
+   عشان يشتق من لون القسم، وما يقفلش تأثير المرور بـ !important. */
 html body .bravo-stat-card:not(#_):not(#__):not(#___) {
   --ds-stat-radius: var(--ds-radius);
   border-radius: var(--ds-radius) !important;
-  box-shadow: var(--shadow-md) !important;
 }
 /* حقل التاريخ */
 html body .dtp-capsule:not(#_):not(#__):not(#___) {

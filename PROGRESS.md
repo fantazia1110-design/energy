@@ -886,3 +886,28 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 `css:check` ✓ (0 تعارض · 5062 `!important` — أقل من الأساس 5081) · `colors:check` ✓ ·
 `css:system:check` ✓ (14 طبقة) · `verify` 29/29 · `test:domain` 34/34 · `control:check` ✓ ·
 `dupes:guard` ✓ · `pages:guard` ✓ · `next build --webpack` ✓ · المسارات 200.
+
+## Batch 53 — إصلاح سبب اختفاء تأثير المرور على الإحصاءات
+
+**الشكوى:** «مافيش أي تأثيرات مرور اتحصلت على الإحصاءات ولا أي حاجة ولا لمعان.»
+
+**السبب الجذري (اتنين مش واحد):**
+1. قاعدة «حواف الكروت الموحّدة» في `01-tokens.css` كانت بتستهدف `.card` **و** `.bravo-stat-card`
+   بـ `box-shadow: … !important` + `border-radius: 24px !important` — الظل الملوّن في
+   `05-motion.css` (راحة + هوفر) كان بيتلغى تمامًا، فمافيش أي تغيير مرئي عند المرور.
+2. `11-final-unification.css` كان بيفرض `box-shadow: var(--shadow-md) !important` على نفس الكارت.
+3. B52 قلّل الرفعة لـ٢px — أقل من إن العين تحسّها.
+
+**الإصلاح:**
+- القاعدتين اتقصّروا على `.card` فقط (كارت الإحصاء بقى بظلّه من `05-motion.css` وحده).
+- هوفر واضح: رفع ٦px + ظل ملوّن تلات طبقات بلون القسم + حدّ أفتح (أبيض ٦٢٪).
+- أيقونة: `translateY(-2px) scale(1.12) rotate(-5deg)` + شريحة أفتح + ظل.
+- الرقم: `scale(1.04)`، والتسمية/الوصف يبقوا أوضح (opacity).
+- **لمعة** `::after` بلون أبيض تعبر الكارت عند المرور فقط (١s) — مش موجودة وهو ساكن.
+- ضغط/لمس: `translateY(-1px) scale(.97)` → إحساس ملموس على الشاشات اللمسية.
+- تقليل الحركة (`prefers-reduced-motion` أو `data-reduce="on"`): الرفعة والظل **بيفضلوا**
+  بسرعة .٢s (سياسة البرنامج)، واللمعة المتحركة بس هي اللي بتوقف.
+
+**البوابات:** `tsc` 0 · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
+`colors:check` ✓ · `css:system:check` ✓ · `verify` 29/29 · `test:domain` 34/34 ·
+`control:check` ✓ · `dupes:guard` ✓ · `pages:guard` ✓ · `next build --webpack` ✓ · المسارات 200.
