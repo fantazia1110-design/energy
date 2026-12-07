@@ -232,26 +232,6 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
       'SectionHeaderBar',
     ],
   },
-  'formula-calculator': {
-    key: 'formula-calculator',
-    label: 'formula-calculator',
-    views: [
-      'FormulaCalculatorView.tsx',
-    ],
-    components: [
-      { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'MoneyAmount', file: 'src/components/ui/MoneyAmount.tsx', shared: true },
-      { name: 'Select', file: 'src/components/ui/Select.tsx', shared: true },
-    ],
-    noTemplate: [
-      'CurrencyBadge',
-      'MoneyAmount',
-      'Select',
-    ],
-    orphanTemplate: [
-
-    ],
-  },
   'formula-lab': {
     key: 'formula-lab',
     label: 'تكلفة وتسعير الطلبية',

@@ -2288,9 +2288,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 .expv-auto-6 { font-weight: 800; color: var(--exp-slate-800); font-size: var(--fs-r95); flex: 1; min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .expv-auto-7 { font-weight: 700; font-size: var(--fs-r80); color: var(--exp-red-600); flex-shrink: 0; }
 
-/* أنماط src/components/sections/views/FormulaCalculatorView.tsx — مصدرها الوحيد هنا. */
-.fcv-auto-1 { color: var(--fcv-dyn-1); }
-
 /* أنماط src/components/sections/views/InventoryAddView.tsx — مصدرها الوحيد هنا. */
 .inva-auto-1 { display: block; width: var(--inva-dyn-1); }
 
@@ -4668,9 +4665,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --ssb-red-200: var(--p-fecaca);
   --ssb-red-600: var(--ds-color-red-600);
   --ssb-white-95: var(--p-rgba-255-255-255-0-95);
-
-  /* FormulaCalculatorView */
-  --fcv-slate-800: var(--p-1e293b);
 
   /* CostTable */
 
