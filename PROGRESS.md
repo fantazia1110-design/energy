@@ -989,3 +989,31 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 **البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
 `css:system:check` ✓ · `colors:check` ✓ · `colors:source` ✓ · `palette:check` ✓ · `control:check` ✓ ·
 `dupes:guard` ✓ · `pages:guard` ✓ · `verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ · الصفحات 200.
+
+---
+
+### B57 — المرحلة ٣: إزالة تدرّجات لون القسم (69 → 6 صور مسطّحة)
+
+**الهدف:** صفر تدرّج مشتق من لون القسم، **صفر توكن جديد**، وبدون مساس بدلالات النجاح/التحذير.
+
+**المنفَّذ:**
+- مسح آلي (بيتجاهل التعليقات ويوازن الأقواس) لكل التدرّجات في `src/design/**` → **69 موقع**
+  (58 من القائمة الأولية + 11 تدرّجًا **متعدد الأسطر** كان غايب عن مسح السطور).
+- 5 مجموعات، كل مجموعة اتعدّلت لوحدها مع تشغيل البوابات:
+  أزرار/أسطح مصمتة **29** → `var(--sc)` · خلفيات مبيَّضة 4–14% **16** → `color-mix` واحد بنفس النسبة ·
+  `calc-card` **3 بلوكات** (شريطين + هالتين radial) → خلفية مسطّحة · `border-image` **9** → `linear-gradient(A,A)` ·
+  `--grad-1/8/10/11` + `--ds-pkg-*-bg` **6 قيم** → ألوان مسطّحة.
+- `--section-color`/`--section-color-light` (7 مواقع) → `var(--section-color)` + `background-image: none`.
+- `var(--sc-light)` في CSS (4 استخدامات) → `color-mix(var(--sc) 88%, surface)`؛ **بقى صفر مستهلك في CSS**.
+
+**الأرقام:** تدرّجات لون القسم **69 → 6** (كلها `linear-gradient(A, A)` مسطّحة لازم صيغة `border-image`) ·
+إجمالي التدرّجات في `src/design/**` **147 → 118** · توكنات **0 جديدة** · `!important` 5,091 → 5,090 ·
+ألوان خام 1,283 ثابتة.
+
+**التباين (محسوب):** نص أبيض على `--sc` المصمت 3.19–7.58 (الأسوأ perfumes، وأحسن من التدرّج القديم لأن
+المصمت = أغمق نقطة) · نص داكن على صبغة 40% = 8.76–11.85 · على 20% = 12.75–14.59 · على 6% = ≥16.1.
+
+**البوابات:** `tsc` 0 · `eslint` ✓ · `design:guard:strict` 0 · `design:lint` ✓ · `css:check` ✓ ·
+`css:system:check` ✓ (14 طبقة) · `colors:check` ✓ · `colors:source` ✓ · `palette:check` ✓ · `control:check` ✓ ·
+`dupes:guard` ✓ · `pages:guard` ✓ · `verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ (31.5s) ·
+11 مسار = 200. الالتزام `8b70b69`، مرفوع على `arena/2fbf034e-energy`.
