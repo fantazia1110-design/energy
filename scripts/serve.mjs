@@ -141,15 +141,18 @@ function wrapHtml(res, req) {
     if (mode === 'passthrough') { origin.end(); if (cb) cb(); return res; }
     if (chunk) { const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, enc); buf.push(b); total += b.length; }
 
-    let body = Buffer.concat(buf);
+    const body = Buffer.concat(buf);
     const h = mergedHeaders();
     const type = String(h['Content-Type'] || h['content-type'] || '');
-    /* Next يضغط HTML بـgzip مسبقًا؛ نفكّه أولًا حتى لا نضغط ضغطًا مزدوجًا. */
     const hadEnc = String(h['Content-Encoding'] || h['content-encoding'] || '').toLowerCase();
-    if (hadEnc === 'gzip') body = gunzipSync(body);
-    else if (hadEnc === 'deflate') body = inflateSync(body);
-    const compressible = status === 200 && /text\/html/i.test(type) && body.length > 1024 && hadEnc !== 'br';
 
+    /* نضغط HTML فقط. حمولات RSC (text/x-component) تُترك كما هي: ضغطها يفسد
+       prefetch الراوتر (ERR_CONTENT_DECODING_FAILED) بلا مكسب يُذكر — صفحة HTML هي الثقل الحقيقي.
+       وإن كان Next قد ضغطها (gzip) نفكّها أولًا حتى لا يحدث ضغط مزدوج. */
+    const textLike = /text\/html/i.test(type);
+    const compressible = status === 200 && textLike && hadEnc !== 'br';
+
+    /* غير نصّي (أو مضغوط مسبقًا) ⇒ نمرّره كما هو بلا أي فكّ أو إعادة ضغط. */
     if (!compressible) {
       mode = 'passthrough';
       origin.writeHead(status, h);
@@ -159,7 +162,30 @@ function wrapHtml(res, req) {
       return res;
     }
 
-    const out = brotliCompressSync(body, {
+    let plain = body;
+    try {
+      if (hadEnc === 'gzip') plain = gunzipSync(body);
+      else if (hadEnc === 'deflate') plain = inflateSync(body);
+    } catch {
+      /* جسم غير متوقّع: نمرّره كما هو بدل إفساده */
+      mode = 'passthrough';
+      origin.writeHead(status, h);
+      origin.write(body);
+      origin.end();
+      if (cb) cb();
+      return res;
+    }
+
+    if (plain.length < 1024) {
+      mode = 'passthrough';
+      origin.writeHead(status, h);
+      origin.write(plain);
+      origin.end();
+      if (cb) cb();
+      return res;
+    }
+
+    const out = brotliCompressSync(plain, {
       params: { [zc.BROTLI_PARAM_QUALITY]: 11, [zc.BROTLI_PARAM_MODE]: zc.BROTLI_MODE_TEXT },
     });
     delete h['Content-Length'];
