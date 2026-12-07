@@ -9,7 +9,7 @@
 
 | # | العنصر | المسار | قبل | بعد | الوسيلة | النتيجة |
 |---|---|---|---|---|---|---|
-| 1 | `a.bravo-section-link` (رأس البطاقة) | `/detergents` `/cosmetics` `/perfumes` | 130×**32** | 130×**40** | `padding-block: 11.2px` بخصوصية `:not(#id)` | ✅ |
+| 1 | `a.bravo-section-link` (رأس البطاقة) | `/detergents` `/cosmetics` `/perfumes` | 130×**32** | 130×**40** | `min-height: 40px` بمحدّد واضح (مراجعة B94 أزالت حيلة `:not(#id)`) | ✅ |
 | 2 | `nav.bravo-analytics-links a.bravo-section-link` | نفس المسارات الثلاثة | 145–169×**32** | 145–169×**40** | نفس القاعدة أعلاه | ✅ |
 | 3 | `button.btn.btn-primary.btn-sm` (+`btn-outline`/`btn-danger`) | `/detergents/pos` · `/design-system` | 132×**36** · 293×36 · 283×36 · 66×36 | كما هو | — | ⛔ **استثناء** (انظر §4) |
 | 4 | `.view-mode-toggle button` | `/detergents/raw-materials` | 75×**36** | صندوق 36 · **لمس 44** | `::after` بشفافية `inset:-4px` | ✅ |
@@ -17,8 +17,9 @@
 | 6 | `select.cc-select` | `/detergents/settings/control` | 272×**30** | 272×**40** | `min-height: 40px` (عنصر أصلي لا يقبل pseudo) | ✅ |
 | 7 | `.si-formula-lab-33 button:not(.quality-btn)` | `/detergents/formula-lab` | 26×**26** | صندوق 26 · **لمس 40×40** | `::after` بشفافية `inset:-7px` | ✅ |
 | 8 | `input` checkbox داخل `label.flex.gap-2` | `/detergents/pos` | الحقل 13×13 · **الـlabel 293×16** | الـlabel **293×40** | `label:has(>input[type=checkbox]) { min-height:40px }` | ✅ |
+| 9 | `details.dsr-control > div button` (حفظ نسبة الضريبة) | `/detergents/pos` | 206×**27** | صندوق 27 · **لمس 206×41** | `::after` شفاف `inset:-7px 0` — **مراجعة B94** | ✅ |
 
-**الحصيلة:** 6 من 8 أنواع تحسّنت، ونوعان مسجَّلان كاستثناء موثّق.
+**الحصيلة:** 6 من 8 أنواع تحسّنت في التنفيذ، ونوع واحد استثناء. **بعد مراجعة B94:** أُزيلت حيلة `:not(#id)`، وأُثبت أن زر صف «الصيغة» ليس معطوبًا ففُتح هدفه ⇒ **7 من 9 أهداف مُحسّنة**، والاستثناء الوحيد `.btn-sm` (انظر `TOUCH-TARGETS-B94-REVIEW.md`).
 
 ### أثر الارتفاع الفعلي (باللقطة الكاملة على 390)
 | الصفحة | ارتفاع قبل | بعد | الفرق | السبب |
@@ -90,7 +91,7 @@
 | العنصر | الحجم | لماذا لم يُكبَّر |
 |---|---|---|
 | `.btn-sm` (زر أساسي صغير) | 36×≥66 | (1) ارتفاعه مفروض بـ`height: var(--btn-h-sm) !important` **و**`min-height: … !important` في `11-final-unification.css` ⇒ أي `min-height` خارجي لا يفوز. (2) `::before` محجوز للمعة الشارة و`::after` مُلغى بـ`content:none !important` ⇒ لا طبقة لمس. (3) تكبيره يعني **تغيير توكن محروس** (`color-resolve` رفض `--btn-h-sm: 36px → 40px`) **أو إضافة `!important`** — كلاهما ممنوع في هذه الدفعة. مسجَّل بدل فرض تعديل. |
-| زر صف «الصيغة» داخل `details.dsr-control` | 206×27 | القياس يُظهر أن النقر على **مركزه** لا يصله أصلًا (`elementFromPoint` يُرجع عنصر الحاوية) — عنصر أعلى في ترتيب الرسم يغطّيه. توسيع مساحة لا يمنحه هدفًا حقيقيًا. |
+| ~~زر صف «الصيغة»~~ | ~~206×27~~ | **صُحِّح في مراجعة B94:** الزر يعمل؛ ما كان يغطيه هو شريط الدفع الثابت `.pos-checkout` (z-index 55) أثناء التمرير — سلوك مقصود. فُتح هدفه إلى 41px. انظر `TOUCH-TARGETS-B94-REVIEW.md` §2. |
 
 **لم يُحذف أي CSS · لم يُضف أي `!important`** (العدد 5076 قبل وبعد) · **لم تُكبَّر أي أيقونة** · **لم تتغيّر أحجام بطاقات أو كثافة جداول**.
 
