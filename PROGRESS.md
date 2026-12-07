@@ -1083,3 +1083,12 @@ colors ✓ · ds ✓ · verify 29/29 · test:domain 34/34 · build ✓.
 البوابات: tsc ✓ · lint ✓ · dupes:guard ✓ · css:check ✓ · ds:check ✓ · colors:check ✓ · palette:check ✓ ·
 palette:usage:check ✓ · control:check ✓ · template-check ✓ · centralization ✓ · verify 29/29 ·
 test:domain 34/34 · build ✓.
+
+### B84 — حادثة التدهور البصري: التشخيص والإصلاح
+
+| البند | النتيجة |
+|---|---|
+| السبب الجذري | سيرفر `next start` على 3000 شغّال من 16:41 بينما البناء الأخير 17:57 → CSS قديم بـ500 (بلا تنسيق) |
+| تغييرات التصميم في B74–B83 | 6 أسطر CSS فقط · 0 قاعدة جديدة · −190 قاعدة كلها من مكوّن محذوف |
+| الإصلاح | إعادة تشغيل 3000 على البناء الحالي → كل CSS/JS 200 · + إرجاع 8 صور تصنيفات وقائيًا |
+| قاعدة | بعد أي `next build` لازم إعادة تشغيل `next start` |
