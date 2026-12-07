@@ -103,7 +103,9 @@
     "ds:check": "node scripts/ds-conflicts.mjs --strict",
     "css:overrides": "node scripts/css-override-audit.mjs --strict",
     "qa:routes": "node scripts/qa/route-audit.cjs",
-    "qa:routes:quiet": "node scripts/qa/route-audit.cjs --quiet"
+    "qa:routes:quiet": "node scripts/qa/route-audit.cjs --quiet",
+    "precompress": "node scripts/precompress.mjs",
+    "start:br": "node scripts/serve.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
