@@ -1059,3 +1059,14 @@ colors ✓ · ds ✓ · verify 29/29 · test:domain 34/34 · build ✓.
 | بوابات | tsc 0 · lint ✓ · css:check ✓ · ds:check ✓ · colors:check ✓ · verify 29/29 · test:domain 34/34 · build ✓ |
 
 **مؤجّل بقرار المستخدم:** دمج قيم الألفا الست في `--p-rgba/rgb` (لا يُنفَّذ).
+
+### B74–B77 — تنظيف المشروع كاملًا (أكواد وأصول واعتماديات ميتة)
+
+| المجموعة | الالتزام | الحصيلة |
+|---|---|---|
+| أصول | `0c1be6c` | 30 ملفًا (−16.9MB) · `public` من 21MB إلى 4.1MB |
+| اعتماديات | `f9d1273` | clsx · tailwind-merge · dotenv · puppeteer-core (−24 حزمة) |
+| ملفات تصميم | `7567090` | AutoFitText · Display · stats-palette · system/scale |
+| مكوّن مهجور | `1a50200` | FormulaCalculatorView + لوجته + بقايا CSS + بلوك الكتالوج |
+
+التفاصيل والبنود غير المحسومة: `docs/architecture/dead-code-audit.md`.
