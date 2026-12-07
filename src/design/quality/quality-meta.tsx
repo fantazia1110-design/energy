@@ -150,12 +150,6 @@ export function qualitiesToMeta(list: QualityDef[]): QualityMeta[] {
     }))
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
 }
-
-/** كل الجودات مرتّبة تصاعديًا (شعبية ← متوسطة ← VIP ← المخصصة) — فيعرض RTL الـVIP على أقصى اليسار */
-export function allQualities(): QualityMeta[] {
-  return qualitiesToMeta(loadQualities());
-}
-
 /* نجمة ذهبية 3D — نفس النجمة في نموذج التركيبات وفي كل اختيارات الجودة */
 export function QualityGoldStar({ on, size = 16 }: { on: boolean; size?: number }) {
   return (

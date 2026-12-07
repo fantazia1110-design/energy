@@ -117,7 +117,3 @@ export function clearOfflineThresholdConflicts(): void {
     /* تجاهل */
   }
 }
-
-export function offlineConflictCount(): number {
-  return listOfflineThresholdConflicts().length;
-}

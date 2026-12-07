@@ -22,7 +22,3 @@ export async function isEnforcementOn(): Promise<boolean> {
   cache = { at: Date.now(), value };
   return value;
 }
-
-export function resetEnforcementCache() {
-  cache = null;
-}

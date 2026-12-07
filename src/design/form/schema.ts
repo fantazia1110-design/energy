@@ -61,8 +61,3 @@ export interface FieldSectionSchema {
   description?: string;
   fields: readonly FieldSchema[];
 }
-
-/** Identity helper that preserves section-schema typing at call sites. */
-export function defineFieldSection(section: FieldSectionSchema): FieldSectionSchema {
-  return section;
-}

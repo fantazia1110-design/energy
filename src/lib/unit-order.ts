@@ -78,23 +78,3 @@ export function unitsInSettingsOrder<T extends UnitRowLike>(
   }
   return list;
 }
-
-/**
- * تحويل وحدات الإعدادات لخيارات قائمة باستخدام معرّف قاعدة البيانات
- * لما يكون موجود، ومعرّف الإعدادات كحل احتياطي لحد ما تتم المزامنة.
- */
-export function settingsUnitOptions<T extends UnitRowLike>(
-  refs: readonly UnitRef[],
-  rows: T[] = [],
-  label: (ref: UnitRef) => string = (ref) => ref.symbol,
-): Array<{ value: string; label: string; name: string; symbol: string }> {
-  return refs.map((ref) => {
-    const row = rows.find((candidate) => matches(candidate, ref));
-    return {
-      value: row?.id || ref.symbol || ref.name,
-      label: label(ref),
-      name: ref.name,
-      symbol: ref.symbol,
-    };
-  });
-}

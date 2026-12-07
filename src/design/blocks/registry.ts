@@ -91,11 +91,3 @@ export interface BlockPropsMap {
   'restore-choice': RestoreChoiceProps;
   'list-selection-actions': ListSelectionActionsProps;
 }
-
-export function isBlockId(value: string): value is BlockId {
-  return Object.prototype.hasOwnProperty.call(BLOCK_REGISTRY, value);
-}
-
-export function getBlockEntry(id: BlockId): BlockRegistryEntry {
-  return BLOCK_REGISTRY[id];
-}

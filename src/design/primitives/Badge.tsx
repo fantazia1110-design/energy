@@ -67,15 +67,6 @@ export function RMStatusPill({
     </span>
   );
 }
-
-/** شارة الحالة الموحّدة — يغطي كل حالات البرنامج في مكان واحد:
- * فواتير، مبيعات، إنتاج، مخزون، مواد خام، ديون، تركيبات.
- *
- * استخدم <StatusBadge status={...} /> وخلّ مكوّننا ياخد باقي الشكل،
- * أو عدّل الألوان هنا فتتغير في كل البرنامج (نفس رؤية rm-table).
- */
-export type StatusBadgeUserStatus = 'normal' | 'warning' | 'critical';
-
 /* ألوان الحالات تُقرأ من المصادر المركزية (tokens.css) فقط — لا قيم محلية. */
 const TONES = {
   neutral: { bg: 'var(--ds-theme-badge-neutral-bg)', border: 'var(--ds-theme-badge-neutral-border)' },

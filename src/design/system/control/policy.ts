@@ -188,12 +188,6 @@ export function readChangeLog(): ChangeLogEntry[] {
     return [];
   }
 }
-
-export function clearChangeLog(): void {
-  if (typeof window === 'undefined') return;
-  window.localStorage.removeItem(CHANGELOG_KEY);
-}
-
 /** حفظ السياسة كاملة. */
 export function writePolicy(policy: UiPolicy): void {
   if (typeof window === 'undefined') return;
@@ -433,46 +427,7 @@ export function applyPolicy(policy: UiPolicy): void {
 export function applySectionTheming(on: boolean): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.sectionTheming = on ? 'on' : 'off';
-}
-
-/** حفظ تفضيل عرض (جدول/شبكة) لكل مستخدم لكل قسم. */
-export function readViewPreference(sectionId: string): 'table' | 'grid' | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(VIEW_PREFS_KEY);
-    if (!raw) return null;
-    const map = JSON.parse(raw) as Record<string, 'table' | 'grid'>;
-    return map[sectionId] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeViewPreference(sectionId: string, mode: 'table' | 'grid'): void {
-  if (typeof window === 'undefined') return;
-  try {
-    const raw = window.localStorage.getItem(VIEW_PREFS_KEY);
-    const map = raw ? (JSON.parse(raw) as Record<string, 'table' | 'grid'>) : {};
-    map[sectionId] = mode;
-    window.localStorage.setItem(VIEW_PREFS_KEY, JSON.stringify(map));
-  } catch {
-    /* تجاهل */
-  }
-}
-
-/** أسماء الخطوط المختارة — تُقرأ لتطبيقها في الاستوديو. */
-export function fontVars(uiFont: string, numFont: string, numerals: string): Record<string, string> {
-  const ui = uiFontById(uiFont);
-  const num = numFontById(numFont);
-  return {
-    '--font-ui': ui.stack,
-    '--font-num': num.stack,
-    '--font-num-tracking': num.tracking,
-    '--ct-numerals': numerals,
-  };
-}
-
-export const DEFAULT_FONT_SELECTION = { ui: DEFAULT_UI_FONT, num: DEFAULT_NUM_FONT };
+}export const DEFAULT_FONT_SELECTION = { ui: DEFAULT_UI_FONT, num: DEFAULT_NUM_FONT };
 
 /* ── استوديو الخطوط: اختيار مستقل عن محركات الإعدادات الـ 54 ── */
 export const FONTS_KEY = 'bravo.control.fonts.v1';

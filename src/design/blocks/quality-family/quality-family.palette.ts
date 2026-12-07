@@ -19,20 +19,6 @@ export const CANCEL_ACTION = { color: P['dc2626'], colorLight: P['fee2e2'] } as 
 export function sectionAccent(): Accent {
   return { main: 'var(--sc, var(--p-d97706))', dark: 'var(--sc, var(--p-d97706))' };
 }
-
-/** زر اختيار لون من لوحة الجودات. */
-export function swatchStyle(color: string, selected: boolean): CSSProperties {
-  return {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
-    background: color,
-    cursor: 'pointer',
-    border: selected ? 'var(--p-px-3) solid var(--qp-slate-900)' : 'var(--p-px-2) solid var(--qp-white-80)',
-    boxShadow: selected ? `0 0 0 var(--p-px-3) ${color}55` : '0 var(--p-px-2) var(--p-px-6) var(--qp-black-15)',
-  };
-}
-
 /** شريحة جودة داخل نافذة الإدارة. */
 export function qualityChipStyle(color: string, editing: boolean): CSSProperties {
   return {

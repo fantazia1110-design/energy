@@ -68,14 +68,3 @@ export interface ColumnSchema<T> {
   className?: string;
   align?: Column<T>['align'];
 }
-
-/** Convert declarative schemas to the existing DataTable column contract. */
-export function toDataTableColumns<T>(schemas: readonly ColumnSchema<T>[]): Column<T>[] {
-  return schemas.map((schema) => ({
-    key: schema.key,
-    header: schema.header,
-    className: schema.className,
-    align: schema.align,
-    render: (item: T, index: number) => renderColumnCell(schema.cell, item, index),
-  }));
-}

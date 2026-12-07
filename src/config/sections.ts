@@ -83,12 +83,6 @@ export function isSectionId(value: string | null | undefined): value is SectionI
 export function getSectionPageRecipes(sectionId: SectionId): PageRecipeSet {
   return SECTIONS[sectionId].pageRecipes;
 }
-
-/** وصفة نوع صفحة داخل قسم — تُقرأ من وصفات القسم نفسه. */
-export function getSectionPageRecipe(sectionId: SectionId, kind: PageKind): PageRecipe | undefined {
-  return getSectionPageRecipes(sectionId).find((recipe) => recipe.kind === kind);
-}
-
 /** يستخرج القسم الحالي من مسار الصفحة أو يعيد null خارج الأقسام */
 export function getSectionFromPathname(pathname: string | null): SectionDef | null {
   if (!pathname) return null;
