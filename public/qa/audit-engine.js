@@ -183,17 +183,40 @@
       if (small.length) add('أهداف لمس صغيرة', 'تحذير', 'عناصر أصغر من ' + MIN_TAP + 'px', small);
     }
 
-    /* 8 · نص مقطوع رأسيًا */
+    /* 8 · نص مقطوع رأسيًا
+       ملاحظة مهمة: scrollHeight يتضخّم بسبب pseudo-elements زخرفية (لمعة الشارة)
+       أو ظلال داخلية، فيُنتج إنذارات كاذبة. القياس الصحيح: مستطيلات النص نفسه
+       عبر Range، ومقارنتها بحدود العنصر. */
     var clipped = [];
     var texty = body.querySelectorAll('p,span,h1,h2,h3,h4,td,th,button');
+    var textOverflows = function (el2, cs2) {
+      var box = el2.getBoundingClientRect();
+      if (!box.height) return false;
+      var truncated = cs2.textOverflow === 'ellipsis' || (cs2.webkitLineClamp && cs2.webkitLineClamp !== 'none');
+      if (truncated) return false;
+      var walker = doc.createTreeWalker(el2, NodeFilter.SHOW_TEXT, null);
+      var range = doc.createRange();
+      var node2;
+      while ((node2 = walker.nextNode())) {
+        if (!node2.nodeValue || !node2.nodeValue.trim()) continue;
+        range.selectNodeContents(node2);
+        var rects = range.getClientRects();
+        for (var ri = 0; ri < rects.length; ri += 1) {
+          var r2 = rects[ri];
+          if (r2.bottom > box.bottom + 1 || r2.top < box.top - 1) return true;
+        }
+      }
+      return false;
+    };
     for (var c = 0; c < texty.length && clipped.length < 6; c += 1) {
       var cell = texty[c];
       if (!visible(cell)) continue;
       var cs = win.getComputedStyle(cell);
       var hides = cs.overflow === 'hidden' || cs.overflowY === 'hidden';
-      var truncates = cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none');
-      if (hides && !truncates && cell.scrollHeight > cell.clientHeight + 4 && (cell.textContent || '').trim()) {
-        clipped.push(pathOf(cell) + ' → ' + cell.scrollHeight + ' > ' + cell.clientHeight);
+      if (!hides) continue;
+      if (!(cell.textContent || '').trim()) continue;
+      if (textOverflows(cell, cs)) {
+        clipped.push(pathOf(cell) + ' → نص خارج حدود العنصر');
       }
     }
     if (clipped.length) add('نص مقطوع', 'تحذير', 'نص مخفي رأسيًا بدون ellipsis مقصود', clipped);
