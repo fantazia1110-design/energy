@@ -2394,6 +2394,9 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
 #bravo-workspace .card-body .flex.gap-1 > div { max-width: 100% !important; }
 
 /* أزرار الفلاتر لا تنكمش فتقصّ نصها */
+/* فلتر الفترة في التقارير: يلتف داخل البطاقة بدل ما يخرج بره الشاشة على التابلت
+   (العمود الكامل يبدأ من 767px فقط، و767–1024 كان الصف يفيض ويُقصّ زر «تطبيق»). */
+#bravo-workspace .reports-date-filter { flex-wrap: wrap; }
 #bravo-workspace .reports-date-filter .btn { flex: 0 0 auto !important; }
 
 /* النوافذ المنبثقة في الـ portal: أقصى ارتفاع بعد التحجيم النسبي ليبقى كاملها داخل الشاشة */
@@ -2585,15 +2588,17 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
     white-space: nowrap !important;
   }
 
-  /* الأزرار: سطر واحد، بلا انكماش وبلا قصّ لنص الزر */
+  /* الأزرار: سطر واحد لما المساحة تكفي، وتلتف لما ما تكفيش.
+     (سابقًا: nowrap + width:max-content + flex:0 0 auto ⇒ الصف كان يخرج بره
+     الشاشة وتُقصّ أزراره على 834/1440 وبيختفي عنوان الصفحة على 390.) */
   #bravo-workspace.app-shell .main-content [data-section="inventory"] .page-header-actions.page-header-actions {
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    flex: 0 0 auto !important;
-    width: max-content !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: none !important;
+    max-width: 100% !important;
     overflow: visible !important;
   }
   #bravo-workspace.app-shell .main-content [data-section="inventory"] .page-header-actions.page-header-actions > * {
@@ -2668,14 +2673,15 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
   }
   #bravo-workspace.app-shell .main-content .page-subtitle { line-height: 1.5 !important; }
 
+  /* نفس القاعدة على كل الأقسام: التفاف بدل خروج الصف بره الشاشة */
   #bravo-workspace.app-shell .main-content .page-header-actions.page-header-actions {
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    flex: 0 0 auto !important;
-    width: max-content !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: none !important;
+    max-width: 100% !important;
     overflow: visible !important;
   }
   #bravo-workspace.app-shell .main-content .page-header-actions.page-header-actions > * {
