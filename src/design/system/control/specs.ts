@@ -138,14 +138,8 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   bool('layout', 'showMobileBottomBar', 'القائمة السفلية للهاتف', 'Mobile bottom bar', true),
 
   /* ── 2) الثيمات والألوان (9) ── */
-  select('theme', 'preset', 'الثيم العام للمنصة', 'Global theme preset', 'light_professional', [
-    { value: 'dark_luxury', labelAr: 'الداكن الفاخر' },
-    { value: 'royal_purple', labelAr: 'البنفسجي الملكي' },
-    { value: 'professional_blue', labelAr: 'الأزرق الاحترافي' },
-    { value: 'emerald', labelAr: 'الزمردي' },
-    { value: 'black_gold', labelAr: 'أسود وذهبي' },
-    { value: 'light_professional', labelAr: 'الفاتح الاحترافي' },
-  ]),
+  /* الثيمات اتشالت: البرنامج ثيم فاتح واحد، والتمييز اللوني بيجي من لون القسم
+     (`--sc`) على الهيدر والأزرار والبطاقات والنوافذ والقوائم. */
   color('theme', 'deptColorDetergents', 'لون قسم المنظفات', 'Detergents color', '#2563EB'),
   color('theme', 'deptColorCosmetics', 'لون قسم مستحضرات التجميل', 'Cosmetics color', '#9333EA'),
   color('theme', 'deptColorPerfumes', 'لون قسم العطور', 'Perfumes color', '#D97706'),
@@ -167,7 +161,6 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   /* ── 4) المؤثرات البصرية (4) ── */
   bool('visual_effects', 'glassmorphism', 'البطاقات الزجاجية', 'Glass blur', true),
   bool('visual_effects', 'elevationShadows', 'ظلال العمق الفاخرة', 'Elevation shadows', true),
-  bool('visual_effects', 'ambientGradients', 'تدرجات الإضاءة المحيطة', 'Ambient gradients', true),
   num('visual_effects', 'borderRadiusPx', 'استدارة الزوايا', 'Corner radius', 14, 4, 28, 'px'),
 
   /* ── 5) الجداول والشبكات (4) ── */

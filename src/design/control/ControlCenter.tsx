@@ -85,7 +85,7 @@ export default function ControlCenter() {
 
   const engineSpec = ENGINES.find((e) => e.id === engine) ?? ENGINES[0];
   const specs = settingsOfEngine(engine);
-  const preset = THEME_BY_ID[String(policy.theme?.preset?.value ?? 'dark_luxury')] ?? THEME_BY_ID.dark_luxury;
+  const preset = THEME_BY_ID[String(policy.theme?.preset?.value ?? 'light_professional')] ?? THEME_BY_ID.light_professional;
 
   return (
     <div className="cc-root">

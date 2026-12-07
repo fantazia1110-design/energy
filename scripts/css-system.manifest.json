@@ -151,6 +151,13 @@
         "src/design/system/control/control.css",
         "src/design/system/control/bridge.css"
       ]
+    },
+    {
+      "file": "14-section-console.css",
+      "title": "كونسول لون القسم: هيدر · أزرار · إحصائيات · تبويبات · جداول · نوافذ · منسدلة (آخر الشلال)",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا كنظام واحد، لا تُبنى من ملفات قديمة)"
+      ]
     }
   ],
   "componentStyles": [

@@ -4,7 +4,6 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, ExternalLink } from 'lucide-react';
 import { useControl } from '@/design/control/ControlProvider';
-import { THEME_PRESETS } from '@/design/system/control/themes';
 import { ALL_SECTION_THEMES, SECTION_THEMES, isSectionNavigable } from '@/design/system/control/sections';
 import { SectionIcon } from '@/design/control/icons';
 import { ColorField } from '@/design/control/controls';
@@ -28,43 +27,14 @@ function defaultColor(engineKey: string): string {
 /** استوديو الثيمات: الثيمات الستة + ألوان الأقسام + شبكة الأقسام الـ 17. */
 export default function ThemeStudio() {
   const router = useRouter();
-  const { policy, updateSetting, sectionTheming, toggleSectionTheming } = useControl();
-  const activePreset = String(policy.theme?.preset?.value ?? 'dark_luxury');
+  const { policy, updateSetting } = useControl();
 
   return (
     <div>
-      <div className="cc-section-head">
-        <h3>الثيمات الفاخرة الستة</h3>
-        <span className="cc-chip">{THEME_PRESETS.length} ثيمًا</span>
-      </div>
-      <div className="cc-themes">
-        {THEME_PRESETS.map((t) => {
-          const active = activePreset === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              className="cc-theme"
-              aria-pressed={active}
-              onClick={() => updateSetting('theme', 'preset', { value: t.id })}
-            >
-              <div className="cc-theme-strips">
-                <span className="cc-theme-strip" style={{ background: t.bgSurface }} />
-                <span className="cc-theme-strip" style={{ background: t.accent }} />
-                <span className="cc-theme-strip" style={{ background: t.accentSecondary }} />
-              </div>
-              <div className="cc-theme-name">
-                {active ? <Check size={14} aria-hidden /> : null} {t.nameAr}
-              </div>
-              <div className="cc-theme-meta">
-                <span className="cc-chip">{t.mode === 'dark' ? 'داكن' : 'فاتح'}</span>
-                <span className="cc-color-code" dir="ltr">
-                  {t.accent}
-                </span>
-              </div>
-            </button>
-          );
-        })}
+      <div className="cc-note">
+        <Check size={13} aria-hidden /> الثيم واحد موحّد للبرنامج كله — التمييز اللوني بيجي من
+        <span className="cc-color-code"> لون القسم </span>
+        اللي بيسري على الهيدر والأزرار والبطاقات والجداول والنوافذ والقوائم المنسدلة.
       </div>
 
       <div className="cc-section-head">
@@ -96,25 +66,6 @@ export default function ThemeStudio() {
         <span className="cc-chip">اضغط أي بطاقة للانتقال إلى القسم</span>
       </div>
 
-      <div className="cc-card cc-mb">
-        <div className="cc-row">
-          <div className="cc-row-label">
-            <div className="cc-row-name">تفعيل ألوان الأقسام على الصفحات</div>
-            <div className="cc-row-hint">
-              عند التفعيل تأخذ كل صفحة خلفيتها المتدرجة وهالتها وشبكتها النقطية وشريط هويتها من لون قسمها.
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={sectionTheming}
-            aria-label="تفعيل ألوان الأقسام"
-            className="cc-switch"
-            onClick={() => toggleSectionTheming(!sectionTheming)}
-          />
-        </div>
-      </div>
-
       <div className="cc-sections">
         {ALL_SECTION_THEMES.map((s) => (
           <button
@@ -127,7 +78,7 @@ export default function ThemeStudio() {
                 '--sec-bright': s.accentBright,
                 '--sec-deep': s.accentDeep,
                 '--sec-alt': s.accentAlt,
-                '--sec-bg': s.bgBase,
+                '--sec-bg': s.accentDeep,
               } as React.CSSProperties
             }
             onClick={() => {
@@ -170,7 +121,7 @@ export default function ThemeStudio() {
                 <span className="cc-section-dot" style={{ background: s.accentBright }} />
                 <span className="cc-section-dot" style={{ background: s.accentDeep }} />
                 <span className="cc-section-dot" style={{ background: s.accentAlt }} />
-                <span className="cc-section-dot" style={{ background: s.bgBase }} />
+                <span className="cc-section-dot" style={{ background: s.accent }} />
               </div>
             </div>
           ))}

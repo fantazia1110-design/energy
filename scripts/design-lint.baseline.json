@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-06T23:19:32.552Z",
+  "generatedAt": "2026-12-07T02:07:53.855Z",
   "totals": {
     "radius-percent": 3,
     "radius-px": 11,
     "font-literal": 54,
     "safe-area": 0,
-    "color-white": 8,
-    "color-transparent": 120,
-    "shadow-literal": 3,
-    "color-literal": 48,
+    "color-white": 7,
+    "color-transparent": 100,
+    "shadow-literal": 2,
+    "color-literal": 43,
     "tsx-inline-style": 0
   },
   "counts": {
@@ -29,10 +29,13 @@
       "radius-percent": 2,
       "radius-px": 6,
       "font-literal": 41,
-      "color-white": 8,
-      "color-transparent": 113,
-      "shadow-literal": 3,
-      "color-literal": 48
+      "color-white": 7,
+      "color-transparent": 91,
+      "shadow-literal": 2,
+      "color-literal": 43
+    },
+    "src/design/styles/14-section-console.css": {
+      "color-transparent": 2
     }
   }
 }

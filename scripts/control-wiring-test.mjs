@@ -95,7 +95,7 @@ check('بلا قاعدة بيانات ⇒ افتراضي المحرك daily', po
 const encDefault = await backupEncryptionEnabled();
 check('بلا قاعدة بيانات ⇒ التشفير مفعّل (افتراضي المواصفة)', encDefault.enabled === CONTROL_DEFAULTS.encryptBackupsAes256);
 
-/* ── 4) مطابقة مواصفة المحركات: 10 محركات · 54 إعدادًا · تسميات عربي/إنجليزي ── */
+/* ── 4) مطابقة مواصفة المحركات: 10 محركات · 52 إعدادًا · تسميات عربي/إنجليزي ── */
 console.log('4) مواصفة المحركات (specs.ts)');
 {
   const ts = (await import('typescript')).default;
@@ -112,19 +112,19 @@ console.log('4) مواصفة المحركات (specs.ts)');
     'media', 'localization', 'currency_units', 'permissions_workflow', 'security_backup',
   ];
   const EXPECTED_COUNTS = {
-    layout: 4, theme: 9, animation: 7, visual_effects: 4, table_grid: 4,
+    layout: 4, theme: 8, animation: 7, visual_effects: 3, table_grid: 4,
     media: 3, localization: 3, currency_units: 10, permissions_workflow: 4, security_backup: 6,
   };
 
   check('عدد المحركات = 10', ENGINES.length === 10, String(ENGINES.length));
   check('ترتيب/أسماء المحركات مطابق للمواصفة', JSON.stringify(ENGINES.map((e) => e.id)) === JSON.stringify(EXPECTED_ENGINES));
   check('كل محرك له عنوان عربي وإنجليزي ووصف', ENGINES.every((e) => e.labelAr && e.labelEn && e.descriptionAr));
-  check('عدد الإعدادات = 54', DEFAULT_SETTINGS_SPECS.length === 54, String(DEFAULT_SETTINGS_SPECS.length));
+  check('عدد الإعدادات = 52', DEFAULT_SETTINGS_SPECS.length === 52, String(DEFAULT_SETTINGS_SPECS.length));
 
   const actual = {};
   for (const spec of DEFAULT_SETTINGS_SPECS) actual[spec.engine] = (actual[spec.engine] || 0) + 1;
   check(
-    'توزيع الإعدادات لكل محرك مطابق (4·9·7·4·4·3·3·10·4·6)',
+    'توزيع الإعدادات لكل محرك مطابق (4·8·7·3·4·3·3·10·4·6)',
     JSON.stringify(actual) === JSON.stringify(EXPECTED_COUNTS),
     JSON.stringify(actual),
   );
@@ -167,7 +167,7 @@ console.log('4) مواصفة المحركات (specs.ts)');
   walk(new URL('../src', import.meta.url).pathname);
   const corpus = sources.join('\n');
   const unbound = DEFAULT_SETTINGS_SPECS.filter((s2) => !corpus.includes(`'${s2.key}'`));
-  check('كل الإعدادات الـ54 مربوطة بمكان حقيقي خارج specs.ts', unbound.length === 0, unbound.map((x) => x.engine + '.' + x.key).join(', '));
+  check('كل الإعدادات الـ52 مربوطة بمكان حقيقي خارج specs.ts', unbound.length === 0, unbound.map((x) => x.engine + '.' + x.key).join(', '));
 }
 
 rmSync(work, { recursive: true, force: true });
@@ -176,4 +176,4 @@ if (failures.length) {
   console.error('\n✗ control wiring: ' + failures.length + ' فشل');
   process.exit(1);
 }
-console.log('\n✓ control wiring: كل الفحوص نجحت (افتراضيات + تشفير + تكرار + مواصفة 54 إعدادًا)');
+console.log('\n✓ control wiring: كل الفحوص نجحت (افتراضيات + تشفير + تكرار + مواصفة 52 إعدادًا)');

@@ -13,7 +13,6 @@ import {
   moduleKeyFromPathname,
   sectionCssVars,
   sectionModuleVars,
-  sectionPattern,
 } from '@/config/sections';
 import { usePathname } from 'next/navigation';
 import React, { Suspense, useEffect, useMemo } from 'react';
@@ -51,8 +50,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
      نكتبها على <html> أيضاً لأن الـportal (الإشعارات) يقع على
      document.body خارج الحاوية. */
   /* ── هوية القسم الكاملة (17 قسمًا) — مصدرها الواحد control/sections.ts ──
-     تُكتب كمتغيرات CSS على <html> و<div> الحاوية، فتأخذ الصفحة كلها لونها:
-     خلفية متدرجة + 3 هالات + شبكة نقطية + شريط هوية (control.css). */
+     تُكتب كمتغيرات CSS على <html> و<div> الحاوية، فيأخذ كل عنصر في الصفحة
+     لون القسم (`--sc*`): الهيدر والأزرار والإحصائيات والنوافذ والقوائم.
+     الخلفيات مسطّحة — لا تدرّجات ولا هالات ولا شبكة نقطية. */
   const sectionTheme = useMemo(() => {
     const worldId = pathname.split('/').filter(Boolean)[0] ?? '';
     const base = getSectionTheme(sectionIdFromPathname(pathname), worldId);
@@ -76,7 +76,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       '--sc-b': sectionTheme.accentBright,
       '--sc-c': sectionTheme.accentDeep,
       '--sc-alt': sectionTheme.accentAlt,
-      '--sc-page-bg': sectionTheme.bgBase,
       '--sc-id': sectionTheme.id,
     }),
     [sectionTheme],
@@ -88,13 +87,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const base = sectionCssVars(section);
     const mod = moduleKey ? moduleCssVars(moduleKey) : {};
     const finalMod = designMod ? { '--sc': designMod.main, '--sc-light': designMod.light, '--sc-soft': designMod.soft } : mod;
-    /* رسومات الخلفية بتتبع الـmodule (suppliers/…) لا الـSectionDef
-       (detergents/cosmetics/…) — فبنحسبها من moduleKey. */
     const resolved = finalMod['--sc'] ? { ...base, ...finalMod } : { ...base, ...sectionModuleVars(section) };
-    const pattern = sectionPattern(moduleKey ?? section?.id, (finalMod['--sc'] as string) || (section?.color ?? FALLBACK_SECTION_COLOR));
     /* --sc-on: لون نص مقروء فوق لون القسم (للأزرار المصبوغة لون القسم) */
     const scOn = pickOnColor((finalMod['--sc'] as string) || resolved['--sc'] as string);
-    return { ...resolved, '--section-pattern': pattern, '--sc-on': scOn, ...sectionVars };
+    return { ...resolved, '--sc-on': scOn, ...sectionVars };
   }, [section, pathname, design.active, sectionVars]);
 
   useEffect(() => {

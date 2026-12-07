@@ -31,6 +31,8 @@ import '../design/styles/10-responsive.css';
 import '../design/styles/11-final-unification.css';
 import '../design/styles/12-phone.css';
 import '../design/styles/13-control-system.css';
+/* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
+import '../design/styles/14-section-console.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -63,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" data-section-theming="on" data-ambient="on" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
           بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
       <body className="antialiased">

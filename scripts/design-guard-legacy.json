@@ -19,5 +19,6 @@
   "src/design/styles/10-responsive.css",
   "src/design/styles/11-final-unification.css",
   "src/design/styles/12-phone.css",
-  "src/design/styles/13-control-system.css"
+  "src/design/styles/13-control-system.css",
+  "src/design/styles/14-section-console.css"
 ]

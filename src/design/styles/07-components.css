@@ -2991,7 +2991,7 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 .ash-auto-1 { margin-inline: auto; }
 
 /* أنماط src/components/shell/PageHeaderChrome.tsx — مصدرها الوحيد هنا. */
-.phc-auto-1 { background: linear-gradient(145deg, var(--sc-light), var(--sc)); color: var(--ds-color-white); }
+.phc-auto-1 { background: var(--sc, var(--primary)); background-image: none; color: var(--sc-on, var(--ds-color-white)); }
 
 /* أنماط src/components/providers/SettingsProvider.tsx — مصدرها الوحيد هنا. */
 .setp-auto-1 { display: contents; }

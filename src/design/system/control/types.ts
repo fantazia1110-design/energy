@@ -107,8 +107,6 @@ export interface SectionTheme {
   accentDeep: string;
   /** لون ثانوي داخل القسم لمنع تكرار اللون الواحد. */
   accentAlt: string;
-  /** خلفية القسم الكاملة (وضع داكن). */
-  bgBase: string;
   /** أيقونة lucide بالاسم. */
   icon: string;
 }

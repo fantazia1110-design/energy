@@ -263,8 +263,8 @@ a.btn:hover:not(:disabled) {
 }
 
 .btn-primary {
-  /* لون زر الموقع الثابت — ما يتبعش لون الفورم/القسم */
-  --btn-c: var(--btn-primary, var(--02typographybuttonscards-c-2563eb));
+  /* زر رئيسي يتبع لون القسم (`--sc`) — مصدر واحد للون عبر الشاشات */
+  --btn-c: var(--sc, var(--btn-primary, var(--02typographybuttonscards-c-2563eb)));
   background: var(--btn-c);
   color: var(--02typographybuttonscards-c-ffffff);
   border-color: var(--02typographybuttonscards-rgba-255-255-255-0-5);
@@ -1497,11 +1497,12 @@ a.btn:hover:not(:disabled) {
 
 [data-section="suppliers"] .page-title,
 [data-section="suppliers"] .page-title[class] {
-  color: var(--05overlayscards-c-1e293b) !important;
+  /* قسم الموردين بياخد لونه من القسم نفسه — لا لون ثابت مكتوب هنا */
+  color: var(--sc, var(--lsc-c-2563eb)) !important;
 }
 
 [data-section="suppliers"] .page-title::after {
-  background: var(--05overlayscards-c-475569) !important;
+  background: var(--sc, var(--lsc-c-2563eb)) !important;
 }
 
 /* ===== المودال ===== */
@@ -2775,7 +2776,7 @@ a.btn:hover:not(:disabled) {
    لا تُعرّف هنا --sc أو --sc-light أو --sc-soft. القيم تُحقن
    بواسطة AppShell وmoduleCssVars وترثها الصفحة والـportal.
    ============================================================ */
-[data-section="suppliers"] .input-label { color: var(--lsc-c-334155) !important; }
+[data-section="suppliers"] .input-label { color: color-mix(in srgb, var(--sc) 72%, var(--ds-ink-strong)) !important; }
 
 /* ستايلات موحدة لكل الأقسام حسب لون القسم — الداشبورد مستثنى لأنه ليها ستايل خاص.
    العنوان نص كبير (32px/800) فحدّه 3:1؛ خلط 15% من حبر النص مع لون القسم
@@ -2861,7 +2862,7 @@ a.btn:hover:not(:disabled) {
 }
 
 [data-section="suppliers"] .btn-primary:not(.btn-cancel):not(.btn-save):not(:disabled) {
-  --btn-c: var(--btn-primary, var(--lsc-c-2563eb));
+  --btn-c: var(--sc, var(--btn-primary, var(--lsc-c-2563eb)));
   background: var(--btn-c) !important;
   border-color: var(--lsc-rgba-255-255-255-0-5) !important;
   color: var(--lsc-c-ffffff) !important;
@@ -2872,7 +2873,7 @@ a.btn:hover:not(:disabled) {
 }
 
 [data-section="suppliers"] .btn.supplier-edit-btn:not(:disabled) {
-  background: linear-gradient(135deg, var(--lsc-c-64748b) 0%, var(--lsc-c-475569) 100%) !important;
+  background: var(--sc) !important;
   color: var(--lsc-c-ffffff) !important;
   border: 1.5px solid var(--lsc-rgba-255-255-255-0-45) !important;
   box-shadow: 0 4px 12px -2px var(--lsc-rgba-71-85-105-0-25) !important;

@@ -1,0 +1,104 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 14-section-console.css
+ * الطبقة الأخيرة: «كونسول لون القسم» — مصدر واحد لشكل كل عنصر.
+ * ----------------------------------------------------------------------------
+ * القاعدة: كل شيء يُصبغ من `--sc` (لون القسم/الوحدة). مفيش لون ثابت هنا.
+ *   · خلفيات مسطّحة: لا تدرّجات ولا هالات ولا شبكة نقطية ولا شريط متحرّك.
+ *   · الهيدر · الأزرار · الإحصائيات · التبويبات · الجداول · النوافذ · القوائم
+ *     المنسدلة · الشرائح · الحقول — كلها بنفس اللون عبر `--sc`.
+ * الطبقات 02–13 بتحمل تفاصيل التنسيق؛ الطبقة دي بتوصلهم بمصدر لون واحد بدل
+ * ما كل عنصر يبقى له تصحيح ثابت. آخر الشلال، فتفوز بالشكل النهائي بأقل تدخّل.
+ * ========================================================================== */
+
+/* ─────────────────────────────────────────────────────────────
+   0) أسماء الألوان القديمة تُوصَّل بلون القسم (بلا !important)
+   الأزرار والشرائح والبطاقات في الطبقات السابقة تقرأ `--btn-c` و`--bu-c`
+   و`--pill-bg`؛ ربطها هنا يجعلها تتبع القسم تلقائيًا في كل الشاشات.
+   ───────────────────────────────────────────────────────────── */
+/* النطاق بيشمل <html> لأن النوافذ والإشعارات تُرسم في portal على <body>
+   خارج #bravo-workspace — فلازم تلاقي نفس لون القسم. */
+:where(html, #bravo-workspace, #bravo-workspace *) {
+  --sc-cn: var(--sc, var(--ds-theme-primary));
+  --sc-cn-tint: color-mix(in srgb, var(--sc-cn) 7%, var(--ds-theme-surface));
+  --sc-cn-tint-2: color-mix(in srgb, var(--sc-cn) 14%, var(--ds-theme-surface));
+  --sc-cn-line: color-mix(in srgb, var(--sc-cn) 32%, var(--ds-theme-surface));
+  --sc-cn-line-strong: color-mix(in srgb, var(--sc-cn) 55%, var(--ds-theme-surface));
+  --sc-cn-ink: var(--sc-on, var(--ds-color-white));
+  --sc-cn-ink-deep: color-mix(in srgb, var(--sc-cn) 80%, var(--ds-ink-strong));
+  --sc-cn-glow: color-mix(in srgb, var(--sc-cn) 26%, transparent);
+  --sc-cn-ring: 0 0 0 3px color-mix(in srgb, var(--sc-cn) 22%, transparent);
+
+  --btn-c: var(--sc-cn);
+  --bu-c: var(--sc-cn);
+  --pill-bg: var(--sc-cn);
+  --card-bar-color: var(--sc-cn);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1) خلفيات مسطّحة — لا رسومات ولا تدرّجات ولا هالات
+   ───────────────────────────────────────────────────────────── */
+#bravo-workspace,
+html[data-section-theming='on'] #bravo-workspace {
+  background-color: var(--ds-theme-background);
+  background-image: none !important;
+  background-size: auto;
+}
+
+#bravo-workspace::before,
+#bravo-workspace::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2) الهيدر — شريط بلون القسم
+   ───────────────────────────────────────────────────────────── */
+[data-section-header-bar],
+.page-header {
+  background: var(--sc-cn-tint) !important;
+  border: 1px solid var(--sc-cn-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: none !important;
+}
+
+/* أزرار الهيدر: مصمتة بلون القسم */
+.page-header-actions .hdr-action-btn,
+.page-header-actions .notification-bell-btn {
+  background: var(--sc-cn) !important;
+  background-image: none !important;
+  border: 1px solid var(--sc-cn-line-strong) !important;
+  color: var(--sc-cn-ink) !important;
+  box-shadow: none !important;
+}
+
+.page-header-actions .hdr-action-btn *,
+.page-header-actions .notification-bell-btn * {
+  color: var(--sc-cn-ink) !important;
+}
+
+.page-header-actions .hdr-action-btn:hover,
+.page-header-actions .notification-bell-btn:hover {
+  background: var(--sc-cn-ink-deep) !important;
+  border-color: var(--sc-cn-ink-deep) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3) التبويبات غير النشطة: سطح مصبوغ (النشطة تأخذ --pill-bg تلقائيًا)
+   ───────────────────────────────────────────────────────────── */
+.form-tab:not([aria-selected='true']):not(.is-active):not(.active) {
+  background: var(--sc-cn-tint) !important;
+  border-color: var(--sc-cn-line) !important;
+  color: var(--sc-cn-ink-deep) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4) الحقول: حلقة تركيز بلون القسم
+   ───────────────────────────────────────────────────────────── */
+.input:focus,
+.input:focus-visible,
+.select-search-input:focus,
+.form-control:focus {
+  border-color: var(--sc-cn) !important;
+  box-shadow: var(--sc-cn-ring) !important;
+  outline: none !important;
+}

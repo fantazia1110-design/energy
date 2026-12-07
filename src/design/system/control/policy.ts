@@ -305,7 +305,7 @@ export function applyPolicy(policy: UiPolicy): void {
   /* المؤثرات البصرية */
   root.dataset.glass = bool(policy, 'visual_effects', 'glassmorphism', true) ? 'on' : 'off';
   root.dataset.shadows = bool(policy, 'visual_effects', 'elevationShadows', true) ? 'on' : 'off';
-  root.dataset.ambient = bool(policy, 'visual_effects', 'ambientGradients', true) ? 'on' : 'off';
+  /* `data-ambient` اتشال مع الخلفيات: النظام بقى أسطحًا مسطّحة بلا هالات. */
   const radius = Number(readValue(policy, 'visual_effects', 'borderRadiusPx', 14));
   set('--radius-card', `${Number.isFinite(radius) ? radius : 14}px`);
 
