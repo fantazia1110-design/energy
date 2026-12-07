@@ -20,6 +20,7 @@ import path from 'node:path';
 import { parseCss, ruleDeclarations } from './lib/css-parse.mjs';
 
 const APPLY = process.argv.includes('--apply');
+const STRICT = process.argv.includes('--strict');
 const JSON_OUT = process.argv.includes('--json');
 const dirs = ['src/design/styles', 'src/design/screens'];
 const files = dirs.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.css')).sort().map((f) => path.join(d, f)));
@@ -106,6 +107,13 @@ const count = (k) => entries.filter((e) => e.kind === k).length;
 console.log(`نفس المحدّد + نفس الخاصية → تصريحات ميتة: ${entries.length}`);
 console.log(`  same-value: ${count('same-value')} · dead-important: ${count('dead-important')} · fallback: ${count('fallback')} · plain: ${count('plain')}`);
 if (JSON_OUT) { writeFileSync('/tmp/override-audit.json', JSON.stringify(entries, null, 1)); console.log('✓ /tmp/override-audit.json'); }
+if (STRICT) {
+  const dead = entries.filter((e) => e.kind === 'same-value' || e.kind === 'dead-important' || e.kind === 'plain');
+  if (dead.length) {
+    console.log(`✖ css-overrides: ${dead.length} تصريح ميت (same-value/dead-important/plain)`);
+    process.exit(1);
+  }
+}
 
 if (APPLY) {
   const target = entries.filter((e) => e.kind === 'same-value' || e.kind === 'dead-important');

@@ -33,7 +33,7 @@
     "restart": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/palette-gen.mjs --check && node scripts/colors-single-source.mjs && node scripts/template-guard.mjs && node scripts/css-system.mjs --check && eslint . && npm run css:check --silent && node scripts/ds-conflicts.mjs --strict",
+    "lint": "node scripts/central-button-guard.mjs && node scripts/design-guard.mjs && node scripts/palette-gen.mjs --check && node scripts/colors-single-source.mjs && node scripts/template-guard.mjs && node scripts/css-system.mjs --check && eslint . && npm run css:check --silent && node scripts/ds-conflicts.mjs --strict && node scripts/css-override-audit.mjs --strict",
     "lint:scope": "node scripts/central-button-guard.mjs && node scripts/lint-scope.mjs",
     "buttons:guard": "node scripts/central-button-guard.mjs",
     "agents:parallel": "node scripts/agents-parallel.mjs",
@@ -100,7 +100,8 @@
     "css:system:list": "node scripts/css-system.mjs --list",
     "css:system:compare": "node scripts/css-system.mjs --compare HEAD",
     "colors:source": "node scripts/colors-single-source.mjs",
-    "ds:check": "node scripts/ds-conflicts.mjs --strict"
+    "ds:check": "node scripts/ds-conflicts.mjs --strict",
+    "css:overrides": "node scripts/css-override-audit.mjs --strict"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
