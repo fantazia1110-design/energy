@@ -30,7 +30,6 @@ export const DESIGN_COMPONENT_IDS = [
   'search-field',
   'chips',
   'chip',
-  'tooltip',
   'skeleton',
   'progress',
   'alert',
@@ -227,11 +226,6 @@ export const COMPONENT_REGISTRY = {
     implementationPath: 'src/design/primitives/Chips.tsx',
     variants: ['default', 'with-count', 'with-icon'],
     states: ['default', 'active', 'focus', 'disabled'],
-  },
-  tooltip: {
-    implementationPath: 'src/design/primitives/Tooltip.tsx',
-    variants: ['top', 'bottom', 'left', 'right'],
-    states: ['hidden', 'visible', 'focus-within'],
   },
   skeleton: {
     implementationPath: 'src/design/primitives/feedback/Skeleton.tsx',
