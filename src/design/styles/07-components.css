@@ -3768,7 +3768,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --fd-violet-600-a06: var(--p-7c3aed06);
   --fd-violet-600-a08: var(--p-7c3aed08);
   --fd-violet-600-a10: var(--p-7c3aed10);
-  --fd-violet-600-a44: var(--p-7c3aed44);
   --fd-violet-600-a4d: var(--p-7c3aed4d);
   --fd-violet-600-a50: var(--p-7c3aed50);
   --fd-violet-600-a55: var(--p-7c3aed55);
@@ -5158,7 +5157,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --hov-c-e6f8ee: var(--p-e6f8ee);
   --hov-c-e2f5e9: var(--p-e2f5e9);
   --hov-rgba-20-83-45-55: var(--p-rgba-20-83-45-55);
-  --hov-c-ef4444: var(--p-ef4444);
   --hov-c-a76565: var(--p-a76565);
 }
 :root {

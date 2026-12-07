@@ -3936,7 +3936,6 @@ html body #bravo-workspace .main-content :is(td, th) .rm-status-pill:not(#bravo-
   /* غيّر هنا ويتغيّر خط كل رقم في البرنامج كله */
   --font-number: 'Segoe UI', Arial, sans-serif;
   /* غيّر هنا ويتغيّر وزن كل رقم في البرنامج كله */
-  --weight-number: var(--fw-bold);
 }
 
 /* خط الأرقام وتباعدها الجدولي — مصدر واحد بدل النسخ في الأقسام */

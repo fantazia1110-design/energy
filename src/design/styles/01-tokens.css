@@ -18,8 +18,6 @@
 :root {
   --p-000: #000;
   --p-000000: #000000;
-  --p-00000033: #00000033;
-  --p-00000040: #00000040;
   --p-00144a: #00144a;
   --p-002366: #002366;
   --p-003399: #003399;
@@ -157,7 +155,6 @@
   --p-7c3aed08: #7c3aed08;
   --p-7c3aed10: #7c3aed10;
   --p-7c3aed30: #7c3aed30;
-  --p-7c3aed44: #7c3aed44;
   --p-7c3aed4d: #7c3aed4d;
   --p-7c3aed50: #7c3aed50;
   --p-7c3aed55: #7c3aed55;
@@ -175,7 +172,6 @@
   --p-86efac: #86efac;
   --p-881337: #881337;
   --p-8a8175: #8a8175;
-  --p-8a94a6: #8a94a6;
   --p-8b5cf6: #8b5cf6;
   --p-8c0f1c: #8c0f1c;
   --p-8d1b3d: #8d1b3d;
@@ -227,11 +223,8 @@
   --p-c2410c: #c2410c;
   --p-c4b5fd: #c4b5fd;
   --p-c7d2fe: #c7d2fe;
-  --p-c7f3ef: #c7f3ef;
   --p-ca8a04: #ca8a04;
   --p-cbd5e1: #cbd5e1;
-  --p-cbe9ff: #cbe9ff;
-  --p-ccf6e6: #ccf6e6;
   --p-ccfbf1: #ccfbf1;
   --p-ce1126: #ce1126;
   --p-cfdff2: #cfdff2;
@@ -276,14 +269,9 @@
   --p-e3ddd0: #e3ddd0;
   --p-e3eaf4: #e3eaf4;
   --p-e4ebf5: #e4ebf5;
-  --p-e4faf8: #e4faf8;
   --p-e5e7eb: #e5e7eb;
   --p-e5eaf2: #e5eaf2;
-  --p-e6d3a8: #e6d3a8;
-  --p-e6edf7: #e6edf7;
-  --p-e6f5ff: #e6f5ff;
   --p-e6f8ee: #e6f8ee;
-  --p-e6fbf3: #e6fbf3;
   --p-e70013: #e70013;
   --p-e7c9b8: #e7c9b8;
   --p-e7d7ba: #e7d7ba;
@@ -294,7 +282,6 @@
   --p-e8ecf3: #e8ecf3;
   --p-e8eef5: #e8eef5;
   --p-e9d5ff: #e9d5ff;
-  --p-e9dcff: #e9dcff;
   --p-e9edf2: #e9edf2;
   --p-e9f2fc: #e9f2fc;
   --p-e9f9f0: #e9f9f0;
@@ -319,14 +306,12 @@
   --p-f0b45c: #f0b45c;
   --p-f0d9a8: #f0d9a8;
   --p-f0dcb0: #f0dcb0;
-  --p-f0e2c8: #f0e2c8;
   --p-f0f4f8: #f0f4f8;
   --p-f0f9ff: #f0f9ff;
   --p-f0fdf4: #f0fdf4;
   --p-f0fdfa: #f0fdfa;
   --p-f1f5f9: #f1f5f9;
   --p-f3e8ff: #f3e8ff;
-  --p-f3ecff: #f3ecff;
   --p-f3f8ff: #f3f8ff;
   --p-f43f5e: #f43f5e;
   --p-f472b6: #f472b6;
@@ -338,7 +323,6 @@
   --p-f5f3ff: #f5f3ff;
   --p-f5f5f4: #f5f5f4;
   --p-f5f5f5: #f5f5f5;
-  --p-f6d6ff: #f6d6ff;
   --p-f6fef9: #f6fef9;
   --p-f6fefb: #f6fefb;
   --p-f7fef9: #f7fef9;
@@ -360,7 +344,6 @@
   --p-fb923c: #fb923c;
   --p-fbbf24: #fbbf24;
   --p-fbcfe8: #fbcfe8;
-  --p-fbeaff: #fbeaff;
   --p-fbf7fe: #fbf7fe;
   --p-fbf8f2: #fbf8f2;
   --p-fbfaf8: #fbfaf8;
@@ -394,36 +377,24 @@
   --p-ffb36b: #ffb36b;
   --p-ffb4a2: #ffb4a2;
   --p-ffd24a: #ffd24a;
-  --p-ffd54f: #ffd54f;
-  --p-ffd6e0: #ffd6e0;
   --p-ffd867: #ffd867;
-  --p-ffdcc7: #ffdcc7;
-  --p-ffe082: #ffe082;
-  --p-ffe9c7: #ffe9c7;
-  --p-ffecf1: #ffecf1;
   --p-ffedc4: #ffedc4;
   --p-ffedd5: #ffedd5;
   --p-fff: #fff;
-  --p-fff0e6: #fff0e6;
   --p-fff1f2: #fff1f2;
-  --p-fff5e6: #fff5e6;
   --p-fff5f5: #fff5f5;
   --p-fff7d1: #fff7d1;
   --p-fff7e6: #fff7e6;
   --p-fff7ed: #fff7ed;
   --p-fff7f7: #fff7f7;
-  --p-fff8e1: #fff8e1;
-  --p-fff9f0: #fff9f0;
   --p-fffbeb: #fffbeb;
   --p-fffdf5: #fffdf5;
   --p-fffdf7: #fffdf7;
   --p-fffdf8: #fffdf8;
   --p-ffffff: #ffffff;
-  --p-ffffff40: #ffffff40;
   --p-oklch-20-8-0-042-265-755: oklch(20.8% 0.042 265.755);
   --p-oklch-27-9-0-041-260-031: oklch(27.9% 0.041 260.031);
   --p-oklch-37-2-0-044-257-287: oklch(37.2% 0.044 257.287);
-  --p-oklch-37-3-0-034-259-733: oklch(37.3% 0.034 259.733);
   --p-oklch-38-1-0-176-304-987: oklch(38.1% 0.176 304.987);
   --p-oklch-42-4-0-199-265-638: oklch(42.4% 0.199 265.638);
   --p-oklch-43-2-0-095-166-913: oklch(43.2% 0.095 166.913);
@@ -431,7 +402,6 @@
   --p-oklch-43-8-0-218-303-724: oklch(43.8% 0.218 303.724);
   --p-oklch-44-3-0-11-240-79: oklch(44.3% 0.11 240.79);
   --p-oklch-44-4-0-011-73-639: oklch(44.4% 0.011 73.639);
-  --p-oklch-44-4-0-177-26-899: oklch(44.4% 0.177 26.899);
   --p-oklch-44-6-0-03-256-802: oklch(44.6% 0.03 256.802);
   --p-oklch-44-6-0-043-257-281: oklch(44.6% 0.043 257.281);
   --p-oklch-44-8-0-119-151-328: oklch(44.8% 0.119 151.328);
@@ -448,8 +418,6 @@
   --p-oklch-55-5-0-163-48-998: oklch(55.5% 0.163 48.998);
   --p-oklch-55-8-0-288-302-321: oklch(55.8% 0.288 302.321);
   --p-oklch-57-7-0-245-27-325: oklch(57.7% 0.245 27.325);
-  --p-oklch-59-2-0-249-0-584: oklch(59.2% 0.249 0.584);
-  --p-oklch-59-6-0-145-163-225: oklch(59.6% 0.145 163.225);
   --p-oklch-60-6-0-25-292-717: oklch(60.6% 0.25 292.717);
   --p-oklch-60-9-0-126-221-723: oklch(60.9% 0.126 221.723);
   --p-oklch-62-3-0-214-259-815: oklch(62.3% 0.214 259.815);
@@ -463,10 +431,7 @@
   --p-oklch-70-4-0-191-22-216: oklch(70.4% 0.191 22.216);
   --p-oklch-70-5-0-213-47-604: oklch(70.5% 0.213 47.604);
   --p-oklch-72-3-0-219-149-579: oklch(72.3% 0.219 149.579);
-  --p-oklch-76-5-0-177-163-223: oklch(76.5% 0.177 163.223);
   --p-oklch-76-9-0-188-70-08: oklch(76.9% 0.188 70.08);
-  --p-oklch-79-2-0-209-151-711: oklch(79.2% 0.209 151.711);
-  --p-oklch-79-5-0-184-86-047: oklch(79.5% 0.184 86.047);
   --p-oklch-80-8-0-114-19-571: oklch(80.8% 0.114 19.571);
   --p-oklch-80-9-0-105-251-813: oklch(80.9% 0.105 251.813);
   --p-oklch-81-1-0-111-293-571: oklch(81.1% 0.111 293.571);
@@ -480,12 +445,10 @@
   --p-oklch-90-1-0-058-230-902: oklch(90.1% 0.058 230.902);
   --p-oklch-90-5-0-093-164-15: oklch(90.5% 0.093 164.15);
   --p-oklch-92-4-0-12-95-746: oklch(92.4% 0.12 95.746);
-  --p-oklch-92-5-0-084-155-995: oklch(92.5% 0.084 155.995);
   --p-oklch-92-9-0-013-255-508: oklch(92.9% 0.013 255.508);
   --p-oklch-93-2-0-032-255-585: oklch(93.2% 0.032 255.585);
   --p-oklch-93-6-0-032-17-717: oklch(93.6% 0.032 17.717);
   --p-oklch-94-6-0-033-307-174: oklch(94.6% 0.033 307.174);
-  --p-oklch-94-8-0-028-342-258: oklch(94.8% 0.028 342.258);
   --p-oklch-95-0-052-163-051: oklch(95% 0.052 163.051);
   --p-oklch-95-6-0-045-203-388: oklch(95.6% 0.045 203.388);
   --p-oklch-96-2-0-044-156-743: oklch(96.2% 0.044 156.743);
@@ -594,8 +557,6 @@
   --p-rgba-0-60-30-75: rgba(0, 60, 30, .75);
   --p-rgba-0-60-30-85: rgba(0, 60, 30, .85);
   --p-rgba-0-60-30-9: rgba(0, 60, 30, .9);
-  --p-rgba-100-116-139-0-12: rgba(100, 116, 139, 0.12);
-  --p-rgba-100-116-139-0-25: rgba(100, 116, 139, 0.25);
   --p-rgba-100-116-139-0-45: rgba(100,116,139,0.45);
   --p-rgba-109-40-217-0-08: rgba(109,40,217,0.08);
   --p-rgba-109-40-217-0-1: rgba(109,40,217,0.1);
@@ -617,7 +578,6 @@
   --p-rgba-120-53-15-15: rgba(120,53,15,.15);
   --p-rgba-120-53-15-28: rgba(120, 53, 15, .28);
   --p-rgba-120-53-15-3: rgba(120, 53, 15, .3);
-  --p-rgba-120-53-15-32: rgba(120, 53, 15, .32);
   --p-rgba-120-53-15-35: rgba(120, 53, 15, .35);
   --p-rgba-120-53-15-4: rgba(120,53,15,.4);
   --p-rgba-120-53-15-46: rgba(120, 53, 15, .46);
@@ -725,7 +685,6 @@
   --p-rgba-153-27-27-55: rgba(153, 27, 27, .55);
   --p-rgba-153-27-27-7: rgba(153, 27, 27, .7);
   --p-rgba-153-27-27-8: rgba(153,27,27,.8);
-  --p-rgba-153-27-27-9: rgba(153, 27, 27, .9);
   --p-rgba-153-27-27-95: rgba(153, 27, 27, .95);
   --p-rgba-154-52-18-58: rgba(154, 52, 18, .58);
   --p-rgba-16-185-129-0-12: rgba(16, 185, 129, 0.12);
@@ -774,7 +733,6 @@
   --p-rgba-20-83-45-55: rgba(20, 83, 45, .55);
   --p-rgba-20-83-45-9: rgba(20, 83, 45, .9);
   --p-rgba-21-128-61-55: rgba(21, 128, 61, .55);
-  --p-rgba-21-128-61-6: rgba(21, 128, 61, .6);
   --p-rgba-21-128-61-7: rgba(21, 128, 61, .7);
   --p-rgba-21-128-61-8: rgba(21, 128, 61, .8);
   --p-rgba-21-128-61-9: rgba(21, 128, 61, .9);
@@ -789,7 +747,6 @@
   --p-rgba-217-119-6-0-28: rgba(217, 119, 6, 0.28);
   --p-rgba-217-119-6-0-35: rgba(217,119,6,0.35);
   --p-rgba-217-119-6-0-45: rgba(217,119,6,0.45);
-  --p-rgba-217-119-6-0-5: rgba(217,119,6,0.5);
   --p-rgba-217-119-6-0-55: rgba(217,119,6,0.55);
   --p-rgba-217-119-6-0-6: rgba(217, 119, 6, 0.6);
   --p-rgba-217-119-6-0-7: rgba(217,119,6,0.7);
@@ -809,7 +766,6 @@
   --p-rgba-217-119-6-7: rgba(217, 119, 6, .7);
   --p-rgba-217-119-6-72: rgba(217,119,6,.72);
   --p-rgba-217-119-6-75: rgba(217, 119, 6, .75);
-  --p-rgba-217-119-6-85: rgba(217, 119, 6, .85);
   --p-rgba-219-39-119-0-18: rgba(219,39,119,0.18);
   --p-rgba-219-39-119-0-35: rgba(219,39,119,0.35);
   --p-rgba-22-163-74-0-08: rgba(22, 163, 74, 0.08);
@@ -830,8 +786,6 @@
   --p-rgba-220-38-38-0-07: rgba(220, 38, 38, 0.07);
   --p-rgba-220-38-38-0-08: rgba(220,38,38,0.08);
   --p-rgba-220-38-38-0-1: rgba(220,38,38,0.1);
-  --p-rgba-220-38-38-0-12: rgba(220,38,38,0.12);
-  --p-rgba-220-38-38-0-15: rgba(220,38,38,0.15);
   --p-rgba-220-38-38-0-2: rgba(220,38,38,0.2);
   --p-rgba-220-38-38-0-25: rgba(220,38,38,0.25);
   --p-rgba-220-38-38-0-3: rgba(220,38,38,0.3);
@@ -842,13 +796,11 @@
   --p-rgba-220-38-38-0-55: rgba(220,38,38,0.55);
   --p-rgba-220-38-38-0-6: rgba(220,38,38,0.6);
   --p-rgba-220-38-38-0-65: rgba(220,38,38,0.65);
-  --p-rgba-220-38-38-0-85: rgba(220, 38, 38, 0.85);
   --p-rgba-220-38-38-0-9: rgba(220,38,38,0.9);
   --p-rgba-220-38-38-22: rgba(220, 38, 38, .22);
   --p-rgba-220-38-38-3: rgba(220, 38, 38, .3);
   --p-rgba-220-38-38-34: rgba(220, 38, 38, .34);
   --p-rgba-220-38-38-35: rgba(220,38,38,.35);
-  --p-rgba-220-38-38-7: rgba(220, 38, 38, .7);
   --p-rgba-221-214-254-0-95: rgba(221,214,254,0.95);
   --p-rgba-225-29-72-0-35: rgba(225, 29, 72, 0.35);
   --p-rgba-236-72-153-0-75: rgba(236,72,153,0.75);
@@ -864,12 +816,9 @@
   --p-rgba-245-158-11-0-3: rgba(245, 158, 11, 0.3);
   --p-rgba-245-158-11-0-4: rgba(245, 158, 11, 0.4);
   --p-rgba-245-158-11-0-55: rgba(245,158,11,0.55);
-  --p-rgba-245-158-11-16: rgba(245, 158, 11, .16);
   --p-rgba-248-113-113-0-55: rgba(248,113,113,0.55);
   --p-rgba-248-250-252-0-9: rgba(248,250,252,0.9);
-  --p-rgba-248-250-252-0-95: rgba(248,250,252,0.95);
   --p-rgba-249-115-22-0-08: rgba(249,115,22,0.08);
-  --p-rgba-249-115-22-0-12: rgba(249,115,22,0.12);
   --p-rgba-249-115-22-0-2: rgba(249,115,22,0.2);
   --p-rgba-249-115-22-0-6: rgba(249, 115, 22, 0.6);
   --p-rgba-249-115-22-0-75: rgba(249,115,22,0.75);
@@ -885,8 +834,6 @@
   --p-rgba-249-115-22-5: rgba(249,115,22,.5);
   --p-rgba-249-115-22-55: rgba(249,115,22,.55);
   --p-rgba-249-115-22-65: rgba(249, 115, 22, .65);
-  --p-rgba-249-115-22-8: rgba(249, 115, 22, .8);
-  --p-rgba-249-115-22-85: rgba(249, 115, 22, .85);
   --p-rgba-249-115-22-9: rgba(249, 115, 22, .9);
   --p-rgba-249-115-22-95: rgba(249, 115, 22, .95);
   --p-rgba-250-204-21-0-55: rgba(250, 204, 21, 0.55);
@@ -987,7 +934,6 @@
   --p-rgba-255-255-255-45: rgba(255,255,255,.45);
   --p-rgba-255-255-255-5: rgba(255,255,255,.5);
   --p-rgba-255-255-255-55: rgba(255,255,255,.55);
-  --p-rgba-255-255-255-58: rgba(255, 255, 255, .58);
   --p-rgba-255-255-255-6: rgba(255,255,255,.6);
   --p-rgba-255-255-255-62: rgba(255, 255, 255, .62);
   --p-rgba-255-255-255-65: rgba(255, 255, 255, .65);
@@ -996,7 +942,6 @@
   --p-rgba-255-255-255-75: rgba(255,255,255,.75);
   --p-rgba-255-255-255-78: rgba(255,255,255,.78);
   --p-rgba-255-255-255-8: rgba(255,255,255,.8);
-  --p-rgba-255-255-255-82: rgba(255, 255, 255, .82);
   --p-rgba-255-255-255-85: rgba(255,255,255,.85);
   --p-rgba-255-255-255-86: rgba(255, 255, 255, .86);
   --p-rgba-255-255-255-88: rgba(255,255,255,.88);
@@ -1014,16 +959,13 @@
   --p-rgba-3-105-161-0-65: rgba(3, 105, 161, 0.65);
   --p-rgba-3-20-10-95: rgba(3, 20, 10, .95);
   --p-rgba-30-20-70-28: rgba(30, 20, 70, .28);
-  --p-rgba-30-64-175-0-35: rgba(30, 64, 175, 0.35);
   --p-rgba-34-197-94-0-08: rgba(34,197,94,0.08);
-  --p-rgba-34-197-94-0-12: rgba(34,197,94,0.12);
   --p-rgba-34-197-94-0-2: rgba(34,197,94,0.2);
   --p-rgba-34-197-94-0-4: rgba(34, 197, 94, 0.4);
   --p-rgba-34-197-94-0-6: rgba(34,197,94,0.6);
   --p-rgba-34-197-94-08: rgba(34, 197, 94, .08);
   --p-rgba-36-28-79-12: rgba(36, 28, 79, .12);
   --p-rgba-36-28-79-3: rgba(36, 28, 79, .3);
-  --p-rgba-36-28-79-4: rgba(36, 28, 79, .4);
   --p-rgba-36-33-29-0-04: rgba(36, 33, 29, 0.04);
   --p-rgba-36-33-29-0-06: rgba(36, 33, 29, 0.06);
   --p-rgba-36-33-29-0-18: rgba(36, 33, 29, 0.18);
@@ -1055,7 +997,6 @@
   --p-rgba-4-47-20-45: rgba(4, 47, 20, .45);
   --p-rgba-4-7-22-0-6: rgba(4, 7, 22, 0.6);
   --p-rgba-5-150-105-0-4: rgba(5, 150, 105, 0.4);
-  --p-rgba-5-150-105-0-5: rgba(5, 150, 105, 0.5);
   --p-rgba-5-150-105-0-75: rgba(5,150,105,0.75);
   --p-rgba-5-150-105-7: rgba(5, 150, 105, .7);
   --p-rgba-5-150-105-8: rgba(5, 150, 105, .8);
@@ -1068,7 +1009,6 @@
   --p-rgba-59-130-246-0-5: rgba(59, 130, 246, 0.5);
   --p-rgba-59-130-246-0-6: rgba(59, 130, 246, 0.6);
   --p-rgba-6-182-212-0-08: rgba(6,182,212,0.08);
-  --p-rgba-6-182-212-0-12: rgba(6,182,212,0.12);
   --p-rgba-6-182-212-0-2: rgba(6,182,212,0.2);
   --p-rgba-6-78-59-0-25: rgba(6,78,59,0.25);
   --p-rgba-6-78-59-45: rgba(6,78,59,.45);
@@ -1088,10 +1028,8 @@
   --p-rgba-71-85-105-0-25: rgba(71, 85, 105, 0.25);
   --p-rgba-71-85-105-0-35: rgba(71, 85, 105, 0.35);
   --p-rgba-71-85-105-0-4: rgba(71, 85, 105, 0.4);
-  --p-rgba-71-85-105-0-45: rgba(71, 85, 105, 0.45);
   --p-rgba-71-85-105-0-5: rgba(71,85,105,0.5);
   --p-rgba-76-29-149-0-3: rgba(76, 29, 149, 0.3);
-  --p-rgba-76-29-149-0-35: rgba(76, 29, 149, 0.35);
   --p-rgba-76-29-149-0-45: rgba(76, 29, 149, 0.45);
   --p-rgba-76-29-149-1: rgba(76,29,149,1);
   --p-rgba-76-29-149-26: rgba(76,29,149,.26);
@@ -1105,11 +1043,9 @@
   --p-rgba-90-10-10-55: rgba(90, 10, 10, .55);
   --p-rgba-90-10-10-6: rgba(90, 10, 10, .6);
   --p-rgba-90-10-10-75: rgba(90, 10, 10, .75);
-  --p-rgba-90-10-10-85: rgba(90, 10, 10, .85);
   --p-rgba-90-10-10-9: rgba(90, 10, 10, .9);
   --p-rgba-90-40-0-45: rgba(90,40,0,.45);
   --p-rgba-90-40-0-5: rgba(90,40,0,.5);
-  --p-rgba-90-40-0-55: rgba(90, 40, 0, .55);
   --p-rgba-91-33-182-0-8: rgba(91,33,182,0.8);
   --p-rgba-91-33-182-55: rgba(91, 33, 182, .55);
   --p-rgba-91-33-182-6: rgba(91,33,182,.6);
@@ -1376,11 +1312,8 @@
   --sys-fs-14: 14px;
   --sys-fs-15: 15px;
   --sys-fs-16: 16px;
-  --sys-fs-18: 18px;
   --sys-fs-20: 20px;
   --sys-fs-24: 24px;
-  --sys-fs-28: 28px;
-  --sys-fs-32: 32px;
 
   --sys-fw-regular: 400;
   --sys-fw-medium: 500;
@@ -1388,10 +1321,7 @@
   --sys-fw-bold: 700;
   --sys-fw-black: 800;
 
-  --sys-lh-tight: 1.2;
   --sys-lh-snug: 1.35;
-  --sys-lh-normal: 1.5;
-  --sys-lh-relaxed: 1.7;
 
   /* ——— 7) المسافات (مقياس واحد 4px) ——— */
   --sys-s-1: 4px;
@@ -1400,9 +1330,7 @@
   --sys-s-4: 16px;
   --sys-s-5: 20px;
   --sys-s-6: 24px;
-  --sys-s-7: 28px;
   --sys-s-8: 32px;
-  --sys-s-10: 40px;
   --sys-s-12: 48px;
   --sys-s-16: 64px;
 
@@ -1426,50 +1354,21 @@
   --sys-dur-3: 240ms;
   --sys-dur-4: 320ms;
   --sys-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --sys-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --sys-transition: all var(--sys-dur-2) var(--sys-ease);
 
   /* ——— 11) مقاسات التحكم (كل الأزرار والحقول) ——— */
-  --sys-h-sm: 34px;
   --sys-h-md: 44px;
-  --sys-h-lg: 52px;
-  --sys-h-header: 44px;
-  --sys-pad-x-sm: 12px;
-  --sys-pad-x-md: 16px;
-  --sys-pad-x-lg: 22px;
-  --sys-icon-sm: 16px;
-  --sys-icon-md: 18px;
-  --sys-icon-lg: 20px;
   --sys-field-border: 1.5px;
 
   /* ——— 12) التخطيط ——— */
-  --sys-shell-gap: 20px;
-  --sys-card-pad: 20px;
   --sys-card-gap: 16px;
-  --sys-row-h: 48px;
-  --sys-z-base: 1;
-  --sys-z-sticky: 20;
-  --sys-z-popup: 60;
-  --sys-z-modal: 80;
-  --sys-z-toast: 100;
 }
 
 /* ============================================================
    دلالات المكوّنات — أي مكوّن بيقرأ من هنا، مفيش قيمة محلية
    ============================================================ */
 :root {
-  --ui-btn-radius: var(--sys-r-md);
-  --ui-btn-h: var(--sys-h-md);
-  --ui-field-radius: var(--sys-r-md);
-  --ui-field-h: var(--sys-h-md);
-  --ui-card-radius: var(--sys-r-lg);
-  --ui-card-shadow: var(--sys-shadow-1);
-  --ui-card-border: var(--sys-border);
-  --ui-popup-radius: var(--sys-r-xl);
   --ui-popup-shadow: var(--sys-shadow-pop);
   --ui-chip-radius: var(--sys-r-pill);
-  --ui-table-radius: var(--sys-r-lg);
-  --ui-focus-ring: 0 0 0 3px var(--sys-brand-ring);
 }
 
 /* ── src/design/system/ui-parts.css ─────────────────────────────────────────────── */
@@ -1818,7 +1717,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-t-0p12: 0.12s;
   --ds-t-4: 4s;
   --ds-t-2: 2s;
-  --ds-t-3: 3s;
   --ds-t-0p6: 0.6s;
   --ds-t-3p4: 3.4s;
   --ds-t-1p5: 1.5s;
@@ -1866,7 +1764,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-fx-transform-025: transform var(--ds-t-0p25) ease;
   --ds-fx-bg-quick: background var(--ds-t-0p2) ease;
   --ds-fx-quick-bg: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, background var(--ds-t-0p2) ease;
-  --ds-fx-edge: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
   --ds-fx-opacity: opacity var(--transition-fast);
   --ds-fx-color: color var(--ds-t-0p25) ease;
   --ds-fx-transform-shadow: transform var(--ds-t-0p25) ease, box-shadow var(--ds-t-0p25) ease, border-color var(--ds-t-0p25) ease;
@@ -1942,7 +1839,7 @@ html body .card:not(#_):not(#__):not(#___) {
   /* اسكرول القوائم المنسدلة — لون مختلف عن خلفية القائمة عشان يبان بوضوح.
      المقبض أبيض والقناة داكنة شفافة، فالتباين يشتغل على القوائم الفاتحة
      والملوّنة بالتساوي. مصدر واحد لكلSelect / UnitSelect / ActionMenu. */
-  --ds-popup-scroll-size: 0.625rem;                                      /* 10px */
+                                        /* 10px */
   --ds-popup-scroll-thumb: var(--p-ffffff);
   --ds-popup-scroll-thumb-hover: var(--p-dbe4f0);
   --ds-popup-scroll-track: var(--p-rgba-15-23-42-0-34);
@@ -1980,7 +1877,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-number-font: var(--font-number);
   /* وزن واحد لكل الأرقام الظاهرة في كل البرنامج — القيمة الفعلية من
      numbers.css، والتوكن المعتمد هنا للقراءة في كل الطبقات. */
-  --ds-number-weight: var(--weight-number);
   /* ظلال الشارة بقى على العنصر himself، مش :root، عشان --bu-c */
   --ds-fx-badge: transform var(--ds-duration-fast) ease-out, box-shadow var(--ds-duration-fast) ease-out, border-color var(--ds-duration-fast) ease-out;
 
@@ -2031,7 +1927,6 @@ html body .card:not(#_):not(#__):not(#___) {
   /* بطاقة إحصائية موحّدة — المقاسات من مصدر واحد، والتأثيرات في motion.css */
   --ds-stat-min-height: 96px;
   --ds-stat-padding: 0.7rem 0.85rem;
-  --ds-stat-gap: calc(0.55rem * var(--density));
   --ds-stat-radius: calc(1rem * var(--ds-radius-scale, 1));
   --ds-stat-icon-size: 1.95rem;
   --ds-stat-value-font: clamp(1.15rem, 1.6vw, 1.45rem);
@@ -2054,7 +1949,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-pkg-icon-3d-shadow: inset 0 1px 0 var(--ds-white-a45), inset 0 -2px 3px -2px color-mix(in srgb, var(--sc) 55%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--sc) 62%, transparent);
   --ds-pkg-icon-3d-shadow-hover: inset 0 1px 0 var(--ds-white-a45), 0 7px 12px -5px color-mix(in srgb, var(--sc) 75%, transparent);
   --ds-pkg-entity-ph-ink: color-mix(in srgb, var(--sc) 92%, var(--ds-ink-strong));
-  --ds-pkg-entity-ph-border: 2px dashed color-mix(in srgb, var(--sc) 58%, var(--ds-border-soft));
   --ds-pkg-kpi-border: 1.5px solid color-mix(in srgb, var(--sc) 30%, var(--ds-border-soft));
   --ds-pkg-kpi-border-strong: 1.5px solid color-mix(in srgb, var(--sc) 55%, var(--ds-border-soft));
   --ds-pkg-kpi-inner-shadow: inset 0 1px 0 var(--ds-white-a45);
@@ -2334,8 +2228,6 @@ html body .card:not(#_):not(#__):not(#___) {
 /* ثيم الوضع النهاري — نُقلت قيمه من globals/01-theme-tokens.css إلى المصدر المركزي. */
 :root {
   --ds-theme-badge-fallback: var(--p-b45309);
-  --ds-theme-badge-border: 1.5px solid var(--p-rgba-255-255-255-0-95);
-  --ds-theme-badge-shadow: inset 0 calc(1px * var(--ds-glow-scale, 1)) 0 var(--p-rgba-255-255-255-0-45), 0 calc(2px * var(--ds-glow-scale, 1)) calc(6px * var(--ds-glow-scale, 1)) calc(-2px * var(--ds-glow-scale, 1)) var(--p-rgba-0-0-0-0-15);
   --ds-theme-primary: var(--p-6d28d9);
   --ds-theme-primary-light: var(--p-8b5cf6);
   --ds-theme-primary-dark: var(--p-5b21b6);
@@ -2402,7 +2294,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-theme-shadow-md: 0 8px 16px -4px var(--p-rgba-0-0-0-0-1), 0 4px 6px -4px var(--p-rgba-0-0-0-0-05);
   --ds-theme-shadow-lg: 0 16px 32px -8px var(--p-rgba-0-0-0-0-12), 0 8px 16px -8px var(--p-rgba-0-0-0-0-08);
   --ds-theme-shadow-xl: 0 24px 48px -12px var(--p-rgba-0-0-0-0-15), 0 12px 24px -8px var(--p-rgba-0-0-0-0-1);
-  --ds-theme-shadow-2xl: 0 32px 64px -16px var(--p-rgba-0-0-0-0-2);
 }
 
 /* أحجام المكونات المشتركة (أزرار/حقول/أيقونات/شارات) */
@@ -2456,7 +2347,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-chip-radius: var(--ds-badge-radius);
   --ds-chip-font-size: var(--ds-badge-font-size);
   --ds-chip-line-height: var(--ds-badge-line-height);
-  --ds-chip-height: calc(30px * var(--ds-badge-size-scale, 1));
   --ds-chip-gap: var(--gap-r35);
 }
 
@@ -2794,6 +2684,5 @@ html body .card:not(#_):not(#__):not(#___) {
 :root {
   --ds-shadow-ring-current: 0 0 0 3px color-mix(in srgb, currentColor 18%, var(--ds-color-transparent));
   --ds-shadow-spread-inset: 0 0 0 60px var(--ds-color-transparent) inset;
-  --ds-shadow-lift-sm: 0 0 4px 8px -2px var(--p-rgba-15-23-42-0-18);
   --ds-shadow-icon-lift: 0 4px 8px -2px var(--p-rgba-15-23-42-0-18);
 }
