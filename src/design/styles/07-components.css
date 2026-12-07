@@ -3146,12 +3146,19 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
    المقاسات من --ds-stat-* والتأثيرات ثلاثية الأبعاد من --ds-pkg-icon-3d-*
    في tokens.css؛ حالات المرور/الوقوف في motion.css. */
 .bravo-stat-card {
-  min-height: var(--ds-stat-min-height);
-  padding: var(--ds-stat-padding);
-  gap: var(--ds-stat-gap);
-  justify-content: space-between;
-  border: var(--ds-shape-border-width) solid var(--sc);
+  /* الشكل الموحّد لكل كروت الإحصاء: مكدّس ممركز (أيقونة ← رقم ← تسمية) */
+  min-height: calc(var(--ds-stat-min-height) + 24px);
+  padding: 1.05rem 0.9rem 1rem;
+  gap: 0.6rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--sc-cn-solid, var(--sc));
+  background-image: none;
+  border: 1px solid color-mix(in srgb, var(--sc) 55%, var(--ds-color-white));
   border-radius: var(--ds-stat-radius);
+  color: var(--ds-color-white);
 }
 
 .bravo-stat-card-icon {
@@ -3162,30 +3169,32 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ds-stat-icon-size);
-  height: var(--ds-stat-icon-size);
-  border: var(--ds-pkg-icon-3d-border);
-  border-radius: var(--ds-pkg-icon-3d-radius);
-  background: var(--icon-bg, var(--ds-pkg-icon-3d-bg));
-  color: var(--icon-color, var(--ds-pkg-icon-3d-ink));
+  width: calc(var(--ds-stat-icon-size) * 1.15);
+  height: calc(var(--ds-stat-icon-size) * 1.15);
+  margin-inline: auto;
+  border: 1px solid color-mix(in srgb, var(--ds-color-white) 38%, var(--ds-color-transparent));
+  border-radius: calc(var(--ds-pkg-icon-3d-radius) * 1.15);
+  background: var(--icon-bg, color-mix(in srgb, var(--ds-color-white) 18%, var(--ds-color-transparent)));
+  color: var(--icon-color, var(--ds-color-white));
   box-shadow: var(--ds-pkg-icon-3d-shadow);
 }
 .bravo-stat-card-icon svg {
-  width: 55%;
-  height: 55%;
-  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent)));
+  width: 52%;
+  height: 52%;
+  color: var(--icon-color, var(--ds-color-white));
+  filter: none;
 }
 
-/* ترتيب القراءة في RTL: الرقم أولًا ثم الاسم ثم الوصف، والأيقونة في أقصى اليسار */
+/* جسم البطاقة: مكدّس ممركز (الرقم ثم التسمية ثم الوصف) */
 .bravo-stat-card-body {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sp-1);
-  text-align: start;
-  flex: 1 1 auto;
+  text-align: center;
+  flex: 0 1 auto;
   min-width: 0;
 }
 .bravo-stat-card-value {

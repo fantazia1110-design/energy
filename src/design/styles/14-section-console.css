@@ -93,42 +93,13 @@ html[data-section-theming='on'] #bravo-workspace {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   3) الإحصائيات: تفضل بلون القسم في كل الحالات (نص أبيض دائمًا)
+   3) الإحصائيات: الشكل والحركة في 05-motion + 07-components (مصدر واحد)
+      هنا بس ضمان إن النص أبيض مهما جاء من قواعد أقدم.
    ───────────────────────────────────────────────────────────── */
-.bravo-stat-card,
-.bravo-stat-card:hover,
-.bravo-stat-card:focus-visible,
-.bravo-stat-card:active {
-  background: var(--sc-cn-solid) !important;
-  color: var(--sc-cn-ink) !important;
-  border-color: var(--sc-cn-line-strong) !important;
-}
-
-/* النص داخل البطاقة أبيض صافٍ في كل الحالات (مش ٩٢٪ ولا لون القسم) */
 .bravo-stat-card-value,
 .bravo-stat-card-heading,
 .bravo-stat-card-subtitle {
-  color: var(--sc-cn-ink) !important;
-}
-
-.bravo-stat-card:hover .bravo-stat-card-value,
-.bravo-stat-card:hover .bravo-stat-card-heading,
-.bravo-stat-card:hover .bravo-stat-card-subtitle,
-.bravo-stat-card:hover .bravo-stat-card-trend,
-.bravo-stat-card:hover .bravo-stat-card-trend * {
-  color: var(--sc-cn-ink) !important;
-}
-
-.bravo-stat-card-icon,
-.bravo-stat-card:hover .bravo-stat-card-icon {
-  background: color-mix(in srgb, var(--ds-color-white) 92%, var(--ds-color-transparent)) !important;
-  color: var(--sc-cn) !important;
-  border-color: color-mix(in srgb, var(--ds-color-white) 45%, var(--ds-color-transparent)) !important;
-}
-
-.bravo-stat-card-icon svg,
-.bravo-stat-card:hover .bravo-stat-card-icon svg {
-  color: var(--sc-cn) !important;
+  color: var(--ds-color-white) !important;
 }
 
 /* ─────────────────────────────────────────────────────────────

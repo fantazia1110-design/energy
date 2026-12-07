@@ -98,60 +98,141 @@ html body .hdr-action-btn.hdr-action-btn--compact {
 }
 
 /* ——— StatCard (Card.tsx) ———
-   ألوان كل كارت تصل كمتغيرات CSS من الجذّ (--sc / --sc-light /
-   --icon-bg / --icon-color). الحركة والمرور هنا فقط، بلا useState.
-   توهّج المرور مشتق من --sc عبر color-mix، فيعمل مع الألوان الثابتة
-   ومع متغيرات بالِتة البرنامج على حد سواء. */
+   تصميم واحد لكل بطاقات الإحصاء في البرنامج: محتوى **ممركز رأسيًا**
+   (أيقونة فوق ← رقم كبير ← تسمية)، وخلفية مسطّحة بلون القسم.
+   الألوان كلها من --sc / --sc-cn، والحركة من توكنات --ds-* فقط،
+   فتتصرّف بنفس الشكل في كل الشاشات وتتوقف مع data-reduce. */
 .bravo-stat-card {
-  /* خلفية مسطحة بلون القسم — بدون أي تدرج أبيض أو لمعة (طلب صاحب المشروع) */
-  background: var(--sc);
-  box-shadow: 0 8px 18px -6px var(--sc);
-  color: var(--ds-color-white);
+  /* الشكل البنيوي في 07-components — هنا الحركة والظل فقط */
+  box-shadow:
+    0 10px 24px -18px color-mix(in srgb, var(--sc) 70%, var(--ds-color-transparent)),
+    0 2px 6px -4px color-mix(in srgb, var(--sc) 45%, var(--ds-color-transparent));
   transform: translateY(0);
-  transition: var(--ds-fx-surface);
+  transition:
+    transform var(--ds-transition-normal) cubic-bezier(0.22, 0.8, 0.28, 1),
+    box-shadow var(--ds-transition-normal) ease,
+    border-color var(--ds-transition-normal) ease,
+    filter var(--ds-transition-normal) ease;
   will-change: transform, box-shadow;
 }
+
 .bravo-stat-card:hover {
-  background: var(--ds-color-white);
-  box-shadow: 0 14px 28px -6px color-mix(in srgb, var(--sc) 40%, var(--ds-color-transparent));
-  color: var(--sc);
-  transform: var(--ds-hover-lift);
+  transform: translateY(calc(-5px * var(--ds-hover-lift-scale, 1)));
+  box-shadow:
+    0 22px 38px -22px color-mix(in srgb, var(--sc) 85%, var(--ds-color-transparent)),
+    0 6px 14px -8px color-mix(in srgb, var(--sc) 55%, var(--ds-color-transparent));
+  border-color: color-mix(in srgb, var(--sc) 30%, var(--ds-color-white));
+  filter: saturate(1.06);
+}
+
+.bravo-stat-card:active {
+  transform: translateY(-1px) scale(0.995);
 }
 
 .bravo-stat-card-icon {
+  order: -1;
   transform: scale(1) rotate(0deg);
-  filter: none;
-  transition: transform var(--ds-transition-normal), filter var(--ds-transition-normal),
-    background-color var(--ds-transition-normal), color var(--ds-transition-normal),
-    box-shadow var(--ds-transition-normal), border-color var(--ds-transition-normal);
+  transition:
+    transform var(--ds-transition-normal) cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow var(--ds-transition-normal) ease,
+    background-color var(--ds-transition-normal) ease,
+    border-color var(--ds-transition-normal) ease;
   will-change: transform;
 }
+
 .bravo-stat-card:hover .bravo-stat-card-icon {
-  border-color: color-mix(in srgb, var(--sc) 58%, var(--ds-color-white));
-  box-shadow: var(--ds-pkg-icon-3d-shadow-hover);
-  color: var(--icon-color, var(--ds-pkg-icon-3d-ink));
-  transform: scale(1.05);
-  filter: none;
+  transform: scale(1.12) rotate(-6deg);
+  box-shadow: 0 10px 18px -12px color-mix(in srgb, var(--ds-ink-strong) 60%, var(--ds-color-transparent));
+}
+
+/* لمعة موحّدة تعبر البطاقة عند المرور — نفس الإحساس في كل الشاشات */
+.bravo-stat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    var(--ds-color-transparent) 38%,
+    color-mix(in srgb, var(--ds-color-white) 22%, var(--ds-color-transparent)) 50%,
+    var(--ds-color-transparent) 62%
+  );
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--ds-transition-slow, 700ms) ease, opacity var(--ds-transition-fast, 200ms) ease;
+  z-index: 1;
+}
+
+.bravo-stat-card:hover::after {
+  transform: translateX(130%);
+  opacity: 1;
 }
 
 .bravo-stat-card-value {
   color: var(--ds-color-white);
-  transition: color var(--ds-transition-normal);
+  transition: transform var(--ds-transition-normal) ease;
 }
-.bravo-stat-card:hover .bravo-stat-card-value { color: var(--sc); }
+
+.bravo-stat-card:hover .bravo-stat-card-value {
+  color: var(--ds-color-white);
+  transform: scale(1.04);
+}
 
 .bravo-stat-card-heading {
-  color: var(--mot-rgba-255-255-255-0-92);
-  transition: color var(--ds-transition-normal);
+  color: var(--ds-color-white);
+  opacity: 0.95;
+  transition: opacity var(--ds-transition-normal) ease;
 }
-.bravo-stat-card:hover .bravo-stat-card-heading { color: var(--mot-c-475569); }
+
+.bravo-stat-card:hover .bravo-stat-card-heading {
+  color: var(--ds-color-white);
+  opacity: 1;
+}
 
 .bravo-stat-card-subtitle--text {
-  color: var(--mot-rgba-255-255-255-0-95);
-  transition: color var(--ds-transition-normal);
+  color: var(--ds-color-white);
+  opacity: 0.85;
+  transition: opacity var(--ds-transition-normal) ease;
 }
+
 .bravo-stat-card:hover .bravo-stat-card-subtitle--text {
-  color: var(--mot-c-334155);
+  color: var(--ds-color-white);
+  opacity: 0.95;
+}
+
+/* الحركة تتوقف بالكامل عند تقليل الحركة — سلوك واحد لكل الكروت */
+@media (prefers-reduced-motion: reduce) {
+  .bravo-stat-card,
+  .bravo-stat-card:hover,
+  .bravo-stat-card:active,
+  .bravo-stat-card-icon,
+  .bravo-stat-card:hover .bravo-stat-card-icon,
+  .bravo-stat-card-value,
+  .bravo-stat-card:hover .bravo-stat-card-value {
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .bravo-stat-card::after,
+  .bravo-stat-card:hover::after {
+    display: none !important;
+  }
+}
+
+/* نفس السلوك مع مفتاح «تقليل الحركة» داخل البرنامج */
+html[data-reduce='on'] .bravo-stat-card,
+html[data-reduce='on'] .bravo-stat-card:hover,
+html[data-reduce='on'] .bravo-stat-card-icon,
+html[data-reduce='on'] .bravo-stat-card:hover .bravo-stat-card-icon,
+html[data-reduce='on'] .bravo-stat-card-value,
+html[data-reduce='on'] .bravo-stat-card:hover .bravo-stat-card-value {
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-reduce='on'] .bravo-stat-card::after,
+html[data-reduce='on'] .bravo-stat-card:hover::after {
+  display: none !important;
 }
 
 .bravo-stat-card-trend {
