@@ -114,8 +114,13 @@ interface StatCardProps {
   delay?: number;
   index?: number;
   className?: string;
-  color: string;
-  colorLight: string;
+  /**
+   * @deprecated لون الكارت بقى لون القسم نفسه (`--sc`) — القيم دي بتتجاهَل.
+   * سايبينها في الواجهة عشان كل مستهلكي المكوّن ما يتكسروش.
+   */
+  color?: string;
+  /** @deprecated نفس السبب — الكارت بياخد `--sc-light` من القسم. */
+  colorLight?: string;
   /** أيقونة الكارت بمربع متدرّج بدل الأبيض */
   gradientIcon?: boolean;
 }
@@ -130,8 +135,6 @@ export function StatCard({
   delay = 0,
   index = 0,
   className = '',
-  color = P['7c3aed'],
-  colorLight = P['8b5cf6'],
   gradientIcon = false,
 }: StatCardProps) {
   const valueRef = useRef<HTMLParagraphElement>(null);
@@ -141,13 +144,14 @@ export function StatCard({
    توهّج المرور مشتق من --sc نفسه عبر color-mix، فيصلح مع ألوان البالتة. */
   /* الأيقونة العادية تاخد شكلها ثلاثي الأبعاد من التوكنات المركزية؛
      gradientIcon فقط هو اللي يطلب تدرّجاً خاصاً فيبعت متغيراته هنا. */
+  /* قرار صاحب المشروع: كل بطاقات الإحصاء بلون القسم الواحد — لا ألوان ثابتة
+     لكل كارت (كانت بتطلع أحمر/برتقالي/أخضر/أزرق فالتباين بين الشاشات).
+     بنسيب `--sc` يورّث من الصفحة (AppShell بيكتب لون القسم على <html>)،
+     وأي لون بيتسلّم من المستهلك بيتجاهَل. */
   const statVars = {
-    /* "var(--sc)" كقيمة لـ --sc على نفس العنصر دورة مرجعية بتفرّغ الكارت؛ بنسيبه يورّث من الصفحة */
-    ...(color === 'var(--sc)' ? {} : { '--sc': color }),
-    ...(colorLight === 'var(--sc-light)' ? {} : { '--sc-light': colorLight === 'var(--sc)' ? 'var(--sc)' : colorLight }),
     ...(gradientIcon
       ? {
-          '--icon-bg': `linear-gradient(145deg, ${colorLight}, ${color})`,
+          '--icon-bg': 'var(--sc)',
           '--icon-color': 'var(--ds-color-white)',
         }
       : {}),

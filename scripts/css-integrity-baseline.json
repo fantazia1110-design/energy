@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T02:07:55.905Z",
+ "generatedAt": "2026-12-07T02:23:18.123Z",
  "brokenVars": [],
  "conflicts": [],
  "duplicateSelectors": [
@@ -55,6 +55,7 @@
   ".sidebar .nav-row-pair > .nav-caret",
   ".sidebar .nav-row-pair > .nav-caret:hover",
   ".sidebar .nav-row-pair > .nav-caret.is-open",
+  ".form-tab",
   "[data-section=\"formula-lab\"] .lab-wizard-stepper",
   "[data-section=\"formula-lab\"] .lab-wizard-stepper::before",
   "[data-section=\"formula-lab\"] .lab-wizard-count",
@@ -92,9 +93,12 @@
   "html body .btn:not(#_):not(#__)",
   "html body :is(.btn-sm, .table td .btn):not(#_):not(#__)"
  ],
- "importantTotal": 5044,
+ "importantTotal": 5066,
  "specificityTotal": 444,
  "duplicateRootDefs": [],
- "conflictingSelectorProps": [],
+ "conflictingSelectorProps": [
+  ".form-tab :: background",
+  ".form-tab :: color"
+ ],
  "emptyRules": 0
 }

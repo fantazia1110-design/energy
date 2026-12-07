@@ -3,7 +3,7 @@
   "files": 15,
   "definitions": 6248,
   "rawColorLiterals": 1333,
-  "importantDeclarations": 5098,
+  "importantDeclarations": 5120,
   "perFile": {
     "src/design/styles/01-tokens.css": 1287,
     "src/design/styles/11-final-unification.css": 3,

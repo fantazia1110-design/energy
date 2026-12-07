@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-07T02:07:53.855Z",
+  "generatedAt": "2026-12-07T02:23:16.104Z",
   "totals": {
     "radius-percent": 3,
     "radius-px": 11,
     "font-literal": 54,
     "safe-area": 0,
     "color-white": 7,
-    "color-transparent": 100,
+    "color-transparent": 98,
     "shadow-literal": 2,
     "color-literal": 43,
     "tsx-inline-style": 0
@@ -33,9 +33,6 @@
       "color-transparent": 91,
       "shadow-literal": 2,
       "color-literal": 43
-    },
-    "src/design/styles/14-section-console.css": {
-      "color-transparent": 2
     }
   }
 }
