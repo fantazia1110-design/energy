@@ -8,6 +8,12 @@
  * كذلك تُستبعد مفردات التصميم العامة (`card`, `btn`, `input`, `modal-overlay`, …)
  * بتحديد أقصى تكرار لها عبر المشروع.
  *
+ * وأصناف نظام التحكم `cc-*` المعرَّفة في الطبقة القانونية
+ * `src/design/styles/13-control-system.css` ليست بصمات استنساخ: هي مكوّنات
+ * تصميم مشتركة (بطاقة/صف/شريحة/ملاحظة) بيستخدمها كل لوحات مركز التحكم عن قصد.
+ * بنستبعدها من البصمة بنفس منطق استبعاد `design/blocks` و`design/primitives`
+ * — استبعاد طبقة تصميم، مش إخفاء ازدواج.
+ *
  * - `--json`: اطبع المجموعات الحالية (لتوليد خط الأساس).
  * - الافتراضي: قارن بـ scripts/tests/duplicates-baseline.json وافشل فقط عند:
  *     (1) زوج جديد لم يكن موجودًا، أو (2) زوج نمت بصمته (ازداد تشابهه).
@@ -48,10 +54,23 @@ const UTILITY_PREFIXES = [
   'caret-', 'accent-', 'appearance-', 'fill-', 'stroke-',
 ];
 
+/**
+ * الطبقة القانونية لنظام التحكم: أي صنف معرَّف هنا مكوّن تصميم مشترك،
+ * فوجوده في ملفين معناه «اتنين استخدموا نفس المكوّن» لا «اتنسخا».
+ */
+const CONTROL_LAYER = path.join(ROOT, 'src', 'design', 'styles', '13-control-system.css');
+const controlClasses = new Set();
+if (fs.existsSync(CONTROL_LAYER)) {
+  const css = fs.readFileSync(CONTROL_LAYER, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
+  for (const m of css.matchAll(/\.([a-z][a-z0-9-]{2,})\b(?=[^;{}]*\{)/g)) controlClasses.add(m[1]);
+}
+
 function isBespoke(token) {
   // شريط المتغيّرات (hover:, md:, dark: …) لا يغيّر كون الصنف أداةً أم لا.
   const bare = token.replace(/^(?:[a-z]+(?:-[a-z]+)*):/g, '');
-  return !UTILITY_PREFIXES.some((p) => bare.startsWith(p));
+  if (UTILITY_PREFIXES.some((p) => bare.startsWith(p))) return false;
+  if (controlClasses.has(bare)) return false;
+  return true;
 }
 
 function walk(dir, out = []) {
