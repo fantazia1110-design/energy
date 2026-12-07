@@ -42,12 +42,13 @@ const BUTTON_FIELDS: { key: keyof ButtonScale; label: string; min: number; max: 
 ];
 
 /**
- * صفحة التحكم في الشكل.
- * الشاشة الأساسية بسيطة: ثلاث بطاقات فقط (ثيم، لون أساسي، أربع تحكمات: خط وتباعد واستدارة وحركة)،
- * وكل التحكمات التفصيلية جوه «خيارات متقدمة» مقفولة افتراضيًا.
- * المحرك ورا الواجهة ما اتغيّرش: نفس التوكنات ونفس دوال الحفظ.
+ * لوحة التصميم الكاملة — اتنقلت من `components/settings/DesignSection.tsx` في المرحلة ٥.
+ * ---------------------------------------------------------------------------
+ * كانت الصفحة **مش مستوردة في أي مكان** (وظائفها ماكانتش متاحة للمستخدم)، ومعاها
+ * 10 أقسام فرعية (أزرار/جداول/شارات/نوافذ/هوفر/توهج/قوائم/أشكال/تحكم كامل/مصدر اللون).
+ * اتنقلت زي ما هي لمركز التحكم المركزي: نفس التوكنات، نفس دوال الحفظ، صفر تغيير سلوك.
  */
-export function DesignSection() {
+export function DesignAppearancePanel() {
   const { themes, activeId, active, setActive, updateActive } = useDesign();
   const [scale, setScale] = useState<ButtonScale>(DEFAULT_BUTTON_SCALE);
   const [saved, setSaved] = useState<ButtonScale>(DEFAULT_BUTTON_SCALE);
@@ -281,4 +282,4 @@ export function DesignSection() {
   );
 }
 
-export default DesignSection;
+export default DesignAppearancePanel;

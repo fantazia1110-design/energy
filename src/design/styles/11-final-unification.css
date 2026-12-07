@@ -274,7 +274,6 @@ html body .bravo-data-table thead th:not(#_):not(#__):not(#___) {
   font-weight: 800 !important;
 }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__) {
-  height: 52px;
   padding-block: 8px !important;
   font-weight: 600;
   border-bottom: 1px solid var(--border, var(--p-e2e9f3)) !important;
@@ -363,20 +362,7 @@ html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,spa
    لا يمس أزرار الهيدر ولا النماذج (.form-actions) ولا أزرار الحفظ.
    ============================================================ */
 html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____), html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____) {
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.15rem !important;
-  width: 52px !important;
-  min-width: 52px !important;
-  height: 52px !important;
-  min-height: 52px !important;
   aspect-ratio: 1 / 1;
-  padding: 0.25rem 0.1rem !important;
-  border-radius: var(--btn-radius) !important;
-  font-size: 0.72rem !important;
-  font-weight: 800 !important;
-  line-height: 1.1 !important;
 }
 html body .form-actions .rm-action-btn:not(#_):not(#__):not(#___):not(#____) {
   min-height: var(--btn-h-lg) !important;

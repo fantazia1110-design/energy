@@ -17,6 +17,7 @@ import { SectionIcon } from '@/design/control/icons';
 import { SettingRow } from '@/design/control/controls';
 import SectionsDirectory from '@/design/control/SectionsDirectory';
 import { ColorSourceSection } from '@/components/settings/ColorSourceSection';
+import DesignAppearancePanel from '@/design/control/DesignAppearancePanel';
 import FontStudio from '@/design/control/FontStudio';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import FxStudio from './FxStudio';
@@ -212,6 +213,11 @@ export default function ControlCenter() {
                     <span className="cc-chip">كل لون في البرنامج من هنا</span>
                   </div>
                   <ColorSourceSection />
+                  <div className="cc-section-head">
+                    <h3>لوحة التصميم الكاملة</h3>
+                    <span className="cc-chip">ثيم · لون أساسي · خط · تباعد · استدارة · حركة · أدوات متقدمة</span>
+                  </div>
+                  <DesignAppearancePanel />
                 </>
               ) : null}
             </section>

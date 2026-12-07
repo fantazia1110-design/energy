@@ -1535,7 +1535,7 @@ html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
 html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
-  display: inline-flex !important; align-items: center !important; padding-block: 3px !important;
+  display: inline-flex !important; align-items: center !important;
 }
 html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   height: calc(var(--hdr-control-h) - 8px) !important; min-height: calc(var(--hdr-control-h) - 8px) !important;

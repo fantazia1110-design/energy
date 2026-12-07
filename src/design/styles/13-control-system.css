@@ -1364,7 +1364,6 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
   justify-content: space-between;
   padding: 0.9rem 1.1rem;
   border-radius: 1rem;
-  color: var(--p-f8fafc);
   background: var(--ds-theme-surface);
   background-image: none;
   color: var(--ds-theme-text-primary);
