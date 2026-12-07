@@ -100,7 +100,7 @@ const importance = [];
     }
   }
 }
-console.log(`أزواج !important مترابطة (نفس الخاصية/السياق، محدّدان بيسطّروا نفس العناصر): ${importance.length}`);
+if (JSON_OUT) console.log(`(تشخيص) أزواج !important مترابطة: ${importance.length}`);
 if (JSON_OUT) writeFileSync('/tmp/importance-pairs.json', JSON.stringify(importance, null, 1));
 
 const count = (k) => entries.filter((e) => e.kind === k).length;
