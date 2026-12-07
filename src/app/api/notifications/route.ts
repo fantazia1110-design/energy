@@ -7,7 +7,7 @@ import { getLocalizedName } from '@/lib/localization';
 
 export const dynamic = 'force-dynamic';
 
-export interface BellNotification {
+interface BellNotification {
   id: string;
   kind: 'low_stock' | 'overdue_debt';
   title: string;

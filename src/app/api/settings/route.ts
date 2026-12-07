@@ -8,6 +8,14 @@ export const dynamic = 'force-dynamic';
 
 // قراءة الإعدادات (key/value) — تُستخدم لافتراضي الضريبة وغيره
 export async function GET(request: NextRequest) {
+  /**
+   * بدون `DATABASE_URL` مفيش مصدر للإعدادات أصلًا (سيرفر مش متظبّط/معاينة) — نرجّع
+   * قراءة فاضية بنجاح بدل 500 + سطر خطأ في اللوج مع كل صفحة. أي فشل **داخل**
+   * قاعدة بيانات موجودة يفضل 500 زي ما هو (مش بنخفي أعطال حقيقية).
+   */
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ success: true, data: [], values: {}, database: false });
+  }
   try {
     const params = request.nextUrl.searchParams;
     const key = params.get('key')?.trim();

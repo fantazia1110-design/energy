@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { books } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { canManageAcademy, MANAGE_FORBIDDEN, fail, UUID_RE } from '@/lib/academy-api';
-import { parseBookBody } from '../route';
+import { parseBookBody } from '@/lib/academy-api';
 
 export const dynamic = 'force-dynamic';
 type Ctx = { params: Promise<{ id: string }> };

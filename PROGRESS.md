@@ -656,3 +656,29 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 **التحقق**: `tsc` 0 · `eslint` على الملف نظيف · `design:guard` + `--strict`
 **0 findings** · `/detergents/settings?section={users,roles,accounting-mode,notifications}`
 كلها **200** ونص «قيد التطوير» مش ظاهر (0 تطابق).
+
+## Batch 46 — إصلاح مشاكل المعاينة + تسريع التنقّل بين الصفحات
+
+**المشاكل المرصودة أثناء استئناف المعاينة** (من لوج السيرفر نفسه):
+
+| # | المشكلة | الدليل | الإصلاح |
+|---|---|---|---|
+| 1 | البروكسي كان بيعمل **9 استدعاءات داخلية متوازية** لـ`/api/v1/control/runtime` مع كل تحميل صفحة، كل واحد ~1.3s | لوج dev: 9 طلبات متتالية لنفس المسار | `runtimeLimitInFlight` = وعد واحد مشترك (dedupe) + `AbortSignal.timeout(1200)` + تخزين الفشل 10s بدل 60s |
+| 2 | البروكسي كان بيضيف **80–370ms لكل طلب** حتى مع الكاش (كان بيحسب الحد من جديد) | `proxy.ts: 367ms` في اللوج | نفس الكاش أعلاه + كاش قرار الصلاحيات 3s **لما الفرض مغلق فقط** (مفتاح = method+path+بصمة الكوكيز) |
+| 3 | `/api/settings` بترجع 500 + سطر خطأ مع **كل** صفحة لما مفيش `DATABASE_URL` | `Error fetching settings: DATABASE_URL is required` | بدون `DATABASE_URL` ⇒ `200 {values:{}, database:false}`؛ أي فشل داخل قاعدة موجودة يفضل 500 |
+| 4 | كل صفحة كانت تتحول لـ`/forbidden` في تشغيل الإنتاج بدون قاعدة بيانات | `307 → /forbidden` لكل المسارات | `isEnforcementOn()` ترجع `false` عند غياب `DATABASE_URL` (مفيش مستخدمين أصلًا) بدل رمي استثناء |
+| 5 | **`next build` كان فاشل تمامًا** (مانع نشر) | `Route "src/app/api/books/route.ts" … "parseBookBody" is not a valid Route export field` | نقل `parseBookBody` إلى `src/lib/academy-api.ts` + `BellNotification` بقت غير مُصدَّرة |
+| 6 | مفيش أي `loading.tsx` في المشروع ⇒ التنقّل بيجمّد الشاشة القديمة بدون أي استجابة | `find src/app -name loading.tsx` = 0 | `RouteLoading` (هيكل Skeleton من التوكنات) + `loading.tsx` في `app/` و`detergents/` و`cosmetics/` و`perfumes/` |
+| 7 | حزمة العميل في التطوير **14–21MB** لكل صفحة | قياس `/_next/static/chunks` | تشغيل المعاينة على **نسخة إنتاج** + `optimizePackageImports: ['lucide-react']` |
+
+**النتيجة المقيسة:**
+
+| | قبل (dev) | بعد (production) |
+|---|---|---|
+| JS لكل صفحة | 14–21MB | **790KB – 1.2MB** |
+| CSS | 1.9MB ملف واحد | 1.4MB على 12 ملف (≈200KB gzip) |
+| زمن صفحة `/detergents/formulas` | 175–185ms | **15ms** |
+| زمن RSC (تنقّل داخلي) | 20–70ms (dev) | **3–14ms** |
+| استدعاءات runtime عند فتح صفحة | 9 | 1 (ثم كاش 60s) |
+
+**ملاحظات**: بناء الإنتاج لازم يكون بـ`next build --webpack` — بناء Turbopack (الافتراضي في Next 16) بيفشل على ملف `03-kernel.css` (546KB) بـ`timeout while receiving message from process`. المعاينة الحالية بتعمل `next start` على 3000. ومسارات البيانات (raw-materials/products/…) لسه ترجع 500 لغياب `DATABASE_URL` في البيئة — سلوك متوقع، مش عطل كود.

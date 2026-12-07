@@ -16,24 +16,56 @@ const RUNTIME_PATH = '/api/v1/control/runtime';
 const RATE_EXEMPT = new Set(['/api/health', RUNTIME_PATH, '/api/auth/can']);
 
 const apiBuckets = new Map<string, { count: number; start: number }>();
-let runtimeLimitCache: { at: number; limit: number } | null = null;
+/** فشل القراءة يُخزَّن لفترة قصيرة (بدل ما كل طلب ينتظر من جديد) */
+const RUNTIME_FAILURE_CACHE_MS = 10_000;
+/** سقف زمن قراءة القيمة — البروكسي ما يعلّقش الطلب بسببها */
+const RUNTIME_TIMEOUT_MS = 1200;
+let runtimeLimitCache: { at: number; limit: number; ok: boolean } | null = null;
+/**
+ * طلب واحد مشترك وقت الحاجة: أول ما الصفحة تفتح بيطلع منها عشرات الطلبات في نفس
+ * اللحظة، وبدون هذا السطر كل طلب كان بيعمل استدعاء داخلي لوحده (9 استدعاءات
+ * متوازية للـ runtime في كل تحميل صفحة).
+ */
+let runtimeLimitInFlight: Promise<number> | null = null;
 
-async function apiLimitPerMin(origin: string): Promise<number> {
-  if (runtimeLimitCache && Date.now() - runtimeLimitCache.at < RUNTIME_CACHE_MS) return runtimeLimitCache.limit;
+async function readRuntimeLimit(origin: string): Promise<{ limit: number; ok: boolean }> {
   let limit: number = DEFAULT_POLICY_VALUES.apiRateLimitPerMin;
+  let ok = false;
   try {
-    const res = await fetch(`${origin}${RUNTIME_PATH}`, { cache: 'no-store' });
+    const res = await fetch(`${origin}${RUNTIME_PATH}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(RUNTIME_TIMEOUT_MS),
+    });
     const json = (await res.json()) as { runtime?: { apiRateLimitPerMin?: number } };
     const value = Number(json?.runtime?.apiRateLimitPerMin);
-    if (Number.isFinite(value) && value > 0) limit = Math.round(value);
+    if (Number.isFinite(value) && value > 0) {
+      limit = Math.round(value);
+      ok = true;
+    }
   } catch {
     /* بلا خادم/قاعدة بيانات ⇒ الافتراضي */
   }
   /* تجاوز صريح من البيئة (نشر/اختبار) — الأولوية الأعلى. */
   const override = Number(process.env.BRAVO_API_RATE_LIMIT);
   if (Number.isFinite(override) && override >= 1) limit = Math.round(override);
-  runtimeLimitCache = { at: Date.now(), limit };
-  return limit;
+  return { limit, ok };
+}
+
+async function apiLimitPerMin(origin: string): Promise<number> {
+  if (runtimeLimitCache) {
+    const ttl = runtimeLimitCache.ok ? RUNTIME_CACHE_MS : RUNTIME_FAILURE_CACHE_MS;
+    if (Date.now() - runtimeLimitCache.at < ttl) return runtimeLimitCache.limit;
+  }
+  if (runtimeLimitInFlight) return runtimeLimitInFlight;
+  runtimeLimitInFlight = readRuntimeLimit(origin)
+    .then(({ limit, ok }) => {
+      runtimeLimitCache = { at: Date.now(), limit, ok };
+      return limit;
+    })
+    .finally(() => {
+      runtimeLimitInFlight = null;
+    });
+  return runtimeLimitInFlight;
 }
 
 function clientKey(request: NextRequest): string {
@@ -109,6 +141,21 @@ const SECTION_SCOPED_SEGMENTS = new Set([
   'warehouses',
 ]);
 
+/**
+ * كاش قصير لقرار الصلاحيات لما الفرض **مغلق** (الافتراضي): البروكسي بيسأل
+ * `/api/auth/can` مرة لكل تنقّل، وده طلب كامل زيادة على كل صفحة. لما الفرض
+ * مفعّل مفيش كاش خالص — القرار بيتحسب في كل طلب زي ما هو.
+ */
+const PERMISSION_CACHE_MS = 3000;
+const permissionCache = new Map<string, { at: number; allowed: boolean }>();
+
+function cookieFingerprint(request: NextRequest): string {
+  const raw = request.headers.get('cookie') ?? '';
+  let hash = 5381;
+  for (let i = 0; i < raw.length; i += 1) hash = ((hash << 5) + hash + raw.charCodeAt(i)) | 0;
+  return String(hash);
+}
+
 async function checkPermission(request: NextRequest): Promise<NextResponse | null> {
   /* وضع المعاينة المحلي فقط: يسمح بفتح الشاشات بدون قاعدة بيانات أثناء التطوير.
      لا يعمل في الإنتاج إطلاقًا (NODE_ENV=production). */
@@ -118,12 +165,20 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
   if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname === RUNTIME_PATH)) return null;
   if (!isApi && (pathname === '/login' || pathname === '/forbidden' || /\.[a-zA-Z0-9]+$/.test(pathname))) return null;
   if (!isApi && request.method !== 'GET') return null;
+  const cacheKey = `${request.method} ${pathname} ${cookieFingerprint(request)}`;
+  const hit = permissionCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < PERMISSION_CACHE_MS && hit.allowed) return null;
   try {
     const res = await fetch(`${origin}/api/auth/can?path=${encodeURIComponent(pathname)}&method=${request.method}`, {
       headers: { cookie: request.headers.get('cookie') ?? '' },
       cache: 'no-store',
     });
-    const j = (await res.json()) as { allowed?: boolean; status?: number };
+    const j = (await res.json()) as { allowed?: boolean; status?: number; enforced?: boolean };
+    /* كاش للسماح فقط، ولما الفرض مغلق — عشان إيقاف/تفعيل الفرض يظهر فورًا. */
+    if (j.allowed && j.enforced === false) {
+      if (permissionCache.size > 2000) permissionCache.clear();
+      permissionCache.set(cacheKey, { at: Date.now(), allowed: true });
+    }
     if (j.allowed) return null;
     if (isApi) {
       return NextResponse.json(
