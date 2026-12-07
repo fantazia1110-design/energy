@@ -101,7 +101,9 @@
     "css:system:compare": "node scripts/css-system.mjs --compare HEAD",
     "colors:source": "node scripts/colors-single-source.mjs",
     "ds:check": "node scripts/ds-conflicts.mjs --strict",
-    "css:overrides": "node scripts/css-override-audit.mjs --strict"
+    "css:overrides": "node scripts/css-override-audit.mjs --strict",
+    "qa:routes": "node scripts/qa/route-audit.cjs",
+    "qa:routes:quiet": "node scripts/qa/route-audit.cjs --quiet"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
