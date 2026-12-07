@@ -1,7 +1,7 @@
 {
   "note": "BRAVO colour resolver snapshot — compare with --compare, never hand-edit",
   "files": 15,
-  "definitions": 5100,
+  "definitions": 5099,
   "rawColorLiterals": 1060,
   "importantDeclarations": 5076,
   "perFile": {
@@ -1186,7 +1186,6 @@
     "--fcd-media-line": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat)62%,var(--formulacarddesigns-c-1c1916))62%,#1c1916)62%,#1c1916)34%,#ffffff)",
     "--fcd-paper": "#fbf8f2",
     "--fcd-sub": "#756e63",
-    "--fcv-slate-800": "#1e293b",
     "--fd-amber-300": "#fcd34d",
     "--fd-amber-400": "#fbbf24",
     "--fd-amber-600": "#d97706",

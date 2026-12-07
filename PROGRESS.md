@@ -1070,3 +1070,16 @@ colors ✓ · ds ✓ · verify 29/29 · test:domain 34/34 · build ✓.
 | مكوّن مهجور | `1a50200` | FormulaCalculatorView + لوجته + بقايا CSS + بلوك الكتالوج |
 
 التفاصيل والبنود غير المحسومة: `docs/architecture/dead-code-audit.md`.
+
+### B79–B82 — الجولة النهائية (إغلاق التعارضات والمولّد والرموز)
+
+| المجموعة | الالتزام | الحصيلة |
+|---|---|---|
+| `dupes:guard` | `155f8ce` | السبب: أصناف `cc-*` القانونية تُحسب استنساخًا → استبعاد طبقة `13-control-system.css` · new=0 · baseline لم يُلمس |
+| `gen_registry.py` | `a28f969` | إصلاح بايتات `U+FFFD` · dry-run افتراضي · منع تصفير `uses` · خروج بكود 2 لو صفر مكوّنات |
+| حسم غير المحسوم | `b3208c6` | حذف `Tooltip.tsx` + معرّفه · `lib/pricing.ts` ثبت أنه حيّ (test:domain) |
+| الرموز الميتة | `d4c8414` | 47 مرشحًا → **18 محذوفًا** · 29 باقٍ بدليل (26 منها تحمل عقد CSS) |
+
+البوابات: tsc ✓ · lint ✓ · dupes:guard ✓ · css:check ✓ · ds:check ✓ · colors:check ✓ · palette:check ✓ ·
+palette:usage:check ✓ · control:check ✓ · template-check ✓ · centralization ✓ · verify 29/29 ·
+test:domain 34/34 · build ✓.
