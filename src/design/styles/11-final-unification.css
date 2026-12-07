@@ -441,7 +441,7 @@ html body [data-section="formula-lab"] .select-trigger:not(#_):not(#__):not(#___
 /* كارت الإحصاء: الزوايا فقط — الظل (الراحة والهوفر) ملك 05-motion.css
    عشان يشتق من لون القسم، وما يقفلش تأثير المرور بـ !important. */
 html body .bravo-stat-card:not(#_):not(#__):not(#___) {
-  --ds-stat-radius: var(--ds-radius);
+  /* --ds-stat-radius اتشال من هنا (B64): قيمته = التوكن نفسه، فالتعريف كان تكرارًا */
   border-radius: var(--ds-radius) !important;
 }
 /* حقل التاريخ */
