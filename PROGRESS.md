@@ -1047,3 +1047,15 @@ colors ✓ · ds ✓ · verify 29/29 · test:domain 34/34 · build ✓.
 
 **أدوات جديدة:** `scripts/css-override-audit.mjs` (+ `npm run css:overrides` في `lint`).
 البوابات: tsc 0 · lint ✓ · control:check ✓ · verify 29/29 · test:domain 34/34 · build ✓.
+
+### B70–B72 — قرارات ما بعد المراجعة الختامية
+
+| البند | النتيجة |
+|---|---|
+| `palette-usage.ts` | أُعيد توليده: **102 مفتاح** + 3 أسماء دلالية · الفحص دخل `lint` |
+| توكنات ميتة | **26 → 0** (+1 cascade = 27 محذوفًا بإثبات الرباعي) |
+| `--ds-gradient-*` | → `--ds-flat-amber` · `--ds-flat-amber-deep` · `--ds-flat-amber-action` (36 مرجعًا، نفس القيم) |
+| توكنات كلية | 4,689 → **4,662** · ألوان خام 1,062 → **1,060** · CSS **1,637KB** |
+| بوابات | tsc 0 · lint ✓ · css:check ✓ · ds:check ✓ · colors:check ✓ · verify 29/29 · test:domain 34/34 · build ✓ |
+
+**مؤجّل بقرار المستخدم:** دمج قيم الألفا الست في `--p-rgba/rgb` (لا يُنفَّذ).
