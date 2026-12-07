@@ -1,9 +1,9 @@
 {
   "note": "BRAVO colour resolver snapshot — compare with --compare, never hand-edit",
   "files": 15,
-  "definitions": 6248,
+  "definitions": 6250,
   "rawColorLiterals": 1333,
-  "importantDeclarations": 5120,
+  "importantDeclarations": 5132,
   "perFile": {
     "src/design/styles/01-tokens.css": 1287,
     "src/design/styles/11-final-unification.css": 3,
@@ -320,9 +320,9 @@
       "#ea580c",
       "#f59e0b",
       "#f97316",
+      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-accent)62%,var(--p-1c1916))62%,#1c1916)62%,#1c1916)72%,#0f172a)",
       "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)",
-      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)!important",
-      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)"
+      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)!important"
     ],
     "--btn-chip": [
       "24px",
@@ -383,6 +383,7 @@
       "#ef4444",
       "#f59e0b",
       "#ffffff",
+      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-accent)62%,var(--p-1c1916))62%,#1c1916)62%,#1c1916)72%,#0f172a)",
       "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-accent)62%,var(--p-1c1916))62%,#1c1916)62%,#1c1916)!important",
       "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)",
       "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)!important",
@@ -4609,9 +4610,9 @@
       "#334155",
       "#64748b",
       "#dc2626",
+      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-accent)62%,var(--p-1c1916))62%,#1c1916)62%,#1c1916)72%,#0f172a)",
       "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-accent)62%,var(--p-1c1916))62%,#1c1916)62%,#1c1916)",
-      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)",
-      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)"
+      "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--fcd-cat-deep)62%,#1c1916)62%,#1c1916)62%,#1c1916)"
     ],
     "--pill-border": [
       "#1e3a8a",
@@ -5744,6 +5745,8 @@
     "--sc-cn-line": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)32%,#ffffff)",
     "--sc-cn-line-strong": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)55%,#ffffff)",
     "--sc-cn-ring": "0003pxcolor-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)22%,transparent)",
+    "--sc-cn-solid": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)72%,#0f172a)",
+    "--sc-cn-solid-deep": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)60%,#0f172a)",
     "--sc-cn-tint": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)7%,#ffffff)",
     "--sc-cn-tint-2": "color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,color-mix(insrgb,var(--sc,var(--formulacarddesigns-c-7c3aed))62%,#1c1916)62%,#1c1916)62%,#1c1916)14%,#ffffff)",
     "--sc-light": [

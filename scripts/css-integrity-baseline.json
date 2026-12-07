@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T02:23:18.123Z",
+ "generatedAt": "2026-12-07T02:40:19.804Z",
  "brokenVars": [],
  "conflicts": [],
  "duplicateSelectors": [
@@ -74,6 +74,7 @@
   "[data-section=\"formula-lab\"] .lab-step-locked p",
   ".modal-body",
   ".modal-footer",
+  ".page-header-icon",
   ".bravo-stat-card",
   ".bravo-stat-card-icon",
   ".bravo-stat-card-value",
@@ -93,12 +94,9 @@
   "html body .btn:not(#_):not(#__)",
   "html body :is(.btn-sm, .table td .btn):not(#_):not(#__)"
  ],
- "importantTotal": 5066,
+ "importantTotal": 5078,
  "specificityTotal": 444,
  "duplicateRootDefs": [],
- "conflictingSelectorProps": [
-  ".form-tab :: background",
-  ".form-tab :: color"
- ],
+ "conflictingSelectorProps": [],
  "emptyRules": 0
 }

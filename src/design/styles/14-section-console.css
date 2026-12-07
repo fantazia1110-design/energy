@@ -23,14 +23,21 @@
   --sc-cn-tint-2: color-mix(in srgb, var(--sc-cn) 14%, var(--ds-theme-surface));
   --sc-cn-line: color-mix(in srgb, var(--sc-cn) 32%, var(--ds-theme-surface));
   --sc-cn-line-strong: color-mix(in srgb, var(--sc-cn) 55%, var(--ds-theme-surface));
-  --sc-cn-ink: var(--sc-on, var(--ds-color-white));
+  /* النص فوق أي سطح ملوّن أبيض دائمًا (قرار صاحب المشروع) — لا نستخدم
+     --sc-on لأنه بيرجع حبرًا غامقًا للألوان الفاتحة فتطلع نصوص سوداء. */
+  --sc-cn-ink: var(--ds-color-white);
   --sc-cn-ink-deep: color-mix(in srgb, var(--sc-cn) 80%, var(--ds-ink-strong));
+  /* سطح مصمت بلون القسم أغمق ٢٨٪ — يحمل النص الأبيض بتباين ≥ 4.5 في كل
+     الأقسام الـ17 والوحدات كلها (أدنى نسبة 4.55:1 عند أزرق العملاء)،
+     ويفضل نفس اللون بصريًا. */
+  --sc-cn-solid: color-mix(in srgb, var(--sc-cn) 72%, var(--ds-ink-strong));
+  --sc-cn-solid-deep: color-mix(in srgb, var(--sc-cn) 60%, var(--ds-ink-strong));
   --sc-cn-glow: color-mix(in srgb, var(--sc-cn) 26%, var(--ds-color-transparent));
   --sc-cn-ring: 0 0 0 3px color-mix(in srgb, var(--sc-cn) 22%, var(--ds-color-transparent));
 
-  --btn-c: var(--sc-cn);
-  --bu-c: var(--sc-cn);
-  --pill-bg: var(--sc-cn);
+  --btn-c: var(--sc-cn-solid);
+  --bu-c: var(--sc-cn-solid);
+  --pill-bg: var(--sc-cn-solid);
   --card-bar-color: var(--sc-cn);
 }
 
@@ -63,8 +70,10 @@ html[data-section-theming='on'] #bravo-workspace {
 
 /* أزرار الهيدر: مصمتة بلون القسم */
 .page-header-actions .hdr-action-btn,
+.page-header-actions .bravo-hdr-io-btn,
+.page-header-actions .hdr-io-btn,
 .page-header-actions .notification-bell-btn {
-  background: var(--sc-cn) !important;
+  background: var(--sc-cn-solid) !important;
   background-image: none !important;
   border: 1px solid var(--sc-cn-line-strong) !important;
   color: var(--sc-cn-ink) !important;
@@ -72,25 +81,35 @@ html[data-section-theming='on'] #bravo-workspace {
 }
 
 .page-header-actions .hdr-action-btn *,
+.page-header-actions .bravo-hdr-io-btn *,
 .page-header-actions .notification-bell-btn * {
   color: var(--sc-cn-ink) !important;
 }
 
 .page-header-actions .hdr-action-btn:hover,
+.page-header-actions .bravo-hdr-io-btn:hover,
 .page-header-actions .notification-bell-btn:hover {
-  background: var(--sc-cn-ink-deep) !important;
-  border-color: var(--sc-cn-ink-deep) !important;
+  background: var(--sc-cn-solid-deep) !important;
+  border-color: var(--sc-cn-solid-deep) !important;
 }
 
 /* ─────────────────────────────────────────────────────────────
    3) الإحصائيات: تفضل بلون القسم في كل الحالات (نص أبيض دائمًا)
    ───────────────────────────────────────────────────────────── */
+.bravo-stat-card,
 .bravo-stat-card:hover,
 .bravo-stat-card:focus-visible,
 .bravo-stat-card:active {
-  background: var(--sc-cn) !important;
+  background: var(--sc-cn-solid) !important;
   color: var(--sc-cn-ink) !important;
   border-color: var(--sc-cn-line-strong) !important;
+}
+
+/* النص داخل البطاقة أبيض صافٍ في كل الحالات (مش ٩٢٪ ولا لون القسم) */
+.bravo-stat-card-value,
+.bravo-stat-card-heading,
+.bravo-stat-card-subtitle {
+  color: var(--sc-cn-ink) !important;
 }
 
 .bravo-stat-card:hover .bravo-stat-card-value,
@@ -118,7 +137,7 @@ html[data-section-theming='on'] #bravo-workspace {
       (التمييز بإطار داخلي أبيض + خلفية أغمق قليلًا)
    ───────────────────────────────────────────────────────────── */
 .form-tab {
-  background: var(--sc-cn) !important;
+  background: var(--sc-cn-solid) !important;
   border-color: var(--sc-cn-line-strong) !important;
   color: var(--sc-cn-ink) !important;
   background-image: none !important;
@@ -131,7 +150,7 @@ html[data-section-theming='on'] #bravo-workspace {
 .form-tab[aria-selected='true'],
 .form-tab.is-active,
 .form-tab.active {
-  background: color-mix(in srgb, var(--sc-cn) 78%, var(--ds-ink-strong)) !important;
+  background: var(--sc-cn-solid-deep) !important;
   border-color: var(--sc-cn-ink) !important;
   color: var(--sc-cn-ink) !important;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-color-white) 55%, var(--ds-color-transparent)) !important;
@@ -141,7 +160,7 @@ html[data-section-theming='on'] #bravo-workspace {
    5) مبدّل شكل العرض (شبكة/جدول): شرائح بلون القسم ونص أبيض
    ───────────────────────────────────────────────────────────── */
 .page-header-actions .view-mode-toggle {
-  background: var(--sc-cn) !important;
+  background: var(--sc-cn-solid) !important;
   border-color: var(--sc-cn-line-strong) !important;
   box-shadow: none !important;
 }
@@ -160,7 +179,7 @@ html[data-section-theming='on'] #bravo-workspace {
 
 .page-header-actions .view-mode-toggle button.active,
 .page-header-actions .view-mode-toggle button[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--sc-cn) 74%, var(--ds-ink-strong)) !important;
+  background: var(--sc-cn-solid-deep) !important;
   color: var(--sc-cn-ink) !important;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-color-white) 52%, var(--ds-color-transparent)) !important;
 }
@@ -175,4 +194,36 @@ html[data-section-theming='on'] #bravo-workspace {
   border-color: var(--sc-cn) !important;
   box-shadow: var(--sc-cn-ring) !important;
   outline: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7) نفس السطح المصمت للأيقونة ورأس الجدول ورأس النافذة والإجراءات
+   ───────────────────────────────────────────────────────────── */
+.page-header-icon {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.page-header-icon svg {
+  color: var(--ds-color-white) !important;
+}
+
+.table thead th,
+table thead th {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.modal-header,
+[data-section] .modal-header {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.modal-header *,
+.modal-title {
+  color: var(--ds-color-white) !important;
 }
