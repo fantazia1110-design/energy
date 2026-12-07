@@ -1017,3 +1017,18 @@ Error: ENOENT … routes.json  ⇒  Total: 0 tests in 0 files
 `css:system:check` ✓ (14 طبقة) · `colors:check` ✓ · `colors:source` ✓ · `palette:check` ✓ · `control:check` ✓ ·
 `dupes:guard` ✓ · `pages:guard` ✓ · `verify` 29/29 · `test:domain` 34/34 · `next build --webpack` ✓ (31.5s) ·
 11 مسار = 200. الالتزام `8b70b69`، مرفوع على `arena/2fbf034e-energy`.
+
+---
+
+### B58–B64 — المرحلة ٤ كاملة (٤ أجزاء)
+
+| الجزء | الالتزام | الحصيلة |
+|---|---|---|
+| ١ — التوكنات الميتة | B58/B59/B60 | **705 → 0 ميت** · 5,802 → 5,030 توكن |
+| ٢ — ThemeStudio | B61 | اتحذف (127 سطر) · الدليل في `SectionsDirectory` · محرر اللوحة اتنقل للمركز |
+| ٣ — التدرّجات 118 | B62 | **87 تسطيح + 31 إبقاء مبرَّر** → 37 |
+| ٤ — الأسماء والتعارضات | B63/B64 | 341 اسمًا قديمًا اترحّلوا · `--grad-*` → `--tone-*` · **0 تعارض `--ds-*`** |
+
+**الأرقام النهائية:** توكنات 5,029 → **4,688** · ألوان خام 1,283 → **1,062** ·
+`!important` 5,091 → **5,090** · حجم CSS 1,693KB → **1,638KB** · بوابات: tsc 0 · lint ✓ ·
+colors ✓ · ds ✓ · verify 29/29 · test:domain 34/34 · build ✓.
