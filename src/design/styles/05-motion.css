@@ -838,7 +838,7 @@ html body .lab-wizard-step-btn.bravo-lab-step-btn:focus-within:not(:disabled)::a
 /* عند التركيز كان الكود يضيف class `.is-hovered`؛ نُعيد إنتاج قواعد
    globals ذات !important للتركيز فقط (الوقوف مغطّى بـ :hover:not(:disabled)). */
 [data-section="formula-lab"] .lab-wizard-step-btn.is-current:focus-within:not(:disabled) {
-  background: var(--ds-gradient-amber-deep) !important;
+  background: var(--ds-flat-amber-deep) !important;
   border-color: var(--ds-color-amber-deep) !important;
 }
 [data-section="formula-lab"] .lab-wizard-step-btn.is-final-summary.is-current:focus-within:not(:disabled) {

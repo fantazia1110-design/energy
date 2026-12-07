@@ -1809,9 +1809,11 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-color-blue-700: var(--p-1d4ed8);
   --ds-color-blue-500: var(--p-3b82f6);
   --ds-color-slate-500: var(--p-64748b);
-  --ds-gradient-amber: var(--p-d97706);
-  --ds-gradient-amber-deep: var(--p-b45309);
-  --ds-gradient-amber-145: var(--p-b45309);
+  /* ألوان مسطّحة (كانت تدرّجات في B57) — الاسم بيعكس إنها لون واحد مش تدرّج:
+     amber = خلفية الرأس/الخطوة · amber-deep = خلفية hover · amber-action = خلفية أزرار الإجراء */
+  --ds-flat-amber: var(--p-d97706);
+  --ds-flat-amber-deep: var(--p-b45309);
+  --ds-flat-amber-action: var(--p-b45309);
 
   /* ============================================================
      الشكل الموحّد لكل عناصر التحكم

@@ -2848,8 +2848,8 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 .sidebar .sidebar-nav .nav-item[data-nav-key="formula-lab"]:focus-visible .nav-item-icon,
 .sidebar .sidebar-nav .nav-item[data-nav-key="formula-lab"].active .nav-item-icon {
   --bu-c: var(--ds-color-amber-600);
-  background: var(--ds-gradient-amber) !important;
-  background-image: var(--ds-gradient-amber) !important;
+  background: var(--ds-flat-amber) !important;
+  background-image: var(--ds-flat-amber) !important;
   border: 1.5px solid color-mix(in srgb, var(--ds-color-white) 85%, var(--ds-color-transparent)) !important;
   border-radius: calc(0.75rem * var(--ds-radius-scale, 1)) !important;
   box-shadow: 0 8px 18px -7px color-mix(in srgb, var(--ds-color-amber-600) 70%, var(--ds-color-transparent)) !important;
