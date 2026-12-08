@@ -10,6 +10,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import DataTable from '@/design/primitives/table/DataTable';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Data { from: string; to: string; totals: { netSales: string; grossProfit: string; operatingExpenses: string; netProfit: string } }
 
@@ -89,9 +90,9 @@ export default function IncomeStatementView() {
       />
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل القائمة</div>
+        <ErrorState variant="panel" title="تعذر تحميل القائمة" />
       ) : (
         <DataTable<(typeof lines)[number]>
           autoPaginate={false}

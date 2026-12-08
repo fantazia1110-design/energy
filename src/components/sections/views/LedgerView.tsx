@@ -10,6 +10,7 @@ import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface LineRow {
   entryDate: string;
@@ -102,9 +103,9 @@ export default function LedgerView() {
       />
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الحساب</div>
+        <ErrorState variant="panel" title="تعذر تحميل الحساب" />
       ) : (
         <>
           <StatRow>

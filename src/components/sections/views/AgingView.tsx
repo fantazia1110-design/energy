@@ -12,6 +12,7 @@ import { StatCard } from '@/design/primitives/Card';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { LoadingState, PanelMessage } from '@/design/primitives/feedback/Feedback';
 
 interface Row { id: string; name: { ar?: string } | string | null; b0_30: string; b31_60: string; b61_90: string; b90p: string; total: string }
 /** الاسم ممكن يوصل كائن {ar} أو نص حسب مصدر البيانات — نعرضه في الحالتين */
@@ -115,11 +116,11 @@ export default function AgingView() {
           <StatCard label="أكثر من 90 يوم" value={money(totals.d)} icon={<AlertTriangle size={20} />} index={3} />
         </StatRow>
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : rows.length === 0 ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">
+        <PanelMessage>
           {party === 'customer' ? 'مفيش أرصدة مستحقة على العملاء' : 'مفيش أرصدة مستحقة للموردين'}
-        </div>
+        </PanelMessage>
       ) : (
         <>
         <div className="overflow-hidden rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] md:hidden">

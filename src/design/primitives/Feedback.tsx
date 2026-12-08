@@ -4,12 +4,7 @@
  * Canonical feedback primitives. Implementations live in ./feedback/* (verbatim
  * originals); legacy `@/components/ui` paths are compatibility facades.
  */
-export {
-  ErrorState,
-  LoadingState,
-  PermissionState,
-  ConnectionState,
-} from './feedback/Feedback';
+export { ErrorState, LoadingState, PanelMessage } from './feedback/Feedback';
 /** Alert الوحيد للنظام — يُعاد تصديره من مصدره المركزي. */
 export { Alert } from '@/design/system/Alert';
 export type { AlertTone } from '@/design/system/Alert';

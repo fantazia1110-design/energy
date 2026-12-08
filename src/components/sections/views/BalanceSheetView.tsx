@@ -11,6 +11,7 @@ import DataTable from '@/design/primitives/table/DataTable';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Data { asOf: string; assets: string; liabilities: string; equity: string; profit: string; totalRight: string; balanced: boolean }
 const day = (v: string) => (v ? new Date(v).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: 'long', year: 'numeric' }) : '—');
@@ -81,9 +82,9 @@ export default function BalanceSheetView() {
       />
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الميزانية</div>
+        <ErrorState variant="panel" title="تعذر تحميل الميزانية" />
       ) : (
         <>
           <div className="mb-3">

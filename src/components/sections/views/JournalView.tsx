@@ -13,6 +13,7 @@ import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
 import ManualEntryModal from '../ManualEntryModal';
+import { LoadingState, PanelMessage } from '@/design/primitives/feedback/Feedback';
 
 interface EntryRow {
   id: string;
@@ -124,14 +125,14 @@ export default function JournalView() {
             <StatCard label="عدد السطور" value={rows.reduce((s, r) => s + (Number(r.lines) || 0), 0)} icon={<ListOrdered size={20} />} index={3} />
           </StatRow>
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : rows.length === 0 ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center">
+        <PanelMessage>
           <p className="text-sm font-semibold text-[color:var(--sys-text)]">مفيش قيود بعد</p>
           <p className="mt-2 text-xs leading-6 text-[color:var(--sys-text-2)]">
             القيود بتتولد تلقائيًا مع أول فاتورة أو دفعة أو استلام أو مصروف. الشاشة دي بتعرضها بالترتيب الزمني.
           </p>
-        </div>
+        </PanelMessage>
       ) : (
         <>
           {/* موبايل: كل قيد كارت والمبلغان جنب بعض — مقارنة مدين/دائن بدون تمرير */}

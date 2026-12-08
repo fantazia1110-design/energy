@@ -13,6 +13,7 @@ import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Row { code: string; name: { ar?: string } | null; type: string; d: string; c: string }
 interface Data { asOf: string; rows: Row[]; totals: { debit: string; credit: string }; balanced: boolean }
@@ -86,9 +87,9 @@ export default function TrialBalanceView() {
       />
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الميزان</div>
+        <ErrorState variant="panel" title="تعذر تحميل الميزان" />
       ) : (
         <>
           <StatRow>
