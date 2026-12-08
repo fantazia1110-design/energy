@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatDateTime } from '@/lib/display-format';
-import { type PricingTotals } from '@/lib/pricing-totals';
+import { type PricingTotals } from '@/domain/costing/pricing';
 import { exportDeckPng, exportDeckPdf, loadIcons, type DeckData } from '@/lib/pricing-deck';
 import { exportDeckExcel } from '@/lib/pricing-deck-excel';
 import { downloadBlob } from '@/lib/download-file';

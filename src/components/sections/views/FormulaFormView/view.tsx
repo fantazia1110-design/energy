@@ -50,9 +50,8 @@ import {
   gramsPerUnit,
   hexToRgb,
   normalizeToTrial,
-  round2,
-  round4,
 } from './model';
+import { round2, round4 } from '@/lib/round';
 import { FormProgress, FormActionBar } from '@/design/system/FormPage';
 import { Field } from '@/design/primitives/field/Field';
 import EmptyState from '@/design/primitives/feedback/EmptyState';

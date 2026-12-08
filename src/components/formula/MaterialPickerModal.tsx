@@ -12,10 +12,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { formatCurrency, toBaseFactor } from '@/lib/utils';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/palette/screens/formulas';
-
-function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
+import { round2 } from '@/lib/round';
 
 /* ============================================================
  * قوالب مشتركة لاختيار وإضافة الخامات — نفس شكل معمل المنتجات

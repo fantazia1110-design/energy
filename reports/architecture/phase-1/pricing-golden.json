@@ -1,11 +1,11 @@
 {
   "unit": "phase-1/unit-costing",
-  "stage": "5-A — تدقيق ذهبي قبل نقل pricing-totals",
+  "stage": "5-A تدقيق ذهبي · 5-B نقل (الخط الأساس مثبت قبل النقل)",
   "date": "2026-12-06",
   "headAtAudit": "0e9b8d1",
   "codeChanged": false,
   "sourceOfTruth": {
-    "engine": "src/lib/pricing-totals.ts (لم يُمسّ)",
+    "engine": "src/domain/costing/pricing.ts (بعد نقل 5-B) — كان src/lib/pricing-totals.ts المحذوف",
     "operatingAmounts": "src/components/formula/CostEntryTables/logic.ts::operatingShare (الكود الحقيقي)",
     "materialsBuiltIn": "src/components/sections/views/FormulaLabView.tsx::pricingMaterials",
     "screen": "src/components/formula/ProductPricingSection.tsx (filters amount>0 → usePricingTotals)",
@@ -460,5 +460,12 @@
     "التعبئة تبقى داخل opTotal ولا تصبح إجماليًا مستقلًا",
     "netPct/aoe تبقى على دلالاتها الحالية",
     "صفر مستهلك للمنفذ القديم بعد النقل"
-  ]
+  ],
+  "transfer": {
+    "movedTo": "src/domain/costing/pricing.ts",
+    "oldPort": "src/lib/pricing-totals.ts (محذوف)",
+    "hook": "useMemo داخل ProductPricingSection",
+    "test": "npm run pricing:golden (12 تأكيدًا)",
+    "equivalence": "12/12 مطابقة بلا تغيير رقم"
+  }
 }

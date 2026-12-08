@@ -45,7 +45,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { formatNumber } from '@/lib/number-format';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { usePricingTotals, type PricingTotals } from '@/lib/pricing-totals';
+import { computePricingTotals, type PricingTotals } from '@/domain/costing/pricing';
 import UnitSelect from '@/design/primitives/field/UnitSelect';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
@@ -803,14 +803,11 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   /** إجمالي تكاليف التشغيل المعروضة في الجدول */
   /** إجمالي تكلفة الخامات في الطلبية — أساس حساب بنود التشغيل النسبية */
   const unitLabel = weightUnit || UNIT_G;
-  /* ══ المحرك الوحيد لكل الأرقام — see src/lib/pricing-totals.ts ══ */
-  const T = usePricingTotals({
-    materials,
-    opRows: opDistRows,
-    pieces,
-    sellPrice,
-    unitGrams,
-  });
+  /* ══ المحرك الوحيد لكل الأرقام — see src/domain/costing/pricing.ts ══ */
+  const T = useMemo(
+    () => computePricingTotals({ materials, opRows: opDistRows, pieces, sellPrice, unitGrams }),
+    [materials, opDistRows, pieces, sellPrice, unitGrams],
+  );
   /** الهامش بيتحسب من المحرك الواحد (T.netPct) — مصدر واحد للحقيقة.
    *  فاضي (ما فيش سعر بيع) = T.sales صفر. */
   const marginNum = T.netPct;

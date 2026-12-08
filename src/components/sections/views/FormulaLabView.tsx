@@ -83,7 +83,10 @@ import { categoriesForSection, loadCategories, useCategoriesVersion } from '@/li
 import { loadQualities, upsertQuality, deleteQuality, type QualityDef } from '@/lib/quality-store';
 import { useAllUnits } from '@/lib/units';
 
-import { hexToRgb, ingGrams, ingCostOf, WarnStat, round2, statusLabel, shade, previewLiveCost, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, round4r, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
+import { round2, round4 } from '@/lib/round';
+import { marginPct } from '@/domain/costing/margins';
+import { roundMoney } from '@/domain/costing/rounding';
+import { hexToRgb, ingGrams, ingCostOf, WarnStat, statusLabel, shade, previewLiveCost, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
@@ -468,7 +471,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const salesValue = round2(sellPriceNum * pcsOrder);
   const profitOrder = round2(salesValue - orderCost);
   const profitUnit = round2(profitOrder / pcsOrder);
-  const marginPct = salesValue > 0 ? round2((profitOrder / salesValue) * 100) : 0;
+  /* هامش على المبيعات من المصدر المركزي (نفس معادلة round2 التاريخية) */
+  const marginPctValue = roundMoney(marginPct(profitOrder, salesValue));
   /* سعر البيع وهدف الربح مرتبطين: الهامش بيتحسب من السعر داخل
    *  ProductPricingSection من المحرك الواحد (T.netPct)، وأي رقم يُكتب
    *  في خانة الهامش بيتحوّل هناك لسعر بيع. فمفيش state مكرر هنا. */
@@ -574,8 +578,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         materialName: material.name,
         materialUnit: unit,
         materialPrice: material.price,
-        percentage: round4r(percentage),
-        quantity: round4r(qty),
+        percentage: round4(percentage),
+        quantity: round4(qty),
         cost: round2(kg * material.price),
         available: material.available,
         notes: '',
@@ -743,7 +747,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (ing.id !== id) return ing;
       const kg = qty * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
       const percentage = batchSize > 0 ? (kg / batchSize) * 100 : 0;
-      return { ...ing, quantity: round4r(qty), percentage: round4r(percentage), cost: round2(kg * ing.materialPrice) };
+      return { ...ing, quantity: round4(qty), percentage: round4(percentage), cost: round2(kg * ing.materialPrice) };
     }));
   }, [batchSize]);
 
@@ -755,7 +759,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       const kg = (batchSize * p) / 100;
       const factor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
       const quantity = factor > 0 ? kg / factor : kg;
-      return { ...ing, percentage: round4r(p), quantity: round4r(quantity), cost: round2(kg * ing.materialPrice) };
+      return { ...ing, percentage: round4(p), quantity: round4(quantity), cost: round2(kg * ing.materialPrice) };
     }));
   }, [batchSize]);
 
@@ -776,7 +780,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (ing.id !== id) return ing;
       const oldFactor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
       const newFactor = toBaseFactor(unit) || 1;
-      const quantity = oldFactor > 0 ? round4r(((ing.quantity || 0) * oldFactor) / newFactor) : ing.quantity;
+      const quantity = oldFactor > 0 ? round4(((ing.quantity || 0) * oldFactor) / newFactor) : ing.quantity;
       const kg = (quantity || 0) * newFactor;
       return { ...ing, materialUnit: unit, quantity, cost: round2(kg * ing.materialPrice) };
     }));
@@ -959,7 +963,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       `تكلفة القطعة: ${formatCurrency(productUnitCost)}`,
       `سعر البيع: ${sellPrice ? formatCurrency(sellPriceNum) : '—'}`,
       `إجمالي المبيعات: ${formatCurrency(salesValue)}`,
-      `صافي الربح: ${formatCurrency(profitOrder)} (${formatNumber(marginPct, 2)}%)`,
+      `صافي الربح: ${formatCurrency(profitOrder)} (${formatNumber(marginPctValue, 2)}%)`,
     ];
     const text = lines.join('\n');
     try {
@@ -1488,8 +1492,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                         materialValue={rowMatId}
                         unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
                         unitValue={ing.materialUnit || batchUnit}
-                        qtyText={String(round4r(ing.quantity || 0))}
-                        pctText={String(round4r(ing.percentage || 0))}
+                        qtyText={String(round4(ing.quantity || 0))}
+                        pctText={String(round4(ing.percentage || 0))}
                         pctDisplay={`${formatNumber(ing.percentage || 0, 2)}%`}
                         pctEditable
                         priceText={String(ing.materialPrice ?? 0)}

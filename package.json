@@ -58,7 +58,7 @@
     "dist:win": "npm run build:desktop && electron-builder --win",
     "dev:3000": "PORT=3000 node scripts/dev-run.mjs",
     "audit:source": "node scripts/finalization-audit.cjs",
-    "test:domain": "node scripts/tests/domain-golden.mjs && node scripts/tests/costing-golden.mjs",
+    "test:domain": "node scripts/tests/domain-golden.mjs && node scripts/tests/costing-golden.mjs && node scripts/tests/pricing-golden.mjs",
     "costing:golden": "node scripts/tests/costing-golden.mjs",
     "test:idempotency": "node scripts/tests/idempotency-test.mjs",
     "test:idempotency:http": "node scripts/tests/http-idempotency-test.mjs",
@@ -108,7 +108,8 @@
     "qa:routes": "node scripts/qa/route-audit.cjs",
     "qa:routes:quiet": "node scripts/qa/route-audit.cjs --quiet",
     "precompress": "node scripts/precompress.mjs",
-    "start:br": "node scripts/serve.mjs"
+    "start:br": "node scripts/serve.mjs",
+    "pricing:golden": "node scripts/tests/pricing-golden.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

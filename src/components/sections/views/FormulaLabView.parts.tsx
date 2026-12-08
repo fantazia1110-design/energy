@@ -10,6 +10,7 @@ import type { Formula } from '@/lib/formula-store';
 import type { PricingSnapshot } from '@/lib/pricing-drafts';
 import type { LabStepId } from '@/components/formula/LabWizard';
 import { FLVP_COLORS } from '@/design/palette/screens/formulas';
+import { round2 } from '@/lib/round';
 
 // ===== دوال مساعدة ومكونات مأخوذة من FormulaDetailView =====
 
@@ -66,7 +67,6 @@ export function ValueBox({ value, c, cl }: { value: React.ReactNode; c: string; 
   );
 }
 
-export function round2(n: number) { return Math.round(n * 100) / 100; }
 
 export function statusLabel(s: Formula['status']) {
   return s === 'approved' ? 'معتمدة' : s === 'testing' ? 'تحت الاختبار' : s === 'archived' ? 'مؤرشفة' : 'مسودة';
@@ -194,9 +194,6 @@ export const EMPTY_LAB_FORMULA: Formula = {
   updatedAt: '',
 };
 
-export function round4r(n: number) {
-  return Math.round(n * 10000) / 10000;
-}
 export const LabIngBox = function LabIngBox({ c, cl, children, value }: { c: string; cl: string; children?: React.ReactNode; value?: React.ReactNode }) {
   const rgb = hexToRgb(c);
   return (

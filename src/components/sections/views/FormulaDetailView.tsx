@@ -77,7 +77,6 @@ function gramsPerUnitOf(symbol: string, list: MeasurementUnit[]): number {
   if (GRAMS_PER_KNOWN[symbol] != null) return GRAMS_PER_KNOWN[symbol];
   return 1000;
 }
-function round2(n: number) { return Math.round(n * 100) / 100; }
 // عرض القيمة بنفس تنسيق البرنامج (فواصل الآلاف/الأرقام العربية…) مع تجنب الأصفار الزائدة
 function calcDisplay(n: number): string {
   const v = Math.round(n * 10000) / 10000;
@@ -94,6 +93,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { CountText, MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { CardShell } from '@/design/primitives/Card';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
+import { round2 } from '@/lib/round';
 
 const CAT_COLORS: Record<string, { c: string; cl: string }> = {
   'العطور': { c: 'var(--fd-amber-600)', cl: 'var(--fd-amber-400)' },

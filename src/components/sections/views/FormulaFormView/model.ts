@@ -6,6 +6,7 @@
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { toBaseFactor } from '@/lib/utils';
 import type { FormulaIngredient } from '@/lib/formula-store';
+import { round2, round4 } from '@/lib/round';
 
 export function hexToRgb(hex: string) {
   const m = hex.replace('#', '');
@@ -27,11 +28,8 @@ export function normalizeToTrial(ing: FormulaIngredient): FormulaIngredient {
   return { ...ing, quantity: grams, materialUnit: UNIT_G, price: perKg, priceUnit: UNIT_KG };
 }
 
-export function round2(n: number) { return Math.round(n * 100) / 100; }
-
 // الكمية تُختزن بالجرام دائمًا، والعرض يتحول حسب وحدة القياس المختارة من الأعلى
 export const gramsPerUnit = (unit?: string) => (toBaseFactor(unit || UNIT_G) || 1) * 1000;
-export const round4 = (n: number) => Math.round(n * 10000) / 10000;
 
 // تنظيف سطر «طريقة العمل» من تكرار العنوان (طريقة العمل — طريقة العمل — …)
 export function cleanMethodLine(line: string): string {

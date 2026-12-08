@@ -818,17 +818,23 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
     saveRows(rows);
   }, [rows, saveRows]);
   const [categories, setCategories] = useState<OperCatMeta[]>(DEFAULT_CATEGORIES);
-  const { success, warning } = useToast();
+  const { success, error, warning } = useToast();
 
   const metaMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.value, c])), [categories]);
 
   const onField = useCallback((id: string, field: 'name' | 'value', value: string) => {
+    /* قرار المالك: القيمة السالبة تُرفض برسالة تحقق صريحة — لا تُصفَّر بصمت.
+       الصفر وما فوقه يمرّان كما هما (البند الصفري لا يدخل الإجمالي). */
+    if (field === 'value' && toNum(value) < 0) {
+      error('قيمة مرفوضة', 'المبلغ لا يمكن أن يكون سالبًا — اكتب صفرًا أو قيمة موجبة.');
+      return;
+    }
     setRows((prev) => {
       const current = prev.find((r) => r.id === id);
       if (!current || current[field] === value) return prev;
       return prev.map((r) => (r.id === id ? { ...r, [field]: value } : r));
     });
-  }, []);
+  }, [error]);
 
   /* تغيير الفئة — التغيير ظاهر في الصف نفسه، مفيش داعي إشعار */
   const onCategory = useCallback((id: string, category: OperatingCategory) => {
