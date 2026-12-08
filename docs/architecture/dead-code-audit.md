@@ -123,7 +123,7 @@
 |---|---|---|
 | `design/primitives/Tooltip.tsx` | **حُذف** | صفر مستهلك + معرّف `tooltip` غير مذكور في أي manifest → اتشال من `DESIGN_COMPONENT_IDS` و`COMPONENT_REGISTRY` |
 | `lib/pricing.ts` | **باقٍ (حيّ)** | `scripts/tests/domain-golden.mjs` يقرأه بالمسار ويحوّله ويختبره — الحذف كان هيكسر `test:domain` (اتأكد تجريبيًا وأُعيد) |
-| `design/table/{columns,cellRenderers}` | باقٍ | معرّف `text-cell` مذكور في manifests `academy` و`books`؛ هما تطبيقه المرجعي |
+| `design/table/{columns,cellRenderers}` | **حُذف (وحدة الجداول · المرحلة 1)** | صفر مستهلك حقيقي: كل `*Cell`/`render*Cell` بلا مستورد، و`columns.ts` مستهلكه الوحيد `cellRenderers`. المعرّفان `text-cell`/`actions-cell` بقيا في الكتالوج ووُجّه مسارهما إلى `design/primitives/Table.tsx` (السطح الفعلي للخلايا)، و`data-table` صُحّح من مسار غير موجود (`components/ui/DataTable.tsx`) إلى `design/primitives/table/DataTable.tsx` |
 | `lib/rbac.ts` | باقٍ | سقالة موثّقة («للتفعيل بعد اعتماد المالك»)، صفر مستهلك اليوم |
 | 20 × `sections/*/components.ts` + `design/registry.ts` + `registry/registry.json` | باقٍ | `centralization-guard` يقرأها **بالمسار** (قواعد C3/C4) |
 | 8 × `scripts/acct-*.mts` | باقٍ | أدوات تشخيص يدوية ضد dev DB — غير مرتبطة بمسار آلي، لكنها تعمل |

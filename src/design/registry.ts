@@ -258,12 +258,12 @@ export const COMPONENT_REGISTRY = {
     states: ['visible', 'dismissed'],
   },
   'data-table': {
-    implementationPath: 'src/components/ui/DataTable.tsx',
+    implementationPath: 'src/design/primitives/table/DataTable.tsx',
     variants: ['default', 'loading', 'empty', 'paginated'],
     states: ['default', 'row-hover', 'selected', 'loading', 'empty'],
   },
   'text-cell': {
-    implementationPath: 'src/design/table/cellRenderers.tsx',
+    implementationPath: 'src/design/primitives/Table.tsx',
     variants: ['default'],
     states: ['default'],
   },
@@ -288,7 +288,7 @@ export const COMPONENT_REGISTRY = {
     states: ['known', 'unknown'],
   },
   'actions-cell': {
-    implementationPath: 'src/design/table/cellRenderers.tsx',
+    implementationPath: 'src/design/primitives/Table.tsx',
     variants: ['default', 'end'],
     states: ['default', 'focus', 'disabled'],
   },

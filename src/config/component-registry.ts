@@ -131,7 +131,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
@@ -179,7 +179,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
@@ -208,7 +208,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'Field', file: 'src/components/ui/Field.tsx', shared: true },
       { name: 'FormCard', file: 'src/components/ui/FormCard.tsx', shared: true },
@@ -298,7 +298,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
@@ -328,7 +328,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
@@ -372,7 +372,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
@@ -434,7 +434,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'FormCard', file: 'src/components/ui/FormCard.tsx', shared: true },
       { name: 'FormTabs', file: 'src/design/primitives/FormTabs.tsx', shared: true },
@@ -489,7 +489,7 @@ export const COMPONENT_REGISTRY: Record<string, SectionInventory> = {
     ],
     components: [
       { name: 'CurrencyBadge', file: 'src/components/ui/CurrencyBadge.tsx', shared: true },
-      { name: 'DataTable', file: 'src/components/ui/DataTable.tsx', shared: true },
+      { name: 'DataTable', file: 'src/design/primitives/table/DataTable.tsx', shared: true },
       { name: 'DeleteConfirm', file: 'src/components/ui/DeleteConfirm.tsx', shared: true },
       { name: 'HeaderActionButton', file: 'src/components/ui/HeaderActionButton.tsx', shared: true },
       { name: 'HeaderImportExport', file: 'src/design/primitives/HeaderImportExport.tsx', shared: true },
