@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, Scale, ArrowUpRight, ArrowDownRight, ListOrdered } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -57,11 +57,8 @@ export default function TrialBalanceView() {
     : [];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Scale />}
-        title="ميزان المراجعة"
-        subtitle="أرصدة كل الحسابات حتى تاريخ محدد"
+    <PageRenderer
+        page="trial-balance"
         actions={
           <>
             <ExportButtons
@@ -84,7 +81,7 @@ export default function TrialBalanceView() {
             </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
         <LoadingState variant="inline" />
@@ -122,6 +119,6 @@ export default function TrialBalanceView() {
           />
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

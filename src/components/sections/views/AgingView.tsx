@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { RefreshCw, Hourglass, CalendarClock, Calendar, AlertTriangle } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -69,15 +69,9 @@ export default function AgingView() {
   ];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Hourglass />}
-        title="أعمار الديون"
-        subtitle={
-          party === 'customer'
-            ? 'أرصدة العملاء المتبقية موزعة على شرائح عمر الفاتورة'
-            : 'أرصدة الموردين — تقديري: الرصيد موزّع على إيصالات الاستلام الآجلة من الأحدث للأقدم'
-        }
+    <PageRenderer
+        page="aging"
+        subtitle={party === 'customer' ? undefined : 'أرصدة الموردين — تقديري: الرصيد موزّع على إيصالات الاستلام الآجلة من الأحدث للأقدم'}
         actions={
           <>
             <Button bare type="button" className={`rounded-[var(--r-chip)] border px-3 py-1 text-[var(--p-px-11)] ${party === 'customer' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('customer')}>
@@ -107,7 +101,7 @@ export default function AgingView() {
             </Button>
           </>
         }
-      />
+      >
 
         <StatRow>
           <StatCard label="إجمالي المستحق" value={money(totals.t)} icon={<Hourglass size={20} />} index={0} />
@@ -167,6 +161,6 @@ export default function AgingView() {
         </div>
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

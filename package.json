@@ -76,6 +76,7 @@
     "templates:inventory": "node scripts/tests/template-inventory.cjs",
     "templates:baseline": "node scripts/template-guard.mjs --update",
     "pages:guard": "node scripts/tests/page-coverage.cjs",
+    "settings:guard": "node scripts/tests/page-settings-guard.cjs",
     "pages:baseline": "node scripts/tests/page-coverage.cjs --update",
     "centralization:guard": "node scripts/centralization-guard.mjs --ratchet",
     "centralization:guard:report": "node scripts/centralization-guard.mjs --report",

@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, BookText, ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -73,11 +73,8 @@ export default function LedgerView() {
   }, [data]);
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<BookText />}
-        title="دفتر الأستاذ"
-        subtitle="حركات الحساب بالترتيب مع رصيد جاري"
+    <PageRenderer
+        page="ledger"
         actions={
           <>
           <select
@@ -100,7 +97,7 @@ export default function LedgerView() {
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
         <LoadingState variant="inline" />
@@ -139,6 +136,6 @@ export default function LedgerView() {
           />
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

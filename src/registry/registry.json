@@ -145,9 +145,18 @@
       "path": "src/components/ui/PageHeader.tsx",
       "exports": ["PageHeader"],
       "responsibility": "Details/form header (icon/title/subtitle/search/actions/children).",
-      "usedIn": ["18 views"],
+      "usedIn": ["27 ملفًا · 28 موضعًا (تفاصيل/نماذج/إعدادات + شاشات لم تُنقل بعد)"],
       "status": "active",
       "notes": "Canonical implementation lives in src/components/shell/PageHeader.tsx; this path is a compatibility facade. It shares only the PageHeaderChrome shell with SectionHeaderBar."
+    },
+    {
+      "name": "PageRenderer",
+      "path": "src/components/shell/PageRenderer.tsx",
+      "exports": ["PageRenderer"],
+      "responsibility": "الصفحة المُدارة: إطار p-4 md:p-6 dir=rtl + PageHeader من PAGE_SETTINGS + children. لا شروط ولا استثناءات.",
+      "usedIn": ["7 شاشات محاسبة تخدم 32 مسارًا (4 أقسام × 8 مسارات)"],
+      "status": "active",
+      "notes": "مصدر الهُوية الوحيد src/config/page-settings.ts (PageId · title · subtitle? · icon · section · paths). 17 شاشة مخصّصة لا تستخدمه. الحارس: npm run settings:guard."
     },
     {
       "name": "ActionButton",

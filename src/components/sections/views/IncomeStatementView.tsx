@@ -6,7 +6,7 @@ import { RefreshCw, TrendingUp } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
@@ -62,10 +62,8 @@ export default function IncomeStatementView() {
     : [];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<TrendingUp />}
-        title="قائمة الدخل"
+    <PageRenderer
+        page="income-statement"
         subtitle={`من ${day(from)} إلى ${day(to)}`}
         actions={
           <>
@@ -87,7 +85,7 @@ export default function IncomeStatementView() {
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
         <LoadingState variant="inline" />
@@ -104,6 +102,6 @@ export default function IncomeStatementView() {
           ]}
         />
       )}
-    </div>
+    </PageRenderer>
   );
 }

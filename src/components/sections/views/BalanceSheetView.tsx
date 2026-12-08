@@ -6,7 +6,7 @@ import { RefreshCw, Landmark } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
@@ -49,10 +49,8 @@ export default function BalanceSheetView() {
   }, [asOf]);
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Landmark />}
-        title="الميزانية العمومية"
+    <PageRenderer
+        page="balance-sheet"
         subtitle={`حتى ${day(asOf)}`}
         actions={
           <>
@@ -79,7 +77,7 @@ export default function BalanceSheetView() {
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
         <LoadingState variant="inline" />
@@ -120,6 +118,6 @@ export default function BalanceSheetView() {
           </div>
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

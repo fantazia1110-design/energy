@@ -13,11 +13,12 @@ import { Button, HeaderActionButton } from '@/design/primitives/Button';
 import { StatCard } from '@/design/primitives/Card';
 import { ACCOUNT_SEED } from '@/lib/accounting-chart-seed';
 import OpeningBalancesModal from '../OpeningBalancesModal';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { PAGE_SETTINGS } from '@/config/page-settings';
 
 interface AccountNode {
   id: string;
@@ -174,11 +175,9 @@ export default function AccountsTreeView() {
   walkVisible(roots, 0);
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<ListTree />}
-        title="شجرة الحسابات"
-        subtitle={`${count} حساب — الأرصدة مجمعة لأعلى الشجرة`}
+    <PageRenderer
+      page="accounts-tree"
+      subtitle={`${count} حساب — ${PAGE_SETTINGS['accounts-tree'].subtitle ?? ''}`}
         actions={
           <>
             <HeaderActionButton label="الوضع المحاسبي" icon={<ListTree size={20} />} color="var(--sc)" colorLight="var(--sc)" index={1} active />
@@ -186,7 +185,7 @@ export default function AccountsTreeView() {
             <HeaderActionButton label="تحديث" icon={<RefreshCw size={20} />} color="var(--sc)" colorLight="var(--sc)" index={3} onClick={() => window.location.reload()} />
           </>
         }
-      />
+      >
 
       {preview && (
         <div className="mb-4 rounded-[var(--r-control)] border border-[color:var(--sys-warning-soft)] bg-[color:var(--sys-warning-soft)] px-4 py-3 text-xs leading-6 text-[color:var(--sys-warning)]">
@@ -244,6 +243,6 @@ export default function AccountsTreeView() {
 
       <p className="mt-3 text-[var(--p-px-11)] text-[color:var(--sys-text-3)]">القيود المزدوجة تبدأ من المرحلة الثانية — الأرصدة الآن من حركات العملاء والموردين فقط.</p>
       <OpeningBalancesModal isOpen={openingOpen} onClose={() => setOpeningOpen(false)} onPosted={() => window.location.reload()} />
-    </div>
+    </PageRenderer>
   );
 }

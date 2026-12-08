@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronLeft, RefreshCw, BookOpen, Hash, ArrowUpRight, ArrowDownRight, ListOrdered } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -14,6 +14,7 @@ import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
 import ManualEntryModal from '../ManualEntryModal';
 import { LoadingState, PanelMessage } from '@/design/primitives/feedback/Feedback';
+import { PAGE_SETTINGS } from '@/config/page-settings';
 
 interface EntryRow {
   id: string;
@@ -95,16 +96,9 @@ export default function JournalView() {
   };
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      {savedMsg && (
-        <div className="mb-3 rounded-[var(--r-control)] bg-[color:var(--sys-success-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sys-success-text)]">
-          تم حفظ القيد {savedMsg} — ظهر في أول القائمة
-        </div>
-      )}
-      <PageHeader
-        icon={<BookOpen />}
-        title="القيود اليومية"
-        subtitle={`${rows.length} قيد — كل قيد متوازن مدين = دائن`}
+    <PageRenderer
+        page="journal"
+        subtitle={`${rows.length} قيد — ${PAGE_SETTINGS['journal'].subtitle ?? ''}`}
         actions={
           <>
             <Button type="button" className="h-9 rounded-[var(--p-px-10)] px-3 text-xs" onClick={() => setManualOpen(true)}>
@@ -116,9 +110,14 @@ export default function JournalView() {
             </Button>
           </>
         }
-      />
+      >
+        {savedMsg && (
+          <div className="mb-3 rounded-[var(--r-control)] bg-[color:var(--sys-success-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sys-success-text)]">
+            تم حفظ القيد {savedMsg} — ظهر في أول القائمة
+          </div>
+        )}
 
-          <StatRow>
+        <StatRow>
             <StatCard label="عدد القيود" value={rows.length} icon={<Hash size={20} />} index={0} />
             <StatCard label="إجمالي المدين" value={money(rows.reduce((s, r) => s + (Number(r.totalDebit) || 0), 0))} icon={<ArrowUpRight size={20} />} index={1} />
             <StatCard label="إجمالي الدائن" value={money(rows.reduce((s, r) => s + (Number(r.totalCredit) || 0), 0))} icon={<ArrowDownRight size={20} />} index={2} />
@@ -196,6 +195,6 @@ export default function JournalView() {
         </>
       )}
       <ManualEntryModal isOpen={manualOpen} onClose={() => setManualOpen(false)} onSaved={(n) => { setSavedMsg(n); setLoading(true); void load(); }} />
-    </div>
+    </PageRenderer>
   );
 }
