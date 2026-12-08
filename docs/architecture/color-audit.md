@@ -25,7 +25,7 @@
 | ٥ | `--sc` / `--sc-cn` (لون القسم) | 22 + 11 | ✅ الصح |
 | ٦ | **`src/design/system/palette.ts`** — نسخة JS من اللوحة | 411 قيمة hex | ❌ نظام موازي (يستخدمه ٩ ملفات) |
 | ٧ | **`src/design/system/control/sections.ts`** — ١٧ قسم × accent/bright/deep/alt | 80 قيمة hex | ❌ نظام تاني للهوية (ControlCenter / ThemeStudio) |
-| ٨ | `SECTION_PALETTE` في `design/sections-palette.ts` — ٣ أقسام × ٧ درجات | 21 قيمة | ⚠️ لسه بيصدّر `colorShade`/`colorSolid`/`colorOnHead` |
+| ٨ | `SECTION_PALETTE` في `design/palette/screens/core.ts` (كان `design/sections-palette.ts` قبل المرحلة 1) — ٣ أقسام × ٧ درجات | 21 قيمة | ⚠️ لسه بيصدّر `colorShade`/`colorSolid`/`colorOnHead` |
 | ٩ | ألوان مكتوبة جوه TSX | 513 hex + 232 inline style + 35 كلاس Tailwind | ⚠️ أغلبها في `palette.ts` و`control/sections.ts` |
 | ١٠ | قيم hex/rgb جوه قواعد CSS (مش توكنات) | **41** | ✅ شبه نظيف (19 motion + 22 control-system) |
 

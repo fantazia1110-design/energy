@@ -183,7 +183,7 @@ export const CE_COLORS = {
   zinc700: P['3f3f46'],
 } as const;
 
-export type CePalette = {
+type CePalette = {
   dot: string;
   c: string;
   deep: string;
@@ -192,7 +192,7 @@ export type CePalette = {
 };
 
 /** مزج لون مع أبيض/أسود لحساب درجات الفئة المخصصة. */
-export function ceMixHex(hex: string, target: string, amount: number): string {
+function ceMixHex(hex: string, target: string, amount: number): string {
   const from = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const to = [1, 3, 5].map((i) => parseInt(target.slice(i, i + 2), 16));
   const ch = from.map((f, i) => Math.round(f + (to[i] - f) * amount));

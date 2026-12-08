@@ -583,8 +583,6 @@ One row per audited file. Logical owner describes CURRENT location, not a comple
 | `src/config/templates.ts` | src/config | 592 |
 | `src/db/index.ts` | Persistence schema/adapter | 159 |
 | `src/db/schema.ts` | Persistence schema/adapter | 1337 |
-| `src/design/bcd-palette.ts` | src/design | 8 |
-| `src/design/bkv-palette.ts` | src/design | 14 |
 | `src/design/blocks/BlockRenderer.tsx` | src/design | 50 |
 | `src/design/blocks/TemplateBlockView.palette.ts` | src/design | 29 |
 | `src/design/blocks/TemplateBlockView.tsx` | src/design | 772 |
@@ -605,8 +603,6 @@ One row per audited file. Logical owner describes CURRENT location, not a comple
 | `src/design/blocks/restore-choice/restore-choice.palette.ts` | src/design | 35 |
 | `src/design/blocks/restore-choice/restore-choice.types.ts` | src/design | 35 |
 | `src/design/blocks/types.ts` | src/design | 42 |
-| `src/design/cdv-palette.ts` | src/design | 14 |
-| `src/design/cmr-palette.ts` | src/design | 14 |
 | `src/design/control/BackupVerifyPanel.tsx` | src/design | 145 |
 | `src/design/control/CentralAuditPanel.tsx` | src/design | 102 |
 | `src/design/control/ControlCenter.tsx` | src/design | 389 |
@@ -619,48 +615,22 @@ One row per audited file. Logical owner describes CURRENT location, not a comple
 | `src/design/control/controls.tsx` | src/design | 202 |
 | `src/design/control/icons.tsx` | src/design | 73 |
 | `src/design/control/usePolicyViewMode.ts` | src/design | 27 |
-| `src/design/cost-entry-palette.ts` | src/design | 108 |
-| `src/design/cpv-palette.ts` | src/design | 13 |
-| `src/design/cst-palette.ts` | src/design | 38 |
-| `src/design/csv-palette.ts` | src/design | 12 |
-| `src/design/cus-palette.ts` | src/design | 16 |
-| `src/design/cusf-palette.ts` | src/design | 8 |
-| `src/design/dbc-palette.ts` | src/design | 23 |
-| `src/design/dbv-palette.ts` | src/design | 22 |
-| `src/design/dcv-palette.ts` | src/design | 18 |
-| `src/design/deck-palette.ts` | src/design | 31 |
-| `src/design/default-palette.ts` | src/design | 61 |
-| `src/design/demot-palette.ts` | src/design | 22 |
-| `src/design/exf-palette.ts` | src/design | 17 |
-| `src/design/expv-palette.ts` | src/design | 10 |
-| `src/design/fcv-palette.ts` | src/design | 7 |
-| `src/design/ff-palette.ts` | src/design | 27 |
-| `src/design/flvp-palette.ts` | src/design | 8 |
 | `src/design/form/FormRenderer.tsx` | src/design | 250 |
 | `src/design/form/schema.ts` | src/design | 69 |
-| `src/design/formula-lab-palette.ts` | src/design | 37 |
-| `src/design/formulas-palette.ts` | src/design | 16 |
-| `src/design/fst-palette.ts` | src/design | 9 |
-| `src/design/idv-palette.ts` | src/design | 14 |
-| `src/design/infv-palette.ts` | src/design | 8 |
-| `src/design/ingredient-palette.ts` | src/design | 19 |
-| `src/design/inv-palette.ts` | src/design | 21 |
-| `src/design/inva-palette.ts` | src/design | 8 |
-| `src/design/iv-palette.ts` | src/design | 19 |
-| `src/design/lw-palette.ts` | src/design | 17 |
-| `src/design/mp-palette.ts` | src/design | 28 |
-| `src/design/msc-palette.ts` | src/design | 10 |
-| `src/design/palette-core.ts` | src/design | 150 |
-| `src/design/pbp-palette.ts` | src/design | 11 |
-| `src/design/pdtl-palette.ts` | src/design | 12 |
-| `src/design/pdv-palette.ts` | src/design | 26 |
-| `src/design/pfv-palette.ts` | src/design | 13 |
-| `src/design/pg-palette.ts` | src/design | 12 |
-| `src/design/pkg-palette.ts` | src/design | 21 |
-| `src/design/posp-palette.ts` | src/design | 8 |
-| `src/design/pps-palette.ts` | src/design | 32 |
-| `src/design/ppsp-palette.ts` | src/design | 12 |
-| `src/design/prdf-palette.ts` | src/design | 8 |
+| `src/design/palette/screens/core.ts` | src/design (عائلة ألوان — المرحلة 1) | 337 |
+| `src/design/palette/screens/customers.ts` | src/design (عائلة ألوان — المرحلة 1) | 70 |
+| `src/design/palette/screens/debts.ts` | src/design (عائلة ألوان — المرحلة 1) | 70 |
+| `src/design/palette/screens/expenses.ts` | src/design (عائلة ألوان — المرحلة 1) | 33 |
+| `src/design/palette/screens/formulas.ts` | src/design (عائلة ألوان — المرحلة 1) | 336 |
+| `src/design/palette/screens/inventory.ts` | src/design (عائلة ألوان — المرحلة 1) | 118 |
+| `src/design/palette/screens/pos.ts` | src/design (عائلة ألوان — المرحلة 1) | 15 |
+| `src/design/palette/screens/production.ts` | src/design (عائلة ألوان — المرحلة 1) | 154 |
+| `src/design/palette/screens/purchases.ts` | src/design (عائلة ألوان — المرحلة 1) | 72 |
+| `src/design/palette/screens/quality.ts` | src/design (عائلة ألوان — المرحلة 1) | 78 |
+| `src/design/palette/screens/raw-materials.ts` | src/design (عائلة ألوان — المرحلة 1) | 178 |
+| `src/design/palette/screens/reports.ts` | src/design (عائلة ألوان — المرحلة 1) | 38 |
+| `src/design/palette/screens/sales.ts` | src/design (عائلة ألوان — المرحلة 1) | 73 |
+| `src/design/palette/screens/settings.ts` | src/design (عائلة ألوان — المرحلة 1) | 21 |
 | `src/design/primitives/AutoFitText.tsx` | src/design | 63 |
 | `src/design/primitives/Badge.tsx` | src/design | 402 |
 | `src/design/primitives/Button.tsx` | src/design | 535 |
@@ -726,27 +696,8 @@ One row per audited file. Logical owner describes CURRENT location, not a comple
 | `src/design/primitives/table/TableDetailRow.tsx` | src/design | 15 |
 | `src/design/primitives/table/numCell.ts` | src/design | 6 |
 | `src/design/primitives/table/viewColumns.tsx` | src/design | 101 |
-| `src/design/production-palette.ts` | src/design | 46 |
-| `src/design/products-palette.ts` | src/design | 34 |
-| `src/design/purchases-palette.ts` | src/design | 24 |
-| `src/design/qm-palette.ts` | src/design | 60 |
-| `src/design/qs-palette.ts` | src/design | 12 |
 | `src/design/quality/quality-meta.tsx` | src/design | 216 |
-| `src/design/rdv-palette.ts` | src/design | 18 |
 | `src/design/registry.ts` | src/design | 331 |
-| `src/design/rmf-palette.ts` | src/design | 127 |
-| `src/design/rmp-palette.ts` | src/design | 13 |
-| `src/design/rmpl-palette.ts` | src/design | 12 |
-| `src/design/rmv-palette.ts` | src/design | 22 |
-| `src/design/rpv-palette.ts` | src/design | 13 |
-| `src/design/sbr-palette.ts` | src/design | 8 |
-| `src/design/sd-palette.ts` | src/design | 25 |
-| `src/design/sections-palette.ts` | src/design | 49 |
-| `src/design/shell-palette.ts` | src/design | 9 |
-| `src/design/sls-palette.ts` | src/design | 23 |
-| `src/design/stats-palette.ts` | src/design | 41 |
-| `src/design/supf-palette.ts` | src/design | 8 |
-| `src/design/supv-palette.ts` | src/design | 11 |
 | `src/design/system/Alert.tsx` | src/design | 42 |
 | `src/design/system/FormModal.tsx` | src/design | 61 |
 | `src/design/system/FormPage.tsx` | src/design | 136 |
@@ -766,10 +717,6 @@ One row per audited file. Logical owner describes CURRENT location, not a comple
 | `src/design/table/TablePresets.tsx` | src/design | 128 |
 | `src/design/table/cellRenderers.tsx` | src/design | 205 |
 | `src/design/table/columns.ts` | src/design | 82 |
-| `src/design/theme-palette.ts` | src/design | 41 |
-| `src/design/token-palette.ts` | src/design | 35 |
-| `src/design/visual-control-palette.ts` | src/design | 76 |
-| `src/design/wh-palette.ts` | src/design | 18 |
 | `src/lib/academy-api.ts` | Shared/domain helper (inspect boundaries) | 59 |
 | `src/lib/academy-lesson-body.ts` | Shared/domain helper (inspect boundaries) | 29 |
 | `src/lib/accounting-aging.ts` | Shared/domain helper (inspect boundaries) | 69 |
