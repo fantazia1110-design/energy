@@ -519,5 +519,119 @@
       "negative margin now vs separate change",
       "fate of 3 rejection assertions in domain-golden"
     ]
+  },
+  "execution": {
+    "date": "2026-12-06",
+    "commits": [
+      "b133988",
+      "bd183cb",
+      "2cd9aae"
+    ],
+    "stepsDone": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "step5PricingTotals": "لم تبدأ (بقرار المالك: آخر مرحلة)",
+    "filesAdded": [
+      "src/domain/costing/amounts.ts",
+      "src/domain/costing/rounding.ts",
+      "src/domain/costing/margins.ts",
+      "scripts/tests/costing-golden.mjs",
+      "src/components/formula/CostEntryTables/totals.ts"
+    ],
+    "filesDeleted": [
+      "src/lib/pricing.ts",
+      "src/components/formula/costEngine.ts"
+    ],
+    "filesModified": [
+      "src/lib/utils.ts",
+      "src/lib/formula-store.ts",
+      "src/components/formula/ProductPricingSection.tsx",
+      "src/components/formula/ProductPricingSection.math.ts",
+      "src/components/formula/ProductPricingSection.presentation.tsx",
+      "src/components/sections/views/FormulaLabView.tsx",
+      "src/components/sections/views/FormulaLabView.parts.tsx",
+      "src/components/formula/CostEntryTables/logic.ts",
+      "src/components/formula/CostEntryTables/types.ts",
+      "src/components/formula/CostEntryTables/view.tsx",
+      "scripts/tests/domain-golden.mjs",
+      "scripts/finalization-audit.cjs",
+      "package.json"
+    ],
+    "diffStat": {
+      "insertions": 361,
+      "deletions": 346
+    },
+    "domainApi": {
+      "amounts": [
+        "CostingError",
+        "lineAmount"
+      ],
+      "rounding": [
+        "roundTo",
+        "roundMoney"
+      ],
+      "margins": [
+        "marginPct(profit,revenue)",
+        "markupPct(profit,cost)",
+        "priceFromMargin(unitCost,margin)"
+      ]
+    },
+    "equivalence": {
+      "priceFromMargin_old_vs_new": {
+        "cases": 340102,
+        "diffs": 0
+      },
+      "pennyLoop": {
+        "entered": 11053,
+        "changedResult": 0
+      },
+      "costOf_grid": {
+        "cases": 56,
+        "diffs": 0
+      },
+      "costOf_seedRows": {
+        "rows": 59,
+        "diffs": 0
+      },
+      "tests": {
+        "domainGolden": "25/25",
+        "costingGolden": "24/24"
+      }
+    },
+    "intentionalBehaviorChanges": [
+      "applyBatchSize: إدخال سالب ⇒ toast.error ولا تغيير بيانات (بدل تكلفة سالبة)",
+      "previewLiveCost: بيانات غير صالحة ⇒ 0 بدل رقم سالب (مقياس قراءة)"
+    ],
+    "gates": {
+      "tsc": "0",
+      "eslint": "0",
+      "lint": "0",
+      "design:guard": 911,
+      "centralization": 0,
+      "dupes": "new 0 grown 0",
+      "css": "0/0",
+      "build": "0",
+      "routeCompare": "392/392",
+      "colorCompare": "167/167",
+      "markupCompare": {
+        "routes": [
+          "/formula-lab",
+          "/formulas",
+          "/formulas/new",
+          "/formulas/frm-001"
+        ],
+        "diffs": 0
+      }
+    },
+    "remaining": [
+      "pricing-totals: لم تُمس (الخطوة 5)",
+      "بنود التشغيل تصفّر السالب صامتة (totals.nonNeg) — القرار لم يُوصَّل للواجهة بعد",
+      "marginPct المحلية في FormulaLabView (نص تصدير) — نسخة ثانية رياضيًا مطابقة",
+      "round2/round4r المحليتان في FormulaLabView.parts — السياسة المسماة في domain/costing/rounding",
+      "production-service وpurchasing-service (bigint) خارج الجولة"
+    ]
   }
 }

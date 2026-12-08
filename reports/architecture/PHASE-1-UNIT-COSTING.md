@@ -195,3 +195,76 @@ costPerUnit = totalCost / actualQuantity        (4 منازل عند الحفظ)
 3. **اختبارات `pricing.ts` الذهبية**: هل أنقل التأكيدات المتوافقة (7) إلى اختبارات الوحدة الجديدة وأُسقط تأكيدات الرفض (3)، أم تُبقى كسياسة تحقق منفصلة؟
 
 بعد تثبيت هذه الثلاثة أبدأ بالترتيب الذي اعتمدته: `pricing.ts` → `costOf` → `utils` → ميت `FormulaLabView` → `pricing-totals`، مع جدول ذهبي قبل/بعد لكل خطوة.
+
+---
+
+# الملحق ب (جولة 3) — تنفيذ الخطوات 1–4
+
+> commits: `b133988` (المصدر المركزي + حذف pricing.ts) · `bd183cb` (نقل مستهلكي utils + حذف الميت) · `2cd9aae` (costEngine → totals.ts)
+> **الخطوة 5 (`pricing-totals`) لم تبدأ** — حسب قرارك: آخر مرحلة، ولا تغيير لسياسة التقريب فيها أثناء النقل.
+
+## ب.1 ما تم بالترتيب المعتمد
+
+| الخطوة | ما نُفِّذ | الحذف | الإثبات |
+|---|---|---|---|
+| **1 · `pricing.ts`** | ثبت: صفر مستهلك منتج (بحث `from '@/lib/pricing'` = 0) | **حُذف الملف** + 3 تأكيدات رفض من `domain-golden` + اسمه من regex في `finalization-audit.cjs` | `test:domain` 25/25 بعد الحذف |
+| **2 · `costOf`** | أُنشئ `src/domain/costing/{amounts,rounding,margins}.ts` (108 سطرًا) + `scripts/tests/costing-golden.mjs` (137) + `npm run costing:golden` | `Math.round(qty*price*100)/100` المحلية | 7 تأكيدات ذهبية منقولة + 56 حالة تكافؤ `costOf` + 59 سطر بذرة بلا فرق |
+| **3 · `utils`** | مستهلكان انتقلا إلى `lineAmount`: `applyBatchSize` · `previewLiveCost` | `calculateMaterialCost` (صفر مستهلك) | `tsc` 0 + بحث صفر مراجع |
+| **4 · `FormulaLabView`** | حُذفت 5 مقادير غير مقروءة (+`wastageCost` التي كانت تُغذّي واحدًا منها) | `calculateTotalProductionCost` (صفر مستهلك) | `tsc` + `eslint` + بناء |
+| **إضافة (ضمن الروح)** | `costEngine.ts` → `CostEntryTables/totals.ts` (أدوات بنود التشغيل فقط)، وحُذفت **15 دالة تصدير بلا مستهلك** + واجهة `BreakEven` | 197 → 60 سطرًا | `grep` صفر مستهلك لكل دالة قبل الحذف |
+
+**صافي الفرق على الوحدة:** 361 إضافة / 346 حذفًا · ملفان محذوفان (`pricing.ts` · `costEngine.ts`) · 3 ملفات نطاق جديدة.
+
+## ب.2 إثبات أن كل مستهلك انتقل (لا Facades)
+
+| المستهلك | قبل | بعد |
+|---|---|---|
+| `FormulaLabView.applyBatchSize` | `calculateMaterialCost` | `lineAmount` + رسالة تحقق عند السالب |
+| `FormulaLabView.parts.previewLiveCost` | `calculateMaterialCost` | `lineAmount` مع حماية قراءة |
+| `formula-store.costOf` | تقريب محلي | `roundMoney(lineAmount(...))` |
+| `ProductPricingSection` (+presentation) | `r2` من `math.ts` | `roundMoney` من `domain/costing/rounding` |
+| `ProductPricingSection` | `priceFromMargin` من `math.ts` (مع حلقة قرش) | `priceFromMargin` من `domain/costing/margins` + `roundMoney` **عند نقطة الاستهلاك** |
+| `CostEntryTables/{logic,types,view}` | `../costEngine` | `./totals` |
+
+لا imports متبقية إلى `pricing.ts` أو `costEngine` أو الدوال المحذوفة (فحص `grep` + `tsc`).
+
+## ب.3 الأدلة العددية (تُنفَّذ على الملفات الحقيقية)
+
+| الدليل | النتيجة |
+|---|---|
+| `priceFromMargin` الجديدة × القديمة (بعد `roundMoney` عند الاستهلاك) | **340,102 حالة · 0 اختلاف** |
+| حلقة تصحيح القرش (حُذفت) | دخلت 11,053 من 1.33M حالة، **0 تغيير في الناتج** |
+| `costOf` القديمة × الجديدة | 56 حالة شبكة + 59 سطر بذرة · 0 اختلاف |
+| `test:domain` (ذهبي الدومين القديم) | 25/25 (بعد حذف قسم pricing) |
+| `costing:golden` (جديد) | **24/24** — تشمل: هامش سالب 90.909 · تكلفة صفر ⇒ 0 · هامش ≥100 ⇒ 0 · رفض السالب/NaN/Infinity · سياسات التقريب · ثالوث 60.015/60.02/60.03 |
+
+## ب.4 تغييرات سلوك مقصودة (بقرارك)
+
+| الحالة | قبل | بعد |
+|---|---|---|
+| إدخال نسبة/سعر سالب في `applyBatchSize` | يُحسب ويعطي تكلفة سالبة | **رسالة تحقق** ولا تغيير على البيانات (`toast.error`) |
+| بيانات قديمة بسعر سالب في `previewLiveCost` | رقم سالب في القائمة | **0** بدل رقم مضلّل (مقياس قراءة فقط؛ لا كسر للقائمة) |
+| استيراد `pricing.ts` | ممكن | لا وجود للملف |
+
+## ب.5 البوابات بعد كل commit
+
+| البوابة | النتيجة |
+|---|---|
+| `tsc` · `eslint` · `npm run lint` | 0 · 0 · 0 |
+| `test:domain` (25+24) | 49/49 |
+| `design:guard` | ✓ 911 |
+| `centralization:guard` | findings = 0 |
+| `dupes:guard` | جديد 0 · متضخم 0 |
+| `css:guard` | 0 كسر · 0 تعارض |
+| `next build` (`.next-verify`) | 0 · Compiled successfully |
+| route-compare | **392/392 · 0 مختلف** |
+| color-html-compare | **167/167 · 0 مختلف** |
+| markup (3000 قبل × 3311 بعد) | `/formula-lab` · `/formulas` · `/formulas/new` · `/formulas/frm-001` = **0 فرق** |
+
+## ب.6 المتبقي (صريح، غير منفَّذ)
+
+1. **الخطوة 5 — `pricing-totals`**: لم تبدأ. ما زالت تقرّب كل خطوة بـ`r2` وتحمل تعريفها الخاص للإجمالي (خامات + بنود تشغيل). هذا آخر ما يُنقل، ويحتاج جدولًا ذهبيًا قبل/بعد + مقارنة بصرية.
+2. **بنود التشغيل ما زالت تصفّر السالب صامتة** (`totals.nonNeg`): قرار «الرفض عند التحقق» لم يُوصَّل بعد إلى `CostEntryTables`؛ يحتاج تعديل إدخال + رسالة. مسجّل في تعليق الملف نفسه.
+3. **`marginPct` المحلية في `FormulaLabView`** (سطر يستخدمها في نص تصدير) لم تُنقل إلى `domain/costing/margins` بعد — رياضيًا مطابقة، لكنها نسخة ثانية. تُنقل مع الخطوة 5.
+4. **`round2`/`round4r` المحليتان في `FormulaLabView.parts`** بقيتا؛ السياسة المسماة موجودة الآن في `domain/costing/rounding`. التوحيد الاسمي مع الخطوة 5 (تجنّبًا لخلط سياسة العرض بالحساب الآن).
+5. **`production-service` / `purchasing-service` (bigint)**: خارج هذه الجولة. معادلاتها توثّق `fullProductionCost` (8 مكوّنات) ولم تُمس.
