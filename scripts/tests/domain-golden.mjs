@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 const SRC = path.join(process.cwd(), 'src', 'lib');
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'bravo-golden-'));
-const TARGETS = ['decimal.ts', 'pricing.ts', 'currency-code.ts', 'number-format.ts', 'currencies.ts', 'units-server.ts'];
+const TARGETS = ['decimal.ts', 'currency-code.ts', 'number-format.ts', 'currencies.ts', 'units-server.ts'];
 
 for (const f of TARGETS) {
   const code = fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -36,7 +36,6 @@ fs.writeFileSync(
 
 const load = (n) => import(pathToFileURL(path.join(OUT, n + '.js')).href);
 const D = await load('decimal');
-const P = await load('pricing');
 const U = await load('units-server');
 const CUR = await load('currencies');
 
@@ -57,22 +56,7 @@ const throws = (fn, re) => {
 };
 
 /* ── 1. Margin / pricing ── */
-check('margin 0% → price == cost', () => eq(P.priceFromCostAndMargin(100, 0), 100, 1e-9));
-check('margin 30% → cost/(1-0.3)', () => eq(P.priceFromCostAndMargin(70, 30), 100, 1e-9));
-check('margin 99.9% finite & large', () => {
-  const v = P.priceFromCostAndMargin(1, 99.9);
-  if (!Number.isFinite(v) || v < 999) throw new Error(`bad ${v}`);
-});
-check('margin 100% rejected', () => throws(() => P.priceFromCostAndMargin(100, 100), /أقل من 100/));
-check('margin -1 rejected', () => throws(() => P.priceFromCostAndMargin(100, -1)));
-check('margin NaN rejected', () => throws(() => P.priceFromCostAndMargin(100, NaN)));
-check('zero cost rejected', () => throws(() => P.priceFromCostAndMargin(0, 30)));
-check('marginPct(100,70) == 30', () => eq(P.marginPct(100, 70), 30, 1e-9));
-check('margin != markup', () => {
-  const m = P.marginPct(130, 100), k = P.markupPct(130, 100);
-  if (Math.abs(m - 23.076923) > 1e-4) throw new Error(`margin ${m}`);
-  if (Math.abs(k - 30) > 1e-9) throw new Error(`markup ${k}`);
-});
+/* نُقلت إلى scripts/tests/costing-golden.mjs مع مصدر التكلفة المركزي src/domain/costing (وحدة التكلفة). */
 
 /* ── 2. Decimal engine ── */
 check('0.1 + 0.2 == 0.30 (no float drift)', () => eq(D.toFixed(D.add('0.1', '0.2'), 2), '0.30'));

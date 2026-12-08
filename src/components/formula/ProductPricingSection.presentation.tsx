@@ -27,7 +27,8 @@ import { exportDeckExcel } from '@/lib/pricing-deck-excel';
 import { downloadBlob } from '@/lib/download-file';
 import { QualityBadge, qualityMeta } from '@/components/formula/quality';
 import { Button } from '@/design/primitives/Button';
-import { r2, fmtW, fmtPct, cur, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { fmtW, fmtPct, cur, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { roundMoney } from '@/domain/costing/rounding';
 import { PPSP_COLORS } from '@/design/palette/screens/formulas';
 
 /* ═══════════════════════════════════════════════════════════
@@ -119,12 +120,12 @@ const Presentation = memo(function Presentation({
 
   // مختبر التكلفة: متغير محلي عشان نجرّب الأرقام من غير ما نغيّر البيانات
   const [opBoost, setOpBoost] = useState(0);
-  const opV = r2(T.opTotal * (1 + opBoost / 100));
-  const totalV = r2(T.matTotal + opV);
-  const pieceV = r2(totalV / (T.pcs > 0 ? T.pcs : 1));
-  const netV = r2(T.sales - totalV);
-  const netPctV = T.sales > 0 ? r2((netV / T.sales) * 100) : 0;
-  const roeV = totalV > 0 ? r2((netV / totalV) * 100) : 0;
+  const opV = roundMoney(T.opTotal * (1 + opBoost / 100));
+  const totalV = roundMoney(T.matTotal + opV);
+  const pieceV = roundMoney(totalV / (T.pcs > 0 ? T.pcs : 1));
+  const netV = roundMoney(T.sales - totalV);
+  const netPctV = T.sales > 0 ? roundMoney((netV / T.sales) * 100) : 0;
+  const roeV = totalV > 0 ? roundMoney((netV / totalV) * 100) : 0;
   const hasSell = T.hasSell;
   const down = hasSell && netV < 0;
   const pending = !hasSell;
@@ -136,7 +137,7 @@ const Presentation = memo(function Presentation({
   const matShare = totalV > 0 ? (T.matTotal / totalV) * 100 : 0;
   const opShare = totalV > 0 ? (opV / totalV) * 100 : 0;
   const pieceWeight = T.pcs > 0 ? weight / T.pcs : 0;
-  const beDiff = hasSell ? r2(T.sell - pieceV) : 0;
+  const beDiff = hasSell ? roundMoney(T.sell - pieceV) : 0;
 
   /* ---------- صفوف التصدير — 5 صفوف مرآة للخطوات الخمسة، كل رقم مرة واحدة ---------- */
   const xrows = useMemo(() => {

@@ -69,7 +69,7 @@ for (const p of files) {
       if (ts.isBinaryExpression(node) && arithmetic.has(node.operatorToken.kind) && financial.test(node.getText(ast))) {
         calculations.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart()).line + 1, kind: 'candidate-arithmetic', expression: node.getText(ast).replace(/\s+/g, ' ').slice(0, 230) });
       }
-      if (ts.isCallExpression(node) && /^(dec|add|sub|mul|div|scaleDec|percentOf|Math\.round|parseFloat|convertCurrency|convertQuantity|priceFromCostAndMargin)$/.test(node.expression.getText(ast))) {
+      if (ts.isCallExpression(node) && /^(dec|add|sub|mul|div|scaleDec|percentOf|Math\.round|parseFloat|convertCurrency|convertQuantity)$/.test(node.expression.getText(ast))) {
         calculations.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart()).line + 1, kind: 'numeric-call', expression: node.expression.getText(ast) });
       }
       if (ts.isCallExpression(node) && ((node.expression.kind === ts.SyntaxKind.ImportKeyword) || node.expression.getText(ast) === 'require') && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) imported(node.arguments[0].text, node);

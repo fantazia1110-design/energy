@@ -53,7 +53,9 @@ import { Table, THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { FormCard } from '@/design/primitives/Card';
 import { useToast } from '@/design/primitives/feedback/Toast';
 
-import { r2, round1, decimalsFor, fmtW, fmtPct, cur, priceFromMargin, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { round1, decimalsFor, fmtW, fmtPct, cur, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { priceFromMargin } from '@/domain/costing/margins';
+import { roundMoney } from '@/domain/costing/rounding';
 export type { FormulaPricingMeta, PricingMaterial } from './ProductPricingSection.math';
 
 
@@ -957,7 +959,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   // كان هيبقى سعر ← هامش ← سعر ← … حلقة لا نهائية.
   useEffect(() => {
     if (marginMode !== 'amount') return;
-    if (T.pcs > 0) onSellPrice(String(r2((T.grand + targetProfit) / T.pcs)));
+    if (T.pcs > 0) onSellPrice(String(roundMoney((T.grand + targetProfit) / T.pcs)));
   }, [targetProfit, marginMode, T.grand, T.pcs, onSellPrice]);
 
   /* مفيش أي كتابة تلقائية لسعر البيع هنا.
@@ -1175,7 +1177,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           const v = parseFloat(next);
                           // اكتب هامش → نحوّله سعر بيع.  سعر = تكلفة ÷ (1 − الهامش÷100)
                           if (!Number.isFinite(v) || v >= 100 || v <= -100) return;
-                          onSellPrice(String(priceFromMargin(T.costPiece, v)));
+                          onSellPrice(String(roundMoney(priceFromMargin(T.costPiece, v))));
                         } else {
                           const v = parseFloat(next);
                           onTargetProfit(Number.isFinite(v) ? v : 0);
@@ -1247,7 +1249,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 return (
                   <SuggBtn
                     key={s.margin}
-                    onClick={() => onSellPrice(String(s.price))}
+                    onClick={() => onSellPrice(String(roundMoney(s.price)))}
                     title={`سعر بيع بهامش ربح ${s.margin}% على سعر البيع — اضغط لاستخدامه`}
                     best={picked}
                     disabled={s.price <= 0}
