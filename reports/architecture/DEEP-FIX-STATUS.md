@@ -82,10 +82,10 @@
 
 `tsc` 0 · `eslint src` 0 · `next build` ناجح (×3 مجلدات) · `test:domain` 24/24 + pricing-golden 12/12 · 392 مسارًا (0 فرق غير متوقع) · 167 صفحة HTML متطابقة · 8/8 كيانات تفتح.
 
-## 9) مفتوح ومُعترف به (لا تغيير بلا قرار)
+## 9) المنفذ 3000 والتصدير الثابت — مُغلقان
 
-1. **`STATIC_EXPORT=true` مكسور قبل هذا العمل** — `export const dynamic = "force-dynamic"` في `src/app/api/accounting/aging/route.ts` غير متوافق مع `output: export`. يحتاج قرارًا (استثناء المسار من التصدير أو إزالته من الحزمة).
-2. **المنفذ 3000 يحتاج إعادة تشغيل** ليعمل بالبناء الجديد؛ لم يُوقف ولم يُعَد تشغيله حسب تعليماتك. تفاصيل الحادثة في تقرير التوجيه §5.1.
+1. **المنفذ 3000:** أُعيد تشغيله بعد موافقة المالك وبالشروط (فحص PID/cwd/المنفذ أولًا): `224190 → 456441`، نفس `scripts/serve.mjs` ونفس البيئة. النتيجة: 9/9 صفحات 200 (بما فيها معرّفات UUID حقيقية) · 150/150 ملف ثابت 200 · صفر 500.
+2. **`STATIC_EXPORT`:** الخطأ في `/api/accounting/aging` لا يظهر في CI (الـworkflow يحذف `src/app/api`)، وElectron لا يستخدم التصدير أصلًا (standalone). لكن التدقيق كشف أن `dynamicParams: true` غير مسموح مع `output: export` ⇒ أُضيف `scripts/static-export-prepare.mjs` + خطوة في `pages.yml`. الإثبات: تصدير كامل 1,316 صفحة · 184 صفحة تركيبات · 0 معرّف حقيقي. التفاصيل: `reports/architecture/STATIC-EXPORT-AND-ELECTRON-AUDIT.md`.
 3. سلوكيات مؤجلة بقرار صريح: `unitGrams=0 ⇒ unitFactor=1` · `pieces` غير الصالحة ⇒ 1 · `be20/be30` تسمية زيادة على التكلفة · `suggested` بهامش 25%.
 4. `pages:guard` — دين قائم (10 ملاحظات) خارج نطاق هذه الدفعة.
 5. بقايا `Math.round(n*100)/100` داخل تعبيرات سطرية (PosView · RawMaterialsView/utils · UnitsManagerView) — لم تُنقل لأنها ليست دوالًا مكررة، وتُفتح كبند مستقل عند الحاجة.

@@ -43,6 +43,8 @@ jobs:
           if [ -d src/app/print ]; then find src/app/print -type d -name '\[*\]' -prune -exec rm -rf {} +; fi
           rm -f src/proxy.ts
           sed -i 's|output: "export",|output: "export", typescript: { ignoreBuildErrors: true },|' next.config.ts
+          # Next 16 يرفض dynamicParams:true مع output:export ⇒ نُعيدها false في نسخة البناء فقط
+          node scripts/static-export-prepare.mjs
       - name: Static export
         env:
           STATIC_EXPORT: "true"

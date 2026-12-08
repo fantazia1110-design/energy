@@ -91,8 +91,9 @@ Error: export const dynamic = "force-dynamic" on page "/api/accounting/aging"
 ```
 
 - الفشل يقع في **مسار API لم يُلمس** (`src/app/api/accounting/aging/route.ts`)، وقبل الوصول إلى صفحات `[id]` أصلًا.
-- ⇒ `STATIC_EXPORT` **مكسور من قبل** هذا العمل (دين قائم مستقل). لم يُصلح هنا لأنه يمسّ إعدادات مسارات API ويحتاج قرارًا منفصلًا.
-- الإصلاح الحالي لا يضيف أي قيد على التصدير: لا `dynamicParams` غير ساكن، ولا تغيير في `generateStaticParams`.
+- ⇒ الخطأ **قائم قبل** هذا العمل، ولا يظهر في CI أصلًا لأن `pages.yml` يحذف `src/app/api` قبل البناء.
+- **تصحيح لإفادة سابقة في هذا التقرير:** الإصلاح *كان* سيضيف قيدًا — Next 16 يرفض `dynamicParams: true` مع `output: export`. عالجناه بتجهيز بناء فقط: `scripts/static-export-prepare.mjs` (يعيدها `false` قبل تصدير Pages، ويتركها `true` في المستودع لـstandalone/Electron) + خطوة في `pages.yml`.
+- الإثبات الكامل (تصدير 1,316 صفحة · 184 صفحة تركيبات · 0 معرّف حقيقي · 404.html) في `reports/architecture/STATIC-EXPORT-AND-ELECTRON-AUDIT.md`.
 
 ### 5.1 حادثة أثناء الفحص (إفصاح كامل)
 

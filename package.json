@@ -109,7 +109,8 @@
     "qa:routes:quiet": "node scripts/qa/route-audit.cjs --quiet",
     "precompress": "node scripts/precompress.mjs",
     "start:br": "node scripts/serve.mjs",
-    "pricing:golden": "node scripts/tests/pricing-golden.mjs"
+    "pricing:golden": "node scripts/tests/pricing-golden.mjs",
+    "export:prepare": "node scripts/static-export-prepare.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
