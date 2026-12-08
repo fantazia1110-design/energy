@@ -1,0 +1,464 @@
+{
+  "unit": "phase-1/unit-costing",
+  "stage": "5-A — تدقيق ذهبي قبل نقل pricing-totals",
+  "date": "2026-12-06",
+  "headAtAudit": "0e9b8d1",
+  "codeChanged": false,
+  "sourceOfTruth": {
+    "engine": "src/lib/pricing-totals.ts (لم يُمسّ)",
+    "operatingAmounts": "src/components/formula/CostEntryTables/logic.ts::operatingShare (الكود الحقيقي)",
+    "materialsBuiltIn": "src/components/sections/views/FormulaLabView.tsx::pricingMaterials",
+    "screen": "src/components/formula/ProductPricingSection.tsx (filters amount>0 → usePricingTotals)",
+    "harness": "/tmp/arch/pricing-audit.mjs (transpile + تنفيذ فعلي)"
+  },
+  "definitions": {
+    "materialsTotal": "matTotal = r2(Σ m.cost) حيث m.cost = round2(ing.cost أو qKg×price) في الشاشة",
+    "materialsAndPackagingTotal": "في سياق الإنتاج: خامات + تعبئة (production-service). في شاشة التسعير: التعبئة بند تشغيلي داخل opTotal — ليست إجماليًا مستقلًا",
+    "materialsAndOperatingTotal": "grand = r2(matTotal + opTotal) — التعبئة والعمالة والكهرباء فئات داخل opTotal",
+    "fullProductionCost": "8 مكوّنات في production-service.completeBatch (خارج شاشة التسعير)"
+  },
+  "rounding": {
+    "materialsLines": "r2 لكل سطر قبل الجمع (تقريب مزدوج: سطر ثم matTotal)",
+    "operatingLines": "amount غير مقرّب في وضع perPiece (مثال 0.75×2.7=2.025)، ثم r2 على opTotal",
+    "grand": "r2(matTotal + opTotal)",
+    "division": "r2 على costPiece/net/netPct/roe/profitPiece/suggested/be20/be30/contribution",
+    "bePieces": "Math.ceil بلا تقريب إضافي",
+    "pcs": "max(1, Math.floor(parseFloat(pieces)||1))",
+    "sell": "max(0, parseFloat(sellPrice)||0)"
+  },
+  "scenarios": [
+    {
+      "key": "S1",
+      "label": "شامبو 100 كجم · 3 بنود تشغيل",
+      "inputs": {
+        "materialsCostRounded": 2482,
+        "materialsCount": 7,
+        "opRows": [
+          {
+            "name": "عبوات",
+            "category": "packaging",
+            "kind": "variable",
+            "amount": 250
+          },
+          {
+            "name": "عمالة",
+            "category": "labor",
+            "kind": "semi",
+            "amount": 300
+          },
+          {
+            "name": "كهرباء",
+            "category": "electricity",
+            "kind": "variable",
+            "amount": 45.5
+          }
+        ],
+        "pieces": "400",
+        "sellPrice": "7.25",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 400,
+        "matTotal": 2482,
+        "opTotal": 595.5,
+        "grand": 3077.5,
+        "costPiece": 7.69,
+        "sales": 2900,
+        "net": -177.5,
+        "netPct": -6.12,
+        "roe": -5.77,
+        "profitPiece": -0.44,
+        "suggested": 10.25,
+        "be20": 9.23,
+        "be30": 10,
+        "fixedTotal": 150,
+        "variableTotal": 2927.5,
+        "contribution": -0.07,
+        "bePieces": 0,
+        "marginLevel": "bad",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 250,
+        "weightInUnit": 384,
+        "grams": 96000
+      },
+      "namedTotals": {
+        "materialsTotal": 2482,
+        "materialsAndPackagingTotal_pricing": 2732,
+        "materialsAndOperatingTotal": 3077.5,
+        "operatingWithoutPackaging": 345.5,
+        "packagingInsideOperating": 250
+      }
+    },
+    {
+      "key": "S2",
+      "label": "عطر 10 لتر · ثابت/شبه/نسبة/للقطعة",
+      "inputs": {
+        "materialsCostRounded": 7260,
+        "materialsCount": 4,
+        "opRows": [
+          {
+            "name": "إيجار",
+            "category": "other",
+            "kind": "fixed",
+            "amount": 500
+          },
+          {
+            "name": "صيانة",
+            "category": "other",
+            "kind": "semi",
+            "amount": 200
+          },
+          {
+            "name": "عبوات",
+            "category": "packaging",
+            "kind": "variable",
+            "amount": 363
+          },
+          {
+            "name": "ملصقات",
+            "category": "packaging",
+            "kind": "variable",
+            "amount": 150
+          }
+        ],
+        "pieces": "200",
+        "sellPrice": "45",
+        "unitGrams": 50
+      },
+      "totals": {
+        "pcs": 200,
+        "matTotal": 7260,
+        "opTotal": 1213,
+        "grand": 8473,
+        "costPiece": 42.37,
+        "sales": 9000,
+        "net": 527,
+        "netPct": 5.86,
+        "roe": 6.22,
+        "profitPiece": 2.64,
+        "suggested": 56.49,
+        "be20": 50.84,
+        "be30": 55.08,
+        "fixedTotal": 600,
+        "variableTotal": 7873,
+        "contribution": 5.63,
+        "bePieces": 107,
+        "marginLevel": "bad",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 50,
+        "weightInUnit": 200,
+        "grams": 10000
+      },
+      "namedTotals": {
+        "materialsTotal": 7260,
+        "materialsAndPackagingTotal_pricing": 7773,
+        "materialsAndOperatingTotal": 8473,
+        "operatingWithoutPackaging": 700,
+        "packagingInsideOperating": 513
+      }
+    },
+    {
+      "key": "S3",
+      "label": "صفر كامل",
+      "inputs": {
+        "materialsCostRounded": 0,
+        "materialsCount": 0,
+        "opRows": [],
+        "pieces": "",
+        "sellPrice": "",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 1,
+        "matTotal": 0,
+        "opTotal": 0,
+        "grand": 0,
+        "costPiece": 0,
+        "sales": 0,
+        "net": 0,
+        "netPct": 0,
+        "roe": 0,
+        "profitPiece": 0,
+        "suggested": 0,
+        "be20": 0,
+        "be30": 0,
+        "fixedTotal": 0,
+        "variableTotal": 0,
+        "contribution": 0,
+        "bePieces": 0,
+        "marginLevel": "warn",
+        "noCostData": true,
+        "awaitingPrice": true,
+        "unitFactor": 250,
+        "weightInUnit": 0,
+        "grams": 0
+      },
+      "namedTotals": {
+        "materialsTotal": 0,
+        "materialsAndPackagingTotal_pricing": 0,
+        "materialsAndOperatingTotal": 0,
+        "operatingWithoutPackaging": 0,
+        "packagingInsideOperating": 0
+      }
+    },
+    {
+      "key": "S4",
+      "label": "كسور · قطع 2.7 · سعر 10.005 · unitGrams=0",
+      "inputs": {
+        "materialsCostRounded": 0.44,
+        "materialsCount": 1,
+        "opRows": [
+          {
+            "name": "نسبة 10%",
+            "category": "other",
+            "kind": "variable",
+            "amount": 50
+          },
+          {
+            "name": "للقطعة 0.75",
+            "category": "packaging",
+            "kind": "variable",
+            "amount": 2.0250000000000004
+          }
+        ],
+        "pieces": "2.7",
+        "sellPrice": "10.005",
+        "unitGrams": 0
+      },
+      "totals": {
+        "pcs": 2,
+        "matTotal": 0.44,
+        "opTotal": 52.03,
+        "grand": 52.47,
+        "costPiece": 26.24,
+        "sales": 20.01,
+        "net": -32.46,
+        "netPct": -162.22,
+        "roe": -61.86,
+        "profitPiece": -16.23,
+        "suggested": 34.99,
+        "be20": 31.49,
+        "be30": 34.11,
+        "fixedTotal": 0,
+        "variableTotal": 52.47,
+        "contribution": -16.23,
+        "bePieces": 0,
+        "marginLevel": "bad",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 1,
+        "weightInUnit": 100,
+        "grams": 100
+      },
+      "namedTotals": {
+        "materialsTotal": 0.44,
+        "materialsAndPackagingTotal_pricing": 2.47,
+        "materialsAndOperatingTotal": 52.47,
+        "operatingWithoutPackaging": 50,
+        "packagingInsideOperating": 2.03
+      }
+    },
+    {
+      "key": "S5a",
+      "label": "قطع = 0",
+      "inputs": {
+        "materialsCostRounded": 100,
+        "materialsCount": 1,
+        "opRows": [],
+        "pieces": "0",
+        "sellPrice": "150",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 1,
+        "matTotal": 100,
+        "opTotal": 0,
+        "grand": 100,
+        "costPiece": 100,
+        "sales": 150,
+        "net": 50,
+        "netPct": 33.33,
+        "roe": 50,
+        "profitPiece": 50,
+        "suggested": 133.33,
+        "be20": 120,
+        "be30": 130,
+        "fixedTotal": 0,
+        "variableTotal": 100,
+        "contribution": 50,
+        "bePieces": 0,
+        "marginLevel": "good",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 250,
+        "weightInUnit": 4,
+        "grams": 1000
+      },
+      "namedTotals": {
+        "materialsTotal": 100,
+        "materialsAndPackagingTotal_pricing": 100,
+        "materialsAndOperatingTotal": 100,
+        "operatingWithoutPackaging": 0,
+        "packagingInsideOperating": 0
+      }
+    },
+    {
+      "key": "S5b",
+      "label": "قطع = -5",
+      "inputs": {
+        "materialsCostRounded": 100,
+        "materialsCount": 1,
+        "opRows": [],
+        "pieces": "-5",
+        "sellPrice": "150",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 1,
+        "matTotal": 100,
+        "opTotal": 0,
+        "grand": 100,
+        "costPiece": 100,
+        "sales": 150,
+        "net": 50,
+        "netPct": 33.33,
+        "roe": 50,
+        "profitPiece": 50,
+        "suggested": 133.33,
+        "be20": 120,
+        "be30": 130,
+        "fixedTotal": 0,
+        "variableTotal": 100,
+        "contribution": 50,
+        "bePieces": 0,
+        "marginLevel": "good",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 250,
+        "weightInUnit": 4,
+        "grams": 1000
+      },
+      "namedTotals": {
+        "materialsTotal": 100,
+        "materialsAndPackagingTotal_pricing": 100,
+        "materialsAndOperatingTotal": 100,
+        "operatingWithoutPackaging": 0,
+        "packagingInsideOperating": 0
+      }
+    },
+    {
+      "key": "S5c",
+      "label": "قطع = abc",
+      "inputs": {
+        "materialsCostRounded": 100,
+        "materialsCount": 1,
+        "opRows": [],
+        "pieces": "abc",
+        "sellPrice": "150",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 1,
+        "matTotal": 100,
+        "opTotal": 0,
+        "grand": 100,
+        "costPiece": 100,
+        "sales": 150,
+        "net": 50,
+        "netPct": 33.33,
+        "roe": 50,
+        "profitPiece": 50,
+        "suggested": 133.33,
+        "be20": 120,
+        "be30": 130,
+        "fixedTotal": 0,
+        "variableTotal": 100,
+        "contribution": 50,
+        "bePieces": 0,
+        "marginLevel": "good",
+        "noCostData": false,
+        "awaitingPrice": false,
+        "unitFactor": 250,
+        "weightInUnit": 4,
+        "grams": 1000
+      },
+      "namedTotals": {
+        "materialsTotal": 100,
+        "materialsAndPackagingTotal_pricing": 100,
+        "materialsAndOperatingTotal": 100,
+        "operatingWithoutPackaging": 0,
+        "packagingInsideOperating": 0
+      }
+    },
+    {
+      "key": "S6",
+      "label": "سعر بيع سالب · قطع 4",
+      "inputs": {
+        "materialsCostRounded": 100,
+        "materialsCount": 1,
+        "opRows": [],
+        "pieces": "4",
+        "sellPrice": "-10",
+        "unitGrams": 250
+      },
+      "totals": {
+        "pcs": 4,
+        "matTotal": 100,
+        "opTotal": 0,
+        "grand": 100,
+        "costPiece": 25,
+        "sales": 0,
+        "net": -100,
+        "netPct": 0,
+        "roe": -100,
+        "profitPiece": -25,
+        "suggested": 33.33,
+        "be20": 30,
+        "be30": 32.5,
+        "fixedTotal": 0,
+        "variableTotal": 100,
+        "contribution": -25,
+        "bePieces": 0,
+        "marginLevel": "warn",
+        "noCostData": false,
+        "awaitingPrice": true,
+        "unitFactor": 250,
+        "weightInUnit": 4,
+        "grams": 1000
+      },
+      "namedTotals": {
+        "materialsTotal": 100,
+        "materialsAndPackagingTotal_pricing": 100,
+        "materialsAndOperatingTotal": 100,
+        "operatingWithoutPackaging": 0,
+        "packagingInsideOperating": 0
+      }
+    }
+  ],
+  "observationsToPreserve": [
+    "pieces فارغة/سالبة/غير رقمية ⇒ pcs=1 (وبالتالي costPiece = الإجمالي) — سلوك قائم لا يُغيَّر أثناء النقل",
+    "سعر سالب ⇒ sell=0 مع awaitingPrice=true و sales=0 و net=−grand و netPct=0",
+    "unitGrams=0 ⇒ unitFactor=1 فيظهر الوزن مضاعفًا (×1000 في مثالنا) بلا تحذير",
+    "be20/be30 معادلتاهما زيادة على التكلفة (×1.2/×1.3) رغم تسميتهما مرجع تعادل",
+    "suggested يستخدم هامشًا مرجعيًا ثابتًا 25% على البيع",
+    "fixedTotal يضم نصف البنود شبه المتغيرة، وvariableTotal = grand − fixedTotal"
+  ],
+  "notMixedProof": {
+    "claim": "pricing-totals لا يملك اسمًا عامًا totalCost ولا يخلط materialsTotal بالإجمالي",
+    "evidence": [
+      "T.grand = r2(T.matTotal + T.opTotal) حرفيًا — لا مسار آخر",
+      "التعبئة ليست إجماليًا مستقلًا: تُدخل كبند category='packaging' داخل opRows وتُجمع في opTotal",
+      "materialsAndPackagingTotal (سياق الإنتاج) = matTotal + packagingCost من stock، وليس لها تمثيل في pricing-totals",
+      "S1: materials=2482 · mats+packaging(pricing)=2732 · mats+operating=3077.5 · packagingInsideOp=250"
+    ]
+  },
+  "acceptanceFor5B": [
+    "نفس الأرقام في 8 سيناريوهات (S1,S2,S3,S4,S5a,S5b,S5c,S6)",
+    "نفس ترتيب r2 (لا نقل تقريب داخل الدالة النقية)",
+    "التعبئة تبقى داخل opTotal ولا تصبح إجماليًا مستقلًا",
+    "netPct/aoe تبقى على دلالاتها الحالية",
+    "صفر مستهلك للمنفذ القديم بعد النقل"
+  ]
+}
