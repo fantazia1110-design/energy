@@ -1,12 +1,11 @@
 /**
  * عائلة ألوان «التركيبات والمعامل» — معمل التركيبات، التركيبات، نموذج التركيبة، مخزن التركيبات، قوالب المكونات، تكلفة التشغيل، معالج المعمل، بطاقة الخطوات، منتقي المواد، تسعير المنتج، مدير التصنيفات
  * ---------------------------------------------------------------------------
- * 13 لوحة كانت في 13 ملفًا منفصلًا، مجمَّعة هنا بدون
- * أي تغيير في الأسماء أو القيم. المصدر الوحيد للقيم الخام هو P المولَّد من
- * توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * 13 لوحة كانت في 13 ملفًا مستقلًا، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
 import { P } from '../../system/palette';
-import { CORE_COLORS, CORE_COLORS_W } from '../../palette-core';
 
 /* ═════════ formula-lab-palette.ts ═════════ */
 /**
@@ -15,41 +14,41 @@ import { CORE_COLORS, CORE_COLORS_W } from '../../palette-core';
  * equivalents live in src/design/palette.css (--fl-* family).
  */
 export const FORMULA_LAB_COLORS = {
-  amber400: CORE_COLORS.amber400,
+  amber400: P['fbbf24'],
   amber50: P['fff7ed'],
-  amber600: CORE_COLORS.amber600,
+  amber600: P['d97706'],
   amberBorder: P['ffd867'],
   amberGlow: P['rgba-217-119-6-0-45'],
-  green600: CORE_COLORS.green600,
+  green600: P['16a34a'],
   greenGlow: P['rgba-22-163-74-0-45'],
-  emerald400: CORE_COLORS.emerald400,
-  emerald600: CORE_COLORS.emerald600,
-  emerald700: CORE_COLORS.emerald700,
-  emerald800: CORE_COLORS.emerald800,
-  blue600: CORE_COLORS.blue600,
+  emerald400: P['34d399'],
+  emerald600: P['059669'],
+  emerald700: P['047857'],
+  emerald800: P['065f46'],
+  blue600: P['2563eb'],
   blueGlow: P['rgba-37-99-235-0-45'],
-  blue400: CORE_COLORS.blue400,
-  slate500: CORE_COLORS.slate500,
+  blue400: P['60a5fa'],
+  slate500: P['64748b'],
   slateGlow: P['rgba-100-116-139-0-45'],
   white: P['ffffff'],
-  violet600: CORE_COLORS.violet600,
-  violet400: CORE_COLORS.violet400,
-  violet700: CORE_COLORS.violet700,
+  violet600: P['7c3aed'],
+  violet400: P['a78bfa'],
+  violet700: P['6d28d9'],
   violet200: P['c4b5fd'],
-  violet50: CORE_COLORS.violet50,
-  violet900: CORE_COLORS.violet900,
-  red600: CORE_COLORS.red600,
-  red400: CORE_COLORS.red400,
-  red700: CORE_COLORS.red700,
-  red800: CORE_COLORS.red800,
+  violet50: P['f5f3ff'],
+  violet900: P['4c1d95'],
+  red600: P['dc2626'],
+  red400: P['f87171'],
+  red700: P['b91c1c'],
+  red800: P['991b1b'],
 } as const;
 
 /* ═════════ flvp-palette.ts ═════════ */
 /* Formula lab view parts (FormulaLabView.parts.tsx) — المصدر الوحيد لألوان src/components/sections/views/FormulaLabView.parts.tsx */
 
 export const FLVP_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber600: CORE_COLORS_W.amber600,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
 };
 
 /* ═════════ formulas-palette.ts ═════════ */
@@ -59,12 +58,12 @@ export const FLVP_COLORS = {
  */
 export const FORMULAS_COLORS = {
   white: P['fff'],
-  violet100: CORE_COLORS.violet100,
-  violet500: CORE_COLORS.violet500,
-  violet600: CORE_COLORS.violet600,
-  blue600: CORE_COLORS.blue600,
-  amber600: CORE_COLORS.amber600,
-  slate500: CORE_COLORS.slate500,
+  violet100: P['ede9fe'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
+  blue600: P['2563eb'],
+  amber600: P['d97706'],
+  slate500: P['64748b'],
 } as const;
 
 /* ═════════ ff-palette.ts ═════════ */
@@ -73,23 +72,23 @@ export const FORMULAS_COLORS = {
  * Authoritative CSS tokens live in palette.css.
  */
 export const FF_COLORS = {
-  amber400: CORE_COLORS.amber400,
-  amber600: CORE_COLORS.amber600,
-  blue400: CORE_COLORS.blue400,
-  blue600: CORE_COLORS.blue600,
-  emerald400: CORE_COLORS.emerald400,
-  emerald600: CORE_COLORS.emerald600,
-  emerald700: CORE_COLORS.emerald700,
-  emerald800: CORE_COLORS.emerald800,
-  green600: CORE_COLORS.green600,
-  red200: CORE_COLORS.red200,
-  red400: CORE_COLORS.red400,
-  red600: CORE_COLORS.red600,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  emerald400: P['34d399'],
+  emerald600: P['059669'],
+  emerald700: P['047857'],
+  emerald800: P['065f46'],
+  green600: P['16a34a'],
+  red200: P['fee2e2'],
+  red400: P['f87171'],
+  red600: P['dc2626'],
   red800: P['b91c1c'],
   red900: P['991b1b'],
-  slate500: CORE_COLORS.slate500,
-  violet400: CORE_COLORS.violet400,
-  violet600: CORE_COLORS.violet600,
+  slate500: P['64748b'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
   white: P['ffffff'],
 } as const;
 
@@ -97,9 +96,9 @@ export const FF_COLORS = {
 /* Formula store (formula-store.ts) — المصدر الوحيد لألوان src/lib/formula-store.ts */
 
 export const FST_COLORS = {
-  blue600: CORE_COLORS_W.blue600,
-  orange600: CORE_COLORS_W.orange600,
-  yellow700: CORE_COLORS_W.yellow700,
+  blue600: P['2563eb'],
+  orange600: P['ea580c'],
+  yellow700: P['a16207'],
 };
 
 /* ═════════ ingredient-palette.ts ═════════ */
@@ -109,15 +108,15 @@ export const FST_COLORS = {
  * here; CSS-side equivalents live in src/design/palette.css (--ing-* family).
  */
 export const ING_COLORS = {
-  red600: CORE_COLORS.red600,
-  blue600: CORE_COLORS.blue600,
-  blue400: CORE_COLORS.blue400,
+  red600: P['dc2626'],
+  blue600: P['2563eb'],
+  blue400: P['60a5fa'],
   green600: P['059669'],
   green400: P['34d399'],
-  amber600: CORE_COLORS.amber600,
-  amber400: CORE_COLORS.amber400,
-  violet600: CORE_COLORS.violet600,
-  violet400: CORE_COLORS.violet400,
+  amber600: P['d97706'],
+  amber400: P['fbbf24'],
+  violet600: P['7c3aed'],
+  violet400: P['a78bfa'],
 } as const;
 
 /* ═════════ cost-entry-palette.ts ═════════ */
@@ -131,57 +130,57 @@ export const CE_COLORS = {
   black: P['000000'],
   white: P['ffffff'],
 
-  cyan200: CORE_COLORS.cyan200,
-  cyan400: CORE_COLORS.cyan400,
-  cyan500: CORE_COLORS.cyan500,
-  cyan700: CORE_COLORS.cyan700,
-  sky500: CORE_COLORS.sky500,
-  sky600: CORE_COLORS.sky600,
-  blue100: CORE_COLORS.blue100,
-  blue400: CORE_COLORS.blue400,
-  blue500: CORE_COLORS.blue500,
-  blue600: CORE_COLORS.blue600,
-  blue700: CORE_COLORS.blue700,
-  violet500: CORE_COLORS.violet500,
-  violet600: CORE_COLORS.violet600,
-  violet800: CORE_COLORS.violet800,
-  fuchsia500: CORE_COLORS.fuchsia500,
-  fuchsia600: CORE_COLORS.fuchsia600,
-  fuchsia700: CORE_COLORS.fuchsia700,
-  pink500: CORE_COLORS.pink500,
-  pink600: CORE_COLORS.pink600,
-  pink700: CORE_COLORS.pink700,
-  rose500: CORE_COLORS.rose500,
-  rose600: CORE_COLORS.rose600,
-  red200: CORE_COLORS.red200,
-  red500: CORE_COLORS.red500,
-  red600: CORE_COLORS.red600,
-  red700: CORE_COLORS.red700,
-  red900: CORE_COLORS.red900,
+  cyan200: P['a5f3fc'],
+  cyan400: P['22d3ee'],
+  cyan500: P['06b6d4'],
+  cyan700: P['0e7490'],
+  sky500: P['0ea5e9'],
+  sky600: P['0284c7'],
+  blue100: P['dbeafe'],
+  blue400: P['60a5fa'],
+  blue500: P['3b82f6'],
+  blue600: P['2563eb'],
+  blue700: P['1d4ed8'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
+  violet800: P['5b21b6'],
+  fuchsia500: P['d946ef'],
+  fuchsia600: P['c026d3'],
+  fuchsia700: P['a21caf'],
+  pink500: P['ec4899'],
+  pink600: P['db2777'],
+  pink700: P['be185d'],
+  rose500: P['f43f5e'],
+  rose600: P['e11d48'],
+  red200: P['fee2e2'],
+  red500: P['ef4444'],
+  red600: P['dc2626'],
+  red700: P['b91c1c'],
+  red900: P['7f1d1d'],
   red950: P['450a0a'],
-  orange200: CORE_COLORS.orange200,
-  orange400: CORE_COLORS.orange400,
-  orange500: CORE_COLORS.orange500,
-  orange600: CORE_COLORS.orange600,
-  orange700: CORE_COLORS.orange700,
-  amber200: CORE_COLORS.amber200,
-  amber400: CORE_COLORS.amber400,
-  amber600: CORE_COLORS.amber600,
-  amber700: CORE_COLORS.amber700,
-  amber800: CORE_COLORS.amber800,
-  amber900: CORE_COLORS.amber900,
-  yellow400: CORE_COLORS.yellow400,
-  yellow500: CORE_COLORS.yellow500,
-  yellow600: CORE_COLORS.yellow600,
-  green600: CORE_COLORS.green600,
-  green700: CORE_COLORS.green700,
-  green800: CORE_COLORS.green800,
-  lime500: CORE_COLORS.lime500,
-  lime600: CORE_COLORS.lime600,
-  lime700: CORE_COLORS.lime700,
-  stone600: CORE_COLORS.stone600,
-  stone700: CORE_COLORS.stone700,
-  zinc700: CORE_COLORS.zinc700,
+  orange200: P['fed7aa'],
+  orange400: P['fb923c'],
+  orange500: P['f97316'],
+  orange600: P['ea580c'],
+  orange700: P['c2410c'],
+  amber200: P['fde68a'],
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  amber700: P['b45309'],
+  amber800: P['92400e'],
+  amber900: P['78350f'],
+  yellow400: P['facc15'],
+  yellow500: P['eab308'],
+  yellow600: P['ca8a04'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  green800: P['166534'],
+  lime500: P['84cc16'],
+  lime600: P['65a30d'],
+  lime700: P['4d7c0f'],
+  stone600: P['57534e'],
+  stone700: P['44403c'],
+  zinc700: P['3f3f46'],
 } as const;
 
 export type CePalette = {
@@ -231,16 +230,16 @@ export const CE_PALETTE_HEXES: string[] = [
 /* Lab wizard (LabWizard.tsx) — المصدر الوحيد لألوان src/components/formula/LabWizard.tsx */
 
 export const LW_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber600: CORE_COLORS_W.amber600,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
   cb7ebcc: P['b7ebcc'],
-  emerald400: CORE_COLORS_W.emerald400,
-  green600: CORE_COLORS_W.green600,
-  green700: CORE_COLORS_W.green700,
-  red600: CORE_COLORS_W.red600,
-  red900: CORE_COLORS_W.red900,
-  violet400: CORE_COLORS_W.violet400,
-  violet600: CORE_COLORS_W.violet600,
+  emerald400: P['34d399'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  red600: P['dc2626'],
+  red900: P['7f1d1d'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ msc-palette.ts ═════════ */
@@ -249,8 +248,8 @@ export const LW_COLORS = {
  * (e.g. `${accent}50`). The authoritative CSS tokens live in palette.css.
  */
 export const MSC_COLORS = {
-  violet600: CORE_COLORS.violet600,
-  violet400: CORE_COLORS.violet400,
+  violet600: P['7c3aed'],
+  violet400: P['a78bfa'],
 } as const;
 
 /* ═════════ mp-palette.ts ═════════ */
@@ -260,15 +259,15 @@ export const MSC_COLORS = {
  */
 
 export const MP_COLORS = {
-  violet50: CORE_COLORS.violet50,
-  violet300: CORE_COLORS.violet300,
-  violet400: CORE_COLORS.violet400,
-  violet600: CORE_COLORS.violet600,
+  violet50: P['f5f3ff'],
+  violet300: P['c4b5fd'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
   violet800: P['6d28d9'],
-  violet900: CORE_COLORS.violet900,
-  red600: CORE_COLORS.red600,
-  red200: CORE_COLORS.red200,
-  emerald500: CORE_COLORS.emerald500,
+  violet900: P['4c1d95'],
+  red600: P['dc2626'],
+  red200: P['fee2e2'],
+  emerald500: P['10b981'],
 } as const;
 
 export const DEFAULT_MP_ACCENT = {
@@ -284,55 +283,55 @@ export const DEFAULT_MP_ACCENT = {
 /* Product pricing section (ProductPricingSection.tsx) — المصدر الوحيد لألوان src/components/formula/ProductPricingSection.tsx */
 
 export const PPS_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber600: CORE_COLORS_W.amber600,
-  amber700: CORE_COLORS_W.amber700,
-  blue400: CORE_COLORS_W.blue400,
-  blue600: CORE_COLORS_W.blue600,
-  blue700: CORE_COLORS_W.blue700,
-  cyan400: CORE_COLORS_W.cyan400,
-  cyan500: CORE_COLORS_W.cyan500,
-  cyan700: CORE_COLORS_W.cyan700,
-  fuchsia400: CORE_COLORS_W.fuchsia400,
-  fuchsia600: CORE_COLORS_W.fuchsia600,
-  fuchsia700: CORE_COLORS_W.fuchsia700,
-  green700: CORE_COLORS_W.green700,
-  orange400: CORE_COLORS_W.orange400,
-  orange600: CORE_COLORS_W.orange600,
-  orange700: CORE_COLORS_W.orange700,
-  purple600: CORE_COLORS_W.purple600,
-  red600: CORE_COLORS_W.red600,
-  violet200: CORE_COLORS_W.violet200,
-  violet300: CORE_COLORS_W.violet300,
-  violet400: CORE_COLORS_W.violet400,
-  violet500: CORE_COLORS_W.violet500,
-  violet600: CORE_COLORS_W.violet600,
-  violet700: CORE_COLORS_W.violet700,
-  violet800: CORE_COLORS_W.violet800,
-  violet900: CORE_COLORS_W.violet900,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  amber700: P['b45309'],
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  blue700: P['1d4ed8'],
+  cyan400: P['22d3ee'],
+  cyan500: P['06b6d4'],
+  cyan700: P['0e7490'],
+  fuchsia400: P['e879f9'],
+  fuchsia600: P['c026d3'],
+  fuchsia700: P['a21caf'],
+  green700: P['15803d'],
+  orange400: P['fb923c'],
+  orange600: P['ea580c'],
+  orange700: P['c2410c'],
+  purple600: P['9333ea'],
+  red600: P['dc2626'],
+  violet200: P['ddd6fe'],
+  violet300: P['c4b5fd'],
+  violet400: P['a78bfa'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
+  violet700: P['6d28d9'],
+  violet800: P['5b21b6'],
+  violet900: P['4c1d95'],
 };
 
 /* ═════════ ppsp-palette.ts ═════════ */
 /* Product pricing presentation (ProductPricingSection.presentation.tsx) — المصدر الوحيد لألوان src/components/formula/ProductPricingSection.presentation.tsx */
 
 export const PPSP_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber600: CORE_COLORS_W.amber600,
-  green400: CORE_COLORS_W.green400,
-  green700: CORE_COLORS_W.green700,
-  red400: CORE_COLORS_W.red400,
-  red700: CORE_COLORS_W.red700,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  green400: P['4ade80'],
+  green700: P['15803d'],
+  red400: P['f87171'],
+  red700: P['b91c1c'],
 };
 
 /* ═════════ cmr-palette.ts ═════════ */
 /* Category manager view (CategoryManagerView.tsx) — المصدر الوحيد لألوان src/components/sections/views/CategoryManagerView.tsx */
 
 export const CMR_COLORS = {
-  amber600: CORE_COLORS_W.amber600,
-  red100: CORE_COLORS_W.red100,
-  red600: CORE_COLORS_W.red600,
-  violet400: CORE_COLORS_W.violet400,
-  violet600: CORE_COLORS_W.violet600,
-  violet700: CORE_COLORS_W.violet700,
+  amber600: P['d97706'],
+  red100: P['fee2e2'],
+  red600: P['dc2626'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
+  violet700: P['6d28d9'],
   white: P['fff'],
 };

@@ -1,12 +1,11 @@
 /**
  * عائلة ألوان «النواة والهيكل» — الهيكل، الأشرطة، الثيمات، التوكنات، لوحة الصفحة الجذرية، عناصر التحكم البصرية، لوحات مشتركة للجداول التجريبية و«الطوابق»
  * ---------------------------------------------------------------------------
- * 10 لوحة كانت في 10 ملفًا منفصلًا، مجمَّعة هنا بدون
- * أي تغيير في الأسماء أو القيم. المصدر الوحيد للقيم الخام هو P المولَّد من
- * توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * 10 لوحات كانت في 10 ملفات مستقلة، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
 import { P } from '../../system/palette';
-import { CORE_COLORS, CORE_COLORS_W } from '../../palette-core';
 
 /* ═════════ default-palette.ts ═════════ */
 /**
@@ -75,30 +74,30 @@ export const DEFAULT_MODULES: Record<string, ModuleOverride> = {
  * Authoritative CSS tokens live in palette.css; these are needed by JS theme objects.
  */
 export const DT_COLORS = {
-  amber50: CORE_COLORS.amber50,
-  amber600: CORE_COLORS.amber600,
-  amber700: CORE_COLORS.amber700,
-  amber800: CORE_COLORS.amber800,
+  amber50: P['fffbeb'],
+  amber600: P['d97706'],
+  amber700: P['b45309'],
+  amber800: P['92400e'],
   amber800_25: P['rgb-146-64-14-0-25'],
-  amber900: CORE_COLORS.amber900,
+  amber900: P['78350f'],
   black: P['000000'],
   black08: P['rgb-0-0-0-0-08'],
   black10: P['rgb-0-0-0-0-1'],
-  blue500: CORE_COLORS.blue500,
-  blue600: CORE_COLORS.blue600,
-  blue800: CORE_COLORS.blue800,
-  slate400: CORE_COLORS.slate400,
-  slate50: CORE_COLORS.slate50,
-  slate700: CORE_COLORS.slate700,
-  slate800: CORE_COLORS.slate800,
+  blue500: P['3b82f6'],
+  blue600: P['2563eb'],
+  blue800: P['1e40af'],
+  slate400: P['94a3b8'],
+  slate50: P['f8fafc'],
+  slate700: P['334155'],
+  slate800: P['1e293b'],
   slate900_50: P['rgba-2-6-23-0-5'],
-  stone600: CORE_COLORS.stone600,
-  teal500: CORE_COLORS.teal500,
-  violet400: CORE_COLORS.violet400,
+  stone600: P['57534e'],
+  teal500: P['14b8a6'],
+  violet400: P['a78bfa'],
   violet50: P['faf5ff'],
-  violet600: CORE_COLORS.violet600,
+  violet600: P['7c3aed'],
   violet600_20: P['rgb-124-58-237-0-2'],
-  violet700: CORE_COLORS.violet700,
+  violet700: P['6d28d9'],
   white: P['ffffff'],
   white80: P['rgba-255-255-255-0-8'],
 } as const;
@@ -188,15 +187,15 @@ export const SECTION_PALETTE = {
 
 export const SHELL_COLORS = {
   white: P['ffffff'],
-  slate900: CORE_COLORS_W.slate900,
+  slate900: P['0f172a'],
 };
 
 /* ═════════ sbr-palette.ts ═════════ */
 /* Sidebar (Sidebar.tsx) — المصدر الوحيد لألوان src/components/shell/Sidebar.tsx */
 
 export const SBR_COLORS = {
-  violet500: CORE_COLORS_W.violet500,
-  violet600: CORE_COLORS_W.violet600,
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ deck-palette.ts ═════════ */
@@ -207,24 +206,24 @@ export const DECK_COLORS = {
   cf6fef9: P['f6fef9'],
   cfdeaea: P['fdeaea'],
   cfff5f5: P['fff5f5'],
-  green200: CORE_COLORS_W.green200,
-  green300: CORE_COLORS_W.green300,
-  green400: CORE_COLORS_W.green400,
-  green50: CORE_COLORS_W.green50,
-  green500: CORE_COLORS_W.green500,
-  green600: CORE_COLORS_W.green600,
-  green700: CORE_COLORS_W.green700,
-  green800: CORE_COLORS_W.green800,
-  green900: CORE_COLORS_W.green900,
+  green200: P['bbf7d0'],
+  green300: P['86efac'],
+  green400: P['4ade80'],
+  green50: P['f0fdf4'],
+  green500: P['22c55e'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  green800: P['166534'],
+  green900: P['14532d'],
   red200: P['fecaca'],
-  red300: CORE_COLORS_W.red300,
-  red400: CORE_COLORS_W.red400,
-  red50: CORE_COLORS_W.red50,
-  red500: CORE_COLORS_W.red500,
-  red600: CORE_COLORS_W.red600,
-  red700: CORE_COLORS_W.red700,
-  red800: CORE_COLORS_W.red800,
-  red900: CORE_COLORS_W.red900,
+  red300: P['fca5a5'],
+  red400: P['f87171'],
+  red50: P['fef2f2'],
+  red500: P['ef4444'],
+  red600: P['dc2626'],
+  red700: P['b91c1c'],
+  red800: P['991b1b'],
+  red900: P['7f1d1d'],
   white: P['ffffff'],
   white2: P['fff'],
 };
@@ -233,21 +232,21 @@ export const DECK_COLORS = {
 /* Demo tables (demoTables.ts) — المصدر الوحيد لألوان src/config/demoTables.ts */
 
 export const DEMOT_COLORS = {
-  amber600: CORE_COLORS_W.amber600,
-  blue700: CORE_COLORS_W.blue700,
+  amber600: P['d97706'],
+  blue700: P['1d4ed8'],
   c7c6f5d: P['7c6f5d'],
-  cyan600: CORE_COLORS_W.cyan600,
-  emerald600: CORE_COLORS_W.emerald600,
-  fuchsia600: CORE_COLORS_W.fuchsia600,
-  green600: CORE_COLORS_W.green600,
-  orange600: CORE_COLORS_W.orange600,
-  orange700: CORE_COLORS_W.orange700,
-  red600: CORE_COLORS_W.red600,
-  rose600: CORE_COLORS_W.rose600,
-  sky500: CORE_COLORS_W.sky500,
-  teal600: CORE_COLORS_W.teal600,
-  violet500: CORE_COLORS_W.violet500,
-  violet600: CORE_COLORS_W.violet600,
+  cyan600: P['0891b2'],
+  emerald600: P['059669'],
+  fuchsia600: P['c026d3'],
+  green600: P['16a34a'],
+  orange600: P['ea580c'],
+  orange700: P['c2410c'],
+  red600: P['dc2626'],
+  rose600: P['e11d48'],
+  sky500: P['0ea5e9'],
+  teal600: P['0d9488'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ visual-control-palette.ts ═════════ */
@@ -330,10 +329,10 @@ export const VC_COLORS = {
 /* Home page (page.tsx) — المصدر الوحيد لألوان src/app/page.tsx */
 
 export const PG_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber600: CORE_COLORS_W.amber600,
-  blue500: CORE_COLORS_W.blue500,
-  blue600: CORE_COLORS_W.blue600,
-  violet500: CORE_COLORS_W.violet500,
-  violet600: CORE_COLORS_W.violet600,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  blue500: P['3b82f6'],
+  blue600: P['2563eb'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };

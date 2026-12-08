@@ -1,4 +1,5 @@
 'use client';
+import { P } from '@/design/system/palette';
 import StatRow from '@/design/primitives/StatRow';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -41,7 +42,6 @@ import NumberField from '@/design/primitives/field/NumberField';
 import { TextField, Textarea, Checkbox } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { StatCard } from '@/design/primitives/Card';
-import { CORE_COLORS } from '@/design/palette-core';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { DataTable, Table, THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { useConfirm } from '@/design/primitives/Overlay';
@@ -62,11 +62,11 @@ import { CardShell } from '@/design/primitives/Card';
    ============================================================ */
 
 const STAT_TONES = [
-  { main: CORE_COLORS.sky600, light: CORE_COLORS.sky400 },
-  { main: CORE_COLORS.green600, light: CORE_COLORS.green400 },
-  { main: CORE_COLORS.amber500, light: CORE_COLORS.amber400 },
-  { main: CORE_COLORS.red600, light: CORE_COLORS.red400 },
-  { main: CORE_COLORS.violet600, light: CORE_COLORS.violet400 },
+  { main: P['0284c7'], light: P['38bdf8'] },
+  { main: P['16a34a'], light: P['4ade80'] },
+  { main: P['f59e0b'], light: P['fbbf24'] },
+  { main: P['dc2626'], light: P['f87171'] },
+  { main: P['7c3aed'], light: P['a78bfa'] },
 ];
 
 export default function PosView({ sectionId }: { sectionId?: SectionId }) {

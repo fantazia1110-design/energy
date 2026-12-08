@@ -1,74 +1,74 @@
 /**
  * عائلة ألوان «المبيعات والفواتير» — المبيعات، الفواتير، تفاصيل الفاتورة، نموذج الفاتورة
  * ---------------------------------------------------------------------------
- * 4 لوحة كانت في 4 ملفًا منفصلًا، مجمَّعة هنا بدون
- * أي تغيير في الأسماء أو القيم. المصدر الوحيد للقيم الخام هو P المولَّد من
- * توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * 4 لوحات كانت في 4 ملفات مستقلة، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
-import { CORE_COLORS_W } from '../../palette-core';
+import { P } from '../../system/palette';
 
 /* ═════════ sls-palette.ts ═════════ */
 /* Sales view (SalesView.tsx) — المصدر الوحيد لألوان src/components/sections/views/SalesView.tsx */
 
 export const SLS_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber500: CORE_COLORS_W.amber500,
-  amber600: CORE_COLORS_W.amber600,
-  amber700: CORE_COLORS_W.amber700,
-  blue400: CORE_COLORS_W.blue400,
-  blue600: CORE_COLORS_W.blue600,
-  blue800: CORE_COLORS_W.blue800,
-  green200: CORE_COLORS_W.green200,
-  green400: CORE_COLORS_W.green400,
-  green600: CORE_COLORS_W.green600,
-  green700: CORE_COLORS_W.green700,
-  red600: CORE_COLORS_W.red600,
-  red700: CORE_COLORS_W.red700,
-  slate500: CORE_COLORS_W.slate500,
-  slate600: CORE_COLORS_W.slate600,
-  violet400: CORE_COLORS_W.violet400,
-  violet600: CORE_COLORS_W.violet600,
+  amber400: P['fbbf24'],
+  amber500: P['f59e0b'],
+  amber600: P['d97706'],
+  amber700: P['b45309'],
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  blue800: P['1e40af'],
+  green200: P['bbf7d0'],
+  green400: P['4ade80'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  red600: P['dc2626'],
+  red700: P['b91c1c'],
+  slate500: P['64748b'],
+  slate600: P['475569'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ inv-palette.ts ═════════ */
 /* Invoices view (InvoicesView.tsx) — المصدر الوحيد لألوان src/components/sections/views/InvoicesView.tsx */
 
 export const INV_COLORS = {
-  blue400: CORE_COLORS_W.blue400,
-  blue600: CORE_COLORS_W.blue600,
-  blue700: CORE_COLORS_W.blue700,
-  green400: CORE_COLORS_W.green400,
-  green600: CORE_COLORS_W.green600,
-  green700: CORE_COLORS_W.green700,
-  orange100: CORE_COLORS_W.orange100,
-  orange300: CORE_COLORS_W.orange300,
-  orange600: CORE_COLORS_W.orange600,
-  orange700: CORE_COLORS_W.orange700,
-  red400: CORE_COLORS_W.red400,
-  red600: CORE_COLORS_W.red600,
-  red700: CORE_COLORS_W.red700,
-  slate500: CORE_COLORS_W.slate500,
-  slate600: CORE_COLORS_W.slate600,
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  blue700: P['1d4ed8'],
+  green400: P['4ade80'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  orange100: P['ffedd5'],
+  orange300: P['fdba74'],
+  orange600: P['ea580c'],
+  orange700: P['c2410c'],
+  red400: P['f87171'],
+  red600: P['dc2626'],
+  red700: P['b91c1c'],
+  slate500: P['64748b'],
+  slate600: P['475569'],
 };
 
 /* ═════════ idv-palette.ts ═════════ */
 /* Invoice detail view (InvoiceDetailView.tsx) — المصدر الوحيد لألوان src/components/sections/views/InvoiceDetailView.tsx */
 
 export const IDV_COLORS = {
-  amber400: CORE_COLORS_W.amber400,
-  amber700: CORE_COLORS_W.amber700,
-  blue400: CORE_COLORS_W.blue400,
-  blue600: CORE_COLORS_W.blue600,
-  green400: CORE_COLORS_W.green400,
-  green600: CORE_COLORS_W.green600,
-  red400: CORE_COLORS_W.red400,
-  red600: CORE_COLORS_W.red600,
+  amber400: P['fbbf24'],
+  amber700: P['b45309'],
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  green400: P['4ade80'],
+  green600: P['16a34a'],
+  red400: P['f87171'],
+  red600: P['dc2626'],
 };
 
 /* ═════════ infv-palette.ts ═════════ */
 /* Invoice form view (InvoiceFormView.tsx) — المصدر الوحيد لألوان src/components/sections/views/InvoiceFormView.tsx */
 
 export const INFV_COLORS = {
-  red100: CORE_COLORS_W.red100,
-  red600: CORE_COLORS_W.red600,
+  red100: P['fee2e2'],
+  red600: P['dc2626'],
 };

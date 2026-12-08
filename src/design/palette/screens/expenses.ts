@@ -1,35 +1,34 @@
 /**
  * عائلة ألوان «المصروفات» — المصروفات ونموذج المصروف
  * ---------------------------------------------------------------------------
- * 2 لوحة كانت في 2 ملفًا منفصلًا، مجمَّعة هنا بدون
- * أي تغيير في الأسماء أو القيم. المصدر الوحيد للقيم الخام هو P المولَّد من
- * توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * لوحتان كانتا في ملفين مستقلين، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
 import { P } from '../../system/palette';
-import { CORE_COLORS_W } from '../../palette-core';
 
 /* ═════════ expv-palette.ts ═════════ */
 /* Expenses view (ExpensesView.tsx) — المصدر الوحيد لألوان src/components/sections/views/ExpensesView.tsx */
 
 export const EXPV_COLORS = {
   black: P['000000'],
-  sky600: CORE_COLORS_W.sky600,
-  sky700: CORE_COLORS_W.sky700,
+  sky600: P['0284c7'],
+  sky700: P['0369a1'],
 };
 
 /* ═════════ exf-palette.ts ═════════ */
 /* Expense form (ExpenseForm.tsx) — المصدر الوحيد لألوان src/components/sections/views/ExpenseForm.tsx */
 
 export const EXF_COLORS = {
-  amber200: CORE_COLORS_W.amber200,
-  amber400: CORE_COLORS_W.amber400,
-  amber50: CORE_COLORS_W.amber50,
-  blue500: CORE_COLORS_W.blue500,
-  green600: CORE_COLORS_W.green600,
-  orange500: CORE_COLORS_W.orange500,
-  pink500: CORE_COLORS_W.pink500,
-  slate500: CORE_COLORS_W.slate500,
-  violet500: CORE_COLORS_W.violet500,
-  yellow500: CORE_COLORS_W.yellow500,
-  yellow600: CORE_COLORS_W.yellow600,
+  amber200: P['fde68a'],
+  amber400: P['fbbf24'],
+  amber50: P['fffbeb'],
+  blue500: P['3b82f6'],
+  green600: P['16a34a'],
+  orange500: P['f97316'],
+  pink500: P['ec4899'],
+  slate500: P['64748b'],
+  violet500: P['8b5cf6'],
+  yellow500: P['eab308'],
+  yellow600: P['ca8a04'],
 };

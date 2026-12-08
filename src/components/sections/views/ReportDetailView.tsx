@@ -224,7 +224,15 @@ export default function ReportDetailView({
     );
   }
 
-  const statCards = (() => {
+  type StatCardData = {
+    label: string;
+    value: React.ReactNode;
+    icon: React.ReactNode;
+    color: string;
+    colorLight: string;
+    subtitle?: string;
+  };
+  const statCards: StatCardData[] = (() => {
     if (validType === 'inventory') {
       return [
         {

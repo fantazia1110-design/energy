@@ -1,12 +1,11 @@
 /**
  * عائلة ألوان «المشتريات والموردون» — المشتريات، الموردون، نموذج المورد، تفاصيل المورد
  * ---------------------------------------------------------------------------
- * 4 لوحة كانت في 4 ملفًا منفصلًا، مجمَّعة هنا بدون
- * أي تغيير في الأسماء أو القيم. المصدر الوحيد للقيم الخام هو P المولَّد من
- * توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * 4 لوحات كانت في 4 ملفات مستقلة، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
 import { P } from '../../system/palette';
-import { CORE_COLORS, CORE_COLORS_W } from '../../palette-core';
 
 /* ═════════ purchases-palette.ts ═════════ */
 /**
@@ -16,17 +15,17 @@ import { CORE_COLORS, CORE_COLORS_W } from '../../palette-core';
  * src/design/palette.css (--puv-* family).
  */
 export const PURCHASES_COLORS = {
-  sky50: CORE_COLORS.sky50,
-  sky200: CORE_COLORS.sky200,
-  sky400: CORE_COLORS.sky400,
+  sky50: P['f0f9ff'],
+  sky200: P['bae6fd'],
+  sky400: P['38bdf8'],
   sky600: P['0369a1'],
-  green400: CORE_COLORS.green400,
-  green600: CORE_COLORS.green600,
-  red100: CORE_COLORS.red100,
-  red400: CORE_COLORS.red400,
-  red600: CORE_COLORS.red600,
-  violet400: CORE_COLORS.violet400,
-  violet600: CORE_COLORS.violet600,
+  green400: P['4ade80'],
+  green600: P['16a34a'],
+  red100: P['fee2e2'],
+  red400: P['f87171'],
+  red600: P['dc2626'],
+  violet400: P['a78bfa'],
+  violet600: P['7c3aed'],
   warmGray400: P['a89c8a'],
   warmGray600: P['7c6f5d'],
 } as const;
@@ -36,8 +35,8 @@ export const PURCHASES_COLORS = {
 
 export const SUPV_COLORS = {
   cfaf8f4: P['faf8f4'],
-  red100: CORE_COLORS_W.red100,
-  red600: CORE_COLORS_W.red600,
+  red100: P['fee2e2'],
+  red600: P['dc2626'],
   white: P['ffffff'],
 };
 
@@ -45,8 +44,8 @@ export const SUPV_COLORS = {
 /* Suppliers form (SuppliersForm.tsx) — المصدر الوحيد لألوان src/components/sections/views/SuppliersForm.tsx */
 
 export const SUPF_COLORS = {
-  red100: CORE_COLORS_W.red100,
-  red600: CORE_COLORS_W.red600,
+  red100: P['fee2e2'],
+  red600: P['dc2626'],
 };
 
 /* ═════════ sd-palette.ts ═════════ */
@@ -58,17 +57,17 @@ export const SUPF_COLORS = {
 
 export const SD_COLORS = {
   white: P['ffffff'],
-  red400: CORE_COLORS.red400,
-  red500: CORE_COLORS.red500,
-  red600: CORE_COLORS.red600,
-  green400: CORE_COLORS.green400,
-  green600: CORE_COLORS.green600,
-  blue400: CORE_COLORS.blue400,
-  blue600: CORE_COLORS.blue600,
-  yellow400: CORE_COLORS.yellow400,
-  yellow600: CORE_COLORS.yellow600,
-  amber400: CORE_COLORS.amber400,
-  amber600: CORE_COLORS.amber600,
-  violet600: CORE_COLORS.violet600,
-  purple500: CORE_COLORS.purple500,
+  red400: P['f87171'],
+  red500: P['ef4444'],
+  red600: P['dc2626'],
+  green400: P['4ade80'],
+  green600: P['16a34a'],
+  blue400: P['60a5fa'],
+  blue600: P['2563eb'],
+  yellow400: P['facc15'],
+  yellow600: P['ca8a04'],
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  violet600: P['7c3aed'],
+  purple500: P['a855f7'],
 } as const;

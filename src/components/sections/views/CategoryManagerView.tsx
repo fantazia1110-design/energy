@@ -55,7 +55,7 @@ export default function CategoryManagerView({ sectionId }: { sectionId?: Section
   }, [sectionId, catVersion]);
   const [editingCat, setEditingCat] = useState<CategoryDef | null>(null);
   const [catName, setCatName] = useState('');
-  const [catColor, setCatColor] = useState(CMR_COLORS.violet600);
+  const [catColor, setCatColor] = useState<string>(CMR_COLORS.violet600);
   const [catImage, setCatImage] = useState<string>(DEFAULT_CATEGORY_IMAGE);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<CategoryDef | null>(null);
