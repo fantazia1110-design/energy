@@ -5,14 +5,14 @@
  * originals); legacy `@/components/ui` paths are compatibility facades.
  */
 export {
-  InlineAlert,
-  Alert,
   ErrorState,
   LoadingState,
   PermissionState,
   ConnectionState,
 } from './feedback/Feedback';
-export type { AlertVariant } from './feedback/Feedback';
+/** Alert الوحيد للنظام — يُعاد تصديره من مصدره المركزي. */
+export { Alert } from '@/design/system/Alert';
+export type { AlertTone } from '@/design/system/Alert';
 export { default as EmptyState } from './feedback/EmptyState';
 export { Spinner } from './feedback/Spinner';
 export { default as Skeleton, SkeletonText } from './feedback/Skeleton';
