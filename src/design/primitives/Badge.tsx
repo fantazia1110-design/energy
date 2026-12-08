@@ -216,11 +216,6 @@ export function StatusBadge({
 /** Carrier alias for the unified `Badge` public name. */
 export const Badge = StatusBadge;
 
-/** دالة مساعدة قديمة بنفس السلوك للاستخدام البرمجي السريع */
-export function getStatusBadge(status: string) {
-  return <StatusBadge status={status} />;
-}
-
 export { TONES };
 
 /** يجلب رمز عملة البرنامج بأمان مع التصيير */
