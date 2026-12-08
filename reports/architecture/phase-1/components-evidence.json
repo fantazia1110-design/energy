@@ -1,0 +1,74 @@
+{
+  "unit": "components",
+  "branch": "arena/2fbf034e-energy",
+  "commits": {
+    "alert": "8f081b1",
+    "badge": "cc736f4",
+    "registry_manifest": "3ba6064",
+    "tabs": "a769f0c",
+    "modal": "84cf49c",
+    "select": "30f265e",
+    "badge_tones": "2c241fe"
+  },
+  "gates": {
+    "tsc": 0,
+    "eslint": 0,
+    "npm_run_lint": 0,
+    "design_guard": { "exit": 0, "files_scanned": 911 },
+    "next_build": { "exit": 0, "dist_dir": ".next-verify" },
+    "route_compare": { "identical": 392, "total": 392, "diffs": 0 },
+    "color_html_compare": { "compared": 167, "identical": 167, "different": 0 }
+  },
+  "alert": {
+    "removed": ["InlineAlert", "AlertVariant", "const Alert = InlineAlert", "duplicate role=\"alert\" wrapper"],
+    "single_source": "src/design/system/Alert.tsx",
+    "rebuilt_on_alert": ["ErrorState", "PermissionState", "ConnectionState"],
+    "remaining_raw_alert_markup": { "file": "src/components/sections/views/PricingDraftsView.tsx", "count": 3 },
+    "untouched_variants": ["ProdAlert (.prod-alert, 6 consumers)", ".del-warn-alert", ".lab-stock-alert*", ".hw-banner", ".po-saved-banner"],
+    "unused_state_primitives": ["ErrorState", "LoadingState", "PermissionState", "ConnectionState", "Spinner", "Progress"]
+  },
+  "badge": {
+    "file": "src/design/primitives/Badge.tsx",
+    "lines": 385,
+    "removed_exports": ["getStatusBadge", "TONES"],
+    "kept_without_consumers": {
+      "VcTag": "public API of data-vc-id; consumed at runtime by src/lib/visual-control.ts:448-460 and CSS 04-app-overrides.css:46,62,175; asserted by scripts/visual-control-verify.mjs:74 and documented in src/registry/registry.json"
+    },
+    "importing_files": 53,
+    "consumer_files": { "StatusBadge": 42, "RMStatusPill": 19, "CurrencyBadge": 21, "UnitBadge": 13, "Badge": 55, "useCurrencySymbol": 1 }
+  },
+  "tabs": {
+    "new_core": "src/design/primitives/TabBar.tsx",
+    "core_lines": 75,
+    "consumers": ["src/design/primitives/PageTabs.tsx", "src/design/primitives/FormTabs.tsx"],
+    "deleted_css": {
+      "file": "src/design/styles/13-control-system.css",
+      "selectors": [".cc-tabs", ".cc-tab", ".cc-tab:hover", ".cc-tab[aria-selected='true']", ".cc-tab:focus-visible"],
+      "lines_removed": 41,
+      "file_lines_before": 1755,
+      "file_lines_after": 1714,
+      "remaining_usages_repo_wide": 0
+    },
+    "not_merged_wrappers": ["FormulaLabTabs", "InventoryWarehousesTabs", "RawMaterialsTabs", "SalesInvoicesTabs"]
+  },
+  "modal": {
+    "new_hook": "src/design/primitives/overlay/useBodyScrollLock.ts",
+    "consumers": ["src/design/primitives/overlay/Modal.tsx", "src/components/purchases/PurchaseOrderInvoice.tsx"],
+    "removed_duplicate_definitions": 2,
+    "escape_focus_source": "src/design/primitives/overlay/useFocusTrap.ts",
+    "intentional_exceptions": ["PurchaseOrderDocument (print doc)", "MaterialPickerModal", "pkg-detail-sheet/po-sheet/psc-sheet"]
+  },
+  "select": {
+    "single_path": "src/design/primitives/field/Select.tsx (native branch, previously dead: 0 consumers)",
+    "converted": [
+      "src/components/settings/BadgeSection.tsx",
+      "src/components/settings/ColorsSection.tsx",
+      "src/components/settings/HoverSection.tsx",
+      "src/components/settings/StyleControlsSection.tsx (2)",
+      "src/components/settings/TableSection.tsx (2)"
+    ],
+    "converted_count": 7,
+    "remaining_raw_select": { "total": 3, "LedgerView": 1, "FxStudio_cc_select": 2 },
+    "known_debt": "MaterialPickerModal unit dropdown re-implements positioning/escape instead of usePortalPopup"
+  }
+}
