@@ -15,6 +15,26 @@
       "file": "07-components.css",
       "value": "0s",
       "reason": "مدة صفرية صريحة داخل shorthand لانتقال خصائص لا تحتاج زمنًا. ليست مدة تصميمية فلا تُوكنز، وتغييرها يغيّر السلوك."
+    },
+    {
+      "file": "src/components/sections/views/InvoicesView.tsx",
+      "value": "ease-out",
+      "reason": "أداة Tailwind ease-out = cubic-bezier(0,0,.2,1)، وليس توكن --ds-ease-out (الكلمة المفتاحية ease-out = cubic-bezier(0,0,.58,1)). استبدالها بالتوكن يغيّر التوقيت فعليًا؛ تُترك أداة الإطار حتى يُعتمد توكن مطابق للمنحنى."
+    },
+    {
+      "file": "src/components/sections/views/ProductionView.tsx",
+      "value": "ease-out",
+      "reason": "نفس سبب InvoicesView: منحنى Tailwind ليس له توكن مطابق في القيم."
+    },
+    {
+      "file": "src/design/primitives/table/DataTable.tsx",
+      "value": "ease-out",
+      "reason": "نفس سبب InvoicesView: منحنى Tailwind ليس له توكن مطابق في القيم."
+    },
+    {
+      "file": "src/components/shell/ScrollButtons.tsx",
+      "value": "duration-300",
+      "reason": "مُستثنى مؤقتًا بعد قياس: تحويل الصنف إلى duration-[var(--ds-t-0p3)] في هذا الملف يقلب حدود Suspense في HTML المُصدَّر مسبقًا للغلاف (4 صفحات: /login و3 صفحات طباعة تُصدَر بـfallback بدل محتوى الغلاف). أُعيد إلى الحرف بعد 3 محاولات ثابتة، وبقاء صنف مكافئ (duration-[300ms]) لم يُحدث الأثر. السبب الجذري غير محسوم — مفتوح كبند تقني، وممنوع تعميم هذا الاستثناء."
     }
   ]
 }

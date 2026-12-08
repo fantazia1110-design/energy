@@ -19,7 +19,7 @@
  */
 import fs from 'node:fs';
 import postcss from 'postcss';
-import { scan, splitTop, splitWs, TIME_RE, EASE_FN_RE, EASE_KW, STYLES } from './motion-index-lib.mjs';
+import { scan, scanSources, splitTop, splitWs, TIME_RE, EASE_FN_RE, EASE_KW, STYLES } from './motion-index-lib.mjs';
 
 const EXC_PATH = 'scripts/motion-tokens-exceptions.json';
 const asJson = process.argv.includes('--json');
@@ -88,6 +88,10 @@ for (const use of scanResult.easingUse) {
   }
 }
 
+// 2ب) مصادر TS/TSX — أدوات Tailwind والمدد الحرفية داخل style
+const sourceFindings = scanSources();
+for (const f of sourceFindings) inspect(f.file, f.line, f.prop, f.item, f.value, f.kind);
+
 // 3) توكنات الحركة المرجعية موجودة ومستهلكة
 const tokenNames = new Set();
 {
@@ -111,6 +115,7 @@ const report = {
     durationUses: scanResult.durationUse.filter((u) => u.role === 'duration').length,
     easingUses: scanResult.easingUse.length,
     tokens: tokenNames.size,
+    sourceDeclarations: sourceFindings.length,
   },
   violations,
   dynamicSkipped: dynamicSeen.length,

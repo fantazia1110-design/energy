@@ -82,3 +82,64 @@ export function tally(arr, key='value'){
   const m=new Map(); for(const e of arr) m.set(e[key],(m.get(e[key])||0)+1);
   return [...m.entries()].sort((a,b)=>b[1]-a[1]);
 }
+
+/* ── ماسح مصادر TS/TSX — يمنع عودة المدد/المنحنيات الحرفية خارج CSS ──────────
+ * الأدوات (duration-300) والمُدد المكتوبة داخل style={{transition}} كانت
+ * أكبر مصدر لحركة موازية للنظام: المدة تُحسم داخل صنف Tailwind أو نص inline
+ * ولا تمرّ على التوكنز. هذا الماسح يقرأ فقط:
+ *   1) أدوات Tailwind الصريحة: duration-<رقم> و ease-<كلمة>.
+ *   2) قيمة transition/animation داخل كائن style: أي مدة/منحنى غير مغلّف بـvar().
+ * كل ما هو ديناميكي (`duration-${x}` أو `var(...)`) لا يُرفض.
+ */
+export function scanSources(){
+  const out = [];
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (['node_modules', '.next', '.git'].includes(e.name) || e.name.startsWith('.next')) continue;
+        walk(p);
+      } else if (/\.(ts|tsx)$/.test(e.name)) files.push(p);
+    }
+  };
+  walk('src');
+  const DUR_CLASS = /(?<![\w-])duration-(\d+)(?![\w-])/g;
+  const EASE_CLASS = /(?<![\w-])ease-(out|in|in-out|linear)(?![\w-])/g;
+  const TIME = /(?<![\w-])(\d*\.?\d+)(ms|s)(?![\w%])/g;
+  const EASE_KW_TS = /(?<![\w-])(ease-out|ease-in-out|ease-in|linear)(?![\w-])/g;
+  for (const file of files) {
+    const rel = file.replaceAll('\\', '/');
+    const text = fs.readFileSync(file, 'utf8');
+    const lines = text.split('\n');
+    lines.forEach((line, i) => {
+      const code = line.replace(/^\s*(\/\/|\*|\/\*).*$/, '');
+      if (!code.trim()) return;
+      if (/\bduration-\$\{|\bease-\$\{/.test(code)) return; // ديناميكي
+      for (const m of code.matchAll(new RegExp(DUR_CLASS.source, 'g'))) {
+        out.push({ file: rel, line: i + 1, prop: 'utility', kind: 'duration', value: `duration-${m[1]}`, item: code.trim().slice(0, 90) });
+      }
+      for (const m of code.matchAll(new RegExp(EASE_CLASS.source, 'g'))) {
+        out.push({ file: rel, line: i + 1, prop: 'utility', kind: 'easing', value: `ease-${m[1]}`, item: code.trim().slice(0, 90) });
+      }
+      /* قيمة transition/animation داخل كائن style — مدة أو منحنى غير مغلّف */
+      const decl = code.match(/\b(?:transition|animation)\s*:\s*(['"`])([\s\S]*?)\1/);
+      if (decl) {
+        const value = decl[2];
+        /* !important في حركة inline يهزم مُبطِّل تقليل الحركة (html[data-design-motion="off"])
+           لأن مقارنة !important تُحسم بالخصوصية — يُرفض دائمًا. */
+        if (/!\s*important/i.test(value)) {
+          out.push({ file: rel, line: i + 1, prop: 'transition', kind: 'important', value: '!important', item: value.trim().slice(0, 90) });
+        }
+        const stripped = value.replace(/var\([^()]*\)/g, '');
+        for (const m of stripped.matchAll(new RegExp(TIME.source, 'g'))) {
+          out.push({ file: rel, line: i + 1, prop: 'transition', kind: 'duration', value: m[0], item: value.trim().slice(0, 90) });
+        }
+        for (const m of stripped.matchAll(new RegExp(EASE_KW_TS.source, 'g'))) {
+          out.push({ file: rel, line: i + 1, prop: 'transition', kind: 'easing', value: m[0], item: value.trim().slice(0, 90) });
+        }
+      }
+    });
+  }
+  return out;
+}
