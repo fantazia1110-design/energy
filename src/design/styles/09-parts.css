@@ -3227,7 +3227,8 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   position: relative !important;
   border-radius: var(--ds-badge-radius) !important;
   border-width: var(--ds-badge-border-width) !important;
-  border-color: var(--ds-badge-border-color) !important;
+  /* حد رفيع مشتق من لون الخلفية نفسه — كان أبيض صريح فبيبان «بلاستيكي» */
+  border-color: color-mix(in srgb, var(--pill-border, var(--bu-c)) 78%, var(--ds-color-black)) !important;
   border-style: solid !important;
   will-change: transform, box-shadow, filter, border-color !important;
   /* الحجم والخط الموحّد — مصدره الوحيد --ds-badge-* و--font-ar في
@@ -3298,10 +3299,7 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
 /* ضغطة الشارة: نزول خفيف سريع — مصدرها الوحيد هنا */
 :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):active {
   transform: translateY(-1px) scale(0.97) !important;
-  box-shadow:
-    inset 0 1px 0 var(--03toastsbadges-rgba-255-255-255-0-6),
-    inset 0 -2px 5px color-mix(in srgb, var(--pill-border) 60%, var(--ds-color-transparent)),
-    0 8px 18px -6px var(--03toastsbadges-rgba-0-0-0-0-4) !important;
+  box-shadow: none !important;
 }
 
 /* شارة «الخطوة مقفولة مؤقتًا» جوّها رقم دائري (1.5rem) كان أطول من الشارة،
@@ -3341,9 +3339,10 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   transform: none;
 }
 
+/* لمعة المرور ملغية على الشارات: الشارة بتوصف حالة ثابتة، مش عنصر تفاعلي لامع */
 :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
-  opacity: 1 !important;
-  animation: var(--ds-fx-shine) !important;
+  opacity: 0 !important;
+  animation: none !important;
 }
 
 /* مرور الماوس: نفس تأثير شارة العملة في الجداول بالحرف */
@@ -3356,7 +3355,8 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   scale: var(--bu-s, 1) !important;
   translate: var(--bu-t, none) !important;
   rotate: var(--bu-r, none) !important;
-  border-color: var(--ds-badge-border-color) !important;
+  /* حد رفيع مشتق من لون الخلفية نفسه — كان أبيض صريح فبيبان «بلاستيكي» */
+  border-color: color-mix(in srgb, var(--pill-border, var(--bu-c)) 78%, var(--ds-color-black)) !important;
   filter: none !important;
   box-shadow: var(--ds-badge-hover-shadow) !important;
   z-index: 2 !important;
@@ -3401,6 +3401,7 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
 :is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b) {
   /* المتغيرات على :root بتفقد --bu-c (مش معرّف هناك) فالظل كان بيطلع none.
      هنا اتعرّفت على العنصر نفسه، فكل شارة بتاخد ظلها بلونها الدلالي. */
+  /* شارة نظيفة: بلا ظل ملوّن وبلا لمعة داخلية — اللون والحد فقط */
   --bu-shadow-idle:
     0 2px 6px color-mix(in srgb, var(--bu-c) 52%, var(--ds-color-transparent)),
     inset 0 1px 0 color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent));
@@ -3409,6 +3410,11 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
     inset 0 -2px 5px color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
     0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
     0 18px 32px -12px color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
+  /* خلفية صلبة بلون الحالة الدلالي: --pill-border هو الدرجة الأغمق المعتمدة
+     لكل حالة، وتباين النص الأبيض عليها ≥ 4.5:1 في كل الحالات.
+     (الوصفة القديمة: 52% من اللون + أبيض ⇒ تباين 1.8:1 ونص شبه غير مقروء.)
+     العائلات اللي مالهاش --pill-border تاخد نفس الوصفة من --bu-c. */
+  --bu-surface: var(--pill-border, color-mix(in srgb, var(--bu-c) 65%, var(--ds-color-black)));
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3417,12 +3423,12 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
   font-variant-numeric: tabular-nums !important;
   color: var(--badgeunified-c-ffffff) !important;
   text-shadow: none !important;
-  background: color-mix(in srgb, var(--bu-c) 52%, var(--badgeunified-c-ffffff)) !important;
-  box-shadow: var(--bu-shadow-idle) !important;
+  background: var(--bu-surface) !important;
+  box-shadow: none !important;
 }
 
 :is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b):hover {
-  box-shadow: var(--bu-shadow-hover) !important;
+  box-shadow: none !important;
 }
 
 /* شارة «عرض كل البيانات» داخل ملخّص قابل للفتح — تظل شارة موحّدة مع مؤشر ضغط. */
