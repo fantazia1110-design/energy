@@ -38,7 +38,7 @@ import Link from 'next/link';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
-import { DCV_COLORS } from '@/design/dcv-palette';
+import { DCV_COLORS } from '@/design/palette/screens/debts';
 import { CardShell } from '@/design/primitives/Card';
 
 interface CustomerDebt {

@@ -1,7 +1,7 @@
 'use client';
 import { UNIT_G } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
-import { PPS_COLORS } from '@/design/pps-palette';
+import { PPS_COLORS } from '@/design/palette/screens/formulas';
 
 /**
  * ============================================================

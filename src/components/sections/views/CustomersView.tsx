@@ -43,7 +43,7 @@ import { RMMoney } from '@/design/primitives/Text';
 import { RMCode } from '@/design/primitives/Table';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { CUS_COLORS } from '@/design/cus-palette';
+import { CUS_COLORS } from '@/design/palette/screens/customers';
 
 interface Customer {
   id: string;

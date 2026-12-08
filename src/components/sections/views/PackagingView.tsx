@@ -45,7 +45,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { PKG_COLORS } from '@/design/pkg-palette';
+import { PKG_COLORS } from '@/design/palette/screens/inventory';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';

@@ -35,7 +35,7 @@ import { Button } from '@/design/primitives/Button';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, SECTION_IDS, SECTIONS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { EXF_COLORS } from '@/design/exf-palette';
+import { EXF_COLORS } from '@/design/palette/screens/expenses';
 import { useExpenseCategories } from '@/lib/use-expense-categories';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';

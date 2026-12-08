@@ -14,7 +14,7 @@ import { MODULE_COLORS } from '@/config/sections';
 import { formatMoneyLean } from '@/lib/display-format';
 import { downloadBarcodeSvg, renderBarcodeSvg } from '@/lib/barcode';
 import type { BarcodeType } from '@/lib/barcode-service';
-import { PBP_COLORS } from '@/design/pbp-palette';
+import { PBP_COLORS } from '@/design/palette/screens/production';
 
 interface BarcodeRow {
   id: string;

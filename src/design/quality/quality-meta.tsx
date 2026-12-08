@@ -4,7 +4,7 @@ import { P } from '../system/palette';
 import React from 'react';
 import { Award, Crown, Medal, Store, type LucideIcon } from 'lucide-react';
 import { getQuality, loadQualities, type QualityDef } from '@/lib/quality-store';
-import { QM_COLORS } from '@/design/qm-palette';
+import { QM_COLORS } from '@/design/palette/screens/quality';
 
 /* ============================================================
  * درجات جودة التركيبات — هوية موحدة في كل الصفحات:

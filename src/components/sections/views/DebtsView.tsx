@@ -35,7 +35,7 @@ import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
-import { DBV_COLORS } from '@/design/dbv-palette';
+import { DBV_COLORS } from '@/design/palette/screens/debts';
 
 interface CustomerDebt {
   id: string;

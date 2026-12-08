@@ -32,7 +32,7 @@ import { getLocalizedName } from '@/lib/localization';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { IDV_COLORS } from '@/design/idv-palette';
+import { IDV_COLORS } from '@/design/palette/screens/sales';
 import { CardShell } from '@/design/primitives/Card';
 
 interface InvoiceItem {

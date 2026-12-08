@@ -53,7 +53,7 @@ import { SECTION_STATS, StatIcon } from '@/config/section-stats';
 import DataTable from '@/design/primitives/table/DataTable';
 import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
-import { FORMULAS_COLORS } from '@/design/formulas-palette';
+import { FORMULAS_COLORS } from '@/design/palette/screens/formulas';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 

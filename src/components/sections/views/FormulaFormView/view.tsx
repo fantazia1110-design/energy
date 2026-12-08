@@ -35,7 +35,7 @@ import { CountText, MoneyAmount } from '@/design/primitives/Text';
 import { MaterialPickerModal, MaterialCreatorModal, type MaterialSelection } from '@/components/formula/MaterialPickerModal';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { processImageUpload } from '@/lib/image-upload';
-import { FF_COLORS } from '@/design/ff-palette';
+import { FF_COLORS } from '@/design/palette/screens/formulas';
 import { useAllUnits } from '@/lib/units';
 import { useSectionList } from '@/lib/use-section-list';
 import { mapApiMaterial } from '@/lib/raw-materials-sample';

@@ -28,7 +28,7 @@ import { downloadBlob } from '@/lib/download-file';
 import { QualityBadge, qualityMeta } from '@/components/formula/quality';
 import { Button } from '@/design/primitives/Button';
 import { r2, fmtW, fmtPct, cur, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
-import { PPSP_COLORS } from '@/design/ppsp-palette';
+import { PPSP_COLORS } from '@/design/palette/screens/formulas';
 
 /* ═══════════════════════════════════════════════════════════
  *  🎬 بريزنتيشن خطوات التسعير — قسم مستقل تحت كل الكروت

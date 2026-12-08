@@ -25,7 +25,7 @@ import { MoneyAmount } from '@/design/primitives/Text';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { INFV_COLORS } from '@/design/infv-palette';
+import { INFV_COLORS } from '@/design/palette/screens/sales';
 import { FormPage, FormProgress, FormActionBar } from '@/design/system/FormPage';
 
 const SC = MODULE_COLORS.invoices.main;

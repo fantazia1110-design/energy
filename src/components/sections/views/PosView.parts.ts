@@ -1,7 +1,7 @@
 import { MODULE_COLORS } from '@/config/sections';
 import { formatCurrency } from '@/lib/display-format';
 import { parseLocalizedNumber } from '@/lib/utils';
-import { POSP_COLORS } from '@/design/posp-palette';
+import { POSP_COLORS } from '@/design/palette/screens/pos';
 
 /* ============================================================
    الأنواع

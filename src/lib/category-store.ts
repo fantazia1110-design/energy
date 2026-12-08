@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { CST_COLORS } from '@/design/cst-palette';
+import { CST_COLORS } from '@/design/palette/screens/inventory';
 import { putSetting } from '@/lib/client-csrf';
 // مخزن أقسام/فئات التركيبات المحلي (localStorage).
 // كل قسم له: اسم + لون أساسي وفاتح + صورة + القسم الرئيسي المرتبط به.

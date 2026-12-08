@@ -1,4 +1,4 @@
-import { FST_COLORS } from '@/design/fst-palette';
+import { FST_COLORS } from '@/design/palette/screens/formulas';
 // مخزن تركيبات محلي يعمل في المتصفح (localStorage) حتى يعمل كل شيء بدون قاعدة بيانات.
 // يحفظ التركيبات مع مكوناتها (بالكميات والنسب والوحدات) وطريقة العمل والتحذيرات والنصائح.
 

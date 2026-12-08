@@ -16,7 +16,7 @@ import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import PageHeader from '@/components/shell/PageHeader';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import { getLocalizedName } from '@/lib/localization';
-import { PDV_COLORS } from '@/design/pdv-palette';
+import { PDV_COLORS } from '@/design/palette/screens/production';
 import { CardShell } from '@/design/primitives/Card';
 
 interface DbProduct {

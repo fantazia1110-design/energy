@@ -16,7 +16,7 @@ import { formatCurrency, formatNumber, getNumberLocale } from '@/lib/utils';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
-import { CE_COLORS } from '@/design/cost-entry-palette';
+import { CE_COLORS } from '@/design/palette/screens/formulas';
 
 export function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const h = hex.replace('#', '');

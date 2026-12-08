@@ -37,7 +37,7 @@ import Link from 'next/link';
 import React, { useMemo, useRef, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { INV_COLORS } from '@/design/inv-palette';
+import { INV_COLORS } from '@/design/palette/screens/sales';
 
 interface Invoice {
   id: string;

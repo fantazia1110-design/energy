@@ -17,7 +17,7 @@ import Select from '@/design/primitives/field/Select';
 import { Switch } from '@/design/primitives/field/ChoiceFields';
 import { Button, HeaderActionButton } from '@/design/primitives/Button';
 import PageHeader from '@/components/shell/PageHeader';
-import { BKV_COLORS } from '@/design/bkv-palette';
+import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell } from '@/design/primitives/Card';
 

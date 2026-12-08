@@ -17,7 +17,7 @@ import { formatDate } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CSV_COLORS } from '@/design/csv-palette';
+import { CSV_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 
 interface StatementRow {

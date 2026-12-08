@@ -1,4 +1,4 @@
-import { DEMOT_COLORS } from '@/design/demot-palette';
+import { DEMOT_COLORS } from '@/design/palette/screens/core';
 /**
  * بيانات عرض لكل قسم — بتوضّح Contents اللي بتظهر في القسم الحقيقي.
  *

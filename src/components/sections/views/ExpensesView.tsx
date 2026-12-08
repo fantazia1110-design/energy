@@ -39,7 +39,7 @@ import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { EXPV_COLORS } from '@/design/expv-palette';
+import { EXPV_COLORS } from '@/design/palette/screens/expenses';
 import { useExpenseCategories } from '@/lib/use-expense-categories';
 
 /** تسميات طرق الدفع في قاعدة البيانات */

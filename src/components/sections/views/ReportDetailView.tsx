@@ -29,7 +29,7 @@ import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { RDV_COLORS } from '@/design/rdv-palette';
+import { RDV_COLORS } from '@/design/palette/screens/reports';
 import { CardShell } from '@/design/primitives/Card';
 
 type ReportType = 'sales' | 'profit' | 'costs' | 'inventory' | 'production' | 'customers';

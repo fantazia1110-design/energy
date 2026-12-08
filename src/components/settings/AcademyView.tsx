@@ -18,7 +18,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import Modal from '@/design/primitives/overlay/Modal';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { BKV_COLORS } from '@/design/bkv-palette';
+import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell, StatCard } from '@/design/primitives/Card';
 

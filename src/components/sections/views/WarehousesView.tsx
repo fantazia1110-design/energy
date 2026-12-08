@@ -41,7 +41,7 @@ import type { SectionId } from '@/config/sections';
 import { sectionHref } from '@/lib/section-api';
 import { useSearchParams } from 'next/navigation';
 import { formatNumber, formatDate } from '@/lib/utils';
-import { WH_COLORS } from '@/design/wh-palette';
+import { WH_COLORS } from '@/design/palette/screens/inventory';
 import { CardShell } from '@/design/primitives/Card';
 
 /* ============================================================

@@ -47,7 +47,7 @@ import EmptyState from '@/design/primitives/feedback/EmptyState';
 import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
-import { SUPV_COLORS } from '@/design/supv-palette';
+import { SUPV_COLORS } from '@/design/palette/screens/purchases';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 

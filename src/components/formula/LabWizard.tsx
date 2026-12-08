@@ -24,7 +24,7 @@ import { RMStatusPill } from '@/design/primitives/Badge';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { FormCard as FormCard } from '@/design/primitives/Card';
 import { Button } from '@/design/primitives/Button';
-import { LW_COLORS } from '@/design/lw-palette';
+import { LW_COLORS } from '@/design/palette/screens/formulas';
 
 export type LabStepId = 1 | 2 | 3 | 4 | 5;
 

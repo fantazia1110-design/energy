@@ -49,7 +49,7 @@ import { CurrencyBadge as CurrencyBadge } from '@/design/primitives/Badge';
 import { FormCard as FormCard } from '@/design/primitives/Card';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { TextField } from '@/design/primitives/Field';
-import { CE_COLORS, CE_PALETTE_HEXES, makeCePalette } from '@/design/cost-entry-palette';
+import { CE_COLORS, CE_PALETTE_HEXES, makeCePalette } from '@/design/palette/screens/formulas';
 
 /* ============================================================
    الأنواع والمنطق النقي → CostEntryTables.types.ts / CostEntryTables.logic.ts

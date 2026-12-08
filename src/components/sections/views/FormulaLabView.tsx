@@ -5,7 +5,7 @@ import { Img } from '@/design/primitives/Image';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { unitSymbol, formatQty } from '@/lib/display-format';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
-import { FORMULA_LAB_COLORS } from '@/design/formula-lab-palette';
+import { FORMULA_LAB_COLORS } from '@/design/palette/screens/formulas';
 import {
   Plus,
   Trash2,

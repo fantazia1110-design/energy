@@ -38,7 +38,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
 
-import { SD_COLORS } from '@/design/sd-palette';
+import { SD_COLORS } from '@/design/palette/screens/purchases';
 import { CardShell } from '@/design/primitives/Card';
 
 const SUPPLIER_ICONS = ['🏭', '🧪', '🧴', '📦', '⚗️', '🔬', '🧫', '💊'];

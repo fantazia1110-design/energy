@@ -40,7 +40,7 @@ import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { DBC_COLORS } from '@/design/dbc-palette';
+import { DBC_COLORS } from '@/design/palette/screens/debts';
 import Link from 'next/link';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';

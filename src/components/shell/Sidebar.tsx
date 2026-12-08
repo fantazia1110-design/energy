@@ -9,7 +9,7 @@ import { MobileSidebarToggle } from './MobileSidebarToggle';
 import { SidebarCollapseButton } from './SidebarCollapseButton';
 import { SidebarLogoutButton } from './SidebarLogoutButton';
 import { getSectionFromPathname, SECTIONS } from '@/config/sections';
-import { SBR_COLORS } from '@/design/sbr-palette';
+import { SBR_COLORS } from '@/design/palette/screens/core';
 
 interface NavItem {
   label: string;

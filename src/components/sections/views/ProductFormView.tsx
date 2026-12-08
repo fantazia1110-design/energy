@@ -28,7 +28,7 @@ import { unitsInSettingsOrder } from '@/lib/unit-order';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { PRDF_COLORS } from '@/design/prdf-palette';
+import { PRDF_COLORS } from '@/design/palette/screens/production';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';

@@ -1,4 +1,4 @@
-import { SHELL_COLORS } from '@/design/shell-palette';
+import { SHELL_COLORS } from '@/design/palette/screens/core';
 
 /** نقل حرفي لـ pickOnColor من AppShell — مصدر واحد لاختيار لون النص فوق لون القسم. */
 

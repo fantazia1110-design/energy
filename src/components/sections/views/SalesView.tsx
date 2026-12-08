@@ -38,7 +38,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
 import { getLocalizedName } from '@/lib/localization';
-import { SLS_COLORS } from '@/design/sls-palette';
+import { SLS_COLORS } from '@/design/palette/screens/sales';
 import { CardShell } from '@/design/primitives/Card';
 
 interface Sale {

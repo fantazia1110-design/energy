@@ -2,7 +2,7 @@
 import StatRow from '@/design/primitives/StatRow';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
-import { PRODUCTS_COLORS } from '@/design/products-palette';
+import { PRODUCTS_COLORS } from '@/design/palette/screens/production';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';

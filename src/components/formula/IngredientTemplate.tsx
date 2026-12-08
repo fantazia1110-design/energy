@@ -4,7 +4,7 @@ import React, { memo, useEffect, useState } from 'react';
 import Select from '@/design/primitives/field/Select';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
-import { ING_COLORS } from '@/design/ingredient-palette';
+import { ING_COLORS } from '@/design/palette/screens/formulas';
 
 /* ============================================================
    القالب الواحد لجدول «المكوّنات والكميات» (تفصيل الخامات والنسب

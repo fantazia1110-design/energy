@@ -8,7 +8,7 @@ import { toBaseFactor, calculateQuantityFromPercentage, calculateMaterialCost, v
 import type { Formula } from '@/lib/formula-store';
 import type { PricingSnapshot } from '@/lib/pricing-drafts';
 import type { LabStepId } from '@/components/formula/LabWizard';
-import { FLVP_COLORS } from '@/design/flvp-palette';
+import { FLVP_COLORS } from '@/design/palette/screens/formulas';
 
 // ===== دوال مساعدة ومكونات مأخوذة من FormulaDetailView =====
 

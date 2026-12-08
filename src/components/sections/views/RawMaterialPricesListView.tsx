@@ -19,7 +19,7 @@ import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { mapApiMaterial, type RawMaterial } from '@/lib/raw-materials-sample';
-import { RMPL_COLORS } from '@/design/rmpl-palette';
+import { RMPL_COLORS } from '@/design/palette/screens/raw-materials';
 import { CardShell } from '@/design/primitives/Card';
 
 export default function RawMaterialPricesListView({ sectionId }: { sectionId?: SectionId }) {

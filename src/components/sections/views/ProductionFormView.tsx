@@ -40,7 +40,7 @@ import { toApiNumber } from '@/lib/display-format';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { PFV_COLORS } from '@/design/pfv-palette';
+import { PFV_COLORS } from '@/design/palette/screens/production';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';

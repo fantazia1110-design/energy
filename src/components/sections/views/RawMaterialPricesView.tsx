@@ -36,7 +36,7 @@ import MeasureField from '@/design/primitives/field/MeasureField';
 import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import { toApiNumber } from '@/lib/display-format';
 import { parseLocalizedNumber } from '@/lib/number-format';
-import { RMP_COLORS } from '@/design/rmp-palette';
+import { RMP_COLORS } from '@/design/palette/screens/raw-materials';
 import { CardShell } from '@/design/primitives/Card';
 
 interface PriceRow {

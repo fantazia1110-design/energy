@@ -36,7 +36,7 @@ import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import { useSectionList } from '@/lib/use-section-list';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
-import { PRODUCTION_COLORS } from '@/design/production-palette';
+import { PRODUCTION_COLORS } from '@/design/palette/screens/production';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';

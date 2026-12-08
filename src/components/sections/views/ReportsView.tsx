@@ -31,7 +31,7 @@ import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import { StaticReportTable } from '@/components/templates/TablePresets';
 import { Button } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { RPV_COLORS } from '@/design/rpv-palette';
+import { RPV_COLORS } from '@/design/palette/screens/reports';
 import { CardShell } from '@/design/primitives/Card';
 
 interface ReportCard {

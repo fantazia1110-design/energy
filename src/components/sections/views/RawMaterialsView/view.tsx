@@ -56,7 +56,7 @@ import {
   formatSmartAmount,
   pickMaterialName,
 } from './utils';
-import { RMV_COLORS } from '@/design/rmv-palette';
+import { RMV_COLORS } from '@/design/palette/screens/raw-materials';
 import { cssFontName } from '@/lib/font-stack';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 import { Img } from '@/design/primitives/Image';

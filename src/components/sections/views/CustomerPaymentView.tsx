@@ -25,7 +25,7 @@ import { formatDate, formatNumber, parseLocalizedNumber } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CPV_COLORS } from '@/design/cpv-palette';
+import { CPV_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
 

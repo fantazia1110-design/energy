@@ -21,7 +21,7 @@ import { sectionHref } from '@/lib/section-api';
 import { formatDigits } from '@/lib/utils';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { SUPF_COLORS } from '@/design/supf-palette';
+import { SUPF_COLORS } from '@/design/palette/screens/purchases';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
 
 /* لون وحدة الموردين الفرعية — نفس هوية القائمة */

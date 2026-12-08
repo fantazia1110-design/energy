@@ -38,7 +38,7 @@ import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { IV_COLORS } from '@/design/iv-palette';
+import { IV_COLORS } from '@/design/palette/screens/inventory';
 
 interface InventoryItem {
   id: string;

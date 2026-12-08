@@ -11,7 +11,7 @@ import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Bu
 import Stable from '@/design/primitives/StableSpan';
 import { formatCurrency, toBaseFactor } from '@/lib/utils';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/mp-palette';
+import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/palette/screens/formulas';
 
 function round2(n: number) {
   return Math.round(n * 100) / 100;

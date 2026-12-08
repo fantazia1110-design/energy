@@ -5,7 +5,7 @@ import {
   Beaker, Thermometer, Timer, Wrench, Ruler, Scale, ListChecks, Sparkles, ListOrdered,
 } from 'lucide-react';
 import AutoGrowTextarea from '@/design/primitives/field/AutoGrowTextarea';
-import { MSC_COLORS } from '@/design/msc-palette';
+import { MSC_COLORS } from '@/design/palette/screens/formulas';
 
 export function cleanMethodLine(line: string): string {
   return line

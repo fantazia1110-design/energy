@@ -10,7 +10,7 @@ import FieldIcon from '@/design/primitives/field/FieldIcon';
 import PageHeader from '@/components/shell/PageHeader';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea, ColorFamilies, ColorInput } from '@/design/primitives/Field';
-import { RMF_COLORS, RMF_CATEGORY_COLORS, RMF_CAT_COLOR_FAMILIES, RMF_UNIT_SC, RMF_UNIT_CATEGORY_COLORS } from '@/design/rmf-palette';
+import { RMF_COLORS, RMF_CATEGORY_COLORS, RMF_CAT_COLOR_FAMILIES, RMF_UNIT_SC, RMF_UNIT_CATEGORY_COLORS } from '@/design/palette/screens/raw-materials';
 import { Button } from '@/design/primitives/Button';
 import { FormRenderer } from '@/design/form/FormRenderer';
 import type { FieldValue } from '@/design/form/schema';

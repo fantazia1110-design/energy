@@ -24,7 +24,7 @@ import { formatDate, formatNumber } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CDV_COLORS } from '@/design/cdv-palette';
+import { CDV_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 
 interface CustomerInvoice {

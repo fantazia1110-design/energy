@@ -55,7 +55,7 @@ import PurchaseOrderInvoice from '@/components/purchases/PurchaseOrderInvoice';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { moduleCssVars } from '@/config/sections';
-import { PURCHASES_COLORS } from '@/design/purchases-palette';
+import { PURCHASES_COLORS } from '@/design/palette/screens/purchases';
 import type { SectionId } from '@/config/sections';
 import { formatNumber, formatDate, formatDateTime } from '@/lib/utils';
 import { add, dec, gt, mul, percentOf, sub, toFixed, toNumber } from '@/lib/decimal';

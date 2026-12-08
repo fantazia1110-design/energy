@@ -3,7 +3,7 @@ import { Img } from '@/design/primitives/Image';
 
 import { Beaker, ChevronLeft, FlaskConical, Package, Settings, ShoppingCart, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
-import { PG_COLORS } from '@/design/pg-palette';
+import { PG_COLORS } from '@/design/palette/screens/core';
 
 const sections = [
   {

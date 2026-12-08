@@ -19,7 +19,7 @@ import { Button } from '@/design/primitives/Button';
 import { Img } from '@/design/primitives/Image';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import '@/design/screens/views.css';
-import { CMR_COLORS } from '@/design/cmr-palette';
+import { CMR_COLORS } from '@/design/palette/screens/formulas';
 
 // اللون الثابت لقسم التركيبات (الموف) — يُستخدم للنموذج والعناصر لا يتغيّر مع لون التصنيف
 const FORM_PURPLE = CMR_COLORS.violet600;

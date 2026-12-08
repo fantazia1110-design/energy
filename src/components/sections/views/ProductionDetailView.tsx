@@ -51,7 +51,7 @@ import { getLocalizedName } from '@/lib/localization';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { PDTL_COLORS } from '@/design/pdtl-palette';
+import { PDTL_COLORS } from '@/design/palette/screens/production';
 import { CardShell } from '@/design/primitives/Card';
 
 interface BatchData {

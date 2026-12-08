@@ -6,7 +6,7 @@ import {
   type PageRecipe,
   type PageRecipeSet,
 } from '@/config/page-recipes';
-import { SECTION_PALETTE } from '@/design/sections-palette';
+import { SECTION_PALETTE } from '@/design/palette/screens/core';
 
 /**
  * المصدر الموحّد الوحيد لتعريف أقسام النظام الثلاثة
