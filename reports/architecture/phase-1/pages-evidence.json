@@ -1,0 +1,112 @@
+{
+  "unit": "phase-1/unit-pages",
+  "title": "إعدادات الصفحات + PageRenderer",
+  "branch": "arena/2fbf034e-energy",
+  "verifiedAt": "2026-12-06",
+  "scope": {
+    "screens": 7,
+    "routes": 32,
+    "sections": 4,
+    "sectionRoots": ["", "/cosmetics", "/detergents", "/perfumes"],
+    "screensList": [
+      { "id": "accounts-tree", "view": "AccountsTreeView", "routes": 8, "note": "يخدم /accounting و /accounting/accounts في كل قسم" },
+      { "id": "aging", "view": "AgingView", "routes": 4 },
+      { "id": "ledger", "view": "LedgerView", "routes": 4 },
+      { "id": "trial-balance", "view": "TrialBalanceView", "routes": 4 },
+      { "id": "balance-sheet", "view": "BalanceSheetView", "routes": 4 },
+      { "id": "income-statement", "view": "IncomeStatementView", "routes": 4 },
+      { "id": "journal", "view": "JournalView", "routes": 4 }
+    ],
+    "customScreensUntouched": 17,
+    "appWrappersUntouched": 294
+  },
+  "centralSource": {
+    "file": "src/config/page-settings.ts",
+    "lines": 93,
+    "exports": ["PageId", "PageSetting", "PAGE_SETTINGS", "MANAGED_PAGE_PATHS"],
+    "perPageFields": ["id", "title", "subtitle?", "icon", "section", "paths"],
+    "subtitlePolicy": "اختياري: غيابه = الشاشة تبني وصفها من البيانات وتمرّره لـPageRenderer صريحًا",
+    "renderer": "src/components/shell/PageRenderer.tsx",
+    "rendererLines": 37,
+    "rendererProps": ["page", "actions?", "subtitle?", "children"],
+    "rendererHasConditionals": false
+  },
+  "equivalence": [
+    { "id": "accounts-tree", "title": "شجرة الحسابات", "icon": "ListTree", "subtitleBefore": "${count} حساب — الأرصدة مجمعة لأعلى الشجرة", "subtitleAfter": "${count} حساب — ${PAGE_SETTINGS['accounts-tree'].subtitle}", "verdict": "identical" },
+    { "id": "aging", "title": "أعمار الديون", "icon": "Hourglass", "subtitleBefore": "customer ? وصف العملاء : وصف الموردين التقديري", "subtitleAfter": "party === 'customer' ? undefined (يفلجأ لوصف الإعدادات = وصف العملاء) : نفس نص الموردين حرفيًا", "verdict": "identical" },
+    { "id": "ledger", "title": "دفتر الأستاذ", "icon": "BookText", "subtitleBefore": "حركات الحساب بالترتيب مع رصيد جاري", "subtitleAfter": "من PAGE_SETTINGS حرفيًا", "verdict": "identical" },
+    { "id": "trial-balance", "title": "ميزان المراجعة", "icon": "Scale", "subtitleBefore": "أرصدة كل الحسابات حتى تاريخ محدد", "subtitleAfter": "من PAGE_SETTINGS حرفيًا", "verdict": "identical" },
+    { "id": "balance-sheet", "title": "الميزانية العمومية", "icon": "Landmark", "subtitleBefore": "`حتى ${day(asOf)}`", "subtitleAfter": "نفس التعبير يُمرَّر صريحًا (لا وصف ثابت في الإعدادات)", "verdict": "identical" },
+    { "id": "income-statement", "title": "قائمة الدخل", "icon": "TrendingUp", "subtitleBefore": "`من ${day(from)} إلى ${day(to)}`", "subtitleAfter": "نفس التعبير يُمرَّر صريحًا", "verdict": "identical" },
+    { "id": "journal", "title": "القيود اليومية", "icon": "BookOpen", "subtitleBefore": "${rows.length} قيد — كل قيد متوازن مدين = دائن", "subtitleAfter": "${rows.length} قيد — ${PAGE_SETTINGS['journal'].subtitle}", "verdict": "identical" }
+  ],
+  "diffAudit": {
+    "addedLines": 47,
+    "removedLines": 64,
+    "removedBeyondHeader": [
+      "7 × import PageHeader",
+      "7 × <div className=\"p-4 md:p-6\" dir=\"rtl\"> (إطار مكرر، انتقل إلى PageRenderer)",
+      "7 × <PageHeader icon/title/subtitle …> (انتقلت إلى PAGE_SETTINGS)"
+    ],
+    "behaviorPreservedChecks": [
+      "banner savedMsg في JournalView داخل PageRenderer بأول children (نفس الترتيب)",
+      "PageHeader users: 34 → 27 ملفًا (بـ<PageHeader) · 31 → 25 باستيراد الوحدة",
+      "لا تغيير في actions ولا ترتيب children في أي شاشة"
+    ]
+  },
+  "gates": {
+    "tsc": { "cmd": "npx tsc --noEmit", "result": "0 errors" },
+    "eslint": { "cmd": "npx eslint src/components/sections/views src/components/shell src/config", "result": "0" },
+    "lint": { "cmd": "npm run lint", "result": "0" },
+    "design:guard": { "files": 909, "result": "pass" },
+    "centralization:guard": { "findings": 0 },
+    "dupes:guard": { "new": 0, "grown": 0 },
+    "css:guard": { "broken": 0, "conflict": 0 },
+    "settings:guard": { "cmd": "npm run settings:guard", "result": "7 شاشة · 32 مسار · pass", "negativeTest": "حقن title= في IncomeStatementView ⇒ فشل الحارس (متوقع) ثم أُزيل" },
+    "next:build": { "distDir": ".next-verify", "result": "0 · Compiled successfully" },
+    "route-compare": { "identical": 392, "total": 392, "diffs": 0 },
+    "color-html-compare": { "identical": 167, "total": 167, "diffs": 0 },
+    "markup-compare": {
+      "method": "curl 3000 (بناء قبل) × 3311 (بناء بعد) → تفكيك الوسوم ومقارنة سطور بلا /_next/static",
+      "routes": ["/accounting", "/accounting/journal", "/accounting/balance-sheet", "/accounting/income-statement", "/cosmetics/accounting/aging", "/perfumes/accounting/ledger", "/detergents/accounting/trial-balance"],
+      "markupDiffs": 0,
+      "note": "الفرق الوحيد في HTML هو بصمات ملفات CSS/JS المبنية (32 سطرًا على /accounting كلها أصول)"
+    }
+  },
+  "knownGaps": [
+    {
+      "item": "npm run pages:guard",
+      "status": "فاشل قبل هذه الوحدة وبعدها (10 نتائج)",
+      "detail": "9 شاشات في src/components/sections/views بلا قالب/وصفة مسجّلة + استثناء منتهٍ لـFormulaCalculatorView. ليست من ملفات هذه الوحدة ولا تتأثر بها؛ لم تُعدَّل خط الأساس حتى لا يُوسَّع السقاطة.",
+      "action": "دين مسجّل — يحتاج وحدة/خطوة مستقلة لإعادة بناء خط أساس page-coverage"
+    },
+    {
+      "item": "src/sections/*/pages (50 ملفًا)",
+      "status": "لم تُمسّ",
+      "detail": "طبقة أغلفة أقسام لم تكن في نطاق الوحدة؛ تُقيَّم لاحقًا مع توحيد منطق الأعمال (المرحلة 4)"
+    },
+    {
+      "item": "جرد 34 شاشة في تقرير المرحلة 0",
+      "status": "غير دقيق",
+      "detail": "الواقع 7 شاشات / 32 مسارًا (AccountsTreeView يخدم مسارين). لا يوجد مسار EmptyState كما ورد سابقًا."
+    }
+  ],
+  "files": {
+    "added": [
+      "src/config/page-settings.ts",
+      "src/components/shell/PageRenderer.tsx",
+      "scripts/tests/page-settings-guard.cjs"
+    ],
+    "modified": [
+      "package.json (settings:guard)",
+      "src/components/sections/views/AccountsTreeView.tsx",
+      "src/components/sections/views/AgingView.tsx",
+      "src/components/sections/views/LedgerView.tsx",
+      "src/components/sections/views/TrialBalanceView.tsx",
+      "src/components/sections/views/BalanceSheetView.tsx",
+      "src/components/sections/views/IncomeStatementView.tsx",
+      "src/components/sections/views/JournalView.tsx"
+    ],
+    "deleted": []
+  }
+}
