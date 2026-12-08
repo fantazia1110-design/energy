@@ -216,8 +216,6 @@ export function StatusBadge({
 /** Carrier alias for the unified `Badge` public name. */
 export const Badge = StatusBadge;
 
-export { TONES };
-
 /** يجلب رمز عملة البرنامج بأمان مع التصيير */
 export function useCurrencySymbol(defaultSymbol = DEFAULT_CURRENCY_SYMBOL) {
   const [symbol, setSymbol] = React.useState(defaultSymbol);
