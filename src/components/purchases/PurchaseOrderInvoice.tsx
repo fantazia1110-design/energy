@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { X, Printer } from 'lucide-react';
 import PurchaseOrderDocument, { type PurchaseOrderDocumentData } from './PurchaseOrderDocument';
 import { Button } from '@/design/primitives/Button';
+import { useBodyScrollLock } from '@/design/primitives/overlay/useBodyScrollLock';
 
 /**
  * طبقة فاتورة أمر الشراء داخل نفس الصفحة — المستند فقط، بدون أي أزرار:
@@ -20,12 +21,11 @@ export default function PurchaseOrderInvoice({ poId, onClose }: { poId: string; 
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  /* منع تمرير الخلفية + تفعيل نمط الطباعة (الطبقة فقط تظهر على الورق) */
+  /* منع تمرير الخلفية من المصدر المشترك + تفعيل نمط الطباعة (الطبقة فقط تظهر على الورق) */
+  useBodyScrollLock(true);
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     document.body.setAttribute('data-invoice-open', '1');
-    return () => { document.body.style.overflow = prev; document.body.removeAttribute('data-invoice-open'); };
+    return () => { document.body.removeAttribute('data-invoice-open'); };
   }, []);
 
   /* جلب أمر الشراء */

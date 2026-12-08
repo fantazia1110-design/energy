@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, AlertTriangle, type LucideIcon } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
+import { useBodyScrollLock } from './useBodyScrollLock';
 
 interface ModalProps {
   isOpen: boolean;
@@ -59,16 +60,8 @@ export default function Modal({
   const modalRef = useRef<HTMLDivElement>(null);
   useFocusTrap(isOpen, modalRef, onClose);
 
-  /* طمس خلفية الصفحة أثناء فتح النافذة — السلوك القديم محفوظ كما هو. */
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen]);
+  /* طمس خلفية الصفحة من المصدر المشترك (useBodyScrollLock) — نفس السلوك مع إرجاع القيمة السابقة. */
+  useBodyScrollLock(isOpen);
 
   const [rawMaterialsSection, setSectionCtx] = useState<{ name: string; sc: string; light: string; soft: string } | null>(null);
 
