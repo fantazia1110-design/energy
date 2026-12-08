@@ -175,3 +175,10 @@ color: var(--badgeunified-c-ffffff) !important;
 - 7 مسارات على كل منفذ ⇒ 200 · **Smoke 36/36** على 3000 و3400.
 - البوابات: `tsc` · `eslint` · `colors:check` (4661/1060/5076 بلا زيادة) · `css:check` · `css:system:check` · `motion:tokens:check` · `palette:check` · `palette:usage:check` · `dupes:guard` · `design:lint` · `verify 29/29` · `test:domain 34/34` · بناء `.next` و`.next-build` كلاهما نجح.
 - رأس الجدول البنفسجي وألوان الأقسام وTajawal/RTL لم تتغيّر.
+
+### بيئة التحقق المعتمدة الآن
+بقرار المستخدم (١٢/٠٨): البيئة صارت **منفذ واحد فقط — 3000** (`PORT=3000 node scripts/serve.mjs` على `.next`).
+أُوقفت 3200 و3400 و3600، وحُذف مجلد البناء البديل `.next-build` (572MB) لأنه لم يبقَ أي خادم يخدم منه.
+إعادة التحقق بعد التقليص: 6 مسارات على 3000 ⇒ 200 · وجود وصفة `--bu-surface: var(--pill-bg …)` في CSS المخدوم ·
+**Smoke 36/36** · قياس الشارات على الجدول الحقيقي كما هو (`#16a34a` 3.30 · `#64748b` 4.76 · `#d97706` 3.19).
+أي بناء قادم يتم بـ`npx next build` فقط (بلا `NEXT_DIST_DIR`) ثم إعادة تشغيل 3000.
