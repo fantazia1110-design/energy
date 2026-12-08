@@ -17,10 +17,16 @@
       {
         "n": 1,
         "file": "src/lib/utils.ts",
-        "symbols": ["calculateMaterialCost", "calculateTotalProductionCost"],
+        "symbols": [
+          "calculateMaterialCost",
+          "calculateTotalProductionCost"
+        ],
         "lines": "L28–33 · L76–87",
         "exported": true,
-        "consumers": ["src/components/sections/views/FormulaLabView.tsx", "src/components/sections/views/FormulaLabView.parts.tsx"],
+        "consumers": [
+          "src/components/sections/views/FormulaLabView.tsx",
+          "src/components/sections/views/FormulaLabView.parts.tsx"
+        ],
         "effectiveConsumers": "calculateMaterialCost: مستهلك حقيقي (previewLiveCost + applyBatchSize) · calculateTotalProductionCost: ناتج الاستدعاء الوحيد يُهمَل (ميت)",
         "equation": "qty * pricePerUnit · Σ لثمانية حقول ثابتة",
         "rounding": "لا يوجد",
@@ -31,10 +37,14 @@
       {
         "n": 2,
         "file": "src/lib/formula-store.ts",
-        "symbols": ["costOf"],
+        "symbols": [
+          "costOf"
+        ],
         "lines": "L135–137",
         "exported": false,
-        "consumers": ["seedFormulas (6 تركيبات · 30 سطر مكوّن)"],
+        "consumers": [
+          "seedFormulas (6 تركيبات · 30 سطر مكوّن)"
+        ],
         "effectiveConsumers": "بيانات بذرة localStorage فقط",
         "equation": "Math.round(qty * price * 100) / 100",
         "rounding": "منزلتان لكل بند",
@@ -45,10 +55,16 @@
       {
         "n": 3,
         "file": "src/lib/pricing-totals.ts",
-        "symbols": ["computePricingTotals", "usePricingTotals"],
+        "symbols": [
+          "computePricingTotals",
+          "usePricingTotals"
+        ],
         "lines": 187,
         "exported": true,
-        "consumers": ["src/components/formula/ProductPricingSection.tsx", "src/components/formula/ProductPricingSection.presentation.tsx"],
+        "consumers": [
+          "src/components/formula/ProductPricingSection.tsx",
+          "src/components/formula/ProductPricingSection.presentation.tsx"
+        ],
         "effectiveConsumers": "شاشة FormulaLabView (عبر ProductPricingSection) — هي المصدر الفعلي لأرقام الشاشة",
         "equation": "matTotal=r2(Σ cost) · opTotal=r2(Σ amount) · grand=r2(mat+op) · costPiece=r2(grand/pcs) · net=r2(sales−grand) · netPct=net/sales · roe=net/grand · suggested=costPiece/(1−0.25)",
         "rounding": "r2 على كل خطوة",
@@ -59,7 +75,12 @@
       {
         "n": 4,
         "file": "src/lib/pricing.ts",
-        "symbols": ["priceFromCostAndMargin", "marginPct", "markupPct", "validateMarginPct"],
+        "symbols": [
+          "priceFromCostAndMargin",
+          "marginPct",
+          "markupPct",
+          "validateMarginPct"
+        ],
         "lines": 31,
         "exported": true,
         "consumers": [],
@@ -73,11 +94,36 @@
       {
         "n": 5,
         "file": "src/components/formula/costEngine.ts",
-        "symbols": ["num", "nonNeg", "safeDiv", "sumKind", "mergeKinds", "grandTotal", "unitCostOf", "unitProfitOf", "totalProfitOf", "revenueOf", "marginPct", "markupPct", "sharePct", "clampPct", "priceFromMargin", "priceFromTargetProfit", "priceFromMarkup", "breakEven", "flexBudget", "lineCost"],
+        "symbols": [
+          "num",
+          "nonNeg",
+          "safeDiv",
+          "sumKind",
+          "mergeKinds",
+          "grandTotal",
+          "unitCostOf",
+          "unitProfitOf",
+          "totalProfitOf",
+          "revenueOf",
+          "marginPct",
+          "markupPct",
+          "sharePct",
+          "clampPct",
+          "priceFromMargin",
+          "priceFromTargetProfit",
+          "priceFromMarkup",
+          "breakEven",
+          "flexBudget",
+          "lineCost"
+        ],
         "lines": 197,
         "exported": true,
         "exportCount": "21 دالة + 3 أنواع/واجهات",
-        "consumers": ["src/components/formula/CostEntryTables/logic.ts", "src/components/formula/CostEntryTables/types.ts", "src/components/formula/CostEntryTables/view.tsx"],
+        "consumers": [
+          "src/components/formula/CostEntryTables/logic.ts",
+          "src/components/formula/CostEntryTables/types.ts",
+          "src/components/formula/CostEntryTables/view.tsx"
+        ],
         "effectiveConsumers": "CostEntryTables → FormulaLabView · CostIntelligenceSection",
         "equation": "lineCost=nonNeg(q)*nonNeg(p) · grandTotal=Σ nonNeg(part) · unitCostOf=safeDiv · priceFromMargin=clamp(m)/(1−m/100)",
         "rounding": "لا يوجد (float)",
@@ -87,72 +133,264 @@
       }
     ],
     "outsideTheFive": [
-      { "n": 6, "file": "src/components/sections/views/FormulaLabView.tsx", "note": "سلسلة داخلية + 5 مقادير ميتة: totalProductionCost · breakEven · breakEven20 · breakEven30 · costReturnPct (لكل منها تكرار واحد فقط = تعريفها)" },
-      { "n": 7, "file": "src/components/formula/ProductPricingSection.math.ts", "note": "priceFromMargin = r2(cost/(1−m/100)) + حلقة تصحيح قرش + round1 للهامش المعروض" },
-      { "n": 8, "file": "src/lib/production-service.ts", "note": "bigint Dec · unitPrice = avgCost>0 ? avgCost : currentPrice · totalCost = rawMaterialsCost + packagingCost · تحويل وحدات + density · dp 4/6" },
-      { "n": 9, "file": "src/lib/purchasing-service.ts", "note": "movingAverage(WAC) = (oldQty*oldAvg + inQty*inPrice)/totalQty · avgCost محفوظ 6 منازل" },
-      { "n": 10, "file": "src/components/production/production-ui.tsx", "note": "ProdPricing: sales=sell*count · net=sales−totalCost · netPct=net/sales · costPiece=totalCost/count" },
-      { "n": 11, "file": "src/components/shell/SectionPage.tsx", "note": "labPrice = labUnitCost*(1+marginPct/100) — تسمية «هامش» بمعادلة زيادة (المخالفة الموثّقة لقاعدة الهامش على البيع)" }
+      {
+        "n": 6,
+        "file": "src/components/sections/views/FormulaLabView.tsx",
+        "note": "سلسلة داخلية + 5 مقادير ميتة: totalProductionCost · breakEven · breakEven20 · breakEven30 · costReturnPct (لكل منها تكرار واحد فقط = تعريفها)"
+      },
+      {
+        "n": 7,
+        "file": "src/components/formula/ProductPricingSection.math.ts",
+        "note": "priceFromMargin = r2(cost/(1−m/100)) + حلقة تصحيح قرش + round1 للهامش المعروض"
+      },
+      {
+        "n": 8,
+        "file": "src/lib/production-service.ts",
+        "note": "bigint Dec · unitPrice = avgCost>0 ? avgCost : currentPrice · totalCost = rawMaterialsCost + packagingCost · تحويل وحدات + density · dp 4/6"
+      },
+      {
+        "n": 9,
+        "file": "src/lib/purchasing-service.ts",
+        "note": "movingAverage(WAC) = (oldQty*oldAvg + inQty*inPrice)/totalQty · avgCost محفوظ 6 منازل"
+      },
+      {
+        "n": 10,
+        "file": "src/components/production/production-ui.tsx",
+        "note": "ProdPricing: sales=sell*count · net=sales−totalCost · netPct=net/sales · costPiece=totalCost/count"
+      },
+      {
+        "n": 11,
+        "file": "src/components/shell/SectionPage.tsx",
+        "note": "labPrice = labUnitCost*(1+marginPct/100) — تسمية «هامش» بمعادلة زيادة (المخالفة الموثّقة لقاعدة الهامش على البيع)"
+      }
     ]
   },
   "totalDefinitionsConflict": [
-    { "where": "utils.calculateTotalProductionCost", "meaning": "خامات + تعبئة + عمالة + كهرباء + مياه + نقل + عام + أخرى (8 حقول ثابتة)" },
-    { "where": "pricing-totals.grand", "meaning": "خامات + بنود تشغيل (التعبئة/العمالة فئات داخل بنود التشغيل)" },
-    { "where": "production-service.totalCost", "meaning": "خامات + تعبئة فقط (العمالة/الكهرباء حقول مستقلة على الدفعة)" },
-    { "where": "formula-service.totalCost (DB)", "meaning": "Σ(quantity × unitCost) للخامات فقط · 4 منازل" }
+    {
+      "where": "utils.calculateTotalProductionCost",
+      "meaning": "خامات + تعبئة + عمالة + كهرباء + مياه + نقل + عام + أخرى (8 حقول ثابتة)"
+    },
+    {
+      "where": "pricing-totals.grand",
+      "meaning": "خامات + بنود تشغيل (التعبئة/العمالة فئات داخل بنود التشغيل)"
+    },
+    {
+      "where": "production-service.totalCost",
+      "meaning": "خامات + تعبئة فقط (العمالة/الكهرباء حقول مستقلة على الدفعة)"
+    },
+    {
+      "where": "formula-service.totalCost (DB)",
+      "meaning": "Σ(quantity × unitCost) للخامات فقط · 4 منازل"
+    }
   ],
   "harnessResults": {
     "A_lineCost": [
-      { "case": "12.5 × 4.35", "utils": 54.37499999999999, "costEngine": 54.37499999999999 },
-      { "case": "0.1 × 0.2", "utils": 0.020000000000000004, "store_costOf": 0.02, "costEngine": 0.020000000000000004 },
-      { "case": "-3 × 10", "utils": -30, "costEngine": 0 },
-      { "case": "5 × -2", "utils": -10, "costEngine": 0 },
-      { "case": "5 × 0", "utils": 0, "costEngine": 0 }
+      {
+        "case": "12.5 × 4.35",
+        "utils": 54.37499999999999,
+        "costEngine": 54.37499999999999
+      },
+      {
+        "case": "0.1 × 0.2",
+        "utils": 0.020000000000000004,
+        "store_costOf": 0.02,
+        "costEngine": 0.020000000000000004
+      },
+      {
+        "case": "-3 × 10",
+        "utils": -30,
+        "costEngine": 0
+      },
+      {
+        "case": "5 × -2",
+        "utils": -10,
+        "costEngine": 0
+      },
+      {
+        "case": "5 × 0",
+        "utils": 0,
+        "costEngine": 0
+      }
     ],
     "B_sum": {
-      "parts": [10.005, 20.005, 30.005],
+      "parts": [
+        10.005,
+        20.005,
+        30.005
+      ],
       "noRounding": 60.015,
       "sumThenRound": 60.02,
       "roundEachThenSum": 60.03,
       "utilsTotal": 60.015,
-      "negative": { "costEngineGrandTotal(-5,10)": 10, "utilsLikeSum(-5,10)": 5 }
+      "negative": {
+        "costEngineGrandTotal(-5,10)": 10,
+        "utilsLikeSum(-5,10)": 5
+      }
     },
     "D_marginPrice_cost36_3_margin10": {
       "pricing_ts": 40.33333333333333,
       "costEngine": 40.33333333333333,
       "math_ts": 40.33,
-      "displayedMarginRound1": [10, 10, 10]
+      "displayedMarginRound1": [
+        10,
+        10,
+        10
+      ]
     },
     "E_edgeMargins": [
-      { "cost": 0, "margin": 10, "pricing": "THROW", "costEngine": 0, "math": 0 },
-      { "cost": 100, "margin": 0, "pricing": 100, "costEngine": 100, "math": 100 },
-      { "cost": 100, "margin": 100, "pricing": "THROW", "costEngine": 0, "math": 0 },
-      { "cost": 100, "margin": 120, "pricing": "THROW", "costEngine": 0, "math": 0 },
-      { "cost": 100, "margin": -10, "pricing": "THROW", "costEngine": 100, "math": 90.91 },
-      { "cost": -36.3, "margin": 10, "pricing": "THROW", "costEngine": 0, "math": 0 }
+      {
+        "cost": 0,
+        "margin": 10,
+        "pricing": "THROW",
+        "costEngine": 0,
+        "math": 0
+      },
+      {
+        "cost": 100,
+        "margin": 0,
+        "pricing": 100,
+        "costEngine": 100,
+        "math": 100
+      },
+      {
+        "cost": 100,
+        "margin": 100,
+        "pricing": "THROW",
+        "costEngine": 0,
+        "math": 0
+      },
+      {
+        "cost": 100,
+        "margin": 120,
+        "pricing": "THROW",
+        "costEngine": 0,
+        "math": 0
+      },
+      {
+        "cost": 100,
+        "margin": -10,
+        "pricing": "THROW",
+        "costEngine": 100,
+        "math": 90.91
+      },
+      {
+        "cost": -36.3,
+        "margin": 10,
+        "pricing": "THROW",
+        "costEngine": 0,
+        "math": 0
+      }
     ],
     "F_marginMarkup": [
-      { "price": 100, "cost": 80, "pricing_marginPct": 20, "costEngine_marginPct": 20, "pricing_markupPct": 25, "costEngine_markupPct": 25 },
-      { "price": 80, "cost": 100, "pricing_marginPct": -25, "costEngine_marginPct": -25, "pricing_markupPct": -20, "costEngine_markupPct": -20 },
-      { "price": 0, "cost": 80, "pricing_marginPct": 0, "costEngine_marginPct": 0, "pricing_markupPct": -100, "costEngine_markupPct": -100 },
-      { "price": 100, "cost": 0, "pricing_marginPct": 100, "costEngine_marginPct": 100, "pricing_markupPct": 0, "costEngine_markupPct": 0 }
+      {
+        "price": 100,
+        "cost": 80,
+        "pricing_marginPct": 20,
+        "costEngine_marginPct": 20,
+        "pricing_markupPct": 25,
+        "costEngine_markupPct": 25
+      },
+      {
+        "price": 80,
+        "cost": 100,
+        "pricing_marginPct": -25,
+        "costEngine_marginPct": -25,
+        "pricing_markupPct": -20,
+        "costEngine_markupPct": -20
+      },
+      {
+        "price": 0,
+        "cost": 80,
+        "pricing_marginPct": 0,
+        "costEngine_marginPct": 0,
+        "pricing_markupPct": -100,
+        "costEngine_markupPct": -100
+      },
+      {
+        "price": 100,
+        "cost": 0,
+        "pricing_marginPct": 100,
+        "costEngine_marginPct": 100,
+        "pricing_markupPct": 0,
+        "costEngine_markupPct": 0
+      }
     ],
     "G_pricingTotals": [
-      { "inputs": "pieces=4 sell=10", "pcs": 4, "grand": 38.35, "costPiece": 9.59, "net": 1.65, "netPct": 4.12, "roe": 4.3, "suggested": 12.79, "bePieces": 4, "marginLevel": "bad" },
-      { "inputs": "pieces=0 sell=10", "pcs": 1, "grand": 38.35, "costPiece": 38.35, "net": -28.35, "netPct": -283.5, "roe": -73.92, "suggested": 51.13, "bePieces": 0 },
-      { "inputs": "pieces=-5 sell=10", "pcs": 1 },
-      { "inputs": "pieces=2.7 sell=10", "pcs": 2, "costPiece": 19.18 },
-      { "inputs": "pieces=abc sell=10", "pcs": 1 },
-      { "inputs": "pieces=4 sell=-10", "pcs": 4, "net": -38.35, "netPct": 0 }
+      {
+        "inputs": "pieces=4 sell=10",
+        "pcs": 4,
+        "grand": 38.35,
+        "costPiece": 9.59,
+        "net": 1.65,
+        "netPct": 4.12,
+        "roe": 4.3,
+        "suggested": 12.79,
+        "bePieces": 4,
+        "marginLevel": "bad"
+      },
+      {
+        "inputs": "pieces=0 sell=10",
+        "pcs": 1,
+        "grand": 38.35,
+        "costPiece": 38.35,
+        "net": -28.35,
+        "netPct": -283.5,
+        "roe": -73.92,
+        "suggested": 51.13,
+        "bePieces": 0
+      },
+      {
+        "inputs": "pieces=-5 sell=10",
+        "pcs": 1
+      },
+      {
+        "inputs": "pieces=2.7 sell=10",
+        "pcs": 2,
+        "costPiece": 19.18
+      },
+      {
+        "inputs": "pieces=abc sell=10",
+        "pcs": 1
+      },
+      {
+        "inputs": "pieces=4 sell=-10",
+        "pcs": 4,
+        "net": -38.35,
+        "netPct": 0
+      }
     ],
     "H_unitGrams": [
-      { "unitGrams": 0, "unitFactor": 1, "weightInUnit": 1000, "warning": "لا تحذير — الوزن يظهر ×1000" },
-      { "unitGrams": 250, "unitFactor": 250, "weightInUnit": 4 },
-      { "unitGrams": 1000, "unitFactor": 1000, "weightInUnit": 1 }
+      {
+        "unitGrams": 0,
+        "unitFactor": 1,
+        "weightInUnit": 1000,
+        "warning": "لا تحذير — الوزن يظهر ×1000"
+      },
+      {
+        "unitGrams": 250,
+        "unitFactor": 250,
+        "weightInUnit": 4
+      },
+      {
+        "unitGrams": 1000,
+        "unitFactor": 1000,
+        "weightInUnit": 1
+      }
     ],
-    "I_mathVsExact": { "differing": 0, "total": 450000, "note": "math.priceFromMargin ≡ r2(cost/(1−m/100)) في كل الحالات المختبَرة" },
-    "J_costEngineVsMath": { "differing": 240184, "total": 285800, "reason": "math يقرّب القرش، costEngine يسلّم float خام" },
-    "K_pennyLoop": { "entered": 11053, "total": 1333400 },
+    "I_mathVsExact": {
+      "differing": 0,
+      "total": 450000,
+      "note": "math.priceFromMargin ≡ r2(cost/(1−m/100)) في كل الحالات المختبَرة"
+    },
+    "J_costEngineVsMath": {
+      "differing": 240184,
+      "total": 285800,
+      "reason": "math يقرّب القرش، costEngine يسلّم float خام"
+    },
+    "K_pennyLoop": {
+      "entered": 11053,
+      "total": 1333400
+    },
     "M_pennyLoopChangedResult": 0
   },
   "deadCodeFound": [
@@ -162,11 +400,47 @@
     "ProductPricingSection.math: حلقة تصحيح القرش لم تغيّر الناتج في 1,333,400 حالة"
   ],
   "decisionsRequired": [
-    { "id": "invalid-input", "options": ["تصفير كما costEngine", "تمرير كما utils", "رمي كما pricing.ts"], "currentScreenBehavior": "تصفير عبر costEngine + حماية موضعية" },
-    { "id": "rounding", "options": ["بلا تقريب داخلي + تقريب عند الحدود", "تقريب كل خطوة كما pricing-totals"], "note": "الثاني يحفظ أرقام الشاشة حاليًا" },
-    { "id": "total-naming", "options": ["أسماء صريحة materialsCost/packagingCost/operatingCost/batchTotalCost", "اسم totalCost واحد بدلالة واحدة"], "note": "الاسم الواحد يكسر تقارير/API بالدلالة الحالية" },
-    { "id": "margin-price", "options": ["ناتج خام ثم تقريب عرض", "تقريب قرش كما math.ts"], "note": "متطابقان بعد r2 في 450,000 حالة" },
-    { "id": "location", "options": ["توسيع src/components/formula/costEngine.ts", "نقله إلى src/services/costing/"], "note": "لا فرق سلوكي" }
+    {
+      "id": "invalid-input",
+      "options": [
+        "تصفير كما costEngine",
+        "تمرير كما utils",
+        "رمي كما pricing.ts"
+      ],
+      "currentScreenBehavior": "تصفير عبر costEngine + حماية موضعية"
+    },
+    {
+      "id": "rounding",
+      "options": [
+        "بلا تقريب داخلي + تقريب عند الحدود",
+        "تقريب كل خطوة كما pricing-totals"
+      ],
+      "note": "الثاني يحفظ أرقام الشاشة حاليًا"
+    },
+    {
+      "id": "total-naming",
+      "options": [
+        "أسماء صريحة materialsCost/packagingCost/operatingCost/batchTotalCost",
+        "اسم totalCost واحد بدلالة واحدة"
+      ],
+      "note": "الاسم الواحد يكسر تقارير/API بالدلالة الحالية"
+    },
+    {
+      "id": "margin-price",
+      "options": [
+        "ناتج خام ثم تقريب عرض",
+        "تقريب قرش كما math.ts"
+      ],
+      "note": "متطابقان بعد r2 في 450,000 حالة"
+    },
+    {
+      "id": "location",
+      "options": [
+        "توسيع src/components/formula/costEngine.ts",
+        "نقله إلى src/services/costing/"
+      ],
+      "note": "لا فرق سلوكي"
+    }
   ],
   "notVerified": [
     "قاعدة البيانات وmigrations (لم تُلمس)",
@@ -174,5 +448,76 @@
     "sales-service وinventory-service (COGS) — تحتاج جردًا مشابهًا لاحقًا",
     "تحقق العملة المتعددة",
     "مقارنة بصرية (لا تغيير واجهة في هذا التقرير)"
-  ]
+  ],
+  "round2Addendum": {
+    "date": "2026-12-06",
+    "codeChanged": false,
+    "ownerDecisionsReceived": true,
+    "materialDivergencesFromReportOptions": [
+      {
+        "decision": "negatives",
+        "reportOption": "zeroing (a)",
+        "ownerChoice": "reject at validation, no auto-zero",
+        "evidence": {
+          "operatingShare_amount_-5": 0,
+          "operatingShare_percent_-5": 0,
+          "operatingShare_perPiece_-2": 0,
+          "sharePct_-50_100": 0
+        }
+      },
+      {
+        "decision": "negative-margin",
+        "reportOption": "not offered",
+        "ownerChoice": "allowed as loss sale",
+        "evidence": {
+          "pricing_ts": "throws + 3 golden assertions lock rejection",
+          "costEngine_priceFromMargin_100_-10": 100,
+          "math_priceFromMargin_100_-10": 90.91
+        }
+      },
+      {
+        "decision": "margin-price-rounding",
+        "reportOption": "(a) raw then display rounding",
+        "ownerChoice": "round at consumption point",
+        "evidence": {
+          "math_equals_r2_exact": "0/450000 diffs",
+          "pennyLoopChangedResult": "0/1333400"
+        }
+      }
+    ],
+    "newFindings": {
+      "fullProductionCostAlreadyExists": {
+        "file": "src/lib/production-service.ts",
+        "line": 946,
+        "components": [
+          "rawMaterialsCost",
+          "packagingCost",
+          "labor",
+          "electricity",
+          "water",
+          "transport",
+          "overhead",
+          "other"
+        ],
+        "unitCost": "div(totalCost, actualQuantity)",
+        "storageDp": 4,
+        "note": "productionBatches.totalCost means raw+packaging before completion and the 8 components after ⇒ supports explicit naming"
+      },
+      "lineCostZeroConsumers": true,
+      "goldenTestsBlocking": {
+        "file": "scripts/tests/domain-golden.mjs",
+        "rejectionAssertions": [
+          "margin 100% rejected",
+          "margin -1 rejected",
+          "zero cost rejected"
+        ],
+        "compatibleAssertions": 7
+      }
+    },
+    "blockingQuestions": [
+      "negative-input shape (visible error vs silent block)",
+      "negative margin now vs separate change",
+      "fate of 3 rejection assertions in domain-golden"
+    ]
+  }
 }
