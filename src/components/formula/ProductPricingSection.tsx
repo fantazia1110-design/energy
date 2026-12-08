@@ -286,8 +286,14 @@ const ResBar = memo(function ResBar({
 
         <div className="pp-res-meta">
           <span className="pp-res-chip"><Boxes size={14} />{fmtW(T.pcs)} قطعة</span>
-          {T.weightInUnit > 0 && (
-            <span className="pp-res-chip"><Scale size={14} />{fmtW(T.weightInUnit)} {unitLabel}</span>
+          {T.unitWeightValid ? (
+            T.weightInUnit > 0 && (
+              <span className="pp-res-chip"><Scale size={14} />{fmtW(T.weightInUnit)} {unitLabel}</span>
+            )
+          ) : (
+            <span className="pp-res-chip" title="وحدة الوزن غير معروفة أو غير صالحة — لم يُحسب الوزن">
+              <Scale size={14} />— وحدة الوزن غير محددة
+            </span>
           )}
         </div>
       </div>
@@ -454,7 +460,6 @@ const SummaryTable = memo(function SummaryTable({
   T,
   materials,
   unitLabel,
-  unitFactor,
   pieces,
   opRows,
   categoryOrder,
@@ -464,19 +469,18 @@ const SummaryTable = memo(function SummaryTable({
   T: PricingTotals;
   materials: PricingMaterial[];
   unitLabel: string;
-  unitFactor: number;
   pieces: number;
   opRows: { id: string; name: string; category: string; categoryLabel: string; mode: 'amount' | 'perPiece' | 'percent'; value: string; amount: number; kindLabel: string; color: string; deep: string }[];
   categoryOrder: { value: string; label: string; c: string; light: string; deep: string; icon: React.ReactNode }[];
   tone: 'gold' | 'violet' | 'green' | 'red';
   emptyHint: string;
 }) {
-  const f = unitFactor > 0 ? unitFactor : 1;
+  /* لا حارس هنا: المحرك يعلن صلاحية الوحدة (`unitWeightValid`) ويرجع الوزن 0 عند عدمها */
   const pcs = Math.max(1, Math.floor(pieces) || 1);
   const matTotal = T.matTotal;
   const opTotal = T.opTotal;
   const grand = T.grand;
-  const weightTotal = T.weightInUnit || materials.reduce((s, m) => s + m.grams / f, 0);
+  const weightTotal = T.weightInUnit;
 
   const isEmpty = materials.length === 0 && opRows.length === 0;
 
@@ -543,7 +547,7 @@ const SummaryTable = memo(function SummaryTable({
                   <span className="pps-auto-15">{m.name}</span>
                 </span>
               </TD>
-              <TD className="pps-cell">{fmtW(m.grams / f) + ' ' + unitLabel}</TD>
+              <TD className="pps-cell">{T.unitWeightValid ? fmtW(m.grams / T.unitFactor) + ' ' + unitLabel : '—'}</TD>
               <TD className="pps-cell" title={`${fmtPct(m.pct)} من وزن التركيبة`}>
                 {grand > 0 ? fmtPct((m.cost / grand) * 100) : '0%'}
               </TD>
@@ -669,7 +673,13 @@ const SummaryTable = memo(function SummaryTable({
                 </span>
               </TD>
               <TD className="pps-tot-cell">
-                {fmtW(weightTotal)} <span className="pps-tot-unit">{unitLabel}</span>
+                {T.unitWeightValid ? (
+                  <>
+                    {fmtW(weightTotal)} <span className="pps-tot-unit">{unitLabel}</span>
+                  </>
+                ) : (
+                  <span className="pps-tot-unit" title="وحدة الوزن غير معروفة أو غير صالحة">— وحدة الوزن غير محددة</span>
+                )}
               </TD>
               <TD className="pps-tot-cell">{fmtPct(100)}</TD>
               <TD className="pps-tot-cell is-soft">—</TD>
@@ -1390,7 +1400,6 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 T={T}
                 materials={materials}
                 unitLabel={unitLabel}
-                unitFactor={unitGrams}
                 pieces={T.pcs}
                 opRows={opDistRows}
                 categoryOrder={categoryOrder}
@@ -1527,7 +1536,6 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           categoryOrder={categoryOrder}
           materials={materials}
           unitLabel={unitLabel}
-          unitFactor={unitGrams}
           formulaMeta={formulaMeta}
           exportToken={exportToken}
           onClose={() => setPresOpen(false)}

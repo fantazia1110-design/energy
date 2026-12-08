@@ -92,6 +92,24 @@ const TO_BASE_FACTOR: Record<string, number> = {
   'مل': 0.001,
 };
 
+/**
+ * هل هذه الوحدة معروفة؟ (سجل الوحدات المُعدَّل من الإعدادات أو الخريطة الاحتياطية)
+ * تُستخدم للتحقق قبل التقريب: `toBaseFactor` ترجع 1 لأي وحدة مجهولة، و1 تعني
+ * «جرام» — فلا يمكن التمييز بين وحدة مجهولة ووحدة جرام صحيحة إلا بهذا الفحص.
+ */
+export function isKnownUnit(unit: string): boolean {
+  const key = String(unit ?? '').trim().toLowerCase();
+  if (!key) return false;
+  const inRegistry = getUnits().some(
+    (u) =>
+      String(u.symbol).trim().toLowerCase() === key ||
+      String(u.id).trim().toLowerCase() === key ||
+      String(u.name).trim().toLowerCase() === key,
+  );
+  if (inRegistry) return true;
+  return Object.keys(TO_BASE_FACTOR).some((k) => k.trim().toLowerCase() === key);
+}
+
 export function toBaseFactor(unit: string): number {
   /* إعدادات وحدات القياس هي المصدر الأول — أي تعديل في المعامل أو وحدة
      جديدة مضافة من شاشة الإعدادات ينعكس هنا فورًا، والخريطة القديمة احتياطية. */

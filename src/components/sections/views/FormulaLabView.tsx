@@ -50,6 +50,7 @@ import {
   getNumberLocale,
   parseLocalizedNumber,
   toBaseFactor,
+  isKnownUnit,
   calculateQuantityFromPercentage,
   validatePercentageSum,
 } from '@/lib/utils';
@@ -190,6 +191,11 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const [productWeightUnit, setProductWeightUnit] = useState(UNIT_G);
   /** وحدة وزن القطعة مشتقة من state حتى تُستخدم في كل التحويلات (جم) بدل 'g' الثابتة */
   const effectiveProductWeightUnit = (productWeightUnit || UNIT_G) as string;
+  /* B — الوحدة المجهولة تُكتشف هنا ولا تُستبدل في البيانات المحفوظة أو المسودة.
+     الحساب والعرض يستخدمان الجرام (وحدة الأساس) مؤقتًا، مع تحذير صريح للمستخدم. */
+  const productWeightUnitKnown =
+    unitsState.symbols.includes(String(productWeightUnit || '').trim()) || isKnownUnit(productWeightUnit || '');
+  const pricingWeightUnit = productWeightUnitKnown ? effectiveProductWeightUnit : UNIT_G;
   const [productPcs, setProductPcs] = useState('');
   const [autoPieces, setAutoPieces] = useState(true);
   const [operatingTotals, setOperatingTotals] = useState<OperatingTotals | null>(null);
@@ -204,6 +210,17 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [searchFormula, setSearchFormula] = useState('');
   const [importedFormula, setImportedFormula] = useState<Formula | null>(null); const isImported = !!importedFormula; const toast = useToast();
+  const warnedUnknownUnit = useRef<string | null>(null);
+  useEffect(() => {
+    if (productWeightUnitKnown) return;
+    const raw = String(productWeightUnit || '').trim();
+    if (!raw || warnedUnknownUnit.current === raw) return;
+    warnedUnknownUnit.current = raw;
+    toast.warning(
+      'وحدة وزن غير معروفة',
+      `الوحدة «${raw}» غير مسجّلة في إعدادات الوحدات — عُرض الوزن بالجرام مؤقتًا. البيانات المحفوظة لم تتغير.`,
+    );
+  }, [productWeightUnitKnown, productWeightUnit, toast]);
 
   /* ══ الحفظ التلقائي + سجل المسودات ══════════════════════════════════
    *  كل خانة في صفحة التسعير كانت `useState` عادية، فلما المستخدم يطلع
@@ -1611,9 +1628,9 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onName={setFormulaName}
             weight={productWeight}
             onWeight={handleProductWeightChange}
-            weightUnit={productWeightUnit}
+            weightUnit={pricingWeightUnit}
             onWeightUnit={setProductWeightUnit}
-            unitGrams={(toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000}
+            unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
             pieces={productPcs}
             onPieces={handlePcsChange}
@@ -1680,9 +1697,9 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onName={setFormulaName}
             weight={productWeight}
             onWeight={handleProductWeightChange}
-            weightUnit={productWeightUnit}
+            weightUnit={pricingWeightUnit}
             onWeightUnit={setProductWeightUnit}
-            unitGrams={(toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000}
+            unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
             pieces={productPcs}
             onPieces={handlePcsChange}

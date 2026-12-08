@@ -58,14 +58,19 @@ export type PricingTotals = ReturnType<typeof computePricingTotals>;
 export function computePricingTotals({ materials, opRows, pieces, sellPrice, unitGrams }: PricingInput) {
   const pcs = Math.max(1, Math.floor(parseFloat(pieces) || 1));
   const sell = Math.max(0, parseFloat(sellPrice) || 0);
-  const f = unitGrams > 0 ? unitGrams : 1;
+  /* وحدة الوزن: لا تخمين. أي قيمة غير صالحة (≤0 أو NaN/Infinity) تُعلن
+     `unitWeightValid=false` ويُصفَّر الوزن المعروض — بدل استبدالها بـ1
+     الذي كان يجعل الوزن يظهر بالجرام تحت اسم وحدة أخرى بلا تحذير.
+     ملاحظة: unitGrams = 1 قيمة صالحة تمامًا (وحدة الجرام). */
+  const unitWeightValid = Number.isFinite(unitGrams) && unitGrams > 0;
+  const f = unitWeightValid ? unitGrams : 0;
 
   const matTotal = roundMoney(materials.reduce((s, m) => s + m.cost, 0));
   const opTotal = roundMoney(opRows.reduce((s, d) => s + d.amount, 0));
   const grand = roundMoney(matTotal + opTotal);
 
   const grams = materials.reduce((s, m) => s + m.grams, 0);
-  const weightInUnit = grams / f;
+  const weightInUnit = unitWeightValid ? grams / f : 0;
 
   const costPiece = pcs > 0 ? roundMoney(grand / pcs) : 0;
   const matPerPiece = pcs > 0 ? roundMoney(matTotal / pcs) : 0;
@@ -111,6 +116,8 @@ export function computePricingTotals({ materials, opRows, pieces, sellPrice, uni
     sell,
     margin,
     unitFactor: f,
+    /** هل وحدة الوزن معروفة وصالحة؟ (false ⇒ الوزن المعروض 0 لا رقم مضلل) */
+    unitWeightValid,
     /* material side */
     matTotal,
     matPerPiece,

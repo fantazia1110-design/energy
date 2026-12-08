@@ -74,7 +74,6 @@ const Presentation = memo(function Presentation({
   categoryOrder,
   materials,
   unitLabel,
-  unitFactor,
   formulaMeta,
   exportToken = 0,
   onClose,
@@ -85,8 +84,6 @@ const Presentation = memo(function Presentation({
   categoryOrder: { value: string; label: string }[];
   materials: PricingMaterial[];
   unitLabel: string;
-  /** عدد الجرامات في وحدة القطعة — للتحويل الصحيح في البريزنتيشن */
-  unitFactor: number;
   formulaMeta?: FormulaPricingMeta;
   exportToken?: number;
   onClose: () => void;
@@ -115,8 +112,9 @@ const Presentation = memo(function Presentation({
     return () => clearTimeout(t);
   }, [playing, step]);
 
-  const uf = unitFactor > 0 ? unitFactor : 1;
-  const weight = materials.reduce((s, m) => s + m.grams / uf, 0);
+  /* المصدر الوحيد: مخرجات المحرك — لا حارس مكرر هنا */
+  const weight = T.unitWeightValid ? T.weightInUnit : 0;
+  const weightText = T.unitWeightValid ? `${fmtW(weight)} ${unitLabel}` : '—';
 
   // مختبر التكلفة: متغير محلي عشان نجرّب الأرقام من غير ما نغيّر البيانات
   const [opBoost, setOpBoost] = useState(0);
@@ -144,7 +142,7 @@ const Presentation = memo(function Presentation({
     const r: { label: string; detail: string; piece: string; order: string; pct: string }[] = [];
     r.push({
       label: 'الخامات',
-      detail: `${fmtW(materials.length)} مادة · ${fmtW(weight)} ${unitLabel}`,
+      detail: `${fmtW(materials.length)} مادة · ${weightText}`,
       piece: cur(T.pcs > 0 ? T.matTotal / T.pcs : 0),
       order: cur(T.matTotal),
       pct: fmtPct(matShare),
@@ -168,7 +166,7 @@ const Presentation = memo(function Presentation({
       pct: pending ? '—' : fmtPct(Math.abs(netPctV)),
     });
     return r;
-  }, [materials.length, weight, unitLabel, T.pcs, T.matTotal, T.sales, T.sell, opV, pieceV, totalV, netV, netPctV, roeV, down, pending, hasSell, opRows.length, opByCat.length, matShare, opShare]);
+  }, [materials.length, weightText, T.pcs, T.matTotal, T.sales, T.sell, opV, pieceV, totalV, netV, netPctV, roeV, down, pending, hasSell, opRows.length, opByCat.length, matShare, opShare]);
 
 
   /* الخطوات الخمس — نفس الترتيب على الشاشة وفي PNG/PDF/Excel.
@@ -180,7 +178,7 @@ const Presentation = memo(function Presentation({
       icon: 'mat',
       cards: [
         { l: 'عدد المواد', v: fmtW(materials.length) + ' مادة' },
-        { l: 'وزن الطلبية', v: fmtW(weight) + ' ' + unitLabel },
+        { l: 'وزن الطلبية', v: weightText },
         { l: 'للقطعة', v: cur(T.pcs > 0 ? T.matTotal / T.pcs : 0) },
         { l: 'من التكلفة', v: fmtPct(matShare) },
       ],
@@ -255,7 +253,7 @@ const Presentation = memo(function Presentation({
       stamp: `تقرير تسعير المنتجات — ${formatDateTime(new Date())}`,
       summary: [
         { l: 'عدد القطع', v: fmtW(T.pcs) + ' قطعة' },
-        { l: 'وزن الطلبية', v: fmtW(weight) + ' ' + unitLabel },
+        { l: 'وزن الطلبية', v: weightText },
         { l: 'التكلفة الإجمالية', v: cur(totalV) },
         { l: 'تكلفة القطعة', v: cur(pieceV) },
         { l: 'سعر البيع', v: hasSell ? cur(T.sell) : '—' },
@@ -272,7 +270,7 @@ const Presentation = memo(function Presentation({
       table: xrows,
       materials: materials.map((m) => ({
         name: m.name,
-        grams: `${fmtW(m.grams / uf)} ${unitLabel}`,
+        grams: T.unitWeightValid ? `${fmtW(m.grams / T.unitFactor)} ${unitLabel}` : '—',
         pct: fmtPct(m.pct),
         price: `${cur(m.pricePerKg)} / كجم`,
         cost: cur(m.cost),

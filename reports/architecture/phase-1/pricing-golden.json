@@ -80,7 +80,8 @@
         "awaitingPrice": false,
         "unitFactor": 250,
         "weightInUnit": 384,
-        "grams": 96000
+        "grams": 96000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 2482,
@@ -149,7 +150,8 @@
         "awaitingPrice": false,
         "unitFactor": 50,
         "weightInUnit": 200,
-        "grams": 10000
+        "grams": 10000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 7260,
@@ -193,7 +195,8 @@
         "awaitingPrice": true,
         "unitFactor": 250,
         "weightInUnit": 0,
-        "grams": 0
+        "grams": 0,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 0,
@@ -248,9 +251,10 @@
         "marginLevel": "bad",
         "noCostData": false,
         "awaitingPrice": false,
-        "unitFactor": 1,
-        "weightInUnit": 100,
-        "grams": 100
+        "unitFactor": 0,
+        "weightInUnit": 0,
+        "grams": 100,
+        "unitWeightValid": false
       },
       "namedTotals": {
         "materialsTotal": 0.44,
@@ -294,7 +298,8 @@
         "awaitingPrice": false,
         "unitFactor": 250,
         "weightInUnit": 4,
-        "grams": 1000
+        "grams": 1000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 100,
@@ -338,7 +343,8 @@
         "awaitingPrice": false,
         "unitFactor": 250,
         "weightInUnit": 4,
-        "grams": 1000
+        "grams": 1000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 100,
@@ -382,7 +388,8 @@
         "awaitingPrice": false,
         "unitFactor": 250,
         "weightInUnit": 4,
-        "grams": 1000
+        "grams": 1000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 100,
@@ -426,7 +433,8 @@
         "awaitingPrice": true,
         "unitFactor": 250,
         "weightInUnit": 4,
-        "grams": 1000
+        "grams": 1000,
+        "unitWeightValid": true
       },
       "namedTotals": {
         "materialsTotal": 100,
@@ -467,5 +475,14 @@
     "hook": "useMemo داخل ProductPricingSection",
     "test": "npm run pricing:golden (12 تأكيدًا)",
     "equivalence": "12/12 مطابقة بلا تغيير رقم"
+  },
+  "weightPolicy": {
+    "approvedBy": "المالك — 2026-12-06",
+    "rule": "unitGrams ≤ 0 أو NaN/Infinity ⇒ unitWeightValid=false و weightInUnit=0 (لا استبدال صامت بـ1) · unitGrams=1 صالحة (جرام)",
+    "changedRecords": [
+      "S4: unitFactor 1→0 · weightInUnit 100→0 (وحدة غير صالحة)"
+    ],
+    "moneyFieldsUnchanged": true,
+    "test": "npm run pricing:unit-weight"
   }
 }
