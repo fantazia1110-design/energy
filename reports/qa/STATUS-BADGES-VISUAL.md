@@ -182,3 +182,52 @@ color: var(--badgeunified-c-ffffff) !important;
 إعادة التحقق بعد التقليص: 6 مسارات على 3000 ⇒ 200 · وجود وصفة `--bu-surface: var(--pill-bg …)` في CSS المخدوم ·
 **Smoke 36/36** · قياس الشارات على الجدول الحقيقي كما هو (`#16a34a` 3.30 · `#64748b` 4.76 · `#d97706` 3.19).
 أي بناء قادم يتم بـ`npx next build` فقط (بلا `NEXT_DIST_DIR`) ثم إعادة تشغيل 3000.
+
+---
+
+## 9) إرجاع لغة الشارة الأصلية: تدرّج 140deg + حافة بيضاء + ظل ملوّن
+
+ملاحظة المستخدم على النسخة المصمتة: «مش دة شكل ولا ألوان ولا تدرجات الشارات». السبب أن الوصفة الموحّدة
+في المستودع **لم تكن تنفّذ** لغة الشارة المرجعية المكتوبة في تعليق الملف نفسه:
+«شارة الكود في الجداول هي المرجع البصري: تدرّج 140deg، حافة بيضاء، ظل ملوّن» — فقد كانت كل الشارات
+لونًا مصمتًا (`color-mix(--bu-c 52%, white)` قبل `7342eb9`، ثم لونًا غامقًا مصمتًا بعده).
+
+### ما نُفِّذ الآن (في `09-parts.css`)
+```css
+--bu-surface:    var(--pill-bg, var(--pill-border, color-mix(--bu-c 65%, black)));
+--bu-surface-hi: color-mix(in srgb, var(--bu-surface) 74%, var(--badgeunified-c-ffffff));
+--bu-surface-lo: color-mix(in srgb, var(--bu-surface) 82%, var(--ds-color-black));
+background: linear-gradient(140deg, hi 0%, surface 54%, lo 100%) var(--bu-surface) !important;
+border-color: color-mix(in srgb, var(--badgeunified-c-ffffff) 78%, var(--bu-surface)) !important;  /* حافة بيضاء مصبوغة */
+box-shadow: 0 4px 12px -6px color-mix(var(--bu-surface) 55%, transparent),      /* ظل ملوّن */
+            inset 0 1px 0 color-mix(#fff 38%, transparent);                     /* إضاءة داخلية رفيعة */
+```
+- المرور: نفس الظل الملوّن بدرجة أقوى (`--bu-glow-hover`) بدل إلغاء الظل.
+- الضغط: يبقى بظل الراحة (لا ظل أسود ولا ظل أبيض).
+- **صفر `!important` جديد** (5076 كما هو تمامًا) · صفر لون خام جديد · صفر تغيير في قيم التوكنات.
+- استُخدمت توكنز قائمة فقط: `--badgeunified-c-ffffff` · `--ds-color-black` · `--ds-color-transparent` · `--pill-bg`.
+- 4 متغيّرات محلية جديدة (`--bu-surface-hi/lo` · `--bu-glow-idle/hover`) — لا تخرج عن نطاق الشارة.
+
+### القياس (1440 / 834 / 390 — جدول التركيبات الحقيقي)
+| العنصر | القيمة |
+|---|---|
+| `background-image` | `linear-gradient(140deg, …)` ✔ (كان `none`) |
+| `background-color` | `rgb(22, 163, 74)` (معتمدة) · `rgb(100, 116, 139)` (مسودة) · `rgb(217, 119, 6)` (تحت الاختبار) |
+| `border-color` | فاتح مصبوغ (78% أبيض + لون الحالة) — حافة مرئية كحافة الشارة المرجعية |
+| `box-shadow` | `0 4px 12px -6px` بلون الشارة + إضاءة داخلية 1px — لا ظل أسود |
+| النص | أبيض · Tajawal 900 · 14.08px |
+| المقاس | 27px (28 على 390) · استدارة 24px — لم يتغيّر |
+
+### الصور
+| الملف | الوصف |
+|---|---|
+| `after-status-gradient-1440.png` | الجدول على 1440 |
+| `after-status-gradient-390.png` | كروت الموبايل على 390 |
+| `after-status-gradient-zoom.png` | تقريب 3× لشارة «معتمدة» (التدرّج + الحافة + الظل) |
+| `status-badges-variants-sheet.png` | ورقة البدائل السابقة (للسياق) |
+
+### التحقق
+`tsc` · `eslint` · `colors:check` (4661/1060/5076 بلا زيادة) · `css:check` · `css:system:check` ·
+`motion:tokens:check` · `palette:check` · `palette:usage:check` · `dupes:guard` · `design:lint` ·
+`verify 29/29` · `test:domain 34/34` · `next build` · **smoke 36/36 على 3000**.
+لا تغيير في رأس الجدول (البنفسجي) ولا ألوان الأقسام ولا RTL/Tajawal.

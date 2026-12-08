@@ -3227,8 +3227,8 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   position: relative !important;
   border-radius: var(--ds-badge-radius) !important;
   border-width: var(--ds-badge-border-width) !important;
-  /* حد رفيع مشتق من لون الخلفية نفسه — كان أبيض صريح فبيبان «بلاستيكي» */
-  border-color: color-mix(in srgb, var(--pill-border, var(--bu-c)) 78%, var(--ds-color-black)) !important;
+  /* حافة بيضاء مصبوغة بلون الشارة نفسها — لا أبيض صريح ولا حافة سوداء */
+  border-color: color-mix(in srgb, var(--badgeunified-c-ffffff) 78%, var(--bu-surface, var(--bu-c))) !important;
   border-style: solid !important;
   will-change: transform, box-shadow, filter, border-color !important;
   /* الحجم والخط الموحّد — مصدره الوحيد --ds-badge-* و--font-ar في
@@ -3299,7 +3299,7 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
 /* ضغطة الشارة: نزول خفيف سريع — مصدرها الوحيد هنا */
 :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):active {
   transform: translateY(-1px) scale(0.97) !important;
-  box-shadow: none !important;
+  box-shadow: var(--bu-glow-idle) !important;
 }
 
 /* شارة «الخطوة مقفولة مؤقتًا» جوّها رقم دائري (1.5rem) كان أطول من الشارة،
@@ -3355,8 +3355,8 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   scale: var(--bu-s, 1) !important;
   translate: var(--bu-t, none) !important;
   rotate: var(--bu-r, none) !important;
-  /* حد رفيع مشتق من لون الخلفية نفسه — كان أبيض صريح فبيبان «بلاستيكي» */
-  border-color: color-mix(in srgb, var(--pill-border, var(--bu-c)) 78%, var(--ds-color-black)) !important;
+  /* حافة بيضاء مصبوغة بلون الشارة نفسها — لا أبيض صريح ولا حافة سوداء */
+  border-color: color-mix(in srgb, var(--badgeunified-c-ffffff) 78%, var(--bu-surface, var(--bu-c))) !important;
   filter: none !important;
   box-shadow: var(--ds-badge-hover-shadow) !important;
   z-index: 2 !important;
@@ -3410,11 +3410,19 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
     inset 0 -2px 5px color-mix(in srgb, var(--bu-c) 32%, var(--ds-color-transparent)),
     0 0 var(--ds-badge-glow-size) color-mix(in srgb, var(--bu-c) 62%, var(--ds-color-transparent)),
     0 18px 32px -12px color-mix(in srgb, var(--bu-c) 92%, var(--ds-color-transparent));
-  /* خلفية الشارة = لون الحالة الكامل المشبع (--pill-bg)، بنص أبيض.
-     الوصفة القديمة كانت تخفّفه 52% بالأبيض فيبهت (تباين 1.8:1)، والدرجة
-     الأغمق (--pill-border) كانت تطلع باهتة/ثقيلة — المطلوب اللون الحيوي نفسه.
+  /* خلفية الشارة = لون الحالة الكامل المشبع (--pill-bg) بتدرّج 140deg:
+     درجة أفتح قليلًا في الأعلى ودرجة أغمق في الأسفل — نفس لغة شارة الكود
+     المرجعية (تدرّج + حافة بيضاء + ظل ملوّن). الوصفة القديمة كانت تخفّف
+     اللون 52% بالأبيض فيبهت كله بلا تدرّج.
      العائلات اللي مالهاش --pill-bg تاخد --pill-border ثم اشتقاق من --bu-c. */
   --bu-surface: var(--pill-bg, var(--pill-border, color-mix(in srgb, var(--bu-c) 65%, var(--ds-color-black))));
+  --bu-surface-hi: color-mix(in srgb, var(--bu-surface) 74%, var(--badgeunified-c-ffffff));
+  --bu-surface-lo: color-mix(in srgb, var(--bu-surface) 82%, var(--ds-color-black));
+  /* ظل ملوّن بلون الشارة + خط إضاءة داخلي رفيع في الأعلى */
+  --bu-glow-idle: 0 4px 12px -6px color-mix(in srgb, var(--bu-surface) 55%, var(--ds-color-transparent)),
+    inset 0 1px 0 color-mix(in srgb, var(--badgeunified-c-ffffff) 38%, var(--ds-color-transparent));
+  --bu-glow-hover: 0 6px 16px -6px color-mix(in srgb, var(--bu-surface) 72%, var(--ds-color-transparent)),
+    inset 0 1px 0 color-mix(in srgb, var(--badgeunified-c-ffffff) 46%, var(--ds-color-transparent));
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3423,12 +3431,14 @@ td :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#b
   font-variant-numeric: tabular-nums !important;
   color: var(--badgeunified-c-ffffff) !important;
   text-shadow: none !important;
-  background: var(--bu-surface) !important;
-  box-shadow: none !important;
+  /* تدرّج 140deg في نفس تصريح الخلفية (صورة + لون) — بلا رفع أهمية إضافي */
+  background: linear-gradient(140deg, var(--bu-surface-hi) 0%, var(--bu-surface) 54%, var(--bu-surface-lo) 100%) var(--bu-surface) !important;
+  box-shadow: var(--bu-glow-idle) !important;
 }
 
 :is(.rm-status-pill, .currency-badge, .unit-badge, .rm-code, .bravo-badge, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b):hover {
-  box-shadow: none !important;
+  /* مرور: الظل الملوّن يبقى بنفس لغته — أقوى شوية، من غير توهّج نيون */
+  box-shadow: var(--bu-glow-hover) !important;
 }
 
 /* شارة «عرض كل البيانات» داخل ملخّص قابل للفتح — تظل شارة موحّدة مع مؤشر ضغط. */
