@@ -57,6 +57,7 @@ import { FORMULAS_COLORS } from '@/design/palette/screens/formulas';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 import { FilterRow } from '@/design/primitives/FilterBar';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 const FORMULAS_CHANGED = 'bravo:formulas-changed';
 const getServerFormulaSnapshot = () => null;
@@ -617,13 +618,12 @@ const [showFilters, setShowFilters] = useState(false);
       </div>
 
       {filteredFormulas.length === 0 && (
-        <div className="empty-state">
-          <div className="empty-state-icon">
-            <Beaker />
-          </div>
-          <p className="empty-state-title">لا توجد تركيبات</p>
-          <p className="empty-state-description">لم يتم العثور على تركيبات تطابق البحث</p>
-        </div>
+        <EmptyState
+          icon={<Beaker />}
+          title="لا توجد تركيبات"
+          description="لم يتم العثور على تركيبات تطابق البحث"
+          descriptionVariant="spaced"
+        />
       )}
         </>
       )}

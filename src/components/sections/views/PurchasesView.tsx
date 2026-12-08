@@ -78,6 +78,7 @@ import { PAYMENT_METHODS, PO_STATUSES } from './PurchasesView.constants';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormProgress } from '@/design/system/FormPage';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* ============================================================
    الأنواع والثوابت → PurchasesView.types.ts / PurchasesView.constants.ts
@@ -1029,10 +1030,7 @@ export default function PurchasesView({
           </CardShell>
 
           {!accountSupplierId ? (
-            <div className="empty-state">
-              <div className="empty-state-icon"><CreditCard /></div>
-              <p className="empty-state-title">اختر مورداً لعرض كشف حسابه</p>
-            </div>
+            <EmptyState icon={<CreditCard />} title="اختر مورداً لعرض كشف حسابه" />
           ) : accountLoading ? (
             <CardShell><div className="card-body">جارٍ التحميل...</div></CardShell>
           ) : account ? (

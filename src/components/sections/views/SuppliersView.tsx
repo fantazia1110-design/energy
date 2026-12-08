@@ -837,12 +837,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         ) : loading ? (
           <SupplierSkeletonGrid />
         ) : filteredSuppliers.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon">
-              <Truck />
-            </div>
-            <p className="empty-state-title">لا يوجد موردين</p>
-          </div>
+          <EmptyState icon={<Truck />} title="لا يوجد موردين" />
         ) : (
           <div className={SUPPLIER_GRID}>
             {filteredSuppliers.map((supplier, index) => (

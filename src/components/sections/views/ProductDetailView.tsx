@@ -18,6 +18,7 @@ import { StatCard as StatCard } from '@/design/primitives/Card';
 import { getLocalizedName } from '@/lib/localization';
 import { PDV_COLORS } from '@/design/palette/screens/production';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 interface DbProduct {
   id: string;
@@ -155,13 +156,12 @@ export default function ProductDetailView({ sectionId, id }: { sectionId?: Secti
 
   if (!product || !formula) {
     return (
-      <div className="empty-state py-20">
-        <div className="empty-state-icon">
-          <Package />
-        </div>
-        <p className="empty-state-title">المنتج غير موجود</p>
-        <ButtonLink variant="outline" href={`${base}/products`} className="mt-4"><ArrowRight size={18} /> رجوع للمنتجات</ButtonLink>
-      </div>
+      <EmptyState
+        className="py-20"
+        icon={<Package />}
+        title="المنتج غير موجود"
+        action={<ButtonLink variant="outline" href={`${base}/products`} className="mt-4"><ArrowRight size={18} /> رجوع للمنتجات</ButtonLink>}
+      />
     );
   }
 

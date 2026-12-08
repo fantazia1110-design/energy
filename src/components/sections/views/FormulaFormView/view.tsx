@@ -55,6 +55,7 @@ import {
 } from './model';
 import { FormProgress, FormActionBar } from '@/design/system/FormPage';
 import { Field } from '@/design/primitives/field/Field';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* أدوات الحساب/التنسيق → FormulaFormView.model.ts */
 
@@ -812,15 +813,13 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             }
           >
                   {ingredients.length === 0 ? (
-                <div className="empty-state py-12">
-                  <div className="empty-state-icon">
-                    <FlaskConical />
-                  </div>
-                  <p className="empty-state-title">لا توجد خامات بعد</p>
-                  <p className="empty-state-description">
-                    ابدأ بإضافة الخامات من زر «إضافة خامة» فوق
-                  </p>
-                </div>
+                <EmptyState
+                  className="py-12"
+                  icon={<FlaskConical />}
+                  title="لا توجد خامات بعد"
+                  description="ابدأ بإضافة الخامات من زر «إضافة خامة» فوق"
+                  descriptionVariant="spaced"
+                />
               ) : (
                 <>
                   <div className="mb-4 dsr-control border overflow-hidden transition-all duration-[var(--ds-t-0p3)] ff-auto-13" >

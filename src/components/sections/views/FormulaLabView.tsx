@@ -85,6 +85,7 @@ import { loadQualities, upsertQuality, deleteQuality, type QualityDef } from '@/
 import { useAllUnits } from '@/lib/units';
 
 import { hexToRgb, ingGrams, ingCostOf, WarnStat, round2, statusLabel, shade, previewLiveCost, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, round4r, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
    توسيع محلي للـ prop عند حدود العرض بدون لمس المكوّن المشترك. */
@@ -1470,23 +1471,23 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                 </div>
               )}
               {ingredients.length === 0 ? (
-                <div className="empty-state py-12">
-                  <div className="empty-state-icon">
-                    <FlaskConical />
-                  </div>
-                  <p className="empty-state-title">لا توجد مكونات</p>
-                  <p className="empty-state-description">
-                    ابدأ بإضافة المواد الخام للتركيبة
-                  </p>
-                  <Button
-                    bare
-                    onClick={() => setShowMaterialSelector(true)}
-                    className="form-card-action"
-                  >
-                    <Plus size={18} />
-                    إضافة مكون
-                  </Button>
-                </div>
+                <EmptyState
+                  className="py-12"
+                  icon={<FlaskConical />}
+                  title="لا توجد مكونات"
+                  description="ابدأ بإضافة المواد الخام للتركيبة"
+                  descriptionVariant="spaced"
+                  action={
+                    <Button
+                      bare
+                      onClick={() => setShowMaterialSelector(true)}
+                      className="form-card-action"
+                    >
+                      <Plus size={18} />
+                      إضافة مكون
+                    </Button>
+                  }
+                />
               ) : (
                 <>
                   <IngTableHeader variant="edit" />

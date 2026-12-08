@@ -93,6 +93,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Stable from '@/design/primitives/StableSpan';
 import { CountText, MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 const CAT_COLORS: Record<string, { c: string; cl: string }> = {
   'العطور': { c: 'var(--fd-amber-600)', cl: 'var(--fd-amber-400)' },
@@ -286,13 +287,12 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
   if (!formula) {
     return (
-      <div className="empty-state py-20">
-        <div className="empty-state-icon">
-          <FlaskConical />
-        </div>
-        <p className="empty-state-title">التركيبة غير موجودة</p>
-        <ButtonLink variant="outline" href={`${base}/formulas`} className="mt-4"><ArrowRight size={18} /> رجوع للقائمة</ButtonLink>
-      </div>
+      <EmptyState
+        className="py-20"
+        icon={<FlaskConical />}
+        title="التركيبة غير موجودة"
+        action={<ButtonLink variant="outline" href={`${base}/formulas`} className="mt-4"><ArrowRight size={18} /> رجوع للقائمة</ButtonLink>}
+      />
     );
   }
 

@@ -21,6 +21,7 @@ import { useToast } from '@/design/primitives/feedback/Toast';
 import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell, StatCard } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 export interface AcademyLesson {
   id: string;
@@ -274,21 +275,26 @@ export default function AcademyView() {
       </div>
 
       {error && (
-        <div className="empty-state py-12">
-          <p className="empty-state-title">تعذّر تحميل الدروس</p>
-          <p className="empty-state-description">تأكد من اتصال قاعدة البيانات ثم أعد المحاولة</p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={null}
+          title="تعذّر تحميل الدروس"
+          description="تأكد من اتصال قاعدة البيانات ثم أعد المحاولة"
+          descriptionVariant="spaced"
+        />
       )}
       {!error && !loading && filtered.length === 0 && (
-        <div className="empty-state py-12">
-          <div className="empty-state-icon"><BookOpen /></div>
-          <p className="empty-state-title">{lessons.length === 0 ? 'لا توجد دروس بعد' : 'لا توجد دروس مطابقة'}</p>
-          <p className="empty-state-description">
-            {lessons.length === 0
+        <EmptyState
+          className="py-12"
+          icon={<BookOpen />}
+          title={lessons.length === 0 ? 'لا توجد دروس بعد' : 'لا توجد دروس مطابقة'}
+          description={
+            lessons.length === 0
               ? canCreate ? 'اضغط «إضافة درس» لإضافة أول درس' : 'لم تُضف دروس حتى الآن'
-              : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'}
-          </p>
-        </div>
+              : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'
+          }
+          descriptionVariant="spaced"
+        />
       )}
 
       <Modal

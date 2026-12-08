@@ -20,6 +20,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 interface Book {
   id: string;
@@ -215,19 +216,24 @@ export default function BooksView() {
       </div>
 
       {error && (
-        <div className="empty-state py-12">
-          <p className="empty-state-title">تعذّر تحميل الكتب</p>
-          <p className="empty-state-description">تأكد من اتصال قاعدة البيانات ثم أعد المحاولة</p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={null}
+          title="تعذّر تحميل الكتب"
+          description="تأكد من اتصال قاعدة البيانات ثم أعد المحاولة"
+          descriptionVariant="spaced"
+        />
       )}
       {!error && !loading && filteredBooks.length === 0 && (
-        <div className="empty-state py-12">
-          <div className="empty-state-icon"><BookOpen /></div>
-          <p className="empty-state-title">{books.length === 0 ? 'لا توجد كتب بعد' : 'لا توجد كتب مطابقة'}</p>
-          <p className="empty-state-description">
-            {books.length === 0 ? (canCreate ? 'اضغط «إضافة كتاب» لإضافة أول كتاب' : 'لم تُضف كتب حتى الآن') : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'}
-          </p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={<BookOpen />}
+          title={books.length === 0 ? 'لا توجد كتب بعد' : 'لا توجد كتب مطابقة'}
+          description={
+            books.length === 0 ? (canCreate ? 'اضغط «إضافة كتاب» لإضافة أول كتاب' : 'لم تُضف كتب حتى الآن') : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'
+          }
+          descriptionVariant="spaced"
+        />
       )}
 
       <Modal

@@ -36,6 +36,7 @@ import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumn
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 type Product = ProductData;
 
@@ -571,13 +572,12 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
       </div>
 
       {filteredProducts.length === 0 && (
-        <div className="empty-state">
-          <div className="empty-state-icon">
-            <Package />
-          </div>
-          <p className="empty-state-title">لا توجد منتجات</p>
-          <p className="empty-state-description">لم يتم العثور على منتجات تطابق البحث</p>
-        </div>
+        <EmptyState
+          icon={<Package />}
+          title="لا توجد منتجات"
+          description="لم يتم العثور على منتجات تطابق البحث"
+          descriptionVariant="spaced"
+        />
       )}
         </>
       )}

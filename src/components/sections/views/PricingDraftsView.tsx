@@ -79,6 +79,7 @@ import {
 } from '@/lib/pricing-drafts';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /**
  * ══════════════════════════════════════════════════════════════════════
@@ -710,28 +711,28 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
       ) : realGroups.length === 0 ? (
         <CardShell>
           <div className="card-body">
-            <div className="empty-state">
-              <div className="empty-state-icon"><History size={40} /></div>
-              <p className="empty-state-title">السجل فاضي</p>
-              <p className="empty-state-description">
-                افتح صفحة «تكلفة وتسعير الطلبية» وابدأ إدخال — كل تركيبة بتتحفظ لوحدها هنا
-              </p>
+            <EmptyState
+              icon={<History size={40} />}
+              title="السجل فاضي"
+              description="افتح صفحة «تكلفة وتسعير الطلبية» وابدأ إدخال — كل تركيبة بتتحفظ لوحدها هنا"
+              descriptionVariant="spaced"
+              action={
                 <Button bare type="button" className="btn btn-sm pdv-auto-14"  onClick={() => router.push(labHref)} style={{ ['--pdv-dyn-12' as string]: `linear-gradient(145deg, ${ACCENT_LIGHT}, ${ACCENT})`, ['--pdv-dyn-13' as string]: `0 var(--px-6) var(--px-16) -6px ${ACCENT}` }}>
                   <ArrowRight size={15} /> افتح صفحة التسعير
                 </Button>
-            </div>
+              }
+            />
           </div>
         </CardShell>
       ) : shownGroups.length === 0 ? (
         <CardShell>
           <div className="card-body">
-            <div className="empty-state">
-              <div className="empty-state-icon"><History size={40} /></div>
-              <p className="empty-state-title">مفيش نتيجة</p>
-              <p className="empty-state-description">
-                {q ? 'مفيش تركيبة بالاسم أو الكود ده — جرّب كلمة تانية' : 'مفيش نسخ محفوظة في المدة المختارة — جرّب «الكل»'}
-              </p>
-            </div>
+            <EmptyState
+              icon={<History size={40} />}
+              title="مفيش نتيجة"
+              description={q ? 'مفيش تركيبة بالاسم أو الكود ده — جرّب كلمة تانية' : 'مفيش نسخ محفوظة في المدة المختارة — جرّب «الكل»'}
+              descriptionVariant="spaced"
+            />
           </div>
         </CardShell>
       ) : (

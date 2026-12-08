@@ -43,6 +43,7 @@ import { useSearchParams } from 'next/navigation';
 import { formatNumber, formatDate } from '@/lib/utils';
 import { WH_COLORS } from '@/design/palette/screens/inventory';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* ============================================================
    الأنواع
@@ -748,13 +749,15 @@ export default function WarehousesView({
           {loading ? (
             <CardShell><div className="card-body">جارٍ التحميل...</div></CardShell>
           ) : filteredWarehouses.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon"><Warehouse /></div>
-              <p className="empty-state-title">لا توجد مستودعات</p>
-              <Button variant="primary" bare className="mt-4" onClick={openCreate}>
-                <Plus size={18} /> إضافة مستودع
-              </Button>
-            </div>
+            <EmptyState
+              icon={<Warehouse />}
+              title="لا توجد مستودعات"
+              action={
+                <Button variant="primary" bare className="mt-4" onClick={openCreate}>
+                  <Plus size={18} /> إضافة مستودع
+                </Button>
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredWarehouses.map((w) => (
