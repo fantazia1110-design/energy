@@ -1,0 +1,65 @@
+{
+  "unit": "tables-and-filters",
+  "branch": "arena/2fbf034e-energy",
+  "commits": { "tablepresets_single_source": "eb33d60", "dead_cells_and_catalog": "9c4e72f", "filter_row": "0a78814" },
+  "gates": {
+    "tsc": 0, "eslint": 0, "npm_run_lint": 0,
+    "design_guard": { "exit": 0, "files_scanned": 908 },
+    "centralization_guard": { "exit": 0, "findings": 0 },
+    "dupes_guard": { "exit": 0, "new": 0, "grown": 0 },
+    "templates_guard": { "exit": 0 },
+    "blocks_guards": { "exit": 0 },
+    "next_build": { "exit": 0, "dist_dir": ".next-verify" },
+    "route_compare": { "identical": 392, "total": 392, "diffs": 0 },
+    "color_html_compare": { "compared": 167, "identical": 167, "different": 0 }
+  },
+  "deleted": {
+    "files": [
+      "src/components/templates/TablePresets.tsx (facade, 10 consumers repointed)",
+      "src/design/table/cellRenderers.tsx (204 lines, 0 importers)",
+      "src/design/table/columns.ts (70 lines, only consumer was cellRenderers)"
+    ],
+    "exports": ["EditableTable", "SelectionTable", "HierarchicalTable", "ResponsiveTable", "TableEmpty"],
+    "catalog_fixes": [
+      "design/registry.ts: data-table -> design/primitives/table/DataTable.tsx (was missing components/ui/DataTable.tsx)",
+      "design/registry.ts: text-cell/actions-cell -> design/primitives/Table.tsx (was cellRenderers.tsx)",
+      "config/component-registry.ts: 8 x components/ui/DataTable.tsx -> design/primitives/table/DataTable.tsx"
+    ]
+  },
+  "single_sources": {
+    "data_table": "src/design/primitives/table/DataTable.tsx (251 lines)",
+    "table_surface": "src/design/primitives/Table.tsx",
+    "table_presets": "src/design/table/TablePresets.tsx (108 lines; Transaction/Inventory/Financial/StaticReportTable)",
+    "table_settings": "src/lib/design-tokens.ts applyEffects (single writer)",
+    "filter_row": "FilterRow in src/design/primitives/FilterBar.tsx",
+    "filter_bar": "src/design/primitives/FilterBar.tsx (196 lines)"
+  },
+  "filter_row_adoption": {
+    "count": 10,
+    "files": [
+      "CustomersView", "DebtsView", "ExpensesView", "FormulasView", "InventoryView",
+      "InvoicesView", "ProductionView", "SalesView", "SuppliersView (center)", "RawMaterialsView/view (center)"
+    ]
+  },
+  "measured_differences_not_merged": {
+    "sorting": "DataTable has none; 12 view files sort locally",
+    "pagination": { "autoPaginate_false": 9, "explicit_pagination_prop": 1, "policy_source": "design/system/control/policy" },
+    "search": "SectionHeaderBar owns the field; filtering stays per view",
+    "selection": "selectedIds + checkbox column inside views (6 screens)",
+    "import_export": { "primitive": "HeaderImportExport", "consumers": 4 },
+    "permissions": { "hook": "use-permissions", "consumers": 4, "note": "server-side enforcement unchanged" }
+  },
+  "references": {
+    "view_files": 53,
+    "list_page_template_consumers": 13,
+    "datatable_consumers": 45,
+    "variant_plain_usages": 8,
+    "raw_table_in_product": 0,
+    "marker_classes_without_css": ["transaction-table", "inventory-table", "financial-table"]
+  },
+  "known_debt": [
+    "FilterBar standard mode has no product consumer (palette mode used in FormulaLabView picker)",
+    "~40 screens hand-write toolbars; unification needs per-family visual decisions",
+    "8 x DataTable variant=\"plain\" to retire after visual sign-off"
+  ]
+}
