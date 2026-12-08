@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Check, type LucideIcon } from 'lucide-react';
-import { Button } from '@/design/primitives/Button';
+import { TabBar, TabItem } from '@/design/primitives/TabBar';
 
 export interface FormTab {
   id: string;
@@ -12,7 +12,10 @@ export interface FormTab {
   required?: boolean[];
 }
 
-/** تبويبات الفورم: أيقونة + عدّاد الناقص + علامة اكتمال — بتأثير وقوف الشارة */
+/**
+ * تبويبات الفورم: أيقونة + عدّاد الناقص + علامة اكتمال — بتأثير وقوف الشارة.
+ * البنية من `TabBar` (نفس شريط كل الصفحات)، والزيادة الوحيدة هنا شارة الحالة.
+ */
 export default function FormTabs({
   tabs,
   active,
@@ -23,7 +26,7 @@ export default function FormTabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="form-tabs" role="tablist">
+    <TabBar>
       {tabs.map((tab) => {
         const missing = (tab.required ?? []).filter((ok) => !ok).length;
         const total = (tab.required ?? []).length;
@@ -32,25 +35,23 @@ export default function FormTabs({
         const isActive = active === tab.id;
 
         return (
-          <Button
-            bare
+          <TabItem
             key={tab.id}
-            type="button"
-            role="tab"
-            ariaSelected={isActive}
-            className={`form-tab${isActive ? ' active' : ''}${done ? ' done' : ''}`}
+            active={isActive}
+            className={done ? 'done' : undefined}
+            icon={Icon ? <Icon className="form-tab-icon" size={18} strokeWidth={2.4} /> : null}
+            label={tab.label}
             onClick={() => onChange(tab.id)}
-          >
-            {Icon && <Icon className="form-tab-icon" size={18} strokeWidth={2.4} />}
-            <span className="form-tab-label">{tab.label}</span>
-            {total > 0 && (
-              <span className="form-tab-state" aria-hidden="true">
-                {done ? <Check size={15} strokeWidth={3.4} /> : missing}
-              </span>
-            )}
-          </Button>
+            trailing={
+              total > 0 ? (
+                <span className="form-tab-state" aria-hidden="true">
+                  {done ? <Check size={15} strokeWidth={3.4} /> : missing}
+                </span>
+              ) : null
+            }
+          />
         );
       })}
-    </div>
+    </TabBar>
   );
 }

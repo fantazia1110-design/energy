@@ -697,46 +697,6 @@ html[data-section-theming='on'] #bravo-workspace::before {
   cursor: not-allowed;
 }
 
-/* ── شريط التبويبات ── */
-.cc-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  padding: 0.35rem;
-  margin-bottom: 1.25rem;
-  border-radius: 1.1rem;
-  background: color-mix(in srgb, var(--ct-bg-elevated) 75%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ct-border) 80%, transparent);
-  backdrop-filter: blur(10px);
-}
-
-.cc-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.6rem 1rem;
-  border-radius: 0.85rem;
-  border: 0;
-  background: transparent;
-  color: var(--ct-text-2);
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color var(--anim-ms), background var(--anim-ms);
-}
-
-.cc-tab:hover {
-  color: var(--ct-text);
-  background: color-mix(in srgb, var(--ct-accent) 10%, transparent);
-}
-
-.cc-tab[aria-selected='true'] {
-  color: color-mix(in srgb, var(--p-000) 80%, var(--ct-accent));
-  background: var(--ct-accent);
-  box-shadow: 0 10px 26px -16px color-mix(in srgb, var(--ct-accent) 90%, transparent);
-}
-
 /* ── الشبكة العامة ── */
 .cc-grid {
   display: grid;
@@ -989,7 +949,6 @@ html[dir='rtl'] .cc-switch[aria-checked='true']::after {
 .cc-number:focus-visible,
 .cc-color:focus-visible,
 .cc-btn:focus-visible,
-.cc-tab:focus-visible,
 .cc-engine:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--ct-accent) 80%, transparent);
   outline-offset: 2px;

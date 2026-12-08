@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import TabsDock from '@/components/shell/TabsDock';
-import { Button } from '@/design/primitives/Button';
+import { TabBar, TabItem } from '@/design/primitives/TabBar';
 
 export interface PageTab {
   key: string;
@@ -16,7 +15,7 @@ export interface PageTab {
 /**
  * شريط تبويبات الصفحة — المصدر الوحيد لكل صفحات البرنامج.
  * بيتحط فوق الجدول مباشرة (TabsDock) والشكل كله من `.form-tabs` في CSS المركزي.
- * أي تغيير في الشكل أو المقاس يتعمل في CSS ده فقط.
+ * البنية (tablist/tab/أيقونة/تسمية) من `TabBar`، وأي تغيير في الشكل من CSS فقط.
  */
 export default function PageTabs({
   tabs,
@@ -35,25 +34,18 @@ export default function PageTabs({
   wrap?: boolean;
 }) {
   const bar = (
-    <div className={`form-tabs tabs-purchases mb-6${wrap ? ' form-tabs-wrap' : ''}`} role="tablist" aria-label={ariaLabel}>
-      {tabs.map((t) => {
-        const on = active === t.key;
-        const cls = `form-tab${on ? ' active' : ''}`;
-        const inner = (
-          <>
-            {t.icon ? <span className="form-tab-icon">{t.icon}</span> : null}
-            <span className="form-tab-label">{t.label}</span>
-          </>
-        );
-        return t.href ? (
-          <Link key={t.key} href={t.href} role="tab" aria-selected={on} className={cls}>{inner}</Link>
-        ) : (
-          <Button bare key={t.key} type="button" role="tab" ariaSelected={on} className={cls} onClick={() => onChange?.(t.key)}>
-            {inner}
-          </Button>
-        );
-      })}
-    </div>
+    <TabBar className={`tabs-purchases mb-6${wrap ? ' form-tabs-wrap' : ''}`} ariaLabel={ariaLabel}>
+      {tabs.map((t) => (
+        <TabItem
+          key={t.key}
+          active={active === t.key}
+          icon={t.icon ? <span className="form-tab-icon">{t.icon}</span> : null}
+          label={t.label}
+          href={t.href}
+          onClick={t.href ? undefined : () => onChange?.(t.key)}
+        />
+      ))}
+    </TabBar>
   );
   return dock ? <TabsDock>{bar}</TabsDock> : bar;
 }
