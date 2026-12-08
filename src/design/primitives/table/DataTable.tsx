@@ -7,6 +7,7 @@ import {
   type TablePaginationProps,
 } from '@/design/primitives/Pagination';
 import { CONTROL_EVENT, policyPageSize } from '@/design/system/control/policy';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* حجم الصفحة من التحكم المركزي بلا وميض ولا اختلاف بين السيرفر والمتصفح:
    getServerSnapshot = الثابت (25)، وبعد الترطيب نقرأ السياسة الفعلية.
@@ -197,18 +198,8 @@ export default function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return (
-      <div className="empty-state">
-        <div className="empty-state-icon">
-          {emptyIcon ?? (
-            <svg className="empty-state-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-            </svg>
-          )}
-        </div>
-        <p className="empty-state-title">{emptyMessage}</p>
-      </div>
-    );
+    /* الحالة الفارغة من المصدر المركزي — نفس القالب في كل الجداول */
+    return <EmptyState title={emptyMessage} icon={emptyIcon} />;
   }
 
   return (
