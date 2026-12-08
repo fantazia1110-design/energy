@@ -4,7 +4,8 @@ import { UNIT_KG } from '@/lib/unit-defaults';
 import React from 'react';
 import { formatMoneyLean } from '@/lib/display-format';
 import { MODULE_COLORS } from '@/config/sections';
-import { toBaseFactor, calculateQuantityFromPercentage, calculateMaterialCost, validatePercentageSum } from '@/lib/utils';
+import { toBaseFactor, calculateQuantityFromPercentage, validatePercentageSum } from '@/lib/utils';
+import { CostingError, lineAmount } from '@/domain/costing/amounts';
 import type { Formula } from '@/lib/formula-store';
 import type { PricingSnapshot } from '@/lib/pricing-drafts';
 import type { LabStepId } from '@/components/formula/LabWizard';
@@ -83,15 +84,25 @@ export function shade(hex: string, pct: number): string {
   return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 }
 
-/** التكلفة الحية المتوقعة لتركيبة جاهزة — خامات بالأسعار الحالية، نفس رقم جدول المكونات */
+/**
+ * التكلفة الحية المتوقعة لتركيبة جاهزة — خامات بالأسعار الحالية، نفس رقم جدول المكونات.
+ *
+ * مقياس عرض للقراءة فقط: لو وصلت بيانات غير صالحة (سعر/كمية سالبة) لا نكسر القائمة
+ * ولا نحسب رقمًا مضلّلًا — القيمة تُرفض وتُمنع من الإدخال، وهنا نرجّع صفرًا للعرض.
+ */
 export function previewLiveCost(f: Formula, materials: RawMaterial[]): number {
   const size = parseFloat(f.baseBatchSize) || 0;
   if (size <= 0) return 0;
   let raw = 0;
-  for (const ing of (f.ingredients || []).filter((x) => x.materialName)) {
-    const material = materials.find((m) => m.name === ing.materialName);
-    const price = ing.price && ing.price > 0 ? ing.price : material?.price || 0;
-    raw += calculateMaterialCost(calculateQuantityFromPercentage(size, ing.percentage || 0), price);
+  try {
+    for (const ing of (f.ingredients || []).filter((x) => x.materialName)) {
+      const material = materials.find((m) => m.name === ing.materialName);
+      const price = ing.price && ing.price > 0 ? ing.price : material?.price || 0;
+      raw += lineAmount(calculateQuantityFromPercentage(size, ing.percentage || 0), price);
+    }
+  } catch (error) {
+    if (error instanceof CostingError) return 0;
+    throw error;
   }
   return round2(raw);
 }

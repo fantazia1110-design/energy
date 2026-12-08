@@ -24,14 +24,6 @@ export function calculateQuantityFromPercentage(
   return (batchSize * percentage) / 100;
 }
 
-// حساب تكلفة المادة
-export function calculateMaterialCost(
-  quantity: number,
-  pricePerUnit: number
-): number {
-  return quantity * pricePerUnit;
-}
-
 // ضبط نسب مئوية بحيث يكون مجموعها يساوي 100.00 بالضبط (بدقة منزلتين عشريتين)
 // باستخدام طريقة "أكبر باقٍ" (Largest Remainder Method) على أساس 10000 جزء.
 export function normalizePercentages(values: number[]): number[] {
@@ -70,20 +62,6 @@ export function validatePercentageSum(percentages: number[]): {
   } else {
     return { valid: false, sum: roundedSum, message: `مجموع النسب أكبر من 100% (${roundedSum}%)` };
   }
-}
-
-// حساب التكلفة الإجمالية للإنتاج
-export function calculateTotalProductionCost(costs: {
-  rawMaterials: number;
-  packaging: number;
-  labor: number;
-  electricity: number;
-  water: number;
-  transport: number;
-  overhead: number;
-  other: number;
-}): number {
-  return Object.values(costs).reduce((sum, cost) => sum + cost, 0);
 }
 
 // التحقق من توفر المخزون

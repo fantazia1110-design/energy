@@ -51,13 +51,12 @@ import {
   parseLocalizedNumber,
   toBaseFactor,
   calculateQuantityFromPercentage,
-  calculateMaterialCost,
   validatePercentageSum,
-  calculateTotalProductionCost,
 } from '@/lib/utils';
 import Modal from '@/design/primitives/overlay/Modal';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import { QualityBadge } from '@/components/formula/quality';
+import { lineAmount } from '@/domain/costing/amounts';
 import { BlockRenderer } from '@/design/blocks';
 import { MaterialPickerModal, type MaterialSelection } from '@/components/formula/MaterialPickerModal';
 import { CountText, MoneyAmount } from '@/design/primitives/Text';
@@ -393,23 +392,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // حساب تكلفة المواد الخام
   const rawMaterialsCost = ingredients.reduce((sum, ing) => sum + ing.cost, 0);
 
-  // حساب تكلفة الفاقد
-  const wastageCost = rawMaterialsCost * (costs.wastagePercent / 100);
-
   // عدد القطع/العبوات المنتجة من الطلبية
   const N = Math.max(0, packages) || 0;
-
-  // إجمالي تكلفة الطلبية (الخامات + الفاقد + بنود التشغيل)
-  const totalProductionCost = calculateTotalProductionCost({
-    rawMaterials: rawMaterialsCost + wastageCost,
-    packaging: 0,
-    labor: costs.labor,
-    electricity: costs.electricity,
-    water: costs.water,
-    transport: costs.transport,
-    overhead: costs.overhead,
-    other: costs.other,
-  });
 
   // تكلفة المنتج الواحد = إجمالي الطلبية ÷ عدد القطع
   // حسابات الطلبية والنتائج النهائية (منقولة من التركيبة)
@@ -485,14 +469,9 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const profitOrder = round2(salesValue - orderCost);
   const profitUnit = round2(profitOrder / pcsOrder);
   const marginPct = salesValue > 0 ? round2((profitOrder / salesValue) * 100) : 0;
-  const costReturnPct = orderCost > 0 ? round2((profitOrder / orderCost) * 100) : 0;
   /* سعر البيع وهدف الربح مرتبطين: الهامش بيتحسب من السعر داخل
    *  ProductPricingSection من المحرك الواحد (T.netPct)، وأي رقم يُكتب
    *  في خانة الهامش بيتحوّل هناك لسعر بيع. فمفيش state مكرر هنا. */
-  const breakEven = round2(productUnitCost);
-  const breakEven20 = round2(productUnitCost * 1.2);
-  const breakEven30 = round2(productUnitCost * 1.3);
-
   // ===== قسم تسعير المنتج: مواد مرتبطة بالطلبية + حفظ/مسح =====
   // عدد القطع بيشتغل في وضعين: تلقائي من حجم الطلبية ÷ وزن القطعة،
   // أو يدوي — والزر جنب الخانة بيبدّل بينهم. سعر البيع مابيتحسبش لوحده.
@@ -520,15 +499,20 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // تغيير حجم الطلبية وإعادة حساب الكميات
   const applyBatchSize = useCallback((newSize: number) => {
     if (!(newSize > 0)) { setBatchSize(0); return; }
-    setIngredients((prev) =>
-      prev.map((ing) => {
+    setIngredients((prev) => {
+      const invalid = prev.some((ing) => (ing.percentage || 0) < 0 || (ing.materialPrice || 0) < 0);
+      if (invalid) {
+        toast.error('قيم غير صالحة', 'النسبة أو سعر المادة لا يقبل قيمة سالبة — صحّحها أولًا.');
+        return prev;
+      }
+      return prev.map((ing) => {
         const quantity = calculateQuantityFromPercentage(newSize, ing.percentage);
-        const cost = calculateMaterialCost(quantity, ing.materialPrice);
+        const cost = lineAmount(quantity, ing.materialPrice);
         return { ...ing, quantity, cost };
-      })
-    );
+      });
+    });
     setBatchSize(newSize);
-  }, []);
+  }, [toast]);
 
   // كتابة عدد القطع يدوياً: تتحول للوضع اليدوي وتحدّث حجم الطلبية
   const handlePcsChange = useCallback(
