@@ -1,0 +1,56 @@
+{
+  "unit": "general-states",
+  "branch": "arena/2fbf034e-energy",
+  "commits": {
+    "empty_state_single_source": "cc1d045",
+    "loading_error_panel": "6a6670d",
+    "dead_state_cleanup": "4949b74",
+    "datatable_empty_state": "13cbb5b"
+  },
+  "gates": {
+    "tsc": 0, "eslint": 0, "npm_run_lint": 0,
+    "design_guard": { "exit": 0, "files_scanned": 907 },
+    "centralization_guard": { "exit": 0, "findings": 0 },
+    "dupes_guard": { "exit": 0 },
+    "css_guard": { "exit": 0, "broken": 0 },
+    "next_build": { "exit": 0, "dist_dir": ".next-verify" },
+    "route_compare": { "identical": 392, "total": 392, "diffs": 0 },
+    "color_html_compare": { "compared": 167, "identical": 167, "different": 0 }
+  },
+  "migrated": {
+    "empty_state": { "blocks": 15, "files": 12, "manual_markup_left": 0 },
+    "datatable_internal_empty": { "count": 1, "serves_tables": 45 },
+    "loading_inline": { "count": 6, "files": ["AgingView","BalanceSheetView","IncomeStatementView","JournalView","LedgerView","TrialBalanceView"] },
+    "error_panel": { "count": 4, "files": ["BalanceSheetView","IncomeStatementView","LedgerView","TrialBalanceView"] },
+    "panel_message": { "count": 3, "files": ["AgingView","JournalView"] }
+  },
+  "component_api_changes": {
+    "EmptyState": { "added": ["descriptionVariant: compact|spaced", "icon=null hides icon block", "action rendered bare"], "file": "src/design/primitives/feedback/EmptyState.tsx" },
+    "LoadingState": { "added": ["variant: block|inline", "role=status on inline"], "file": "src/design/primitives/feedback/Feedback.tsx" },
+    "ErrorState": { "added": ["variant: alert|panel"], "file": "src/design/primitives/feedback/Feedback.tsx" },
+    "PanelMessage": { "added": ["new shared panel", "3 product usages"], "file": "src/design/primitives/feedback/Feedback.tsx" }
+  },
+  "deleted": {
+    "files": ["src/design/primitives/feedback/Progress.tsx (0 importers)"],
+    "exports": ["Progress", "ProgressProps", "PermissionState", "ConnectionState"],
+    "css": ["07-components.css: .bravo-progress-head", ".bravo-progress-value", ".bravo-progress-bar", ".bravo-progress-bar.is-sm", ".bravo-progress-bar.is-lg"],
+    "kept_css_reason": ".bravo-progress base + track/fill/label used by SectionPage.parts.tsx",
+    "catalog": ["registry.json: removed Progress/PermissionState/ConnectionState, added PanelMessage"]
+  },
+  "consumers": { "EmptyState": 22, "LoadingState": 6, "ErrorState": 4, "PanelMessage": 3, "Skeleton": 3, "Spinner": "internal via LoadingState" },
+  "inventory_families": [
+    { "family": "manual .empty-state markup", "count": 15, "decision": "migrated" },
+    { "family": "empty state inside DataTable", "count": 1, "decision": "migrated" },
+    { "family": "accounting inline loading line", "count": 6, "decision": "migrated" },
+    { "family": "accounting error/empty panel", "count": 7, "decision": "migrated" },
+    { "family": "CardShell card loading", "count": 2, "decision": "kept (card layer pending)" },
+    { "family": "table-row loading", "count": 1, "decision": "kept (in-body state)" },
+    { "family": "element labels (placeholder/button/ternary)", "count": 4, "decision": "kept (not a state)" },
+    { "family": "Suspense fallbacks", "count": 4, "decision": "kept (Suspense boundary risk)" }
+  ],
+  "remaining_notes": {
+    "toast_and_api_messages": "61 files mention تعذر/تعذّر — notifications, out of scope",
+    "ErrorState_alert_variant": "no product consumer yet; part of used component, documented",
+    "PermissionState_ConnectionState": "deleted; recoverable from git history when a 403/offline surface is built"
+  }
+}
