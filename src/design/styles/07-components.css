@@ -4080,14 +4080,12 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --prv-teal-600-08: var(--p-rgba-13-148-136-0-08);
 
   /* QualityPicker */
-  --qp-black-15: var(--p-rgba-0-0-0-0-15);
   --qp-black-30: var(--p-rgba-0-0-0-0-3);
   --qp-orange-800: var(--p-9a3412);
   --qp-slate-900: var(--p-0f172a);
   --qp-white: var(--p-ffffff);
   --qp-white-45: var(--p-rgba-255-255-255-0-45);
   --qp-white-55: var(--p-rgba-255-255-255-0-55);
-  --qp-white-80: var(--p-rgba-255-255-255-0-8);
 
   /* PricingDraftsView */
   --pdv-amber-100: var(--p-fef3c7);
@@ -4598,12 +4596,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --exp-blue-50: var(--p-eff6ff);
 
   /* Display */
-  --dsp-amber-600: var(--p-d97706);
-  --dsp-green-600: var(--p-16a34a);
-  --dsp-slate-300: var(--p-cbd5e1);
-  --dsp-slate-400: var(--p-94a3b8);
-  --dsp-violet-700: var(--p-6d28d9);
-  --dsp-white: var(--p-fff);
 
   /* SectionPage.parts */
   --spp-white-45: var(--p-rgba-255-255-255-0-45);
@@ -5826,7 +5818,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
 
   /* src/design/dropdown-unified.css */
   --dropdownunified-c-2563eb: var(--p-2563eb);
-  --dropdownunified-c-0f172a: var(--p-0f172a);
   --dropdownunified-c-ffffff: var(--p-ffffff);
   --dropdownunified-c-fecaca: var(--p-fecaca);
   --dropdownunified-rgba-255-255-255-0-75: var(--p-rgba-255-255-255-0-75);
@@ -5838,7 +5829,6 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   /* src/design/badge-unified.css */
   --badgeunified-c-3b82f6: var(--p-3b82f6);
   --badgeunified-c-ffffff: var(--p-ffffff);
-  --badgeunified-c-000000: var(--p-000000);
   --badgeunified-c-2563eb: var(--p-2563eb);
   --badgeunified-c-7c3aed: var(--p-7c3aed);
 

@@ -1698,16 +1698,16 @@ html body .card:not(#_):not(#__):not(#___) {
   /* لون أيقونات الفورم بيتعرف على العنصر نفسه، مش :root، عشان يقرا --sc المحلي. */
 
   /* الحركة: مدة + منحنى في متغير واحد (كما يكتبه applyThemeTokens). */
-  --ds-transition-fast: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-  --ds-transition-normal: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  --ds-transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  --ds-transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ds-transition-fast: var(--ds-t-0p18) var(--ds-ease-standard);
+  --ds-transition-normal: var(--ds-t-0p28) var(--ds-ease-standard);
+  --ds-transition-slow: var(--ds-t-0p4) var(--ds-ease-standard);
+  --ds-transition-bounce: var(--ds-t-0p5) var(--ds-ease-spring);
 
   /* مدة فقط — للقواعد التي تستخدم transition-duration (لا shorthand). */
-  --ds-duration-fast: 0.18s;
-  --ds-duration-normal: 0.28s;
-  --ds-duration-slow: 0.4s;
-  --ds-duration-bounce: 0.5s;
+  --ds-duration-fast: var(--ds-t-0p18);
+  --ds-duration-normal: var(--ds-t-0p28);
+  --ds-duration-slow: var(--ds-t-0p4);
+  --ds-duration-bounce: var(--ds-t-0p5);
 
   /* ── فهرس المنحنيات المركزي (M1) ─────────────────────────────────────────
      مصدر واحد لكل منحنى حركة في النظام. كل قيمة هنا مطابقة حرفيًا للقيمة التي
@@ -2406,13 +2406,11 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-amber-700: var(--p-oklch-55-5-0-163-48-998);
   --c-amber-800: var(--p-oklch-47-3-0-137-46-201);
   --c-blue-100: var(--p-oklch-93-2-0-032-255-585);
-  --c-blue-200: var(--p-oklch-88-2-0-059-254-128);
   --c-blue-300: var(--p-oklch-80-9-0-105-251-813);
   --c-blue-50: var(--p-oklch-97-0-014-254-604);
   --c-blue-500: var(--p-oklch-62-3-0-214-259-815);
   --c-blue-600: var(--p-oklch-54-6-0-245-262-881);
   --c-blue-700: var(--p-oklch-48-8-0-243-264-376);
-  --c-blue-800: var(--p-oklch-42-4-0-199-265-638);
   --c-cyan-100: var(--p-oklch-95-6-0-045-203-388);
   --c-cyan-600: var(--p-oklch-60-9-0-126-221-723);
   --c-emerald-100: var(--p-oklch-95-0-052-163-051);
@@ -2421,7 +2419,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-emerald-50: var(--p-oklch-97-9-0-021-166-113);
   --c-emerald-500: var(--p-oklch-69-6-0-17-162-48);
   --c-emerald-700: var(--p-oklch-50-8-0-118-165-612);
-  --c-emerald-800: var(--p-oklch-43-2-0-095-166-913);
   --c-gray-100: var(--p-oklch-96-7-0-003-264-542);
   --c-gray-50: var(--p-oklch-98-5-0-002-247-839);
   --c-gray-600: var(--p-oklch-44-6-0-03-256-802);
@@ -2450,7 +2447,6 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-sky-200: var(--p-oklch-90-1-0-058-230-902);
   --c-sky-800: var(--p-oklch-44-3-0-11-240-79);
   --c-slate-100: var(--p-oklch-96-8-0-007-247-896);
-  --c-slate-200: var(--p-oklch-92-9-0-013-255-508);
   --c-slate-300: var(--p-oklch-86-9-0-022-252-894);
   --c-slate-400: var(--p-oklch-70-4-0-04-256-788);
   --c-slate-50: var(--p-oklch-98-4-0-003-247-858);
@@ -2463,11 +2459,8 @@ html body .card:not(#_):not(#__):not(#___) {
   --c-violet-200: var(--p-oklch-89-4-0-057-293-283);
   --c-violet-300: var(--p-oklch-81-1-0-111-293-571);
   --c-violet-400: var(--p-oklch-70-2-0-183-293-541);
-  --c-violet-50: var(--p-oklch-96-9-0-016-293-756);
   --c-violet-500: var(--p-oklch-60-6-0-25-292-717);
-  --c-violet-600: var(--p-oklch-54-1-0-281-293-009);
   --c-violet-700: var(--p-oklch-49-1-0-27-292-581);
-  --c-violet-800: var(--p-oklch-43-2-0-232-292-759);
   --c-yellow-100: var(--p-oklch-97-3-0-071-103-193);
 
   /* ——— P2 النظام المركزي: أحجام الخط والمسافات (gap) بقيم مطابقة تمامًا للمكتوب سابقًا (zero visual change) ———

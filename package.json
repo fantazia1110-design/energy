@@ -110,8 +110,6 @@
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
-    "@types/jsbarcode": "^3.11.4",
-    "@types/uuid": "^10.0.0",
     "drizzle-orm": "0.45.2",
     "exceljs": "^4.4.0",
     "jsbarcode": "^3.12.3",
