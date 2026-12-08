@@ -237,9 +237,9 @@
       "status": "active"
     },
     {
-      "name": "Button / TextField / SearchField / ChoiceFields / Display (Avatar/Tooltip/Popover/Progress/Skeleton/Spinner/Divider/Breadcrumb/Pagination/Accordion/Stepper) / Dialogs (Confirm/Result/Drawer) / Feedback (InlineAlert/Error/Loading/Permission/Connection)",
+      "name": "Button / TextField / SearchField / ChoiceFields / Display (Avatar/Tooltip/Popover/Progress/Skeleton/Spinner/Divider/Breadcrumb/Pagination/Accordion/Stepper) / Dialogs (Confirm/Result/Drawer) / Feedback (Error/Loading/Permission/Connection)",
       "path": "src/design/primitives/Button.tsx + field/ChoiceFields.tsx + ui/Display.tsx + overlay/Dialogs.tsx + feedback/Feedback.tsx",
-      "exports": ["Button", "TextField", "SearchField", "Checkbox", "Radio", "Switch", "FileUpload", "Avatar", "Tooltip", "Popover", "Progress", "Skeleton", "Spinner", "Divider", "Breadcrumb", "Pagination", "Accordion", "Stepper", "ConfirmDialog", "ResultDialog", "Drawer", "InlineAlert", "ErrorState", "LoadingState", "PermissionState", "ConnectionState"],
+      "exports": ["Button", "TextField", "SearchField", "Checkbox", "Radio", "Switch", "FileUpload", "Avatar", "Tooltip", "Popover", "Progress", "Skeleton", "Spinner", "Divider", "Breadcrumb", "Pagination", "Accordion", "Stepper", "ConfirmDialog", "ResultDialog", "Drawer", "ErrorState", "LoadingState", "PermissionState", "ConnectionState"],
       "responsibility": "Unified button/field/selector/display/dialog/feedback primitives. Buttons map to .btn* visuals; selectors reuse usePortalPopup; display/feedback reuse .alert/.skeleton/.progress classes.",
       "status": "active"
     }
