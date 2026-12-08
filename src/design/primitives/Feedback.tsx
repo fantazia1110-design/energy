@@ -12,5 +12,3 @@ export { default as EmptyState } from './feedback/EmptyState';
 export { Spinner } from './feedback/Spinner';
 export { default as Skeleton, SkeletonText } from './feedback/Skeleton';
 export type { SkeletonProps, SkeletonTextProps } from './feedback/Skeleton';
-export { default as Progress } from './feedback/Progress';
-export type { ProgressProps } from './feedback/Progress';

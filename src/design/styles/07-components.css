@@ -404,35 +404,6 @@ input.bravo-color-hex {
   gap: var(--sp-1);
 }
 
-.bravo-progress-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--text-secondary);
-}
-
-.bravo-progress-value {
-  font-family: var(--ds-number-font);
-  font-weight: var(--fw-heavy);
-  font-variant-numeric: tabular-nums;
-  color: var(--sc, var(--primary));
-}
-
-.bravo-progress-bar {
-  height: 0.6rem;
-}
-
-.bravo-progress-bar.is-sm {
-  height: 0.35rem;
-}
-
-.bravo-progress-bar.is-lg {
-  height: 0.9rem;
-}
-
 /* ---------- FilterBar ---------- */
 /* الشكل من المصدر الوحيد --ds-shape-* في tokens.css */
 .bravo-filter-bar {
