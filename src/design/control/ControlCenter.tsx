@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   ArrowLeftRight,
   History,
@@ -13,6 +12,10 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useControl } from '@/design/control/ControlProvider';
+import { Button } from '@/design/primitives/Button';
+import { StatCard } from '@/design/primitives/Card';
+import StatRow from '@/design/primitives/StatRow';
+import PageTabs from '@/design/primitives/PageTabs';
 import { SectionIcon } from '@/design/control/icons';
 import { SettingRow } from '@/design/control/controls';
 import SectionsDirectory from '@/design/control/SectionsDirectory';
@@ -58,17 +61,6 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'audit', label: 'سجل التدقيق', icon: <History size={15} aria-hidden /> },
 ];
 
-/**
- * ألوان مؤشرات الترويسة: درجة عميقة من نفس عائلة اللون (بدل الدرجة الفاتحة)
- * حتى يبقى النص الأبيض مقروءًا — التباين ≥ 4.5:1 بدل 2.15 على الكهرماني.
- */
-const TONES: Record<string, [string, string]> = {
-  engines: ['var(--p-6d28d9)', 'var(--p-a78bfa)'],
-  settings: ['var(--p-4f46e5)', 'var(--p-818cf8)'],
-  sections: ['var(--p-047857)', 'var(--p-34d399)'],
-  active: ['var(--p-b45309)', 'var(--p-fbbf24)'],
-};
-
 export default function ControlCenter() {
   const { policy, updateSetting, resetEngine, resetAll, changelog } = useControl();
   const [tab, setTab] = useState<TabKey>('engines');
@@ -81,13 +73,6 @@ export default function ControlCenter() {
   );
 
   const localLog = useMemo(() => (logVersion >= 0 ? readChangeLog() : changelog), [changelog, logVersion]);
-
-  const kpiValue: Record<string, string> = {
-    engines: String(ENGINES.length),
-    settings: String(DEFAULT_SETTINGS_SPECS.length),
-    sections: String(SECTION_THEMES.length),
-    active: String(activeCount),
-  };
 
   const engineSpec = ENGINES.find((e) => e.id === engine) ?? ENGINES[0];
   const specs = settingsOfEngine(engine);
@@ -114,53 +99,37 @@ export default function ControlCenter() {
             <span className="cc-chip">
               الثيم: {preset.nameAr} · {preset.mode === 'dark' ? 'داكن' : 'فاتح'}
             </span>
-            <button type="button" className="cc-btn" onClick={() => resetEngine(engine)}>
-              <RotateCcw size={15} aria-hidden /> إعادة ضبط المحرك
-            </button>
-            <button type="button" className="cc-btn" data-tone="danger" onClick={() => resetAll()}>
-              <RotateCcw size={15} aria-hidden /> استعادة كل الافتراضيات
-            </button>
-            <Link className="cc-btn" data-tone="ghost" href="/settings">
-              <ArrowLeftRight size={15} aria-hidden /> الإعدادات الكلاسيكية
-            </Link>
+            {/* نفس أزرار البرنامج المركزية (Button) — نفس المقاس والظل والهوفر */}
+            <Button variant="secondary" size="sm" icon={<RotateCcw size={15} aria-hidden />} onClick={() => resetEngine(engine)}>
+              إعادة ضبط المحرك
+            </Button>
+            <Button variant="danger" size="sm" icon={<RotateCcw size={15} aria-hidden />} onClick={() => resetAll()}>
+              استعادة كل الافتراضيات
+            </Button>
+            <Button variant="secondary" size="sm" href="/settings" icon={<ArrowLeftRight size={15} aria-hidden />}>
+              الإعدادات الكلاسيكية
+            </Button>
           </div>
         </header>
 
-        {/* ── مؤشرات سريعة ── */}
-        <div className="cc-kpis">
-          {[
-            { key: 'engines', label: 'محركات الإعدادات', hint: 'عشرة محركات مستقلة' },
-            { key: 'settings', label: 'إعداد قياسي', hint: 'قابل للتفعيل والتعطيل' },
-            { key: 'sections', label: 'قسمًا بهوية كاملة', hint: 'لون + خلفية + هالة' },
-            { key: 'active', label: 'إعدادًا مفعّلًا', hint: 'مطبّق الآن على الواجهة' },
-          ].map((k) => (
-            <div
-              key={k.key}
-              className="cc-kpi"
-              style={{ '--kpi-a': TONES[k.key][0], '--kpi-b': TONES[k.key][1] } as React.CSSProperties}
-            >
-              <div className="cc-kpi-label">{k.label}</div>
-              <div className="cc-kpi-value">{kpiValue[k.key]}</div>
-              <div className="cc-kpi-hint">{k.hint}</div>
-            </div>
-          ))}
-        </div>
+        {/* ── مؤشرات سريعة (نفس كروت الإحصاء المركزية بلون القسم) ── */}
+        <StatRow>
+          <StatCard label="محركات الإعدادات" value={String(ENGINES.length)} subtitle="عشرة محركات مستقلة" icon={<SlidersHorizontal size={20} />} index={0} />
+          <StatCard label="إعداد قياسي" value={String(DEFAULT_SETTINGS_SPECS.length)} subtitle="قابل للتفعيل والتعطيل" icon={<SlidersHorizontal size={20} />} index={1} />
+          <StatCard label="قسمًا بهوية كاملة" value={String(SECTION_THEMES.length)} subtitle="لون + خلفية + هالة" icon={<Layers size={20} />} index={2} />
+          <StatCard label="إعدادًا مفعّلًا" value={String(activeCount)} subtitle="مطبّق الآن على الواجهة" icon={<Sparkles size={20} />} index={3} />
+        </StatRow>
 
         {/* ── التبويبات ── */}
-        <div className="cc-tabs" role="tablist" aria-label="أقسام محرك التحكم">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.key}
-              className="cc-tab"
-              onClick={() => setTab(t.key)}
-            >
-              {t.icon} {t.label}
-            </button>
-          ))}
-        </div>
+        {/* نفس شريط التبويبات المركزي المستخدم في كل الصفحات */}
+        <PageTabs
+          tabs={TABS}
+          active={tab}
+          onChange={(key) => setTab(key as TabKey)}
+          ariaLabel="أقسام محرك التحكم"
+          dock={false}
+          wrap
+        />
 
         {/* ── 1) المحركات ── */}
         {tab === 'engines' ? (

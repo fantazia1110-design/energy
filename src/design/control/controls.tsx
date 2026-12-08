@@ -2,6 +2,8 @@
 
 import React from 'react';
 import type { SettingSpec, SettingState } from '@/design/system/control/types';
+import { Switch } from '@/design/primitives/Field';
+import Select from '@/design/primitives/field/Select';
 
 /** مفتاح تبديل موحّد (يعمل بالكيبورد). */
 export function Toggle({
@@ -15,17 +17,8 @@ export function Toggle({
   label: string;
   disabled?: boolean;
 }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      className="cc-switch"
-      onClick={() => onChange(!checked)}
-    />
-  );
+  /* نفس مفتاح التبديل المركزي المستخدم في كل البرنامج (Switch) */
+  return <Switch checked={checked} onChange={(next) => onChange(next)} disabled={disabled} label={undefined} />;
 }
 
 /** قائمة اختيار موحّدة. */
@@ -40,14 +33,16 @@ export function SelectField({
   onChange: (next: string) => void;
   label: string;
 }) {
+  /* نفس قائمة الاختيار المركزية (Select) في وضعها الأصلي:
+     بتلبس شكل `.input` المركزي بدل ما الصفحة يكون عندها select خاص بيها. */
   return (
-    <select className="cc-select" value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.labelAr}
-        </option>
-      ))}
-    </select>
+    <Select
+      native
+      ariaLabel={label}
+      value={value}
+      onChange={(next) => onChange(next)}
+      options={options.map((o) => ({ value: o.value, label: o.labelAr }))}
+    />
   );
 }
 
