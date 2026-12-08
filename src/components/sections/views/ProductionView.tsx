@@ -662,7 +662,7 @@ render: (item: ProductionBatch) => (
         emptyIcon={<Factory />}
         rowWrapper={({ children, item }) => (
           <TR
-            className={`transition-all duration-200 ease-out bravo-prod-row ${selectedIds.has(item.id) ? 'bg-[var(--sc)]/5 pv-row-selected' : ''}`}
+            className={`transition-all duration-[var(--ds-t-0p2)] ease-out bravo-prod-row ${selectedIds.has(item.id) ? 'bg-[var(--sc)]/5 pv-row-selected' : ''}`}
             data-selected={selectedIds.has(item.id) ? 'true' : 'false'}
           >
             {children}

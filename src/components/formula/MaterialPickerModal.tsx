@@ -345,7 +345,7 @@ export function MaterialPickerModal({
               setMultiSel(next);
             }
           }}
-          className="w-full mb-2 px-3 py-2 dsr-control text-sm font-extrabold transition-all duration-300 flex items-center justify-center gap-2 mpa-auto-13"
+          className="w-full mb-2 px-3 py-2 dsr-control text-sm font-extrabold transition-all duration-[var(--ds-t-0p3)] flex items-center justify-center gap-2 mpa-auto-13"
           
          style={{ ['--mpa-dyn-26' as string]: allChecked ? `linear-gradient(145deg, ${A.light}, ${A.main})` : A.soft, ['--mpa-dyn-27' as string]: allChecked ? 'var(--mpm-white)' : A.main, ['--mpa-dyn-13' as string]: `var(--px-1-5) solid ${A.border}`, ['--mpa-dyn-28' as string]: available.length === 0 ? 'not-allowed' : 'pointer', ['--mpa-dyn-29' as string]: available.length === 0 ? 0.5 : 1, ['--mpa-dyn-30' as string]: allChecked ? `0 var(--px-6) var(--px-14) -6px color-mix(in srgb, ${A.main} 65%, transparent), inset 0 var(--px-1) 0 var(--mpm-white-40)` : 'none' }}>
           <CheckCircle size={16} /> {allChecked ? 'إلغاء تحديد الكل' : `تحديد الكل (${available.length})`}
@@ -359,7 +359,7 @@ export function MaterialPickerModal({
             const costPreview = round2(qtyNum * (toBaseFactor(sel?.unit || m.unit) || 1) * m.price);
             return (
               <div key={m.id} onClick={() => toggle(m)} title={m.name}
-              className={`group/mrow relative p-3 dsr-control border-2 transition-all duration-300 ${isAdded ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_var(--p-px-8)_var(--p-px-16)_-4px_color-mix(in_srgb,var(--mp-main,var(--mpm-violet-600))_45%,transparent)]'}`}
+              className={`group/mrow relative p-3 dsr-control border-2 transition-all duration-[var(--ds-t-0p3)] ${isAdded ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_var(--p-px-8)_var(--p-px-16)_-4px_color-mix(in_srgb,var(--mp-main,var(--mpm-violet-600))_45%,transparent)]'}`}
               style={(isAdded
                 ? { background: 'linear-gradient(145deg, var(--mpm-c-ecfdf5), var(--mpm-c-d1fae5))', borderColor: 'var(--mpm-emerald-500)', boxShadow: '0 0 0 var(--p-px-3) var(--mpm-emerald-500-20)', ['--sc' as string]: 'var(--mpm-emerald-500)' }
                 : isSel
@@ -368,7 +368,7 @@ export function MaterialPickerModal({
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0 flex-1 justify-start text-right">
                     <p className="font-black break-words mpa-auto-15"  style={{ ['--mpa-dyn-31' as string]: isAdded ? 'var(--mpm-emerald-800)' : 'var(--mp-text, var(--mpm-c-1e1b4b))' }}>{m.name}</p>
-                    <span className="grid place-items-center w-7 h-7 shrink-0 dsr-pill text-[color:var(--sys-surface)] shadow-md transition-all duration-300"
+                    <span className="grid place-items-center w-7 h-7 shrink-0 dsr-pill text-[color:var(--sys-surface)] shadow-md transition-all duration-[var(--ds-t-0p3)]"
                       style={isAdded
                         ? { background: 'var(--mpm-emerald-500)', boxShadow: '0 var(--p-px-4) var(--p-px-10) -3px var(--mpm-emerald-500-80)' }
                   : isSel
@@ -392,7 +392,7 @@ export function MaterialPickerModal({
                         type="text" inputMode="decimal" dir="ltr" placeholder="الكمية"
                         value={sel.qty}
                         onChange={(v) => setMultiSel((prev) => ({ ...prev, [m.id]: { ...prev[m.id], qty: v.replace(/[^0-9.]/g, '') } }))}
-                        className="w-full text-center font-black dsr-chip outline-none transition-all duration-300 mpa-auto-20"
+                        className="w-full text-center font-black dsr-chip outline-none transition-all duration-[var(--ds-t-0p3)] mpa-auto-20"
                         
                        style={{ ['--mpa-dyn-35' as string]: `var(--px-2) solid ${A.border}`, ['--mpa-dyn-36' as string]: A.text, ['--mpa-dyn-11' as string]: 'var(--mpm-white)', ['--mpa-dyn-37' as string]: `0 var(--px-4) var(--px-12) -4px color-mix(in srgb, ${A.main} 35%, transparent)` }} />
                     </div>

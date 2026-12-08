@@ -247,7 +247,7 @@ export default function CategoryManagerView({ sectionId }: { sectionId?: Section
                   title={choice.name}
                   ariaLabel={`صورة ${choice.name}`}
                   onClick={() => setCatImage(choice.image)}
-                  className="w-14 h-14 p-0 dsr-control border-2 overflow-hidden transition-transform duration-200 hover:scale-105 cmr-auto-37"
+                  className="w-14 h-14 p-0 dsr-control border-2 overflow-hidden transition-transform duration-[var(--ds-t-0p2)] hover:scale-105 cmr-auto-37"
                   
                  style={{ ['--cmr-dyn-8' as string]: catImage === choice.image ? catColor : 'transparent' }}>
                   <Img src={choice.image} alt="" className="w-full h-full object-cover" />

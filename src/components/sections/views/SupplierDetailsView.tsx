@@ -56,7 +56,7 @@ function ContactBox({ icon, label, value, c, cl, valueStyle }: { icon: React.Rea
   const rgb = hexToRgb(c);
   return (
     <div
- className="relative flex items-center gap-3 dsr-control overflow-hidden transition-all duration-300 bravo-contact-box sd-auto-24"
+ className="relative flex items-center gap-3 dsr-control overflow-hidden transition-all duration-[var(--ds-t-0p3)] bravo-contact-box sd-auto-24"
  
      style={{ ['--bravo-contact-c' as string]: c, ['--bravo-contact-rgb' as string]: `${rgb.r}, ${rgb.g}, ${rgb.b}`, ['--bravo-contact-icon-bg' as string]: `${c}15` }}>
       <div className="bravo-contact-shine sd-auto-1" aria-hidden="true"   />
@@ -224,7 +224,7 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
         <div className="sd-auto-11" style={{ ['--sd-dyn-4' as string]: 'var(--sdt-white-10)' }} />
         <div className="sd-auto-12" style={{ ['--sd-dyn-5' as string]: 'var(--sdt-white-07)' }} />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {supplier.images && supplier.images[0] ? (
               <Img src={supplier.images[0]} alt={name}
  className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
@@ -250,8 +250,8 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
                 {supplier.isActive ? '✓' : '✕'} {supplier.isActive ? 'نشط' : 'غير نشط'}
               </span>
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] sd-av-2">{name}</h2>
-            {supplier.notes && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{supplier.notes}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] sd-av-2">{name}</h2>
+            {supplier.notes && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{supplier.notes}</p>}
           </div>
         </div>
       </div>

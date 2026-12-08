@@ -585,7 +585,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         <div   className="ff-auto-7" />
         <div   className="ff-auto-8" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {image ? (
               <Img src={image} alt={name} className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
             ) : (
@@ -602,8 +602,8 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
               <span className="bravo-badge inline-block cursor-default text-[color:var(--sys-surface)] py-1.5 hover:scale-110 hover:brightness-110 ff-auto-10"  style={{ ['--ff-dyn-3' as string]: `linear-gradient(135deg, ${heroLight}, ${heroSc})`, ['--bu-c' as string]: heroSc }}>القسم: {category}</span>
               <StatusBadge status={status} />
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] ff-title-hover-shadow">{name || 'اسم التركيبة'}</h2>
-            {description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{description}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] ff-title-hover-shadow">{name || 'اسم التركيبة'}</h2>
+            {description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{description}</p>}
           </div>
         </div>
       </div>
@@ -823,20 +823,20 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                 </div>
               ) : (
                 <>
-                  <div className="mb-4 dsr-control border overflow-hidden transition-all duration-300 ff-auto-13" >
+                  <div className="mb-4 dsr-control border overflow-hidden transition-all duration-[var(--ds-t-0p3)] ff-auto-13" >
                     <Button
                       bare
                       type="button"
                       onClick={() => setShowPctPanel((v) => !v)}
-                      className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-[color:var(--sys-surface)] transition-all duration-300 hover:brightness-110"
+                      className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:brightness-110"
                     >
                       <span className="flex items-center gap-2 text-base font-black ff-auto-14" >
-                        <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-15" >
+                        <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-15" >
                           <Percent size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                         </span>
                         إعدادات حساب النسب والحفظ
                       </span>
-                      <ChevronDown size={20} strokeWidth={2.5} className={`shrink-0 transition-transform duration-300 ${showPctPanel ? '' : '-rotate-90'}`} />
+                      <ChevronDown size={20} strokeWidth={2.5} className={`shrink-0 transition-transform duration-[var(--ds-t-0p3)] ${showPctPanel ? '' : '-rotate-90'}`} />
                     </Button>
                     {showPctPanel && (
                     <>
@@ -844,7 +844,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                       {/* حساب النسب */}
                       <div className="flex-1 px-4 py-3 sm:px-5 sm:py-3.5">
                         <div className="flex items-center gap-2 mb-2.5">
-                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-17" >
+                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-17" >
                             <Percent size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                           </span>
                           <span className="text-base font-black text-[color:var(--sys-surface)] ff-auto-14" >حساب النسب</span>
@@ -855,7 +855,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setPctMode('auto')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               pctMode === 'auto'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-violet-700)] border border-[color:var(--c-violet-200)] hover:border-[color:var(--c-violet-400)] hover:shadow-sm'
@@ -869,7 +869,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setPctMode('manual')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               pctMode === 'manual'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-violet-700)] border border-[color:var(--c-violet-200)] hover:border-[color:var(--c-violet-400)] hover:shadow-sm'
@@ -887,7 +887,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                       {/* سياسة الحفظ */}
                       <div className="flex-1 px-4 py-3 sm:px-5 sm:py-3.5">
                         <div className="flex items-center gap-2 mb-2.5">
-                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-20" >
+                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-20" >
                             <AlertTriangle size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                           </span>
                           <span className="text-base font-black text-[color:var(--sys-surface)] ff-auto-14" >عند نسب غير مضبوطة</span>
@@ -898,7 +898,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setSavePctPolicy('block')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               savePctPolicy === 'block'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-red-700)] border border-[color:var(--c-red-200)] hover:border-[color:var(--c-red-400)] hover:shadow-sm'
@@ -915,7 +915,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setSavePctPolicy('warn')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               savePctPolicy === 'warn'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-amber-700)] border border-[color:var(--c-amber-200)] hover:border-[color:var(--c-amber-400)] hover:shadow-sm'
@@ -1092,7 +1092,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             <Button
               bare
               type="button"
-              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-26"
+              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-26"
               
               onClick={() => setShowPctDialog(false)}
             >
@@ -1107,7 +1107,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             <Button
               bare
               type="button"
-              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-28"
+              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-28"
               
               onClick={() => { setShowPctDialog(false); performSave(); }}
             >
@@ -1123,7 +1123,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
           <Button
             bare
             type="button"
-            className="w-full flex items-center justify-center gap-2 text-base font-extrabold text-[color:var(--sys-surface)] transition-all duration-200 mt-4 py-3 dsr-control hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-29"
+            className="w-full flex items-center justify-center gap-2 text-base font-extrabold text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] mt-4 py-3 dsr-control hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-29"
             
             onClick={() => setShowPctDialog(false)}
           >

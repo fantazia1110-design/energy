@@ -285,7 +285,7 @@ export default function ExpenseForm({
                     key={cat.id}
                     type="button"
                     onClick={() => handleChange('category', cat.id)}
-                    className="relative p-4 dsr-control border-2 transition-all duration-200 text-center cursor-pointer flex flex-col items-center gap-2 hover:shadow-md exf-auto-2"
+                    className="relative p-4 dsr-control border-2 transition-all duration-[var(--ds-t-0p2)] text-center cursor-pointer flex flex-col items-center gap-2 hover:shadow-md exf-auto-2"
                     
                    style={{ ['--exf-dyn-2' as string]: isSelected ? catColor : 'var(--efm-slate-200)', ['--exf-dyn-3' as string]: isSelected ? `${catColor}12` : 'var(--efm-white)', ['--exf-dyn-4' as string]: isSelected ? `0 var(--px-8) var(--px-22) -10px ${catColor}` : 'none', ['--exf-dyn-5' as string]: isSelected ? 'translateY(-2px)' : undefined }}>
                     {isSelected && (

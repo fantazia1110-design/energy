@@ -363,7 +363,7 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       <div
  className="bravo-hero-card group relative dsr-control overflow-hidden mb-6 flex items-center rmd-auto-4"
  style={{ ['--rmd-dyn-2' as string]: view.isActive ? 'linear-gradient(135deg, var(--rmd-blue-700), var(--rmd-blue-500))' : 'linear-gradient(135deg, var(--rmd-red-600), var(--rmd-red-800))' }}>
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 rmd-auto-5"   />
+        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--ds-t-0p5)] group-hover:opacity-100 rmd-auto-5"   />
         <div className="group-hover:scale-125 group-hover:rotate-12 rmd-auto-6"  />
         <div className="group-hover:scale-110 rmd-auto-7"  />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
@@ -389,12 +389,12 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
                 {view.isActive ? '✓' : '✕'} {view.isActive ? 'نشط' : 'غير نشط'}
               </span>
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
             {view.scientificName ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide transition-all duration-300 group-hover:text-[color:var(--sys-surface)] group-hover:-translate-y-0.5 rmd-sub-hover-shadow hover:text-[color:var(--sys-surface)]">{view.scientificName}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide transition-all duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--sys-surface)] group-hover:-translate-y-0.5 rmd-sub-hover-shadow hover:text-[color:var(--sys-surface)]">{view.scientificName}</p>
             ) : null}
             {(view.description || view.functionText) ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)] rmd-desc-hover-shadow group-hover:scale-[1.01] origin-right">{view.description || view.functionText}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)] rmd-desc-hover-shadow group-hover:scale-[1.01] origin-right">{view.description || view.functionText}</p>
             ) : null}
           </div>
         </div>

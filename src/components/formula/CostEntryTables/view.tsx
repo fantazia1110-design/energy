@@ -204,7 +204,7 @@ const OperatingBox = memo(function OperatingBox({
       }}
       onDragEnd={onDragEndRow}
       
-     style={{ ['--ce-dyn-9' as string]: 'grab', ['--ce-dyn-10' as string]: dragging ? 0.45 : 1, ['--ce-dyn-11' as string]: dropTarget ? 'var(--px-3) solid var(--ce-amber-400)' : 'var(--px-3) solid transparent', ['--ce-dyn-12' as string]: 'opacity var(--ds-t-0p2) ease, outline-color var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease' }}>
+     style={{ ['--ce-dyn-9' as string]: 'grab', ['--ce-dyn-10' as string]: dragging ? 0.45 : 1, ['--ce-dyn-11' as string]: dropTarget ? 'var(--px-3) solid var(--ce-amber-400)' : 'var(--px-3) solid transparent', ['--ce-dyn-12' as string]: 'opacity var(--ds-t-0p2) var(--ds-ease-default), outline-color var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default)' }}>
       {/* اسم البند + أزرار الإجراءات في المنتصف */}
       <div className="si-cost-entry-3">
         <div className="si-cost-entry-4">

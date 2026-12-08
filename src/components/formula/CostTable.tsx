@@ -53,7 +53,7 @@ export function CostStaticLabel({ text, a, size = 'sm' }: { text: string; a: Cos
  style={{
         background: `linear-gradient(135deg, ${a.c}, ${dark})`,
         color: 'var(--ct-white)',
-        transition: 'box-shadow var(--ds-t-0p35) ease, border var(--ds-t-0p35) ease, filter var(--ds-t-0p35) ease',
+        transition: 'box-shadow var(--ds-t-0p35) var(--ds-ease-default), border var(--ds-t-0p35) var(--ds-ease-default), filter var(--ds-t-0p35) var(--ds-ease-default)',
         ['--bravo-cost-static-shadow-idle' as string]: `0 var(--px-4) var(--px-12) -4px rgba(${rgb.r},${rgb.g},${rgb.b},0.45)`,
         ['--bravo-cost-static-shadow-hover' as string]: `0 0 0 var(--px-2) rgba(${lt1rgb.r},${lt1rgb.g},${lt1rgb.b},0.95), 0 0 var(--px-20) rgba(${lt2rgb.r},${lt2rgb.g},${lt2rgb.b},0.5), 0 var(--px-14) var(--px-28) -6px rgba(${rgb.r},${rgb.g},${rgb.b},0.65)`,
         ['--bravo-cost-static-border-hover' as string]: `var(--px-1-5) solid rgba(${lt1rgb.r},${lt1rgb.g},${lt1rgb.b},0.95)`,
@@ -188,7 +188,7 @@ export function CostCard({ a, title, icon, headers, children, hasIndex = true, h
             {headers.map((h, i) => (
               <span
                 key={i}
- className={`${SPAN_CLASS[h.span] ?? 'col-span-1'} bravo-cost-head-pill dsr-chip overflow-hidden text-[color:var(--sys-surface)] text-center py-2.5 shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] hover:brightness-110 ct-auto-10`}
+ className={`${SPAN_CLASS[h.span] ?? 'col-span-1'} bravo-cost-head-pill dsr-chip overflow-hidden text-[color:var(--sys-surface)] text-center py-2.5 shadow-md transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-[1.03] hover:brightness-110 ct-auto-10`}
  style={{ ['--ct-dyn-7' as string]: a.c, ['--bravo-cost-head-shadow-idle' as string]: `0 var(--px-6) var(--px-14) -6px ${a.c}88`, ['--bravo-cost-head-shadow-hover' as string]: `0 var(--px-10) var(--px-22) -8px ${a.c}aa` }}>
                 {h.label}
               </span>
@@ -231,13 +231,13 @@ export function CostRow({
   const borderHov = mix(a.c, CE_COLORS.white, 0.6);
   return (
     <div
- className="group/row bravo-cost-row relative mb-3 flex items-center gap-2 dsr-control border p-2 pl-1.5 overflow-hidden transition-all duration-300 ct-auto-11"
+ className="group/row bravo-cost-row relative mb-3 flex items-center gap-2 dsr-control border p-2 pl-1.5 overflow-hidden transition-all duration-[var(--ds-t-0p3)] ct-auto-11"
  style={{ ['--ct-dyn-8' as string]: rowBg, ['--bravo-cost-row-border-idle' as string]: borderIdle, ['--bravo-cost-row-border-hover' as string]: borderHov, ['--bravo-cost-row-shadow-idle' as string]: `0 var(--px-8) var(--px-20) -12px ${a.c}59`, ['--bravo-cost-row-shadow-hover' as string]: `0 var(--px-16) var(--px-36) -14px ${a.c}80` }}>
       <span className="pointer-events-none absolute top-0 left-0 right-0 h-[var(--p-px-3)] opacity-60 ct-auto-12" style={{ ['--ct-dyn-9' as string]: `linear-gradient(90deg, ${a.c}, ${a.light}, ${a.soft})` }} />
-      <span className="pointer-events-none absolute top-0 bottom-0 left-0 transition-all duration-300 w-0 group-hover/row:w-1.5 ct-auto-13" style={{ ['--ct-dyn-10' as string]: `linear-gradient(to bottom, ${a.c}, ${a.deep}, ${a.light})` }} />
+      <span className="pointer-events-none absolute top-0 bottom-0 left-0 transition-all duration-[var(--ds-t-0p3)] w-0 group-hover/row:w-1.5 ct-auto-13" style={{ ['--ct-dyn-10' as string]: `linear-gradient(to bottom, ${a.c}, ${a.deep}, ${a.light})` }} />
       {index !== undefined && (
         <span
- className="grid place-items-center w-10 h-10 shrink-0 dsr-chip text-[color:var(--sys-surface)] text-lg font-black transition-all duration-300 hover:-translate-y-0.5 hover:scale-110 hover:brightness-110 ct-auto-14"
+ className="grid place-items-center w-10 h-10 shrink-0 dsr-chip text-[color:var(--sys-surface)] text-lg font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-110 hover:brightness-110 ct-auto-14"
  style={{ ['--ct-dyn-7' as string]: a.c, ['--ct-dyn-11' as string]: `0 var(--px-4) var(--px-10) -4px ${a.c}88` }}>
           {index + 1}
         </span>
@@ -250,7 +250,7 @@ export function CostRow({
               bare
               type="button"
               title={dupTitle}
- className="relative flex items-center justify-center dsr-chip transition-all duration-300 hover:shadow-lg hover:brightness-110 active:scale-95 ct-auto-15"
+ className="relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 active:scale-95 ct-auto-15"
               
               onClick={onDup}
  style={{ ['--ct-dyn-6' as string]: `linear-gradient(135deg, ${a.c}, ${a.deep})`, ['--ct-dyn-12' as string]: `0 var(--px-4) var(--px-12) -4px ${a.c}88` }}>
@@ -265,7 +265,7 @@ export function CostRow({
               bare
               type="button"
               title={delTitle}
- className="cost-del-btn relative flex items-center justify-center dsr-chip transition-all duration-300 hover:shadow-lg hover:brightness-110 active:scale-95 ct-auto-16"
+ className="cost-del-btn relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 active:scale-95 ct-auto-16"
               
               onClick={onDel}
             >
@@ -295,7 +295,7 @@ export function CostAddBtn({ a, onClick, label }: { a: CostAccent; onClick: () =
     <Button
       bare
       onClick={onClick}
- className="inline-flex items-center gap-2 px-5 py-2.5 dsr-control font-extrabold text-sm shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:brightness-110 active:scale-95 ct-auto-17"
+ className="inline-flex items-center gap-2 px-5 py-2.5 dsr-control font-extrabold text-sm shadow-xl transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-1 hover:shadow-2xl hover:brightness-110 active:scale-95 ct-auto-17"
  style={{ ['--ct-dyn-6' as string]: `linear-gradient(135deg, ${a.c}, ${a.deep})`, ['--ct-dyn-13' as string]: `var(--px-1-5) solid ${a.light}`, ['--ct-dyn-14' as string]: `0 var(--px-8) var(--px-20) -6px ${a.c}59` }}>
       <Plus size={18} /> {label}
     </Button>
@@ -334,7 +334,7 @@ export function CostFooter({
       <span className="pointer-events-none absolute top-0 left-0 right-0 h-[var(--p-px-4)] ct-auto-19" style={{ ['--ct-dyn-18' as string]: `linear-gradient(90deg, var(--ct-white), ${a.soft}, ${a.c})` }} />
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
-          <span className="grid place-items-center w-11 h-11 dsr-control bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] backdrop-blur-md border border-[color:color-mix(in_srgb,var(--sys-surface)_30%,transparent)] shadow-md transition-all duration-300 hover:scale-110 hover:shadow-lg">
+          <span className="grid place-items-center w-11 h-11 dsr-control bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] backdrop-blur-md border border-[color:color-mix(in_srgb,var(--sys-surface)_30%,transparent)] shadow-md transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:shadow-lg">
             <Calculator size={22} className="text-[color:var(--sys-surface)]" />
           </span>
           <div>

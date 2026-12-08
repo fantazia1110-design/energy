@@ -272,7 +272,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
           >
             <div className="card-body">
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 dsr-chip ${report.color} flex items-center justify-center shrink-0 transition-transform duration-300`}>
+                <div className={`w-12 h-12 dsr-chip ${report.color} flex items-center justify-center shrink-0 transition-transform duration-[var(--ds-t-0p3)]`}>
                   {report.icon}
                 </div>
                 <div className="flex-1 min-w-0">

@@ -402,10 +402,10 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                   {rawMaterials.filter(r => r.status === 'منخفض').map((item, index) => (
                     <div
                       key={index}
-                      className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-300 overflow-hidden group animate-slide-up secp-auto-1"
+                      className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-[var(--ds-t-0p3)] overflow-hidden group animate-slide-up secp-auto-1"
                       
                      style={{ ['--secp-dyn-1' as string]: `${1.2 + index * 0.1}s`, ['--secp-dyn-2' as string]: 'var(--sp-red-100)' }}>
-                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-500 sp-auto-32" />
+                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-[var(--ds-t-0p5)] sp-auto-32" />
                       <div className="relative">
                         <div className="flex items-center justify-between mb-3">
                           <h3 className="sp-auto-33">{item.name}</h3>

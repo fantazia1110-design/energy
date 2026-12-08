@@ -100,7 +100,7 @@ export default function MethodStepsCard({
 
   return (
     <CardShell className="steps-card overflow-hidden msc-auto-1" style={{ ['--msc-dyn-1' as string]: `var(--px-2) solid ${accent}50`, ['--msc-dyn-2' as string]: `0 var(--px-10) var(--px-30) -12px ${accent}55` }}>
-      <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-500 msc-auto-2"
+      <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-[var(--ds-t-0p5)] msc-auto-2"
 
  style={{ ['--msc-dyn-3' as string]: `linear-gradient(135deg, ${accent}, ${accentLight})` }}>
 
@@ -150,7 +150,7 @@ export default function MethodStepsCard({
                 const shownHead = stepTitle || stepText;
                 const shownBody = stepText && stepTitle ? stepText : undefined;
                 return (
-                  <div key={i} className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-300 msc-step-hover-shadow msc-auto-11" style={{ ['--msc-dyn-9' as string]: `${accent}4d`, ['--msc-dyn-10' as string]: `0 var(--px-6) var(--px-18) -10px ${accent}55` }}>
+                  <div key={i} className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] msc-step-hover-shadow msc-auto-11" style={{ ['--msc-dyn-9' as string]: `${accent}4d`, ['--msc-dyn-10' as string]: `0 var(--px-6) var(--px-18) -10px ${accent}55` }}>
                     <div className="absolute top-0 right-0 bottom-0 w-1.5 msc-auto-12" style={{ ['--msc-dyn-11' as string]: `linear-gradient(to bottom, var(--msc-violet-500), ${accent}, ${accentLight})` }} />
                     <div className="flex items-start gap-3 p-4">
                       <span
@@ -160,9 +160,9 @@ export default function MethodStepsCard({
                         {i + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-extrabold tracking-wide transition-colors duration-300 group-hover:text-[color:var(--c-purple-700)] msc-auto-9" style={{ ['--msc-dyn-6' as string]: accent }}>الخطوة رقم {i + 1}</p>
-                        {shownHead && <p className="mt-1 font-black text-xl leading-snug transition-colors duration-300 group-hover:text-[color:var(--c-purple-800)] msc-auto-14">{shownHead}</p>}
-                        {shownBody && stepTitle && <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-300 group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>}
+                        <p className="text-sm font-extrabold tracking-wide transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-700)] msc-auto-9" style={{ ['--msc-dyn-6' as string]: accent }}>الخطوة رقم {i + 1}</p>
+                        {shownHead && <p className="mt-1 font-black text-xl leading-snug transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-800)] msc-auto-14">{shownHead}</p>}
+                        {shownBody && stepTitle && <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>}
                       </div>
                     </div>
                   </div>

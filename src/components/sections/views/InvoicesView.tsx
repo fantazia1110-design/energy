@@ -507,7 +507,7 @@ key: 'select',
           const selected = selectedIds.includes(item.id);
           return (
             <TR
-              className={`bravo-inv-row transition-all duration-200 ease-out ${
+              className={`bravo-inv-row transition-all duration-[var(--ds-t-0p2)] ease-out ${
                 selected ? 'bg-[color:var(--c-blue-50)]' : ''
               }`}
               data-selected={selected ? 'true' : 'false'}

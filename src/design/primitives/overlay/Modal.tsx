@@ -169,7 +169,7 @@ export default function Modal({
               height: 'var(--px-8)',
               background: 'linear-gradient(90deg, var(--ds-color-red-200), var(--ds-color-white), var(--ds-color-red-200))',
               backgroundSize: '200% 100%',
-              animation: 'dangerShift var(--ds-t-2) linear infinite',
+              animation: 'dangerShift var(--ds-t-2) var(--ds-ease-linear) infinite',
             }}
           />
         )}

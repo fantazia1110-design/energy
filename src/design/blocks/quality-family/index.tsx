@@ -195,7 +195,7 @@ export function QualityFamily({
                 key={q.id}
                 type="button"
                 onClick={() => openEdit(q.id, q.name, q.c, q.image)}
-                className="transition-all duration-300 hover:-translate-y-0.5"
+                className="transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5"
                 style={qualityChipStyle(q.c, editingId === q.id)}
               >
                 {q.name}

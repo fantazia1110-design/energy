@@ -96,7 +96,7 @@ export default function PurchaseOrderInvoice({ poId, onClose }: { poId: string; 
           background: linear-gradient(150deg, var(--pr-c-0369a1), color-mix(in srgb, var(--pr-c-0369a1) 76%, var(--pr-black)));
           color: var(--pr-white); cursor: pointer;
           box-shadow: inset 0 var(--p-px-1-5) 0 var(--pr-white-35), 0 var(--p-px-4) var(--p-px-12) -3px var(--pr-c-0369a1-60);
-          transition: filter var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out;
+          transition: filter var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-fast) var(--ds-ease-out);
         }
         .po-invoice-close:hover { filter: brightness(1.1) saturate(1.05); transform: scale(1.06); }
         .po-invoice-close:focus-visible { outline: var(--p-px-2) solid var(--pr-c-38bdf8); outline-offset: var(--p-px-2); }
@@ -112,7 +112,7 @@ export default function PurchaseOrderInvoice({ poId, onClose }: { poId: string; 
           border: var(--p-px-1-5) solid var(--pr-white-35); border-radius: var(--p-px-9999);
           padding: var(--p-rem-0-5) var(--p-rem-1-25); cursor: pointer;
           box-shadow: inset 0 var(--p-px-1-5) 0 var(--pr-white-35), 0 var(--p-px-6) var(--p-px-16) -4px var(--pr-c-0369a1-65);
-          transition: filter var(--ds-duration-fast) ease-out, transform var(--ds-duration-fast) ease-out;
+          transition: filter var(--ds-duration-fast) var(--ds-ease-out), transform var(--ds-duration-fast) var(--ds-ease-out);
         }
         .po-invoice-print:hover { filter: brightness(1.1) saturate(1.05); transform: translateY(-1px); }
         .po-invoice-print:focus-visible { outline: var(--p-px-2) solid var(--pr-c-38bdf8); outline-offset: var(--p-px-3); }

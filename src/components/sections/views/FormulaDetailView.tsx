@@ -147,7 +147,7 @@ function TopActionButton({
   const content = (
     <>
       <div data-bravo-shine="" aria-hidden="true" className="fd-top-shine" />
-      <div className="w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-300 bravo-top-action-icon fd-top-icon">{icon}</div>
+      <div className="w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-[var(--ds-t-0p3)] bravo-top-action-icon fd-top-icon">{icon}</div>
       <div className="fd-top-label"><span>{label}</span></div>
     </>
   );
@@ -377,7 +377,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
         <div   className="fd-auto-5" />
         <div   className="fd-auto-6" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {formula.image ? (
               <Img src={formula.image} alt={formula.name}
                 className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
@@ -394,24 +394,24 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               <StatusBadge status={formula.status} />
               <QualityBadge id={formula.quality} />
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] fd-av-2">{formula.name}</h2>
-            {formula.description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{formula.description}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] fd-av-2">{formula.name}</h2>
+            {formula.description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{formula.description}</p>}
           </div>
         </div>
       </div>
 
       {/* حاسبة الطلبية: زيّد أو قّلل كمية الطلبية بحرية مع بقاء النسب ثابتة */}
-      <div         className="group card calc-card mb-6 overflow-hidden transition-all duration-300 group-hover:bg-[color-mix(in_srgb,var(--sc-soft)_8%,white)] fd-auto-39" >
+      <div         className="group card calc-card mb-6 overflow-hidden transition-all duration-[var(--ds-t-0p3)] group-hover:bg-[color-mix(in_srgb,var(--sc-soft)_8%,white)] fd-auto-39" >
         <div className="card-body p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               {/* دائرة كاملة تحتضن رمز الدولار في المنتصف */}
-              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg transition-all duration-300 hover:scale-110 hover:rotate-12 fd-av-3 fd-auto-8" >
-                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4 transition-transform duration-300 group-hover:scale-125" />
+              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-12 fd-av-3 fd-auto-8" >
+                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4 transition-transform duration-[var(--ds-t-0p3)] group-hover:scale-125" />
               </div>
               <div>
-                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:text-[color:var(--c-slate-800)]">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
-                <p className="text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:drop-shadow-sm fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
+                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2 transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-[1.02] hover:text-[color:var(--c-slate-800)]">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
+                <p className="text-sm font-bold transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:drop-shadow-sm fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
               </div>
             </div>
             <span className="calc-badge fd-auto-40" >المكوّنات تبقى
@@ -426,7 +426,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 step={round2((totalWeight * 0.05) / gpuSel)}
                 value={effTargetUnit}
                 onChange={(v) => { const u = Number(v); const g = u * gpuSel; setComputedTargetWeight(g); setComputedTargetText(calcDisplay(round2(u))); }}
-                className="flex-1 transition-all duration-300 hover:scale-y-[1.06] hover:brightness-105 fd-auto-41"
+                className="flex-1 transition-all duration-[var(--ds-t-0p3)] hover:scale-y-[1.06] hover:brightness-105 fd-auto-41"
                 
                />
               <span className="calc-badge shrink-0 fd-auto-40" >
@@ -483,7 +483,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                   if (Number.isFinite(num)) setComputedTargetText(calcDisplay(Math.max(0, num)));
                 }}
                 placeholder="0.000"
-                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg fd-auto-42"
+                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-1 hover:shadow-lg fd-auto-42"
                 
                />
               <Select
@@ -502,7 +502,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-300 hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
+          <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-[var(--ds-t-0p3)] hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
             <div className="flex flex-wrap items-center justify-between gap-2 w-full fd-auto-44" >
               <span className="calc-badge fd-auto-40" >الحجم الأصلي: {calcDisplay(round2(totalWeight / gpuSel))} {effUnit} — التكلفة الأصلية: <Stable><MoneyAmount plain value={rawCost} /></Stable></span>
               <span className="calc-badge fd-auto-40" >للطلبية الحالية: {calcDisplay(round2(effTarget / gpuSel))} {effUnit} ≈ <Stable><MoneyAmount plain value={scaledRawCost} /></Stable></span>
@@ -551,7 +551,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
           {/* طريقة العمل */}
           <CardShell className="steps-card overflow-hidden fd-auto-10">
-            <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-500 fd-auto-11" >
+            <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-[var(--ds-t-0p5)] fd-auto-11" >
 
               <span className="pointer-events-none absolute inset-0 opacity-60 fd-auto-45"   />
               <span className="pointer-events-none absolute top-0 left-0 right-0 h-[var(--p-px-3)] fd-auto-46"   />
@@ -604,7 +604,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                       return (
                         <div
                           key={step.id}
-                          className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-5 fd-auto-16"
+                          className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-5 fd-auto-16"
                           
                         >
                           <div className="absolute top-0 right-0 bottom-0 w-1.5 fd-auto-17"   />
@@ -613,12 +613,12 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                               className="wm-step-badge mt-0.5 shrink-0 grid place-items-center text-[color:var(--sys-surface)] fd-auto-47"
                               >{i + 1}</span>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-extrabold tracking-wide transition-colors duration-300 group-hover:text-[color:var(--c-purple-700)] fd-auto-18" >الخطوة رقم {i + 1}</p>
+                              <p className="text-sm font-extrabold tracking-wide transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-700)] fd-auto-18" >الخطوة رقم {i + 1}</p>
                               {shownHead && (
-                                <p className="mt-1 font-black text-xl leading-snug transition-colors duration-300 group-hover:text-[color:var(--c-purple-800)] fd-auto-19" >{shownHead}</p>
+                                <p className="mt-1 font-black text-xl leading-snug transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-800)] fd-auto-19" >{shownHead}</p>
                               )}
                               {shownBody && stepTitle && (
-                                <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-300 group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>
+                                <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>
                               )}
                               <div className="mt-2 flex flex-wrap items-center gap-2">
                                 {step.duration != null && (
@@ -656,7 +656,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               </div>
               {formula.image && (
                 <div className="group hidden sm:flex items-center justify-center p-6 m-0">
-                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain transition-all duration-500 group-hover:-translate-y-1 fd-av-6 fd-auto-48"   />
+                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain transition-all duration-[var(--ds-t-0p5)] group-hover:-translate-y-1 fd-av-6 fd-auto-48"   />
                 </div>
               )}
             </div>
@@ -664,44 +664,44 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
           {/* التحذيرات والنصائح */}
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-7 fd-auto-23"
+            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-7 fd-auto-23"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-300 group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-25"
+                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-25"
                   >
                   <AlertTriangle size={40} className="animate-warn fd-av-8 fd-icon-warn-lg" strokeWidth={2} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-300 group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >التحذيرات</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >التحذيرات</h3>
                 <div className="w-full space-y-2.5">
                   {formula.warnings.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد تحذيرات</p>
                   ) : formula.warnings.map((w, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
                       >
-                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125 fd-icon-warn-sm" strokeWidth={2.2} />
+                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-warn-sm" strokeWidth={2.2} />
                       <span>{w}</span>
                     </p>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-10 fd-auto-28"
+            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-10 fd-auto-28"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-300 group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-29"
+                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-29"
                   >
                   <Lightbulb size={40} className="animate-tip fd-av-11 fd-icon-tip" strokeWidth={1.8} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-300 group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >النصائح</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >النصائح</h3>
                 <div className="w-full space-y-2.5">
                   {formula.tips.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد نصائح</p>
                   ) : formula.tips.map((t, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
                       >
-                      <Lightbulb size={22} className="flex-shrink-0 mt-1 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125 fd-icon-tip" strokeWidth={2.2} />
+                      <Lightbulb size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-tip" strokeWidth={2.2} />
                       <span>{t}</span>
                     </p>
                   ))}
@@ -747,13 +747,13 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                         key={p}
                         href={`${base}/formulas/${r.formula.id}`}
                         title={p}
-                        className="block prod-card group relative w-72 sm:w-80 dsr-control overflow-hidden text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] fd-av-13 fd-auto-31"
+                        className="block prod-card group relative w-72 sm:w-80 dsr-control overflow-hidden text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-2 hover:scale-[1.03] fd-av-13 fd-auto-31"
                         
                       >
                         <div   className="fd-auto-32" />
                         <div   className="fd-auto-33" />
                         <div className="relative z-10 flex items-center gap-4 p-4 sm:p-5">
-                          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+                          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
                             {img ? (
                               <Img src={img} alt={p} className="w-24 h-24 sm:w-28 sm:h-28 object-contain fd-auto-48"   />
                             ) : (

@@ -55,8 +55,8 @@ export function ValueBox({ value, c, cl }: { value: React.ReactNode; c: string; 
       className="bravo-vbox ingredient-box relative h-16 dsr-control flex items-center justify-center overflow-hidden text-center flvp-auto-2"
       
      style={{ ['--flvp-dyn-1' as string]: `linear-gradient(145deg, ${cl}, ${c})`, ['--flvp-dyn-2' as string]: 'var(--flp-white)', ['--bravo-vbox-rgb' as string]: `${rgb.r},${rgb.g},${rgb.b}` }}>
-      <div className="bravo-vbox-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) ease' }} />
-      <div className="bravo-vbox-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) ease var(--ds-t-0p05)' }} />
+      <div className="bravo-vbox-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default)' }} />
+      <div className="bravo-vbox-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default) var(--ds-t-0p05)' }} />
       <div className="bravo-vbox-edge-right flvp-auto-5"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="bravo-vbox-edge-left flvp-auto-6"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="si-formula-lab-parts-4" />
@@ -193,8 +193,8 @@ export const LabIngBox = function LabIngBox({ c, cl, children, value }: { c: str
       className="bravo-lab-ing ingredient-box relative h-16 dsr-control flex items-center justify-center overflow-hidden text-center flvp-auto-7"
       
      style={{ ['--flvp-dyn-1' as string]: `linear-gradient(145deg, ${cl}, ${c})`, ['--flvp-dyn-2' as string]: 'var(--flp-white)', ['--bravo-lab-ing-rgb' as string]: `${rgb.r},${rgb.g},${rgb.b}` }}>
-      <div className="bravo-lab-ing-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) ease' }} />
-      <div className="bravo-lab-ing-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) ease var(--ds-t-0p05)' }} />
+      <div className="bravo-lab-ing-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default)' }} />
+      <div className="bravo-lab-ing-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default) var(--ds-t-0p05)' }} />
       <div className="bravo-lab-ing-edge-right flvp-auto-5"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="bravo-lab-ing-edge-left flvp-auto-6"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="si-formula-lab-parts-4" />
@@ -214,8 +214,8 @@ export const LabPickBox = function LabPickBox({ children }: { children: React.Re
       className="bravo-lab-pick ing-pick-box ingredient-box relative h-16 dsr-control flex items-center justify-center overflow-hidden text-center flvp-auto-8"
       
      style={{ ['--flvp-dyn-8' as string]: `linear-gradient(135deg, ${c}, var(--flp-amber-700))`, ['--flvp-dyn-2' as string]: 'var(--flp-white)', ['--bravo-lab-pick-rgb' as string]: `${rgb.r},${rgb.g},${rgb.b}` }}>
-      <div className="bravo-lab-pick-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) ease' }} />
-      <div className="bravo-lab-pick-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) ease var(--ds-t-0p05)' }} />
+      <div className="bravo-lab-pick-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default)' }} />
+      <div className="bravo-lab-pick-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default) var(--ds-t-0p05)' }} />
       <div className="bravo-lab-pick-edge-right flvp-auto-5"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="bravo-lab-pick-edge-left flvp-auto-6"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="si-formula-lab-parts-4" />
@@ -232,8 +232,8 @@ export const LabOrangePickBox = function LabOrangePickBox({ children }: { childr
       className="bravo-orange-pick orange-pick-box ingredient-box relative h-14 dsr-control flex items-center justify-center overflow-hidden text-center flvp-auto-9"
       
      style={{ ['--flvp-dyn-9' as string]: 'linear-gradient(135deg, var(--flp-amber-400), var(--flp-amber-600))', ['--flvp-dyn-2' as string]: 'var(--flp-white)', ['--bravo-orange-pick-rgb' as string]: `${rgb.r},${rgb.g},${rgb.b}`, ['--sc' as string]: c, ['--sc-light' as string]: cl, ['--sc-soft' as string]: shade(c, 92) }}>
-      <div className="bravo-orange-pick-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) ease' }} />
-      <div className="bravo-orange-pick-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) ease var(--ds-t-0p05)' }} />
+      <div className="bravo-orange-pick-edge-top flvp-auto-3"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-5' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default)' }} />
+      <div className="bravo-orange-pick-edge-bottom flvp-auto-4"   style={{ ['--flvp-dyn-4' as string]: `linear-gradient(90deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)`, ['--flvp-dyn-6' as string]: 'height var(--ds-t-0p3) var(--ds-ease-default) var(--ds-t-0p05)' }} />
       <div className="bravo-orange-pick-edge-right flvp-auto-5"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="bravo-orange-pick-edge-left flvp-auto-6"   style={{ ['--flvp-dyn-7' as string]: `linear-gradient(180deg, transparent, ${cl}, var(--flp-white), ${cl}, transparent)` }} />
       <div className="si-formula-lab-parts-4" />

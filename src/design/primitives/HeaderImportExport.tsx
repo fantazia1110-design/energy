@@ -146,7 +146,7 @@ export default function HeaderImportExport({
         }}
       >
         <div
-          className="bravo-hdr-io-icon w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-300"
+          className="bravo-hdr-io-icon w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-[var(--ds-t-0p3)]"
           style={{
             background: gradient ? headerGradient(colorLight, color) : 'var(--hie-white)',
             position: 'relative',
@@ -158,10 +158,10 @@ export default function HeaderImportExport({
           <ArrowUpDown size={20} />
         </div>
         <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: 'var(--rem-0-35)' }}>
-          <span style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)', transition: 'color var(--ds-t-0p3) ease', whiteSpace: 'nowrap' }}>{label}</span>
+          <span style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)', transition: 'color var(--ds-t-0p3) var(--ds-ease-default)', whiteSpace: 'nowrap' }}>{label}</span>
           <ChevronDown
             size={16}
-            style={{ transition: 'transform var(--ds-t-0p2) ease', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
+            style={{ transition: 'transform var(--ds-t-0p2) var(--ds-ease-default)', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
           />
         </div>
       </Button>

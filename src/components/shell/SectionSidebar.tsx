@@ -237,7 +237,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                   <div
                     className="nav-sub ssb-auto-6"
                     
-                   style={{ ['--ssb-dyn-12' as string]: 'var(--px-2) solid var(--section-color-border)', ['--ssb-dyn-13' as string]: 'navSubIn var(--ds-t-0p2) ease both' }}>
+                   style={{ ['--ssb-dyn-12' as string]: 'var(--px-2) solid var(--section-color-border)', ['--ssb-dyn-13' as string]: 'navSubIn var(--ds-t-0p2) var(--ds-ease-default) both' }}>
                     {kids.map((c) => {
                       const CIcon = c.icon ?? ChevronRight;
                       const cActive = isSubActive(c.href);

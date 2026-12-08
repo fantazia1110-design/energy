@@ -90,7 +90,7 @@ function DefaultTableRow<T>({ children, onRowClick, className }: { children: Rea
   return (
     <tr
       onClick={onRowClick}
-      className={`bravo-dt-row transition-all duration-200 ease-out ${onRowClick ? 'cursor-pointer' : ''} ${className || ''}`}
+      className={`bravo-dt-row transition-all duration-[var(--ds-t-0p2)] ease-out ${onRowClick ? 'cursor-pointer' : ''} ${className || ''}`}
       style={{ position: 'relative' }}
     >
       {children}
