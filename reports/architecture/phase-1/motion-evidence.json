@@ -1,0 +1,86 @@
+{
+ "unit": "phase-1-motion",
+ "inventory": {
+  "tsx_transition_mentions": 172,
+  "duration_utilities": 113,
+  "ease_utilities": 7,
+  "inline_style_motion": 6,
+  "css_transition_declarations": 434,
+  "keyframes": 50,
+  "tokens": {
+   "ds_t": 39,
+   "ds_ease": 13,
+   "ds_duration": 4
+  }
+ },
+ "changes": {
+  "duration_to_token": 113,
+  "inline_ease_to_token": 18,
+  "inline_ease_out_to_token": 4,
+  "inline_linear_to_token": 1,
+  "alias_defs_removed": 3,
+  "alias_uses_migrated": 29,
+  "theme_defaults_wired": 2,
+  "duplicate_sidebar_width_removed": 1,
+  "guard_extended_to_tsx": true,
+  "guard_important_rule": true
+ },
+ "equivalence": {
+  "css_motion_keys": {
+   "before": 718,
+   "after": 719
+  },
+  "values_changed": 0,
+  "keys_removed": 5,
+  "keys_added": 6,
+  "default_duration": {
+   "before": ".15s",
+   "after": "var(--ds-t-0p15)"
+  },
+  "default_timing": {
+   "before": "cubic-bezier(.4,0,.2,1)",
+   "after": "var(--ds-ease-standard)"
+  },
+  "routes": {
+   "identical": 392,
+   "total": 392
+  },
+  "html_pages": {
+   "identical": 167,
+   "total": 167
+  }
+ },
+ "reduced_motion": {
+  "neutralizer": "html[data-design-motion=\"off\"] * !important",
+  "media_blocks": 20,
+  "css_motion_declarations": 736,
+  "css_important_motion": 151,
+  "inline_motion_important": 0
+ },
+ "exceptions": [
+  {
+   "file": "src/components/shell/ScrollButtons.tsx",
+   "value": "duration-300",
+   "reason": "Suspense boundary flip in prerendered shell — measured, open item"
+  },
+  {
+   "file": "3 tailwind ease-out utilities",
+   "value": "ease-out",
+   "reason": "Tailwind curve cubic-bezier(0,0,.2,1) has no matching token"
+  }
+ ],
+ "gates": {
+  "tsc": "pass",
+  "eslint": "pass",
+  "lint": "pass",
+  "verify": "29/29",
+  "motion_tokens_check": "pass (7/7 exceptions used)",
+  "css_check": "pass",
+  "css_system_check": "pass",
+  "colors_check": "pass",
+  "design_guard": "pass",
+  "dupes_guard": "pass",
+  "next_build": "pass",
+  "static_export": "blocked — pre-existing"
+ }
+}
