@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Palette, Plus, Save, Trash2, Search, Package, Users, Receipt, Settings, X } from 'lucide-react';
 import { Button, Alert, PageHeader, Tabs } from '@/design/system';
+import { StatusBadge } from '@/design/primitives/Badge';
 import { Field } from '@/design/primitives/field/Field';
 
 /* ============================================================
@@ -207,7 +208,7 @@ export default function DesignSystemView() {
 
       {/* ——— 5) الحقول والقوائم ——— */}
       <Section n="5" title="الحقول والقوائم" desc="ارتفاع واحد، حدود واحدة، نصف قطر واحد، وحلقة تركيز من لون العلامة.">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--sys-s-16), 1fr))', gap: 'var(--sys-s-4)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(calc(var(--sys-s-16) * 2), 1fr))', gap: 'var(--sys-s-4)' }}>
           <Field
           label={"حقل عادي"}
         >
@@ -246,7 +247,7 @@ export default function DesignSystemView() {
                       </div>
         </Field>
         </div>
-        <div className="select-popup" style={{ maxWidth: 'var(--sys-s-16)' }}>
+        <div className="select-popup" style={{ maxWidth: 'calc(var(--sys-s-16) * 4)' }}>
           <div className="select-option" data-active="true">الخيار الأول</div>
           <div className="select-option">الخيار الثاني</div>
           <div className="select-option" aria-selected="true">الخيار المحدد</div>
@@ -256,17 +257,17 @@ export default function DesignSystemView() {
       {/* ——— 6) الشارات والتنبيهات ——— */}
       <Section n="6" title="الشارات والتنبيهات والتوستات" desc="شارة واحدة بخمس حالات، تنبيه واحد بأربع حالات، وتوست بشكل واحد.">
         <div className="sys-demo-row">
-          <span className="sys-badge">محايد</span>
-          <span className="sys-badge sys-badge--success">مدفوع</span>
-          <span className="sys-badge sys-badge--warning">معلّق</span>
-          <span className="sys-badge sys-badge--danger">متأخر</span>
-          <span className="sys-badge sys-badge--info">معلومة</span>
+          <StatusBadge label="محايد" tone="neutral" />
+          <StatusBadge label="مدفوع" tone="green" />
+          <StatusBadge label="معلّق" tone="amber" />
+          <StatusBadge label="متأخر" tone="red" />
+          <StatusBadge label="معلومة" tone="blue" />
         </div>
         <Alert tone="success" title="تم الحفظ">اتحفظت الفاتورة واتسجلت في دفتر الأستاذ.</Alert>
         <Alert tone="warning" title="رصيد منخفض">الكمية المتبقية من الخامة أقل من الحد الأدنى.</Alert>
         <Alert tone="danger" title="مشكلة">الرصيد المدين لا يساوي الدائن — راجع القيد.</Alert>
         <Alert tone="info" title="ملاحظة">ده تنبيه عادي داخل الصفحة.</Alert>
-        <div className="toast-item flex items-start gap-3" style={{ maxWidth: 'var(--sys-s-16)' }}>
+        <div className="toast-item flex items-start gap-3" style={{ maxWidth: 'calc(var(--sys-s-16) * 4)' }}>
           <span className="toast-icon grid place-items-center"><Package size={16} /></span>
           <div>
             <p className="toast-title">تم إضافة المنتج</p>
@@ -288,9 +289,9 @@ export default function DesignSystemView() {
               <tr><th>الكود</th><th>الاسم</th><th>الكمية</th><th>السعر</th><th>الحالة</th></tr>
             </thead>
             <tbody>
-              <tr><td className="num-text">1001</td><td>منظف أرضيات</td><td className="num-text">24</td><td className="num-text">85.00</td><td><span className="sys-badge sys-badge--success">متاح</span></td></tr>
-              <tr><td className="num-text">1002</td><td>سائل أطباق</td><td className="num-text">6</td><td className="num-text">42.50</td><td><span className="sys-badge sys-badge--warning">قليل</span></td></tr>
-              <tr><td className="num-text">1003</td><td>معطر جو</td><td className="num-text">0</td><td className="num-text">30.00</td><td><span className="sys-badge sys-badge--danger">خلص</span></td></tr>
+              <tr><td className="num-text">1001</td><td>منظف أرضيات</td><td className="num-text">24</td><td className="num-text">85.00</td><td><StatusBadge label="متاح" tone="green" /></td></tr>
+              <tr><td className="num-text">1002</td><td>سائل أطباق</td><td className="num-text">6</td><td className="num-text">42.50</td><td><StatusBadge label="قليل" tone="amber" /></td></tr>
+              <tr><td className="num-text">1003</td><td>معطر جو</td><td className="num-text">0</td><td className="num-text">30.00</td><td><StatusBadge label="خلص" tone="red" /></td></tr>
             </tbody>
           </table>
         </div>
@@ -298,7 +299,7 @@ export default function DesignSystemView() {
 
       {/* ——— 9) النافذة والسايدبار ——— */}
       <Section n="9" title="النافذة (Modal) والسايدبار" desc="النافذة: نصف قطر واحد وظل واحد. السايدبار: عنصر واحد بشكل واحد، النشط بلون العلامة.">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--sys-s-16), 1fr))', gap: 'var(--sys-s-4)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(calc(var(--sys-s-16) * 2), 1fr))', gap: 'var(--sys-s-4)' }}>
           <div className="modal" style={{ boxShadow: 'var(--ui-popup-shadow)' }}>
             <div className="modal-header flex items-center justify-between">
               <div className="modal-title"><h3>إضافة منتج</h3><p className="modal-subtitle">املأ البيانات ثم احفظ</p></div>
@@ -338,7 +339,7 @@ export default function DesignSystemView() {
             <p className="sys-card__title">قاعدة واحدة</p>
             <p className="page-subtitle">أي شاشة أو نافذة جديدة تاخد الشكل من النظام ده تلقائيًا، والحارس بيفشل البناء لو حد كتب لون أو مقاس بنفسه.</p>
           </div>
-          <span className="sys-badge sys-badge--success">design-guard شغّال</span>
+          <StatusBadge label="design-guard شغّال" tone="green" />
         </div>
       </div>
     </div>

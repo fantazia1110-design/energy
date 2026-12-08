@@ -51,10 +51,10 @@ export function BadgeSection() {
 
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs font-bold opacity-70">معاينة:</span>
-          <span className="badge badge-green">مدفوع</span>
-          <span className="badge badge-amber">معلّق</span>
-          <span className="badge badge-red">متأخر</span>
-          <span className="badge badge-blue">جديد</span>
+          <span className="badge badge-success">مدفوع</span>
+          <span className="badge badge-warning">معلّق</span>
+          <span className="badge badge-error">متأخر</span>
+          <span className="badge badge-info">جديد</span>
         </div>
       </div>
       <div className="card-footer">

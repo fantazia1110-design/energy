@@ -2583,9 +2583,10 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
     line-height: 1.3 !important;
     white-space: nowrap !important;
   }
+  /* كان nowrap: أي وصف أطول من عرض الكارت كان بيخرج بره الحدود ويتداخل مع
+     أزرار الهيدر بدل ما يلتف. الالتفاف هو السلوك الصحيح هنا. */
   #bravo-workspace.app-shell .main-content [data-section="inventory"] .page-subtitle {
     line-height: 1.5 !important;
-    white-space: nowrap !important;
   }
 
   /* الأزرار: سطر واحد لما المساحة تكفي، وتلتف لما ما تكفيش.
@@ -2666,12 +2667,16 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
     height: 3.5rem !important;
     min-width: 3.5rem !important;
   }
-  #bravo-workspace.app-shell .main-content .page-title,
-  #bravo-workspace.app-shell .main-content .page-subtitle {
+  #bravo-workspace.app-shell .main-content .page-title {
     line-height: 1.3 !important;
     white-space: nowrap !important;
   }
-  #bravo-workspace.app-shell .main-content .page-subtitle { line-height: 1.5 !important; }
+  /* الوصف بيلتف بدل ما يخرج بره الكارت ويتداخل مع أزرار الهيدر
+     (nowrap هنا كان بيقصّر السطر على حساب خروج النص عن حدوده). */
+  #bravo-workspace.app-shell .main-content .page-subtitle {
+    line-height: 1.5 !important;
+    white-space: normal !important;
+  }
 
   /* نفس القاعدة على كل الأقسام: التفاف بدل خروج الصف بره الشاشة */
   #bravo-workspace.app-shell .main-content .page-header-actions.page-header-actions {

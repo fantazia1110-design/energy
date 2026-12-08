@@ -5944,3 +5944,110 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --sb-av-3: 0_10px_24px_-6px_var(--p-rgba-16-185-129-0-7);
   --sb-av-4: 0_16px_36px_-6px_var(--p-rgba-16-185-129-0-9);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   سطح نظام التصميم (صفحة /design-system)
+   ---------------------------------------------------------------
+   الأصناف دي كانت مستخدمة في DesignSystemView بلا أي تعريف CSS، فكانت
+   البطاقات والأقسام وصفوف العيّنات والقائمة الجانبية بتظهر كنصوص عارية.
+   التعريف هنا بيبنيها من توكنز --sys-* المعتمدة نفسها (مفيش قيمة محلية).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sys-card {
+  background: var(--sys-surface);
+  border: 1px solid var(--sys-border);
+  border-radius: var(--sys-r-lg);
+}
+.sys-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-s-3);
+  padding: var(--sys-s-4) var(--sys-s-5);
+  border-bottom: 1px solid var(--sys-border);
+}
+.sys-card__title {
+  margin: 0;
+  color: var(--sys-text);
+  font-size: var(--sys-fs-16);
+  font-weight: var(--sys-fw-black);
+  line-height: var(--sys-lh-snug);
+}
+.sys-card__body {
+  padding: var(--sys-s-5);
+}
+.sys-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sys-s-3);
+}
+.sys-demo-label {
+  color: var(--sys-text-2);
+  font-size: var(--sys-fs-12);
+  font-weight: var(--sys-fw-medium);
+  line-height: var(--sys-lh-snug);
+}
+.sys-select-trigger {
+  min-height: var(--sys-h-md);
+  padding-inline: var(--sys-s-3);
+  border: var(--sys-field-border) solid var(--sys-border);
+  border-radius: var(--sys-r-sm);
+  background: var(--sys-surface);
+  color: var(--sys-text);
+  font-size: var(--sys-fs-13);
+}
+.sys-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-s-1);
+}
+.sys-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-s-2);
+  min-height: var(--sys-h-md);
+  padding-inline: var(--sys-s-3);
+  border-radius: var(--sys-r-sm);
+  color: var(--sys-text-2);
+  font-size: var(--sys-fs-13);
+  font-weight: var(--sys-fw-medium);
+}
+.sys-nav-item[aria-current='page'] {
+  background: var(--sys-brand-soft);
+  color: var(--sys-brand);
+}
+
+/* التنبيه داخل الصفحة (Alert) — نفس عائلة .sys-* فوق: التعريف كان ناقصًا
+   فكان المكوّن بيظهر كنص عادي بلا خلفية ولا حد. الدلالات من توكنز --sys-* */
+.sys-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sys-s-3);
+  padding: var(--sys-s-4);
+  border: var(--sys-field-border) solid var(--sys-border);
+  border-radius: var(--sys-r-md);
+  background: var(--sys-surface-2);
+  color: var(--sys-text);
+  font-size: var(--sys-fs-13);
+  line-height: var(--sys-lh-snug);
+}
+.sys-alert--success {
+  background: var(--sys-success-soft);
+  border-color: var(--sys-success);
+  color: var(--sys-success-text);
+}
+.sys-alert--warning {
+  background: var(--sys-warning-soft);
+  border-color: var(--sys-warning);
+  color: var(--sys-warning-text);
+}
+.sys-alert--danger {
+  background: var(--sys-danger-soft);
+  border-color: var(--sys-danger);
+  color: var(--sys-danger-text);
+}
+.sys-alert--info {
+  background: var(--sys-info-soft);
+  border-color: var(--sys-info);
+  color: var(--sys-info-text);
+}
