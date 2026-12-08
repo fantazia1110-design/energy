@@ -41,6 +41,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { EXPV_COLORS } from '@/design/palette/screens/expenses';
 import { useExpenseCategories } from '@/lib/use-expense-categories';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 /** تسميات طرق الدفع في قاعدة البيانات */
 const paymentMethodLabels: Record<string, string> = {
@@ -430,7 +431,7 @@ render: (item: Expense) => (
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="التصنيف"
               placeholder="الكل"
@@ -495,7 +496,7 @@ render: (item: Expense) => (
              style={{ ['--bu-c' as string]: sectionColor }}>
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary="إضافة مصروف"
         primaryHref={`${base}/expenses/new`}

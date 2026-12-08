@@ -38,6 +38,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { INV_COLORS } from '@/design/palette/screens/sales';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Invoice {
   id: string;
@@ -449,7 +450,7 @@ key: 'select',
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -492,7 +493,7 @@ key: 'select',
              style={{ ['--inv-dyn-4' as string]: 'var(--ivv-c-4f46e5)', ['--inv-dyn-4' as string]: 'var(--ivv-c-4f46e5)', ['--inv-dyn-5' as string]: '0 var(--px-4) var(--px-12) -2px var(--ivv-c-4f46e5-35)' }}>
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary={t('invoices.add_new')}
         primaryHref={`${base}/invoices/new`}

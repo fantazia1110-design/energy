@@ -56,6 +56,7 @@ import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumn
 import { FORMULAS_COLORS } from '@/design/palette/screens/formulas';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 const FORMULAS_CHANGED = 'bravo:formulas-changed';
 const getServerFormulaSnapshot = () => null;
@@ -464,7 +465,7 @@ const [showFilters, setShowFilters] = useState(false);
         }
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -551,7 +552,7 @@ const [showFilters, setShowFilters] = useState(false);
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         columns={formulaColumns}
         data={filteredFormulas}

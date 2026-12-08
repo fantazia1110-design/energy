@@ -36,6 +36,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
 import { DBV_COLORS } from '@/design/palette/screens/debts';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface CustomerDebt {
   id: string;
@@ -415,9 +416,9 @@ export default function DebtsView({ sectionId }: { sectionId?: SectionId }) {
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             {filtersContent}
-          </div>
+          </FilterRow>
         }
         primary="تسجيل دفعة"
         primaryHref={`${base}/debts/collect`}

@@ -50,6 +50,7 @@ import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/E
 import { SUPV_COLORS } from '@/design/palette/screens/purchases';
 import { CardShell } from '@/design/primitives/Card';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 function splitCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -749,7 +750,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <FilterRow center>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -810,7 +811,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
             <div className="flex items-center">
               <Button variant="primary" bare className="supv-auto-1" onClick={() => { setSearchQuery(''); setStatusFilter(''); setBalanceFilter(''); setTypeFilter(''); setSortBy('name-asc'); }} style={{ ['--supv-dyn-1' as string]: sc, ['--supv-dyn-1' as string]: sc, ['--supv-dyn-2' as string]: '0 var(--px-4) var(--px-12) -2px var(--sup-slate-600-35)' }}>إعادة تعيين</Button>
             </div>
-          </div>
+          </FilterRow>
         }
         primary="إضافة مورد"
         primaryHref={`${base}/suppliers/new`}

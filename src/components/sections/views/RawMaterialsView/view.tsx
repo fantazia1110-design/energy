@@ -61,6 +61,7 @@ import { cssFontName } from '@/lib/font-stack';
 import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 import { Img } from '@/design/primitives/Image';
 import { recordOfflineThresholdConflicts } from '@/lib/offline-thresholds';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 /* أدوات الأسماء/التنسيق → RawMaterialsView.utils.ts */
 
@@ -1119,7 +1120,7 @@ render: (item: RawMaterial) => {
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <FilterRow center>
             <Select
               label="التصنيف"
               placeholder="الكل"
@@ -1190,7 +1191,7 @@ render: (item: RawMaterial) => {
                 إعادة تعيين
               </Button>
             </div>
-          </div>
+          </FilterRow>
         }
         titleActions={<ViewModeToggle mode={viewMode} onChange={setViewMode} />}
         primary={t('raw_materials.add_new')}

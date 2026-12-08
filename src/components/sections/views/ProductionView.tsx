@@ -40,6 +40,7 @@ import { PRODUCTION_COLORS } from '@/design/palette/screens/production';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface ProductionBatch {
   id: string;
@@ -586,7 +587,7 @@ render: (item: ProductionBatch) => (
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -649,7 +650,7 @@ render: (item: ProductionBatch) => (
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary={t('production.add_batch')}
         primaryHref={`${base}/production/new`}

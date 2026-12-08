@@ -44,6 +44,7 @@ import { RMCode } from '@/design/primitives/Table';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { CUS_COLORS } from '@/design/palette/screens/customers';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Customer {
   id: string;
@@ -462,7 +463,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -513,7 +514,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary={t('customers.add_new')}
         primaryOnClick={() => setShowAddModal(true)}

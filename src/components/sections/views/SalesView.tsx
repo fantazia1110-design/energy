@@ -40,6 +40,7 @@ import { useSectionList } from '@/lib/use-section-list';
 import { getLocalizedName } from '@/lib/localization';
 import { SLS_COLORS } from '@/design/palette/screens/sales';
 import { CardShell } from '@/design/primitives/Card';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Sale {
   id: string;
@@ -415,7 +416,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -471,7 +472,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
              style={{ ['--sls-dyn-1' as string]: 'var(--slv-green-600)', ['--sls-dyn-1' as string]: 'var(--slv-green-600)', ['--sls-dyn-2' as string]: '0 var(--px-4) var(--px-12) -2px var(--slv-green-600-35)' }}>
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary="عملية بيع جديدة"
         primaryHref={`${base}/sales/new`}

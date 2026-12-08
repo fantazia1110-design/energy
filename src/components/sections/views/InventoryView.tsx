@@ -39,6 +39,7 @@ import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { IV_COLORS } from '@/design/palette/screens/inventory';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface InventoryItem {
   id: string;
@@ -506,7 +507,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
         primaryHref={`${base}/inventory/add`}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="النوع"
               placeholder="الكل"
@@ -560,7 +561,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         cardClassName="card rm-table-card"
         columns={inventoryColumns}
