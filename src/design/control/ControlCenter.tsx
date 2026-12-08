@@ -58,11 +58,15 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'audit', label: 'سجل التدقيق', icon: <History size={15} aria-hidden /> },
 ];
 
+/**
+ * ألوان مؤشرات الترويسة: درجة عميقة من نفس عائلة اللون (بدل الدرجة الفاتحة)
+ * حتى يبقى النص الأبيض مقروءًا — التباين ≥ 4.5:1 بدل 2.15 على الكهرماني.
+ */
 const TONES: Record<string, [string, string]> = {
-  engines: ['var(--ct-accent)', 'var(--ct-accent-2)'],
-  settings: ['var(--ct-engine-workflow)', 'var(--ct-engine-visual)'],
-  sections: ['var(--ct-engine-table)', 'var(--ct-engine-localization)'],
-  active: ['var(--ct-engine-media)', 'var(--ct-engine-security)'],
+  engines: ['var(--p-6d28d9)', 'var(--p-a78bfa)'],
+  settings: ['var(--p-4f46e5)', 'var(--p-818cf8)'],
+  sections: ['var(--p-047857)', 'var(--p-34d399)'],
+  active: ['var(--p-b45309)', 'var(--p-fbbf24)'],
 };
 
 export default function ControlCenter() {
