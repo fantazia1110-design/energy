@@ -5,6 +5,7 @@ import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import Select from '@/design/primitives/field/Select';
 
 import SettingsCardHead from './SettingsCardHead';
 /**
@@ -55,10 +56,18 @@ export function HoverSection() {
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">سرعة الاستجابة</span>
-          <select className="input" value={currentSpeed} onChange={(e) => setSpeed(e.target.value)} aria-label="سرعة الاستجابة">
-            {currentSpeed === 'custom' && <option value="custom">مخصص ({(effects.transitionFast || '').split(' ')[0]})</option>}
-            {SPEEDS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
+          <Select
+            native
+            value={currentSpeed}
+            onChange={setSpeed}
+            ariaLabel="سرعة الاستجابة"
+            options={[
+              ...(currentSpeed === 'custom'
+                ? [{ value: 'custom', label: `مخصص (${(effects.transitionFast || '').split(' ')[0]})` }]
+                : []),
+              ...SPEEDS.map((s) => ({ value: s.id, label: s.label })),
+            ]}
+          />
         </label>
 
         <label className="flex items-center gap-3 text-sm font-bold">

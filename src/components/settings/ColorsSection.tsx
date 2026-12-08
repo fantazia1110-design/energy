@@ -5,6 +5,7 @@ import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import Select from '@/design/primitives/field/Select';
 
 import SettingsCardHead from './SettingsCardHead';
 /**
@@ -40,9 +41,13 @@ export function ColorsSection() {
       <div className="card-body space-y-4">
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">الثيم</span>
-          <select className="input" value={activeId} onChange={(e) => setActive(e.target.value)} aria-label="الثيم">
-            {themes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
+          <Select
+            native
+            value={activeId}
+            onChange={setActive}
+            ariaLabel="الثيم"
+            options={themes.map((t) => ({ value: t.id, label: t.name }))}
+          />
           <span className="text-xs font-normal">{usingServerCopy ? 'محفوظ في القاعدة' : 'محفوظ محليًا'}</span>
         </label>
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import Select from '@/design/primitives/field/Select';
 
 import SettingsCardHead from './SettingsCardHead';
 /**
@@ -44,9 +45,13 @@ export function BadgeSection() {
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">استدارة الشارة</span>
-          <select className="input" value={currentShape} onChange={(e) => setShape(e.target.value)} aria-label="استدارة الشارة">
-            {SHAPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
+          <Select
+            native
+            value={currentShape}
+            onChange={setShape}
+            ariaLabel="استدارة الشارة"
+            options={SHAPES.map((s) => ({ value: s.id, label: s.label }))}
+          />
         </label>
 
         <div className="flex flex-wrap items-center gap-3">

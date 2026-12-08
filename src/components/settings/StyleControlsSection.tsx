@@ -4,6 +4,7 @@ import { P } from '../../design/system/palette';
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import Select from '@/design/primitives/field/Select';
 import { RangeInput } from '@/design/primitives/field/ChoiceFields';
 import { applyButtonScale, saveButtonScale, type ButtonScale } from '@/lib/button-scale';
 import { applyShadowLevel, saveShadowLevel, type ShadowLevel } from '@/lib/shadow-scale';
@@ -70,15 +71,33 @@ export function StyleControlsSection() {
         </div>
         <label className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr_var(--p-rem-6)] items-center gap-3 text-sm font-bold">
           <span>عائلة الخط</span>
-          <select className="input w-full" value={c.fontFamily} onChange={(e) => set({ fontFamily: e.target.value as StyleControls['fontFamily'] })} aria-label="عائلة الخط">
-            <option value="default">Tajawal (الافتراضي)</option><option value="system">خط النظام</option><option value="tahoma">Tahoma</option>
-          </select>
+          <Select
+            native
+            className="w-full"
+            value={c.fontFamily}
+            onChange={(v) => set({ fontFamily: v as StyleControls['fontFamily'] })}
+            ariaLabel="عائلة الخط"
+            options={[
+              { value: 'default', label: 'Tajawal (الافتراضي)' },
+              { value: 'system', label: 'خط النظام' },
+              { value: 'tahoma', label: 'Tahoma' },
+            ]}
+          />
         </label>
         <label className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr_var(--p-rem-6)] items-center gap-3 text-sm font-bold">
           <span>وزن الخط</span>
-          <select className="input w-full" value={c.fontWeight} onChange={(e) => set({ fontWeight: e.target.value as StyleControls['fontWeight'] })} aria-label="وزن الخط">
-            <option value="default">افتراضي</option><option value="light">أخف</option><option value="bold">أثقل</option>
-          </select>
+          <Select
+            native
+            className="w-full"
+            value={c.fontWeight}
+            onChange={(v) => set({ fontWeight: v as StyleControls['fontWeight'] })}
+            ariaLabel="وزن الخط"
+            options={[
+              { value: 'default', label: 'افتراضي' },
+              { value: 'light', label: 'أخف' },
+              { value: 'bold', label: 'أثقل' },
+            ]}
+          />
         </label>
         <label className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr_var(--p-rem-6)] items-center gap-3 text-sm font-bold">
           <span>سُمك الحدود</span>
