@@ -1,7 +1,7 @@
 /* ============================================================
    منطق تكاليف التشغيل (دوال نقية) — مُستخرج كما هو من CostEntryTables.tsx
    ============================================================ */
-import { nonNeg, clampPct } from '../costEngine';
+import { nonNeg, clampPct } from './totals';
 import { parseLocalizedNumber } from '@/lib/utils';
 import type {
   OperatingCategory,

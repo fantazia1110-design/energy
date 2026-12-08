@@ -15,7 +15,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Factory, Package, Trash2, Building2, PlusCircle, Copy, Wallet, Tags, X, Pencil, Check, Info, Zap, PercentCircle, Coins, ClipboardList } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import { KindTotals, emptyKindTotals, mergeKinds, clampPct } from '../costEngine';
+import { type KindTotals, emptyKindTotals, mergeKinds, clampPct } from './totals';
 import { formatNumber } from '@/lib/utils';
 import type {
   OperatingCategory,

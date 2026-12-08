@@ -2,7 +2,7 @@
    أنواع تكاليف التشغيل — مُستخرجة كما هي من CostEntryTables.tsx
    ============================================================ */
 import type React from 'react';
-import type { KindTotals } from '../costEngine';
+import type { KindTotals } from './totals';
 
 export interface EntryShared {
   /** كمية الإنتاج (للوحدة) */
