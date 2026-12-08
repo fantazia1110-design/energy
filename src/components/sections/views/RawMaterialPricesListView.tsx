@@ -5,7 +5,7 @@ import StatRow from '@/design/primitives/StatRow';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, History, Layers, Package, Search, TrendingUp } from 'lucide-react';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { TextField } from '@/design/primitives/Field';

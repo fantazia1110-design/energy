@@ -24,7 +24,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatDate, formatDigits } from '@/lib/utils';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import Select from '@/design/primitives/field/Select';

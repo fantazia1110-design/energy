@@ -8,7 +8,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { FormFooter } from '@/design/primitives/Card';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';

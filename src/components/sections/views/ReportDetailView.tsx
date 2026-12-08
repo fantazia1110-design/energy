@@ -16,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { StatCard as StatCard } from '@/design/primitives/Card';
-import { StaticReportTable } from '@/components/templates/TablePresets';
+import { StaticReportTable } from '@/design/table/TablePresets';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import Stable from '@/design/primitives/StableSpan';

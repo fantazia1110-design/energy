@@ -41,7 +41,7 @@ import Select from '@/design/primitives/field/Select';
 import { Field as Field } from '@/design/primitives/field/Field';
 import FieldIcon from '@/design/primitives/field/FieldIcon';
 import { FormCard as FormCard } from '@/design/primitives/Card';
-import { TransactionTable, FinancialTable } from '@/components/templates/TablePresets';
+import { TransactionTable, FinancialTable } from '@/design/table/TablePresets';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import MeasureField from '@/design/primitives/field/MeasureField';
 import NumberField from '@/design/primitives/field/NumberField';

@@ -28,7 +28,7 @@ import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import DateTimePicker from '@/design/primitives/field/DateTimePicker';
-import { StaticReportTable } from '@/components/templates/TablePresets';
+import { StaticReportTable } from '@/design/table/TablePresets';
 import { Button } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { RPV_COLORS } from '@/design/palette/screens/reports';

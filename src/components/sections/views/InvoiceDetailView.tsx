@@ -3,7 +3,7 @@ import { ButtonLink } from '@/design/primitives/Button';
 import StatRow from '@/design/primitives/StatRow';
 
 import React, { useEffect, useState } from 'react';
-import { StaticReportTable } from '@/components/templates/TablePresets';
+import { StaticReportTable } from '@/design/table/TablePresets';
 import {
   ArrowRight,
   Building2,

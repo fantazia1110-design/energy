@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatDate, formatDigits } from '@/lib/utils';
 import { DetailPageTemplate } from '@/components/templates/PageArchetypes';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import Modal from '@/design/primitives/overlay/Modal';

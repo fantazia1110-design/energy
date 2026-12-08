@@ -30,7 +30,7 @@ import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Bu
 import Select from '@/design/primitives/field/Select';
 import { Field as Field } from '@/design/primitives/field/Field';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
-import { InventoryTable } from '@/components/templates/TablePresets';
+import { InventoryTable } from '@/design/table/TablePresets';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { DataTable, TR, TD } from '@/design/primitives/Table';
