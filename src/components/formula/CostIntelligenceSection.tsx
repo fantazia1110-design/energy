@@ -25,6 +25,7 @@ export interface CostIntelligenceProps {
 
 function CostIntelligenceSection({
   raw,
+  baseUnavailable = false,
   pieces,
   onOperating,
   onOperatingDetails,
@@ -33,6 +34,8 @@ function CostIntelligenceSection({
   headerActions,
   guide,
 }: CostIntelligenceProps & {
+  /** تكلفة الخامات غير متاحة (سطر غير صالح) ⇒ لا أساس للأساسات النسبية */
+  baseUnavailable?: boolean;
   onOperating?: (t: OperatingTotals) => void;
   onOperatingDetails?: (d: OperatingDetail[]) => void;
   initialRows?: OperatingCostRow[] | null;
@@ -58,6 +61,7 @@ function CostIntelligenceSection({
 
       <OperatingCostsTable
         base={base}
+        baseUnavailable={baseUnavailable}
         pieces={Math.max(0, pieces || 0)}
         onTotals={handleOperating}
         onDetails={onOperatingDetails}

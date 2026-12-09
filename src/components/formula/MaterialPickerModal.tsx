@@ -9,7 +9,8 @@ import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import Stable from '@/design/primitives/StableSpan';
-import { formatCurrency, toBaseFactor } from '@/lib/utils';
+import { formatCurrency, resolveUnit } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/palette/screens/formulas';
 import { round2 } from '@/lib/round';
@@ -353,7 +354,14 @@ export function MaterialPickerModal({
             const sel = multiSel[m.id];
             const isSel = !!sel;
             const qtyNum = parseFloat(sel?.qty || '') || 0;
-            const costPreview = round2(qtyNum * (toBaseFactor(sel?.unit || m.unit) || 1) * m.price);
+            /* معاينة التكلفة من الوحدة الحالية — وحدة غير معروفة ⇒ لا رقم، لا صفر */
+            const unitRes = resolveUnit(sel?.unit || m.unit || '');
+            const previewLine = resolveMaterialLine({
+              quantity: qtyNum,
+              price: m.price,
+              factor: unitRes.known ? unitRes.factor : null,
+            });
+            const costPreview = previewLine.valid ? round2(previewLine.cost ?? 0) : null;
             return (
               <div key={m.id} onClick={() => toggle(m)} title={m.name}
               className={`group/mrow relative p-3 dsr-control border-2 transition-all duration-[var(--ds-t-0p3)] ${isAdded ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_var(--p-px-8)_var(--p-px-16)_-4px_color-mix(in_srgb,var(--mp-main,var(--mpm-violet-600))_45%,transparent)]'}`}
@@ -402,7 +410,9 @@ export function MaterialPickerModal({
                       />
                     </div>
                     <span className="text-xs font-black whitespace-nowrap px-2.5 py-2 dsr-chip mpa-auto-22"  style={{ ['--mpa-dyn-11' as string]: 'var(--mpm-white)', ['--mpa-dyn-14' as string]: `linear-gradient(145deg, ${A.light}, ${A.main})`, ['--mpa-dyn-38' as string]: `0 var(--px-4) var(--px-12) -4px color-mix(in srgb, ${A.main} 65%, transparent), inset 0 var(--px-1) 0 var(--mpm-white-40)` }}>
-                      = <Stable><MoneyAmount plain value={costPreview} accent={A.main} /></Stable>
+                      = {costPreview === null
+                        ? <span title={`الوحدة «${sel?.unit || m.unit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                        : <Stable><MoneyAmount plain value={costPreview} accent={A.main} /></Stable>}
                     </span>
                   </div>
                 )}

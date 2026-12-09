@@ -205,12 +205,12 @@ ok('التغيير اليدوي لا يحسب عند عدم الصلاحية', /
 const pricingSrc = fs.readFileSync(PRICING, 'utf8');
 ok('PCS_DASH معرّفة في مكوّن التسعير', /const PCS_DASH =/.test(pricingSrc));
 ok('ResBar تستقبل pcsInvalid', /pcsInvalid: boolean;/.test(pricingSrc));
-ok('RightBar تُقنّع تكلفة القطعة', /costPiece[\s\S]{0,20}pv\(|pv\(<MoneyAmount plain value=\{T\.costPiece\}/.test(pricingSrc));
+ok('RightBar تُقنّع تكلفة القطعة', /costPiece[\s\S]{0,20}(?:pv|mv)\(|(?:pv|mv)\(<MoneyAmount plain value=\{T\.costPiece\}/.test(pricingSrc));
 ok('قيمة المبيعات تُقنّع أيضًا', /قيمة المبيعات[\s\S]{0,80}pv\(/.test(pricingSrc));
 ok('الرسالة «إدخال يدوي مطلوب» موجودة', /إدخال يدوي مطلوب/.test(pricingSrc));
 ok('الحقل يبقى قابلًا للكتابة اليدوية', /onChange=\{onPieces\}/.test(pricingSrc));
-ok('onMetrics تُصفَّر عند عدم الصلاحية', /pcsInvalid\s*\? \{ costPiece: 0/.test(pricingSrc));
-ok('اقتراحات الهامش لا تُبنى على قطع مخمَّن', /pcsInvalid \? \[\] :/.test(pricingSrc));
+ok('onMetrics تُصفَّر عند عدم الصلاحية', /(?:pcsInvalid|financialInvalid)\s*\? \{ costPiece: 0/.test(pricingSrc));
+ok('اقتراحات الهامش لا تُبنى على قطع مخمَّن', /(?:pcsInvalid|financialInvalid) \? \[\] :/.test(pricingSrc));
 
 /* ── 6) `onMetrics`: عدم الصلاحية تُنقل صراحةً (available=false) ولا تُقرأ كأصفار ── */
 const draftsSrc = fs.readFileSync(DRAFTS, 'utf8');
@@ -228,9 +228,9 @@ ok('التصدير يستبدل أرقام القطع بـ«—»', /metricCell/
 ok('المقارنة تحترم العلم', /s\.metricsAvailable \? numText\(v\) : '—'/.test(draftsSrc));
 ok('سجل المسودات لا يعرض أصفارًا كأرباح', /const mOk = s\.metricsAvailable !== false;/.test(draftsViewSrc));
 ok('شارة الربح تتحول إلى «غير متاح»', /غير متاح/.test(draftsViewSrc));
-ok('البريزنتيشن يُقنّع أرقام القطع', /pp\(pcsInvalid/.test(presSrc));
+ok('البريزنتيشن يُقنّع أرقام القطع', /pp\((?:pcsInvalid|invalid)/.test(presSrc));
 ok('البريزنتيشن يستلم العلم', /pcsInvalid=\{pcsInvalid\}/.test(pricingSrc));
-ok('تصدير البريزنتيشن يعكس التقنيع', /pp\(pcsInvalid, Math\.abs\(netV\)\)/.test(presSrc));
+ok('تصدير البريزنتيشن يعكس التقنيع', /pp\((?:pcsInvalid|invalid), Math\.abs\(netV\)\)/.test(presSrc));
 ok('تحذير التصدير يطلب إدخالًا يدويًا', /إدخال يدوي مطلوب قبل الاعتماد/.test(presSrc));
 
 /* ── 7) انتقال الحالة: invalid ⇒ manual بلا فرض تلقائي ── */

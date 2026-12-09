@@ -23,7 +23,8 @@ import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { QualityBadge } from '@/components/formula/quality';
 import Modal from '@/design/primitives/overlay/Modal';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { formatNumber, formatWeight, normalizePercentages, parseLocalizedNumber, toBaseFactor } from '@/lib/utils';
+import { formatNumber, formatWeight, normalizePercentages, parseLocalizedNumber, resolveUnit, toBaseFactor } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import {
   DEFAULT_UNITS as SETTINGS_DEFAULT_UNITS,
   initUnits,
@@ -34,12 +35,14 @@ import {
 } from '@/lib/measurement-units';
 import { MethodChips } from '@/components/formula/MethodStepsCard';
 
-// الكمية مخزنة بوحدة القياس الخاصة بالمادة (جم/كجم/مل…)؛ نحولها دائمًا للجرام للتوحيد.
-const ingGrams = (ing: { quantity?: number; materialUnit?: string }) =>
-  (ing.quantity || 0) * ((toBaseFactor(ing.materialUnit || UNIT_G) || 1) * 1000);
-// تكلفة المكوّن من سعر الكيلو وكميته بالجرام (تُحسب دائمًا، وليست مخزّنة)
-const ingCostOf = (ing: { quantity?: number; materialUnit?: string; price?: number }) =>
-  (ingGrams(ing) / 1000) * (ing.price || 0);
+/* معامل الوحدة: الوحدات المعروفة فقط — لا معامل افتراضي 1 لوحدة مجهولة أو فارغة */
+const unitFactorOf = (unit?: string): number | null => {
+  const res = resolveUnit(unit ?? '');
+  return res.known ? res.factor : null;
+};
+/** سطر الخامة محسوبًا من الكمية والسعر والوحدة الحالية — غير صالح ⇒ قيم null لا أصفار */
+const ingLine = (ing: { quantity?: number; materialUnit?: string; price?: number }) =>
+  resolveMaterialLine({ quantity: ing.quantity, price: ing.price, factor: unitFactorOf(ing.materialUnit) });
 // قائمة الوحدات (وزن/حجم) من إعدادات البرنامج نفسها — نفس الترتيب والمعاملات
 const DEFAULT_CALC_UNITS: MeasurementUnit[] = SETTINGS_DEFAULT_UNITS.filter(
   (u) => u.category === 'weight' || u.category === 'volume',
@@ -188,6 +191,8 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
   // (نفس المنطق المستخدم في شاشة التعديل لضمان التناسق بين العرض والتعديل).
   // يُستدعى بلا شرط (قبل أي return مبكر) التزامًا بقواعد الهوكس.
   const smartTotal = React.useMemo(() => {
+    /* تحويل عرضي فقط (النص المرئي) — الوحدات هنا تأتي من إعدادات الوحدات،
+       والقيم المالية لا تُشتق منه؛ تكلفة الخامات تُحسب من ingLine بوحداتها. */
     const gramsPer = (u?: string) => (toBaseFactor(u || UNIT_G) || 1) * 1000;
     const ings = formula?.ingredients ?? [];
     if (ings.length === 0) return { value: '0', num: 0, unit: formula?.batchUnit || firstUnit, grams: 0 };
@@ -201,7 +206,7 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
     for (const [u, c] of Object.entries(unitCounts)) {
       if (c > maxCount) { maxCount = c; dominantUnit = u; }
     }
-    const grams = ings.reduce((s, i) => s + ingGrams(i), 0);
+    const grams = ings.reduce((s, i) => s + (ingLine(i).grams ?? 0), 0);
     const num = round2(grams / gramsPer(dominantUnit));
     return { value: formatNumber(num), num, unit: dominantUnit, grams };
   }, [formula, firstUnit]);
@@ -210,12 +215,13 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
   // الطلبية المحفوظة) — بلا تأثيرات ولا تهيئة مؤجلة.
   const derivedSeed = React.useMemo(() => {
     if (!formula) return { grams: 0, text: '0' };
-    const tw = formula.ingredients.reduce((s, i) => s + ingGrams(i), 0);
+    const tw = formula.ingredients.reduce((s, i) => s + (ingLine(i).grams ?? 0), 0);
     let seed = tw;
     const oq = parseLocalizedNumber(formula.orderQuantity || '');
-    if (Number.isFinite(oq) && oq > 0) {
-      const factor = toBaseFactor(formula.orderUnit || firstUnit) || 1;
-      seed = oq * factor * 1000;
+    /* كمية الطلبية المحفوظة تُستخدم فقط لو وحدتها معروفة — وحدة مجهولة لا تُقدَّر بمعامل 1 */
+    const oqUnit = resolveUnit(formula.orderUnit || firstUnit || '');
+    if (Number.isFinite(oq) && oq > 0 && oqUnit.known) {
+      seed = oq * (oqUnit.factor as number) * 1000;
     }
     const dom = smartTotal.unit;
     const gramsPer = (u?: string) => (toBaseFactor(u || UNIT_G) || 1) * 1000;
@@ -303,10 +309,17 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
   const secLight = activeSection ? activeSection.colorLight : col.cl;
   // لون التركيبة: يُشتق أولاً من categoryColor (نفس بطاقات التركيبات)، ثم من القسم، ثم من الفئة.
   const formulaColor = CATCLASS_HEX[formula.categoryColor] || secColor;
-  const quantityList = formula.ingredients.map((i) => ingGrams(i));
+  /* سطر واحد لكل مكوّن — الكمية/الوزن/التكلفة كلها مشتقة من الوحدة الحالية */
+  const ingredientLines = formula.ingredients.map(ingLine);
+  const invalidIngredients = formula.ingredients
+    .map((ing, i) => ({ ing, line: ingredientLines[i] }))
+    .filter((x) => !x.line.valid)
+    .map((x) => `${x.ing.materialName} (${x.ing.materialUnit || 'بدون وحدة'})`);
+  const materialsValid = invalidIngredients.length === 0;
+  const quantityList = ingredientLines.map((l) => l.grams ?? 0);
   const pctList = formula.ingredients.map((i) => i.percentage || 0);
   const totalPercentage = pctList.reduce((s, p) => s + p, 0);
-  const rawCost = formula.ingredients.reduce((s, i) => s + ingCostOf(i), 0);
+  const rawCost = ingredientLines.reduce((s, l) => s + (l.cost ?? 0), 0);
   const totalWeight = quantityList.reduce((s, q) => s + q, 0);
   // وحدة العرض الحالية: يختارها المستخدم من القائمة المنسدلة، وإلا الوحدة الذكية (الأكثر استخداماً)
   const effUnit = calcUnitOverride || smartTotal.unit;  // جرام لكل وحدة من وحدة العرض الحالية — يُستخدم لتحويل الحاسبة بين الوحدة والجرام
@@ -504,8 +517,8 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
           </div>
           <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-[var(--ds-t-0p3)] hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
             <div className="flex flex-wrap items-center justify-between gap-2 w-full fd-auto-44" >
-              <span className="calc-badge fd-auto-40" >الحجم الأصلي: {calcDisplay(round2(totalWeight / gpuSel))} {effUnit} — التكلفة الأصلية: <Stable><MoneyAmount plain value={rawCost} /></Stable></span>
-              <span className="calc-badge fd-auto-40" >للطلبية الحالية: {calcDisplay(round2(effTarget / gpuSel))} {effUnit} ≈ <Stable><MoneyAmount plain value={scaledRawCost} /></Stable></span>
+              <span className="calc-badge fd-auto-40" >الحجم الأصلي: {materialsValid ? calcDisplay(round2(totalWeight / gpuSel)) : '—'} {effUnit} — التكلفة الأصلية: <Stable>{materialsValid ? <MoneyAmount plain value={rawCost} /> : '—'}</Stable></span>
+              <span className="calc-badge fd-auto-40" >للطلبية الحالية: {materialsValid ? calcDisplay(round2(effTarget / gpuSel)) : '—'} {effUnit} ≈ <Stable>{materialsValid ? <MoneyAmount plain value={scaledRawCost} /> : '—'}</Stable></span>
             </div>
           </div>
         </div>
@@ -523,6 +536,14 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               <span className="form-card-count"><CountText value={formula.ingredients.length} /> مكون</span>
             }
           >
+              {!materialsValid && (
+                <div className="mb-3 flex" role="status">
+                  <span className="calc-badge" title="صحّح وحدة السطر — الكمية والسعر محفوظين">
+                    <AlertTriangle size={14} strokeWidth={2.6} />
+                    تكلفة الخامات غير متاحة — سطور بوحدة غير معروفة: {invalidIngredients.join(' · ')}. الأرقام المعتمدة عليها «—» لحد ما تتصحّح وحدة السطر.
+                  </span>
+                </div>
+              )}
               <IngTableHeader variant="view" />
               {formula.ingredients.map((ing, i) => (
                 <IngViewRow
@@ -530,10 +551,14 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                   idx={i}
                   name={ing.materialName}
                   unitText={unitSymbol(ing.materialUnit) || formula.batchUnit}
-                  qtyText={formatWeight(ingGrams(ing) * scale)}
+                  qtyText={ingredientLines[i].valid ? formatWeight((ingredientLines[i].grams ?? 0) * scale) : '—'}
                   pctText={`${formatNumber(pctList[i], 2)}%`}
                   priceNode={<MoneyAmount plain value={ing.price ?? 0} />}
-                  costNode={<MoneyAmount plain value={ingCostOf(ing) * scale} />}
+                  costNode={
+                    ingredientLines[i].valid
+                      ? <MoneyAmount plain value={(ingredientLines[i].cost ?? 0) * scale} />
+                      : <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                  }
                 />
               ))}
               <div className="mt-4">
@@ -542,9 +567,9 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                 <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(formula.ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-violet-600)" cl="var(--fd-violet-400)" />
-                <IngSummaryCard label="الكمية الكلية" value={formatQty(effTargetUnit, effUnit)} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-blue-600)" cl="var(--fd-blue-400)" />
+                <IngSummaryCard label="الكمية الكلية" value={materialsValid ? formatQty(effTargetUnit, effUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-blue-600)" cl="var(--fd-blue-400)" />
                 <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-emerald-600)" cl="var(--fd-emerald-400)" />
-                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={<MoneyAmount plain value={scaledRawCost} />} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
+                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={materialsValid ? <MoneyAmount plain value={scaledRawCost} /> : '—'} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
                 </div>
               </div>
           </FormCard>
@@ -628,7 +653,8 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                                   <span className="bravo-badge inline-flex items-center gap-1 fd-auto-20" >🌡 <Stable>{formatNumber(step.temperature)}</Stable>°</span>
                                 )}
                                 {linked.map((ing) => {
-                                  const liveQty = (ingGrams(ing) * scale) / ((toBaseFactor(ing.materialUnit || UNIT_G) || 1) * 1000);
+                                  const liveLine = ingLine(ing);
+                                  const liveQty = liveLine.valid ? (liveLine.grams ?? 0) * scale / 1000 : null;
                                   return (
                                     <span
                                       key={ing.id}
@@ -639,7 +665,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                                       <FlaskConical size={13} />
                                       {ing.materialName}
                                       <span className="dsr-pill px-2 py-0.5 text-xs font-black text-[color:var(--sys-surface)] fd-auto-22" >
-                                        {formatNumber(liveQty, 2)} {ing.materialUnit || formula.batchUnit} آ· {formatNumber(Number.isFinite(pctOf(ing.id)) ? pctOf(ing.id) : ing.percentage, 1)}%
+                                        {liveQty === null ? '—' : formatNumber(liveQty, 2)} {ing.materialUnit || formula.batchUnit} آ· {formatNumber(Number.isFinite(pctOf(ing.id)) ? pctOf(ing.id) : ing.percentage, 1)}%
                                       </span>
                                     </span>
                                   );

@@ -4,7 +4,8 @@
     تبقى في الملف الأصلي لأنها ضمن ميزانية الأنماط القديمة في eslint)
    ============================================================ */
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
-import { toBaseFactor } from '@/lib/utils';
+import { resolveUnit } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import type { FormulaIngredient } from '@/lib/formula-store';
 import { round2, round4 } from '@/lib/round';
 
@@ -15,6 +16,21 @@ export function hexToRgb(hex: string) {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
+/** معامل الوحدة الأساسي — الوحدات المعروفة فقط، وnull للمجهولة أو الفارغة (لا افتراضي 1) */
+export function unitFactorOf(unit?: string): number | null {
+  const res = resolveUnit(unit ?? '');
+  return res.known ? res.factor : null;
+}
+
+/** جرامات الوحدة الواحدة — null يعني وحدة غير معروفة: لا تحويل ولا رقم مخترع */
+export function gramsPerUnitOf(unit?: string): number | null {
+  const f = unitFactorOf(unit);
+  return f === null ? null : f * 1000;
+}
+
+/** جرامات الوحدة الواحدة **للعرض فقط** — لا يُستخدم في أي مسار مالي أو تخزين */
+export const gramsPerUnit = (unit?: string) => gramsPerUnitOf(unit) ?? 1000;
+
 // توحيد المكونات لوضع التجربة: الوزن بالجرام والسعر للكيلو
 export function normalizeToTrial(ing: FormulaIngredient): FormulaIngredient {
   const qty = ing.quantity || 0;
@@ -22,14 +38,18 @@ export function normalizeToTrial(ing: FormulaIngredient): FormulaIngredient {
   if ((ing.materialUnit || '') === UNIT_G) {
     return { ...ing, materialUnit: UNIT_G, priceUnit: UNIT_KG, price };
   }
-  const factor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
+  const factor = unitFactorOf(ing.materialUnit);
+  /* وحدة غير معروفة أو فارغة: السطر يبقى كما هو — لا تحويل صامت بمعامل 1 */
+  if (factor === null) return ing;
   const grams = qty > 0 ? Math.round(qty * factor * 1000 * 100) / 100 : 0;
   const perKg = factor > 0 ? Math.round((price / factor) * 100) / 100 : price;
   return { ...ing, quantity: grams, materialUnit: UNIT_G, price: perKg, priceUnit: UNIT_KG };
 }
 
-// الكمية تُختزن بالجرام دائمًا، والعرض يتحول حسب وحدة القياس المختارة من الأعلى
-export const gramsPerUnit = (unit?: string) => (toBaseFactor(unit || UNIT_G) || 1) * 1000;
+/** تكلفة سطر خامة من الكمية والوحدة والسعر الحاليين — null عند سطر غير صالح */
+export function ingredientLineCost(quantityInUnit: number, unit: string | undefined, pricePerKg: number) {
+  return resolveMaterialLine({ quantity: quantityInUnit, price: pricePerKg, factor: unitFactorOf(unit) });
+}
 
 // تنظيف سطر «طريقة العمل» من تكرار العنوان (طريقة العمل — طريقة العمل — …)
 export function cleanMethodLine(line: string): string {

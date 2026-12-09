@@ -48,9 +48,12 @@ import {
 import {
   cleanMethodLine,
   gramsPerUnit,
+  gramsPerUnitOf,
   hexToRgb,
   normalizeToTrial,
+  unitFactorOf,
 } from './model';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { round2, round4 } from '@/lib/round';
 import { FormProgress, FormActionBar } from '@/design/system/FormPage';
 import { Field } from '@/design/primitives/field/Field';
@@ -346,12 +349,19 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     setIngredients((prev) => {
       const have = new Set(prev.map((i) => i.materialId));
       const fresh: FormulaIngredient[] = [];
+      const skipped: string[] = [];
       for (const s of sels) {
         const mat = materials.find((m) => m.id === s.matId);
         if (!mat || have.has(mat.id)) continue;
         const unit = s.unit || mat.unit || UNIT_KG;
         const qty = parseFloat(s.qty) || 0;
-        const grams = round4(qty * gramsPerUnit(unit));
+        const gpu = gramsPerUnitOf(unit);
+        /* وحدة غير معروفة: لا تحويل بمعامل 1 ولا تكلفة مخترعة — السطر لا يُضاف */
+        if (gpu === null) {
+          skipped.push(`${mat.name} (${unit || 'بدون وحدة'})`);
+          continue;
+        }
+        const grams = round4(qty * gpu);
         fresh.push({
           id: nuid('ing'),
           materialId: mat.id,
@@ -365,6 +375,9 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         });
         have.add(mat.id);
       }
+      if (skipped.length) {
+        toast.warning('وحدة غير معروفة', `لم تُضف: ${skipped.join(' · ')} — الوحدة غير مسجّلة في إعدادات الوحدات.`);
+      }
       return [...prev, ...fresh];
     });
     setShowPicker(false);
@@ -374,8 +387,14 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     const qty = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => {
       const target = prev.find((i) => i.id === id);
-      const unit = (target?.materialUnit || UNIT_G);
-      const grams = round4(qty * gramsPerUnit(unit));
+      const unit = target?.materialUnit;
+      const gpu = gramsPerUnitOf(unit);
+      /* وحدة السطر غير معروفة: لا نكتب كمية بمعامل مخترع — العدد المدخل يبقى في الحقل */
+      if (gpu === null) {
+        if (qty !== 0) toast.warning('وحدة غير معروفة', `وحدة السطر «${unit || 'بدون وحدة'}» غير مسجّلة — اختر وحدة معروفة الأول.`);
+        return prev;
+      }
+      const grams = round4(qty * gpu);
       const updated = prev.map((ing) => {
         if (ing.id !== id) return ing;
         return { ...ing, quantity: grams, cost: round2((grams / 1000) * (ing.price ?? 0)) };
@@ -386,7 +405,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, percentage: round4(p) };
       });
     });
-  }, []);
+  }, [toast]);
 
   const setTrialPrice = useCallback((id: string, value: string) => {
     const price = value === '' ? 0 : parseFloat(value) || 0;
@@ -400,7 +419,14 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
 
   const setTrialPct = useCallback((id: string, value: string) => {
     const p = value === '' ? 0 : parseFloat(value) || 0;
-    const batchGrams = (parseFloat(batchSize) || 0) > 0 ? (parseFloat(batchSize) || 0) * gramsPerUnit(batchUnit) : trialTotalG;
+    const sizeNum = parseFloat(batchSize) || 0;
+    const batchGpu = gramsPerUnitOf(batchUnit);
+    /* وحدة الطلبية غير معروفة ⇒ لا كمية تُشتق من نسبة */
+    if (sizeNum > 0 && batchGpu === null) {
+      toast.warning('وحدة غير معروفة', `وحدة الطلبية «${batchUnit || 'بدون وحدة'}» غير مسجّلة — النسبة لا تتحول لكمية.`);
+      return;
+    }
+    const batchGrams = sizeNum > 0 ? sizeNum * (batchGpu as number) : trialTotalG;
     setIngredients((prev) =>
       prev.map((ing) => {
         if (ing.id !== id) return ing;
@@ -408,16 +434,26 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, quantity: grams, percentage: round4(p), cost: round2((grams / 1000) * (ing.price ?? 0)) };
       })
     );
-  }, [batchSize, batchUnit, trialTotalG]);
+  }, [batchSize, batchUnit, trialTotalG, toast]);
 
   const setTrialUnit = useCallback((id: string, unit: string) => {
     setIngredients((prev) => {
       const updated = prev.map((ing) => {
         if (ing.id !== id || !unit) return ing;
-        const oldFactor = gramsPerUnit(ing.materialUnit || UNIT_G);
-        const newFactor = gramsPerUnit(unit);
+        const newFactor = gramsPerUnitOf(unit);
+        const oldFactor = gramsPerUnitOf(ing.materialUnit);
+        /* وحدة جديدة غير معروفة: لا تغيير على السطر */
+        if (newFactor === null) {
+          toast.warning('وحدة غير معروفة', `الوحدة «${unit}» غير مسجّلة — السطر زي ما هو.`);
+          return ing;
+        }
+        /* الوحدة القديمة غير معروفة: نغيّر الوحدة فقط ولا نخترع تحويلًا — الكمية تبقى كما هي */
+        if (oldFactor === null) {
+          return { ...ing, materialUnit: unit };
+        }
         const grams = round4(((ing.quantity || 0) / oldFactor) * newFactor);
-        return { ...ing, materialUnit: unit, quantity: grams, cost: round2((grams / 1000) * (ing.price ?? 0)) };
+        const line = resolveMaterialLine({ quantity: grams / newFactor, price: ing.price ?? 0, factor: newFactor });
+        return { ...ing, materialUnit: unit, quantity: grams, cost: line.valid ? round2(line.cost ?? 0) : ing.cost };
       });
       const totalG = updated.reduce((s, i) => s + (i.quantity || 0), 0);
       return updated.map((ing) => {
@@ -425,7 +461,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, percentage: round4(p) };
       });
     });
-  }, []);
+  }, [toast]);
 
   const copyIngredient = useCallback((id: string) => {
     const src = ingredients.find((i) => i.id === id);
@@ -467,16 +503,31 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
       toast.warning('بيانات ناقصة', `أكمل: ${missing.join('، ')}`);
       return;
     }
-    const totalBatch = round2(trialTotalG / gramsPerUnit(batchUnit));
+    const batchGpu = gramsPerUnitOf(batchUnit);
+    /* لا حفظ بمعامل مخترع: وحدة الطلبية أو أي سطر غير معروفة ⇒ نوقف ونسمّي السبب */
+    const badUnits = ingredients
+      .filter((ing) => gramsPerUnitOf(ing.materialUnit || batchUnit) === null)
+      .map((ing) => `${ing.materialName} (${ing.materialUnit || batchUnit || 'بدون وحدة'})`);
+    if (batchGpu === null || badUnits.length) {
+      toast.error(
+        'وحدة غير معروفة',
+        `${badUnits.length ? `سطور: ${badUnits.join(' · ')}` : `وحدة الطلبية «${batchUnit}»`} — صحّح الوحدة قبل الحفظ.`,
+      );
+      return;
+    }
+    const totalBatch = round2(trialTotalG / batchGpu);
     const ingredientsToSave: FormulaIngredient[] = ingredients.map((ing, idx) => {
       const unit = ing.materialUnit || batchUnit || UNIT_G;
+      const gpu = gramsPerUnitOf(unit) ?? batchGpu;
+      const quantity = round2((ing.quantity || 0) / gpu);
+      const line = resolveMaterialLine({ quantity, price: ing.price ?? 0, factor: unitFactorOf(unit) });
       return {
         ...ing,
-        quantity: round2((ing.quantity || 0) / gramsPerUnit(unit)),
+        quantity,
         materialUnit: unit,
         priceUnit: UNIT_KG,
         percentage: pctMode === 'auto' ? livePct[idx] : (ing.percentage || 0),
-        cost: round2(((ing.quantity || 0) / 1000) * (ing.price ?? 0)),
+        cost: line.valid ? round2(line.cost ?? 0) : round2(((ing.quantity || 0) / 1000) * (ing.price ?? 0)),
       };
     });
     const payload = {
@@ -954,12 +1005,18 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                         materialValue={rowMatId}
                         unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
                         unitValue={ing.materialUnit || batchUnit}
-                        qtyText={String(round4((ing.quantity || 0) / gramsPerUnit(ing.materialUnit || batchUnit)))}
+                        qtyText={gramsPerUnitOf(ing.materialUnit || batchUnit) === null
+                          ? '—'
+                          : String(round4((ing.quantity || 0) / (gramsPerUnitOf(ing.materialUnit || batchUnit) as number)))}
                         pctText={String(round4(rowPct))}
                         pctDisplay={`${formatNumber(rowPct, 2)}%`}
                         pctEditable={pctMode === 'manual'}
                         priceText={String(ing.price ?? 0)}
-                        costText={<MoneyAmount plain value={round2((ing.quantity || 0) / 1000 * (ing.price ?? 0))} />}
+                        costText={
+                          gramsPerUnitOf(ing.materialUnit) === null
+                            ? <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                            : <MoneyAmount plain value={round2((ing.quantity || 0) / 1000 * (ing.price ?? 0))} />
+                        }
                         onPick={(v) => pickMaterial(ing.id, v)}
                         onUnit={(v) => setTrialUnit(ing.id, v)}
                         onWeight={(v) => setTrialWeight(ing.id, v)}

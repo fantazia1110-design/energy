@@ -140,6 +140,7 @@ const OperatingBox = memo(function OperatingBox({
   row,
   share,
   base,
+  baseUnavailable = false,
   pieces,
   total,
   meta,
@@ -160,6 +161,8 @@ const OperatingBox = memo(function OperatingBox({
   row: OperatingCostRow;
   share: number;
   base: number;
+  /** الأساس (تكلفة الخامات) غير متاح — بنود النسبة تُعرض «—» لا صفرًا */
+  baseUnavailable?: boolean;
   pieces: number;
   total: number;
   meta: OperCatMeta;
@@ -328,7 +331,7 @@ const OperatingBox = memo(function OperatingBox({
           </span>
         </div>
         {row.mode === 'percent' && (
-          <span className="op-label-note" suppressHydrationWarning>الأساس <MoneyAmount plain value={base} /></span>
+          <span className="op-label-note" suppressHydrationWarning>الأساس {baseUnavailable ? '—' : <MoneyAmount plain value={base} />}</span>
         )}
         {row.mode === 'perPiece' && (
           <span className="op-label-note" suppressHydrationWarning>عدد القطع {formatNumber(pieces, 0)}</span>
@@ -359,7 +362,9 @@ const OperatingBox = memo(function OperatingBox({
           )}
         </div>
         <p className="si-cost-entry-17 op-share" suppressHydrationWarning >
-          {row.mode === 'percent'
+          {baseUnavailable && row.mode === 'percent'
+            ? <>—</>
+            : row.mode === 'percent'
             ? <>تُعادل <MoneyAmount plain value={share} /> — {formatNumber(clampPct(toNum(row.value)), 1)}% من الأساس</>
             : row.mode === 'perPiece'
               ? <>للطلبية <MoneyAmount plain value={share} /> (<MoneyAmount plain value={share / pieces} /> للقطعة × {formatNumber(pieces, 0)})</>
@@ -733,6 +738,7 @@ const CategoryForm = memo(function CategoryForm({
 
 export const OperatingCostsTable = memo(function OperatingCostsTable({
   base,
+  baseUnavailable = false,
   pieces,
   onTotals,
   onDetails,
@@ -741,6 +747,8 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
   guide,
 }: {
   base: number;
+  /** تكلفة الخامات غير متاحة ⇒ الأساس مجهول: بنود النسبة تُعرض «—» */
+  baseUnavailable?: boolean;
   pieces: number;
   onTotals: (t: OperatingTotals) => void;
   onDetails?: (d: OperatingDetail[]) => void;
@@ -1086,6 +1094,7 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
             row={row}
             share={share}
             base={base}
+            baseUnavailable={baseUnavailable}
             pieces={pieces}
             total={totals.total}
             meta={metaMap[row.category] ?? DEFAULT_CATEGORIES[0]}

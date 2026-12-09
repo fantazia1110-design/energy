@@ -4,8 +4,8 @@ import { UNIT_KG } from '@/lib/unit-defaults';
 import React from 'react';
 import { formatMoneyLean } from '@/lib/display-format';
 import { MODULE_COLORS } from '@/config/sections';
-import { toBaseFactor, calculateQuantityFromPercentage, validatePercentageSum } from '@/lib/utils';
-import { CostingError, lineAmount } from '@/domain/costing/amounts';
+import { calculateQuantityFromPercentage, resolveUnit, validatePercentageSum } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import type { Formula } from '@/lib/formula-store';
 import type { PricingSnapshot } from '@/lib/pricing-drafts';
 import type { LabStepId } from '@/components/formula/LabWizard';
@@ -21,14 +21,6 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
     g: parseInt(h.slice(2, 4), 16),
     b: parseInt(h.slice(4, 6), 16),
   };
-}
-
-export function ingGrams(ing: { quantity?: number; materialUnit?: string }) {
-  return (ing.quantity || 0) * ((toBaseFactor(ing.materialUnit || UNIT_KG) || 1) * 1000);
-}
-
-export function ingCostOf(ing: { quantity?: number; materialUnit?: string; price?: number }) {
-  return (ingGrams(ing) / 1000) * (ing.price || 0);
 }
 
 export function fmtCost(n: number) {
@@ -87,22 +79,25 @@ export function shade(hex: string, pct: number): string {
 /**
  * التكلفة الحية المتوقعة لتركيبة جاهزة — خامات بالأسعار الحالية، نفس رقم جدول المكونات.
  *
- * مقياس عرض للقراءة فقط: لو وصلت بيانات غير صالحة (سعر/كمية سالبة) لا نكسر القائمة
- * ولا نحسب رقمًا مضلّلًا — القيمة تُرفض وتُمنع من الإدخال، وهنا نرجّع صفرًا للعرض.
+ * عرض للقراءة فقط: أي سطر بوحدة غير معروفة أو كمية/سعر غير صالح يرجّع null
+ * (فتُعرض «—») بدل رقم جزئي أو صفر يوهم بأن التكلفة كاملة.
  */
-export function previewLiveCost(f: Formula, materials: RawMaterial[]): number {
+export function previewLiveCost(f: Formula, materials: RawMaterial[]): number | null {
   const size = parseFloat(f.baseBatchSize) || 0;
-  if (size <= 0) return 0;
+  if (size <= 0) return null;
   let raw = 0;
-  try {
-    for (const ing of (f.ingredients || []).filter((x) => x.materialName)) {
-      const material = materials.find((m) => m.name === ing.materialName);
-      const price = ing.price && ing.price > 0 ? ing.price : material?.price || 0;
-      raw += lineAmount(calculateQuantityFromPercentage(size, ing.percentage || 0), price);
-    }
-  } catch (error) {
-    if (error instanceof CostingError) return 0;
-    throw error;
+  for (const ing of (f.ingredients || []).filter((x) => x.materialName)) {
+    const material = materials.find((m) => m.name === ing.materialName);
+    const price = ing.price && ing.price > 0 ? ing.price : material?.price ?? 0;
+    const unitRes = resolveUnit(ing.materialUnit ?? '');
+    const factor = unitRes.known ? unitRes.factor : null;
+    const line = resolveMaterialLine({
+      quantity: calculateQuantityFromPercentage(size, ing.percentage || 0) / (factor ?? NaN),
+      price,
+      factor,
+    });
+    if (!line.valid) return null;
+    raw += line.cost ?? 0;
   }
   return round2(raw);
 }

@@ -59,6 +59,7 @@ import Modal from '@/design/primitives/overlay/Modal';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import { QualityBadge } from '@/components/formula/quality';
 import { lineAmount } from '@/domain/costing/amounts';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { BlockRenderer } from '@/design/blocks';
 import { MaterialPickerModal, type MaterialSelection } from '@/components/formula/MaterialPickerModal';
 import { CountText, MoneyAmount } from '@/design/primitives/Text';
@@ -88,7 +89,7 @@ import { useAllUnits } from '@/lib/units';
 import { round2, round4 } from '@/lib/round';
 import { marginPct } from '@/domain/costing/margins';
 import { roundMoney } from '@/domain/costing/rounding';
-import { hexToRgb, ingGrams, ingCostOf, WarnStat, statusLabel, shade, previewLiveCost, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
+import { hexToRgb, previewLiveCost as liveCostOf, WarnStat, statusLabel, shade, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
@@ -312,13 +313,23 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     setPendingOpRows(rows);
     setCostsSkipped(!!s.costsSkipped);
     setCurrentStep(resolveSnapshotStep(s));
+    /* أرقام مخزنة قديمة: تُعرض فقط لو كانت كل سطور المسودة بوحدات معروفة —
+       أي سطر غير صالح يجعل التكلفة المخزنة غير معتمدة (available=false) */
+    const restoredInvalid = ((s.ingredients || []) as unknown as Ingredient[]).some((ing) => {
+      const res = resolveUnit(ing.materialUnit ?? '');
+      return !resolveMaterialLine({
+        quantity: ing.quantity,
+        price: ing.materialPrice,
+        factor: res.known ? res.factor : null,
+      }).valid;
+    });
     setMetrics({
       costPiece: Number(s.costPiece) || 0,
       totalCost: Number(s.totalCost) || 0,
       netProfit: Number(s.netProfit) || 0,
       netPct: Number(s.netPct) || 0,
       roe: Number(s.roe) || 0,
-      available: s.metricsAvailable !== false,
+      available: s.metricsAvailable !== false && !restoredInvalid,
     });
   }, [primaryUnitSymbol]);
 
@@ -414,15 +425,38 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const totalPercentage = ingredients.reduce((sum, ing) => sum + ing.percentage, 0);
   const percentageValidation = validatePercentageSum(ingredients.map((i) => i.percentage));
 
-  // حساب تكلفة المواد الخام
-  const rawMaterialsCost = ingredients.reduce((sum, ing) => sum + ing.cost, 0);
+  /* ── سطور الخامات: الكمية + الوحدة + السعر الحالي هي المصدر ──
+     التكلفة تُشتق من الوحدة الحالية (`resolveUnit`) لا من `ing.cost` المخزّنة،
+     وسطر بوحدة مجهولة/تالفة يصبح **غير صالح** ولا يحمل أرقامًا. */
+  const ingredientLines = ingredients.map((ing) => {
+    const unitRes = resolveUnit(ing.materialUnit);
+    const line = resolveMaterialLine({
+      quantity: ing.quantity,
+      price: ing.materialPrice,
+      factor: unitRes.known ? unitRes.factor : null,
+    });
+    return { id: ing.id, name: ing.materialName || 'مادة', unit: ing.materialUnit, unitRes, line };
+  });
+  const invalidIngredientLines = ingredientLines.filter((l) => !l.line.valid);
+  const materialsValid = invalidIngredientLines.length === 0;
+  /** سبب تعطّل تكلفة الخامات — يُعرض في شاشة التسعير باسم الخامة ووحدتها */
+  const materialsIssue = materialsValid
+    ? null
+    : invalidIngredientLines.map((l) => `${l.name} (${l.unit || 'بدون وحدة'})`);
+
+  // تكلفة المواد الخام (تُحسب فقط عندما تكون كل السطور صالحة)
+  const rawMaterialsCost = materialsValid
+    ? ingredients.reduce((sum, ing, i) => sum + (ingredientLines[i].line.cost ?? 0), 0)
+    : 0;
 
   // عدد القطع/العبوات المنتجة من الطلبية
   const N = Math.max(0, packages) || 0;
 
   // تكلفة المنتج الواحد = إجمالي الطلبية ÷ عدد القطع
   // حسابات الطلبية والنتائج النهائية (منقولة من التركيبة)
-  const batchKg = ingredients.reduce((s, ing) => s + ((ing.quantity || 0) * toBaseFactor(ing.materialUnit || UNIT_KG)), 0);
+  const batchKg = materialsValid
+    ? ingredients.reduce((s, ing, i) => s + (ingredientLines[i].line.kg ?? 0), 0)
+    : 0;
   const costPerKg = batchKg > 0 ? rawMaterialsCost / batchKg : 0;
   const productKg = (parseFloat(productWeight) || 0) / 1000;
   const materialCostUnit = round2(costPerKg * productKg);
@@ -479,16 +513,6 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, []);
   const orderProductKg = round2(productKg * pcsOrder);
-  const orderRows = ingredients.map((ing) => {
-    const qKg = (ing.quantity || 0) * toBaseFactor(ing.materialUnit || UNIT_KG);
-    const price = qKg > 0 ? ing.cost / qKg : ing.materialPrice;
-    const kg = batchKg > 0 ? round2((qKg / batchKg) * orderProductKg) : 0;
-    const cost = round2(kg * price);
-    const pct = batchKg > 0 ? (qKg / batchKg) * 100 : (ing.percentage || 0);
-    return { id: ing.id, name: ing.materialName, price: round2(price), pct, kg, cost };
-  });
-  const orderRowsTotalKg = round2(orderRows.reduce((s, r) => s + r.kg, 0));
-  const orderRowsTotalCost = round2(orderRows.reduce((s, r) => s + r.cost, 0));
   const orderCost = round2(productUnitCost * pcsOrder);
   const salesValue = round2(sellPriceNum * pcsOrder);
   const profitOrder = round2(salesValue - orderCost);
@@ -551,12 +575,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     );
   }, [pcsIssue, productWeightUnitRes, batchUnitRes, effectiveProductWeightUnit, effectiveBatchUnit, toast]);
 
-  /* وزن الطلبية لأغراض نسبة الخامات — **مسار الخامات خارج نطاق هذه الوحدة**
-     ويبقى كما هو حرفيًا (سيُعالج في الوحدة التالية). */
-  const orderWeightGramsForMaterialPct = Math.max(
-    0,
-    (Number(batchSize) || 0) * (toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1) * 1000,
-  );
+  /* وزن الطلبية لأغراض نسبة الخامات — بوحدة طلبية معروفة فقط:
+     وحدة مجهولة/تالفة ⇒ 0، فتبقى النسبة المخزنة بدل رقم مخترع بمعامل 1. */
+  const orderWeightGramsForMaterialPct = (() => {
+    const res = resolveUnit(effectiveBatchUnit ?? '');
+    if (!res.known) return 0;
+    return Math.max(0, (Number(batchSize) || 0) * (res.factor as number) * 1000);
+  })();
 
   // تغيير وزن القطعة: لو العدد تلقائي بيتحسب تاني على طول
   const handleProductWeightChange = useCallback(
@@ -570,6 +595,12 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     [autoPieces, pcsUnitsValid, orderWeightGrams, productWeightUnitRes],
   );
 
+  /* معامل الوحدة الحالي، أو `null` لو كانت مجهولة/تالفة — بلا أي افتراضي */
+  const unitFactorOf = useCallback((unit: string): number | null => {
+    const res = resolveUnit(unit);
+    return res.known ? res.factor : null;
+  }, []);
+
   // تغيير حجم الطلبية وإعادة حساب الكميات
   const applyBatchSize = useCallback((newSize: number) => {
     if (!(newSize > 0)) { setBatchSize(0); return; }
@@ -580,13 +611,17 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         return prev;
       }
       return prev.map((ing) => {
-        const quantity = calculateQuantityFromPercentage(newSize, ing.percentage);
-        const cost = lineAmount(quantity, ing.materialPrice);
-        return { ...ing, quantity, cost };
+        /* الكمية ووحدتها يتزامنان: نكتب الكمية بوحدة المادة لا بالكيلوجرام */
+        const factor = unitFactorOf(ing.materialUnit);
+        if (factor === null) return ing; // سطر بوحدة غير صالحة: لا كتابة ولا تصفير
+        const kg = calculateQuantityFromPercentage(newSize, ing.percentage);
+        const line = resolveMaterialLine({ quantity: kg / factor, price: ing.materialPrice, factor });
+        if (!line.valid) return ing;
+        return { ...ing, quantity: kg / factor, cost: round2(line.cost ?? 0) };
       });
     });
     setBatchSize(newSize);
-  }, [toast]);
+  }, [toast, unitFactorOf]);
 
   // كتابة عدد القطع يدوياً: تتحول للوضع اليدوي وتحدّث حجم الطلبية
   const handlePcsChange = useCallback(
@@ -618,18 +653,19 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     setProductPcs(String(autoPiecesCount));
   }
 
-  const pricingMaterials: PricingMaterial[] = ingredients.map((ing) => {
-    const qKg = (ing.quantity || 0) * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-    const price = qKg > 0 ? (ing.cost || 0) / qKg : ing.materialPrice || 0;
-    const grams = qKg * 1000;
-    const pct = orderWeightGramsForMaterialPct > 0 ? (grams / orderWeightGramsForMaterialPct) * 100 : ing.percentage || 0;
+  const pricingMaterials: PricingMaterial[] = ingredientLines.map(({ id, name, line }, i) => {
+    const grams = line.grams ?? 0;
+    const pct = materialsValid && orderWeightGramsForMaterialPct > 0
+      ? (grams / orderWeightGramsForMaterialPct) * 100
+      : ingredients[i].percentage || 0;
     return {
-      id: ing.id,
-      name: ing.materialName || 'مادة',
+      id,
+      name,
       grams: round2(grams),
       pct,
-      pricePerKg: round2(price),
-      cost: round2(ing.cost || qKg * price),
+      pricePerKg: round2(line.pricePerKg ?? 0),
+      cost: round2(line.cost ?? 0),
+      valid: line.valid,
     };
   });
   // تأكيد إضافة الخامات المحددة من القالب المشترك بكمياتها ووحداتها دفعة واحدة
@@ -642,9 +678,12 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (!material) continue;
       const unit = s.unit || material.unit;
       const qty = parseFloat(s.qty) || 0;
-      const factor = toBaseFactor(unit) || 1;
-      const kg = qty * factor;
-      const percentage = batchSize > 0 ? (kg / batchSize) * 100 : 0;
+      const factor = unitFactorOf(unit);
+      const line = resolveMaterialLine({ quantity: qty, price: material.price, factor });
+      const percentage = line.valid && batchSize > 0 ? ((line.kg ?? 0) / batchSize) * 100 : 0;
+      if (!line.valid) {
+        toast.warning('وحدة غير معروفة', `الوحدة «${unit || 'بدون وحدة'}» غير مسجّلة — السطر «${material.name}» لن يُحسب في التكلفة حتى تصحّحها.`);
+      }
       fresh.push({
         id: `ing-${++ingredientSeq}`,
         materialId: material.id,
@@ -653,7 +692,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         materialPrice: material.price,
         percentage: round4(percentage),
         quantity: round4(qty),
-        cost: round2(kg * material.price),
+        cost: line.valid ? round2(line.cost ?? 0) : 0,
         available: material.available,
         notes: '',
       });
@@ -709,7 +748,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
               id: `ing-${++ingredientSeq}`,
               materialId: ing.materialId || `src-${idx}`,
               materialName: ing.materialName,
-              materialUnit: ing.materialUnit || primaryUnitSymbol || UNIT_KG,
+              /* لا وحدة افتراضية لسطر بلا وحدة: السطر يُعلَّم غير صالح بدل حساب رقم مخترع */
+              materialUnit: ing.materialUnit || '',
               materialPrice: price,
               percentage: ing.percentage || 0,
               quantity: ing.quantity || 0,
@@ -800,7 +840,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (ing.id !== ingId) return ing;
       const unit = m ? m.unit : ing.materialUnit;
       const price = m ? m.price : ing.materialPrice;
-      const kg = (ing.quantity || 0) * (toBaseFactor(unit) || 1);
+      const line = resolveMaterialLine({ quantity: ing.quantity, price, factor: unitFactorOf(unit) });
       return {
         ...ing,
         materialId: m ? m.id : ing.materialId,
@@ -808,56 +848,66 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         materialUnit: unit,
         materialPrice: price,
         available: m ? m.available : ing.available,
-        cost: round2(kg * price),
+        cost: line.valid ? round2(line.cost ?? 0) : ing.cost,
       };
     }));
-  }, [rawMaterials]);
+  }, [rawMaterials, unitFactorOf]);
 
   // تعديل الوزن (بوحدة المادة) → إعادة حساب النسبة والتكلفة
   const setLabWeight = useCallback((id: string, value: string) => {
     const qty = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const kg = qty * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-      const percentage = batchSize > 0 ? (kg / batchSize) * 100 : 0;
-      return { ...ing, quantity: round4(qty), percentage: round4(percentage), cost: round2(kg * ing.materialPrice) };
+      const factor = unitFactorOf(ing.materialUnit);
+      const line = resolveMaterialLine({ quantity: qty, price: ing.materialPrice, factor });
+      /* وحدة غير صالحة: نحفظ الكمية كما كتبها المستخدم فقط ولا نخترع نسبة أو تكلفة */
+      if (!line.valid) return { ...ing, quantity: round4(qty) };
+      const percentage = batchSize > 0 ? ((line.kg ?? 0) / batchSize) * 100 : 0;
+      return { ...ing, quantity: round4(qty), percentage: round4(percentage), cost: round2(line.cost ?? 0) };
     }));
-  }, [batchSize]);
+  }, [batchSize, unitFactorOf]);
 
   // تعديل النسبة % → إعادة حساب الوزن والتكلفة
   const setLabPct = useCallback((id: string, value: string) => {
     const p = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
+      const factor = unitFactorOf(ing.materialUnit);
+      /* وحدة غير صالحة: تُحفظ النسبة وحدها، ولا تُشتق كمية ولا تكلفة */
+      if (factor === null) return { ...ing, percentage: round4(p) };
       const kg = (batchSize * p) / 100;
-      const factor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
-      const quantity = factor > 0 ? kg / factor : kg;
-      return { ...ing, percentage: round4(p), quantity: round4(quantity), cost: round2(kg * ing.materialPrice) };
+      const line = resolveMaterialLine({ quantity: kg / factor, price: ing.materialPrice, factor });
+      if (!line.valid) return { ...ing, percentage: round4(p) };
+      return { ...ing, percentage: round4(p), quantity: round4(kg / factor), cost: round2(line.cost ?? 0) };
     }));
-  }, [batchSize]);
+  }, [batchSize, unitFactorOf]);
 
   // تعديل السعر → إعادة حساب التكلفة
   const setLabPrice = useCallback((id: string, value: string) => {
     const price = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const kg = (ing.quantity || 0) * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-      return { ...ing, materialPrice: price, cost: round2(kg * price) };
+      const line = resolveMaterialLine({ quantity: ing.quantity, price, factor: unitFactorOf(ing.materialUnit) });
+      if (!line.valid) return { ...ing, materialPrice: price };
+      return { ...ing, materialPrice: price, cost: round2(line.cost ?? 0) };
     }));
-  }, []);
+  }, [unitFactorOf]);
 
   // تغيير وحدة المادة مع الحفاظ على نفس الوزن الفعلي
   const setLabUnit = useCallback((id: string, unit: string) => {
     if (!unit) return;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const oldFactor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
-      const newFactor = toBaseFactor(unit) || 1;
-      const quantity = oldFactor > 0 ? round4(((ing.quantity || 0) * oldFactor) / newFactor) : ing.quantity;
-      const kg = (quantity || 0) * newFactor;
-      return { ...ing, materialUnit: unit, quantity, cost: round2(kg * ing.materialPrice) };
+      const oldFactor = unitFactorOf(ing.materialUnit);
+      const newFactor = unitFactorOf(unit);
+      /* أي طرف غير صالح: تُغيَّر الوحدة فقط، ولا تُخترع كمية ولا تكلفة */
+      if (oldFactor === null || newFactor === null) return { ...ing, materialUnit: unit };
+      const quantity = ((ing.quantity || 0) * oldFactor) / newFactor;
+      const line = resolveMaterialLine({ quantity, price: ing.materialPrice, factor: newFactor });
+      if (!line.valid) return { ...ing, materialUnit: unit };
+      return { ...ing, materialUnit: unit, quantity: round4(quantity), cost: round2(line.cost ?? 0) };
     }));
-  }, []);
+  }, [unitFactorOf]);
 
   // تكرار الصف
   const copyLabIngredient = useCallback((id: string) => {
@@ -903,7 +953,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       quality: formulaQuality,
       qualityColor,
       ingredientsCount: ingredients.length,
-      estimatedCost: String(round2(rawMaterialsCost)),
+      /* لا تُخزَّن تكلفة تقديرية ما دام سطر خامة غير صالح */
+      estimatedCost: materialsValid ? String(round2(rawMaterialsCost)) : '',
       expectedPrice: sellPrice || undefined,
       productWeight: productWeight || undefined,
       orderQuantity: productPcs || undefined,
@@ -1033,10 +1084,10 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       `حجم الطلبية: ${formatNumber(batchSize)} ${batchUnit || primaryUnitSymbol || UNIT_KG}`,
       `وزن القطعة: ${productWeight || '—'} ${productWeightUnit}`,
       `عدد القطع: ${productPcs || '—'}`,
-      `تكلفة القطعة: ${formatCurrency(productUnitCost)}`,
+      `تكلفة القطعة: ${materialsValid ? formatCurrency(productUnitCost) : '—'}`,
       `سعر البيع: ${sellPrice ? formatCurrency(sellPriceNum) : '—'}`,
-      `إجمالي المبيعات: ${formatCurrency(salesValue)}`,
-      `صافي الربح: ${formatCurrency(profitOrder)} (${formatNumber(marginPctValue, 2)}%)`,
+      `إجمالي المبيعات: ${materialsValid ? formatCurrency(salesValue) : '—'}`,
+      `صافي الربح: ${materialsValid ? `${formatCurrency(profitOrder)} (${formatNumber(marginPctValue, 2)}%)` : '—'}`,
     ];
     const text = lines.join('\n');
     try {
@@ -1570,7 +1621,11 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                         pctDisplay={`${formatNumber(ing.percentage || 0, 2)}%`}
                         pctEditable
                         priceText={String(ing.materialPrice ?? 0)}
-                        costText={<MoneyAmount plain value={round2(ing.cost || 0)} />}
+                        costText={
+                          ingredientLines[i].line.valid
+                            ? <MoneyAmount plain value={round2(ingredientLines[i].line.cost ?? 0)} />
+                            : <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                        }
                         stockIssue={ing.available < (ing.quantity || 0)}
                         onPick={(v) => pickLabMaterial(ing.id, v)}
                         onUnit={(v) => setLabUnit(ing.id, v)}
@@ -1590,7 +1645,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                       <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.violet600} cl={FORMULA_LAB_COLORS.violet400} />
                       <IngSummaryCard label="الكمية الكلية" value={batchSize ? formatQty(batchSize, batchUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.blue600} cl={FORMULA_LAB_COLORS.blue400} />
                       <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald600 : FORMULA_LAB_COLORS.red600} cl={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald400 : FORMULA_LAB_COLORS.red400} />
-                      <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={<MoneyAmount plain value={rawMaterialsCost} />} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
+                      <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={materialsValid ? <MoneyAmount plain value={rawMaterialsCost} /> : '—'} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
                     </div>
                     {!percentageValidation.valid && ingredients.length > 0 && (
                       <>
@@ -1651,6 +1706,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           {({ actions: stepActions, guide: stepGuide }) => (
           <CostIntelligenceSection
             raw={rawMaterialsCost}
+            baseUnavailable={!materialsValid}
             batchSize={Number(batchSize) || 0}
             batchUnit={batchUnit}
             ingCount={ingredients.length}
@@ -1690,6 +1746,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
             pieces={autoPieces && !pcsAvailable ? '' : productPcs}
             pcsIssue={pcsIssue}
+            materialsIssue={materialsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
@@ -1760,6 +1817,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
             pieces={autoPieces && !pcsAvailable ? '' : productPcs}
             pcsIssue={pcsIssue}
+            materialsIssue={materialsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
@@ -1925,7 +1983,12 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                           </div>
                           <div className="si-formula-lab-56">
                             <p className="si-formula-lab-57">التكلفة التقديرية</p>
-                            <p className="si-formula-lab-58">≈ <MoneyAmount plain value={previewLiveCost(f, rawMaterials)} /></p>
+                            <p className="si-formula-lab-58">≈ {(() => {
+                              const cost = liveCostOf(f, rawMaterials);
+                              return cost === null
+                                ? <span title="تكلفة غير متاحة — سطر خامة بوحدة غير معروفة">—</span>
+                                : <MoneyAmount plain value={cost} />;
+                            })()}</p>
                           </div>
                         </span>
                           <div

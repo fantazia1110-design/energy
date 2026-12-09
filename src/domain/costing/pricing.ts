@@ -31,6 +31,10 @@ export type PricingMaterialLite = {
   pct: number;
   pricePerKg: number;
   cost: number;
+  /** `false` = سطر مادة غير صالح (وحدة مجهولة/سعر أو كمية تالفة).
+   *  وجود سطر واحد غير صالح ⇒ تكلفة الخامات والإجماليات **غير متاحة**،
+   *  ولا يُبنى إجمالي جزئي يبدو كاملًا. */
+  valid?: boolean;
 };
 
 export type PricingOpLite = {
@@ -65,11 +69,19 @@ export function computePricingTotals({ materials, opRows, pieces, sellPrice, uni
   const unitWeightValid = Number.isFinite(unitGrams) && unitGrams > 0;
   const f = unitWeightValid ? unitGrams : 0;
 
-  const matTotal = roundMoney(materials.reduce((s, m) => s + m.cost, 0));
+  /* ── صلاحية سطور الخامات ──
+     سطر واحد غير صالح (أو تكلفته غير منتهية) يكفي لاعتبار تكلفة الخامات غير متاحة.
+     لا تصفير صامت: `materialsValid=false` هي الحقيقة، والأرقام أدناه لا تُعرض. */
+  const invalidMaterials = materials
+    .filter((m) => m.valid === false || !Number.isFinite(m.cost) || m.cost < 0)
+    .map((m) => m.name);
+  const materialsValid = invalidMaterials.length === 0;
+
+  const matTotal = materialsValid ? roundMoney(materials.reduce((s, m) => s + m.cost, 0)) : 0;
   const opTotal = roundMoney(opRows.reduce((s, d) => s + d.amount, 0));
   const grand = roundMoney(matTotal + opTotal);
 
-  const grams = materials.reduce((s, m) => s + m.grams, 0);
+  const grams = materialsValid ? materials.reduce((s, m) => s + m.grams, 0) : 0;
   const weightInUnit = unitWeightValid ? grams / f : 0;
 
   const costPiece = pcs > 0 ? roundMoney(grand / pcs) : 0;
@@ -119,6 +131,10 @@ export function computePricingTotals({ materials, opRows, pieces, sellPrice, uni
     /** هل وحدة الوزن معروفة وصالحة؟ (false ⇒ الوزن المعروض 0 لا رقم مضلل) */
     unitWeightValid,
     /* material side */
+    /** هل كل سطور الخامات صالحة؟ (false ⇒ تكلفة الخامات والإجماليات غير متاحة) */
+    materialsValid,
+    /** أسماء السطور غير الصالحة — تُعرض للمستخدم لتحديد السبب */
+    invalidMaterials,
     matTotal,
     matPerPiece,
     grams,

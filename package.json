@@ -112,7 +112,8 @@
     "pricing:golden": "node scripts/tests/pricing-golden.mjs",
     "export:prepare": "node scripts/static-export-prepare.mjs",
     "pricing:unit-weight": "node scripts/tests/pricing-unit-weight.mjs",
-    "pricing:unit-pcs": "node scripts/tests/pricing-unit-pcs.mjs"
+    "pricing:unit-pcs": "node scripts/tests/pricing-unit-pcs.mjs",
+    "pricing:material-units": "node scripts/tests/pricing-material-units.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
