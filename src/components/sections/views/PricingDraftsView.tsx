@@ -187,7 +187,9 @@ function Bit({ icon, label, value, titleValue }: { icon: React.ReactNode; label:
 
 /** كل بيانات اللقطة — صورة + كل الأرقام + نسبة الربح */
 function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
-  const down = s.netProfit < 0;
+  /* أرقام القطع غير متاحة (وحدة مجهولة) ⇒ «—» بدل صفر يُقرأ كربح حقيقي */
+  const mOk = s.metricsAvailable !== false;
+  const down = mOk && s.netProfit < 0;
   const thumb = s.formulaImage || img || '';
   return (
     <div className="si-pdv-1">
@@ -197,10 +199,10 @@ function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
         ) : (
           <span className="si-pdv-4">{s.formulaEmoji || '🧴'}</span>
         )}
-        <span className={`pd-profit${down ? ' is-loss' : ''}`}>
-          <span className="pd-profit-label">{down ? 'خسارة' : 'ربح'}</span>
-          <span className="pd-profit-val"><MoneyAmount plain value={s.netProfit} /></span>
-          <span className="pd-profit-pct">({smartNum(s.netPct)}%)</span>
+        <span className={`pd-profit${down ? ' is-loss' : ''}`} title={mOk ? undefined : 'عدد القطع غير متاح — أرقام التسعير غير محسوبة'}>
+          <span className="pd-profit-label">{mOk ? (down ? 'خسارة' : 'ربح') : 'غير متاح'}</span>
+          <span className="pd-profit-val">{mOk ? <MoneyAmount plain value={s.netProfit} /> : '—'}</span>
+          <span className="pd-profit-pct">({mOk ? `${smartNum(s.netPct)}%` : '—'})</span>
         </span>
         {s.formulaQuality ? <QualityBadge id={s.formulaQuality} /> : null}
         {s.formulaStatus && <StatusBadge status={s.formulaStatus} />}
@@ -211,10 +213,10 @@ function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
         <Bit icon={<Layers size={12} />} label="وزن القطعة" value={withUnit(s.productWeight, s.productWeightUnit || 'جم')} />
         <Bit icon={<Boxes size={12} />} label="القطع" value={s.productPcs ? smartNum(Number(s.productPcs)) : '—'} />
         <Bit icon={<Coins size={12} />} label="سعر البيع" value={Number(s.sellPrice) > 0 ? <MoneyAmount plain value={Number(s.sellPrice)} /> : '—'} titleValue={smartMoney(Number(s.sellPrice))} />
-        <Bit icon={<Tag size={12} />} label="تكلفة القطعة" value={s.costPiece > 0 ? <MoneyAmount plain value={s.costPiece} /> : '—'} titleValue={smartMoney(s.costPiece)} />
+        <Bit icon={<Tag size={12} />} label="تكلفة القطعة" value={mOk && s.costPiece > 0 ? <MoneyAmount plain value={s.costPiece} /> : '—'} titleValue={mOk ? smartMoney(s.costPiece) : undefined} />
         <Bit icon={<Banknote size={12} />} label="إجمالي التكلفة" value={s.totalCost > 0 ? <MoneyAmount plain value={s.totalCost} /> : '—'} titleValue={smartMoney(s.totalCost)} />
-        <Bit icon={<Percent size={12} />} label="من المبيعات" value={`${smartNum(s.netPct)}%`} />
-        <Bit icon={<TrendingUp size={12} />} label="من التكلفة" value={`${smartNum(s.roe)}%`} />
+        <Bit icon={<Percent size={12} />} label="من المبيعات" value={mOk ? `${smartNum(s.netPct)}%` : '—'} />
+        <Bit icon={<TrendingUp size={12} />} label="من التكلفة" value={mOk ? `${smartNum(s.roe)}%` : '—'} />
         <Bit icon={<Clock size={12} />} label="الهالك" value={`${smartNum(s.wastagePercent)}%`} />
         <Bit icon={<Sparkles size={12} />} label="مواد" value={smartNum(s.ingredients.length)} />
         <Bit icon={<Archive size={12} />} label="بنود تشغيل" value={smartNum(s.operatingRows.length)} />

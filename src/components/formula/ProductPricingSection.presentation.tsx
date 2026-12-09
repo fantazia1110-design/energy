@@ -63,6 +63,12 @@ const PresArt = memo(function PresArt({ kind }: { kind: string }) {
 });
 
 
+/* «—» لكل رقم معتمد على عدد القطع عندما تكون وحدته غير صالحة —
+   يُطبَّق على بيانات الخطوات والتصدير معًا حتى لا يُطبع رقم مخمَّن. */
+const DASH = '—';
+const pp = (invalid: boolean, v: number) => (invalid ? DASH : cur(v));
+const ppPct = (invalid: boolean, v: number) => (invalid ? DASH : fmtPct(v));
+
 const dlBlob = (blob: Blob, name: string) => {
   downloadBlob([blob], name, blob.type, { revokeDelayMs: 1500 });
 };
@@ -76,6 +82,7 @@ const Presentation = memo(function Presentation({
   unitLabel,
   formulaMeta,
   exportToken = 0,
+  pcsInvalid = false,
   onClose,
 }: {
   T: PricingTotals;
@@ -86,10 +93,13 @@ const Presentation = memo(function Presentation({
   unitLabel: string;
   formulaMeta?: FormulaPricingMeta;
   exportToken?: number;
+  /** عدد القطع غير متاح (وحدة مجهولة) ⇒ كل رقم معتمد عليه «—» في العرض وفي التصدير */
+  pcsInvalid?: boolean;
   onClose: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
+
 
   const opByCat = useMemo(() => {
     const out: { label: string; amount: number; count: number; kind: string }[] = [];
@@ -143,30 +153,32 @@ const Presentation = memo(function Presentation({
     r.push({
       label: 'الخامات',
       detail: `${fmtW(materials.length)} مادة · ${weightText}`,
-      piece: cur(T.pcs > 0 ? T.matTotal / T.pcs : 0),
+      piece: pp(pcsInvalid, T.pcs > 0 ? T.matTotal / T.pcs : 0),
       order: cur(T.matTotal),
       pct: fmtPct(matShare),
     });
     r.push({
       label: 'تكاليف التشغيل',
       detail: `${fmtW(opRows.length)} بنود · ${fmtW(opByCat.length)} فئات`,
-      piece: cur(T.pcs > 0 ? opV / T.pcs : 0),
+      piece: pp(pcsInvalid, T.pcs > 0 ? opV / T.pcs : 0),
       order: cur(opV),
       pct: fmtPct(opShare),
     });
-    r.push({ label: 'التكلفة الإجمالية', detail: 'الخامات + التشغيل', piece: cur(pieceV), order: cur(totalV), pct: '100%' });
-    r.push({ label: 'سعر البيع', detail: hasSell ? 'السعر الحالي للقطعة' : 'لم يُحدد بعد', piece: hasSell ? cur(T.sell) : '—', order: hasSell ? cur(T.sales) : '—', pct: '—' });
+    r.push({ label: 'التكلفة الإجمالية', detail: 'الخامات + التشغيل', piece: pp(pcsInvalid, pieceV), order: cur(totalV), pct: '100%' });
+    r.push({ label: 'سعر البيع', detail: hasSell ? 'السعر الحالي للقطعة' : 'لم يُحدد بعد', piece: hasSell ? cur(T.sell) : '—', order: hasSell ? pp(pcsInvalid, T.sales) : '—', pct: '—' });
     r.push({
       label: pending ? 'النتيجة' : down ? 'صافي الخسارة' : 'صافي الربح',
       detail: pending
         ? 'حدّد سعر البيع الأول'
-        : `${fmtPct(Math.abs(netPctV))} من المبيعات · ${fmtPct(Math.abs(roeV))} من التكلفة`,
-      piece: pending ? '—' : cur(T.pcs > 0 ? netV / T.pcs : 0),
-      order: pending ? '—' : cur(Math.abs(netV)),
-      pct: pending ? '—' : fmtPct(Math.abs(netPctV)),
+        : pcsInvalid
+          ? 'أرقام القطع غير متاحة — إدخال يدوي مطلوب'
+          : `${fmtPct(Math.abs(netPctV))} من المبيعات · ${fmtPct(Math.abs(roeV))} من التكلفة`,
+      piece: pending ? '—' : pp(pcsInvalid, T.pcs > 0 ? netV / T.pcs : 0),
+      order: pending ? '—' : pp(pcsInvalid, Math.abs(netV)),
+      pct: pending ? '—' : ppPct(pcsInvalid, Math.abs(netPctV)),
     });
     return r;
-  }, [materials.length, weightText, T.pcs, T.matTotal, T.sales, T.sell, opV, pieceV, totalV, netV, netPctV, roeV, down, pending, hasSell, opRows.length, opByCat.length, matShare, opShare]);
+  }, [materials.length, weightText, T.pcs, T.matTotal, T.sales, T.sell, opV, pieceV, totalV, netV, netPctV, roeV, down, pending, hasSell, opRows.length, opByCat.length, matShare, opShare, pcsInvalid]);
 
 
   /* الخطوات الخمس — نفس الترتيب على الشاشة وفي PNG/PDF/Excel.
@@ -179,7 +191,7 @@ const Presentation = memo(function Presentation({
       cards: [
         { l: 'عدد المواد', v: fmtW(materials.length) + ' مادة' },
         { l: 'وزن الطلبية', v: weightText },
-        { l: 'للقطعة', v: cur(T.pcs > 0 ? T.matTotal / T.pcs : 0) },
+        { l: 'للقطعة', v: pp(pcsInvalid, T.pcs > 0 ? T.matTotal / T.pcs : 0) },
         { l: 'من التكلفة', v: fmtPct(matShare) },
       ],
       notes: ['تكلفة الخامة = وزنها بالكيلوجرام × سعر الكيلو.'],
@@ -191,7 +203,7 @@ const Presentation = memo(function Presentation({
       cards: [
         { l: 'عدد البنود', v: fmtW(opRows.length) + ' بند' },
         { l: 'عدد الفئات', v: fmtW(opByCat.length) + ' فئة' },
-        { l: 'للقطعة', v: cur(T.pcs > 0 ? opV / T.pcs : 0) },
+        { l: 'للقطعة', v: pp(pcsInvalid, T.pcs > 0 ? opV / T.pcs : 0) },
         { l: 'من التكلفة', v: fmtPct(opShare) },
       ],
       notes: opByCat.length ? opByCat.map((x) => `${x.label}: ${cur(x.amount)}`) : ['مفيش بنود تشغيل عليها مبالغ دلوقتي.'],
@@ -203,8 +215,8 @@ const Presentation = memo(function Presentation({
       cards: [
         { l: 'الخامات', v: cur(T.matTotal) },
         { l: 'التشغيل', v: cur(opV) },
-        { l: 'تكلفة القطعة', v: cur(pieceV) },
-        { l: 'وزن القطعة', v: fmtW(pieceWeight) + ' ' + unitLabel },
+        { l: 'تكلفة القطعة', v: pp(pcsInvalid, pieceV) },
+        { l: 'وزن القطعة', v: pcsInvalid ? DASH : fmtW(pieceWeight) + ' ' + unitLabel },
       ],
       notes: ['إجمالي التكلفة = الخامات + التشغيل — الرقم ده هو أساس التعادل والربح.'],
     },
@@ -213,22 +225,22 @@ const Presentation = memo(function Presentation({
       label: hasSell ? 'سعر البيع الحالي للقطعة' : 'سعر البيع لسه ما اتحددش',
       icon: 'sell',
       cards: [
-        { l: 'سعر التعادل', v: cur(pieceV) },
-        { l: 'السعر المقترح', v: cur(T.suggested) },
-        { l: 'الفرق عن التعادل', v: hasSell ? cur(beDiff) : '—' },
-        { l: 'قيمة المبيعات', v: cur(T.sales) },
+        { l: 'سعر التعادل', v: pp(pcsInvalid, pieceV) },
+        { l: 'السعر المقترح', v: pp(pcsInvalid, T.suggested) },
+        { l: 'الفرق عن التعادل', v: hasSell && !pcsInvalid ? cur(beDiff) : '—' },
+        { l: 'قيمة المبيعات', v: pp(pcsInvalid, T.sales) },
       ],
       notes: ['سعر التعادل = إجمالي التكلفة ÷ عدد القطع — السعر تحته = خسارة.', 'السعر المقترح بهامش 25% على سعر البيع.'],
     },
     {
-      big: pending ? '—' : cur(Math.abs(netV)),
-      label: pending ? 'بانتظار سعر البيع' : down ? 'صافي الخسارة على الطلبية' : 'صافي الربح على الطلبية',
+      big: pending || pcsInvalid ? '—' : cur(Math.abs(netV)),
+      label: pcsInvalid ? 'أرقام القطع غير متاحة' : pending ? 'بانتظار سعر البيع' : down ? 'صافي الخسارة على الطلبية' : 'صافي الربح على الطلبية',
       icon: 'trend',
       cards: [
-        { l: down ? 'خسارة القطعة' : 'ربح القطعة', v: pending ? '—' : cur(Math.abs(T.pcs > 0 ? netV / T.pcs : 0)) },
-        { l: down ? 'نسبة الخسارة من المبيعات' : 'نسبة الربح من المبيعات', v: pending ? '—' : fmtPct(Math.abs(netPctV)) },
-        { l: 'العائد على التكلفة', v: pending ? '—' : fmtPct(Math.abs(roeV)) },
-        { l: 'الحالة', v: pending ? 'بانتظار السعر' : down ? 'خسارة' : 'ربح' },
+        { l: down ? 'خسارة القطعة' : 'ربح القطعة', v: pending ? '—' : pp(pcsInvalid, Math.abs(T.pcs > 0 ? netV / T.pcs : 0)) },
+        { l: down ? 'نسبة الخسارة من المبيعات' : 'نسبة الربح من المبيعات', v: pending ? '—' : ppPct(pcsInvalid, Math.abs(netPctV)) },
+        { l: 'العائد على التكلفة', v: pending ? '—' : ppPct(pcsInvalid, Math.abs(roeV)) },
+        { l: 'الحالة', v: pending ? 'بانتظار السعر' : pcsInvalid ? 'غير متاح' : down ? 'خسارة' : 'ربح' },
       ],
       notes: [
         'صافي الربح = قيمة المبيعات − إجمالي التكلفة.',
@@ -246,20 +258,20 @@ const Presentation = memo(function Presentation({
   const deckData: DeckData = {
       down,
       headline: pending
-        ? `${fmtW(T.pcs)} قطعة · تكلفة ${cur(totalV)} · بانتظار سعر البيع`
-        : `${fmtW(T.pcs)} قطعة · تكلفة ${cur(totalV)} · ${down ? 'خسارة' : 'ربح'} ${cur(Math.abs(netV))}`,
+        ? `${pcsInvalid ? DASH : fmtW(T.pcs) + ' قطعة'} · تكلفة ${cur(totalV)} · بانتظار سعر البيع`
+        : `${pcsInvalid ? DASH : fmtW(T.pcs) + ' قطعة'} · تكلفة ${cur(totalV)} · ${down ? 'خسارة' : 'ربح'} ${pp(pcsInvalid, Math.abs(netV))}`,
       productImage: image,
       quality: qualityInfo ? { label: qualityInfo.label, color: qualityInfo.c } : undefined,
       stamp: `تقرير تسعير المنتجات — ${formatDateTime(new Date())}`,
       summary: [
-        { l: 'عدد القطع', v: fmtW(T.pcs) + ' قطعة' },
+        { l: 'عدد القطع', v: pcsInvalid ? DASH : fmtW(T.pcs) + ' قطعة' },
         { l: 'وزن الطلبية', v: weightText },
         { l: 'التكلفة الإجمالية', v: cur(totalV) },
-        { l: 'تكلفة القطعة', v: cur(pieceV) },
+        { l: 'تكلفة القطعة', v: pp(pcsInvalid, pieceV) },
         { l: 'سعر البيع', v: hasSell ? cur(T.sell) : '—' },
-        { l: 'قيمة المبيعات', v: cur(T.sales) },
-        { l: pending ? 'النتيجة' : down ? 'صافي الخسارة' : 'صافي الربح', v: pending ? '—' : cur(Math.abs(netV)) },
-        { l: down ? 'نسبة الخسارة من المبيعات' : 'نسبة الربح من المبيعات', v: pending ? '—' : fmtPct(Math.abs(netPctV)) },
+        { l: 'قيمة المبيعات', v: pp(pcsInvalid, T.sales) },
+        { l: pending ? 'النتيجة' : down ? 'صافي الخسارة' : 'صافي الربح', v: pending ? '—' : pp(pcsInvalid, Math.abs(netV)) },
+        { l: down ? 'نسبة الخسارة من المبيعات' : 'نسبة الربح من المبيعات', v: pending ? '—' : ppPct(pcsInvalid, Math.abs(netPctV)) },
       ],
       pages: pages.map((p, i) => ({
         ...p,
@@ -282,11 +294,13 @@ const Presentation = memo(function Presentation({
         amount: cur(o.amount),
         share: fmtPct(totalV > 0 ? (o.amount / totalV) * 100 : 0),
       })),
-      warnings: hotCats.length
-        ? hotCats.map((h) => `فئة «${h.label}» بتمثل ${fmtPct((h.amount / totalV) * 100)} من التكلفة — عالية جدًا.`)
-        : down
-          ? ['الطلبية خاسرة — زوّد سعر البيع أو قلّل التكلفة عشان تتخلص من الخسارة.']
-          : [],
+      warnings: pcsInvalid
+        ? ['عدد القطع غير متاح (وحدة مجهولة) — إدخال يدوي مطلوب قبل الاعتماد على أي رقم للقطعة.']
+        : hotCats.length
+          ? hotCats.map((h) => `فئة «${h.label}» بتمثل ${fmtPct((h.amount / totalV) * 100)} من التكلفة — عالية جدًا.`)
+          : down
+            ? ['الطلبية خاسرة — زوّد سعر البيع أو قلّل التكلفة عشان تتخلص من الخسارة.']
+            : [],
   };
 
   const toast = useToast();

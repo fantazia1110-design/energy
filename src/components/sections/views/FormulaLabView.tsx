@@ -51,6 +51,7 @@ import {
   parseLocalizedNumber,
   toBaseFactor,
   isKnownUnit,
+  resolveUnit,
   calculateQuantityFromPercentage,
   validatePercentageSum,
 } from '@/lib/utils';
@@ -63,7 +64,7 @@ import { MaterialPickerModal, type MaterialSelection } from '@/components/formul
 import { CountText, MoneyAmount } from '@/design/primitives/Text';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import CostIntelligenceSection from '@/components/formula/CostIntelligenceSection';
-import ProductPricingSection, { PricingMaterial } from '@/components/formula/ProductPricingSection';
+import ProductPricingSection, { PricingMaterial, type PcsIssue } from '@/components/formula/ProductPricingSection';
 import { LabStepper, LabStepShell, LAB_STEPS, type LabStepId, type LabRequirement } from '@/components/formula/LabWizard';
 import type { OperatingTotals, OperatingDetail, OperatingCostRow } from '@/components/formula/CostEntryTables';
 import { useToast } from '@/design/primitives/feedback/Toast';
@@ -231,11 +232,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
    */
   const hydrated = useRef(false);
   /** أرقام التسعير المحسوبة جوه كارت التسعير — بتتخزّن مع كل لقطة عشان السجل يوريها */
-  const [metrics, setMetrics] = useState({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0 });
-  const onMetrics = useCallback((m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number }) => {
+  /* `available=false` يعني: عدد القطع غير متاح (وحدة مجهولة) — الأرقام أدناه
+     ليست قيمًا مالية بل حاملات شكل، واللقطة تحفظ العلم نفسه لا الصفر. */
+  const [metrics, setMetrics] = useState({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0, available: true });
+  const onMetrics = useCallback((m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number; available: boolean }) => {
     setMetrics((prev) =>
       prev.costPiece === m.costPiece && prev.totalCost === m.totalCost && prev.netProfit === m.netProfit &&
-      prev.netPct === m.netPct && prev.roe === m.roe
+      prev.netPct === m.netPct && prev.roe === m.roe && prev.available === m.available
         ? prev
         : m
     );
@@ -271,6 +274,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       netProfit: metrics.netProfit,
       netPct: metrics.netPct,
       roe: metrics.roe,
+      metricsAvailable: metrics.available,
     }),
     [
       formulaName, formulaDescription, formulaCategory, formulaStatus, formulaCode, formulaQuality, formulaImage, formulaEmoji,
@@ -314,6 +318,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       netProfit: Number(s.netProfit) || 0,
       netPct: Number(s.netPct) || 0,
       roe: Number(s.roe) || 0,
+      available: s.metricsAvailable !== false,
     });
   }, [primaryUnitSymbol]);
 
@@ -497,24 +502,72 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // عدد القطع بيشتغل في وضعين: تلقائي من حجم الطلبية ÷ وزن القطعة،
   // أو يدوي — والزر جنب الخانة بيبدّل بينهم. سعر البيع مابيتحسبش لوحده.
 
-  // الوزن بالجرام للتحويل بين الوحدات (الأساس في البرنامج هو الكيلوجرام)
-  const productWeightGrams = Math.max(0, (parseFloat(productWeight) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-  // وزن الطلبية بالجرام — منه بيحسب العدد تلقائياً، وبيتوزّع على الخامات حسب نسبها
-  const orderWeightGrams = Math.max(0, (Number(batchSize) || 0) * (toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1) * 1000);
+  /* ── مسار عدد القطع (وحدة autoPiecesCount): **بلا أي معامل مخمَّن** ──
+     resolveUnit ترجع known=false لأي وحدة مجهولة أو معاملها غير منتهٍ/≤0.
+     عندها لا يُحسب العدد تلقائيًا (null)، ويُطلب إدخال يدوي صريح.
+     الحالات الصحيحة تُنتج نفس الأرقام السابقة حرفيًا. */
+  const productWeightUnitRes = resolveUnit(effectiveProductWeightUnit);
+  const batchUnitRes = resolveUnit(effectiveBatchUnit);
+  const pcsUnitsValid = productWeightUnitRes.known && batchUnitRes.known;
 
-  // عدد القطع تلقائياً = وزن الطلبية ÷ وزن القطعة
-  const autoPiecesCount = productWeightGrams > 0 ? Math.max(1, Math.round(orderWeightGrams / productWeightGrams)) : 1;
+  const productWeightGrams = pcsUnitsValid
+    ? Math.max(0, (parseFloat(productWeight) || 0) * (productWeightUnitRes.factor as number) * 1000)
+    : 0;
+  const orderWeightGrams = pcsUnitsValid
+    ? Math.max(0, (Number(batchSize) || 0) * (batchUnitRes.factor as number) * 1000)
+    : 0;
+
+  // عدد القطع تلقائياً = وزن الطلبية ÷ وزن القطعة — null يعني «غير متاح»
+  const autoPiecesCount =
+    pcsUnitsValid && productWeightGrams > 0 && orderWeightGrams > 0
+      ? Math.max(1, Math.round(orderWeightGrams / productWeightGrams))
+      : null;
+
+  /* الإدخال اليدوي لا يُعتمد إلا بعد التحقق: رقم منتهٍ وأكبر من صفر.
+     الفارغ/الصفر/السالب/غير الرقمي ⇒ **لا 1 صامتة** ولا نتائج مبنية عليه. */
+  const manualPcsNumber = parseFloat(productPcs);
+  const manualPcsValid = Number.isFinite(manualPcsNumber) && manualPcsNumber > 0;
+  const autoPcsReady = pcsUnitsValid && autoPiecesCount !== null;
+  const pcsAvailable = autoPieces ? autoPcsReady : manualPcsValid;
+
+  /** سبب عدم توفّر عدد القطع — يحدد الرسالة وحدها، والتقنيع يتبع `pcsAvailable` */
+  const pcsIssue: PcsIssue = pcsAvailable ? null : !pcsUnitsValid ? 'units' : autoPieces ? 'auto' : 'value';
+
+  const warnedPcsUnits = useRef<string | null>(null);
+  useEffect(() => {
+    if (pcsIssue !== 'units') return;
+    const offenders = [
+      !productWeightUnitRes.known ? `وزن المنتج «${effectiveProductWeightUnit}»` : '',
+      !batchUnitRes.known ? `الطلبية «${effectiveBatchUnit}»` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const key = offenders;
+    if (!key || warnedPcsUnits.current === key) return;
+    warnedPcsUnits.current = key;
+    toast.warning(
+      'عدد القطع غير متاح — إدخال يدوي مطلوب',
+      `وحدة ${offenders} غير معروفة أو معاملها غير صالح. اكتب عدد القطع يدويًا، ولن تُحسب النتائج المالية قبل ذلك.`,
+    );
+  }, [pcsIssue, productWeightUnitRes, batchUnitRes, effectiveProductWeightUnit, effectiveBatchUnit, toast]);
+
+  /* وزن الطلبية لأغراض نسبة الخامات — **مسار الخامات خارج نطاق هذه الوحدة**
+     ويبقى كما هو حرفيًا (سيُعالج في الوحدة التالية). */
+  const orderWeightGramsForMaterialPct = Math.max(
+    0,
+    (Number(batchSize) || 0) * (toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1) * 1000,
+  );
 
   // تغيير وزن القطعة: لو العدد تلقائي بيتحسب تاني على طول
   const handleProductWeightChange = useCallback(
     (v: string) => {
       setProductWeight(v);
-      if (!autoPieces) return;
-      const g = Math.max(0, (parseFloat(v) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-      setProductPcs(String(g > 0 ? Math.max(1, Math.round(orderWeightGrams / g)) : 1));
+      if (!autoPieces || !pcsUnitsValid) return;
+      const g = Math.max(0, (parseFloat(v) || 0) * (productWeightUnitRes.factor as number) * 1000);
+      if (!(g > 0) || !(orderWeightGrams > 0)) return;
+      setProductPcs(String(Math.max(1, Math.round(orderWeightGrams / g))));
     },
-    /* effectiveProductWeightUnit مشتق من productWeightUnit — نعتمد عليه مباشرة */
-    [autoPieces, orderWeightGrams, effectiveProductWeightUnit],
+    [autoPieces, pcsUnitsValid, orderWeightGrams, productWeightUnitRes],
   );
 
   // تغيير حجم الطلبية وإعادة حساب الكميات
@@ -538,17 +591,20 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // كتابة عدد القطع يدوياً: تتحول للوضع اليدوي وتحدّث حجم الطلبية
   const handlePcsChange = useCallback(
     (v: string) => {
+      /* ① النص يُحفظ كما كتبه المستخدم — لا يُفقد ولا يُستبدل */
       setProductPcs(v);
-      const pcs = Math.max(1, parseFloat(v) || 1);
-      const g = Math.max(0, (parseFloat(productWeight) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-      if (g > 0) {
-        const totalGrams = g * pcs;
-        const f = toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1;
-        applyBatchSize(Math.round((totalGrams / 1000 / f) * 1000) / 1000);
-      }
       if (autoPieces) setAutoPieces(false);
+      /* ② لا اعتماد على قيمة غير صالحة: لا 1 صامتة ولا حجم طلبية مُعاد حسابه */
+      const pcs = parseFloat(v);
+      if (!(Number.isFinite(pcs) && pcs > 0)) return;
+      if (!pcsUnitsValid) return;
+      const g = Math.max(0, (parseFloat(productWeight) || 0) * (productWeightUnitRes.factor as number) * 1000);
+      if (!(g > 0)) return;
+      const totalGrams = g * pcs;
+      const f = batchUnitRes.factor as number;
+      applyBatchSize(Math.round((totalGrams / 1000 / f) * 1000) / 1000);
     },
-    [autoPieces, applyBatchSize, effectiveBatchUnit, productWeight, effectiveProductWeightUnit],
+    [autoPieces, pcsUnitsValid, applyBatchSize, batchUnitRes, productWeight, productWeightUnitRes],
   );
 
   // تغيير حجم الطلبية أو وحدة القياس: لو العدد تلقائي بيتحسب من جديد على طول
@@ -557,7 +613,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // لو العدد فاضي أو صفر والوضع تلقائي — نعيده على طول، حتى لو syncedAutoCount
   // ما اتغيرش (ده اللي كان بيخلي الحقل يبقى 0)
   const pcsValueNow = parseFloat(productPcs) || 0;
-  if (autoPieces && (syncedAutoCount !== autoPiecesCount || (pcsValueNow <= 0 && productPcs !== String(autoPiecesCount)))) {
+  if (autoPieces && autoPiecesCount !== null && (syncedAutoCount !== autoPiecesCount || (pcsValueNow <= 0 && productPcs !== String(autoPiecesCount)))) {
     setSyncedAutoCount(autoPiecesCount);
     setProductPcs(String(autoPiecesCount));
   }
@@ -566,7 +622,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     const qKg = (ing.quantity || 0) * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
     const price = qKg > 0 ? (ing.cost || 0) / qKg : ing.materialPrice || 0;
     const grams = qKg * 1000;
-    const pct = orderWeightGrams > 0 ? (grams / orderWeightGrams) * 100 : ing.percentage || 0;
+    const pct = orderWeightGramsForMaterialPct > 0 ? (grams / orderWeightGramsForMaterialPct) * 100 : ing.percentage || 0;
     return {
       id: ing.id,
       name: ing.materialName || 'مادة',
@@ -620,7 +676,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     setOperatingRows([]);
     setPendingOpRows([]);
     setCostsSkipped(false);
-    setMetrics({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0 });
+    setMetrics({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0, available: true });
   }, []);
 
   // تطبيق تركيبة جاهزة (من قسم التركيبات) — تعبئة كل النسب والبيانات تلقائياً
@@ -1632,7 +1688,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onWeightUnit={setProductWeightUnit}
             unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
-            pieces={productPcs}
+            pieces={autoPieces && !pcsAvailable ? '' : productPcs}
+            pcsIssue={pcsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
@@ -1701,7 +1758,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onWeightUnit={setProductWeightUnit}
             unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
-            pieces={productPcs}
+            pieces={autoPieces && !pcsAvailable ? '' : productPcs}
+            pcsIssue={pcsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
