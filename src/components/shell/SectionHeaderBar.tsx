@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {useHeaderActionsLayout} from './useHeaderActionsLayout';
 import { BarChart3, CheckSquare, Filter, Plus, Search, type LucideIcon } from 'lucide-react';
 import { PageHeaderChrome } from './PageHeaderChrome';
 import NotificationBell from './NotificationBell'; // AUTH-BELL: جرس الإشعارات (من feature/auth-phase1) — يُركَّب في الهيدر الموحّد
@@ -122,6 +123,7 @@ export default function SectionHeaderBar({
   actionsOnNewRow = false,
   gradientButtons = false,
 }: SectionHeaderBarProps) {
+  const headerRef=useHeaderActionsLayout();
   const headerIcon = React.isValidElement(icon)
     ? icon
     : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
@@ -129,6 +131,7 @@ export default function SectionHeaderBar({
   return (
     <>
     <div
+      ref={headerRef}
       className="page-header"
       data-header-template="standard"
       data-section-header-bar=""

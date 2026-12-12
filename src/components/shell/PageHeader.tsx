@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {useHeaderActionsLayout} from './useHeaderActionsLayout';
 import { Search } from 'lucide-react';
 import { PageHeaderChrome, resolveHeaderColors } from './PageHeaderChrome';
 import { TextField } from '@/design/primitives/Field';
@@ -41,10 +42,11 @@ export default function PageHeader({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const headerRef=useHeaderActionsLayout();
   const { sc, scLight } = resolveHeaderColors(color, colorLight);
   return (
     <>
-    <div data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
+    <div ref={headerRef} data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
       <div className="page-header-identity flex items-center gap-4 min-w-0">
         {icon && (
           <PageHeaderChrome
