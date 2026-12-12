@@ -13,3 +13,7 @@ html body :is(.page-header-icon,.form-card-head-icon,.modal-head-icon) svg:not(#
   filter:drop-shadow(0 1px 1px rgb(0 0 0 / 18%)) !important;
 }
 html body .page-header-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) { width:48px !important; height:48px !important; min-width:48px !important; flex-basis:48px !important; }
+
+/* Cards/rows open details directly; retain a clear keyboard focus indicator. */
+[data-detail-surface='true'] { cursor:pointer; }
+[data-detail-surface='true']:focus-visible { outline:3px solid var(--sc,var(--primary)); outline-offset:3px; }

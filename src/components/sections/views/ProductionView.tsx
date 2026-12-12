@@ -1,4 +1,6 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -121,6 +123,7 @@ function ProductionStatusBadge({ status }: { status: ProductionBatch['status'] |
  * عند توفر sectionId تجلب البيانات الخاصة بذلك القسم من قاعدة البيانات
  */
 export default function ProductionView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedBatches, loading, usingFallback, refresh } = useSectionList<Record<string, unknown>>(
     '/api/production-batches',
@@ -656,6 +659,7 @@ render: (item: ProductionBatch) => (
         emptyIcon={<Factory />}
         rowWrapper={({ children, item }) => (
           <TR
+              {...detailSurface(() => router.push(`${base}/production/${item.id}`))}
             className={`transition-all duration-[var(--ds-t-0p2)] ease-out bravo-prod-row ${selectedIds.has(item.id) ? 'bg-[var(--sc)]/5 pv-row-selected' : ''}`}
             data-selected={selectedIds.has(item.id) ? 'true' : 'false'}
           >

@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 
 import React, { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/design/primitives/Button';
@@ -93,7 +94,7 @@ export interface DataTableProps<T> {
 function DefaultTableRow<T>({ children, onRowClick, className }: { children: React.ReactNode; onRowClick?: () => void, className?: string }) {
   return (
     <tr
-      onClick={onRowClick}
+      {...(onRowClick ? detailSurface(onRowClick) : {})}
       className={`bravo-dt-row transition-all duration-[var(--ds-t-0p2)] ease-out ${onRowClick ? 'cursor-pointer' : ''} ${className || ''}`}
       style={{ position: 'relative' }}
     >
@@ -177,7 +178,7 @@ export default function DataTable<T>({
         </thead>
         <tbody>
           {visibleData.map((item, idx) => (
-            <tr key={keyExtractor(item, idx)}>
+            <tr key={keyExtractor(item, idx)} {...(onRowClick ? detailSurface(() => onRowClick(item)) : {})}>
               {columns.map((col) => (
                 <td key={col.key} className={col.className || undefined}>
                   {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}

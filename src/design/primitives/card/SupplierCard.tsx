@@ -297,10 +297,7 @@ export function SupplierCard({
       >
         {preview ? (
           <>
-            <span className="rm-action-btn" style={{ background: 'var(--suc-blue-600)', ['--btn-c' as string]: 'var(--suc-blue-600)' } as React.CSSProperties} title="عرض">
-              <Eye size={14} />
-              
-            </span>
+
             <span className="rm-action-btn" style={{ background: 'var(--suc-amber-600)', ['--btn-c' as string]: 'var(--suc-amber-600)' } as React.CSSProperties} title="تعديل">
               <Edit size={14} />
               <span>تعديل</span>

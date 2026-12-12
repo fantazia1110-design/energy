@@ -164,8 +164,7 @@ function PackageCard({
   return (
     <div
       className="bravo-pkg-card sup-card animate-slide-up pkg-auto-1"
-      /* الكارت فيه زر «عرض» وزر «تعديل»؛ إعطاؤه role=button يعمل nested-interactive.
-         فتح التفاصيل متاح بلوحة المفاتيح عبر زر «عرض» داخل الكارت. */
+
       {...detailSurface(onOpen)}
       
      style={{ ['--pkg-dyn-1' as string]: `${0.05 + index * 0.06}s`, ['--pkg-dyn-2' as string]: `linear-gradient(180deg,

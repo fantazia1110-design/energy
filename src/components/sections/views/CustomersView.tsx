@@ -1,4 +1,6 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -77,6 +79,7 @@ function mapApiCustomer(c: Record<string, unknown>): Customer {
 }
 
 export default function CustomersView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedCustomers, loading } = useSectionList<Record<string, unknown>>(
     '/api/customers',
@@ -314,15 +317,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
       className: 'rm-col-actions',
       render: (item: Customer) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/customers/${item.id}`}
-            className="cus-auto-2"
-            
-            title="عرض الملف"
-           style={{ ['--btn-c' as string]: 'var(--sc)' }}>
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+          
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/statement`}
             className="cus-auto-3"

@@ -97,7 +97,7 @@ function CategoryBadge({ name, color }: { name: string | undefined; color?: stri
 }
 
 function TableRowWithHover({ children, status, onClick }: { children: React.ReactNode; status: string; onClick?: () => void }) {
-  return <TR data-status={status} className="rm-row rmv-auto-1" onClick={onClick} >{children}</TR>;
+  return <TR data-status={status} className="rm-row rmv-auto-1" {...(onClick ? detailSurface(onClick) : {})} >{children}</TR>;
 }
 
 // أدوات CSV
