@@ -67,7 +67,7 @@ interface SectionImageFilterProps {
 
 /** All category filters use one shared strip; legacy design ids are retained for compatibility. */
 export function SectionImageFilter({ value, onChange, categories = FILTER_CATEGORIES }: SectionImageFilterProps) {
-  return <CategoryFilterStrip options={categories.map(c => ({ id:c.id, label:c.label, count:c.count }))} value={value} onChange={onChange} />;
+  return <CategoryFilterStrip options={categories.map(c => ({ id:c.id, label:c.label, count:c.count, image:c.image }))} value={value} onChange={onChange} />;
 }
 
 /** معرض التصاميم العشرة — يظهر داخل قسم العطور، ورقم كل تصميم ظاهر للمستخدم */

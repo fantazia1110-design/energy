@@ -29,7 +29,7 @@ import { useSectionList } from '@/lib/use-section-list';
 import { ProductCard } from '@/design/primitives/card/ProductCard';
 import { PRODUCT_GRID, type ProductData } from '@/design/primitives/card/ProductCard.parts';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
-import { getCategory } from '@/lib/category-store';
+import { categoryImage, getCategory } from '@/lib/category-store';
 import DataTable from '@/design/primitives/table/DataTable';
 import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
@@ -469,7 +469,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
         </StatRow>
       )}
       <CategoryFilterStrip
-        options={categories.map(cat => ({ id: cat.id, label: cat.name, count: cat.count }))}
+        options={categories.map(cat => ({ id: cat.id, label: cat.name, count: cat.count, image: cat.id === 'all' ? '/images/category-filters/all.svg' : categoryImage(getCategory(cat.name) ?? { name: cat.name }) }))}
         value={selectedCategory}
         onChange={setSelectedCategory}
       />
