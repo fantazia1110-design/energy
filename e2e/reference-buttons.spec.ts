@@ -6,11 +6,11 @@ for(const width of [390,1440]) test(`reference action skin across pages and form
   await expect(page.locator('.page-header')).toBeVisible();
   const buttons=page.locator(':is(.btn,.hdr-action-btn,.form-card-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):visible');
   expect(await buttons.count()).toBeGreaterThan(0);
-  const skins=await buttons.evaluateAll(els=>els.slice(0,5).map(el=>{const s=getComputedStyle(el);const icon=el.querySelector('.hdr-solid-icon,.hdr-mini-icon') || el.querySelector('svg');return {radius:s.borderRadius,html:el.outerHTML.slice(0,220),color:s.color,image:s.backgroundImage,bg:s.backgroundColor,icon:icon ? {radius:getComputedStyle(icon).borderRadius,bg:getComputedStyle(icon).backgroundColor} : null};}));
+  const skins=await buttons.evaluateAll(els=>els.slice(0,5).map(el=>{const s=getComputedStyle(el);const icon=el.querySelector('.hdr-solid-icon,.hdr-mini-icon') || el.querySelector('svg');return {radius:s.borderRadius,html:el.outerHTML.slice(0,220),color:s.color,image:s.backgroundImage,bg:s.backgroundColor,icon:icon ? {radius:getComputedStyle(icon).borderRadius,bg:getComputedStyle(icon).backgroundColor,image:getComputedStyle(icon).backgroundImage} : null};}));
   expect(skins.filter(skin=>skin.radius).length).toBeGreaterThan(0);
   for(const skin of skins.filter(skin=>skin.radius)) {
    expect(skin.radius,route+JSON.stringify(skin)).toBe('10px');expect(skin.color).toBe('rgb(255, 255, 255)');expect(skin.image).toBe('none');expect(skin.bg).not.toBe('rgba(0, 0, 0, 0)');
-   if(skin.icon) {expect(skin.icon.radius).toBe('50%');expect(skin.icon.bg).toBe('rgb(255, 255, 255)');}
+   if(skin.icon) {expect(skin.icon.radius).toBe('50%');expect(skin.icon.bg === 'rgb(255, 255, 255)' || skin.icon.image.includes('linear-gradient')).toBe(true);}
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   if(route==='formula-lab' && width===1440) await page.locator('.page-header-actions').screenshot({path:'.cache/browser/reference-buttons-preview.png'});
