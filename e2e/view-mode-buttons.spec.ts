@@ -3,8 +3,11 @@ for(const width of [390,1440]) test(`grid/table use reference buttons at ${width
  await page.setViewportSize({width,height:1000});await page.goto('/detergents/products');
  const group=page.getByRole('group',{name:'شكل العرض'});await expect(group).toBeVisible();
  const grid=group.getByRole('button',{name:'شبكة',exact:true});const table=group.getByRole('button',{name:'جدول',exact:true});
- await expect(grid).toHaveCSS('border-radius','10px');await expect(table).toHaveCSS('border-radius','10px');
- expect(await grid.locator('svg').evaluate(el=>getComputedStyle(el).filter)).toContain('drop-shadow');
+ const resting=await grid.boundingBox();
+ await grid.hover();
+ await expect.poll(()=>grid.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(resting!.width*1.04);
+ expect(await grid.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('shineSweep');
+ await page.mouse.move(0,0);
  await table.click();await expect(table).toHaveAttribute('aria-pressed','true');await expect(grid).toHaveAttribute('aria-pressed','false');
  expect(await table.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(await grid.evaluate(el=>getComputedStyle(el).backgroundColor));
  await expect(page.locator('table').first()).toBeVisible();
