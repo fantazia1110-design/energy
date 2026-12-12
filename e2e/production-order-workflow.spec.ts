@@ -134,3 +134,18 @@ test('power console percentage follows milestones, not navigation',async({page})
   await expect(page.getByRole('progressbar',{name:'تقدم جاهزية وتنفيذ الإنتاج'})).toHaveAttribute('aria-valuenow',percentage);
  }
 });
+
+test('single merged console contains progress and four interactive stages',async({page})=>{
+ await page.goto(`/perfumes/production/${id}`);
+ const consolePanel=page.getByRole('region',{name:'لوحة تقدم مسار الإنتاج'});
+ await expect(consolePanel.getByRole('progressbar')).toBeVisible();
+ await expect(consolePanel.locator('.factory-step')).toHaveCount(4);
+ await expect(page.locator('.factory-power-milestones')).toHaveCount(0);
+ await expect(page.locator('.factory-steps')).toHaveCount(1);
+ const card=consolePanel.locator('.factory-step').first();
+ await card.hover();
+ await expect.poll(()=>card.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+ await expect(card.locator('.factory-step-contribution')).toContainText('٢٥٪');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(()=>card.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
