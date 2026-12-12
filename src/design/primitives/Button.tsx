@@ -1,4 +1,5 @@
 'use client';
+import { tableActionKind } from './table/actionKinds';
 import { P } from '../system/palette';
 
 import React from 'react';
@@ -264,6 +265,7 @@ function ButtonPrimitive({
       <button
         ref={buttonRef}
         type={type}
+        data-table-action={variant === 'row' || className.includes('rm-action-btn') ? tableActionKind(title || ariaLabel, children) : undefined}
         className={bareCls || undefined}
         style={style}
         title={title}
@@ -539,5 +541,5 @@ export function ButtonLink({
     back: 'btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
   };
   const cls = [v[variant], size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '', className].filter(Boolean).join(' ');
-  return <Link href={href} className={cls} {...rest}>{children}</Link>;
+  return <Link href={href} className={cls} data-table-action={variant === 'row' ? tableActionKind(rest.title, children) : undefined} {...rest}>{children}</Link>;
 }

@@ -55,6 +55,7 @@ import '../design/styles/33-category-strip.css';
 import '../design/styles/34-modal-close.css';
 import '../design/styles/35-header-icon-contract.css';
 import '../design/styles/36-semantic-actions.css';
+import '../design/styles/37-table-actions.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

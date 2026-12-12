@@ -11,7 +11,7 @@
  *           ProductsView / PricingDraftsView
  */
 import React from 'react';
-import Link from 'next/link';
+import TableAction from './TableAction';
 import { Img } from '@/design/primitives/Image';
 
 export function imageColumn<T>(options: {
@@ -57,43 +57,10 @@ export function actionsColumn<T>(links: (item: T) => ViewActionLink[]) {
     header: 'إجراءات',
     className: 'rm-col-actions',
     render: (item: T) => (
-      <div className="flex gap-2">
-        {links(item).filter(link => link.kind !== 'view').map((link) => {
-          const cls = `rm-action-btn view-col-action-${link.kind}`;
-          if (link.onClick) {
-            return (
-              <button
-                key={link.label}
-                type="button"
-                onClick={link.onClick}
-                className={cls}
-                title={link.label}
-              >
-                {link.icon}
-                <span>{link.label}</span>
-              </button>
-            );
-          }
-          if (!link.href) {
-            return (
-              <span key={link.label} className={cls} title={link.label}>
-                {link.icon}
-                <span>{link.label}</span>
-              </span>
-            );
-          }
-          return (
-            <Link
-              key={link.label}
-              href={link.href}
-              className={cls}
-              title={link.label}
-            >
-              {link.icon}
-              <span>{link.label}</span>
-            </Link>
-          );
-        })}
+      <div className="table-actions">
+        {links(item).filter(link => link.kind !== 'view').map(link => (
+          <TableAction key={link.label} label={link.label} icon={link.icon} href={link.href} onClick={link.onClick} kind={link.kind === 'edit' ? 'edit' : 'info'} />
+        ))}
       </div>
     ),
   };
