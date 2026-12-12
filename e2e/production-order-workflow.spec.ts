@@ -163,3 +163,16 @@ test('shared form motion is triggered from body across forms',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
  }
 });
+
+for(const width of [390,1440]) test(`manufacturing sibling actions have equal geometry at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1000});
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+  if(route.request().method()!=='GET')return route.abort();
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'in_progress'}}});
+ });
+ await page.goto(`/perfumes/production/${id}`);
+ await page.locator('.factory-step').nth(2).click();
+ const actions=page.locator('.factory-operation-actions > button');await expect(actions).toHaveCount(2);
+ const rects=await actions.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,radius:s.borderRadius,icon:!!el.querySelector('svg')};}));
+ expect(Math.abs(rects[0].width-rects[1].width)).toBeLessThan(1);expect(rects[0].height).toBe(48);expect(rects[1].height).toBe(48);expect(rects[0].radius).toBe(rects[1].radius);expect(rects.every(rect=>rect.icon)).toBe(true);
+});
