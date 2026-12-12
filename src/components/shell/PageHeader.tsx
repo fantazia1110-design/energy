@@ -65,7 +65,7 @@ export default function PageHeader({
         </div>
       </div>
       {(search || actions || children) && (
-        <div className="page-header-actions">
+        <div className="page-header-actions" aria-label="أدوات الصفحة">
           {search && (
             <div className="page-header-search">
               <Search size={15} />

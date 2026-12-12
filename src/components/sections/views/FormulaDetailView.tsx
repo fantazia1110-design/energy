@@ -8,7 +8,7 @@ import { DetailPageTemplate } from '@/components/templates/PageArchetypes';
 import React, { useState, useSyncExternalStore } from 'react';
 import { formatPercent, unitSymbol, formatQty } from '@/lib/display-format';
 import { RangeInput, TextField } from '@/design/primitives/Field';
-import { Button } from '@/design/primitives/Button';
+import { Button,HeaderActionButton } from '@/design/primitives/Button';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import { notifyFormulasChanged, useFormulaStore } from './FormulasView';
@@ -148,18 +148,7 @@ function TopActionButton({
   onClick?: () => void;
   href?: string;
 }) {
-  const content = (
-    <>
-      <div data-bravo-shine="" aria-hidden="true" className="fd-top-shine" />
-      <div className="w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-[var(--ds-t-0p3)] bravo-top-action-icon fd-top-icon">{icon}</div>
-      <div className="fd-top-label"><span>{label}</span></div>
-    </>
-  );
-  const commonProps = {
-    className: 'group relative flex items-center gap-2.5 dsr-control overflow-hidden bravo-top-action fd-top-action',
-  };
-  if (href) return <Link href={href} {...commonProps} data-fd-tone={tone}>{content}</Link>;
-  return <Button bare onClick={onClick} {...commonProps} dataAttrs={{ 'data-fd-tone': tone }}>{content}</Button>;
+  return <HeaderActionButton label={label} icon={icon} color={tone==='delete'?'var(--c-red-600)':'var(--c-amber-600)'} colorLight={tone==='delete'?'var(--c-red-400)':'var(--c-amber-400)'} index={tone==='delete'?1:0} href={href} onClick={onClick}/>;
 }
 export default function FormulaDetailView(props: { sectionId?: SectionId; id: string }) {
   return <FormulaDetailContent key={`${props.sectionId || ''}:${props.id}`} {...props} />;
@@ -374,11 +363,11 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
             <ButtonLink variant="back" href={listHref} >
               <ArrowRight size={16} /> رجوع للتركيبات
             </ButtonLink>
-            <div className="flex flex-wrap gap-2">
+            <>
               {/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(formula.id) && <ButtonLink variant="primary" href={`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}`}>تجهيز طلبية تصنيع</ButtonLink>}
               <TopActionButton label="تعديل" icon={<Pencil size={18} />} tone="edit" href={editHref} />
               <TopActionButton label="حذف" icon={<Trash2 size={18} />} tone="delete" onClick={() => setDeleteModal(true)} />
-            </div>
+            </>
           </>
         }
       />

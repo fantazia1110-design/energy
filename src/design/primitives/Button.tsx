@@ -203,10 +203,10 @@ function ButtonPrimitive({
         <>
           {shine}
           <span className="hdr-mini-icon" style={{ display: 'inline-flex', flexShrink: 0, position: 'relative', zIndex: 2 }}>{icon}</span>
-          {!iconOnly && <span style={{ position: 'relative', zIndex: 2 }}>{label}</span>}
+          {!iconOnly && <span className="hdr-action-label" style={{ position: 'relative', zIndex: 2 }}>{label}</span>}
         </>
       );
-      if (href) return <Link href={href} {...compactProps}>{compactContent}</Link>;
+      if (href) return <Link href={href} {...compactProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={event=>{if(disabled)event.preventDefault();else onClick?.();}}>{compactContent}</Link>;
       return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...compactProps}>{compactContent}</button>;
     }
 
@@ -217,7 +217,7 @@ function ButtonPrimitive({
           {icon}
         </div>
         <div style={{ position: 'relative', zIndex: 2 }}>
-          <span style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)', whiteSpace: 'nowrap' }}>{label}</span>
+          <span className="hdr-action-label" style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)' }}>{label}</span>
         </div>
       </>
     );
@@ -245,8 +245,8 @@ function ButtonPrimitive({
       'aria-controls': ariaControls,
     };
 
-    if (href) return <Link href={href} {...commonProps}>{content}</Link>;
-    return <button type={type} disabled={disabled} onClick={onClick} {...commonProps}>{content}</button>;
+    if (href) return <Link href={href} {...commonProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={event=>{if(disabled)event.preventDefault();else onClick?.();}}>{content}</Link>;
+    return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...commonProps}>{content}</button>;
   }
 
   /* ── الفرع القياسي (Button) ── */

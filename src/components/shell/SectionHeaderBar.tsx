@@ -132,7 +132,7 @@ export default function SectionHeaderBar({
       className="page-header"
       data-header-template="standard"
       data-section-header-bar=""
-      style={actionsOnNewRow ? { flexWrap: 'wrap' } : undefined}
+      data-actions-new-row={actionsOnNewRow || undefined}
     >
       <div className="page-header-identity flex items-center gap-4">
         <PageHeaderChrome
@@ -145,14 +145,14 @@ export default function SectionHeaderBar({
           <h1 className="page-title">{title}</h1>
           {subtitle && <p className="page-subtitle text-sm mt-1">{subtitle}</p>}
         </div>
-        {titleActions}
         <NotificationBell color={color} /> {/* AUTH-BELL: بجانب العنوان في كل صفحات القوائم */}
       </div>
 
       <div
         className="page-header-actions"
-        style={actionsOnNewRow ? { width: '100%', justifyContent: 'flex-start' } : undefined}
+        aria-label="أدوات الصفحة"
       >
+        {titleActions && <div className="page-header-view-controls">{titleActions}</div>}
         {beforeSearch}
 
         {!hideSearch && (
