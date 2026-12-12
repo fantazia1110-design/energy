@@ -113,3 +113,8 @@ Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. 
 - Added stage entrance transitions, dimensional step hover, running-machine animation tied to actual persisted execution status, reduced-motion support and responsive two-column stage cards.
 - Availability readiness is explicitly distinct from production execution. Start disabled for preview mismatch, incomplete material/packaging availability or closed/running states. Existing inventory start reserves both raw and packaging (clearly disclosed); stage navigation itself never changes stock.
 - Activated `ThL8T3JE1ntcJ39AHq5DY` on port 5000. Five browser tests passed, including program font size/weight, stage navigation, real previews/shortage prints. Dedicated state test fixtures the GET status to avoid concurrent live status changes. Non-read writes remain blocked. Targeted lint/diff checks passed.
+
+### Stronger factory colors/effects
+- Saturated teal production overview; four distinctive stage gradients (teal/blue/orange/green), white labels, dimensional icons, forward-pop hover, active-stage outline and animated sheen. Stage panel header follows the selected stage color; ledgers retain readable white surfaces and bold program typography.
+- Reduced-motion suppresses sheen/hover transforms. Fixed missing deep-blue palette token via derived program-blue shade.
+- Activated `_5rKNKEm0S_VUrWxvfa8r` on port 5000; six browser tests passed (including all four computed gradients and reduced-motion behavior), diff check clean. No manufacturing/inventory mutations performed.
