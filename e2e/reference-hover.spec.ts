@@ -6,7 +6,9 @@ test('reference actions lift, shine and retain embossed icons without changing t
  const icon=button.locator('.hdr-solid-icon,.hdr-mini-icon').first();
  expect(await icon.evaluate(el=>getComputedStyle(el).boxShadow)).toContain('inset');
  expect(await icon.locator('svg').evaluate(el=>getComputedStyle(el).filter)).toContain('drop-shadow');
+ const restingBox = await button.boundingBox();
  await button.hover();
+ await expect.poll(() => button.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(restingBox!.width * 1.04);
  await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
  expect(await button.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('shineSweep');
  await expect.poll(()=>icon.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
