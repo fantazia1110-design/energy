@@ -20,8 +20,11 @@ for(const section of ['detergents','cosmetics'])test(`shared header layout remai
  }
 });
 test('formula detail edit/delete use shared header actions and effects without writes',async({page,request})=>{
- const response=await request.get('/api/formulas?section=perfumes&limit=1');const formula=(await response.json()).data[0];expect(formula?.id).toBeTruthy();
- const detail=await(await request.get(`/api/formulas/${formula.id}`)).json();expect(detail.success).toBe(true);
+ test.setTimeout(150000);
+ // Broad read-only screen audits can exhaust the production API quota: honor Retry-After.
+ const read=async(url:string)=>{let response=await request.get(url);if(response.status()===429){await new Promise(resolve=>setTimeout(resolve,(Number(response.headers()['retry-after'])||60)*1000+250));response=await request.get(url);}expect(response.ok()).toBe(true);return response.json();};
+ const formula=(await read('/api/formulas?section=perfumes&limit=1')).data[0];expect(formula?.id).toBeTruthy();
+ const detail=await read(`/api/formulas/${formula.id}`);expect(detail.success).toBe(true);
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await page.route(`**/api/formulas/${formula.id}`,route=>route.fulfill({json:detail}));
  await page.goto(`/perfumes/formulas/${formula.id}`);const header=page.locator('.page-header').first();
