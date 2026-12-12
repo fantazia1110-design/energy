@@ -16,6 +16,7 @@ import { formatNumberInput, normalizeNumberInput } from '@/lib/number-format';
  */
 export default function MeasureField({
   value,
+  id,
   onChange,
   badge = 'unit',
   /** معرّف الوحدة — بيتقري من قسم الإعدادات ← وحدات القياس */
@@ -29,6 +30,7 @@ export default function MeasureField({
   className,
 }: {
   value?: string | number;
+  id?: string;
   onChange?: (v: string) => void;
   /** نوع الشارة على الشمال */
   badge?: 'unit' | 'currency';
@@ -77,6 +79,7 @@ export default function MeasureField({
   return (
     <div className={`measure-field${className ? ' ' + className : ''}`}>
       <input
+        id={id}
         className="measure-field-input"
         value={display}
         onChange={(e) => setValue(normalizeNumberInput(e.target.value))}
