@@ -8,7 +8,7 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  const table=page.getByRole('table',{name:'احتياجات أمر التصنيع'});
  await expect(table.locator('tbody tr')).toHaveCount(3);
  await expect(page.locator('.factory-program-stats .bravo-stat-card')).toHaveCount(3);
- await expect(page.locator('.factory-program-stats')).toContainText('حجم الخلطة');
+ await expect(page.locator('.factory-program-stats')).toContainText('كمية الخلطة');
  await expect(table).toContainText('60.000٪');
  const initial=await table.locator('tbody tr').first().locator('td').nth(2).innerText();
  const quantity=page.locator('#plan-quantity');await quantity.fill('170');
@@ -287,4 +287,22 @@ test('shared field alignment tracks custom row/stack layout changes',async({page
  await container.evaluate(el=>{(el as HTMLElement).style.display='grid';});
  await expect(container).toHaveAttribute('data-field-layout','row');
  expect(await container.locator(':scope > .input-group').nth(1).evaluate(el=>parseFloat(getComputedStyle(el).marginBlockStart))).toBe(0);
+});
+
+
+test('statistics follow selected quantity unit and execution costs stay on saved order',async({page})=>{
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.goto(`/perfumes/production/${id}`);
+ await page.locator('.factory-step').nth(3).click();await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
+ const savedCost=page.locator('.execution-cost-card .production-cost-summary');await expect(savedCost).toBeVisible();const original=await savedCost.innerText();
+ const cards=page.locator('.factory-program-stats .bravo-stat-card');
+ for(const symbol of ['لتر','كجم','مل']) {
+  await page.getByRole('button',{name:'وحدة كمية التصنيع',exact:true}).click();await page.getByRole('option',{name:symbol,exact:true}).click();
+  await page.locator('#plan-quantity').fill('10');
+  await expect(cards.first().locator('.bravo-stat-card-value')).toHaveText('10.0000');
+  await expect(cards.first().locator('.bravo-stat-card-subtitle')).toHaveText(symbol);
+  await expect(cards.nth(1)).toContainText(symbol);await expect(cards.nth(2)).toContainText('قطعة مطلوبة إجمالًا');
+  await expect(page.locator('.factory-stat-context')).toContainText(symbol);
+  expect(await savedCost.innerText()).toBe(original);
+ }
 });
