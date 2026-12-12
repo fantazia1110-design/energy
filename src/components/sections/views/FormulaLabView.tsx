@@ -76,7 +76,8 @@ import Stable from '@/design/primitives/StableSpan';
 
 import { sectionHref } from '@/lib/section-api';
 import { type SectionId } from '@/config/sections';
-import { loadFormulas, createFormula, updateFormula, type Formula } from '@/lib/formula-store';
+import {getCsrfToken} from '@/lib/client-csrf';
+import { loadFormulas, saveFormulas, type Formula } from '@/lib/formula-store';
 import { processImageUpload } from '@/lib/image-upload';
 import {
   saveLive, saveDraft, loadLiveAll, loadDrafts, groupByFormula, clearLive, groupKey,
@@ -928,7 +929,9 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
   const openedFormulaRef=useRef<Formula|null>(null);
   useEffect(()=>{if(!openFormula || openedFormulaRef.current===openFormula)return;const timer=window.setTimeout(()=>{openedFormulaRef.current=openFormula;applyFormula(openFormula);},0);return()=>window.clearTimeout(timer);},[openFormula,applyFormula]);
 
-  const handleSaveNewFormula = () => {
+  const saveFormulaBusy=useRef(false);
+  const handleSaveNewFormula = async () => {
+    if(saveFormulaBusy.current)return;
     const missing: string[] = [];
     if (!formulaName.trim()) missing.push('اسم التركيبة');
     if (!formulaDescription.trim()) missing.push('الوصف');
@@ -1012,12 +1015,20 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
           notes: ing.notes,
         })),
     };
-    const saved = importedFormula
-      ? updateFormula(importedFormula.id, payload) ?? createFormula(payload)
-      : createFormula(payload);
-    setImportedFormula(saved);
-    window.dispatchEvent(new Event('bravo:formulas-changed'));
-    toast.success('تم الحفظ محليًا بالمتصفح مع تكاليف التشغيل', `التركيبة "${saved.name}" أصبحت جاهزة ومحفوظة (${saved.code})`);
+    saveFormulaBusy.current=true;
+    try {
+      const csrf=await getCsrfToken();
+      if(!csrf)throw new Error('سجّل الدخول لحفظ التركيبة في قاعدة البيانات');
+      const response=await fetch('/api/formula-pricing',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify({...payload,id:importedFormula?.id})});
+      const json=await response.json();
+      if(!response.ok||!json.success)throw new Error(json.error || 'تعذر الحفظ');
+      const saved=json.data as Formula;
+      saveFormulas([saved,...loadFormulas().filter(f=>f.id!==saved.id&&f.id!==importedFormula?.id)]);
+      setImportedFormula(saved);
+      window.dispatchEvent(new Event('bravo:formulas-changed'));
+      toast.success('تم حفظ التركيبة بالتشغيل في قاعدة البيانات',`تم حفظ النسب والخامات والتشغيل والتسعير (${saved.code})`);
+    }catch(error) {toast.error('لم يتم حفظ التركيبة',error instanceof Error?error.message:'تعذر الاتصال');}
+    finally {saveFormulaBusy.current=false;}
   };
 
   const goToStep = (id: LabStepId) => {
