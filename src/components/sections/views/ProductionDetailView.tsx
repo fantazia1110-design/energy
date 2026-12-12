@@ -8,13 +8,9 @@ import {
   Beaker,
   CheckCircle2,
   Factory,
-  Gauge,
-  Layers,
   Package,
   Pencil,
   Printer,
-  RefreshCw,
-  ShoppingCart,
   Trash2,
 } from 'lucide-react';
 import { UnitBadge } from '@/design/primitives/UnitBadge';
@@ -30,30 +26,19 @@ import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import Select from '@/design/primitives/field/Select';
 import MeasureField from '@/design/primitives/field/MeasureField';
 import NumberField from '@/design/primitives/field/NumberField';
-import { CountText, MoneyAmount } from '@/design/primitives/Text';
-import { RMStatusPill } from '@/design/primitives/Badge';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { useConfirm } from '@/design/primitives/Overlay';
 import {
-  PackStateControl,
-  ProdAlert,
-  ProdBlock,
-  ProdCoverage,
   ProdEmpty,
   ProdItem,
-  ProdSummary,
   ProdTable,
-  ProdWarehouseChips,
-  packagingTotals,
 } from '@/components/production/production-ui';
-import type { PackState, ProdFact, ProdLine } from '@/components/production/production-ui';
 import { toApiNumber } from '@/lib/display-format';
-import { formatDate, formatNumber } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
 import { getLocalizedName } from '@/lib/localization';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { PDTL_COLORS } from '@/design/palette/screens/production';
 import { CardShell } from '@/design/primitives/Card';
 
 interface BatchData {
@@ -141,12 +126,6 @@ interface AvailabilityData {
   reservedPackaging?: AvailabilityLine[];
   canStart: boolean;
 }
-
-const toDateInput = (value?: string | null) => {
-  if (!value) return '';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
-};
 
 export default function ProductionDetailView({
   sectionId,
@@ -285,78 +264,6 @@ export default function ProductionDetailView({
   }, [id, planQuantity, planRevision]);
   const checkAvailability = async () => {
     setPlanRevision(value => value + 1);
-  };
-
-  /** حذف/إرجاع/حجز عبوة من الدفعة المحفوظة — يعيد حساب الخطة والتكلفة */
-  const setPackagingState = async (packagingId: string, next: 'used' | 'reserved' | 'excluded') => {
-    if (!batch) return;
-    const curExcluded = shortage?.excludedPackagingIds ?? [];
-    const curReserved = shortage?.reservedPackagingIds ?? [];
-    const nextExcluded =
-      next === 'excluded'
-        ? [...new Set([...curExcluded.filter((v) => v !== packagingId), packagingId])]
-        : curExcluded.filter((v) => v !== packagingId);
-    const nextReserved =
-      next === 'reserved'
-        ? [...new Set([...curReserved.filter((v) => v !== packagingId), packagingId])]
-        : curReserved.filter((v) => v !== packagingId);
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/production-batches/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ excludedPackagingIds: nextExcluded, reservedPackagingIds: nextReserved }),
-      });
-      const json = await res.json();
-      if (json?.success) {
-        toast.success(
-          'تم التحديث',
-          next === 'excluded'
-            ? 'تم استبعاد العبوة من الدفعة'
-            : next === 'reserved'
-              ? 'تم حجز العبوة لهذه الدفعة'
-              : 'تم إرجاع العبوة للدفعة'
-        );
-        await load();
-        await checkAvailability();
-      } else {
-        toast.error('فشل التحديث', json?.error || 'تعذر تحديث الدفعة');
-      }
-    } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  /** تحويل نواقص التصنيع إلى أوامر شراء مقترحة لكل مورد */
-  const createSuggestedOrders = async () => {
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/production-batches/${id}/purchase-orders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
-      });
-      const json = await res.json();
-      if (json?.success) {
-        const list = (json.data || []) as Array<{ poNumber: string; supplierName: string; lines: number }>;
-        const skipped = (json.skipped || []) as string[];
-        toast.success(
-          'تم إنشاء أوامر الشراء',
-          list.map((o) => `${o.poNumber} (${o.supplierName})`).join(' · ') +
-            (skipped.length ? ` — بلا مورد: ${skipped.join('، ')}` : '')
-        );
-        await load();
-        await checkAvailability();
-      } else {
-        toast.error('تعذّر الإنشاء', json?.error || 'حدث خطأ');
-      }
-    } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    } finally {
-      setSaving(false);
-    }
   };
 
   const startBatch = async () => {
