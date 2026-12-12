@@ -330,13 +330,13 @@ export async function PUT(
         };
       }
 
-      if(body.operatingCosts !== undefined) {
-        if(!body.operatingCosts || typeof body.operatingCosts!=='object' || Array.isArray(body.operatingCosts)) throw new ProductionError('تكاليف التشغيل غير صالحة');
+      if(body.operatingCosts !== undefined || planPatch.totalCost !== undefined) {
+        if(body.operatingCosts !== undefined && (!body.operatingCosts || typeof body.operatingCosts!=='object' || Array.isArray(body.operatingCosts))) throw new ProductionError('تكاليف التشغيل غير صالحة');
         if(['completed','cancelled'].includes(existing.status)) throw new ProductionError('لا يمكن تعديل تكلفة أمر مغلق');
         const costPlan=await buildBatchPlan(tx,id);
         let sum=add(dec(planPatch.rawMaterialsCost as string ?? toFixed(costPlan.rawMaterialsCost,4)),dec(planPatch.packagingCost as string ?? toFixed(costPlan.packagingCost,4)));
         for(const [key] of OPERATING_COST_FIELDS) {
-          const value=dec(body.operatingCosts[key] ?? existing[key] ?? '0');
+          const value=dec(body.operatingCosts?.[key] ?? existing[key] ?? '0');
           if(value<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
           planPatch[key]=toFixed(value,4);sum=add(sum,value);
         }
