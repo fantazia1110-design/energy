@@ -759,7 +759,7 @@ export default function ProductionFormView({
                     </ProdBlock>
                   )}
 
-                  {allPackaging.length > 0 && (
+                  {materialStep === 'packaging' && allPackaging.length > 0 && (
                     <ProdBlock
                       title="العبوات"
                       count={allPackaging.length}
@@ -844,7 +844,7 @@ export default function ProductionFormView({
                   )}
 
                   {materialStep === 'raw_material' && <Button type="button" variant="primary" onClick={()=>setMaterialStep('packaging')}>التالي: التعبئة والتغليف</Button>}
-                  {materialStep === 'packaging' && pkgLines.length === 0 && <p>لا توجد عبوات مرتبطة بالمنتج. راجع إعداد التعبئة قبل التصنيع.</p>}
+                  {materialStep === 'packaging' && allPackaging.length === 0 && <p>لا توجد عبوات مرتبطة بالمنتج. راجع إعداد التعبئة قبل التصنيع.</p>}
                   {preview.status === 'ready' && (
                     <ProdAlert tone="success" icon={<CheckCircle2 size={18} />}>
                       جميع المكوّنات متوفرة — سيتم إنشاء الأمر بحالة «جاهز للبدء».

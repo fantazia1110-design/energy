@@ -16,7 +16,7 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     const popup=window.open('','_blank','width=1000,height=800');
     if(!popup) return;
     const doc=popup.document;doc.title=title;doc.documentElement.dir='rtl';doc.documentElement.lang='ar';
-    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:#17202a}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aab7b8;padding:12px;text-align:right}th{background:#edf8f5}h1{font-size:24px}';doc.head.append(style);
+    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:whitesmoke}h1{font-size:24px}';doc.head.append(style);
     const heading=doc.createElement('h1');heading.textContent=title;doc.body.append(heading);
     const subtitle=doc.createElement('p');subtitle.textContent=`الكمية المخططة: ${quantity} — ${new Date().toLocaleDateString('ar-EG')}`;doc.body.append(subtitle);
     const table=doc.createElement('table');const header=table.createTHead().insertRow();headings.forEach(label=>{const cell=doc.createElement('th');cell.textContent=label;header.append(cell);});

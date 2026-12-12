@@ -507,6 +507,7 @@ export default function ProductionDetailView({
   }
 
   /* ===== ملخّص الطلبية وبيان الخامات والعبوات ===== */
+  const availability = shortage;
   const displayLines = (availability?.requirements ?? []).filter(line => line.kind === step);
   const missingLines = displayLines.filter(line => Number(line.requiredQty) > Number(line.available));
   const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
