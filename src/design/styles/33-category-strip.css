@@ -14,3 +14,5 @@ html body .category-strip-option[aria-pressed='true'] { background:linear-gradie
 .category-strip-option[aria-pressed='true'] .category-strip-count { background:rgb(255 255 255 / 95%); color:var(--sc); }
 .category-strip-option:focus-visible,.category-strip-tools button:focus-visible { outline:2px solid var(--sc); outline-offset:2px; }
 @media(max-width:767px) { .category-strip { padding:.75rem; } .category-strip-tools > span { display:none; } }
+html body .category-strip-option .category-strip-label { color:var(--text-primary) !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; }
+html body .category-strip-option[aria-pressed='true'] .category-strip-label { color:var(--ds-color-white) !important; }
