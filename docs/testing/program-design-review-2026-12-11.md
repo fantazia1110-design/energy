@@ -92,3 +92,10 @@ Build `FbMh32s-DeXF2aauL-J4C` active on port 5000. Four browser cases passed: pr
 ### Tabs must follow the header
 
 Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. TabsDock searches its nearest page scope, prefers an explicit table slot, and never renders the tab bar at its pre-header source location (including initial render). Verified six routes and raw-material tab switching at 390/1440 via two passing matrix tests in `tabs-after-header.spec.ts`. Build `RPl-nyvZwcAFj1lm1zZ6G` active on 5000.
+
+### Manufacturing ledger rebuild
+- Reorganized batch/product/formula, planned vs actual quantities, waste, schedule, costs, status and shared actions. GET now supplies actual product codes, formula versions and units.
+- Isolated measurement layout from legacy table CSS; units remain below values, currencies below costs; horizontal table scrolling on narrow screens.
+- Preview activated `_5kvdl8_CP-JhxQ5m2MLT` with uninterrupted port 5000 gateway.
+- `e2e/production-table.spec.ts`: 2 passed (390/1440px), real rows, unit placement, no document overflow, matching/empty search, filter panel/reset and detail navigation. Non-read API requests blocked; no production start/completion or financial writes.
+- Targeted ESLint and git diff --check passed.
