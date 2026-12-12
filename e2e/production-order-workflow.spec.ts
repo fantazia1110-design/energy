@@ -345,3 +345,16 @@ test('saved operating formula tab reads server recipes and exposes operating bre
  const table=page.getByRole('table',{name:'التركيبات المحفوظة بالتشغيل'});await expect(table).toBeVisible();
  await expect(table).toContainText('تركيبة اختبار معزولة');await expect(table).toContainText('العمالة');await expect(table).toContainText('المياه');await expect(table).toContainText('المصاريف العامة');
 });
+
+for(const width of [390,1440])test(`production list exposes recipe-first workflow without changing orders at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1100});
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.goto('/perfumes/production');
+ await expect(page.getByRole('region',{name:'بدء طلبية التصنيع'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'ابدأ من تركيبة',exact:true})).toHaveAttribute('href','/perfumes/formulas');
+ await expect(page.locator('.production-entry-steps > a')).toHaveCount(3);
+ await expect(page.locator('.production-table thead th')).toHaveCount(5);
+ await expect(page.locator('.production-table thead')).toContainText('حجم الطلبية / القطع');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:`.cache/browser/production-entry-list-${width}.png`,fullPage:false});
+});
