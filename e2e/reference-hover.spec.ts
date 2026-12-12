@@ -8,7 +8,10 @@ test('reference actions lift, shine and retain embossed icons without changing t
  expect(await icon.locator('svg').evaluate(el=>getComputedStyle(el).filter)).toContain('drop-shadow');
  await button.hover();
  await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
- expect(await button.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('reference-button-sheen');
+ expect(await button.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('shineSweep');
+ await expect.poll(()=>icon.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+ const motion = await button.evaluate(el => ({duration:getComputedStyle(el,'::after').animationDuration, gradient:getComputedStyle(el,'::after').backgroundImage}));
+ expect(motion.duration).toBe('1s');expect(motion.gradient).toContain('linear-gradient');
  await page.locator('.page-header-actions').screenshot({path:'.cache/browser/reference-hover-preview.png'});
  await page.mouse.move(0,0);
  await page.emulateMedia({reducedMotion:'reduce'});
