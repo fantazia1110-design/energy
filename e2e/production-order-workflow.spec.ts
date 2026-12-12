@@ -303,7 +303,7 @@ test('statistics follow selected quantity unit and execution costs stay on saved
  for(const symbol of ['لتر','كجم','مل']) {
   await page.getByRole('button',{name:'وحدة كمية التصنيع',exact:true}).click();await page.getByRole('option',{name:symbol,exact:true}).click();
   await page.locator('#plan-quantity').fill('10');
-  await expect(cards.first().locator('.bravo-stat-card-value')).toHaveText('10.0000');
+  await expect(cards.first().locator('.bravo-stat-card-value')).toHaveText('10');
   await expect(cards.first().locator('.bravo-stat-card-subtitle')).toHaveText(symbol);
   await expect(cards.nth(1)).toContainText(symbol);await expect(cards.nth(2)).toContainText('قطعة مطلوبة إجمالًا');
   await expect(page.locator('.factory-stat-context')).toContainText(symbol);

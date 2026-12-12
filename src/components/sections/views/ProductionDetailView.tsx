@@ -473,7 +473,9 @@ export default function ProductionDetailView({
   const displayBatchQuantity=availability ? Number(quantityUnitId && availability.requestedProduction ? availability.requestedProduction.quantity : availability.batchQuantity) : null;
   const displayBatchUnit=availability ? (quantityUnitId && availability.requestedProduction ? availability.requestedProduction.symbol : availability.unit) : '';
   const packagingPieces=packItems.reduce((sum,line)=>sum+Number(line.requiredQty),0);
-  const quantityCaption=availability ? `${formatNumber(displayBatchQuantity ?? 0,4)} ${displayBatchUnit}` : 'جاري حساب الكمية والوحدة';
+  // Presentation only: preserve calculated precision without padding whole quantities with zeros.
+  const summaryNumber=(value:number)=>Number.isFinite(value) ? formatNumber(value,(value.toFixed(4).replace(/0+$/,'').split('.')[1] || '').length) : '—';
+  const quantityCaption=availability ? `${summaryNumber(displayBatchQuantity ?? NaN)} ${displayBatchUnit}` : 'جاري حساب الكمية والوحدة';
   const savePackagingChoice = async (packagingId:string, included:boolean) => {
     const excluded = new Set(availability?.excludedPackagingIds ?? []);
     if (included) excluded.delete(packagingId); else excluded.add(packagingId);
@@ -506,11 +508,11 @@ export default function ProductionDetailView({
         <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
         <div className="factory-order-facts">
           <div className="production-quantity-fields"><ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId}/><Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>{availability && <p className="execution-field-hint">تعادل {formatNumber(Number(availability.plannedQuantity),4)} وحدة منتج مكافئة حسب حجم العبوة. مستلزمات التغليف تُقرَّب لأعلى إلى قطع كاملة.</p>}</div>
-          <div className="factory-stat-context"><strong>إحصائيات المعاينة: {quantityCaption}</strong>{quantityUnitId && availability && <span>ما يعادل {formatNumber(Number(availability.batchQuantity),4)} {availability.unit} بوحدة التركيبة</span>}</div>
+          <div className="factory-stat-context"><strong>إحصائيات المعاينة: {quantityCaption}</strong>{quantityUnitId && availability && <span>ما يعادل {summaryNumber(Number(availability.batchQuantity))} {availability.unit} بوحدة التركيبة</span>}</div>
           <div className="factory-program-stats" aria-label="إحصائيات أمر التصنيع">
-            <StatCard label="كمية الخلطة" value={displayBatchQuantity!==null ? formatNumber(displayBatchQuantity,4) : '—'} subtitle={displayBatchUnit || 'حسب الوحدة المختارة'} icon={<Beaker size={22}/>} index={0}/>
+            <StatCard label="كمية الخلطة" value={displayBatchQuantity!==null ? summaryNumber(displayBatchQuantity) : '—'} subtitle={displayBatchUnit || 'حسب الوحدة المختارة'} icon={<Beaker size={22}/>} index={0}/>
             <StatCard label="مكونات التركيبة" value={availability ? formatNumber(rawItems.length,0) : '—'} subtitle={availability ? `مادة خام · لإنتاج ${quantityCaption}` : 'بانتظار حساب الخطة'} icon={<Factory size={22}/>} index={1}/>
-            <StatCard label="التعبئة والتغليف" value={availability ? formatNumber(packItems.length,0) : '—'} subtitle={availability ? `صنف تعبئة · ${formatNumber(packagingPieces,4)} قطعة مطلوبة إجمالًا` : 'بانتظار حساب الخطة'} icon={<Package size={22}/>} index={2}/>
+            <StatCard label="التعبئة والتغليف" value={availability ? formatNumber(packItems.length,0) : '—'} subtitle={availability ? `صنف تعبئة · ${formatNumber(packagingPieces,0)} قطعة مطلوبة إجمالًا` : 'بانتظار حساب الخطة'} icon={<Package size={22}/>} index={2}/>
           </div>
         </div>
         <aside className="factory-guidance" aria-label="طريقة حساب الكميات وحفظها">
