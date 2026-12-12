@@ -297,3 +297,50 @@ html body .production-order-workflow .factory-measure > .unit-badge:not(#_):not(
  .factory-power-milestones strong {font-size:13px;}
  .factory-power-bottom {flex-direction:column;align-items:stretch;gap:14px;}
 }
+
+/* One interactive console: stage cards are the milestone controls themselves. */
+.factory-power .factory-steps {margin:26px 0 6px;padding:6px;gap:16px;}
+.factory-power .factory-step[data-state] {min-height:190px;align-items:flex-start;flex-direction:column;padding:20px 16px;}
+.factory-power .factory-step[data-state] .factory-step-icon {margin-bottom:9px;}
+.factory-power .factory-step > span:last-child {display:block;width:100%;}
+.factory-step-contribution {display:block;border-top:1px solid color-mix(in srgb,white 35%,transparent);margin-top:12px;padding-top:9px;font-size:12px;font-weight:750;line-height:1.8;color:white;}
+.factory-power {transition:box-shadow .35s,border-color .35s;animation:factory-console-enter .6s ease-out both;}
+.factory-power:hover,.factory-power:focus-within {border-color:color-mix(in srgb,var(--sc) 45%,white);box-shadow:0 8px 0 color-mix(in srgb,var(--sc) 45%,var(--c-slate-700)),0 18px 40px color-mix(in srgb,var(--sc) 30%,transparent);}
+.factory-power .factory-power-top {perspective:800px;}
+.factory-power-meter {transition:transform .4s,box-shadow .4s;animation:factory-meter-arrive .7s ease-out both;}
+.factory-power-meter:hover {transform:perspective(700px) translateZ(25px) rotateY(-6deg) scale(1.035);box-shadow:0 0 0 9px color-mix(in srgb,white 10%,transparent),0 14px 30px color-mix(in srgb,black 30%,transparent);}
+.factory-power-meter > div {transition:box-shadow .35s;}
+.factory-power:hover .factory-power-meter > div {box-shadow:inset 0 0 20px color-mix(in srgb,var(--sc) 25%,transparent);}
+.factory-power-eyebrow svg {filter:drop-shadow(0 2px 0 color-mix(in srgb,black 25%,transparent));transition:transform .35s;}
+.factory-power:hover .factory-power-eyebrow svg {transform:perspective(300px) translateZ(15px) rotate(-8deg) scale(1.12);}
+.factory-power-tag {transition:background .3s,box-shadow .3s,border-color .3s;}
+.factory-power-tag:hover {background:color-mix(in srgb,white 20%,transparent);border-color:white;box-shadow:0 4px 12px color-mix(in srgb,black 14%,transparent);}
+.factory-power .factory-step {animation:factory-console-card-in .55s ease-out both;}
+.factory-power .factory-step:nth-child(2) {animation-delay:.07s;}
+.factory-power .factory-step:nth-child(3) {animation-delay:.14s;}
+.factory-power .factory-step:nth-child(4) {animation-delay:.21s;}
+.factory-power .factory-step[data-state='running'] .factory-step-icon svg {animation:factory-machine-work 2.5s ease-in-out infinite;}
+.factory-power .factory-step[data-state='running']::after {animation:factory-status-gloss 3s ease-in-out infinite;}
+.factory-power .factory-step[data-state]:hover::after,.factory-power .factory-step[data-state]:focus-visible::after {animation:factory-status-gloss 1.2s ease-in-out infinite;}
+.factory-power .factory-step-state {transition:box-shadow .3s,transform .3s;}
+.factory-power .factory-step:hover .factory-step-state,.factory-power .factory-step:focus-visible .factory-step-state {box-shadow:0 4px 0 color-mix(in srgb,black 20%,transparent);transform:scale(1.045);}
+.factory-power-track > span {position:relative;overflow:hidden;}
+.factory-power-track > span::after {content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,color-mix(in srgb,white 45%,transparent) 50%,transparent 80%);animation:factory-flow-sheen 3.8s ease-in-out infinite;}
+.factory-power-bottom {transition:border-color .3s;}
+.factory-power:hover .factory-power-bottom {border-top-color:color-mix(in srgb,white 55%,transparent);}
+@keyframes factory-console-enter {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes factory-console-card-in {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes factory-meter-arrive {from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+@keyframes factory-flow-sheen {0%,15%{transform:translateX(130%)}80%,100%{transform:translateX(-130%)}}
+@media(max-width:600px){
+ .factory-power .factory-steps {padding:5px 2px;gap:16px 12px;}
+ .factory-power .factory-step[data-state] {min-height:218px;padding:16px 12px;}
+ .factory-power .factory-step strong {font-size:14px;}
+}
+@media(hover:none){.factory-power-meter:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .factory-power,.factory-power .factory-step,.factory-power-meter,.factory-power .factory-step[data-state='running'] .factory-step-icon svg,.factory-power-track > span::after {animation:none;transition:none;}
+ .factory-power .factory-step[data-state='running']::after,.factory-power .factory-step[data-state]:hover::after,.factory-power .factory-step[data-state]:focus-visible::after {animation:none;display:none;}
+ .factory-power-meter:hover,.factory-power:hover .factory-power-eyebrow svg,.factory-power .factory-step:hover .factory-step-state,.factory-power .factory-step:focus-visible .factory-step-state {transform:none;}
+ .factory-power-meter > div,.factory-power-tag,.factory-power-eyebrow svg,.factory-power .factory-step-state,.factory-power-bottom {transition:none;}
+}

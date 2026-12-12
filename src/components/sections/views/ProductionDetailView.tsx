@@ -503,17 +503,15 @@ export default function ProductionDetailView({
         <div className="factory-production-progress factory-power-track" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent} aria-valuetext={`${progressPercent} بالمئة من محطات المسار: جاهزية الخامات والتغليف وبدء التصنيع والإتمام`}>
           <span style={{width:`${progressPercent}%`}}/>{[25,50,75].map(value=><i key={value} style={{insetInlineStart:`${value}%`}}/>)}
         </div>
-        <ol className="factory-power-milestones">{[
-          {title:'جاهزية الخامات',icon:Beaker}, {title:'جاهزية التغليف',icon:Package}, {title:'بدء التصنيع',icon:Factory}, {title:'الإتمام والجودة',icon:ClipboardCheck},
-        ].map((mark,index)=><li key={mark.title} data-achieved={batch.status!=='cancelled' && progressMarks[index]}><span><mark.icon size={18}/><b>{index+1}</b></span><div><strong>{mark.title}</strong><small>{batch.status==='cancelled' ? 'متوقف' : progressMarks[index] ? '✓ تحققت · ٢٥٪' : 'بانتظار التحقق · ٢٥٪'}</small></div></li>)}</ol>
-        <div className="factory-power-bottom"><p>كل محطة تضيف ٢٥٪: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
-      </section>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
         {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
-          <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em></span>
+          <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em><span className="factory-step-contribution">{batch.status==='cancelled' ? 'الأمر متوقف' : progressMarks[index] ? '٢٥٪ من المسار · تحققت' : '٢٥٪ عند تحقق المحطة'}</span></span>
         </button>)}
       </nav>
+        <div className="factory-power-bottom"><p>كل محطة تضيف ٢٥٪: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
+      </section>
+
       <section className="factory-stage-panel" data-stage={stage} key={stage} aria-label={stages[stage].title}>
         <div className="factory-stage-heading"><div><span className="factory-kicker">المرحلة {stage+1} من ٤</span><h2>{stages[stage].title}</h2><p>{stage===0 ? 'بيان منظم لمكونات التركيبة ونسبها واحتياجات المخزون' : stage===1 ? 'بيان مستقل للعبوات ومستلزمات التغليف المطلوبة للإنتاج' : stages[stage].sub}</p></div><span className="factory-panel-icon">{stage===0?<Beaker/>:stage===1?<Package/>:stage===2?<Factory/>:<ClipboardCheck/>}</span></div>
         {(stage===0 || stage===1) ? <>
