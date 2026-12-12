@@ -48,6 +48,18 @@ export class ProductionError extends Error {
   }
 }
 
+/** Manufacturing must update both the item total and the chosen warehouse, or roll back. */
+async function moveProductionStock(tx:DbExecutor,params:Parameters<typeof moveStock>[1]) {
+  if(!params.warehouseId)throw new ProductionError('حدد مخزن استهلاك الخامات ومخزن استلام المنتج قبل التنفيذ');
+  const where=and(eq(warehouseStocks.warehouseId,params.warehouseId),eq(warehouseStocks.itemType,params.itemType),eq(warehouseStocks.itemId,params.itemId));
+  const [before]=await tx.select().from(warehouseStocks).where(where).for('update').limit(1);
+  const expected=add(dec(before?.quantity),dec(params.delta));
+  if(expected<0n)throw new ProductionError('رصيد الصنف في مخزن التصنيع المختار غير كافٍ؛ انقل الكمية إلى المخزن أولًا');
+  await moveStock(tx,params);
+  const [after]=await tx.select().from(warehouseStocks).where(where).limit(1);
+  if(!after || dec(after.quantity)!==dec(toFixed(expected,4)))throw new ProductionError('تعذر مطابقة حركة المخزن؛ تم التراجع عن عملية التصنيع بالكامل');
+}
+
 export interface RequirementLine {
   kind: 'raw_material' | 'packaging';
   percentage?: string;
@@ -834,6 +846,12 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
   }
 
   const plan = await buildBatchPlan(tx, batchId);
+  if(!batch.consumptionWarehouseId || !batch.outputWarehouseId)throw new ProductionError('حدد مخزن استهلاك الخامات ومخزن استلام المنتج قبل بدء التصنيع');
+  for(const line of plan.requirements) {
+    if(line.optional && !line.sufficient)continue;
+    const [stock]=await tx.select().from(warehouseStocks).where(and(eq(warehouseStocks.warehouseId,batch.consumptionWarehouseId),eq(warehouseStocks.itemType,line.kind),eq(warehouseStocks.itemId,line.id))).for('update').limit(1);
+    if(dec(stock?.quantity)<line.requiredQty)throw new ProductionError(`رصيد «${line.name}» في مخزن التصنيع المختار غير كافٍ؛ سجّل التوريد أو التحويل المخزني أولًا`);
+  }
   const packagingShortages = plan.shortages.filter(line => line.kind === 'packaging');
   const acknowledged = packagingDeclaration?.confirmed === true && packagingDeclaration.note.trim().length >= 5;
   if (packagingDeclaration?.confirmed && !acknowledged) throw new ProductionError('اكتب سبب الإقرار بتوفر العبوات (خمسة أحرف على الأقل)');
@@ -968,7 +986,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
 
   for (const line of plan.requirements) {
     if (line.optional && !line.sufficient) continue;
-    await moveStock(tx, {
+    await moveProductionStock(tx, {
       itemType: line.kind,
       itemId: line.id,
       delta: -line.requiredQty,
@@ -1039,7 +1057,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   );
   const costPerUnit = div(totalCost, actualQuantity);
 
-  await moveStock(tx, {
+  await moveProductionStock(tx, {
     itemType: 'product',
     itemId: batch.productId,
     delta: actualQuantity,
