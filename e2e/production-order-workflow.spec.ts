@@ -350,9 +350,10 @@ for(const width of [390,1440])test(`production list exposes recipe-first workflo
  await page.setViewportSize({width,height:1100});
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await page.goto('/perfumes/production');
- await expect(page.getByRole('region',{name:'بدء طلبية التصنيع'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'بدء طلبية التصنيع'})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'ابدأ التصنيع — اختر تركيبة',exact:true})).toBeVisible();
- await expect(page.locator('.production-entry-steps > :is(a,button)')).toHaveCount(3);
+ await expect(page.locator('.production-entry-steps')).toHaveCount(0);
+ await expect(page.getByText('أنت تحدد حجم الطلبية… والنسب تحسب الباقي',{exact:true})).toHaveCount(0);
  await expect(page.locator('.production-table thead th')).toHaveCount(5);
  await expect(page.locator('.production-table thead')).toContainText('الكمية المخططة');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

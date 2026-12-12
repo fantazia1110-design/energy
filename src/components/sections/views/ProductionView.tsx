@@ -21,10 +21,6 @@ import { StatCard as StatCard } from '@/design/primitives/Card';
 import ListPageTemplate from '@/components/templates/ListPageTemplate';
 import {
   Factory,
-  Beaker,
-  Scale,
-  PackageCheck,
-  ArrowLeft,
   Play,
   CheckCircle,
   Eye,
@@ -528,17 +524,6 @@ render: (item: ProductionBatch) => (
         primary="ابدأ التصنيع — اختر تركيبة"
         primaryOnClick={()=>setFormulaPickerOpen(true)}
         extraActions={<ButtonLink variant="outline" href={`${base}/production/new`}>طلبية لمنتج مسجّل</ButtonLink>}
-        tabs={<section className="production-entry" aria-label="بدء طلبية التصنيع">
-          <div className="production-entry-lead"><span className="production-entry-icon"><Factory size={32}/></span><div><span className="production-entry-kicker">تصنيع حسب الطلب · لا كميات مفترضة</span><h2>أنت تحدد حجم الطلبية… والنسب تحسب الباقي</h2><p>اختر التركيبة، حدّد حجم الخلطة ووزن القطعة، ثم راجع الخامات والتغليف قبل التنفيذ.</p></div></div>
-          <div className="production-entry-steps">
-            <Button bare onClick={()=>setFormulaPickerOpen(true)}><Beaker/><span><strong>١ · اختر التركيبة</strong><small>الخامات ونسبها المسجلة</small></span><ArrowLeft size={18}/></Button>
-            <Link href={`${base}/production/new`}><Scale/><span><strong>٢ · حدّد الطلبية</strong><small>حجم الخلطة ووزن القطعة</small></span><ArrowLeft size={18}/></Link>
-            <Link href={`${base}/formula-lab`}><PackageCheck/><span><strong>٣ · راجع التكلفة والتشغيل</strong><small>تسعير وحفظ التركيبة بالتشغيل</small></span><ArrowLeft size={18}/></Link>
-          </div>
-          <div className="production-entry-note"><AlertTriangle size={18}/><span>التنفيذ مشروط بتوفر الخامات والتغليف في مخزن التصنيع. المخزون النهائي يُضاف بعد اعتماد الإنتاج الفعلي فقط.</span></div>
-          {usingFallback && <p role="alert">تعذر تحميل الأوامر من قاعدة البيانات. لا نعرض بيانات تجريبية.<Button onClick={refresh}>إعادة المحاولة</Button></p>}
-        </section>}
-
         beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2><p>كل صف أمر محفوظ سابقًا، وليس تركيبة للاختيار. الكمية هي عدد الوحدات المخطط لهذا الأمر، وليست كمية ثابتة للمنتج. اضغط الصف لمتابعة التنفيذ.</p></div>}
         cardClassName="card rm-table-card"
         tableClassName="production-table"
