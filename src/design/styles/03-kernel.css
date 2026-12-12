@@ -2365,7 +2365,8 @@ a.btn:hover:not(:disabled) {
 
 /* داخل الشبكات (grid): الهامش التلقائي أعلاه بيكسر محاذاة الصفوف (خانة فوق وخانة تحت)
    — المسافة بتأتي من gap الشبكة، فبنصفّره هنا عشان تتمحاذى الخانات أمام بعضها */
-.grid > .input-group + .input-group {
+.grid > .input-group + .input-group,
+[data-field-layout="row"] > .input-group + .input-group {
   margin-block-start: 0;
 }
 

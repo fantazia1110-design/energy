@@ -23,3 +23,7 @@
  html body .bravo-form-surface > .form-card-head::after{animation:none !important;}
 }
 html:is([data-reduce='on'],[data-design-hover='off'],[data-hover='off'],[data-shimmer='off']) body .bravo-form-surface > .form-card-head::after{animation:none !important;}
+
+/* Shared Field alignment: custom grid/flex rows own their spacing via gap.
+   Real vertical stacks retain the kernel's normal sibling field spacing. */
+html body [data-field-layout='row'] > .input-group {margin-block-start:0 !important;min-width:0;}
