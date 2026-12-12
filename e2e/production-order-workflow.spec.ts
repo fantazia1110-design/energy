@@ -229,6 +229,10 @@ test('bulk manufacturing unit preview converts litres and millilitres consistent
  expect(litres.requirements.map((line:{requiredQty:string})=>line.requiredQty)).toEqual(millilitres.requirements.map((line:{requiredQty:string})=>line.requiredQty));
  expect(Number(twice.totalCost)).toBeCloseTo(Number(litres.totalCost)*2,2);
  expect(litres.requestedProduction.unitId).toBe(litre.id);
+ const kg=units.find((unit:{symbol:string})=>unit.symbol==='كجم');
+ const kilograms=await preview('85',kg.id);
+ for(const line of kilograms.requirements.filter((line:{kind:string})=>line.kind==='packaging')) expect(Number.isInteger(Number(line.requiredQty))).toBe(true);
+
  const invalid=await request.post('/api/production-batches/preview',{data:{productId:batch.productId,plannedQuantity:'10',quantityUnitId:units.find((unit:{type:string})=>unit.type==='piece').id}});
  expect(invalid.status()).toBe(400);
 });

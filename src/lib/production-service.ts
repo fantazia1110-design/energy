@@ -353,7 +353,10 @@ export async function computeProductionPlan(
     for (const link of packagingRows) {
       const item = pkgMap.get(link.packagingItemId);
       if (!item) continue;
-      const requiredQty = mul(planned, dec(link.quantity));
+      const packageRequirement=mul(planned,dec(link.quantity));
+      const wholePiece=dec(1);
+      // Packaging stock is counted in indivisible pieces, not volume fractions.
+      const requiredQty=packageRequirement>0n ? ((packageRequirement+wholePiece-1n)/wholePiece)*wholePiece : packageRequirement;
       const available = sub(dec(item.currentQuantity), dec(item.reservedQuantity));
       const avgCost = dec((item as { avgCost?: string | null }).avgCost ?? '0');
       const unitPrice = gt(avgCost, 0n) ? avgCost : dec(item.currentPrice);
