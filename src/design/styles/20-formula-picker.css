@@ -47,3 +47,35 @@ html body .formula-ready-picker .modal-close svg:not(#_):not(#__):not(#___):not(
 html body .formula-ready-picker .modal-close svg path:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
   display:block !important; opacity:1 !important; visibility:visible !important; color:var(--ds-color-white) !important; stroke:var(--ds-color-white) !important; fill:none !important; padding:0 !important; background:none !important;
 }
+
+/* Amber detail tiles in the ready-formula importer, scoped away from tables. */
+html body .formula-ready-picker .frp-details > div {
+  background: linear-gradient(155deg,var(--ds-surface-solid),var(--c-amber-50)) !important;
+  border: 1px solid color-mix(in srgb,var(--ds-flat-amber) 55%,var(--ds-surface-solid)) !important;
+  border-block-start: 3px solid var(--ds-flat-amber) !important;
+  border-radius: 12px !important;
+  padding: .85rem .6rem !important;
+  gap: .5rem !important;
+  box-shadow: inset 0 1px 0 var(--ds-surface-solid),0 2px 5px color-mix(in srgb,var(--ds-flat-amber) 12%,transparent) !important;
+}
+html body .formula-ready-picker .frp-details :is(dt,dd,.frp-code) {
+  color: var(--ds-color-amber-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+html body .formula-ready-picker .frp-details dt { font-size:.82rem !important; font-weight:700 !important; }
+html body .formula-ready-picker .frp-details dd { font-size:1rem !important; font-weight:800 !important; }
+html body .formula-ready-picker .frp-details .frp-cost {
+  background:linear-gradient(145deg,var(--ds-flat-amber),var(--ds-flat-amber-action)) !important;
+  border-color:var(--ds-flat-amber-action) !important;
+}
+html body .formula-ready-picker .frp-details .frp-cost :is(dt,dd,span) {
+  color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:currentColor !important;
+}
+html body .formula-ready-picker .frp-details .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  background:linear-gradient(145deg,var(--ds-flat-amber),var(--ds-flat-amber-action)) !important;
+  border-color:var(--ds-flat-amber-action) !important;
+  color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:currentColor !important;
+}
