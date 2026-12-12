@@ -1,5 +1,8 @@
 'use client';
 
+import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
+import {emptyOperatingCosts,OPERATING_COST_FIELDS,type OperatingCosts} from '@/lib/production-costs';
+import {MoneyAmount} from '@/design/primitives/Text';
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useState } from 'react';
 import {
@@ -32,7 +35,6 @@ import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
-import MeasureField from '@/design/primitives/field/MeasureField';
 import NumberField from '@/design/primitives/field/NumberField';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { useConfirm } from '@/design/primitives/Overlay';
@@ -49,7 +51,7 @@ import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { CardShell } from '@/design/primitives/Card';
 
-interface BatchData {
+interface BatchData extends Partial<OperatingCosts> {
   id: string;
   batchNumber: string;
   section: SectionId;
@@ -119,6 +121,9 @@ interface AvailabilityData {
   productName: string;
   productImage?: string | null;
   formulaName: string;
+  plannedQuantity: string;
+  rawMaterialsCost: string;
+  packagingCost: string;
   batchQuantity: string;
   scale: string;
   unit: string;
@@ -152,9 +157,9 @@ export default function ProductionDetailView({
   const [actualQuantity, setActualQuantity] = useState('0');
   const [wastage, setWastage] = useState('0');
   const [wastageReason, setWastageReason] = useState('');
-  const [totalCost, setTotalCost] = useState('0');
-  const [costPerUnit, setCostPerUnit] = useState('0');
   const [qualityNotes, setQualityNotes] = useState('');
+  const [quantityUnitId,setQuantityUnitId]=useState('');
+  const [operatingCosts,setOperatingCosts]=useState(emptyOperatingCosts);
   const [planQuantity, setPlanQuantity] = useState('');
   const [planRevision, setPlanRevision] = useState(0);
   const [planBusy, setPlanBusy] = useState(false);
@@ -174,11 +179,11 @@ export default function ProductionDetailView({
         const b: BatchData = json.data;
         setBatch(b);
         setPlanQuantity(String(b.plannedQuantity));
+        setQuantityUnitId('');
+        setOperatingCosts(Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>[key,String(b[key] ?? '0')])) as OperatingCosts);
         setActualQuantity(String(b.actualQuantity ?? b.plannedQuantity ?? '0'));
         setWastage(String(b.wastage ?? '0'));
         setWastageReason(String(b.wastageReason || ''));
-        setTotalCost(String(b.totalCost ?? '0'));
-        setCostPerUnit(String(b.costPerUnit ?? '0'));
         setQualityNotes(String(b.qualityNotes || ''));
       } else {
         setBatch(null);
@@ -212,8 +217,7 @@ export default function ProductionDetailView({
           actualQuantity: toApiNumber(actualQuantity, 4),
           wastage: toApiNumber(wastage, 4),
           wastageReason: wastageReason || undefined,
-          totalCost: toApiNumber(totalCost, 4),
-          costPerUnit: toApiNumber(costPerUnit, 4),
+          operatingCosts,
           qualityNotes: qualityNotes || undefined,
         }),
       });
@@ -261,7 +265,7 @@ export default function ProductionDetailView({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}`, {cache:'no-store', signal:controller.signal});
+        const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}&quantityUnitId=${encodeURIComponent(quantityUnitId)}`, {cache:'no-store', signal:controller.signal});
         const json = await res.json();
         if (!res.ok || !json.success) throw new Error(json.error || 'تعذر حساب احتياجات التركيبة');
         setShortage(json.data);
@@ -271,7 +275,7 @@ export default function ProductionDetailView({
       } finally { if (!controller.signal.aborted) setPlanBusy(false); }
     }, 350);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [id, planQuantity, planRevision]);
+  }, [id, planQuantity, quantityUnitId, planRevision]);
   const checkAvailability = async () => {
     setPlanRevision(value => value + 1);
   };
@@ -307,6 +311,7 @@ export default function ProductionDetailView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'complete',
+          ...operatingCosts,
           actualQuantity: toApiNumber(actualQuantity, 4),
           wastage: toApiNumber(wastage, 4),
           wastageReason: wastageReason || undefined,
@@ -437,7 +442,7 @@ export default function ProductionDetailView({
   const isRunning = ['in_progress','paused','quality_check'].includes(batch.status);
   const isFinished = batch.status === 'completed';
   const isClosed = isFinished || batch.status === 'cancelled';
-  const previewMatches = Number(planQuantity) === Number(batch.plannedQuantity);
+  const previewMatches = !planBusy && (quantityUnitId ? Number(availability?.plannedQuantity) === Number(batch.plannedQuantity) : Number(planQuantity) === Number(batch.plannedQuantity));
   const rawReady = !!availability && rawItems.length > 0 && rawMissing === 0 && !planBusy;
   const packReady = !!availability && packItems.length > 0 && packMissing === 0 && !planBusy;
   const openStage = (index:number) => { setStage(index); if(index===0) setStep('raw_material'); if(index===1) setStep('packaging'); };
@@ -471,8 +476,8 @@ export default function ProductionDetailView({
     finally {setPackagingSaving(false);}
   };
   const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
-    <ProdTable minWidth={650} label={shortageOnly ? 'بيان النواقص' : 'احتياجات أمر التصنيع'}>
-      <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH></TR></THead>
+    <ProdTable minWidth={shortageOnly?650:950} label={shortageOnly ? 'بيان النواقص' : 'احتياجات أمر التصنيع'}>
+      <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH>{!shortageOnly && <><TH>سعر وحدة الخامة/العبوة</TH><TH>تكلفة الصنف</TH></>}</TR></THead>
       <TBody>{lines.map(line => {
         const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
         return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} image={line.image} meta={line.kind === 'packaging' && (!line.image || line.image.startsWith('data:image/svg+xml')) ? 'صورة رمزية — أضف صورة فعلية من سجل العبوة' : undefined} /></TD>
@@ -480,7 +485,7 @@ export default function ProductionDetailView({
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.requiredQty),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.available),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><div className="factory-measure"><strong>{formatNumber(missing,step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
-          <TD><StatusBadge label={missing > 0 ? 'غير متوفر بالكمية المطلوبة' : 'متوفر'} tone={missing > 0 ? 'red' : 'green'} /></TD></TR>;
+          <TD><StatusBadge label={missing > 0 ? 'غير متوفر بالكمية المطلوبة' : 'متوفر'} tone={missing > 0 ? 'red' : 'green'} /></TD>{!shortageOnly && <><TD><MoneyAmount value={Number(line.unitPrice)}/></TD><TD><MoneyAmount value={Number(line.cost)}/></TD></>}</TR>;
       })}</TBody>
     </ProdTable>
   );
@@ -490,7 +495,7 @@ export default function ProductionDetailView({
       <section className="factory-overview" aria-label="ملخص أمر التصنيع">
         <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
         <div className="factory-order-facts">
-          <Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>
+          <div className="production-quantity-fields"><ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId}/><Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>{availability && <p className="execution-field-hint">تعادل {formatNumber(Number(availability.plannedQuantity),4)} وحدة منتج حسب حجم العبوة.</p>}</div>
           <div className="factory-program-stats" aria-label="إحصائيات أمر التصنيع">
             <StatCard label="حجم الخلطة" value={availability ? formatNumber(Number(availability.batchQuantity),2) : '—'} subtitle={availability?.unit || 'حسب التركيبة'} icon={<Beaker size={22}/>} index={0}/>
             <StatCard label="مكونات التركيبة" value={availability ? formatNumber(rawItems.length,0) : '—'} subtitle="مادة خام" icon={<Factory size={22}/>} index={1}/>
@@ -565,7 +570,7 @@ export default function ProductionDetailView({
       <Modal isOpen={shortageOpen} onClose={()=>setShortageOpen(false)} title={step === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} size="full" icon={AlertTriangle}>
         <p>{batch.batchNumber} · الكمية {formatNumber(Number(planQuantity))}</p>
         {renderMaterials(missingLines,true)}
-        <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
+        <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(availability?.plannedQuantity || planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
       </Modal>
       <details id="factory-execution" className="factory-execution"><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
       <div className="execution-workspace">
@@ -588,12 +593,9 @@ export default function ProductionDetailView({
                 </div>
                 <p className="execution-field-hint">إذا لم يوجد هالك، اترك الكمية صفرًا.</p>
               </FormCard>
-              <FormCard title="٣ · مراجعة التكاليف" subtitle="نفس حقول العملة المستخدمة في تكلفة وتسعير الطلبية" icon={Coins} className="execution-card">
-                <div className="execution-fields grid">
-                  <Field label="إجمالي التكلفة"><MeasureField value={totalCost} onChange={setTotalCost} badge="currency" placeholder="0.00"/></Field>
-                  <Field label="تكلفة الوحدة"><MeasureField value={costPerUnit} onChange={setCostPerUnit} badge="currency" placeholder="0.00"/></Field>
-                </div>
-                <p className="execution-field-hint">قيم المراجعة محفوظة مع الأمر. عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والمصاريف المسجلة.</p>
+              <FormCard title="٣ · الخامات والتشغيل وتكلفة الطلبية" subtitle="حساب إجمالي الطلبية وتكلفة وحدة المنتج" icon={Coins} className="execution-card execution-cost-card">
+                <ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={Number(availability?.rawMaterialsCost)||0} packagingCost={Number(availability?.packagingCost)||0} outputQuantity={Number(batch.plannedQuantity)} readOnly={isClosed}/>
+                <p className="execution-field-hint">عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والكمية المنتجة. أسعار كل خامة وتكلفتها معروضة في بيان المكونات.</p>
               </FormCard>
               <FormCard title="٤ · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
                 <Field label="ملاحظات واعتماد الجودة" htmlFor="qualityNotes" required><Textarea bare id="qualityNotes" value={qualityNotes} onChange={setQualityNotes} placeholder="نتيجة الفحص، المطابقة، وأي ملاحظات قبل اعتماد الدفعة"/></Field>
