@@ -11,7 +11,7 @@ html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not
   border:1px solid rgb(0 0 0 / 14%) !important;
   border-radius:10px !important;
   background:white !important;
-  color:#334155 !important;
+  color:var(--sc,var(--primary)) !important;
   -webkit-text-fill-color:currentColor !important;
   box-shadow:0 2px 5px rgb(0 0 0 / 12%) !important;
   opacity:1 !important;
@@ -20,8 +20,8 @@ html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not
   cursor:pointer !important;
 }
 html body .modal .modal-header button.modal-close :is(svg,svg path):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
-  color:#334155 !important;
-  stroke:#334155 !important;
+  color:var(--sc,var(--primary)) !important;
+  stroke:var(--sc,var(--primary)) !important;
   fill:none !important;
   stroke-width:2.6 !important;
   opacity:1 !important;

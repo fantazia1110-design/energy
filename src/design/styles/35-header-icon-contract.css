@@ -1,0 +1,15 @@
+/* Canonical icon chrome for page, form-card and modal headers. */
+html body :is(.page-header-icon,.form-card-head-icon,.modal-head-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  width:44px !important; height:44px !important; min-width:44px !important; flex:0 0 44px !important;
+  border-radius:12px !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--primary)) 65%,white),var(--sc,var(--primary))) !important;
+  color:white !important; border:1px solid rgb(255 255 255 / 65%) !important;
+  box-shadow:inset 0 1px 1px rgb(255 255 255 / 65%),inset 0 -2px 4px rgb(0 0 0 / 15%),0 3px 7px rgb(0 0 0 / 12%) !important;
+  transform:none !important;
+}
+html body :is(.page-header-icon,.form-card-head-icon,.modal-head-icon) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) {
+  width:24px !important; height:24px !important; color:white !important; stroke:currentColor !important;
+  filter:drop-shadow(0 1px 1px rgb(0 0 0 / 18%)) !important;
+}
+html body .page-header-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) { width:48px !important; height:48px !important; min-width:48px !important; flex-basis:48px !important; }

@@ -142,7 +142,7 @@ export default function Modal({
                   borderTop: 'none',
                   overflow: 'hidden',
                   color: P['ffffff'],
-                  background: 'linear-gradient(165deg, var(--p-ef4444) 0%, var(--p-dc2626) 45%, var(--p-991b1b) 100%)',
+                    background: 'linear-gradient(165deg, var(--p-ef4444) 0%, var(--p-dc2626) 45%, var(--p-991b1b) 100%)',
                   border: 'var(--p-px-1) solid var(--p-rgba-255-255-255-0-2)',
                   boxShadow: '0 var(--p-px-30) var(--p-px-70) -18px var(--p-rgba-153-27-27-0-8)',
                 }
