@@ -463,7 +463,7 @@ export default function ProductionDetailView({
       <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH></TR></THead>
       <TBody>{lines.map(line => {
         const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
-        return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} image={line.image} meta={line.kind === 'packaging' && !line.image ? 'لم تُضف صورة لهذا الصنف في المخزن' : undefined} /></TD>
+        return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} image={line.image} meta={line.kind === 'packaging' && (!line.image || line.image.startsWith('data:image/svg+xml')) ? 'صورة رمزية — أضف صورة فعلية من سجل العبوة' : undefined} /></TD>
           {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}٪`}</TD>}
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.requiredQty),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.available),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
@@ -503,7 +503,7 @@ export default function ProductionDetailView({
             <p>اختر الأصناف المرتبطة بالمنتج. بعد بدء التصنيع يُقفل الاختيار لحماية الحجز والمخزون.</p><ButtonLink variant="outline" href={`${base}/packaging`}>كتالوج العبوات والصور</ButtonLink>
             <div className="factory-packaging-options">{packagingOptions.map(line=><label key={line.id} className={`factory-package-option ${packItems.some(item=>item.id===line.id)?'is-selected':''}`}>
               <input type="checkbox" aria-label={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={event=>void savePackagingChoice(line.id,event.target.checked)}/>
-              <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image ? undefined : 'أضف صورة حقيقية من سجل العبوة في المخزن'}/>
+              <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image && !line.image.startsWith('data:image/svg+xml') ? undefined : 'صورة رمزية — أضف صورة فعلية من سجل العبوة'}/>
             </label>)}</div>
             {packMissing>0 && !isRunning && !isClosed && <div className="factory-packaging-declaration">
               <label><input type="checkbox" checked={packagingConfirmed} onChange={event=>setPackagingConfirmed(event.target.checked)}/> أقر على مسؤوليتي بأن العبوات الناقصة متوفرة فعليًا خارج الرصيد المسجل وأرغب ببدء التصنيع.</label>
