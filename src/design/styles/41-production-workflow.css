@@ -368,3 +368,15 @@ html body .production-order-workflow .factory-measure > .unit-badge:not(#_):not(
 .production-order-workflow .factory-operation {background:color-mix(in srgb,var(--sc) 6%,white);}
 .production-order-workflow .factory-stage-panel .factory-machine {background:linear-gradient(135deg,var(--panel-deep),var(--sc));}
 .production-order-workflow .factory-stage-footer {background:color-mix(in srgb,var(--sc) 9%,white);}
+/* The form accent follows execution state; each step retains its own truth. */
+.production-order-workflow .factory-step[data-state='ready'],.production-order-workflow .factory-step[data-state='complete'] {--stage-color:var(--c-emerald-700);--stage-deep:color-mix(in srgb,var(--c-emerald-700) 72%,black);}
+.production-order-workflow .factory-step[data-state='shortage'] {--stage-color:var(--c-red-700);--stage-deep:color-mix(in srgb,var(--c-red-700) 72%,black);}
+.production-order-workflow .factory-step[data-state='running'] {--stage-color:var(--c-amber-600);--stage-deep:var(--c-amber-700);}
+.production-order-workflow .factory-step[data-state='pending'] {--stage-color:var(--c-slate-600);--stage-deep:var(--c-slate-700);}
+.factory-power-scale {display:flex;justify-content:space-between;direction:rtl;padding:10px 2px 0;color:white;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;}
+.factory-power .factory-power-track {height:24px;}
+.factory-power-meter strong {text-shadow:0 3px 0 color-mix(in srgb,black 22%,transparent);}
+.factory-power-meter:hover strong {transform:scale(1.08);}
+.factory-power-meter strong {transition:transform .35s ease;}
+.production-order-workflow .factory-power {transition:background .4s,border-color .35s,box-shadow .35s;}
+@media(prefers-reduced-motion:reduce){.factory-power-meter strong,.production-order-workflow .factory-power{transition:none}.factory-power-meter:hover strong{transform:none}}

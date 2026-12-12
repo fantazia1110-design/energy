@@ -1,0 +1,25 @@
+/* Canonical FormCard motion: trigger from the whole form card, not just its title.
+   Do not target generic tables/cards or move focused input surfaces. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface {
+  transition:transform .32s cubic-bezier(.2,.7,.3,1),box-shadow .32s ease,border-color .32s ease;
+ }
+ html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface:hover:not(:focus-within) {
+  transform:perspective(1600px) translateZ(5px) translateY(-3px);
+  box-shadow:0 16px 32px -14px color-mix(in srgb,var(--sc) 38%,transparent),0 0 0 1px color-mix(in srgb,var(--sc) 35%,transparent) !important;
+ }
+ html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']):not([data-shimmer='off']) body .bravo-form-surface:is(:hover,:focus-within) > .form-card-head::after {
+  animation:bravo-form-surface-shine 3s ease-in-out infinite;
+ }
+ html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface:is(:hover,:focus-within) > .form-card-head .form-card-head-icon {
+  transform:perspective(400px) translateZ(12px) rotateY(-8deg) scale(1.06);
+  transition:transform .32s ease;
+ }
+}
+@keyframes bravo-form-surface-shine {
+ 0%,15%{transform:translateX(-135%) skewX(-20deg)}70%,100%{transform:translateX(230%) skewX(-20deg)}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .bravo-form-surface > .form-card-head::after{animation:none !important;}
+}
+html:is([data-reduce='on'],[data-design-hover='off'],[data-hover='off'],[data-shimmer='off']) body .bravo-form-surface > .form-card-head::after{animation:none !important;}

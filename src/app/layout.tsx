@@ -60,6 +60,7 @@ import '../design/styles/38-reference-buttons.css';
 import '../design/styles/39-colored-tab-edges.css';
 import '../design/styles/40-production-table.css';
 import '../design/styles/41-production-workflow.css';
+import '../design/styles/42-form-motion.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

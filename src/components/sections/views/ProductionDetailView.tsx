@@ -452,6 +452,8 @@ export default function ProductionDetailView({
   const progressPercent = batch.status === 'cancelled' ? 0 : progressMarks.filter(Boolean).length * 25;
   const nextStage = !rawReady ? 0 : !packReady ? 1 : !isRunning && !isFinished ? 2 : 3;
   const progressMessage = batch.status === 'cancelled' ? 'الأمر ملغي' : isFinished ? 'اكتمل المسار وتم تسجيل الإنتاج' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'التصنيع جاري — الإتمام بعد مراجعة الجودة' : !rawReady ? 'الخطوة القادمة: استكمال جاهزية الخامات' : !packReady ? 'الخطوة القادمة: تجهيز العبوات والتغليف' : 'كل المتطلبات جاهزة — يمكنك بدء التصنيع';
+  const visualState = isFinished ? 'complete' : batch.status==='cancelled' ? 'cancelled' : rawMissing>0 || packMissing>0 ? 'shortage' : isRunning ? 'running' : rawReady && packReady ? 'ready' : 'pending';
+  const stateAccent = visualState==='complete' || visualState==='ready' ? 'var(--c-emerald-700)' : visualState==='shortage' ? 'var(--c-red-700)' : visualState==='running' ? 'var(--c-amber-600)' : visualState==='cancelled' ? 'var(--c-slate-600)' : undefined;
   const savePackagingChoice = async (packagingId:string, included:boolean) => {
     const excluded = new Set(availability?.excludedPackagingIds ?? []);
     if (included) excluded.delete(packagingId); else excluded.add(packagingId);
@@ -478,7 +480,7 @@ export default function ProductionDetailView({
     </ProdTable>
   );
   return (
-    <div data-section="production" className="prod-shell production-order-workflow" style={moduleCssVars('production')}>
+    <div data-section="production" className="prod-shell production-order-workflow" data-production-state={visualState} style={{...moduleCssVars('production'),...(stateAccent ? {'--sc':stateAccent} : {})} as React.CSSProperties}>
       {header}{confirmDialog}
       <section className="factory-overview" aria-label="ملخص أمر التصنيع">
         <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
@@ -503,6 +505,7 @@ export default function ProductionDetailView({
         <div className="factory-production-progress factory-power-track" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent} aria-valuetext={`${progressPercent} بالمئة من محطات المسار: جاهزية الخامات والتغليف وبدء التصنيع والإتمام`}>
           <span style={{width:`${progressPercent}%`}}/>{[25,50,75].map(value=><i key={value} style={{insetInlineStart:`${value}%`}}/>)}
         </div>
+        <div className="factory-power-scale" aria-hidden="true">{[0,25,50,75,100].map(value=><span key={value}>{value}٪</span>)}</div>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
         {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>

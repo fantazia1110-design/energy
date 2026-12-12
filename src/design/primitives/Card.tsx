@@ -54,7 +54,7 @@ export function FormCard({
 
   return (
     <div
-      className={`card${className ? ` ${className}` : ''}`}
+      className={`card bravo-form-surface${className ? ` ${className}` : ''}`}
       style={
         {
           ...style,
