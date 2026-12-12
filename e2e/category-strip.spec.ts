@@ -10,6 +10,10 @@ for(const width of [320,390,1440]) {
       const rail=strip.locator('.category-strip-rail');
       const options=strip.locator('.category-strip-option');
       await expect.poll(() => options.count()).toBeGreaterThan(1);
+      for (const image of await options.locator('img').all()) {
+        await expect(image).toHaveAttribute('src', /category-filters|uploads|images/);
+        await expect.poll(() => image.evaluate(el => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
+      }
       const boxes=await options.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));
       expect(Math.max(...boxes)-Math.min(...boxes)).toBeLessThan(2);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
