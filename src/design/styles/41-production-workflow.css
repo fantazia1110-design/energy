@@ -492,3 +492,27 @@ html body .prod-shell .production-operating-fields > *:not(#_):not(#__):not(#___
 @media(max-width:640px) {
  .production-order-workflow .factory-program-stats .bravo-stat-card {padding:18px 12px;min-height:190px;}
 }
+
+/* Order-driven manufacturing entry, below the shared page header. */
+.production-order-list .production-entry {margin-block:20px 24px;padding:24px;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);border-inline-start:5px solid var(--sc);border-radius:20px;background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 12%,white),white 75%);box-shadow:0 8px 24px color-mix(in srgb,var(--sc) 10%,transparent);}
+.production-entry-lead {display:flex;align-items:center;gap:18px;}
+.production-entry-icon {display:grid;place-items:center;flex-shrink:0;width:64px;height:64px;border-radius:18px;background:var(--sc);color:white;box-shadow:0 5px 0 color-mix(in srgb,var(--sc) 75%,black);}
+.production-entry-kicker {color:var(--sc);font-size:13px;font-weight:850;}
+.production-entry-lead h2 {margin:8px 0;font-size:clamp(20px,2.2vw,28px);font-weight:900;line-height:1.6;}
+.production-entry-lead p {margin:0;font-size:14px;line-height:1.9;color:var(--text-muted);}
+.production-entry-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:22px 18px;}
+.production-order-list .production-entry-steps > a {display:flex;justify-content:flex-start;align-items:center;gap:12px;min-width:0;height:auto;min-height:92px;padding:16px;background:white;border:1px solid color-mix(in srgb,var(--sc) 35%,white);border-radius:14px;text-align:start;white-space:normal;color:var(--sc);}
+.production-entry-steps > a > span {display:flex;flex:1;flex-direction:column;gap:8px;min-width:0;}
+.production-entry-steps strong {font-size:15px;line-height:1.7;}
+.production-entry-steps small {font-size:12px;line-height:1.7;color:var(--text-muted);}
+.production-entry-steps svg {flex-shrink:0;}
+.production-entry-note {display:flex;align-items:center;gap:10px;border-top:1px solid color-mix(in srgb,var(--sc) 20%,transparent);padding-top:16px;color:var(--sc);font-size:13px;font-weight:750;line-height:1.9;}
+.production-entry-note svg {flex-shrink:0;}
+.production-order-list .prod-measure small {display:block;font-size:11px;line-height:1.8;color:var(--text-muted);white-space:normal;}
+@media(max-width:760px) {
+ .production-order-list .production-entry {padding:18px 14px;}
+ .production-entry-lead {align-items:flex-start;gap:12px;}
+ .production-entry-icon {width:46px;height:46px;border-radius:12px;}
+ .production-entry-steps {grid-template-columns:1fr;gap:10px;}
+ .production-order-list .production-entry-steps > a {min-height:76px;padding:12px;}
+}

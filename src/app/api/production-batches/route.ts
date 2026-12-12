@@ -55,6 +55,7 @@ export async function GET(request: NextRequest) {
       batchNumber: productionBatches.batchNumber,
       section: productionBatches.section,
       productId: productionBatches.productId,
+      formulaSnapshot: productionBatches.formulaSnapshot,
       plannedQuantity: productionBatches.plannedQuantity,
       actualQuantity: productionBatches.actualQuantity,
       wastage: productionBatches.wastage,

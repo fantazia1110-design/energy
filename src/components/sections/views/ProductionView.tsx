@@ -20,6 +20,10 @@ import { StatCard as StatCard } from '@/design/primitives/Card';
 import ListPageTemplate from '@/components/templates/ListPageTemplate';
 import {
   Factory,
+  Beaker,
+  Scale,
+  PackageCheck,
+  ArrowLeft,
   Play,
   CheckCircle,
   Eye,
@@ -50,6 +54,8 @@ interface ProductionBatch {
   product: { ar: string };
   formulaVersion: string;
   productCode?: string;
+  requestedProduction?:{quantity:string;symbol:string};
+  pieceSpec?:{size:string;symbol:string};
   plannedQuantity: string;
   actualQuantity?: string;
   unit: string;
@@ -76,7 +82,10 @@ interface ProductionBatch {
 
 /** يحول صف قاعدة البيانات إلى شكل عرض الصفحة */
 function mapApiBatch(b: Record<string, unknown>): ProductionBatch {
+  const snapshot=b.formulaSnapshot as {requestedProduction?:ProductionBatch['requestedProduction'];pieceSpec?:ProductionBatch['pieceSpec']}|null;
   return {
+    requestedProduction:snapshot?.requestedProduction,
+    pieceSpec:snapshot?.pieceSpec,
     id: String(b.id),
     batchNumber: (b.batchNumber as string) || '',
     product: { ar: (typeof b.productName === 'string' ? b.productName : getLocalizedName(b.productName as {ar:string})) || 'منتج بدون اسم' },
@@ -160,7 +169,7 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
   const totalBatches = activeBatches.length;
   const inProgress = activeBatches.filter((b) => b.status === 'in_progress').length;
   const paused = activeBatches.filter((b) => b.status === 'paused').length;
-  const shortages = activeBatches.filter((b) => b.status === 'shortage').length;
+  const shortages = activeBatches.filter((b) => ['shortage','awaiting_stock'].includes(b.status)).length;
   const readyCount = activeBatches.filter((b) => b.status === 'ready' || b.status === 'approved').length;
   const completed = activeBatches.filter((b) => b.status === 'completed').length;
   const totalProduced = activeBatches
@@ -362,11 +371,11 @@ render: (item: ProductionBatch) => (
       ),
     },
     {
-      key:'quantity',header:'الكمية',className:'prod-col-quantity',
+      key:'quantity',header:'حجم الطلبية / القطع',className:'prod-col-quantity',
       render:(item:ProductionBatch)=>(
         <div className="prod-measure">
-          <strong dir="ltr">{formatNumber(Number(item.plannedQuantity)||0)}</strong>
-          <UnitBadge symbol={item.unit} size="xs" />
+          {item.requestedProduction ? <><strong dir="ltr">{formatNumber(Number(item.requestedProduction.quantity))}</strong><UnitBadge symbol={item.requestedProduction.symbol} size="xs"/><small>{formatNumber(Number(item.plannedQuantity))} قطعة مخططة</small></> : <><strong dir="ltr">{formatNumber(Number(item.plannedQuantity))}</strong><UnitBadge symbol={item.unit} size="xs"/><small>كمية الأمر المحفوظة</small></>}
+          {item.pieceSpec && <small>القطعة: {formatNumber(Number(item.pieceSpec.size))} {item.pieceSpec.symbol}</small>}
         </div>
       ),
     },
@@ -389,10 +398,10 @@ render: (item: ProductionBatch) => (
   const sectionColorLight = PRODUCTION_COLORS.teal50;
 
   return (
-    <div data-section="production" className="production-workspace" style={moduleCssVars('production')}>
+    <div data-section="production" className="production-workspace production-order-list" style={moduleCssVars('production')}>
       <ListPageTemplate
         title={t('production.title')}
-        subtitle="إدارة دفعات التصنيع والإنتاج"
+        subtitle="من نسب التركيبة إلى طلبية محسوبة ومخزون منتج نهائي"
         icon={Factory}
         color={sectionColor}
         colorLight={sectionColorLight}
@@ -511,8 +520,20 @@ render: (item: ProductionBatch) => (
             </Button>
           </FilterRow>
         }
-        primary={t('production.add_batch')}
-        primaryHref={`${base}/production/new`}
+        primary="ابدأ من تركيبة"
+        primaryHref={`${base}/formulas`}
+        extraActions={<ButtonLink variant="outline" href={`${base}/production/new`}>طلبية لمنتج مسجّل</ButtonLink>}
+        tabs={<section className="production-entry" aria-label="بدء طلبية التصنيع">
+          <div className="production-entry-lead"><span className="production-entry-icon"><Factory size={32}/></span><div><span className="production-entry-kicker">تصنيع حسب الطلب · لا كميات مفترضة</span><h2>أنت تحدد حجم الطلبية… والنسب تحسب الباقي</h2><p>اختر التركيبة، حدّد حجم الخلطة ووزن القطعة، ثم راجع الخامات والتغليف قبل التنفيذ.</p></div></div>
+          <div className="production-entry-steps">
+            <ButtonLink variant="outline" href={`${base}/formulas`}><Beaker/><span><strong>١ · اختر التركيبة</strong><small>الخامات ونسبها المسجلة</small></span><ArrowLeft size={18}/></ButtonLink>
+            <ButtonLink variant="outline" href={`${base}/production/new`}><Scale/><span><strong>٢ · حدّد الطلبية</strong><small>حجم الخلطة ووزن القطعة</small></span><ArrowLeft size={18}/></ButtonLink>
+            <ButtonLink variant="outline" href={`${base}/formula-lab`}><PackageCheck/><span><strong>٣ · راجع التكلفة والتشغيل</strong><small>تسعير وحفظ التركيبة بالتشغيل</small></span><ArrowLeft size={18}/></ButtonLink>
+          </div>
+          <div className="production-entry-note"><AlertTriangle size={18}/><span>التنفيذ مشروط بتوفر الخامات والتغليف في مخزن التصنيع. المخزون النهائي يُضاف بعد اعتماد الإنتاج الفعلي فقط.</span></div>
+          {usingFallback && <p role="alert">تعذر تحميل الأوامر من قاعدة البيانات. لا نعرض بيانات تجريبية.<Button onClick={refresh}>إعادة المحاولة</Button></p>}
+        </section>}
+
         cardClassName="card rm-table-card"
         tableClassName="production-table"
         columns={columns}
