@@ -189,3 +189,23 @@ test('finish manufacturing opens explicit quantity and quality review without a 
  await expect(page.locator('.factory-review-help')).toContainText('فتح هذه اللوحة وحده لا ينهي التصنيع');
  expect(writes).toBe(0);
 });
+
+test('execution review separates save from explicit completion',async({page})=>{
+ const writes:Record<string,unknown>[]=[];
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+  if(route.request().method()==='PUT'){writes.push(route.request().postDataJSON());return route.fulfill({json:{success:false,error:'اختبار فقط دون حفظ'}});}
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'in_progress',qualityNotes:''}}});
+ });
+ await page.goto(`/perfumes/production/${id}`);await page.locator('.factory-step').nth(3).click();await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
+ await expect(page.locator('.execution-sections > .execution-card')).toHaveCount(4);
+ const complete=page.getByRole('button',{name:'اعتماد وإتمام التصنيع',exact:true});await expect(complete).toBeDisabled();
+ await page.locator('#qualityNotes').fill('تم فحص الدفعة واعتماد الجودة');await expect(complete).toBeEnabled();
+ await page.getByRole('button',{name:'حفظ بيانات التنفيذ',exact:true}).click();
+ await expect.poll(()=>writes.length).toBe(1);expect(writes[0].status).toBeUndefined();expect(writes[0].action).toBeUndefined();
+ expect(writes[0].qualityNotes).toBe('تم فحص الدفعة واعتماد الجودة');
+ await complete.click();await expect(page.getByText('إتمام التصنيع واستهلاك المواد؟',{exact:true})).toBeVisible();
+ expect(writes).toHaveLength(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:'.cache/browser/execution-review-rebuilt.png'});
+});

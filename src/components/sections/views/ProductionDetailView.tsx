@@ -601,7 +601,7 @@ export default function ProductionDetailView({
               </FormCard>
             </div>
           </fieldset>
-          <div className="execution-save-bar"><div><strong>حفظ بيانات المراجعة</strong><p>يحفظ الكميات والهالك وملاحظات الجودة فقط دون إنهاء التصنيع أو تحريك المخزون.</p></div><Button variant="primary" type="submit" disabled={saving || isClosed}><Save size={20}/>{saving?'جاري الحفظ…':'حفظ بيانات التنفيذ'}</Button></div>
+          <div className="execution-save-bar"><div><strong>حفظ بيانات المراجعة</strong><p>يحفظ الكميات والتكاليف والهالك وملاحظات الجودة دون إنهاء التصنيع أو تحريك المخزون.</p></div><Button variant="primary" type="submit" disabled={saving || isClosed}><Save size={20}/>{saving?'جاري الحفظ…':'حفظ بيانات التنفيذ'}</Button></div>
         </form>
         <div className="execution-controls" aria-label="إجراءات مرحلة التصنيع"><strong>التحكم في التشغيل</strong><div>
           <Button variant="outline" onClick={checkAvailability} disabled={saving}><LoaderCircle size={18}/>إعادة فحص التوفر</Button>
