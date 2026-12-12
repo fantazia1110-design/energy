@@ -31,7 +31,8 @@ for(const width of [390,1440]) test(`modal close inherits form color at ${width}
 for(const width of [390,1440]) test(`packaging detail header uses its own form color at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1000});
  await page.goto('/detergents/packaging');
- await page.getByRole('button',{name:'عرض',exact:true}).first().click();
+ await page.locator('.bravo-pkg-card[data-detail-surface]').first().focus();
+ await page.keyboard.press('Enter');
  const modal=page.getByRole('dialog',{name:'تفاصيل العبوة'});
  await expect(modal).toBeVisible();
  const colors=await modal.evaluate(el=>{

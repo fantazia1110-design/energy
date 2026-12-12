@@ -37,3 +37,14 @@ for(const width of [390,1440]) {
   }
  });
 }
+for(const route of ['formulas','invoices','production','customers']) test(`${route} rows navigate directly to detail pages`,async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(`/detergents/${route}`,{waitUntil:'domcontentloaded'});
+ const toggle=page.getByRole('button',{name:'جدول',exact:true});if(await toggle.count()) await toggle.click();
+ const row=page.locator('tbody tr[data-detail-surface="true"]:visible').first();
+ await expect(row).toBeVisible();
+ await expect(page.getByRole('button',{name:'عرض',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'عرض',exact:true})).toHaveCount(0);
+ await row.focus();await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(new RegExp(`/detergents/${route}/[^/?]+$`));
+});
