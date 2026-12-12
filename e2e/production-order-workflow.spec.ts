@@ -305,6 +305,10 @@ test('statistics follow selected quantity unit and execution costs stay on saved
   await page.locator('#plan-quantity').fill('10');
   await expect(cards.first().locator('.bravo-stat-card-value')).toHaveText('10');
   await expect(cards.first().locator('.bravo-stat-card-subtitle')).toHaveText(symbol);
+  for(const card of await cards.all()) {
+   const centered=await card.locator('.bravo-stat-card-subtitle').evaluate(el=>{const style=getComputedStyle(el);return style.textAlign==='center'&&style.justifyContent==='center';});expect(centered).toBe(true);
+  }
+  await expect(cards.nth(2).locator('.bravo-stat-card-subtitle')).not.toContainText('.0000');
   await expect(cards.nth(1)).toContainText(symbol);await expect(cards.nth(2)).toContainText('قطعة مطلوبة إجمالًا');
   await expect(page.locator('.factory-stat-context')).toContainText(symbol);
   expect(await savedCost.innerText()).toBe(original);
