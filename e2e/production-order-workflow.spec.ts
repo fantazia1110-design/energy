@@ -265,3 +265,26 @@ for(const width of [390,1200,1440]) test(`quantity controls and statistics never
  const layout=await stats.evaluate(el=>{const r=el.getBoundingClientRect();return Array.from(el.children).every(child=>{const c=child.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1;});});expect(layout).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+for(const width of [390,1200,1440]) test(`shared field rows align across forms at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1000});
+ for(const route of [`/perfumes/production/${id}`,`/perfumes/production/${id}/edit`,'/perfumes/raw-materials/new']) {
+  await page.goto(route);await expect(page.locator('[data-field-layout="row"]').first()).toBeVisible();
+  const margins=await page.locator('[data-field-layout="row"] > .input-group').evaluateAll(els=>els.filter(el=>(el as HTMLElement).offsetHeight>0).map(el=>parseFloat(getComputedStyle(el).marginBlockStart)));
+  expect(margins.length).toBeGreaterThan(0);expect(margins.every(margin=>margin===0)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  if(route===`/perfumes/production/${id}` && width>600) {
+   const tops=await page.locator('.production-quantity-fields > .input-group').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));expect(Math.abs(tops[0]-tops[1])).toBeLessThan(1);
+  }
+ }
+});
+test('shared field alignment tracks custom row/stack layout changes',async({page})=>{
+ await page.goto(`/perfumes/production/${id}`);
+ const container=page.locator('.production-quantity-fields');await expect(container).toHaveAttribute('data-field-layout','row');
+ await container.evaluate(el=>{(el as HTMLElement).style.display='flex';(el as HTMLElement).style.flexDirection='column';});
+ await expect(container).toHaveAttribute('data-field-layout','stack');
+ expect(await container.locator(':scope > .input-group').nth(1).evaluate(el=>parseFloat(getComputedStyle(el).marginBlockStart))).toBeGreaterThan(0);
+ await container.evaluate(el=>{(el as HTMLElement).style.display='grid';});
+ await expect(container).toHaveAttribute('data-field-layout','row');
+ expect(await container.locator(':scope > .input-group').nth(1).evaluate(el=>parseFloat(getComputedStyle(el).marginBlockStart))).toBe(0);
+});
