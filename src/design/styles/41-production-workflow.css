@@ -463,3 +463,15 @@ html body .prod-shell .production-cost-controls .measure-field > .measure-field-
 html body .prod-shell .production-cost-controls .measure-field > .currency-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________) {flex:0 0 auto !important;width:auto !important;min-width:0 !important;max-width:46px !important;position:static !important;inset:auto !important;transform:none !important;translate:none !important;margin:0 !important;align-self:center !important;order:0 !important;}
 
 html body .prod-shell .production-operating-fields > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {margin-block:0 !important;align-self:start !important;min-width:0 !important;}
+
+/* Quantity controls and statistics must never compete for horizontal space. */
+.production-order-workflow .factory-order-facts {display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:stretch;}
+.production-order-workflow .production-quantity-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start;min-width:0;width:100%;}
+.production-order-workflow .production-quantity-fields > .execution-field-hint {grid-column:1 / -1;margin-top:0;}
+.production-order-workflow .factory-program-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-width:0;width:100%;}
+.production-order-workflow .factory-program-stats > :last-child {grid-column:auto;}
+@media(max-width:600px){
+ .production-order-workflow .production-quantity-fields {grid-template-columns:minmax(0,1fr);gap:14px;}
+ .production-order-workflow .factory-program-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .production-order-workflow .factory-program-stats > :last-child {grid-column:1 / -1;}
+}
