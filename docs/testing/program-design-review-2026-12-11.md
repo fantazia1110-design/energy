@@ -151,3 +151,7 @@ Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. 
 - Saved-order quantity and persisted status displayed separately. Removed editable status from ordinary save payload, preventing accidental completed/cancelled transitions via save. Closed orders disable editing.
 - Separate save bar, contextual operation controls (only relevant start/pause/resume), and explicit final approval with quantity/quality/running checklist. Completion requires positive actual quantity, quality notes and active non-paused execution; existing confirmation still required. Save does not initiate inventory movements; completion still uses existing server transaction.
 - Build `5911EHPCA64lMdAgJOLNO` active on5000. Full initial suite14 passed; final targeted6 passed including review at390/1440, aligned desktop cards, mocked save payload lacking status/action, disabled/enabled quality gating and confirmation without actual completion. Type/lint/diff checks passed. No real mutations.
+
+### Cost-field clipping from screenshot
+- Confirmed execution MeasureField input was squeezed to ~42px inside a ~203px wrapper, with currency badge displaced below the border. Added scoped flex sizing/reset so input uses remaining width and currency stays inside its own field.
+- Activated `xMcF0z8aQme38UEl7gV6P` on5000. Review tests passed at390/1440 with assertions for >100px input width, unclipped value, badge containment and vertical alignment. Updated screenshot visually inspected; no data modified.
