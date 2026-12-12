@@ -515,6 +515,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         primaryOnClick={() => setShowAddModal(true)}
         cardClassName="card rm-table-card"
         columns={tableColumns}
+        onRowClick={(item) => router.push(`${base}/customers/${item.id}`)}
         data={filteredCustomers}
         keyExtractor={(item) => item.id}
         isLoading={loading}
