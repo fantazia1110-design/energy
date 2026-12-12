@@ -28,3 +28,18 @@ for(const width of [390,1440]) test(`modal close inherits form color at ${width}
  if(width===390) await modal.locator('.modal-header').screenshot({path:'.cache/browser/header-color-preview.png'});
  await close.click();await expect(modal).toHaveCount(0);
 });
+for(const width of [390,1440]) test(`packaging detail header uses its own form color at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:1000});
+ await page.goto('/detergents/packaging');
+ await page.getByRole('button',{name:'عرض',exact:true}).first().click();
+ const modal=page.getByRole('dialog',{name:'تفاصيل العبوة'});
+ await expect(modal).toBeVisible();
+ const colors=await modal.evaluate(el=>{
+  const probe=document.createElement('span');probe.style.color='var(--sc)';el.append(probe);const expected=getComputedStyle(probe).color;probe.remove();
+  return{expected,actual:getComputedStyle(el.querySelector('.modal-close svg')!).stroke,icon:getComputedStyle(el.querySelector('.form-card-head-icon svg')!).color,bg:getComputedStyle(el.querySelector('.form-card-head-icon')!).backgroundImage};
+ });
+ expect(colors.actual).toBe(colors.expected);expect(colors.icon).toBe('rgb(255, 255, 255)');expect(colors.bg).toContain('linear-gradient');
+ if(width===1440) await modal.locator('.modal-header').screenshot({path:'.cache/browser/packaging-header-preview.png'});
+ await modal.getByRole('button',{name:'إغلاق',exact:true}).click();
+ await expect(modal).toHaveCount(0);
+});
