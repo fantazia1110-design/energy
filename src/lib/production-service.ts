@@ -88,6 +88,7 @@ export interface ComputedPlan {
   formulaId: string;
   formulaVersionId: string;
   formulaName: string;
+  remainder?: {quantity:string;unit:string};
   pieceSpec?: {size:string;unitId:string;symbol:string};
   requestedProduction?: {quantity:string; unitId:string; symbol:string};
   plannedQuantity: Dec;
@@ -253,6 +254,7 @@ export async function computeProductionPlan(
   const formulaUnitId = version.batchUnitId || formula.batchUnitId;
   let requestedProduction: ComputedPlan['requestedProduction'];
   let batchQuantity: Dec;
+  let remainder: ComputedPlan['remainder'];
   if (params.quantityUnitId) {
     const selectedUnit=unitMap.get(params.quantityUnitId);
     if (!selectedUnit || !['weight','volume'].includes(selectedUnit.type)) throw new ProductionError('اختر وحدة وزن أو حجم صالحة');
@@ -262,6 +264,7 @@ export async function computeProductionPlan(
     if (gt(pieceSize,0) && sizeUnitId) {
       const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,sizeUnitId,unitMap,product.density,{requireDensity:true});
       planned=hasPieceSpec ? (inPackageUnit/pieceSize)*dec(1) : div(inPackageUnit,pieceSize);
+      if(hasPieceSpec) remainder={quantity:toFixed(sub(inPackageUnit,mul(planned,pieceSize)),6),unit:unitMap.get(sizeUnitId)?.symbol || ''};
       if(planned<=0n) throw new ProductionError('حجم الطلبية لا يكفي قطعة كاملة');
     } else { throw new ProductionError('حدد وزن/حجم القطعة لحساب عدد المنتجات'); }
   } else {
@@ -448,6 +451,7 @@ export async function computeProductionPlan(
     formulaId: formula.id,
     formulaVersionId: version.id,
     formulaName: localized(formula.name),
+    remainder,
     pieceSpec:hasPieceSpec && sizeUnitId ? {size:toFixed(pieceSize,6),unitId:sizeUnitId,symbol:unitMap.get(sizeUnitId)?.symbol || ''} : undefined,
     requestedProduction,
     plannedQuantity: planned,
@@ -525,6 +529,7 @@ export async function previewBatchPlan(
 
 export function serializePlan(plan: ComputedPlan) {
   return {
+    remainder:plan.remainder,
     pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
@@ -574,6 +579,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     productId: plan.productId,
     productName: plan.productName,
     productImage: plan.productImage,
+    remainder:plan.remainder,
     pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
@@ -746,6 +752,14 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
+
+  if(plan.pieceSpec) {
+    const [target]=await tx.select().from(products).where(eq(products.id,params.productId)).limit(1);
+    if(!target?.packageUnitId || dec(target.packageSize)<=0n) throw new ProductionError('سجّل وزن/حجم القطعة في بطاقة المنتج أولًا لحماية رصيد المخزن والكاشير');
+    const unitMap=await loadUnits(tx);
+    const sizeInProductUnit=convertQuantity(dec(plan.pieceSpec.size),plan.pieceSpec.unitId,target.packageUnitId,unitMap,target.density,{requireDensity:true});
+    if(sizeInProductUnit!==dec(target.packageSize)) throw new ProductionError('حجم القطعة مختلف عن بطاقة المنتج؛ أنشئ صنف منتج مستقل لهذا الحجم حتى لا تختلط أحجام مختلفة في رصيد واحد');
+  }
 
   const operatingPatch = Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>{
     const value=dec(params.operatingCosts?.[key] ?? '0');

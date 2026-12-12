@@ -925,7 +925,8 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
   }, [applyBatchSize]);
 
   // حفظ/تحديث التركيبة مع بيانات التسعير كاملة
-  useEffect(()=>{if(openFormula) applyFormula(openFormula);},[openFormula,applyFormula]);
+  const openedFormulaRef=useRef<Formula|null>(null);
+  useEffect(()=>{if(!openFormula || openedFormulaRef.current===openFormula)return;const timer=window.setTimeout(()=>{openedFormulaRef.current=openFormula;applyFormula(openFormula);},0);return()=>window.clearTimeout(timer);},[openFormula,applyFormula]);
 
   const handleSaveNewFormula = () => {
     const missing: string[] = [];

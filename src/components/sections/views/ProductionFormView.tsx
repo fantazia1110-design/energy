@@ -107,6 +107,7 @@ interface PreviewRequirement {
 
 interface PlanPreview {
   productId: string;
+  remainder?:{quantity:string;unit:string};
   productName: string;
   productImage?: string | null;
   formulaName: string;
@@ -399,9 +400,9 @@ export default function ProductionFormView({
     () => products.find((p) => p.id === productId) || null,
     [products, productId]
   );
-  const pieceWeight = Number(selectedProduct?.packageSize) || 0;
-  const pieceWeightUnit = selectedProduct?.packageUnitId
-    ? unitSymbols[selectedProduct.packageUnitId] || ''
+  const pieceWeight = Number(pieceSize) || 0;
+  const pieceWeightUnit = pieceUnitId
+    ? unitSymbols[pieceUnitId] || ''
     : '';
 
   // سعر البيع يبدأ من سعر المنتج المسجّل (تجزئة) ويظل قابلًا للتعديل للمحاكاة.
@@ -448,6 +449,7 @@ export default function ProductionFormView({
     }
     if(!qtyOk) {toast.warning('بيانات ناقصة','حدد حجم الطلبية ووحدتها ووزن/حجم القطعة ووحدتها');setActiveTab('order');return;}
     if(previewLoading || !preview) {toast.warning('راجع الخطة','انتظر حساب الاحتياجات قبل الحفظ');return;}
+    if(preview.shortages.length>0) {setShortageOpen(true);setActiveTab('plan');toast.warning('نواقص المخزون','راجع النواقص واطبع البيان قبل التصنيع');return;}
     setSaving(true);
     try {
       const res = await fetch(isEdit ? `/api/production-batches/${id}` : '/api/production-batches', {
@@ -625,6 +627,7 @@ export default function ProductionFormView({
                 <Field label="وزن / حجم القطعة الواحدة" required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
                 <ProductionQuantityUnit value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
                 {preview && <p className="execution-field-hint">حجم الخلطة: {formatNumber(Number(preview.batchQuantity),4)} {preview.unit} — يعادل {formatNumber(Number(preview.plannedQuantity),4)} من وحدات المنتج حسب حجم العبوة. اختيار اللتر/الكجم يغيّر الحساب الفعلي، وليس اسم الوحدة فقط.</p>}
+                {preview?.remainder && <p className="execution-field-hint">عدد القطع الكاملة: {formatNumber(Number(preview.plannedQuantity),0)} · الباقي غير المعبأ: {formatNumber(Number(preview.remainder.quantity),4)} {preview.remainder.unit}. لا يُضاف الباقي كمنتج قابل للبيع.</p>}
                 <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
@@ -684,7 +687,7 @@ export default function ProductionFormView({
                     <Button type="button" role="tab" aria-selected={materialStep === 'packaging'} variant={materialStep === 'packaging' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('packaging')}>٢ · التعبئة والتغليف</Button>
                     <Button type="button" variant="outline" onClick={()=>setShortageOpen(true)}>بيان النواقص ({preview.requirements.filter(line=>line.kind === materialStep && Number(line.requiredQty)>Number(line.available)).length})</Button>
                   </div>
-                  <ProductionShortageModal open={shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements.filter(line=>line.kind === materialStep)} title={materialStep === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} quantity={plannedQuantity}/>
+                  <ProductionShortageModal open={shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements} title="بيان نواقص طلبية التصنيع" quantity={plannedQuantity}/>
                   {materialStep === 'raw_material' && rawLines.length > 0 && (
                     <ProdBlock
                       title="الخامات"
