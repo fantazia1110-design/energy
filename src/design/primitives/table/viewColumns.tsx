@@ -58,7 +58,7 @@ export function actionsColumn<T>(links: (item: T) => ViewActionLink[]) {
     className: 'rm-col-actions',
     render: (item: T) => (
       <div className="flex gap-2">
-        {links(item).map((link) => {
+        {links(item).filter(link => link.kind !== 'view').map((link) => {
           const cls = `rm-action-btn view-col-action-${link.kind}`;
           if (link.onClick) {
             return (

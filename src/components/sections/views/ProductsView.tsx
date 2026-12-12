@@ -479,6 +479,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
         <CardShell>
           <DataTable
             columns={productColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
             data={filteredProducts}
             keyExtractor={(item) => item.id}
             isLoading={false}

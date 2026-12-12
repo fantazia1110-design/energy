@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { Img } from '@/design/primitives/Image';
 
 /**
@@ -58,12 +59,6 @@ export function ProductCard({
   const router = useRouter();
   const href = `${base}/products/${product.id}`;
   const open = () => { if (onOpen) onOpen(); else router.push(href); };
-  const viewLinkProps = {
-    onClick: (e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (onOpen) { e.preventDefault(); onOpen(); }
-    },
-  };
 
   const current = parseFloat(product.currentQuantity) || 0;
   const min = parseFloat(product.minStock) || 0;
@@ -78,7 +73,7 @@ export function ProductCard({
       data-selected={selected ? 'true' : undefined}
       data-stock={stockStatus}
       
-      onClick={open}
+      {...detailSurface(open)}
      style={{ ['--pc-sc' as string]: sc, ['--pc-scl' as string]: scl, ['--pc-glow-color' as string]: `${sc}22`, ['--pc-dyn-1' as string]: `${0.05 + index * 0.06}s`, ...(extraStyle ?? {}) }}>
       <div aria-hidden="true"   className="pc-auto-2" />
       {selectionMode && (
@@ -131,7 +126,6 @@ export function ProductCard({
 
   const btnRow = (
     <div  className="pc-auto-8">
-      {btn(href, 'عرض', <Eye size={19} />, `linear-gradient(145deg, var(--pc-blue-550), var(--pc-blue-600))`, 'var(--pc-blue-600)', onOpen ? open : undefined)}
       {btn(`${href}/edit`, 'تعديل', <Edit size={19} />, `linear-gradient(145deg, var(--pc-violet-500), var(--pc-violet-600))`, 'var(--pc-violet-600)')}
     </div>
   );
@@ -251,7 +245,7 @@ export function ProductCard({
       </div>
       {/* الأزرار */}
       <div  className="pc-auto-40">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-41"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-42"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </>
@@ -273,7 +267,7 @@ export function ProductCard({
         {(product.packageSize || product.packageUnit) && <> — {product.packageSize ? formatNumber(parseFloat(product.packageSize) || 0) : ''} {product.packageUnit}</>}
       </p>
       <div  className="pc-auto-52">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-53"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-54"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </div>
@@ -298,7 +292,7 @@ export function ProductCard({
           <span  className="pc-auto-66">المخزون: <span  className="pc-auto-67">{formatNumber(current)}</span></span>
         </div>
         <div  className="pc-auto-68">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-69"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={15} /><span  className="pc-auto-70">عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-71"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={15} /><span>تعديل</span></Link>
         </div>
       </div>
@@ -328,7 +322,7 @@ export function ProductCard({
       </div>
       <p  className="pc-auto-84">{product.category}{(product.packageSize || product.packageUnit) && <> — {product.packageSize ? formatNumber(parseFloat(product.packageSize) || 0) : ''} {product.packageUnit}</>}</p>
       <div  className="pc-auto-68">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-85"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-86"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </div>
@@ -355,7 +349,7 @@ export function ProductCard({
           <span  className="pc-auto-99">{formatNumber(current)} وحدة</span>
         </div>
         <div  className="pc-auto-68">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-41"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-42"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
         </div>
       </div>
@@ -381,7 +375,7 @@ export function ProductCard({
           <span  className="pc-auto-111">{formatNumber(current)} وحدة</span>
         </div>
         <div  className="pc-auto-112">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-113"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span  className="pc-auto-114">عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-115"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
         </div>
       </div>
@@ -420,7 +414,7 @@ export function ProductCard({
       <div   className="pc-auto-130" />
       <p  className="pc-auto-131" style={{ ['--pc-dyn-7' as string]: 'var(--font-mono)' }}>{product.sku || product.code}</p>
       <div  className="pc-auto-132">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-133"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-134"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </div>
@@ -452,7 +446,7 @@ export function ProductCard({
         <div  className="pc-auto-144">
           <StatusBadge status={stockStatus} />
           <div  className="pc-auto-145">
-            <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-41"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+            
             <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-42"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
           </div>
         </div>
@@ -475,7 +469,7 @@ export function ProductCard({
       </div>
       <p  className="pc-auto-154">{formatNumber(current)} وحدة في المخزون</p>
       <div  className="pc-auto-52">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-54"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-53"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </div>
@@ -503,7 +497,7 @@ export function ProductCard({
           <p  className="pc-auto-166">{formatNumber(current)}</p>
         </div>
         <div  className="pc-auto-145">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-41"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-167"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
         </div>
       </div>
@@ -529,7 +523,7 @@ export function ProductCard({
           <StatusBadge status={stockStatus} />
         </div>
         <div  className="pc-auto-112">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-179"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-180"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span  className="pc-auto-181">تعديل</span></Link>
         </div>
       </div>
@@ -569,7 +563,7 @@ export function ProductCard({
         </Table>
       </div>
       <div  className="pc-auto-196">
-        <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-85"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span>عرض</span></Link>
+        
         <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-86"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span>تعديل</span></Link>
       </div>
     </div>
@@ -594,7 +588,7 @@ export function ProductCard({
           <span  className="pc-auto-206">{formatNumber(current)} وحدة</span>
         </div>
         <div  className="pc-auto-112">
-          <Link href={href} {...viewLinkProps} className="rm-action-btn pc-auto-207"  style={{ ['--btn-c' as string]: 'var(--sc)' }}><Eye size={14} /><span  className="pc-auto-208">عرض</span></Link>
+          
           <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn pc-auto-209"  style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}><Edit size={14} /><span  className="pc-auto-210">تعديل</span></Link>
         </div>
       </div>

@@ -481,14 +481,7 @@ render: (item: ProductionBatch) => (
       className: 'rm-col-actions',
       render: (item: ProductionBatch) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/production/${item.id}`}
-            className="pv-action-view"
-            title="عرض"
-          >
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+          
           {['draft', 'planned', 'awaiting_stock', 'shortage', 'ready', 'approved'].includes(item.status) && (
             <Button variant="row" bare
               type="button"

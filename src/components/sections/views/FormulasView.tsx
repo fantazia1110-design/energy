@@ -1,4 +1,5 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -154,7 +155,6 @@ function FormulaCard({
 
   const btnRow = (
     <>
-      {btn(`${base}/formulas/${formula.id}`, 'عرض', <Eye size={19} />, 'fcd-act--primary')}
       {btn(`${base}/formulas/${formula.id}/edit`, 'تعديل', <Edit size={19} />)}
       {btn(`${base}/formulas/${formula.id}/versions`, 'النسخ', <History size={19} />)}
     </>
@@ -206,6 +206,7 @@ const STATUS_VIEW_META: Record<StatusView, { title: string; sub: string; color: 
 };
 
 export default function FormulasView({ sectionId, statusView }: FormulasViewProps) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const mainSectionColor = sectionId ? SECTIONS[sectionId]?.color : undefined;
   const storeFormulas = useFormulaStore();
@@ -556,6 +557,7 @@ const [showFilters, setShowFilters] = useState(false);
           </FilterRow>
         }
         columns={formulaColumns}
+            onRowClick={(item) => router.push(`${base}/formulas/${item.id}`)}
         data={filteredFormulas}
         keyExtractor={(item) => item.id}
         emptyMessage="لا توجد تركيبات"
@@ -576,6 +578,7 @@ const [showFilters, setShowFilters] = useState(false);
         <CardShell>
           <DataTable
             columns={formulaColumns}
+            onRowClick={(item) => router.push(`${base}/formulas/${item.id}`)}
             data={filteredFormulas}
             keyExtractor={(item) => item.id}
             isLoading={false}

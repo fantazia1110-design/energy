@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { ButtonLink } from '@/design/primitives/Button';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
@@ -1218,7 +1219,7 @@ render: (item: RawMaterial) => {
                 const img = m.images && m.images.length ? m.images[0] : '';
                 const tone = status === 'متوفر' ? 'ok' : status === 'نفذ المخزون' ? 'out' : 'low';
                 return (
-                  <article key={m.id} className="rmv-card" onClick={() => setDetailsId(m.id)}>
+                  <article key={m.id} className="rmv-card" {...detailSurface(() => setDetailsId(m.id))}>
                     <div className="rmv-head">
                       <div className="rmv-thumb">{img ? <Img src={img} alt="" /> : <span>{m.emoji || '🧪'}</span>}</div>
                       <div className="rmv-body">
@@ -1245,9 +1246,7 @@ render: (item: RawMaterial) => {
                       </div>
                     </div>
                     <div className="rmv-card-actions" onClick={(e) => e.stopPropagation()}>
-                      <ButtonLink variant="row" href={`${base}/raw-materials/${m.id}`}  title="عرض">
-                        <Eye size={16} /><span>عرض</span>
-                      </ButtonLink>
+                      
                       <ButtonLink variant="row" href={`${base}/raw-materials/${m.id}/edit`}  title="تعديل">
                         <Edit size={16} /><span>تعديل</span>
                       </ButtonLink>

@@ -354,15 +354,7 @@ key: 'select',
       className: 'rm-col-actions',
       render: (item: Invoice) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/invoices/${item.id}`}
-            className="inv-auto-2"
-            
-            title="عرض"
-           style={{ ['--inv-dyn-1' as string]: 'var(--ivv-blue-600)', ['--btn-c' as string]: 'var(--ivv-blue-600)' }}>
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+          
           <Button variant="row" bare
             type="button"
             className="inv-auto-3"

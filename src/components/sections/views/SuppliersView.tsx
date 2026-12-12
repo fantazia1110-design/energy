@@ -787,6 +787,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         primaryHref={`${base}/suppliers/new`}
         titleActions={<ViewModeToggle mode={viewMode} onChange={setViewMode} />}
         columns={supplierColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
         data={filteredSuppliers}
         keyExtractor={(item) => item.id}
         isLoading={loading}
@@ -796,6 +797,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
           <CardShell>
             <DataTable
               columns={supplierColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
               data={filteredSuppliers}
               keyExtractor={(item) => item.id}
               isLoading={loading}

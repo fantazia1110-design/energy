@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { P } from '../../system/palette';
 import { Img } from '@/design/primitives/Image';
 
@@ -159,10 +160,7 @@ export function SupplierCard({
           color-mix(in srgb, ${sc} 6%, var(--suc-white)) 100%)`,
         ...cardVars,
       } as React.CSSProperties}
-      onClick={() => {
-        if (onOpen) onOpen();
-        else if (!preview && base) router.push(href);
-      }}
+      {...(!preview ? detailSurface(() => { if (onOpen) onOpen(); else router.push(href); }) : {})}
     >
 
       {/* الهيدر — لونه ثابت، ما بيتغيّرش بالوقوف */}
@@ -301,7 +299,7 @@ export function SupplierCard({
           <>
             <span className="rm-action-btn" style={{ background: 'var(--suc-blue-600)', ['--btn-c' as string]: 'var(--suc-blue-600)' } as React.CSSProperties} title="عرض">
               <Eye size={14} />
-              <span>عرض</span>
+              
             </span>
             <span className="rm-action-btn" style={{ background: 'var(--suc-amber-600)', ['--btn-c' as string]: 'var(--suc-amber-600)' } as React.CSSProperties} title="تعديل">
               <Edit size={14} />
@@ -314,10 +312,7 @@ export function SupplierCard({
           </>
         ) : (
           <>
-            <Link href={`${href}`} onClick={(e) => { e.stopPropagation(); if (onOpen) { e.preventDefault(); onOpen(); } }} className="rm-action-btn" style={{ background: 'var(--suc-blue-600)', ['--btn-c' as string]: 'var(--suc-blue-600)' }} title="عرض">
-              <Eye size={14} />
-              <span>عرض</span>
-            </Link>
+            
             <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn" style={{ background: 'var(--suc-amber-600)', ['--btn-c' as string]: 'var(--suc-amber-600)' }} title="تعديل">
               <Edit size={14} />
               <span>تعديل</span>
