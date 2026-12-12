@@ -125,7 +125,7 @@ html body .production-order-workflow .factory-measure > .unit-badge:not(#_):not(
 .factory-fact:nth-child(4) strong {color:var(--factory-orange);}
 .factory-overview > .factory-preview-note {margin:0;padding:0 24px 20px;}
 .factory-step {--stage-color:var(--factory-teal);--stage-deep:var(--c-teal-900,var(--sc));background:linear-gradient(130deg,var(--stage-deep),var(--stage-color));border:2px solid color-mix(in srgb,var(--stage-color) 70%,white);color:white;box-shadow:0 5px 0 color-mix(in srgb,var(--stage-color) 65%,black),0 9px 16px color-mix(in srgb,var(--stage-color) 20%,transparent);isolation:isolate;overflow:hidden;transform-style:preserve-3d;transition:transform .3s,box-shadow .3s,outline-color .3s;min-height:112px;}
-.factory-step:nth-child(2) {--stage-color:var(--factory-blue);--stage-deep:var(--c-blue-900);}
+.factory-step:nth-child(2) {--stage-color:var(--factory-blue);--stage-deep:color-mix(in srgb,var(--c-blue-700) 72%,black);}
 .factory-step:nth-child(3) {--stage-color:var(--factory-orange);--stage-deep:var(--c-amber-900,var(--c-amber-700));}
 .factory-step:nth-child(4) {--stage-color:var(--factory-green);--stage-deep:var(--c-emerald-900,var(--c-emerald-700));}
 .factory-step :is(strong,small) {color:white;opacity:1;}
@@ -140,7 +140,7 @@ html body .production-order-workflow .factory-measure > .unit-badge:not(#_):not(
 .factory-step:hover .factory-step-icon {transform:perspective(300px) translateZ(15px) rotate(-5deg);}
 .factory-step-icon b {background:white;color:var(--stage-deep);border-color:var(--stage-color);}
 .factory-stage-panel {--panel-color:var(--factory-teal);--panel-deep:var(--c-teal-900,var(--sc));border:2px solid var(--panel-color);box-shadow:0 8px 25px color-mix(in srgb,var(--panel-color) 14%,transparent);}
-.factory-stage-panel[data-stage='1'] {--panel-color:var(--factory-blue);--panel-deep:var(--c-blue-900);}
+.factory-stage-panel[data-stage='1'] {--panel-color:var(--factory-blue);--panel-deep:color-mix(in srgb,var(--c-blue-700) 72%,black);}
 .factory-stage-panel[data-stage='2'] {--panel-color:var(--factory-orange);--panel-deep:var(--c-amber-900,var(--c-amber-700));}
 .factory-stage-panel[data-stage='3'] {--panel-color:var(--factory-green);--panel-deep:var(--c-emerald-900,var(--c-emerald-700));}
 .factory-stage-heading {background:linear-gradient(115deg,var(--panel-deep),var(--panel-color));border:0;color:white;padding:24px;}
