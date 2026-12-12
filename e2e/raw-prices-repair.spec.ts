@@ -18,7 +18,7 @@ for(const width of [390,1440]) test(`prices tab shows the list, not an unnamed m
  await row.locator('td').first().click();await expect(page).toHaveURL(new RegExp(`${id}/prices$`));
  await expect(page.getByRole('heading',{name:'سجل أسعار: خامة اختبار الأسعار',exact:true})).toBeVisible();
  await expect(page.getByText('كود: RM-QA-001',{exact:true})).toBeVisible();
- await expect(page.getByRole('heading',{name:'لا يوجد سجل أسعار لهذه المادة بعد'})).toBeVisible();
+ await expect(page.getByText('لا يوجد سجل أسعار لهذه المادة بعد',{exact:true})).toBeVisible();
  expect(endpoints.some(url=>/raw-materials\/(undefined|null)(?:\?|$)/.test(url))).toBe(false);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
