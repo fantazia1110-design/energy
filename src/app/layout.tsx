@@ -58,6 +58,7 @@ import '../design/styles/36-semantic-actions.css';
 import '../design/styles/37-table-actions.css';
 import '../design/styles/38-reference-buttons.css';
 import '../design/styles/39-colored-tab-edges.css';
+import '../design/styles/40-production-table.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

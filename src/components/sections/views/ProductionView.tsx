@@ -1,4 +1,5 @@
 'use client';
+import TableAction from '@/design/primitives/table/TableAction';
 import { detailSurface } from '@/lib/detail-surface';
 import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
@@ -28,7 +29,7 @@ import {
   X,
   AlertTriangle,
 } from 'lucide-react';
-import { t } from '@/lib/localization';
+import { t, getLocalizedName } from '@/lib/localization';
 import { downloadJson } from '@/lib/download-file';
 import { formatCurrency, formatNumber, formatDigits, formatDate } from '@/lib/utils';
 import { RMStatusPill } from '@/design/primitives/Badge';
@@ -49,6 +50,7 @@ interface ProductionBatch {
   batchNumber: string;
   product: { ar: string };
   formulaVersion: string;
+  productCode?: string;
   plannedQuantity: string;
   actualQuantity?: string;
   unit: string;
@@ -78,11 +80,12 @@ function mapApiBatch(b: Record<string, unknown>): ProductionBatch {
   return {
     id: String(b.id),
     batchNumber: (b.batchNumber as string) || '',
-    product: (b.productName as ProductionBatch['product']) || { ar: 'منتج بدون اسم' },
-    formulaVersion: '',
+    product: { ar: (typeof b.productName === 'string' ? b.productName : getLocalizedName(b.productName as {ar:string})) || 'منتج بدون اسم' },
+    productCode: String(b.productCode || ''),
+    formulaVersion: b.formulaVersion == null ? '' : String(b.formulaVersion),
     plannedQuantity: (b.plannedQuantity as string) || '0',
-    actualQuantity: (b.actualQuantity as string) || undefined,
-    unit: 'وحدة',
+    actualQuantity: b.actualQuantity == null || b.actualQuantity === '' ? undefined : String(b.actualQuantity),
+    unit: String(b.unitSymbol || b.unit || 'وحدة'),
     wastage: (b.wastage as string) || undefined,
     status: (b.status as ProductionBatch['status']) || 'draft',
     plannedStartDate: (b.plannedStartDate as string) || undefined,
@@ -385,136 +388,75 @@ render: (item: ProductionBatch) => (
       : []),
 
     {
-      key: 'batchNumber',
-      header: 'رقم الطلبية',
-      align: 'start',
-      render: (item: ProductionBatch) => (
-        <Link href={`${base}/production/${item.id}`} className="font-mono rm-code text-sm text-[var(--sc)] hover:underline pv-font-black">
-          {formatDigits(item.batchNumber)}
-        </Link>
-      ),
-    },
-    {
-      key: 'product',
-      header: 'المنتج',
-      align: 'start',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium">{item.product.ar}</p>
-          <p className="text-xs text-[var(--text-muted)]">إصدار التركيبة: {item.formulaVersion}</p>
+      key:'batchNumber', header:'رقم الطلبية', className:'prod-col-batch',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-identity">
+          <span className="prod-eyebrow"><Factory size={14} aria-hidden="true" />طلبية تصنيع</span>
+          <Link href={`${base}/production/${item.id}`} className="prod-batch-code" dir="ltr">{formatDigits(item.batchNumber) || 'غير مسجل'}</Link>
         </div>
       ),
     },
     {
-      key: 'quantity',
-      header: 'الكمية',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium pv-inline-wrap">
-            <span className="num-text">
-              {item.actualQuantity ? (
-                <>
-                  {formatNumber(parseFloat(item.actualQuantity))} / {formatNumber(parseFloat(item.plannedQuantity))}
-                </>
-              ) : (
-                <>
-                  {formatNumber(parseFloat(item.plannedQuantity))}
-                </>
-              )}
-            </span>
-            <UnitBadge symbol={item.unit} size="xs" />
-          </p>
-          {item.wastage && (
-            <p className="text-xs text-[color:var(--c-orange-600)] pv-inline-wrap-sm">
-              <span>
-                فاقد: {formatNumber(parseFloat(item.wastage))} (
-                {formatNumber((parseFloat(item.wastage) / parseFloat(item.plannedQuantity)) * 100, 1)}%)
-              </span>
-              <UnitBadge symbol={item.unit} size="xs" />
-            </p>
-          )}
+      key:'product', header:'المنتج والتركيبة', className:'prod-col-product',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-product">
+          <strong>{item.product.ar}</strong>
+          {item.productCode && <span className="prod-product-code" dir="ltr">{item.productCode}</span>}
+          <span className={`prod-version ${item.formulaVersion ? '' : 'is-unset'}`}>
+            {item.formulaVersion ? `إصدار التركيبة: ${formatNumber(item.formulaVersion,0)}` : 'إصدار التركيبة غير محدد'}
+          </span>
         </div>
       ),
     },
     {
-      key: 'dates',
-      header: 'التواريخ',
-      render: (item: ProductionBatch) => (
-        <div className="text-sm">
-          {item.actualStartDate ? (
-            <>
-              <p>البدء: {formatDate(item.actualStartDate)}</p>
-              {item.actualEndDate && (
-                <p className="text-[var(--text-muted)]">الانتهاء: {formatDate(item.actualEndDate)}</p>
-              )}
-            </>
-          ) : item.plannedStartDate ? (
-            <p className="text-[var(--text-muted)]">مخطط: {formatDate(item.plannedStartDate)}</p>
-          ) : (
-            <span className="text-[var(--text-muted)]">-</span>
-          )}
+      key:'quantity',header:'الكميات والفاقد',className:'prod-col-quantity',
+      render:(item:ProductionBatch)=>{
+        const planned=Number(item.plannedQuantity)||0;
+        const hasActual=item.actualQuantity!==undefined;
+        const actual=Number(item.actualQuantity)||0;
+        const waste=Number(item.wastage)||0;
+        const ratio=planned>0 ? waste/planned*100 : 0;
+        return <div className="prod-cell prod-quantity">
+          <div className="prod-qty-pair">
+            <div className="prod-measure"><span className="prod-label">المخطط</span><strong dir="ltr">{formatNumber(planned)}</strong><UnitBadge symbol={item.unit} size="xs" /></div>
+            <div className="prod-measure"><span className="prod-label">الفعلي</span>{hasActual ? <><strong dir="ltr">{formatNumber(actual)}</strong><UnitBadge symbol={item.unit} size="xs" /></> : <span className="prod-not-recorded">لم يُسجل</span>}</div>
+          </div>
+          {hasActual && planned>0 && <progress className="prod-output-progress" max={planned} value={Math.min(Math.max(actual,0),planned)} aria-label={`إنجاز ${item.batchNumber}`} />}
+          {waste>0 ? <div className="prod-waste"><span>الفاقد · {formatNumber(ratio,1)}٪</span><strong>{formatNumber(waste)}</strong><UnitBadge symbol={item.unit} size="xs" /></div> : <span className="prod-no-waste">بدون فاقد مسجل</span>}
+        </div>;
+      },
+    },
+    {
+      key:'dates',header:'جدول التنفيذ',className:'prod-col-dates',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-dates">
+          {item.plannedStartDate && <div><span>المخطط</span><time dateTime={item.plannedStartDate}>{formatDate(item.plannedStartDate)}</time></div>}
+          {item.actualStartDate && <div><span>البدء</span><time dateTime={item.actualStartDate}>{formatDate(item.actualStartDate)}</time></div>}
+          {item.actualEndDate && <div className="prod-ended"><span>الانتهاء</span><time dateTime={item.actualEndDate}>{formatDate(item.actualEndDate)}</time></div>}
+          {!item.plannedStartDate && !item.actualStartDate && !item.actualEndDate && <span className="prod-not-recorded">لم تحدد مواعيد</span>}
         </div>
       ),
     },
     {
-      key: 'cost',
-      header: 'التكلفة',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium">
-            <RMMoney value={item.totalCost} />
-          </p>
-          <p className="text-xs text-[var(--text-muted)] pv-inline-wrap-sm">
-            <Stable className="num-text">{formatNumber(item.costPerUnit)}</Stable>
-            <CurrencyBadge variant="text" size="xs" />
-            <span>/</span>
-            <UnitBadge symbol={item.unit} size="xs" />
-          </p>
+      key:'cost',header:'تكلفة التصنيع',className:'prod-col-cost',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-cost">
+          <div className="prod-measure prod-total-cost"><span className="prod-label">الإجمالي</span><MoneyAmount value={item.totalCost} /></div>
+          <div className="prod-measure prod-unit-cost"><span className="prod-label">لكل {item.unit}</span><MoneyAmount value={item.costPerUnit} /></div>
         </div>
       ),
     },
     {
-      key: 'status',
-      header: 'الحالة',
-      render: (item: ProductionBatch) => <ProductionStatusBadge status={item.status} />,
+      key:'status',header:'حالة الطلبية',className:'prod-col-status',
+      render:(item:ProductionBatch)=><ProductionStatusBadge status={item.status} />,
     },
     {
-      key: 'actions',
-      header: 'الإجراءات',
-      className: 'rm-col-actions',
-      render: (item: ProductionBatch) => (
-        <div className="flex items-center justify-center gap-2">
-          
-          {['draft', 'planned', 'awaiting_stock', 'shortage', 'ready', 'approved'].includes(item.status) && (
-            <Button variant="row" bare
-              type="button"
-              onClick={() => handleStart(item.id)}
-              className="pv-action-start"
-              title="بدء التصنيع"
-            >
-              <Play size={17} />
-              <span>بدء</span>
-            </Button>
-          )}
-          {(item.status === 'in_progress' || item.status === 'paused') && (
-            <Button variant="row" bare
-              type="button"
-              onClick={() => handleComplete(item.id)}
-              className="pv-action-complete"
-              title="إنهاء"
-            >
-              <CheckCircle size={17} />
-              <span>إنهاء</span>
-            </Button>
-          )}
-          <ButtonLink variant="row"
-            href={`${base}/production/${item.id}/edit`}
-            className="pv-action-edit"
-            title="تعديل"
-          >
-            <Edit size={17} />
-            <span>تعديل</span>
-          </ButtonLink>
+      key:'actions',header:'الإجراءات',className:'rm-col-actions prod-col-actions',
+      render:(item:ProductionBatch)=>(
+        <div className="table-actions">
+          {['draft','planned','awaiting_stock','shortage','ready','approved'].includes(item.status) && <TableAction label="بدء" icon={<Play size={17} />} kind="success" onClick={()=>handleStart(item.id)} />}
+          {['in_progress','paused'].includes(item.status) && <TableAction label="إنهاء" icon={<CheckCircle size={17} />} kind="success" onClick={()=>handleComplete(item.id)} />}
+          <TableAction label="تعديل" icon={<Edit size={17} />} kind="edit" href={`${base}/production/${item.id}/edit`} />
         </div>
       ),
     },
@@ -525,7 +467,7 @@ render: (item: ProductionBatch) => (
   const sectionColorLight = PRODUCTION_COLORS.teal50;
 
   return (
-    <div data-section="production" style={moduleCssVars('production')}>
+    <div data-section="production" className="production-workspace" style={moduleCssVars('production')}>
       {confirmDialog}
       <ListPageTemplate
         title={t('production.title')}
@@ -651,6 +593,7 @@ render: (item: ProductionBatch) => (
         primary={t('production.add_batch')}
         primaryHref={`${base}/production/new`}
         cardClassName="card rm-table-card"
+        tableClassName="production-table"
         columns={columns}
         data={filteredBatches}
         keyExtractor={(item) => item.id}

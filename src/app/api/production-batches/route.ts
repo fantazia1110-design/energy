@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { productionBatches, products } from '@/db/schema';
+import { productionBatches, products, formulaVersions, units } from '@/db/schema';
 import { eq, desc, sql, and, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -68,9 +68,14 @@ export async function GET(request: NextRequest) {
       notes: productionBatches.notes,
       createdAt: productionBatches.createdAt,
       productName: products.name,
+      productCode: products.code,
+      formulaVersion: formulaVersions.version,
+      unitSymbol: units.symbol,
     })
     .from(productionBatches)
     .leftJoin(products, eq(productionBatches.productId, products.id))
+    .leftJoin(formulaVersions, eq(productionBatches.formulaVersionId, formulaVersions.id))
+    .leftJoin(units, eq(productionBatches.unitId, units.id))
     .where(whereClause)
     .orderBy(desc(productionBatches.createdAt))
     .limit(limit)
