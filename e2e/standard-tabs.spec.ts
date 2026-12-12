@@ -11,6 +11,9 @@ for (const width of [320, 390, 1440]) {
       const tab = bar.getByRole('tab').first();
       await expect(tab).toBeVisible();
       const skin = await tab.evaluate(el => ({padding:getComputedStyle(el).padding,radius:getComputedStyle(el).borderRadius,minHeight:getComputedStyle(el).minHeight,iconWidth:el.querySelector('.form-tab-icon-shell') ? getComputedStyle(el.querySelector('.form-tab-icon-shell')!).width : '32px'}));
+      await expect(bar).toHaveCSS('border-top-width','2px');
+      await expect(tab).toHaveCSS('border-top-width','2px');
+      expect(await tab.evaluate(el => getComputedStyle(el).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)');
       reference ??= skin;
       expect(skin).toEqual(reference);
       const selected = bar.locator('[aria-selected="true"]');
