@@ -757,7 +757,7 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
 }
 
 /** يبدأ التصنيع: يفحص النواقص ثم يحجز كل المكونات */
-export async function startBatch(tx: DbExecutor, batchId: string) {
+export async function startBatch(tx: DbExecutor, batchId: string, packagingDeclaration?: { confirmed: boolean; note: string }) {
   const [batch] = await (tx as DbExecutor)
     .select()
     .from(productionBatches)
@@ -772,9 +772,13 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
   }
 
   const plan = await buildBatchPlan(tx, batchId);
-  if (plan.shortages.length > 0) {
+  const packagingShortages = plan.shortages.filter(line => line.kind === 'packaging');
+  const acknowledged = packagingDeclaration?.confirmed === true && packagingDeclaration.note.trim().length >= 5;
+  if (packagingDeclaration?.confirmed && !acknowledged) throw new ProductionError('اكتب سبب الإقرار بتوفر العبوات (خمسة أحرف على الأقل)');
+  const blockingShortages = plan.shortages.filter(line => line.kind !== 'packaging' || !acknowledged);
+  if (blockingShortages.length > 0) {
     throw new ProductionError('لا يمكن بدء التصنيع — توجد نواقص في المخزون', {
-      shortages: plan.shortages.map((s) => ({
+      shortages: blockingShortages.map((s) => ({
         id: s.id,
         kind: s.kind,
         name: s.name,
@@ -787,6 +791,7 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
 
   for (const line of plan.requirements) {
     if (line.optional && !line.sufficient) continue;
+    if (acknowledged && line.kind === 'packaging' && !line.sufficient) continue;
     await reserveStock(tx, {
       itemType: line.kind,
       itemId: line.id,
@@ -799,6 +804,7 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
 
   /* العبوات المحجوزة لهذه الدفعة فقط — تُحجز فلا يأخذها أمر آخر، ولا تُستهلك */
   for (const line of plan.reservedPackaging) {
+    if (acknowledged && !line.sufficient) continue;
     await reserveStock(tx, {
       itemType: 'packaging',
       itemId: line.id,
@@ -817,7 +823,14 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
       reservationStatus: 'reserved',
       formulaVersionId: plan.formulaVersionId,
       actualStartDate: batch.actualStartDate || now,
-      formulaSnapshot: serializePlan(plan),
+      formulaSnapshot: {
+        ...serializePlan(plan),
+        ...(acknowledged && packagingShortages.length > 0 ? { packagingDeclaration: {
+          confirmed: true, note: packagingDeclaration!.note.trim(), at: new Date().toISOString(),
+          items: packagingShortages.map(line=>({id:line.id,name:line.name,required:toFixed(line.requiredQty,6),available:toFixed(line.available,6)})),
+          pendingInventoryReceipt: true,
+        }} : {}),
+      },
       rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
       packagingCost: toFixed(plan.packagingCost, 4),
       totalCost: toFixed(plan.totalCost, 4),

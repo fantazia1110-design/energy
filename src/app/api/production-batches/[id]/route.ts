@@ -132,12 +132,15 @@ export async function PUT(
 
     if (action === 'start') {
       const result = await db.transaction(async (tx) => {
-        const started = await startBatch(tx, id);
+        const declaration = body.packagingDeclaration;
+        const started = await startBatch(tx, id, declaration?.confirmed === true ? {
+          confirmed: true, note: typeof declaration.note === 'string' ? declaration.note.slice(0,2000) : '',
+        } : undefined);
         await recordAudit(tx, {
           action: 'start',
           entityType: 'production_batch',
           entityId: id,
-          newData: { status: 'in_progress', reservationStatus: 'reserved' },
+          newData: { status: 'in_progress', reservationStatus: 'reserved', packagingDeclaration: (started.batch?.formulaSnapshot as Record<string, unknown> | null)?.packagingDeclaration },
           ...requestAuditContext(request),
         });
         return started;
@@ -278,6 +281,9 @@ export async function PUT(
       let planPatch: Record<string, unknown> = {};
       const hasExcluded = Array.isArray(body.excludedPackagingIds);
       const hasReserved = Array.isArray(body.reservedPackagingIds);
+      if ((hasExcluded || hasReserved) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
+        throw new ProductionError('لا يمكن تغيير العبوات بعد بدء التنفيذ أو إغلاق الأمر');
+      }
       if (hasExcluded || hasReserved) {
         const plannedQty =
           body.plannedQuantity !== undefined ? String(body.plannedQuantity) : existing.plannedQuantity;
