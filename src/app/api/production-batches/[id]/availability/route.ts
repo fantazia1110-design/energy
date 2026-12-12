@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { buildBatchPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
+import {productionBatches} from '@/db/schema';
+import {eq} from 'drizzle-orm';
+import { buildBatchPlan, computeProductionPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 
@@ -15,7 +17,13 @@ export async function GET(
     const { id } = await params;
     const override = request.nextUrl.searchParams.get('quantity');
     const plan = await db.transaction(async (tx) =>
-      buildBatchPlan(tx, id, override ?? undefined)
+      request.nextUrl.searchParams.get('quantityUnitId') ? (async()=>{
+        const [batch]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).limit(1);
+        if(!batch) throw new ProductionError('أمر التصنيع غير موجود',{status:404});
+        const snap=batch.formulaSnapshot as {excludedPackagingIds?:string[];reservedPackagingIds?:string[]}|null;
+        const result=await computeProductionPlan(tx,{productId:batch.productId,plannedQuantity:override ?? batch.plannedQuantity,quantityUnitId:request.nextUrl.searchParams.get('quantityUnitId'),formulaVersionId:batch.formulaVersionId,excludedPackagingIds:snap?.excludedPackagingIds,reservedPackagingIds:snap?.reservedPackagingIds});
+        return {...result,batchId:id,batchNumber:batch.batchNumber};
+      })() : buildBatchPlan(tx, id, override ?? undefined)
     );
 
     return NextResponse.json({

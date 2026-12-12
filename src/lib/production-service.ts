@@ -2,6 +2,7 @@
  * خدمة التصنيع — تفكيك التركيبة، فحص النواقص، الحجز، الاستهلاك، وإخراج المنتج.
  * كل العمليات داخل معاملة واحدة (transaction) ولا تُنفَّذ مرتين.
  */
+import { OPERATING_COST_FIELDS, type OperatingCosts } from './production-costs';
 import { eq, and, inArray, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -87,6 +88,7 @@ export interface ComputedPlan {
   formulaId: string;
   formulaVersionId: string;
   formulaName: string;
+  requestedProduction?: {quantity:string; unitId:string; symbol:string};
   plannedQuantity: Dec;
   batchQuantity: Dec;
   baseBatchSize: Dec;
@@ -171,6 +173,7 @@ export async function computeProductionPlan(
   params: {
     productId: string;
     plannedQuantity: Dec | string | number;
+    quantityUnitId?: string | null;
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
     excludedPackagingIds?: string[] | null;
@@ -234,21 +237,28 @@ export async function computeProductionPlan(
     unitMap.values().find((u) => u.type === 'piece' && u.isBase) ||
     Array.from(unitMap.values()).find((u) => u.type === 'piece');
   const pieceUnitId = pieceUnit?.id ?? null;
-  const planned = dec(params.plannedQuantity);
+  let planned = dec(params.plannedQuantity);
   if (planned <= 0n) throw new ProductionError('الكمية المخططة يجب أن تكون أكبر من صفر');
 
   const baseBatchSize = dec(version.baseBatchSize);
   if (baseBatchSize <= 0n) throw new ProductionError('حجم دفعة التركيبة غير صالح');
 
-  const batchQuantity = computeBatchQuantity({
-    planned,
-    packageSize: dec(product.packageSize),
-    packageUnitId: product.packageUnitId,
-    formulaUnitId: version.batchUnitId || formula.batchUnitId,
-    units: unitMap,
-    productDensity: product.density,
-    requireDensity,
-  });
+  const formulaUnitId = version.batchUnitId || formula.batchUnitId;
+  let requestedProduction: ComputedPlan['requestedProduction'];
+  let batchQuantity: Dec;
+  if (params.quantityUnitId) {
+    const selectedUnit=unitMap.get(params.quantityUnitId);
+    if (!selectedUnit || !['weight','volume'].includes(selectedUnit.type)) throw new ProductionError('اختر وحدة وزن أو حجم صالحة');
+    if (!formulaUnitId) throw new ProductionError('حدد وحدة دفعة التركيبة أولًا');
+    requestedProduction={quantity:toFixed(planned,6),unitId:params.quantityUnitId,symbol:selectedUnit.symbol};
+    batchQuantity=convertQuantity(planned,params.quantityUnitId,formulaUnitId,unitMap,product.density,{requireDensity:true});
+    if (gt(dec(product.packageSize),0) && product.packageUnitId) {
+      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,product.packageUnitId,unitMap,product.density,{requireDensity:true});
+      planned=div(inPackageUnit,dec(product.packageSize));
+    } else { planned=batchQuantity; }
+  } else {
+    batchQuantity = computeBatchQuantity({planned,packageSize:dec(product.packageSize),packageUnitId:product.packageUnitId,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
+  }
   const scale = div(batchQuantity, baseBatchSize);
 
   const ingredientRows = await (tx as DbExecutor)
@@ -427,6 +437,7 @@ export async function computeProductionPlan(
     formulaId: formula.id,
     formulaVersionId: version.id,
     formulaName: localized(formula.name),
+    requestedProduction,
     plannedQuantity: planned,
     batchQuantity,
     baseBatchSize,
@@ -476,7 +487,7 @@ export async function buildBatchPlan(
     reservedPackagingIds,
   });
 
-  return { ...plan, batchId: batch.id, batchNumber: batch.batchNumber };
+  return { ...plan, ...(overrideQuantity===undefined && (batch.formulaSnapshot as Record<string,unknown> | null)?.requestedProduction ? {requestedProduction:(batch.formulaSnapshot as unknown as {requestedProduction:NonNullable<ComputedPlan['requestedProduction']>}).requestedProduction}:{}), batchId: batch.id, batchNumber: batch.batchNumber };
 }
 
 /** معاينة خطة الإنتاج قبل إنشاء أمر التصنيع — لا تحفظ أي بيانات. */
@@ -485,6 +496,7 @@ export async function previewBatchPlan(
   params: {
     productId: string;
     plannedQuantity: Dec | string | number;
+    quantityUnitId?: string | null;
     formulaVersionId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
@@ -496,6 +508,7 @@ export async function previewBatchPlan(
 
 export function serializePlan(plan: ComputedPlan) {
   return {
+    requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
@@ -543,6 +556,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     productId: plan.productId,
     productName: plan.productName,
     productImage: plan.productImage,
+    requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
@@ -674,6 +688,8 @@ export interface CreateBatchParams {
   section: string;
   productId: string;
   plannedQuantity: Dec | string | number;
+  quantityUnitId?: string | null;
+  operatingCosts?: Partial<OperatingCosts>;
   formulaVersionId?: string | null;
   /** أصناف التعبئة المستثناة من هذه الدفعة — يحذفها المستخدم من الخطة */
   excludedPackagingIds?: string[] | null;
@@ -702,11 +718,18 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
   const plan = await computeProductionPlan(tx, {
     productId: params.productId,
     plannedQuantity: planned,
+    quantityUnitId:params.quantityUnitId,
     formulaVersionId: params.formulaVersionId ?? null,
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
 
+  const operatingPatch = Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>{
+    const value=dec(params.operatingCosts?.[key] ?? '0');
+    if(value<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+    return [key,toFixed(value,4)];
+  }));
+  const estimatedTotal=OPERATING_COST_FIELDS.reduce((sum,[key])=>add(sum,dec(operatingPatch[key])),plan.totalCost);
   const status = derivePlanStatus(plan);
   const now = new Date();
 
@@ -732,12 +755,14 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
       batchNumber: params.batchNumber,
       productId: params.productId,
       formulaVersionId: plan.formulaVersionId,
-      plannedQuantity: toFixed(planned, 4),
+      plannedQuantity: toFixed(plan.plannedQuantity, 4),
       status,
       formulaSnapshot: serializePlan(plan),
       rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
       packagingCost: toFixed(plan.packagingCost, 4),
-      totalCost: toFixed(plan.totalCost, 4),
+      ...operatingPatch,
+      totalCost: toFixed(estimatedTotal, 4),
+      costPerUnit:toFixed(div(estimatedTotal,plan.plannedQuantity),4),
       plannedStartDate: params.plannedStartDate ?? undefined,
       plannedEndDate: params.plannedEndDate ?? undefined,
       consumptionWarehouseId,

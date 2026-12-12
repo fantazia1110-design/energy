@@ -164,6 +164,8 @@ export async function POST(request: NextRequest) {
             section,
             productId,
             plannedQuantity,
+            quantityUnitId:body.quantityUnitId || null,
+            operatingCosts:body.operatingCosts,
             formulaVersionId: formulaVersionId || product.formulaVersionId || null,
             excludedPackagingIds: Array.isArray(excludedPackagingIds) ? excludedPackagingIds : [],
             reservedPackagingIds: Array.isArray(reservedPackagingIds) ? reservedPackagingIds : [],

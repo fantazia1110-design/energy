@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
       previewBatchPlan(tx, {
         productId,
         plannedQuantity: qty,
+        quantityUnitId:body.quantityUnitId || null,
         formulaVersionId: formulaVersionId || null,
         excludedPackagingIds: Array.isArray(excludedPackagingIds) ? excludedPackagingIds : [],
         reservedPackagingIds: Array.isArray(reservedPackagingIds) ? reservedPackagingIds : [],
