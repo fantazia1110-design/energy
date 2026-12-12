@@ -21,7 +21,9 @@ for(const section of ['detergents','cosmetics'])test(`shared header layout remai
 });
 test('formula detail edit/delete use shared header actions and effects without writes',async({page,request})=>{
  const response=await request.get('/api/formulas?section=perfumes&limit=1');const formula=(await response.json()).data[0];expect(formula?.id).toBeTruthy();
+ const detail=await(await request.get(`/api/formulas/${formula.id}`)).json();expect(detail.success).toBe(true);
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route(`**/api/formulas/${formula.id}`,route=>route.fulfill({json:detail}));
  await page.goto(`/perfumes/formulas/${formula.id}`);const header=page.locator('.page-header').first();
  const edit=header.getByRole('link',{name:'تعديل',exact:true}),remove=header.getByRole('button',{name:'حذف',exact:true});
  for(const button of [edit,remove]){await expect(button).toHaveClass(/hdr-action-btn/);expect(Math.abs(await button.evaluate(el=>parseFloat(getComputedStyle(el).height))-48)).toBeLessThan(.1);await expect(button).toHaveCSS('color','rgb(255, 255, 255)');}
