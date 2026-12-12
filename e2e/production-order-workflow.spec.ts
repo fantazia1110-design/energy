@@ -73,3 +73,13 @@ test('factory stages use program typography and truthful operation state',async(
  await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
  await expect(page.locator('#factory-execution')).toHaveAttribute('open','');
 });
+
+test('colored stage gradients and motion preferences',async({page})=>{
+ await page.goto(`/perfumes/production/${id}`);
+ await expect(page.locator('.factory-step')).toHaveCount(4);
+ const backgrounds=await page.locator('.factory-step').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundImage));
+ expect(backgrounds.every(background=>background.includes('linear-gradient'))).toBe(true);
+ expect(new Set(backgrounds).size).toBe(4);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await page.locator('.factory-step.is-active').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
+});
