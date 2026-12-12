@@ -242,8 +242,8 @@ export async function computeProductionPlan(
   const pieceUnitId = pieceUnit?.id ?? null;
   const hasPieceSpec=params.pieceSize !== undefined && params.pieceSize !== null;
   const pieceSize=hasPieceSpec ? dec(params.pieceSize) : dec(product.packageSize);
-  const pieceUnitId=hasPieceSpec ? params.pieceUnitId : product.packageUnitId;
-  if(hasPieceSpec && (pieceSize<=0n || !pieceUnitId || !['weight','volume'].includes(unitMap.get(pieceUnitId)?.type ?? ''))) throw new ProductionError('حدد وزن/حجم القطعة ووحدتها');
+  const sizeUnitId=hasPieceSpec ? params.pieceUnitId : product.packageUnitId;
+  if(hasPieceSpec && (pieceSize<=0n || !sizeUnitId || !['weight','volume'].includes(unitMap.get(sizeUnitId)?.type ?? ''))) throw new ProductionError('حدد وزن/حجم القطعة ووحدتها');
   let planned = dec(params.plannedQuantity);
   if (planned <= 0n) throw new ProductionError('الكمية المخططة يجب أن تكون أكبر من صفر');
 
@@ -259,13 +259,13 @@ export async function computeProductionPlan(
     if (!formulaUnitId) throw new ProductionError('حدد وحدة دفعة التركيبة أولًا');
     requestedProduction={quantity:toFixed(planned,6),unitId:params.quantityUnitId,symbol:selectedUnit.symbol};
     batchQuantity=convertQuantity(planned,params.quantityUnitId,formulaUnitId,unitMap,product.density,{requireDensity:true});
-    if (gt(pieceSize,0) && pieceUnitId) {
-      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,pieceUnitId,unitMap,product.density,{requireDensity:true});
+    if (gt(pieceSize,0) && sizeUnitId) {
+      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,sizeUnitId,unitMap,product.density,{requireDensity:true});
       planned=hasPieceSpec ? (inPackageUnit/pieceSize)*dec(1) : div(inPackageUnit,pieceSize);
       if(planned<=0n) throw new ProductionError('حجم الطلبية لا يكفي قطعة كاملة');
     } else { throw new ProductionError('حدد وزن/حجم القطعة لحساب عدد المنتجات'); }
   } else {
-    batchQuantity = computeBatchQuantity({planned,packageSize:pieceSize,packageUnitId:pieceUnitId ?? null,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
+    batchQuantity = computeBatchQuantity({planned,packageSize:pieceSize,packageUnitId:sizeUnitId ?? null,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
   }
   const scale = div(batchQuantity, baseBatchSize);
 
@@ -448,7 +448,7 @@ export async function computeProductionPlan(
     formulaId: formula.id,
     formulaVersionId: version.id,
     formulaName: localized(formula.name),
-    pieceSpec:hasPieceSpec && pieceUnitId ? {size:toFixed(pieceSize,6),unitId:pieceUnitId,symbol:unitMap.get(pieceUnitId)?.symbol || ''} : undefined,
+    pieceSpec:hasPieceSpec && sizeUnitId ? {size:toFixed(pieceSize,6),unitId:sizeUnitId,symbol:unitMap.get(sizeUnitId)?.symbol || ''} : undefined,
     requestedProduction,
     plannedQuantity: planned,
     batchQuantity,
