@@ -721,6 +721,16 @@ export function serializePlanResponse(plan: ComputedPlan) {
   };
 }
 
+export async function validateProductionPieceSpec(tx:DbExecutor,plan:ComputedPlan) {
+  if(plan.pieceSpec) {
+    const [target]=await tx.select().from(products).where(eq(products.id,plan.productId)).limit(1);
+    if(!target?.packageUnitId || dec(target.packageSize)<=0n) throw new ProductionError('سجّل وزن/حجم القطعة في بطاقة المنتج أولًا لحماية رصيد المخزن والكاشير');
+    const unitMap=await loadUnits(tx);
+    const sizeInProductUnit=convertQuantity(dec(plan.pieceSpec.size),plan.pieceSpec.unitId,target.packageUnitId,unitMap,target.density,{requireDensity:true});
+    if(sizeInProductUnit!==dec(target.packageSize)) throw new ProductionError('حجم القطعة مختلف عن بطاقة المنتج؛ أنشئ صنف منتج مستقل لهذا الحجم حتى لا تختلط أحجام مختلفة في رصيد واحد');
+  }
+}
+
 export interface CreateBatchParams {
   section: string;
   productId: string;
@@ -765,13 +775,7 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
 
-  if(plan.pieceSpec) {
-    const [target]=await tx.select().from(products).where(eq(products.id,params.productId)).limit(1);
-    if(!target?.packageUnitId || dec(target.packageSize)<=0n) throw new ProductionError('سجّل وزن/حجم القطعة في بطاقة المنتج أولًا لحماية رصيد المخزن والكاشير');
-    const unitMap=await loadUnits(tx);
-    const sizeInProductUnit=convertQuantity(dec(plan.pieceSpec.size),plan.pieceSpec.unitId,target.packageUnitId,unitMap,target.density,{requireDensity:true});
-    if(sizeInProductUnit!==dec(target.packageSize)) throw new ProductionError('حجم القطعة مختلف عن بطاقة المنتج؛ أنشئ صنف منتج مستقل لهذا الحجم حتى لا تختلط أحجام مختلفة في رصيد واحد');
-  }
+  await validateProductionPieceSpec(tx,plan);
 
   const operatingPatch = Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>{
     const value=dec(params.operatingCosts?.[key] ?? '0');
@@ -959,6 +963,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
 
   const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity);
   if (actualQuantity <= 0n) throw new ProductionError('الكمية الفعلية يجب أن تكون أكبر من صفر');
+  if((batch.formulaSnapshot as {pieceSpec?:unknown}|null)?.pieceSpec && actualQuantity%dec(1)!==0n)throw new ProductionError('سجّل عددًا صحيحًا من القطع المكتملة؛ الباقي غير المعبأ ليس منتجًا قابلًا للبيع');
 
   // نحرّر أي حجوزات سابقة أولاً حتى لا تُحسب مرتين، ثم نستهلك الكمية الفعلية مرة واحدة.
   const reservationActive = batch.reservationStatus === 'reserved';

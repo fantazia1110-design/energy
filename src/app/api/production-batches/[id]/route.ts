@@ -8,6 +8,7 @@ import {
   buildBatchPlan,
   completeBatch,
   computeProductionPlan,
+  validateProductionPieceSpec,
   derivePlanStatus,
   pauseBatch,
   ProductionError,
@@ -319,6 +320,7 @@ export async function PUT(
           excludedPackagingIds: nextExcluded,
           reservedPackagingIds: nextReserved,
         });
+        await validateProductionPieceSpec(tx,plan);
         planPatch = {
           plannedQuantity:toFixed(plan.plannedQuantity,4),
           formulaVersionId:plan.formulaVersionId,
