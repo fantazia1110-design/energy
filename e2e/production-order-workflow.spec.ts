@@ -15,11 +15,11 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  const num=(v:string)=>Number(v.split('\n')[0].replaceAll(',',''));
  expect(num(doubled)).toBeCloseTo(num(initial)*2,3);
  await expect(table).toContainText('60.000٪');
- await quantity.fill('8500');
+ await quantity.fill('85000');
  await expect(page.getByRole('button',{name:'بيان النواقص (3)'})).toBeEnabled();
  await page.getByRole('button',{name:'بيان النواقص (3)'}).click();
  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('table')).toBeVisible();
- await expect(dialog.getByRole('link',{name:'طباعة البيان'})).toHaveAttribute('href',/quantity=8500&kind=raw_material/);
+ await expect(dialog.getByRole('link',{name:'طباعة البيان'})).toHaveAttribute('href',/quantity=85000&kind=raw_material/);
  await page.keyboard.press('Escape');
  await page.getByText('٢ · التعبئة والتغليف',{exact:true}).click();
  await expect(table.locator('tbody tr')).toHaveCount(2);
