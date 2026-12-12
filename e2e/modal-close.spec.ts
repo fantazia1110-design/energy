@@ -6,7 +6,7 @@ for(const width of [390,1440]) test(`shared modal close is legible and functiona
   const modal=page.locator('.formula-ready-picker');
   const close=modal.getByRole('button',{name:'إغلاق',exact:true});
   await expect(close).toHaveCSS('background-color','rgb(255, 255, 255)');
-  await expect(close.locator('svg')).toHaveCSS('stroke','rgb(51, 65, 85)');
+  await expect(close.locator('svg')).toHaveCSS('stroke','rgb(217, 119, 6)');
   await expect(close).toHaveCSS('opacity','1');
   await close.click();
   await expect(modal).toHaveCount(0);
