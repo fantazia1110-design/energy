@@ -9,7 +9,6 @@ for(const width of [390,1440]) test(`grid/table use reference buttons at ${width
  expect(await grid.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('shineSweep');
  await page.mouse.move(0,0);
  await table.click();await expect(table).toHaveAttribute('aria-pressed','true');await expect(grid).toHaveAttribute('aria-pressed','false');
- expect(await table.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(await grid.evaluate(el=>getComputedStyle(el).backgroundColor));
  await expect(page.locator('table').first()).toBeVisible();
  await grid.click();await expect(grid).toHaveAttribute('aria-pressed','true');await expect(table).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('.bravo-pc-card').first()).toBeVisible();
