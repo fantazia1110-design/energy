@@ -13,10 +13,10 @@ try {
   const current = existsSync(pointer) ? readFileSync(pointer, 'utf8').trim() : '.cache/production-next';
   const target = current === '.cache/preview-blue' ? '.cache/preview-green' : '.cache/preview-blue';
   console.log(`[preview-build] Building ${target}; current application stays online`);
-  const build = spawn(process.execPath, ['--max-old-space-size=1280', 'node_modules/next/dist/bin/next', 'build', '--webpack'], {
+  const build = spawn(process.execPath, ['--max-old-space-size=1024', 'node_modules/next/dist/bin/next', 'build', '--webpack'], {
     stdio: 'inherit',
     detached: true,
-    env: { ...process.env, BRAVO_STABLE_BUILD: '1', NEXT_DIST_DIR: target, NODE_OPTIONS: '--max-old-space-size=1280' },
+    env: { ...process.env, BRAVO_STABLE_BUILD: '1', NEXT_DIST_DIR: target, NODE_OPTIONS: '--max-old-space-size=1024' },
   });
   // Build workers inherit lower CPU priority, leaving interactive requests first.
   try { setPriority(build.pid, 15); } catch (error) { console.warn('[preview-build] Cannot lower build priority:', error.message); }
