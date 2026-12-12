@@ -1,0 +1,98 @@
+/* Factory order workspace: program typography, real operational states. */
+.production-order-workflow { --factory-line:color-mix(in srgb,var(--sc) 22%,var(--border)); }
+.factory-overview,.factory-stage-panel { background:var(--ds-surface-solid,white);border:1px solid var(--factory-line);border-radius:20px;box-shadow:0 8px 28px color-mix(in srgb,var(--sc) 7%,transparent);overflow:hidden; }
+.factory-overview { margin-block:24px; padding:24px; }
+.factory-overview-title { display:flex;align-items:center;gap:16px;flex-wrap:wrap; }
+.factory-overview-title > div { flex:1;min-width:180px; }
+.factory-overview-title h2 { margin:5px 0;font-size:24px;font-weight:800; }
+.factory-overview-title p { margin:0;color:var(--text-muted);font-size:14px;font-weight:700; }
+.factory-overview-title p span { margin-inline:8px; }
+.factory-emblem,.factory-panel-icon { display:grid;place-items:center;color:var(--sc);background:color-mix(in srgb,var(--sc) 10%,white);border:1px solid var(--factory-line);border-radius:16px;width:64px;height:64px;flex-shrink:0;box-shadow:inset 0 2px 0 white,0 4px 0 color-mix(in srgb,var(--sc) 15%,transparent); }
+.factory-kicker { color:var(--sc);font-size:13px;font-weight:800; }
+.factory-order-facts { display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:16px;padding-block:24px 18px;margin-top:20px;border-top:1px solid var(--factory-line);align-items:center; }
+.factory-fact { display:flex;flex-direction:column;align-items:center;gap:6px;border-inline-start:1px solid var(--factory-line); }
+.factory-fact span { font-size:14px;font-weight:700;color:var(--text-muted); }
+.factory-fact strong { font-size:26px;font-weight:800;color:var(--text-primary); }
+.factory-preview-note { font-size:13px;font-weight:650;color:var(--text-muted);line-height:1.9;margin:8px 0 0; }
+.factory-steps { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:24px; }
+.factory-step { position:relative;display:flex;align-items:center;gap:12px;text-align:start;padding:18px 14px;border:2px solid var(--factory-line);border-radius:16px;background:var(--ds-surface-solid,white);color:var(--text-primary);cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;font-family:inherit; }
+.factory-step:hover { transform:perspective(600px) translateZ(10px);box-shadow:0 8px 20px color-mix(in srgb,var(--sc) 15%,transparent); }
+.factory-step.is-active { border-color:var(--sc);background:color-mix(in srgb,var(--sc) 7%,white);box-shadow:0 5px 0 color-mix(in srgb,var(--sc) 20%,transparent); }
+.factory-step:focus-visible { outline:3px solid var(--sc);outline-offset:3px; }
+.factory-step strong { display:block;font-size:15px;font-weight:800;line-height:1.6; }
+.factory-step small { display:block;font-size:12px;font-weight:650;line-height:1.7;color:var(--text-muted);margin-top:4px; }
+.factory-step-icon { position:relative;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--sc) 10%,white);color:var(--sc);height:46px;width:46px;flex-shrink:0; }
+.factory-step-icon b { position:absolute;bottom:-7px;inset-inline-end:-5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--sc);color:white;font-size:11px;border:2px solid white; }
+.factory-step.is-done .factory-step-icon { background:var(--sc);color:white; }
+.factory-stage-panel { animation:factory-panel-in .4s ease-out both; }
+.factory-stage-heading { display:flex;justify-content:space-between;gap:18px;align-items:center;padding:24px;border-bottom:1px solid var(--factory-line);background:linear-gradient(110deg,var(--ds-surface-solid,white),color-mix(in srgb,var(--sc) 5%,white)); }
+.factory-stage-heading h2 { margin:5px 0;font-size:22px;font-weight:800; }
+.factory-stage-heading p { margin:0;font-size:14px;font-weight:650;color:var(--text-muted);line-height:1.8; }
+.factory-notice { display:flex;align-items:center;gap:14px;margin:22px 24px;padding:16px;border-radius:12px;border:1px solid var(--factory-line);background:color-mix(in srgb,var(--sc) 5%,white); }
+.factory-notice > div { flex:1; }
+.factory-notice strong { font-size:16px;font-weight:800; }
+.factory-notice p { font-size:13px;font-weight:650;line-height:1.8;margin:4px 0 0;color:var(--text-muted); }
+.factory-notice.is-ready > svg { color:var(--sc); }
+.factory-notice.is-warning { border-color:var(--c-amber-200);background:var(--c-amber-50); }
+.factory-notice.is-warning > svg { color:var(--c-amber-700); }
+.factory-ledger-heading { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 24px 18px;flex-wrap:wrap; }
+.factory-ledger-heading h3 { margin:0;font-size:17px;font-weight:800; }
+.factory-ledger-heading > span { font-size:13px;font-weight:700;color:var(--text-muted); }
+.factory-stage-panel .prod-table-wrap { margin-inline:24px; }
+.factory-stage-footer { display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;border-top:1px solid var(--factory-line);margin-top:20px;flex-wrap:wrap; }
+.factory-stage-footer > span { font-size:13px;font-weight:650;color:var(--text-muted); }
+.factory-operation { padding:38px 24px;text-align:center; }
+.factory-operation h3 { font-size:23px;font-weight:800;margin:24px 0 10px; }
+.factory-operation > p { font-size:15px;font-weight:650;line-height:1.9;max-width:640px;margin:10px auto 22px; }
+.factory-machine { position:relative;display:grid;place-items:center;width:112px;height:112px;margin:auto;border:1px solid var(--factory-line);border-radius:28px;background:color-mix(in srgb,var(--sc) 8%,white);color:var(--sc);box-shadow:0 8px 0 color-mix(in srgb,var(--sc) 15%,transparent); }
+.factory-machine.is-running svg { animation:factory-machine-work 2s ease-in-out infinite; }
+.factory-machine.is-running span { position:absolute;inset:-8px;border:2px solid var(--sc);border-radius:34px;animation:factory-machine-pulse 2.4s ease-out infinite; }
+.factory-machine.is-running span:last-child { animation-delay:1.2s; }
+.factory-operation-actions,.factory-quick-nav { display:flex;justify-content:center;gap:12px;flex-wrap:wrap; }
+.factory-quick-nav { margin-top:20px; }
+.factory-execution { margin-top:24px;border:1px solid var(--factory-line);border-radius:16px;background:var(--ds-surface-solid,white);padding:20px; }
+.factory-execution summary { font-size:16px;font-weight:800;color:var(--sc);cursor:pointer; }
+.factory-execution[open] summary { margin-bottom:18px; }
+.factory-loading { display:flex;justify-content:center;align-items:center;gap:14px;min-height:180px;font-size:16px;font-weight:750; }
+.factory-loading svg { animation:factory-loader 1s linear infinite; }
+@keyframes factory-panel-in { from {opacity:0;transform:translateY(10px)} to {opacity:1;transform:none} }
+@keyframes factory-loader { to {transform:rotate(360deg)} }
+@keyframes factory-machine-work { 0%,100% {transform:translateY(0) rotate(-2deg)} 50% {transform:translateY(-4px) rotate(2deg)} }
+@keyframes factory-machine-pulse { from {opacity:.45;transform:scale(.98)} to {opacity:0;transform:scale(1.18)} }
+@media(max-width:1150px) { .factory-steps{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:600px) {
+ .factory-overview { padding:18px;margin-block:18px; }
+ .factory-overview-title h2 {font-size:21px}
+ .factory-order-facts {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+ .factory-order-facts > :first-child {grid-column:1 / -1}
+ .factory-fact {border:0}
+ .factory-step {padding:14px 10px;gap:8px;align-items:flex-start}
+ .factory-step strong {font-size:14px}
+ .factory-step small {font-size:12px}
+ .factory-step-icon {width:34px;height:38px}
+ .factory-step-icon svg {width:22px}
+ .factory-stage-heading {padding:18px}
+ .factory-stage-heading h2 {font-size:20px}
+ .factory-notice {margin:16px;padding:14px;flex-wrap:wrap;align-items:flex-start}
+ .factory-notice > div {min-width:200px}
+ .factory-notice > button {width:100%}
+ .factory-ledger-heading {padding:4px 16px 16px}
+ .factory-stage-footer {padding:18px}
+ .factory-stage-footer > button {width:100%}
+ .factory-stage-panel .prod-table-wrap {margin-inline:12px}
+ .factory-panel-icon {width:46px;height:46px;border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .factory-stage-panel,.factory-machine.is-running svg,.factory-machine.is-running span,.factory-loading svg {animation:none}
+ .factory-step {transition:none}
+ .factory-step:hover {transform:none}
+}
+
+/* Outrank legacy production typography without changing the program font. */
+html body .production-order-workflow:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________), html body .production-order-workflow :is(button,input,select,textarea,table,th,td,.prod-item-name,.prod-item-code):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { font-family:var(--sys-font) !important; }
+html body .production-order-workflow :is(.prod-table td,.prod-item-name):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { font-size:15px !important; font-weight:750 !important; line-height:1.8 !important; color:var(--text-primary) !important; }
+html body .production-order-workflow .prod-table th:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { font-size:14px !important; font-weight:800 !important; padding:15px 12px !important; }
+html body .production-order-workflow .prod-table td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { padding:16px 12px !important; }
+html body .production-order-workflow .prod-item-code:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { font-size:12px !important; font-weight:700 !important; opacity:1 !important; }
+html body .production-order-workflow .prod-table tbody tr:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { animation:none !important; opacity:1 !important; }
+html body .production-order-workflow .prod-table td > div:has(>.unit-badge):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) { margin-top:6px !important; }
