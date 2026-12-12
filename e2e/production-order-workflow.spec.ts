@@ -7,6 +7,8 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  await expect(page.getByRole('table',{name:'احتياجات أمر التصنيع'})).toBeVisible();
  const table=page.getByRole('table',{name:'احتياجات أمر التصنيع'});
  await expect(table.locator('tbody tr')).toHaveCount(3);
+ await expect(page.locator('.factory-program-stats .bravo-stat-card')).toHaveCount(3);
+ await expect(page.locator('.factory-program-stats')).toContainText('حجم الخلطة');
  await expect(table).toContainText('60.000٪');
  const initial=await table.locator('tbody tr').first().locator('td').nth(2).innerText();
  const quantity=page.locator('#plan-quantity');await quantity.fill('170');
