@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Factory,
   Play,
+  Pause,
   MoveLeft,
   ClipboardCheck,
   Sparkles,
@@ -549,8 +550,8 @@ export default function ProductionDetailView({
           {!previewMatches && <p className="factory-preview-note">كمية المعاينة مختلفة عن الأمر. ارجع للكمية المحفوظة قبل التنفيذ.</p>}
           <div className="factory-operation-actions">
             {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
-            {batch.status==='in_progress' && <Button onClick={pauseBatch} disabled={saving}>إيقاف مؤقت</Button>}
-            {batch.status==='paused' && <Button onClick={resumeBatch} disabled={saving}>استئناف التصنيع</Button>}
+            {batch.status==='in_progress' && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
+            {batch.status==='paused' && <Button variant="outline" onClick={resumeBatch} disabled={saving}><Play size={18}/>استئناف التصنيع</Button>}
             <Button variant="outline" onClick={()=>openStage(1)}>التوجه إلى التعبئة والتغليف<MoveLeft size={18}/></Button>
           </div>
           <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات المتوفرة. الإقرار بالعبوات الناقصة لا يضيف مخزونًا؛ يلزم تسجيل التوريد قبل الإتمام.</p>
