@@ -8,6 +8,11 @@ import {
   Beaker,
   CheckCircle2,
   Factory,
+  Play,
+  MoveLeft,
+  ClipboardCheck,
+  Sparkles,
+  LoaderCircle,
   Package,
   Pencil,
   Printer,
@@ -151,6 +156,7 @@ export default function ProductionDetailView({
   const [planRevision, setPlanRevision] = useState(0);
   const [planBusy, setPlanBusy] = useState(false);
   const [planError, setPlanError] = useState('');
+  const [stage, setStage] = useState(0);
   const [step, setStep] = useState<'raw_material' | 'packaging'>('raw_material');
   const [shortageOpen, setShortageOpen] = useState(false);
 
@@ -418,6 +424,23 @@ export default function ProductionDetailView({
   const availability = shortage;
   const displayLines = (availability?.requirements ?? []).filter(line => line.kind === step);
   const missingLines = displayLines.filter(line => Number(line.requiredQty) > Number(line.available));
+  const rawItems = (availability?.requirements ?? []).filter(line=>line.kind === 'raw_material');
+  const packItems = (availability?.requirements ?? []).filter(line=>line.kind === 'packaging');
+  const rawMissing = rawItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
+  const packMissing = packItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
+  const isRunning = ['in_progress','paused','quality_check'].includes(batch.status);
+  const isFinished = batch.status === 'completed';
+  const isClosed = isFinished || batch.status === 'cancelled';
+  const previewMatches = Number(planQuantity) === Number(batch.plannedQuantity);
+  const rawReady = !!availability && rawItems.length > 0 && rawMissing === 0 && !planBusy;
+  const packReady = !!availability && packItems.length > 0 && packMissing === 0 && !planBusy;
+  const openStage = (index:number) => { setStage(index); if(index===0) setStep('raw_material'); if(index===2) setStep('packaging'); };
+  const stages = [
+    {title:'تجهيز الخامات',sub:!availability ? 'فحص مكونات التركيبة' : rawMissing ? `${rawMissing} خامة تحتاج توفير` : rawReady ? 'الخامات متوفرة' : 'راجع مكونات التركيبة',icon:Beaker,done:rawReady},
+    {title:'التصنيع والخلط',sub:isFinished ? 'تم التصنيع' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'جاري التصنيع' : 'بانتظار بدء التصنيع',icon:Factory,done:isFinished},
+    {title:'التعبئة والتغليف',sub:!availability ? 'فحص العبوات' : packMissing ? `${packMissing} صنف تغليف ناقص` : packReady ? 'العبوات جاهزة للتعبئة' : 'راجع إعداد التعبئة',icon:Package,done:isFinished},
+    {title:'الإتمام والجودة',sub:isFinished ? 'اكتمل أمر التصنيع' : 'المراجعة ثم إضافة المنتج للمخزون',icon:ClipboardCheck,done:isFinished},
+  ];
   const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
     <ProdTable minWidth={650} label={shortageOnly ? 'بيان النواقص' : 'احتياجات أمر التصنيع'}>
       <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH></TR></THead>
@@ -435,36 +458,56 @@ export default function ProductionDetailView({
   return (
     <div data-section="production" className="prod-shell production-order-workflow" style={moduleCssVars('production')}>
       {header}{confirmDialog}
-      <FormCard title="كمية أمر التصنيع" icon={Factory} subtitle={getLocalizedName(batch.productName || {ar:'منتج'})}>
-        <div className="prod-toolbar">
-          <Field label="الكمية المخططة — معاينة الاحتياجات" htmlFor="plan-quantity">
-            <NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity} />
-          </Field>
-          <StatusBadge status={batch.status} />
-          {availability && <span>حجم الخلطة: {formatNumber(Number(availability.batchQuantity),4)} {availability.unit}</span>}
+      <section className="factory-overview" aria-label="ملخص أمر التصنيع">
+        <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
+        <div className="factory-order-facts">
+          <Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>
+          <div className="factory-fact"><span>حجم الخلطة</span><strong>{availability ? formatNumber(Number(availability.batchQuantity),2) : '—'}</strong><span>{availability?.unit || 'حسب التركيبة'}</span></div>
+          <div className="factory-fact"><span>مكونات التركيبة</span><strong>{rawItems.length || '—'}</strong><span>مادة خام</span></div>
+          <div className="factory-fact"><span>التعبئة والتغليف</span><strong>{packItems.length || '—'}</strong><span>صنف تعبئة</span></div>
         </div>
-        <p className="prod-toolbar-note">تتغير احتياجات الخامات والتغليف تلقائيًا مع الكمية مع الحفاظ على نسب التركيبة. هذه معاينة فقط؛ لتغيير كمية الأمر المحفوظة استخدم «تعديل».</p>
-      </FormCard>
-      <div className="prod-toolbar" role="tablist" aria-label="مراحل أمر التصنيع" style={{marginBlock:'1rem'}}>
-        <Button role="tab" aria-selected={step === 'raw_material'} variant={step === 'raw_material' ? 'primary' : 'outline'} onClick={()=>setStep('raw_material')}>١ · الخامات والتركيبة</Button>
-        <Button role="tab" aria-selected={step === 'packaging'} variant={step === 'packaging' ? 'primary' : 'outline'} onClick={()=>setStep('packaging')}>٢ · التعبئة والتغليف</Button>
-      </div>
-      <FormCard title={step === 'raw_material' ? 'جدول خامات التركيبة' : 'جدول التعبئة والتغليف'} icon={step === 'raw_material' ? Beaker : Package}>
-        {planBusy ? <p role="status">جاري حساب الكميات وفحص المخزون…</p> : planError ? <div role="alert">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
-          <div className="prod-toolbar">
-            <span>{availability.formulaName}</span>
-            <Button variant={missingLines.length ? 'danger' : 'outline'} onClick={()=>setShortageOpen(true)} disabled={!missingLines.length}>بيان النواقص ({missingLines.length})</Button>
+        <p className="factory-preview-note">الكميات تُحسب تلقائيًا بنسب التركيبة. المعاينة لا تغيّر الأمر؛ حفظ كمية جديدة من «تعديل».</p>
+      </section>
+      <nav className="factory-steps" aria-label="خطوات التصنيع">
+        {stages.map((item,index)=><button type="button" key={item.title} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
+          <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
+          <span><strong>{item.title}</strong><small>{item.sub}</small></span>
+        </button>)}
+      </nav>
+      <section className="factory-stage-panel" key={stage} aria-label={stages[stage].title}>
+        <div className="factory-stage-heading"><div><span className="factory-kicker">المرحلة {stage+1} من ٤</span><h2>{stages[stage].title}</h2><p>{stage===0 ? 'بيان منظم لمكونات التركيبة ونسبها واحتياجات المخزون' : stage===2 ? 'بيان مستقل للعبوات ومستلزمات التغليف المطلوبة للإنتاج' : stages[stage].sub}</p></div><span className="factory-panel-icon">{stage===0?<Beaker/>:stage===2?<Package/>:stage===1?<Factory/>:<ClipboardCheck/>}</span></div>
+        {(stage===0 || stage===2) ? <>
+          {planBusy ? <div className="factory-loading" role="status"><LoaderCircle/>جاري حساب الاحتياجات وفحص المخزون…</div> : planError ? <div role="alert" className="factory-notice is-warning">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
+            <div className={`factory-notice ${missingLines.length?'is-warning':'is-ready'}`}>
+              {missingLines.length ? <AlertTriangle size={24}/> : <CheckCircle2 size={24}/>}
+              <div><strong>{missingLines.length ? `يوجد ${missingLines.length} صنف يحتاج توفير` : displayLines.length ? stage===0 ? 'الخامات متوفرة — جاهز لمرحلة التصنيع' : 'مستلزمات التعبئة متوفرة' : 'لم تُربط أصناف بهذه المرحلة'}</strong><p>{missingLines.length?'راجع بيان النواقص قبل بدء التنفيذ.':stage===0?'بعد بدء التصنيع والخلط، انتقل إلى تجهيز التعبئة والتغليف.':'جاهزية العبوات لا تعني تنفيذ التعبئة؛ الإتمام يُسجل بعد المراجعة.'}</p></div>
+              <Button variant={missingLines.length?'danger':'outline'} onClick={()=>setShortageOpen(true)} disabled={!missingLines.length}>بيان النواقص ({missingLines.length})</Button>
+            </div>
+            <div className="factory-ledger-heading"><h3>{stage===0 ? 'بيان مكونات التركيبة' : 'بيان التعبئة والتغليف'}</h3><span>{displayLines.length} أصناف · الكمية {formatNumber(Number(planQuantity))}</span></div>
+            {displayLines.length ? renderMaterials(displayLines) : <ProdEmpty icon={<Package size={24}/>} title={stage===2?'لا توجد عبوات مرتبطة بهذا المنتج':'لا توجد خامات مرتبطة بهذه التركيبة'} hint="راجع إعداد المنتج والتركيبة قبل التصنيع."/>}
+          </>}
+          <div className="factory-stage-footer"><span>الانتقال بين الخطوات للعرض فقط ولا يغيّر المخزون.</span><Button variant="primary" onClick={()=>openStage(stage===0?1:3)}>{stage===0?'التالي: التصنيع والخلط':'التالي: الإتمام والجودة'}<MoveLeft size={18}/></Button></div>
+        </> : stage===1 ? <div className="factory-operation">
+          <div className={`factory-machine ${isRunning?'is-running':''}`}><Factory size={56}/><span/><span/></div>
+          <h3>{isFinished?'تم الانتهاء من التصنيع':batch.status==='paused'?'التصنيع متوقف مؤقتًا':isRunning?'جاري التصنيع والخلط':rawReady?'الخامات جاهزة لبدء التصنيع':'بانتظار توفير الخامات'}</h3>
+          <p>{isRunning?'تابع عملية الخلط وفق تعليمات التركيبة، وجهّز العبوات للمرحلة التالية.':'لا يُسجل بدء التصنيع إلا عند الضغط على بدء التصنيع؛ فحص التوفر وحده لا يحجز المواد.'}</p>
+          {!previewMatches && <p className="factory-preview-note">كمية المعاينة مختلفة عن الأمر. ارجع للكمية المحفوظة قبل التنفيذ.</p>}
+          <div className="factory-operation-actions">
+            {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || !packReady || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
+            {batch.status==='in_progress' && <Button onClick={pauseBatch} disabled={saving}>إيقاف مؤقت</Button>}
+            {batch.status==='paused' && <Button onClick={resumeBatch} disabled={saving}>استئناف التصنيع</Button>}
+            <Button variant="outline" onClick={()=>openStage(2)}>التوجه إلى التعبئة والتغليف<MoveLeft size={18}/></Button>
           </div>
-          {displayLines.length ? renderMaterials(displayLines) : <ProdEmpty icon={<Package size={24}/>} title={step === 'packaging' ? 'لا توجد عبوات مرتبطة بهذا المنتج' : 'لا توجد خامات مرتبطة بهذه التركيبة'} hint="راجع إعداد المنتج والتركيبة؛ لا تُحسب أصناف غير مسجلة تلقائيًا." />}
-          {step === 'raw_material' && <div className="prod-toolbar"><Button variant="primary" onClick={()=>setStep('packaging')}>التالي: التعبئة والتغليف</Button></div>}
-        </>}
-      </FormCard>
+          <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات معًا وفق نظام المخزون الحالي.</p>
+        </div> : <div className="factory-operation"><div className="factory-machine"><ClipboardCheck size={56}/></div><h3>{isFinished?'اكتمل أمر التصنيع بنجاح':'مراجعة الإنتاج قبل الإتمام'}</h3><p>راجع الكمية الفعلية والهالك والجودة من لوحة التنفيذ أدناه. الإتمام يستهلك المواد ويضيف المنتج للمخزون مرة واحدة.</p><Button variant="outline" onClick={()=>{const el=document.getElementById('factory-execution') as HTMLDetailsElement|null;if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}}}>فتح لوحة التنفيذ والجودة</Button></div>}
+      </section>
+      <div className="factory-quick-nav" aria-label="البيانات التفصيلية"><Button variant="outline" onClick={()=>openStage(0)}>١ · الخامات والتركيبة</Button><Button variant="outline" onClick={()=>openStage(2)}>٢ · التعبئة والتغليف</Button></div>
       <Modal isOpen={shortageOpen} onClose={()=>setShortageOpen(false)} title={step === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} size="full" icon={AlertTriangle}>
         <p>{batch.batchNumber} · الكمية {formatNumber(Number(planQuantity))}</p>
         {renderMaterials(missingLines,true)}
         <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
       </Modal>
-      <details style={{marginTop:'1rem'}}><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
+      <details id="factory-execution" className="factory-execution"><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
       <p className="prod-toolbar-note">التنفيذ يخص كمية الأمر المحفوظة ({formatNumber(Number(batch.plannedQuantity))})، وليس كمية المعاينة.</p>
         <FormCard title="تحديث التنفيذ" icon={CheckCircle2}>
           <form onSubmit={save} className="form-grid-2">
@@ -527,7 +570,7 @@ export default function ProductionDetailView({
                 type="button"
                 
                 onClick={startBatch}
-                disabled={saving || ['in_progress', 'paused', 'quality_check', 'completed', 'cancelled'].includes(batch.status)}
+                disabled={saving || !rawReady || !packReady || !previewMatches || ['in_progress', 'paused', 'quality_check', 'completed', 'cancelled'].includes(batch.status)}
               >
                 بدء التصنيع (حجز)
               </Button>
