@@ -120,7 +120,7 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
         setLoading(false);
       }
     };
-    load();
+    void Promise.resolve().then(() => { if (!cancelled) return load(); });
     return () => {
       cancelled = true;
     };

@@ -22,7 +22,7 @@ import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { mapApiMaterial, type RawMaterial } from '@/lib/raw-materials-sample';
 import { RMPL_COLORS } from '@/design/palette/screens/raw-materials';
-import { CardShell } from '@/design/primitives/Card';
+import { FormCard } from '@/design/primitives/Card';
 
 export default function RawMaterialPricesListView({ sectionId }: { sectionId?: SectionId }) {
   const router = useRouter();
@@ -99,15 +99,7 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
         />
       </StatRow>
 
-      <CardShell>
-        <div className="card-header flex flex-wrap items-center justify-between gap-3">
-          <h3 className="card-title flex items-center gap-2">
-            <History size={18} />
-            قائمة الأسعار
-          </h3>
-
-        </div>
-        <div className="card-body">
+      <FormCard title="قائمة الأسعار" subtitle="اختر مادة لعرض سجل أسعارها" icon={History}>
           <FinancialTable
             data={materials}
             onRowClick={(m) => router.push(`${base}/raw-materials/${m.id}/prices`)}
@@ -152,8 +144,7 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
 
             ]}
           />
-        </div>
-      </CardShell>
+      </FormCard>
     </div>
   );
 }
