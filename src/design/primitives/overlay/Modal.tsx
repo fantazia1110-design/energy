@@ -203,6 +203,7 @@ export default function Modal({
               </div>
               {showClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className="modal-close form-card-head-action"
                   aria-label="إغلاق"
@@ -247,6 +248,7 @@ export default function Modal({
               </h2>
               {showClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className={`modal-close${isDanger ? ' modal-close-danger' : ''}`}
                   aria-label="إغلاق"
