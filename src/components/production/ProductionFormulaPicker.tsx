@@ -27,8 +27,8 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
     <Button bare role="tab" ariaSelected={source==='formulas'} onClick={()=>setSource('formulas')}>من قسم التركيبات</Button>
     <Button bare role="tab" ariaSelected={source==='pricing'} onClick={()=>setSource('pricing')}>من التكلفة والتسعير — بالتشغيل</Button>
    </div>
-   <TextField value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث باسم التركيبة أو الكود" aria-label="بحث التركيبات الجاهزة"/>
-   {busy?<p role="status">جارٍ تحميل التركيبات المسجلة…</p>:error?<div role="alert"><p>{error}</p><Button onClick={()=>setRevision(v=>v+1)}>إعادة المحاولة</Button></div>:!visible.length?<p>لا توجد تركيبات محفوظة مطابقة في هذا المصدر.</p>:<div className="production-formula-options">{visible.map(f=><button type="button" key={f.id} onClick={()=>onSelect(f)}><span className="production-choice-icon"><Beaker/></span><span><strong>{f.name}</strong><small>{f.code || 'الكود غير مسجل'} · {source==='pricing'?'محفوظة بالتشغيل والتسعير':'نسب وخامات التركيبة'}</small></span><span>اختيار</span></button>)}</div>}
+   <TextField value={query} onChange={setQuery} placeholder="ابحث باسم التركيبة أو الكود" aria-label="بحث التركيبات الجاهزة"/>
+   {busy?<p role="status">جارٍ تحميل التركيبات المسجلة…</p>:error?<div role="alert"><p>{error}</p><Button onClick={()=>setRevision(v=>v+1)}>إعادة المحاولة</Button></div>:!visible.length?<p>لا توجد تركيبات محفوظة مطابقة في هذا المصدر.</p>:<div className="production-formula-options">{visible.map(f=><Button bare type="button" key={f.id} onClick={()=>onSelect(f)}><span className="production-choice-icon"><Beaker/></span><span><strong>{f.name}</strong><small>{f.code || 'الكود غير مسجل'} · {source==='pricing'?'محفوظة بالتشغيل والتسعير':'نسب وخامات التركيبة'}</small></span><span>اختيار</span></Button>)}</div>}
   </div>
  </Modal>;
 }
