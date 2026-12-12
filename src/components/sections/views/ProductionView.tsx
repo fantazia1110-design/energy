@@ -154,7 +154,6 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
   const { success, error } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
 
   // إحصائيات
   const activeBatches = batches.filter((b) => !deletedIds.has(b.id));
@@ -391,7 +390,6 @@ render: (item: ProductionBatch) => (
 
   return (
     <div data-section="production" className="production-workspace" style={moduleCssVars('production')}>
-      {confirmDialog}
       <ListPageTemplate
         title={t('production.title')}
         subtitle="إدارة دفعات التصنيع والإنتاج"
