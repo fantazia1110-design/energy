@@ -9,7 +9,7 @@ import {OPERATING_COST_FIELDS,type OperatingCosts} from '@/lib/production-costs'
 export function ProductionQuantityUnit({value,onChange}:{value:string;onChange:(value:string)=>void}) {
  const [units,setUnits]=useState<Array<{id:string;symbol:string;type:string}>>([]);
  useEffect(()=>{let alive=true;void fetch('/api/units',{cache:'no-store'}).then(res=>res.json()).then(json=>{if(alive&&json.success)setUnits(json.data.filter((unit:{type:string})=>['weight','volume'].includes(unit.type)));}).catch(()=>{});return()=>{alive=false};},[]);
- return <Field label="وحدة كمية التصنيع"><Select ariaLabel="وحدة كمية التصنيع" value={value} onChange={onChange} options={[{value:'',label:'وحدات المنتج — حسب حجم العبوة'},...units.map(unit=>({value:unit.id,label:unit.symbol}))]} placeholder="اختر الوحدة"/></Field>;
+ return <Field label="وحدة كمية التصنيع"><Select ariaLabel="وحدة كمية التصنيع" value={value} onChange={onChange} options={[{value:'',label:'وحدة منتج'},...units.map(unit=>({value:unit.id,label:unit.symbol}))]} placeholder="اختر الوحدة"/></Field>;
 }
 export default function ProductionCostControls({costs,onChange,rawCost,packagingCost,outputQuantity,batchQuantity,batchUnit,readOnly=false}:{costs:OperatingCosts;onChange:(costs:OperatingCosts)=>void;rawCost:number;packagingCost:number;outputQuantity:number;batchQuantity?:number;batchUnit?:string;readOnly?:boolean}) {
  const operating=OPERATING_COST_FIELDS.reduce((sum,[key])=>sum+(Number(costs[key])||0),0),total=rawCost+packagingCost+operating;

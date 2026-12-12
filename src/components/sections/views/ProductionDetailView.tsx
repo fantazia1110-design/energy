@@ -70,6 +70,7 @@ interface BatchData extends Partial<OperatingCosts> {
   notes?: string | null;
   qualityNotes?: string | null;
   formulaSnapshot?: {
+    requestedProduction?: {quantity:string;unitId:string;symbol:string};
     formulaName?: string;
     baseBatchSize?: string;
     batchQuantity?: string;
@@ -183,10 +184,11 @@ export default function ProductionDetailView({
         setBatch(b);
         setSavedPlan(null);
         void fetch(`/api/production-batches/${id}/availability`,{cache:'no-store'}).then(response=>response.json()).then(result=>{if(result.success)setSavedPlan(result.data);}).catch(()=>{});
-        setPlanQuantity(String(b.plannedQuantity));
-        setQuantityUnitId('');
+        const requested=b.formulaSnapshot?.requestedProduction;
+        setPlanQuantity(requested?.quantity ?? (b.plannedQuantity == null ? '' : String(b.plannedQuantity)));
+        setQuantityUnitId(requested?.unitId ?? '');
         setOperatingCosts(Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>[key,String(b[key] ?? '0')])) as OperatingCosts);
-        setActualQuantity(String(b.actualQuantity ?? b.plannedQuantity ?? '0'));
+        setActualQuantity(b.actualQuantity == null ? '' : String(b.actualQuantity));
         setWastage(String(b.wastage ?? '0'));
         setWastageReason(String(b.wastageReason || ''));
         setQualityNotes(String(b.qualityNotes || ''));
@@ -470,8 +472,8 @@ export default function ProductionDetailView({
   const progressMessage = batch.status === 'cancelled' ? 'الأمر ملغي' : isFinished ? 'اكتمل المسار وتم تسجيل الإنتاج' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'التصنيع جاري — الإتمام بعد مراجعة الجودة' : !rawReady ? 'الخطوة القادمة: استكمال جاهزية الخامات' : !packReady ? 'الخطوة القادمة: تجهيز العبوات والتغليف' : 'كل المتطلبات جاهزة — يمكنك بدء التصنيع';
   const visualState = isFinished ? 'complete' : batch.status==='cancelled' ? 'cancelled' : rawMissing>0 || packMissing>0 ? 'shortage' : isRunning ? 'running' : rawReady && packReady ? 'ready' : 'pending';
   const stateAccent = visualState==='complete' || visualState==='ready' ? 'var(--c-emerald-700)' : visualState==='shortage' ? 'var(--c-red-700)' : visualState==='running' ? 'var(--c-amber-600)' : visualState==='cancelled' ? 'var(--c-slate-600)' : undefined;
-  const displayBatchQuantity=availability ? Number(quantityUnitId && availability.requestedProduction ? availability.requestedProduction.quantity : availability.batchQuantity) : null;
-  const displayBatchUnit=availability ? (quantityUnitId && availability.requestedProduction ? availability.requestedProduction.symbol : availability.unit) : '';
+  const displayBatchQuantity=availability ? Number(quantityUnitId && availability.requestedProduction ? availability.requestedProduction.quantity : availability.plannedQuantity) : null;
+  const displayBatchUnit=availability ? (quantityUnitId && availability.requestedProduction ? availability.requestedProduction.symbol : 'وحدة منتج') : '';
   const packagingPieces=packItems.reduce((sum,line)=>sum+Number(line.requiredQty),0);
   // Presentation only: preserve calculated precision without padding whole quantities with zeros.
   const summaryNumber=(value:number)=>Number.isFinite(value) ? formatNumber(value,Math.min(4,(String(Math.round(value*10000)/10000).split('.')[1] || '').length)) : '—';
@@ -508,16 +510,16 @@ export default function ProductionDetailView({
         <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
         <div className="factory-order-facts">
           <div className="production-quantity-fields"><ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId}/><Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>{availability && <p className="execution-field-hint">تعادل {formatNumber(Number(availability.plannedQuantity),4)} وحدة منتج مكافئة حسب حجم العبوة. مستلزمات التغليف تُقرَّب لأعلى إلى قطع كاملة.</p>}</div>
-          <div className="factory-stat-context"><strong>إحصائيات المعاينة: {quantityCaption}</strong>{quantityUnitId && availability && <span>ما يعادل {summaryNumber(Number(availability.batchQuantity))} {availability.unit} بوحدة التركيبة</span>}</div>
+          <div className="factory-stat-context"><strong>إحصائيات الكمية المعروضة: {quantityCaption}</strong>{availability && <span>ما يعادل {summaryNumber(Number(availability.batchQuantity))} {availability.unit} بوحدة التركيبة</span>}</div>
           <div className="factory-program-stats" aria-label="إحصائيات أمر التصنيع">
-            <StatCard label="كمية الخلطة" value={displayBatchQuantity!==null ? summaryNumber(displayBatchQuantity) : '—'} subtitle={displayBatchUnit || 'حسب الوحدة المختارة'} icon={<Beaker size={22}/>} index={0}/>
+            <StatCard label={quantityUnitId ? "كمية الخلطة" : "كمية المنتج"} value={displayBatchQuantity!==null ? summaryNumber(displayBatchQuantity) : '—'} subtitle={displayBatchUnit || 'حسب الوحدة المختارة'} icon={<Beaker size={22}/>} index={0}/>
             <StatCard label="مكونات التركيبة" value={availability ? formatNumber(rawItems.length,0) : '—'} subtitle={availability ? `مادة خام · لإنتاج ${quantityCaption}` : 'بانتظار حساب الخطة'} icon={<Factory size={22}/>} index={1}/>
             <StatCard label="التعبئة والتغليف" value={availability ? formatNumber(packItems.length,0) : '—'} subtitle={availability ? `صنف تعبئة · ${formatNumber(packagingPieces,0)} قطعة مطلوبة إجمالًا` : 'بانتظار حساب الخطة'} icon={<Package size={22}/>} index={2}/>
           </div>
         </div>
         <aside className="factory-guidance" aria-label="طريقة حساب الكميات وحفظها">
           <div><span className="factory-guidance-icon"><Sparkles size={23}/></span><div><strong>الحساب تلقائي… والنسب ثابتة</strong><p>غيّر كمية المعاينة، وسنحسب احتياجات الخامات والتغليف فورًا وفق نسب التركيبة.</p></div></div>
-          <div><span className="factory-guidance-icon"><Pencil size={23}/></span><div><strong>المعاينة ليست حفظًا للأمر</strong><p>التجربة هنا لا تغيّر المخزون أو الكمية المحفوظة. لاعتماد كمية جديدة، افتح «تعديل» ثم احفظ.</p></div></div>
+          <div><span className="factory-guidance-icon"><Pencil size={23}/></span><div><strong>المعاينة ليست حفظًا للأمر</strong><p>تُعرض أولًا الكمية والوحدة المسجلتان في الأمر، وليستا قيمًا افتراضية. تغيير المعاينة لا يغيّر المخزون أو الكمية المحفوظة. لاعتماد كمية جديدة، افتح «تعديل» ثم احفظ.</p></div></div>
         </aside>
       </section>
       <section className="factory-power" aria-label="لوحة تقدم مسار الإنتاج" data-complete={isFinished} style={{'--factory-progress':`${progressPercent}%`} as React.CSSProperties}>
