@@ -8,10 +8,12 @@ import PageTabs from '@/design/primitives/PageTabs';
 import React, { useState } from 'react';
 import { FileEdit, FlaskConical } from 'lucide-react';
 import FormulaLabView from '@/components/sections/views/FormulaLabView';
+import SavedOperatingFormulasView from '@/components/sections/views/SavedOperatingFormulasView';
+import type {Formula} from '@/lib/formula-store';
 import PricingDraftsView from '@/components/sections/views/PricingDraftsView';
 import type { SectionId } from '@/config/sections';
 
-export type FormulaLabTab = 'lab' | 'drafts';
+export type FormulaLabTab = 'lab' | 'drafts' | 'saved';
 
 export default function FormulaLabTabs({
   sectionId,
@@ -20,8 +22,9 @@ export default function FormulaLabTabs({
   sectionId?: SectionId;
   initialTab?: FormulaLabTab;
 }) {
+  const [openFormula,setOpenFormula]=useState<Formula|null>(null);
   const [tab, setTab] = useState<FormulaLabTab>(initialTab);
-  const [visited, setVisited] = useState<Record<FormulaLabTab, boolean>>({ lab: initialTab === 'lab', drafts: initialTab === 'drafts' });
+  const [visited, setVisited] = useState<Record<FormulaLabTab, boolean>>({ lab: initialTab === 'lab', drafts: initialTab === 'drafts',saved:initialTab==='saved' });
   const selectTab = (key: string) => {
     const next = key as FormulaLabTab;
     setVisited((previous) => ({ ...previous, [next]: true }));
@@ -29,6 +32,7 @@ export default function FormulaLabTabs({
   };
   const tabs: Array<{ key: FormulaLabTab; label: string; icon: React.ReactNode }> = [
     { key: 'lab', label: 'تسعير الطلبية', icon: <FlaskConical size={18} /> },
+    {key:'saved',label:'التركيبات بالتشغيل',icon:<FlaskConical size={18}/>},
     { key: 'drafts', label: 'مسودات التسعير', icon: <FileEdit size={18} /> },
   ];
   const navigation = (
@@ -39,8 +43,9 @@ export default function FormulaLabTabs({
   return (
     <div>
       {visited.lab && <div className="pricing-tab-panel" hidden={tab !== 'lab'} inert={tab !== 'lab'}>
-        <FormulaLabView sectionId={sectionId} navigation={navigation} active={tab === 'lab'} />
+        <FormulaLabView openFormula={openFormula} sectionId={sectionId} navigation={navigation} active={tab === 'lab'} />
       </div>}
+      {visited.saved && <div className="pricing-tab-panel" hidden={tab!=='saved'} inert={tab!=='saved'}><SavedOperatingFormulasView sectionId={sectionId} navigation={navigation} onOpen={formula=>{setOpenFormula(formula);selectTab('lab');}}/></div>}
       {visited.drafts && <div className="pricing-tab-panel" hidden={tab !== 'drafts'} inert={tab !== 'drafts'}>
         <PricingDraftsView sectionId={sectionId} navigation={navigation} active={tab === 'drafts'} />
       </div>}

@@ -102,7 +102,7 @@ const MoneyIngEditRow = IngEditRow as unknown as React.ComponentType<MoneyEditRo
 // عدّاد ثابت لتوليد معرّفات فريدة للمكونات (بديل نقي عن Date.now)
 let ingredientSeq = 0;
 
-export default function FormulaLabView({ sectionId, navigation, active = true }: { sectionId?: SectionId; navigation?: React.ReactNode; active?: boolean }) {
+export default function FormulaLabView({ sectionId, navigation, active = true,openFormula }: { sectionId?: SectionId; navigation?: React.ReactNode; active?: boolean;openFormula?:Formula|null }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
   /* هوية المعمل البرتقالية موحّدة لكل خطوات القسم. */
   const secColor = MODULE_COLORS['formula-lab'].main;
@@ -724,7 +724,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
   // تطبيق تركيبة جاهزة (من قسم التركيبات) — تعبئة كل النسب والبيانات تلقائياً
   const applyFormula = useCallback(
     (f: Formula) => {
-      const size = parseFloat(f.baseBatchSize) || 100;
+      const size = 0;
       setFormulaName(f.name || '');
       setFormulaDescription(f.description || '');
       setBatchSize(size);
@@ -755,9 +755,9 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
               materialUnit: ing.materialUnit || '',
               materialPrice: price,
               percentage: ing.percentage || 0,
-              quantity: ing.quantity || 0,
-              cost: ing.cost || 0,
-              available: material ? material.available : Math.max(ing.quantity || 0, 10000),
+              quantity: 0,
+              cost: 0,
+              available: material ? material.available : 0,
               notes: ing.notes || '',
             };
           })
@@ -925,6 +925,8 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
   }, [applyBatchSize]);
 
   // حفظ/تحديث التركيبة مع بيانات التسعير كاملة
+  useEffect(()=>{if(openFormula) applyFormula(openFormula);},[openFormula,applyFormula]);
+
   const handleSaveNewFormula = () => {
     const missing: string[] = [];
     if (!formulaName.trim()) missing.push('اسم التركيبة');
@@ -1013,7 +1015,8 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
       ? updateFormula(importedFormula.id, payload) ?? createFormula(payload)
       : createFormula(payload);
     setImportedFormula(saved);
-    toast.success('تم الحفظ في قسم التركيبات', `التركيبة "${saved.name}" أصبحت جاهزة ومحفوظة (${saved.code})`);
+    window.dispatchEvent(new Event('bravo:formulas-changed'));
+    toast.success('تم الحفظ محليًا بالمتصفح مع تكاليف التشغيل', `التركيبة "${saved.name}" أصبحت جاهزة ومحفوظة (${saved.code})`);
   };
 
   const goToStep = (id: LabStepId) => {
@@ -1161,7 +1164,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
         colorLight={FORMULA_LAB_COLORS.amber400}
         actions={<>
           <HeaderActionButton label="تصدير PDF" icon={<Download size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={0} onClick={handleExportPricingPdf} />
-          <HeaderActionButton label="حفظ التركيبة" icon={<Save size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={1} onClick={handleSaveNewFormula} />
+          <HeaderActionButton label="حفظ التركيبة بالتشغيل" icon={<Save size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={1} onClick={handleSaveNewFormula} />
         </>}
       />
 
@@ -1270,7 +1273,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
                   <div className="si-formula-lab-7">
                     <p className="si-formula-lab-8">استيراد تركيبة جاهزة</p>
                     <p className="si-formula-lab-9">
-                      اختر تركيبة من قسم التركيبات لتعبئة اسم المنتج ونسب المواد وحجم الطلبية تلقائياً
+                      اختر تركيبة من قسم التركيبات لتعبئة اسم المنتج ونسب المواد فقط؛ حدّد حجم الطلبية بنفسك
                     </p>
                     <div className="si-formula-lab-10">
                       <Button
@@ -1578,7 +1581,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true }:
                     const rowMatId = ing.materialId || (ing.materialName ? `custom-${ing.id}` : '');
                     const rowMaterialOptions = !ing.materialId || rawMaterials.some((m) => m.id === ing.materialId)
                       ? rawMaterials
-                      : [...rawMaterials, { id: ing.materialId, name: ing.materialName || 'مادة مخصصة', unit: ing.materialUnit || primaryUnitSymbol || UNIT_KG, price: ing.materialPrice ?? 0, available: Math.max(ing.available, ing.quantity || 0, 1000), category: 'إضافات' } as RawMaterial];
+                      : [...rawMaterials, { id: ing.materialId, name: ing.materialName || 'مادة مخصصة', unit: ing.materialUnit || primaryUnitSymbol || UNIT_KG, price: ing.materialPrice ?? 0, available: 0, category: 'إضافات' } as RawMaterial];
                     return (
                       <MoneyIngEditRow
                         key={ing.id}

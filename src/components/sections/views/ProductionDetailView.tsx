@@ -168,8 +168,6 @@ export default function ProductionDetailView({
   const [planRevision, setPlanRevision] = useState(0);
   const [planBusy, setPlanBusy] = useState(false);
   const [planError, setPlanError] = useState('');
-  const [packagingConfirmed, setPackagingConfirmed] = useState(false);
-  const [packagingNote, setPackagingNote] = useState('');
   const [packagingSaving, setPackagingSaving] = useState(false);
   const [stage, setStage] = useState(0);
   const [step, setStep] = useState<'raw_material' | 'packaging'>('raw_material');
@@ -294,7 +292,7 @@ export default function ProductionDetailView({
       const res = await fetch(`/api/production-batches/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'start', packagingDeclaration: packagingConfirmed ? {confirmed:true,note:packagingNote} : undefined }),
+        body: JSON.stringify({ action: 'start',  }),
       });
       const json = await res.json();
       if (json?.success) {
@@ -444,7 +442,6 @@ export default function ProductionDetailView({
   const rawItems = (availability?.requirements ?? []).filter(line=>line.kind === 'raw_material');
   const packItems = (availability?.requirements ?? []).filter(line=>line.kind === 'packaging');
   const packagingOptions = [...new Map([...(availability?.requirements ?? []).filter(line=>line.kind==='packaging'),...(availability?.excludedPackaging ?? []),...(availability?.reservedPackaging ?? [])].map(line=>[line.id,line])).values()];
-  const declarationValid = packagingConfirmed && packagingNote.trim().length >= 5;
   const rawMissing = rawItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
   const packMissing = packItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
   const isRunning = ['in_progress','paused','quality_check'].includes(batch.status);
@@ -452,7 +449,7 @@ export default function ProductionDetailView({
   const isClosed = isFinished || batch.status === 'cancelled';
   const previewMatches = !planBusy && (quantityUnitId ? Number(availability?.plannedQuantity) === Number(batch.plannedQuantity) : Number(planQuantity) === Number(batch.plannedQuantity));
   const rawReady = !!availability && rawItems.length > 0 && rawMissing === 0 && !planBusy;
-  const packReady = !!availability && packItems.length > 0 && packMissing === 0 && !planBusy;
+  const packReady = !!availability && packMissing === 0 && !planBusy;
   const openStage = (index:number) => { setStage(index); if(index===0) setStep('raw_material'); if(index===1) setStep('packaging'); };
   const openExecutionReview = () => {
     setStage(3);
@@ -485,7 +482,7 @@ export default function ProductionDetailView({
     try {
       const response=await fetch(`/api/production-batches/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({excludedPackagingIds:[...excluded]})});
       const json=await response.json();if(!response.ok || !json.success) throw new Error(json.error || 'تعذر حفظ اختيار العبوات');
-      setPackagingConfirmed(false);setPackagingNote('');await load();setPlanRevision(value=>value+1);
+      await load();setPlanRevision(value=>value+1);
     } catch(error) {toast.error('اختيار العبوات',error instanceof Error?error.message:'تعذر الحفظ');}
     finally {setPackagingSaving(false);}
   };
@@ -550,11 +547,7 @@ export default function ProductionDetailView({
               <input type="checkbox" aria-label={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={event=>void savePackagingChoice(line.id,event.target.checked)}/>
               <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image && !line.image.startsWith('data:image/svg+xml') ? undefined : 'صورة رمزية — أضف صورة فعلية من سجل العبوة'}/>
             </label>)}</div>
-            {packMissing>0 && !isRunning && !isClosed && <div className="factory-packaging-declaration">
-              <label><input type="checkbox" checked={packagingConfirmed} onChange={event=>setPackagingConfirmed(event.target.checked)}/> أقر على مسؤوليتي بأن العبوات الناقصة متوفرة فعليًا خارج الرصيد المسجل وأرغب ببدء التصنيع.</label>
-              {packagingConfirmed && <Field label="سبب الإقرار / مكان توفر العبوات" htmlFor="packaging-declaration-note"><Textarea id="packaging-declaration-note" value={packagingNote} onChange={setPackagingNote}/></Field>}
-              <p>الإقرار يُحفظ مع الأمر وسجل التدقيق. لا يضيف رصيدًا وهميًا؛ العبوات الناقصة لن تُحجز، ويجب تسجيل توريدها قبل الإتمام والخصم الفعلي.</p>
-            </div>}
+            {packMissing>0 && !isRunning && !isClosed && <div className="factory-notice is-warning" role="alert">لا يمكن بدء التصنيع قبل تسجيل رصيد مستلزمات التغليف الناقصة في المخزن.</div>}
             {batch.formulaSnapshot?.packagingDeclaration && <div className="factory-notice is-warning"><strong>تم بدء الأمر بإقرار مسؤولية عن العبوات</strong><p>{batch.formulaSnapshot.packagingDeclaration.note} — يلزم تسجيل الرصيد قبل الإتمام.</p></div>}
           </div>}
           {planBusy ? <div className="factory-loading" role="status"><LoaderCircle/>جاري حساب الاحتياجات وفحص المخزون…</div> : planError ? <div role="alert" className="factory-notice is-warning">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
@@ -573,7 +566,7 @@ export default function ProductionDetailView({
           <p>{isRunning?'عند انتهاء التصنيع فعليًا، اضغط «مراجعة وإتمام التصنيع»، ثم راجع الكمية والهالك واعتماد الجودة وأكّد الإتمام.':'لا يُسجل بدء التصنيع إلا عند الضغط على بدء التصنيع؛ فحص التوفر وحده لا يحجز المواد.'}</p>
           {!previewMatches && <p className="factory-preview-note">كمية المعاينة مختلفة عن الأمر. ارجع للكمية المحفوظة قبل التنفيذ.</p>}
           <div className="factory-operation-actions">
-            {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
+            {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || !packReady || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
             {batch.status==='in_progress' && <Button bare variant="outline" onClick={pauseBatch} disabled={saving}><span className="factory-operation-icon"><Pause size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>إيقاف مؤقت</strong><small>توقّف الآن واستأنف لاحقًا</small></span></Button>}
             {batch.status==='paused' && <Button bare variant="outline" onClick={resumeBatch} disabled={saving}><span className="factory-operation-icon"><Play size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>استئناف التصنيع</strong><small>أكمل العمل قبل الإتمام</small></span></Button>}
             <Button bare variant="primary" onClick={openExecutionReview} disabled={saving || (!isRunning && !isFinished) || batch.status==='paused'}><span className="factory-operation-icon"><ClipboardCheck size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>مراجعة وإتمام التصنيع</strong><small>الكمية الفعلية · الهالك · الجودة</small></span></Button>
@@ -623,7 +616,7 @@ export default function ProductionDetailView({
         </form>
         <div className="execution-controls" aria-label="إجراءات مرحلة التصنيع"><strong>التحكم في التشغيل</strong><div>
           <Button variant="outline" onClick={checkAvailability} disabled={saving}><LoaderCircle size={18}/>إعادة فحص التوفر</Button>
-          {!isRunning && !isClosed && <Button variant="outline" onClick={startBatch} disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches}><Play size={18}/>بدء التصنيع وحجز المواد</Button>}
+          {!isRunning && !isClosed && <Button variant="outline" onClick={startBatch} disabled={saving || !rawReady || !packReady || !previewMatches}><Play size={18}/>بدء التصنيع وحجز المواد</Button>}
           {batch.status==='in_progress' && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
           {batch.status==='paused' && <Button variant="outline" onClick={resumeBatch} disabled={saving}><Play size={18}/>استئناف التصنيع</Button>}
         </div></div>
