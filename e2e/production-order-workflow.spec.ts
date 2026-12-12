@@ -201,6 +201,10 @@ for(const width of [390,1440]) test(`execution review separates save from explic
  await page.goto(`/perfumes/production/${id}`);await page.locator('.factory-step').nth(3).click();await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
  await expect(page.locator('.execution-sections > .execution-card')).toHaveCount(4);
  if(width===1440) {const tops=await page.locator('.execution-sections > .execution-card').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));expect(Math.abs(tops[0]-tops[1])).toBeLessThan(1);}
+ const costGeometry=await page.locator('.execution-workspace .measure-field').evaluateAll(els=>els.map(el=>{
+  const input=el.querySelector('input')!,badge=el.querySelector('.currency-badge')!,r=el.getBoundingClientRect(),i=input.getBoundingClientRect(),b=badge.getBoundingClientRect();
+  return {width:i.width,contained:b.left>=r.left&&b.right<=r.right&&b.top>=r.top&&b.bottom<=r.bottom,aligned:Math.abs((i.top+i.height/2)-(b.top+b.height/2))<2,unclipped:input.scrollWidth<=input.clientWidth+1};
+ }));expect(costGeometry).toHaveLength(2);for(const cost of costGeometry){expect(cost.width).toBeGreaterThan(100);expect(cost.contained).toBe(true);expect(cost.aligned).toBe(true);expect(cost.unclipped).toBe(true);}
  const complete=page.getByRole('button',{name:'اعتماد وإتمام التصنيع',exact:true});await expect(complete).toBeDisabled();
  await page.locator('#qualityNotes').fill('تم فحص الدفعة واعتماد الجودة');await expect(complete).toBeEnabled();
  await page.getByRole('button',{name:'حفظ بيانات التنفيذ',exact:true}).click();
