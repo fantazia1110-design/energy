@@ -594,7 +594,7 @@ export default function ProductionDetailView({
                 <p className="execution-field-hint">إذا لم يوجد هالك، اترك الكمية صفرًا.</p>
               </FormCard>
               <FormCard title="٣ · الخامات والتشغيل وتكلفة الطلبية" subtitle="حساب إجمالي الطلبية وتكلفة وحدة المنتج" icon={Coins} className="execution-card execution-cost-card">
-                <ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={Number(availability?.rawMaterialsCost)||0} packagingCost={Number(availability?.packagingCost)||0} outputQuantity={Number(batch.plannedQuantity)} readOnly={isClosed}/>
+                <ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={Number(availability?.rawMaterialsCost)||0} packagingCost={Number(availability?.packagingCost)||0} outputQuantity={Number(batch.plannedQuantity)} batchQuantity={Number(availability?.batchQuantity)} batchUnit={availability?.unit} readOnly={isClosed}/>
                 <p className="execution-field-hint">عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والكمية المنتجة. أسعار كل خامة وتكلفتها معروضة في بيان المكونات.</p>
               </FormCard>
               <FormCard title="٤ · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
