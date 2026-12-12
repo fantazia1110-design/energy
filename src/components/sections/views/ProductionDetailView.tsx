@@ -474,7 +474,7 @@ export default function ProductionDetailView({
   const displayBatchUnit=availability ? (quantityUnitId && availability.requestedProduction ? availability.requestedProduction.symbol : availability.unit) : '';
   const packagingPieces=packItems.reduce((sum,line)=>sum+Number(line.requiredQty),0);
   // Presentation only: preserve calculated precision without padding whole quantities with zeros.
-  const summaryNumber=(value:number)=>Number.isFinite(value) ? formatNumber(value,(value.toFixed(4).replace(/0+$/,'').split('.')[1] || '').length) : '—';
+  const summaryNumber=(value:number)=>Number.isFinite(value) ? formatNumber(value,Math.min(4,(String(Math.round(value*10000)/10000).split('.')[1] || '').length)) : '—';
   const quantityCaption=availability ? `${summaryNumber(displayBatchQuantity ?? NaN)} ${displayBatchUnit}` : 'جاري حساب الكمية والوحدة';
   const savePackagingChoice = async (packagingId:string, included:boolean) => {
     const excluded = new Set(availability?.excludedPackagingIds ?? []);
