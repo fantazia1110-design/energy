@@ -22,7 +22,7 @@ import { UnitBadge } from '@/design/primitives/UnitBadge';
 import Modal from '@/design/primitives/overlay/Modal';
 import PageHeader from '@/components/shell/PageHeader';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
-import { FormCard } from '@/design/primitives/Card';
+import { FormCard, StatCard } from '@/design/primitives/Card';
 import { FormFooter } from '@/design/primitives/Card';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
@@ -462,9 +462,11 @@ export default function ProductionDetailView({
         <div className="factory-overview-title"><span className="factory-emblem"><Factory size={32}/></span><div><span className="factory-kicker">مسار الإنتاج · من التركيبة إلى المنتج</span><h2>{getLocalizedName(batch.productName || {ar:'منتج'})}</h2><p>{availability?.formulaName || 'جارٍ تحميل التركيبة'} <span>•</span> {batch.productCode}</p></div><StatusBadge status={batch.status}/></div>
         <div className="factory-order-facts">
           <Field label="كمية الإنتاج — معاينة" htmlFor="plan-quantity"><NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity}/></Field>
-          <div className="factory-fact"><span>حجم الخلطة</span><strong>{availability ? formatNumber(Number(availability.batchQuantity),2) : '—'}</strong><span>{availability?.unit || 'حسب التركيبة'}</span></div>
-          <div className="factory-fact"><span>مكونات التركيبة</span><strong>{rawItems.length || '—'}</strong><span>مادة خام</span></div>
-          <div className="factory-fact"><span>التعبئة والتغليف</span><strong>{packItems.length || '—'}</strong><span>صنف تعبئة</span></div>
+          <div className="factory-program-stats" aria-label="إحصائيات أمر التصنيع">
+            <StatCard label="حجم الخلطة" value={availability ? formatNumber(Number(availability.batchQuantity),2) : '—'} subtitle={availability?.unit || 'حسب التركيبة'} icon={<Beaker size={22}/>} index={0}/>
+            <StatCard label="مكونات التركيبة" value={availability ? formatNumber(rawItems.length,0) : '—'} subtitle="مادة خام" icon={<Factory size={22}/>} index={1}/>
+            <StatCard label="التعبئة والتغليف" value={availability ? formatNumber(packItems.length,0) : '—'} subtitle="صنف تعبئة" icon={<Package size={22}/>} index={2}/>
+          </div>
         </div>
         <p className="factory-preview-note">الكميات تُحسب تلقائيًا بنسب التركيبة. المعاينة لا تغيّر الأمر؛ حفظ كمية جديدة من «تعديل».</p>
       </section>
