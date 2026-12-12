@@ -79,3 +79,18 @@ html body .formula-ready-picker .frp-details .bravo-badge:not(#_):not(#__):not(#
   color:var(--ds-color-white) !important;
   -webkit-text-fill-color:currentColor !important;
 }
+
+/* All six details use precisely the import action's shared amber gradient. */
+html body .formula-ready-picker .frp-details > div,
+html body .formula-ready-picker .frp-details > div.frp-cost {
+  background:var(--amber-action-gradient) !important;
+  border:1.5px solid color-mix(in srgb,var(--ds-color-white) 45%,transparent) !important;
+}
+html body .formula-ready-picker .frp-details :is(dt,dd,.frp-code,dd span) {
+  color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:currentColor !important;
+}
+html body .formula-ready-picker .frp-details .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  background:var(--amber-action-gradient) !important;
+  border-color:color-mix(in srgb,var(--ds-color-white) 45%,transparent) !important;
+}

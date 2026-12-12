@@ -7,6 +7,12 @@ for (const width of [320, 390, 768, 1440]) {
     const modal = page.locator('.formula-ready-picker');
     const card = modal.locator('.frp-card').first();
     await expect(card).toBeVisible();
+    const referenceGradient = await card.locator('.frp-card-footer button').evaluate(el => getComputedStyle(el).backgroundImage);
+    for (const tile of await card.locator('.frp-details > div').all()) {
+      await expect(tile).toHaveCSS('background-image', referenceGradient);
+      await expect(tile.locator('dt')).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(tile.locator('dd')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    }
     const name = (await card.locator('h3').innerText()).trim();
     const fonts = await card.evaluate((el) => ({ heading:getComputedStyle(el.querySelector('h3')!).fontFamily, button:getComputedStyle(el.querySelector('button')!).fontFamily, body:getComputedStyle(document.body).fontFamily }));
     expect(fonts.button).toBe(fonts.body);
