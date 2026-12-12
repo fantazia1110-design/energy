@@ -442,6 +442,11 @@ export default function ProductionDetailView({
   const rawReady = !!availability && rawItems.length > 0 && rawMissing === 0 && !planBusy;
   const packReady = !!availability && packItems.length > 0 && packMissing === 0 && !planBusy;
   const openStage = (index:number) => { setStage(index); if(index===0) setStep('raw_material'); if(index===1) setStep('packaging'); };
+  const openExecutionReview = () => {
+    setStage(3);
+    const el=document.getElementById('factory-execution') as HTMLDetailsElement|null;
+    if(el){el.open=true;requestAnimationFrame(()=>{el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});document.getElementById('actualQuantity')?.focus({preventScroll:true});});}
+  };
   const stages = [
     {title:'تجهيز الخامات',sub:!availability ? 'فحص مكونات التركيبة' : rawMissing ? `${rawMissing} خامة تحتاج توفير` : rawReady ? 'الخامات متوفرة' : 'راجع مكونات التركيبة',icon:Beaker,done:rawReady},
     {title:'التعبئة والتغليف',sub:!availability ? 'فحص العبوات' : packMissing ? `${packMissing} صنف تغليف ناقص` : packReady ? 'العبوات جاهزة للتعبئة' : 'راجع إعداد التعبئة',icon:Package,done:packReady},
@@ -546,16 +551,16 @@ export default function ProductionDetailView({
         </> : stage===2 ? <div className="factory-operation">
           <div className={`factory-machine ${isRunning?'is-running':''}`}><Factory size={56}/><span/><span/></div>
           <h3>{isFinished?'تم الانتهاء من التصنيع':batch.status==='paused'?'التصنيع متوقف مؤقتًا':isRunning?'جاري التصنيع والخلط':rawReady?'الخامات جاهزة لبدء التصنيع':'بانتظار توفير الخامات'}</h3>
-          <p>{isRunning?'تابع عملية الخلط وفق تعليمات التركيبة، وجهّز العبوات للمرحلة التالية.':'لا يُسجل بدء التصنيع إلا عند الضغط على بدء التصنيع؛ فحص التوفر وحده لا يحجز المواد.'}</p>
+          <p>{isRunning?'عند انتهاء التصنيع فعليًا، اضغط «مراجعة وإتمام التصنيع»، ثم راجع الكمية والهالك واعتماد الجودة وأكّد الإتمام.':'لا يُسجل بدء التصنيع إلا عند الضغط على بدء التصنيع؛ فحص التوفر وحده لا يحجز المواد.'}</p>
           {!previewMatches && <p className="factory-preview-note">كمية المعاينة مختلفة عن الأمر. ارجع للكمية المحفوظة قبل التنفيذ.</p>}
           <div className="factory-operation-actions">
             {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
-            {batch.status==='in_progress' && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
-            {batch.status==='paused' && <Button variant="outline" onClick={resumeBatch} disabled={saving}><Play size={18}/>استئناف التصنيع</Button>}
-            <Button variant="outline" onClick={()=>openStage(1)}>التوجه إلى التعبئة والتغليف<MoveLeft size={18}/></Button>
+            {batch.status==='in_progress' && <Button bare variant="outline" onClick={pauseBatch} disabled={saving}><span className="factory-operation-icon"><Pause size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>إيقاف مؤقت</strong><small>توقّف الآن واستأنف لاحقًا</small></span></Button>}
+            {batch.status==='paused' && <Button bare variant="outline" onClick={resumeBatch} disabled={saving}><span className="factory-operation-icon"><Play size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>استئناف التصنيع</strong><small>أكمل العمل قبل الإتمام</small></span></Button>}
+            <Button bare variant="primary" onClick={openExecutionReview} disabled={saving || (!isRunning && !isFinished) || batch.status==='paused'}><span className="factory-operation-icon"><ClipboardCheck size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>مراجعة وإتمام التصنيع</strong><small>الكمية الفعلية · الهالك · الجودة</small></span></Button>
           </div>
           <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات المتوفرة. الإقرار بالعبوات الناقصة لا يضيف مخزونًا؛ يلزم تسجيل التوريد قبل الإتمام.</p>
-        </div> : <div className="factory-operation"><div className="factory-machine"><ClipboardCheck size={56}/></div><h3>{isFinished?'اكتمل أمر التصنيع بنجاح':'مراجعة الإنتاج قبل الإتمام'}</h3><p>راجع الكمية الفعلية والهالك والجودة من لوحة التنفيذ أدناه. الإتمام يستهلك المواد ويضيف المنتج للمخزون مرة واحدة.</p><Button variant="outline" onClick={()=>{const el=document.getElementById('factory-execution') as HTMLDetailsElement|null;if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}}}>فتح لوحة التنفيذ والجودة</Button></div>}
+        </div> : <div className="factory-operation"><div className="factory-machine"><ClipboardCheck size={56}/></div><h3>{isFinished?'اكتمل أمر التصنيع بنجاح':'مراجعة الإنتاج قبل الإتمام'}</h3><p>راجع الكمية الفعلية والهالك والجودة من لوحة التنفيذ أدناه. الإتمام يستهلك المواد ويضيف المنتج للمخزون مرة واحدة.</p><Button variant="outline" onClick={openExecutionReview}>فتح لوحة التنفيذ والجودة</Button></div>}
       </section>
       <div className="factory-quick-nav" aria-label="البيانات التفصيلية"><Button variant="outline" onClick={()=>openStage(0)}>١ · الخامات والتركيبة</Button><Button variant="outline" onClick={()=>openStage(1)}>٢ · التعبئة والتغليف</Button></div>
       <Modal isOpen={shortageOpen} onClose={()=>setShortageOpen(false)} title={step === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} size="full" icon={AlertTriangle}>
@@ -564,6 +569,7 @@ export default function ProductionDetailView({
         <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
       </Modal>
       <details id="factory-execution" className="factory-execution"><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
+      <p className="factory-review-help">لإنهاء الأمر: ١ راجع الكمية الفعلية، ٢ سجّل الهالك إن وجد، ٣ اكتب اعتماد الجودة، ٤ اضغط «إتمام (استهلاك)» وأكّد العملية. فتح هذه اللوحة وحده لا ينهي التصنيع.</p>
       <p className="prod-toolbar-note">التنفيذ يخص كمية الأمر المحفوظة ({formatNumber(Number(batch.plannedQuantity))})، وليس كمية المعاينة.</p>
         <FormCard title="تحديث التنفيذ" icon={CheckCircle2}>
           <form onSubmit={save} className="form-grid-2">
