@@ -69,7 +69,7 @@ test('factory stages use program typography and truthful operation state',async(
  await page.locator('.factory-step').nth(2).click();
  await expect(page.locator('.factory-operation h3')).toHaveText('الخامات جاهزة لبدء التصنيع');
  await expect(page.locator('.factory-machine')).not.toHaveClass(/is-running/);
- await page.getByRole('button',{name:'التوجه إلى التعبئة والتغليف'}).click();
+ await page.locator('.factory-step').nth(1).click();
  await expect(page.locator('.factory-step').nth(1)).toHaveAttribute('aria-current','step');
  await page.locator('.factory-step').nth(3).click();
  await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
@@ -174,5 +174,18 @@ for(const width of [390,1440]) test(`manufacturing sibling actions have equal ge
  await page.locator('.factory-step').nth(2).click();
  const actions=page.locator('.factory-operation-actions > button');await expect(actions).toHaveCount(2);
  const rects=await actions.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,radius:s.borderRadius,icon:!!el.querySelector('svg')};}));
- expect(Math.abs(rects[0].width-rects[1].width)).toBeLessThan(1);expect(rects[0].height).toBe(48);expect(rects[1].height).toBe(48);expect(rects[0].radius).toBe(rects[1].radius);expect(rects.every(rect=>rect.icon)).toBe(true);
+ expect(Math.abs(rects[0].width-rects[1].width)).toBeLessThan(1);expect(rects[0].height).toBe(76);expect(rects[1].height).toBe(76);expect(rects[0].radius).toBe(rects[1].radius);expect(rects.every(rect=>rect.icon)).toBe(true);
+});
+
+
+test('finish manufacturing opens explicit quantity and quality review without a write',async({page})=>{
+ let writes=0;
+ await page.route('**/api/**',route=>{if(!['GET','HEAD','OPTIONS'].includes(route.request().method())){writes++;return route.abort();}return route.continue();});
+ await page.route(`**/api/production-batches/${id}`,async route=>{const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'in_progress'}}});});
+ await page.goto(`/perfumes/production/${id}`);await page.locator('.factory-step').nth(2).click();
+ await page.getByRole('button',{name:/مراجعة وإتمام التصنيع/}).click();
+ await expect(page.locator('#factory-execution')).toHaveAttribute('open','');
+ await expect(page.locator('#actualQuantity')).toBeFocused();
+ await expect(page.locator('.factory-review-help')).toContainText('فتح هذه اللوحة وحده لا ينهي التصنيع');
+ expect(writes).toBe(0);
 });
