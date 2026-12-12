@@ -54,6 +54,11 @@ test('shortage print uses preview quantity and selected phase',async({page})=>{
 
 test('factory stages use program typography and truthful operation state',async({page})=>{
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+   if(route.request().method()!=='GET') return route.abort();
+   const response=await route.fetch();const json=await response.json();
+   await route.fulfill({response,json:{...json,data:{...json.data,status:'awaiting_stock'}}});
+ });
  await page.goto(`/perfumes/production/${id}`);
  await expect(page.getByRole('table',{name:'احتياجات أمر التصنيع'})).toBeVisible();
  await expect(page.locator('.factory-step')).toHaveCount(4);
