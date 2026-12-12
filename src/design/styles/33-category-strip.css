@@ -1,0 +1,16 @@
+/* Single reusable category-filter template; independent of legacy gallery CSS. */
+.category-strip { min-width:0; max-width:100%; margin:0 0 1.25rem; padding:1rem; border:1px solid var(--border); border-radius:16px; background:var(--ds-surface-solid); box-shadow:0 2px 6px rgb(0 0 0 / 4%); }
+.category-strip-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.8rem; }
+.category-strip-heading h2 { display:flex; align-items:center; gap:.5rem; margin:0; color:var(--sc); font-size:.95rem; font-weight:800; }
+.category-strip-tools { display:flex; align-items:center; gap:.4rem; }
+.category-strip-tools > span { font-size:.75rem; color:var(--text-muted); margin-inline-end:.3rem; }
+html body .category-strip-tools button { display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid var(--border); border-radius:9px; background:var(--ds-surface-solid); color:var(--sc); cursor:pointer; }
+.category-strip-rail { display:flex; flex-wrap:nowrap; align-items:stretch; gap:.6rem; width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; padding:.2rem .1rem .65rem; scrollbar-width:thin; scrollbar-color:var(--sc) transparent; overscroll-behavior-inline:contain; touch-action:pan-x pan-y; cursor:grab; user-select:none; }
+.category-strip-rail:active { cursor:grabbing; }
+html body .category-strip-option { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:.8rem; min-height:52px; max-width:none; padding:.6rem .9rem; border:1px solid color-mix(in srgb,var(--sc) 25%,var(--border)); border-radius:12px; background:color-mix(in srgb,var(--sc) 5%,var(--ds-surface-solid)); color:var(--text-primary); box-shadow:none; transform:none; font:inherit; cursor:pointer; transition:background .15s,border-color .15s; }
+.category-strip-label { white-space:nowrap; font-size:.85rem; font-weight:700; line-height:1.6; }
+.category-strip-count { display:grid; place-items:center; min-width:26px; height:26px; padding:0 .35rem; border-radius:8px; background:color-mix(in srgb,var(--sc) 12%,var(--ds-surface-solid)); color:var(--sc); font-size:.8rem; font-weight:800; font-variant-numeric:tabular-nums; }
+html body .category-strip-option[aria-pressed='true'] { background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 80%,white),var(--sc)); border-color:var(--sc); color:white; box-shadow:0 2px 5px color-mix(in srgb,var(--sc) 20%,transparent); }
+.category-strip-option[aria-pressed='true'] .category-strip-count { background:rgb(255 255 255 / 95%); color:var(--sc); }
+.category-strip-option:focus-visible,.category-strip-tools button:focus-visible { outline:2px solid var(--sc); outline-offset:2px; }
+@media(max-width:767px) { .category-strip { padding:.75rem; } .category-strip-tools > span { display:none; } }

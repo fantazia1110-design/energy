@@ -1,4 +1,5 @@
 'use client';
+import CategoryFilterStrip from '@/design/primitives/CategoryFilterStrip';
 import StatRow from '@/design/primitives/StatRow';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
@@ -23,7 +24,6 @@ import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { getProducts } from './ProductDetailView';
-import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
 import { ProductCard } from '@/design/primitives/card/ProductCard';
@@ -306,51 +306,6 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     { ...ST[3], value: formatNumber(lowStockCount, 0), icon: <StatIcon def={ST[3]} /> },
   ];
 
-  /* خلطات الألوان لكل قسم — نفس الألوان اللي بيستخدمها الهيدر والكروت */
-  const CAT_COLORS: Record<string, { c: string; cl: string }> = {
-    'العطور': { c: PRODUCTS_COLORS.amber600, cl: PRODUCTS_COLORS.amber400 },
-    'عطور رجالي': { c: PRODUCTS_COLORS.slate600, cl: PRODUCTS_COLORS.slate400 },
-    'عطور حريمي': { c: PRODUCTS_COLORS.pink600, cl: PRODUCTS_COLORS.pink300 },
-    'عطور نيش': { c: PRODUCTS_COLORS.violet600, cl: PRODUCTS_COLORS.violet300 },
-    'المسك': { c: PRODUCTS_COLORS.amber800, cl: PRODUCTS_COLORS.amber600 },
-    'دهن العود': { c: PRODUCTS_COLORS.amber900, cl: PRODUCTS_COLORS.amber700 },
-    'المنظفات': { c: PRODUCTS_COLORS.blue600, cl: PRODUCTS_COLORS.blue400 },
-    'الصابون': { c: PRODUCTS_COLORS.green600, cl: PRODUCTS_COLORS.green400 },
-    'المنظفات العامة': { c: PRODUCTS_COLORS.blue600, cl: PRODUCTS_COLORS.blue400 },
-    'العناية بالبشرة': { c: PRODUCTS_COLORS.cyan600, cl: PRODUCTS_COLORS.cyan400 },
-    'العناية بالشعر': { c: PRODUCTS_COLORS.rose600, cl: PRODUCTS_COLORS.rose400 },
-    'العناية الشخصية': { c: PRODUCTS_COLORS.indigo600, cl: PRODUCTS_COLORS.indigo400 },
-    'مستحضرات التجميل': { c: PRODUCTS_COLORS.pink700, cl: PRODUCTS_COLORS.pink400 },
-  };
-
-  /* زرار قسم واحد — كبير، من غير خلفية بيضا ورا الأيقونة، وبيعرض ملء الشاشة.
-     مفيش أي تأثير عند الوقوف: مفيش رفع ولا لمعة ولا إعادة أنيميشن */
-  const CategoryButton = ({ cat, onClick }: {
-    cat: { id: string; name: string; c: string; cl: string; emoji: string; count: number };
-    onClick: () => void;
-  }) => {
-    const cc = CAT_COLORS[cat.name] ?? { c: cat.c, cl: cat.cl };
-    const accent = cat.id === 'all' ? { c: sc, cl: scl } : cc;
-    return (
-      <Button bare
-        onClick={onClick}
-        className="group relative flex flex-col items-center justify-center gap-1.5 dsr-control overflow-hidden pdt-cat-btn"
-        style={{ ['--pdt-accent' as string]: accent.c, ['--pdt-accent-light' as string]: accent.cl }}
->
-        <span className="pdt-cat-content">
-          {/* الأيقونة على التدرّج مباشرة — من غير أي خلفية بيضا، كبيرة وواضحة */}
-          <span className="pdt-cat-emoji">{cat.emoji}</span>
-          <span className="pdt-cat-name">{cat.name}</span>
-          <span className="pdt-cat-count">
-            <Stable>{formatNumber(cat.count, 0)}</Stable>
-          </span>
-        </span>
-      </Button>
-    );
-  };
-
-  /* زرار قسم واحد — كبير، من غير خلفية بيضا ورا الأيقونة، وبيعرض ملء الشاشة */
-
   /* أعمدة وضع الجدول — نفس هيكل جدول العبوات والتغليف */
   const productColumns = [
     imageColumn<Product>({
@@ -513,31 +468,11 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
           ))}
         </StatRow>
       )}
-      {/* تصفية حسب القسم — أزرار كبيرة بأيقونة مباشرة على التدرّج، وبتملّي عرض الصفحة */}
-      <div className="mb-6 pdt-cat-panel" style={{ ['--pdt-sc' as string]: sc }}>
-        <div className="flex items-center justify-between mb-4 pdt-cat-head">
-          <div className="flex items-center gap-2">
-            <span className="pdt-cat-icon">
-              <Package size={18} color={PRODUCTS_COLORS.white} />
-            </span>
-            <h2 className="text-lg font-extrabold pdt-cat-title">تصفية حسب القسم</h2>
-          </div>
-          <span className="bravo-badge pdt-cat-count-badge">
-            <Package size={15} />
-            <Stable>{formatNumber(filteredProducts.length)}</Stable> منتج
-          </span>
-        </div>
-        {/* شبكة بتملّي عرض الصفحة كلها: على الواسع 7 جنب بعض، وعلى الضيّق بتنزل لصفوف */}
-        <div className="pdt-cat-grid">
-          {categories.map((cat, i) => (
-            <CategoryButton
-              key={cat.id}
-              cat={cat}
-              onClick={() => setSelectedCategory(cat.id)}
-            />
-          ))}
-        </div>
-      </div>
+      <CategoryFilterStrip
+        options={categories.map(cat => ({ id: cat.id, label: cat.name, count: cat.count }))}
+        value={selectedCategory}
+        onChange={setSelectedCategory}
+      />
 
       {/* قائمة المنتجات — شبكة أو جدول بنفس هيكل العبوات والتغليف */}
       {viewMode === 'table' ? (

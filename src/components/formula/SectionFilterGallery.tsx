@@ -2,9 +2,8 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { Check, LayoutGrid } from 'lucide-react';
-import { Img } from '@/design/primitives/Image';
+import CategoryFilterStrip from '@/design/primitives/CategoryFilterStrip';
 import { Button } from '@/design/primitives/Button';
-import { CountText } from '@/design/primitives/Text';
 import {
   FILTER_CATEGORIES,
   FILTER_DESIGNS,
@@ -66,59 +65,9 @@ interface SectionImageFilterProps {
   showResult?: boolean;
 }
 
-/** يبني أسماء الأصناف اللونية لقسم واحد (التوكنز في ملف الأنماط) */
-function catClasses(c: FilterCategory, extra = ''): string {
-  const countTone = c.count <= 1 ? 'sfg-one' : 'sfg-many';
-  return `sfg-cat-${c.tone} ${countTone}${extra ? ` ${extra}` : ''}`;
-}
-
-/**
- * فلتر «تصفية حسب القسم» بصور واضحة لكل قسم.
- * الشكل مختلف تماماً حسب رقم التصميم (1..10) — التنسيق في category-filter-gallery.css.
- */
-export function SectionImageFilter({
-  design,
-  value,
-  onChange,
-  categories = FILTER_CATEGORIES,
-  showResult = true,
-}: SectionImageFilterProps) {
-  const active = categories.find((c) => c.id === value) ?? categories[0];
-
-  return (
-    <div className="sfg-filter" data-style={design}>
-      <div className="sfg-items">
-        {categories.map((c) => (
-          <Button
-            bare
-            key={c.id}
-            type="button"
-            className={`sfg-item ${catClasses(c, value === c.id ? 'is-active' : '')}`}
-            ariaPressed={value === c.id}
-            title={`${c.label} — ${c.count} تركيبة`}
-            onClick={() => onChange(c.id)}
-          >
-            <span className="sfg-img">
-              <Img src={c.image} alt={c.label} width={72} height={72} />
-            </span>
-            <span className="sfg-name">{c.label}</span>
-            <span className="sfg-count"><CountText value={c.count} /></span>
-          </Button>
-        ))}
-      </div>
-
-      {showResult && (
-        <div className={`sfg-result ${catClasses(active)}`}>
-          <span className="sfg-result-img">
-            <Img src={active.image} alt="" width={40} height={40} />
-          </span>
-          <span>
-            عرض <b><CountText value={active.count} /></b> تركيبة في «{active.label}»
-          </span>
-        </div>
-      )}
-    </div>
-  );
+/** All category filters use one shared strip; legacy design ids are retained for compatibility. */
+export function SectionImageFilter({ value, onChange, categories = FILTER_CATEGORIES }: SectionImageFilterProps) {
+  return <CategoryFilterStrip options={categories.map(c => ({ id:c.id, label:c.label, count:c.count }))} value={value} onChange={onChange} />;
 }
 
 /** معرض التصاميم العشرة — يظهر داخل قسم العطور، ورقم كل تصميم ظاهر للمستخدم */

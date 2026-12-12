@@ -562,19 +562,6 @@ const [showFilters, setShowFilters] = useState(false);
       >
       {/* أقسام التركيبات */}
       {showFilters && (
-        <div className="mb-6 space-y-4 fmv-filter-panel">
-          <div className="flex items-center justify-between fmv-filter-head">
-            <div className="flex items-center gap-2">
-              <span className="fmv-filter-icon">
-                <FlaskConical size={18} color={FORMULAS_COLORS.white} />
-              </span>
-              <h3 className="text-lg font-extrabold fmv-filter-title">تصفية حسب القسم</h3>
-            </div>
-            <span className="bravo-fm-count-badge fmv-count-badge">
-              <Beaker size={15} />
-              <Stable>{formatNumber(filteredFormulas.length)}</Stable> تركيبة
-            </span>
-          </div>
           <SectionImageFilter
             design={filterDesign}
             categories={liveFilterCategories}
@@ -582,7 +569,6 @@ const [showFilters, setShowFilters] = useState(false);
             onChange={onImageFilterChange}
             showResult={false}
           />
-        </div>
       )}
 
       {/* قائمة التركيبات — شبكة أو جدول بنفس هيكل العبوات والتغليف */}
