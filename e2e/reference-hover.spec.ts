@@ -17,6 +17,7 @@ test('reference actions lift, shine and retain embossed icons without changing t
  await page.emulateMedia({reducedMotion:'reduce'});
  await button.hover();await expect(button).toHaveCSS('transform','none');
  expect(await button.evaluate(el=>getComputedStyle(el,'::after').display)).toBe('none');
+ await page.route('**/api/customers?*', route => route.fulfill({json:{success:true,data:[{id:'hover-check',code:'QA',name:{ar:'معاينة الأزرار'},phone:'',creditLimit:'0',balance:'0',totalPurchases:'0',totalPayments:'0',isActive:true}]}}));
  await page.goto('/detergents/customers');
  const action=page.locator('table .rm-action-btn').first();await expect(action).toBeVisible();
  await expect(action).toHaveCSS('border-radius','6px');await action.hover();await expect(action).toHaveCSS('transform','none');
