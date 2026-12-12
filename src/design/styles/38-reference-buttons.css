@@ -1,0 +1,44 @@
+/* Reference action button: compact rounded rectangle + white circular icon.
+ * Table actions keep their separate square template. Native selection/navigation
+ * controls (tabs, dropdowns, switches, category rails, close buttons) are not actions. */
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  --reference-tone:var(--hdr-accent,var(--ui-action-tone,var(--btn-own,var(--btn-c,var(--sc,var(--primary))))));
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  flex-direction:row !important; gap:8px !important;
+  min-height:42px !important; padding:7px 12px !important;
+  border-radius:10px !important; border:1px solid rgb(255 255 255 / 18%) !important;
+  background:var(--reference-tone) !important; color:white !important;
+  -webkit-text-fill-color:currentColor !important;
+  box-shadow:0 3px 6px color-mix(in srgb,var(--reference-tone) 20%,transparent) !important;
+  font-size:.85rem !important; font-weight:700 !important; line-height:1.4 !important;
+  text-shadow:none !important; filter:none !important; transform:none !important;
+  transition:background .15s ease,box-shadow .15s ease !important;
+}
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger,.is-outline-danger):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) { --reference-tone:var(--p-dc2626) !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-success):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) { --reference-tone:var(--p-16a34a) !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  background:color-mix(in srgb,var(--reference-tone) 90%,black) !important;
+  box-shadow:0 4px 9px color-mix(in srgb,var(--reference-tone) 28%,transparent) !important;
+  transform:none !important; filter:none !important;
+}
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):active:not(:disabled):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) { box-shadow:inset 0 2px 3px rgb(0 0 0 / 15%) !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):focus-visible { outline:2px solid var(--reference-tone) !important; outline-offset:3px !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):disabled { opacity:.5 !important; cursor:not-allowed !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner)::before,html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner)::after,html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) .hdr-shine { display:none !important; content:none !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) :is(.hdr-solid-icon,.hdr-mini-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  width:28px !important; height:28px !important; min-width:28px !important;
+  flex:0 0 28px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  border:0 !important; border-radius:50% !important; padding:0 !important;
+  background:white !important; color:var(--reference-tone) !important; box-shadow:none !important;
+}
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  width:28px !important; height:28px !important; min-width:28px !important; flex:0 0 28px !important;
+  padding:6px !important; box-sizing:border-box !important; border-radius:50% !important;
+  color:var(--reference-tone) !important; stroke:currentColor !important; background:white !important;
+  filter:none !important; box-shadow:none !important;
+}
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) :is(.hdr-solid-icon,.hdr-mini-icon) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  width:17px !important; height:17px !important; min-width:17px !important; flex:0 0 17px !important;
+  padding:0 !important; background:transparent !important;
+}
+@media(prefers-reduced-motion:reduce) { html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) { transition:none !important; } }
