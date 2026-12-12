@@ -358,3 +358,19 @@ for(const width of [390,1440])test(`production list exposes recipe-first workflo
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:`.cache/browser/production-entry-list-${width}.png`,fullPage:false});
 });
+
+test('start manufacturing picks a ready recipe from either source without leaving manufacturing',async({page})=>{
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route('**/api/formulas?*',route=>route.fulfill({json:{success:true,data:[{id:'11111111-1111-4111-8111-111111111111',name:{ar:'تركيبة اختبار بالنسب'},code:'TEST-RECIPE'}]}}));
+ await page.route('**/api/formula-pricing?*',route=>route.fulfill({json:{success:true,data:[{id:'22222222-2222-4222-8222-222222222222',name:'تركيبة اختبار بالتشغيل',code:'TEST-COST'}]}}));
+ await page.goto('/perfumes/production');
+ await page.getByRole('button',{name:'ابدأ التصنيع — اختر تركيبة',exact:true}).click();
+ const modal=page.getByRole('dialog');await expect(modal).toBeVisible();await expect(page).toHaveURL(/\/perfumes\/production$/);
+ await expect(modal.getByRole('button',{name:/تركيبة اختبار بالنسب/})).toBeVisible();
+ await modal.getByRole('tab',{name:'من التكلفة والتسعير — بالتشغيل',exact:true}).click();
+ await modal.getByRole('button',{name:/تركيبة اختبار بالتشغيل/}).click();
+ await expect(page).toHaveURL(/\/production\/new\?formulaId=22222222-2222-4222-8222-222222222222&source=pricing/);
+ await expect(page.locator('#plannedQuantity')).toHaveValue('');await expect(page.locator('#piece-size')).toHaveValue('');
+ await page.getByRole('button',{name:'اختيار من التركيبات أو التكلفة والتسعير',exact:true}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();await expect(page).toHaveURL(/\/production\/new/);
+});
