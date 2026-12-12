@@ -129,3 +129,8 @@ Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. 
 - Production rail now colors by semantic status instead of stage identity: ready/complete green, shortage red, running amber gradient, pending slate. Current selection uses an outline without overriding status color.
 - Enlarged high-contrast numbered discs (20px desktop/18px mobile), dimensional icon tiles with layered shadows/perspective and forward hover. Retains text labels and reduced-motion fallback.
 - Build `J3ylpZqhbPevvSqh8_KDR` active on 5000. Seven browser tests passed; typography/gradient test now checks equal-status colors rather than four arbitrary stage colors. Screenshots inspected. Lint/diff clean; no real writes.
+
+### Readable guidance and production power console
+- Replaced tiny preview disclaimer with two prominent icon-led guidance panels explaining proportional calculation vs explicit save, using bold readable program typography.
+- Replaced crowded arrow sentence with a production console: large percentage ring, segmented rail, four numbered milestone tiles, next-action guidance and a navigation-only CTA. Four milestones each contribute 25% (materials ready, packaging ready, manufacturing started, completion). Completed=100%, cancelled=0%; labeled as pathway progress, NOT actual produced quantity. Preview differences explicitly labeled.
+- Final build `8gphDAIMmisZmkVsR4Kex` active on 5000. Eight browser tests passed including deterministic 50/75/100/0 milestone states and navigation invariance; existing responsive, shortage, print and declaration safety tests retained. Type/lint/diff checks passed and desktop screenshot inspected. No live mutations performed.
