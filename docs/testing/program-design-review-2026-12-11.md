@@ -99,3 +99,11 @@ Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. 
 - Preview activated `_5kvdl8_CP-JhxQ5m2MLT` with uninterrupted port 5000 gateway.
 - `e2e/production-table.spec.ts`: 2 passed (390/1440px), real rows, unit placement, no document overflow, matching/empty search, filter panel/reset and detail navigation. Non-read API requests blocked; no production start/completion or financial writes.
 - Targeted ESLint and git diff --check passed.
+
+### Production order: formula first, packaging second
+- Replaced the dense batch detail summary/duplicate tables with a quantity-driven read-only plan, then two stages: formula raw materials (stored percentages) and packaging. Availability loads automatically and stale preview requests are cancelled.
+- Each stage shows required/available/missing stock and a shortage-statement modal. Saved-order printing now accepts the preview quantity and phase; create/edit has a shared printable shortage statement without creating an order.
+- Create/edit separates raw materials from packaging, adds formula percentages and a next-stage control. Existing execution/quality operations remain in a collapsed section, explicitly applying to the saved order quantity, not preview quantity.
+- Shared production service exposes the actual stored ingredient percentage; stock quantities/conversions/reservation logic unchanged.
+- Build `ahyiLLB0Q7sgnBSnRJJ-N` activated on persistent port 5000. TypeScript, targeted ESLint and diff check passed.
+- `e2e/production-order-workflow.spec.ts`: 4 passed, including 390/1440px real order previews, doubling requirements without changing percentages, missing-stock tables, zero-quantity recovery, packaging step, edit preview/print popup and phase-filtered print report. Tests block mutations (only the read-only preview POST allowed). No live order, inventory or financial changes.
