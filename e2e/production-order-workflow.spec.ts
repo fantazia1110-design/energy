@@ -314,3 +314,33 @@ test('statistics follow selected quantity unit and execution costs stay on saved
   expect(await savedCost.innerText()).toBe(original);
  }
 });
+
+test('order piece size is explicit, yields whole pieces and exposes unpacked remainder',async({request})=>{
+ const batch=(await (await request.get(`/api/production-batches/${id}`)).json()).data;
+ const units=(await (await request.get('/api/units')).json()).data;
+ const litre=units.find((u:{symbol:string})=>u.symbol==='لتر'),ml=units.find((u:{symbol:string})=>u.symbol==='مل');
+ const preview=async(size:string)=>request.post('/api/production-batches/preview',{data:{productId:batch.productId,plannedQuantity:'10',quantityUnitId:litre.id,pieceSize:size,pieceUnitId:ml.id}});
+ const a=await preview('500');expect(a.ok()).toBe(true);const plan=(await a.json()).data;
+ expect(Number(plan.plannedQuantity)).toBe(20);expect(Number(plan.batchQuantity)).toBe(10);expect(plan.pieceSpec.unitId).toBe(ml.id);expect(Number(plan.remainder.quantity)).toBe(0);
+ const b=await preview('300');expect(b.ok()).toBe(true);const remainder=(await b.json()).data;expect(Number(remainder.plannedQuantity)).toBe(33);expect(Number(remainder.remainder.quantity)).toBe(100);
+ expect((await preview('0')).status()).toBe(400);
+ const missing=await request.post('/api/production-batches/preview',{data:{productId:batch.productId,plannedQuantity:'10',quantityUnitId:litre.id,pieceSize:'500'}});expect(missing.status()).toBe(400);
+});
+
+test('new order opens without invented order quantity or piece size',async({page})=>{
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.goto('/perfumes/production/new');
+ await expect(page.locator('#plannedQuantity')).toHaveValue('');
+ await expect(page.locator('#piece-size')).toHaveValue('');
+ await expect(page.getByRole('button',{name:'وحدة كمية التصنيع',exact:true})).toContainText('اختر الوحدة');
+ await expect(page.getByRole('button',{name:'وحدة وزن / حجم القطعة',exact:true})).toContainText('اختر الوحدة');
+});
+
+test('saved operating formula tab reads server recipes and exposes operating breakdown',async({page})=>{
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route('**/api/formula-pricing?*',route=>route.fulfill({json:{success:true,data:[{id:'test-only',name:'تركيبة اختبار معزولة',section:'perfumes',ingredients:[],pricing:{labor:100,electricity:50,water:20,transport:10,overhead:5,other:2}}]}}));
+ await page.goto('/perfumes/formula-lab');
+ await page.getByRole('tab',{name:'التركيبات بالتشغيل',exact:true}).click();
+ const table=page.getByRole('table',{name:'التركيبات المحفوظة بالتشغيل'});await expect(table).toBeVisible();
+ await expect(table).toContainText('تركيبة اختبار معزولة');await expect(table).toContainText('العمالة');await expect(table).toContainText('المياه');await expect(table).toContainText('المصاريف العامة');
+});

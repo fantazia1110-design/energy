@@ -750,7 +750,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
             const price = ing.price && ing.price > 0 ? ing.price : material?.price || 0;
             return {
               id: `ing-${++ingredientSeq}`,
-              materialId: ing.materialId || `src-${idx}`,
+              materialId: material?.id || ing.materialId || `src-${idx}`,
               materialName: ing.materialName,
               /* لا وحدة افتراضية لسطر بلا وحدة: السطر يُعلَّم غير صالح بدل حساب رقم مخترع */
               materialUnit: ing.materialUnit || '',
