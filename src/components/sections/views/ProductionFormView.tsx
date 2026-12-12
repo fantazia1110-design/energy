@@ -168,13 +168,16 @@ export default function ProductionFormView({
   const [notes, setNotes] = useState('');
   const [consumptionWarehouseId, setConsumptionWarehouseId] = useState('');
   const [outputWarehouseId, setOutputWarehouseId] = useState('');
-  const [preview, setPreview] = useState<PlanPreview | null>(null);
+  const [previewResult, setPreview] = useState<PlanPreview | null>(null);
+  const [previewKey,setPreviewKey]=useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   /** عبوات حذفها المستخدم من هذه الدفعة (لا تُستهلك ولا تُحجز) */
   const [excludedPackagingIds, setExcludedPackagingIds] = useState<string[]>([]);
   /** عبوات محجوزة لهذه الدفعة فقط (تُحجز ولا تُستهلك) */
   const [reservedPackagingIds, setReservedPackagingIds] = useState<string[]>([]);
+  const currentPreviewKey=JSON.stringify([productId,plannedQuantity,quantityUnitId,pieceSize,pieceUnitId,formulaVersionId,activeSection,excludedPackagingIds,reservedPackagingIds]);
+  const preview=previewKey===currentPreviewKey ? previewResult : null;
   /** رموز الوحدات (id → رمز) لحساب وزن القطعة */
   const [unitSymbols, setUnitSymbols] = useState<Record<string, string>>({});
   /** سعر بيع القطعة للمحاكاة — مربوط بالمنتج، ويرجع لسعر المنتج المسجّل تلقائيًا */
@@ -328,6 +331,7 @@ export default function ProductionFormView({
           if (json?.success) {
             const data = json.data as PlanPreview;
             setPreview(data);
+            setPreviewKey(currentPreviewKey);
             setPreviewError(null);
           } else {
             setPreview(null);
@@ -346,7 +350,7 @@ export default function ProductionFormView({
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds,isEdit]);
+  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey]);
 
   /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
   type PackState = 'used' | 'reserved' | 'excluded';

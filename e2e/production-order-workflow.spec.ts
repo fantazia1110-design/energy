@@ -89,7 +89,7 @@ test('colored stage gradients and motion preferences',async({page})=>{
 });
 
 
-test('packaging shortages require a documented responsibility declaration before start',async({page})=>{
+test('packaging shortages block start without responsibility bypass',async({page})=>{
  let sent:Record<string,unknown>|undefined;
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await page.route(`**/api/production-batches/${id}/availability?*`,async route=>{
@@ -109,11 +109,11 @@ test('packaging shortages require a documented responsibility declaration before
  await expect(page.locator('.factory-step').nth(1)).toHaveAttribute('data-state','shortage');
  await expect(page.locator('.factory-package-option')).toHaveCount(2);
  await expect(page.locator('.factory-package-option .prod-item-name').first()).not.toBeEmpty();
- await page.getByRole('checkbox',{name:/أقر على مسؤوليتي/}).check();
- await page.getByLabel('سبب الإقرار / مكان توفر العبوات').fill('العبوات متوفرة بالموقع ويجري تسجيل توريدها');
+ await expect(page.getByRole('checkbox',{name:/أقر على مسؤوليتي/})).toHaveCount(0);
+ await expect(page.getByRole('alert').filter({hasText:'لا يمكن بدء التصنيع قبل تسجيل رصيد'})).toBeVisible();
  await page.locator('.factory-step').nth(2).click();
- await page.locator('.factory-operation').getByRole('button',{name:'بدء التصنيع (حجز)'}).click();
- await expect.poll(()=>sent?.packagingDeclaration).toEqual({confirmed:true,note:'العبوات متوفرة بالموقع ويجري تسجيل توريدها'});
+ await expect(page.locator('.factory-operation').getByRole('button',{name:'بدء التصنيع (حجز)'})).toBeDisabled();
+ expect(sent).toBeUndefined();
 });
 
 test('power console percentage follows milestones, not navigation',async({page})=>{

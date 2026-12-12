@@ -1085,6 +1085,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       .update(products)
       .set({
         productionCost: toFixed(costPerUnit, 4),
+        productType:'manufactured',
         sourceBatchId: batchId,
         updatedAt: now,
       })
