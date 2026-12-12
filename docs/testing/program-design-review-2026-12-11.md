@@ -107,3 +107,9 @@ Common PageHeader/SectionHeaderBar expose a fallback tab slot after the header. 
 - Shared production service exposes the actual stored ingredient percentage; stock quantities/conversions/reservation logic unchanged.
 - Build `ahyiLLB0Q7sgnBSnRJJ-N` activated on persistent port 5000. TypeScript, targeted ESLint and diff check passed.
 - `e2e/production-order-workflow.spec.ts`: 4 passed, including 390/1440px real order previews, doubling requirements without changing percentages, missing-stock tables, zero-quantity recovery, packaging step, edit preview/print popup and phase-filtered print report. Tests block mutations (only the read-only preview POST allowed). No live order, inventory or financial changes.
+
+### Factory visual workflow and readable typography
+- Redesigned order detail into a production overview, four-stage stepper (materials, manufacturing/mixing, packaging, completion/quality), stage-specific notices and organized ledgers. Uses program --sys-font, 15px/750 item typography, larger quantities, stacked unit badges, precise raw-material quantities.
+- Added stage entrance transitions, dimensional step hover, running-machine animation tied to actual persisted execution status, reduced-motion support and responsive two-column stage cards.
+- Availability readiness is explicitly distinct from production execution. Start disabled for preview mismatch, incomplete material/packaging availability or closed/running states. Existing inventory start reserves both raw and packaging (clearly disclosed); stage navigation itself never changes stock.
+- Activated `ThL8T3JE1ntcJ39AHq5DY` on port 5000. Five browser tests passed, including program font size/weight, stage navigation, real previews/shortage prints. Dedicated state test fixtures the GET status to avoid concurrent live status changes. Non-read writes remain blocked. Targeted lint/diff checks passed.
