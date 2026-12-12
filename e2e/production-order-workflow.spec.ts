@@ -45,7 +45,7 @@ test('edit order separates formula and packaging and shows printable shortage pr
  await expect(page.getByRole('dialog').getByRole('button',{name:'طباعة بيان النواقص'})).toBeVisible();
  const popupPromise=page.waitForEvent('popup');
  await page.getByRole('dialog').getByRole('button',{name:'طباعة بيان النواقص'}).click();
- const popup=await popupPromise;await expect(popup.locator('h1')).toContainText('بيان نواقص التعبئة والتغليف');await popup.close();
+ const popup=await popupPromise;await expect(popup.locator('h1')).toContainText('بيان نواقص طلبية التصنيع');await popup.close();
 });
 
 test('shortage print uses preview quantity and selected phase',async({page})=>{
@@ -244,6 +244,7 @@ test('unit selection and operating costs are included in edit payload without re
   if(route.request().method()==='PUT'){sent=route.request().postDataJSON();return route.fulfill({json:{success:false,error:'اختبار دون حفظ'}});}
   const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'planned',reservationStatus:'none'}}});
  });
+ await page.route('**/api/production-batches/preview',async route=>{const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,shortages:[]}}});});
  await page.goto(`/perfumes/production/${id}/edit`);
  await page.getByRole('button',{name:'وحدة كمية التصنيع',exact:true}).click();
  await page.getByRole('option',{name:'لتر',exact:true}).click();
