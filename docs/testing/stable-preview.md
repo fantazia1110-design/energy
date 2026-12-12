@@ -46,3 +46,7 @@ Earlier production UI validation: formula picker and header/search suites passed
 These are local availability measurements, not public-path validation or an uptime guarantee. The sandbox only allows outbound connections to approved package/GitHub hosts, so the public e2b.app/Cloudflare path could not be independently tested here. A Cloudflare Ray cannot be investigated without platform ingress logs. An E2B sandbox suspension or external gateway failure cannot be prevented by this repository. For service-level always-on availability, use managed hosting and an external persistent database rather than relying on an editing sandbox.
 
 Hashed assets from a previous version are not guaranteed available forever after a switch; the existing client version sync refreshes clients. In-flight operations exceeding the drain window may disconnect; check their outcome before retrying writes. The production backend restart supervisor does not protect against the entire sandbox or gateway process being terminated.
+
+## Local automatic Git saves
+
+`npm run autocommit` watches source, scripts, tests, documentation and key configuration files. It commits after 15 seconds without a watched change, with a 30-second polling fallback. It stays on the branch on which it started and never switches branches or pushes to a remote. Standard Git ignore rules exclude local environment files and runtime/build data. The watcher only runs while its process and sandbox remain alive; restart it after restoring a workspace. Auto-save commits are checkpoints, not proof that tests passed.
