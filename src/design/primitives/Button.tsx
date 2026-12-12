@@ -206,7 +206,7 @@ function ButtonPrimitive({
           {!iconOnly && <span className="hdr-action-label" style={{ position: 'relative', zIndex: 2 }}>{label}</span>}
         </>
       );
-      if (href) return <Link href={href} {...compactProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={event=>{if(disabled)event.preventDefault();else onClick?.(event);}}>{compactContent}</Link>;
+      if (href) return <Link href={href} {...compactProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={disabled ? event=>event.preventDefault() : undefined}>{compactContent}</Link>;
       return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...compactProps}>{compactContent}</button>;
     }
 
@@ -245,7 +245,7 @@ function ButtonPrimitive({
       'aria-controls': ariaControls,
     };
 
-    if (href) return <Link href={href} {...commonProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={event=>{if(disabled)event.preventDefault();else onClick?.(event);}}>{content}</Link>;
+    if (href) return <Link href={href} {...commonProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={disabled ? event=>event.preventDefault() : undefined}>{content}</Link>;
     return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...commonProps}>{content}</button>;
   }
 
