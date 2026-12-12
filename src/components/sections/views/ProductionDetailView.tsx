@@ -474,7 +474,7 @@ export default function ProductionDetailView({
           <span><strong>{item.title}</strong><small>{item.sub}</small></span>
         </button>)}
       </nav>
-      <section className="factory-stage-panel" key={stage} aria-label={stages[stage].title}>
+      <section className="factory-stage-panel" data-stage={stage} key={stage} aria-label={stages[stage].title}>
         <div className="factory-stage-heading"><div><span className="factory-kicker">المرحلة {stage+1} من ٤</span><h2>{stages[stage].title}</h2><p>{stage===0 ? 'بيان منظم لمكونات التركيبة ونسبها واحتياجات المخزون' : stage===2 ? 'بيان مستقل للعبوات ومستلزمات التغليف المطلوبة للإنتاج' : stages[stage].sub}</p></div><span className="factory-panel-icon">{stage===0?<Beaker/>:stage===2?<Package/>:stage===1?<Factory/>:<ClipboardCheck/>}</span></div>
         {(stage===0 || stage===2) ? <>
           {planBusy ? <div className="factory-loading" role="status"><LoaderCircle/>جاري حساب الاحتياجات وفحص المخزون…</div> : planError ? <div role="alert" className="factory-notice is-warning">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
