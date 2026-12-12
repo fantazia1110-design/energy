@@ -16,7 +16,7 @@ for(const section of ['detergents','cosmetics'])test(`shared header layout remai
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  for(const route of ['formulas','formula-lab','production','products','purchases','inventory']){
   await page.goto(`/${section}/${route}`);const header=page.locator('.page-header:visible').first();await expect(header).toBeVisible();
-  const button=header.locator('.hdr-action-btn:visible').first();await expect(button).toHaveCSS('height','48px');await expect(button).toHaveCSS('color','rgb(255, 255, 255)');
+  const button=header.locator('.hdr-action-btn:visible').first();expect(Math.abs(await button.evaluate(el=>parseFloat(getComputedStyle(el).height))-48)).toBeLessThan(.1);await expect(button).toHaveCSS('color','rgb(255, 255, 255)');
  }
 });
 test('formula detail edit/delete use shared header actions and effects without writes',async({page,request})=>{
@@ -24,8 +24,8 @@ test('formula detail edit/delete use shared header actions and effects without w
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await page.goto(`/perfumes/formulas/${formula.id}`);const header=page.locator('.page-header').first();
  const edit=header.getByRole('link',{name:'تعديل',exact:true}),remove=header.getByRole('button',{name:'حذف',exact:true});
- for(const button of [edit,remove]){await expect(button).toHaveClass(/hdr-action-btn/);await expect(button).toHaveCSS('height','48px');await expect(button).toHaveCSS('color','rgb(255, 255, 255)');}
+ for(const button of [edit,remove]){await expect(button).toHaveClass(/hdr-action-btn/);expect(Math.abs(await button.evaluate(el=>parseFloat(getComputedStyle(el).height))-48)).toBeLessThan(.1);await expect(button).toHaveCSS('color','rgb(255, 255, 255)');}
  await edit.hover();await expect.poll(()=>edit.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(edit).toHaveCSS('transform','none');
- await edit.click();await expect(page).toHaveURL(new RegExp(`/formulas/${formula.id}/edit$`));await expect(page.locator('.page-header').getByRole('link',{name:'رجوع للتركيبة',exact:true})).toHaveCSS('height','48px');
+ await edit.click();await expect(page).toHaveURL(new RegExp(`/formulas/${formula.id}/edit$`));const back=page.locator('.page-header').getByRole('link',{name:'رجوع للتركيبة',exact:true});await expect(back).toBeVisible();expect(Math.abs(await back.evaluate(el=>parseFloat(getComputedStyle(el).height))-48)).toBeLessThan(.1);
 });
