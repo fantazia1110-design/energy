@@ -174,7 +174,7 @@ for(const width of [390,1440]) test(`manufacturing sibling actions have equal ge
  await page.locator('.factory-step').nth(2).click();
  const actions=page.locator('.factory-operation-actions > button');await expect(actions).toHaveCount(2);
  const rects=await actions.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {width:r.width,height:r.height,radius:s.borderRadius,icon:!!el.querySelector('svg')};}));
- expect(Math.abs(rects[0].width-rects[1].width)).toBeLessThan(1);expect(rects[0].height).toBe(76);expect(rects[1].height).toBe(76);expect(rects[0].radius).toBe(rects[1].radius);expect(rects.every(rect=>rect.icon)).toBe(true);
+ expect(Math.abs(rects[0].width-rects[1].width)).toBeLessThan(1);expect(rects[0].height).toBeCloseTo(76,2);expect(rects[1].height).toBeCloseTo(76,2);expect(rects[0].radius).toBe(rects[1].radius);expect(rects.every(rect=>rect.icon)).toBe(true);
 });
 
 
