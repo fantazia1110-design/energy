@@ -21,7 +21,7 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  await expect(page.getByRole('button',{name:'بيان النواقص (3)'})).toBeEnabled();
  await page.getByRole('button',{name:'بيان النواقص (3)'}).click();
  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('table')).toBeVisible();
- await expect(dialog.getByRole('link',{name:'طباعة البيان'})).toHaveAttribute('href',/quantity=85000&kind=raw_material/);
+ await expect(dialog.getByRole('link',{name:'طباعة البيان'})).toHaveAttribute('href',/quantity=85000(?:\.0+)?&kind=raw_material/);
  await page.keyboard.press('Escape');
  await page.getByText('٢ · التعبئة والتغليف',{exact:true}).click();
  await expect(table.locator('tbody tr')).toHaveCount(2);
@@ -214,4 +214,42 @@ for(const width of [390,1440]) test(`execution review separates save from explic
  expect(writes).toHaveLength(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:'.cache/browser/execution-review-rebuilt.png'});
+});
+
+
+test('bulk manufacturing unit preview converts litres and millilitres consistently',async({request})=>{
+ const batch=(await (await request.get(`/api/production-batches/${id}`)).json()).data;
+ const units=(await (await request.get('/api/units')).json()).data;
+ const litre=units.find((unit:{symbol:string})=>unit.symbol==='لتر'),ml=units.find((unit:{symbol:string})=>unit.symbol==='مل');
+ const preview=async(quantity:string,unitId:string)=>{
+  const response=await request.post('/api/production-batches/preview',{data:{productId:batch.productId,plannedQuantity:quantity,quantityUnitId:unitId}});expect(response.ok()).toBe(true);return (await response.json()).data;
+ };
+ const litres=await preview('10',litre.id),millilitres=await preview('10000',ml.id),twice=await preview('20',litre.id);
+ expect(Number(litres.batchQuantity)).toBe(10);expect(litres.plannedQuantity).toBe(millilitres.plannedQuantity);
+ expect(litres.requirements.map((line:{requiredQty:string})=>line.requiredQty)).toEqual(millilitres.requirements.map((line:{requiredQty:string})=>line.requiredQty));
+ expect(Number(twice.totalCost)).toBeCloseTo(Number(litres.totalCost)*2,2);
+ expect(litres.requestedProduction.unitId).toBe(litre.id);
+ const invalid=await request.post('/api/production-batches/preview',{data:{productId:batch.productId,plannedQuantity:'10',quantityUnitId:units.find((unit:{type:string})=>unit.type==='piece').id}});
+ expect(invalid.status()).toBe(400);
+});
+
+test('unit selection and operating costs are included in edit payload without real save',async({page})=>{
+ let sent:Record<string,unknown>|undefined;
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())||route.request().url().endsWith('/production-batches/preview')?route.continue():route.abort());
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+  if(route.request().method()==='PUT'){sent=route.request().postDataJSON();return route.fulfill({json:{success:false,error:'اختبار دون حفظ'}});}
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'planned',reservationStatus:'none'}}});
+ });
+ await page.goto(`/perfumes/production/${id}/edit`);
+ await page.getByRole('button',{name:'وحدة كمية التصنيع',exact:true}).click();
+ await page.getByRole('option',{name:'لتر',exact:true}).click();
+ await page.locator('#plannedQuantity').fill('10');
+ await expect(page.getByText(/حجم الخلطة: 10/)).toBeVisible();
+ await page.getByRole('tab',{name:/التسعير والربح/}).click();
+ await page.locator('#production-laborCost').fill('100');
+ await page.locator('#production-electricityCost').fill('50');
+ const summary=page.locator('.production-cost-summary');await expect(summary).toContainText('التشغيل');
+ await expect(summary.locator('> div').nth(2)).toContainText('150');
+ const submit=page.locator('button[type="submit"]').last();await submit.click();
+ await expect.poll(()=>sent?.quantityUnitId).toBeTruthy();expect(sent?.plannedQuantity).toBe('10');expect(sent?.operatingCosts).toMatchObject({laborCost:'100',electricityCost:'50'});
 });

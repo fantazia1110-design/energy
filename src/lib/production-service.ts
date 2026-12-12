@@ -487,7 +487,7 @@ export async function buildBatchPlan(
     reservedPackagingIds,
   });
 
-  return { ...plan, ...(overrideQuantity===undefined && (batch.formulaSnapshot as Record<string,unknown> | null)?.requestedProduction ? {requestedProduction:(batch.formulaSnapshot as unknown as {requestedProduction:NonNullable<ComputedPlan['requestedProduction']>}).requestedProduction}:{}), batchId: batch.id, batchNumber: batch.batchNumber };
+  return { ...plan, ...((batch.formulaSnapshot as Record<string,unknown> | null)?.requestedProduction ? {requestedProduction:(batch.formulaSnapshot as unknown as {requestedProduction:NonNullable<ComputedPlan['requestedProduction']>}).requestedProduction}:{}), batchId: batch.id, batchNumber: batch.batchNumber };
 }
 
 /** معاينة خطة الإنتاج قبل إنشاء أمر التصنيع — لا تحفظ أي بيانات. */
@@ -980,6 +980,9 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     .limit(1);
   if (!product) throw new ProductionError('المنتج النهائي غير موجود');
 
+  for(const [key] of OPERATING_COST_FIELDS) {
+    if(dec(params[key] ?? batch[key])<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+  }
   const labor = dec(params.laborCost ?? batch.laborCost);
   const electricity = dec(params.electricityCost ?? batch.electricityCost);
   const water = dec(params.waterCost ?? batch.waterCost);
