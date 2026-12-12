@@ -9,7 +9,7 @@ for(const width of [390,1440]) {
    await expect(card).toBeVisible();
    await expect(page.getByRole('button',{name:'عرض',exact:true})).toHaveCount(0);
    await expect(page.getByRole('link',{name:'عرض',exact:true})).toHaveCount(0);
-   await card.click({position:{x:25,y:30}});
+   await card.click({position:{x:5,y:5}});
    const modal=page.getByRole('dialog');await expect(modal).toBeVisible();
    await modal.locator('.modal-header .modal-close').click();
    await expect(modal).toHaveCount(0);
