@@ -277,8 +277,7 @@ export async function computeProductionPlan(
     let requiredQty = sourceQty;
     try {
       requiredQty = convertQuantity(
-        percentage: String(ing.percentage),
-      sourceQty,
+        sourceQty,
         ing.unitId || stockUnitId,
         stockUnitId,
         unitMap,
@@ -313,6 +312,7 @@ export async function computeProductionPlan(
       available,
       sufficient: !gt(requiredQty, available),
       optional: Boolean(ing.isOptional),
+      percentage: String(ing.percentage),
       sourceQty,
       sourceUnitId: ing.unitId || stockUnitId,
       surplusQty: gt(available, requiredQty) ? sub(available, requiredQty) : 0n,

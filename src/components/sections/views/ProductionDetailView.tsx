@@ -264,9 +264,11 @@ export default function ProductionDetailView({
   const [shortage, setShortage] = useState<AvailabilityData | null>(null);
   // Read-only preview; cancel stale requests when the quantity changes.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShortage(null);
     if (!planQuantity || Number(planQuantity) <= 0) return;
     const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPlanBusy(true);
     const timer = setTimeout(async () => {
       try {
