@@ -236,6 +236,7 @@ export function LabStepShell({
       ) : (
         <span className={`lab-step-card-status is-${badgeStatus}`}>{statusLabel}</span>
       )}
+      <span className="lab-guide-control">
       <HeaderActionButton
         label={guideOpen ? 'إخفاء الشرح' : 'شرح الخطوة'}
         icon={<Info size={18} strokeWidth={2.4} />}
@@ -249,6 +250,7 @@ export function LabStepShell({
         ariaControls={`${id}-guide`}
         ariaLabel={`${guideOpen ? 'إخفاء' : 'عرض'} شرح ${meta.title}`}
       />
+      </span>
     </div>
   );
   const guide = (

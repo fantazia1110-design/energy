@@ -66,3 +66,17 @@ html body [data-section='formula-lab'] .lab-step-guide-toggle:is(:hover,:focus-v
 }
 html body [data-section='formula-lab'] .lab-step-guide-toggle::before,
 html body [data-section='formula-lab'] .lab-step-guide-toggle::after { display:none !important; content:none !important; }
+
+.lab-guide-control { display:contents; }
+html body [data-section='formula-lab'] .lab-guide-control button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) {
+  background:color-mix(in srgb,var(--hdr-accent,var(--sc)) 48%,black) !important;
+  color:white !important;
+  -webkit-text-fill-color:white !important;
+  border:1px solid rgb(255 255 255 / 30%) !important;
+  box-shadow:0 2px 4px rgb(0 0 0 / 15%) !important;
+  filter:none !important;
+  text-shadow:none !important;
+}
+html body .lab-guide-control button::before,
+html body .lab-guide-control button::after { content:none !important; display:none !important; }
+html body .lab-guide-control button > span[aria-hidden='true'] { display:none !important; }
