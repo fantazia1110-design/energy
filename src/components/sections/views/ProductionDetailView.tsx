@@ -573,23 +573,23 @@ export default function ProductionDetailView({
         <div className="execution-saved-quantity"><Scale size={20}/><span>هذه المراجعة تخص الكمية المحفوظة: <strong>{formatNumber(Number(batch.plannedQuantity))}</strong>، وليست كمية المعاينة.</span></div>
         <form onSubmit={save} aria-label="مراجعة تنفيذ أمر التصنيع">
           <fieldset disabled={saving || isClosed} className="execution-fieldset">
-            <div className="execution-sections">
+            <div className="execution-sections grid">
               <FormCard title="١ · الكمية المنتَجة" subtitle="سجّل ناتج التصنيع الفعلي" icon={Factory} className="execution-card">
-                <div className="execution-fields">
+                <div className="execution-fields grid">
                   <Field label="الكمية المخططة"><div className="execution-reference-value">{formatNumber(Number(batch.plannedQuantity))}</div></Field>
                   <Field label="الكمية الفعلية" htmlFor="actualQuantity" required><NumberField id="actualQuantity" value={actualQuantity} onChange={setActualQuantity}/></Field>
                 </div>
                 <p className="execution-field-hint">الكمية الفعلية هي التي ستُضاف إلى مخزون المنتج عند الإتمام.</p>
               </FormCard>
               <FormCard title="٢ · الهالك وأسبابه" subtitle="لضبط الفاقد ومراجعة كفاءة الإنتاج" icon={Scale} className="execution-card">
-                <div className="execution-fields">
+                <div className="execution-fields grid">
                   <Field label="كمية الهالك" htmlFor="wastage"><NumberField id="wastage" value={wastage} onChange={setWastage}/></Field>
                   <Field label="سبب الهالك" htmlFor="wastageReason"><TextField bare id="wastageReason" value={wastageReason} onChange={setWastageReason} placeholder="مثال: فاقد أثناء الخلط أو التعبئة"/></Field>
                 </div>
                 <p className="execution-field-hint">إذا لم يوجد هالك، اترك الكمية صفرًا.</p>
               </FormCard>
               <FormCard title="٣ · مراجعة التكاليف" subtitle="نفس حقول العملة المستخدمة في تكلفة وتسعير الطلبية" icon={Coins} className="execution-card">
-                <div className="execution-fields">
+                <div className="execution-fields grid">
                   <Field label="إجمالي التكلفة"><MeasureField value={totalCost} onChange={setTotalCost} badge="currency" placeholder="0.00"/></Field>
                   <Field label="تكلفة الوحدة"><MeasureField value={costPerUnit} onChange={setCostPerUnit} badge="currency" placeholder="0.00"/></Field>
                 </div>
