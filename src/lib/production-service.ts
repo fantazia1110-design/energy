@@ -88,6 +88,7 @@ export interface ComputedPlan {
   formulaId: string;
   formulaVersionId: string;
   formulaName: string;
+  pieceSpec?: {size:string;unitId:string;symbol:string};
   requestedProduction?: {quantity:string; unitId:string; symbol:string};
   plannedQuantity: Dec;
   batchQuantity: Dec;
@@ -174,6 +175,8 @@ export async function computeProductionPlan(
     productId: string;
     plannedQuantity: Dec | string | number;
     quantityUnitId?: string | null;
+    pieceSize?: string | null;
+    pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
     excludedPackagingIds?: string[] | null;
@@ -237,6 +240,10 @@ export async function computeProductionPlan(
     unitMap.values().find((u) => u.type === 'piece' && u.isBase) ||
     Array.from(unitMap.values()).find((u) => u.type === 'piece');
   const pieceUnitId = pieceUnit?.id ?? null;
+  const hasPieceSpec=params.pieceSize !== undefined && params.pieceSize !== null;
+  const pieceSize=hasPieceSpec ? dec(params.pieceSize) : dec(product.packageSize);
+  const pieceUnitId=hasPieceSpec ? params.pieceUnitId : product.packageUnitId;
+  if(hasPieceSpec && (pieceSize<=0n || !pieceUnitId || !['weight','volume'].includes(unitMap.get(pieceUnitId)?.type ?? ''))) throw new ProductionError('حدد وزن/حجم القطعة ووحدتها');
   let planned = dec(params.plannedQuantity);
   if (planned <= 0n) throw new ProductionError('الكمية المخططة يجب أن تكون أكبر من صفر');
 
@@ -252,12 +259,13 @@ export async function computeProductionPlan(
     if (!formulaUnitId) throw new ProductionError('حدد وحدة دفعة التركيبة أولًا');
     requestedProduction={quantity:toFixed(planned,6),unitId:params.quantityUnitId,symbol:selectedUnit.symbol};
     batchQuantity=convertQuantity(planned,params.quantityUnitId,formulaUnitId,unitMap,product.density,{requireDensity:true});
-    if (gt(dec(product.packageSize),0) && product.packageUnitId) {
-      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,product.packageUnitId,unitMap,product.density,{requireDensity:true});
-      planned=div(inPackageUnit,dec(product.packageSize));
-    } else { planned=batchQuantity; }
+    if (gt(pieceSize,0) && pieceUnitId) {
+      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,pieceUnitId,unitMap,product.density,{requireDensity:true});
+      planned=hasPieceSpec ? (inPackageUnit/pieceSize)*dec(1) : div(inPackageUnit,pieceSize);
+      if(planned<=0n) throw new ProductionError('حجم الطلبية لا يكفي قطعة كاملة');
+    } else { throw new ProductionError('حدد وزن/حجم القطعة لحساب عدد المنتجات'); }
   } else {
-    batchQuantity = computeBatchQuantity({planned,packageSize:dec(product.packageSize),packageUnitId:product.packageUnitId,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
+    batchQuantity = computeBatchQuantity({planned,packageSize:pieceSize,packageUnitId:pieceUnitId ?? null,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
   }
   const scale = div(batchQuantity, baseBatchSize);
 
@@ -440,6 +448,7 @@ export async function computeProductionPlan(
     formulaId: formula.id,
     formulaVersionId: version.id,
     formulaName: localized(formula.name),
+    pieceSpec:hasPieceSpec && pieceUnitId ? {size:toFixed(pieceSize,6),unitId:pieceUnitId,symbol:unitMap.get(pieceUnitId)?.symbol || ''} : undefined,
     requestedProduction,
     plannedQuantity: planned,
     batchQuantity,
@@ -474,6 +483,7 @@ export async function buildBatchPlan(
   const snapshot = (batch.formulaSnapshot ?? null) as {
     excludedPackagingIds?: unknown;
     reservedPackagingIds?: unknown;
+    pieceSpec?: ComputedPlan['pieceSpec'];
   } | null;
   const excludedPackagingIds = Array.isArray(snapshot?.excludedPackagingIds)
     ? (snapshot.excludedPackagingIds as unknown[]).map((v) => String(v)).filter(Boolean)
@@ -485,6 +495,8 @@ export async function buildBatchPlan(
   const plan = await computeProductionPlan(tx, {
     productId: batch.productId,
     plannedQuantity: overrideQuantity ?? batch.plannedQuantity,
+    pieceSize:snapshot?.pieceSpec?.size,
+    pieceUnitId:snapshot?.pieceSpec?.unitId,
     formulaVersionId: batch.formulaVersionId,
     excludedPackagingIds,
     reservedPackagingIds,
@@ -500,6 +512,8 @@ export async function previewBatchPlan(
     productId: string;
     plannedQuantity: Dec | string | number;
     quantityUnitId?: string | null;
+    pieceSize?: string | null;
+    pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
@@ -511,6 +525,7 @@ export async function previewBatchPlan(
 
 export function serializePlan(plan: ComputedPlan) {
   return {
+    pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
@@ -559,6 +574,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     productId: plan.productId,
     productName: plan.productName,
     productImage: plan.productImage,
+    pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
@@ -692,6 +708,8 @@ export interface CreateBatchParams {
   productId: string;
   plannedQuantity: Dec | string | number;
   quantityUnitId?: string | null;
+  pieceSize?: string | null;
+  pieceUnitId?: string | null;
   operatingCosts?: Partial<OperatingCosts>;
   formulaVersionId?: string | null;
   /** أصناف التعبئة المستثناة من هذه الدفعة — يحذفها المستخدم من الخطة */
@@ -722,6 +740,8 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
     productId: params.productId,
     plannedQuantity: planned,
     quantityUnitId:params.quantityUnitId,
+    pieceSize:params.pieceSize,
+    pieceUnitId:params.pieceUnitId,
     formulaVersionId: params.formulaVersionId ?? null,
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
@@ -803,7 +823,7 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
   const packagingShortages = plan.shortages.filter(line => line.kind === 'packaging');
   const acknowledged = packagingDeclaration?.confirmed === true && packagingDeclaration.note.trim().length >= 5;
   if (packagingDeclaration?.confirmed && !acknowledged) throw new ProductionError('اكتب سبب الإقرار بتوفر العبوات (خمسة أحرف على الأقل)');
-  const blockingShortages = plan.shortages.filter(line => line.kind !== 'packaging' || !acknowledged);
+  const blockingShortages = plan.shortages;
   if (blockingShortages.length > 0) {
     throw new ProductionError('لا يمكن بدء التصنيع — توجد نواقص في المخزون', {
       shortages: blockingShortages.map((s) => ({
@@ -905,7 +925,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     });
   }
 
-  const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity ?? batch.plannedQuantity);
+  const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity);
   if (actualQuantity <= 0n) throw new ProductionError('الكمية الفعلية يجب أن تكون أكبر من صفر');
 
   // نحرّر أي حجوزات سابقة أولاً حتى لا تُحسب مرتين، ثم نستهلك الكمية الفعلية مرة واحدة.

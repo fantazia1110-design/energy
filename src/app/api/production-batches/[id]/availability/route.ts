@@ -20,8 +20,8 @@ export async function GET(
       request.nextUrl.searchParams.get('quantityUnitId') ? (async()=>{
         const [batch]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).limit(1);
         if(!batch) throw new ProductionError('أمر التصنيع غير موجود',{status:404});
-        const snap=batch.formulaSnapshot as {excludedPackagingIds?:string[];reservedPackagingIds?:string[]}|null;
-        const result=await computeProductionPlan(tx,{productId:batch.productId,plannedQuantity:override ?? batch.plannedQuantity,quantityUnitId:request.nextUrl.searchParams.get('quantityUnitId'),formulaVersionId:batch.formulaVersionId,excludedPackagingIds:snap?.excludedPackagingIds,reservedPackagingIds:snap?.reservedPackagingIds});
+        const snap=batch.formulaSnapshot as {excludedPackagingIds?:string[];reservedPackagingIds?:string[];pieceSpec?:{size:string;unitId:string}}|null;
+        const result=await computeProductionPlan(tx,{pieceSize:snap?.pieceSpec?.size,pieceUnitId:snap?.pieceSpec?.unitId,productId:batch.productId,plannedQuantity:override ?? batch.plannedQuantity,quantityUnitId:request.nextUrl.searchParams.get('quantityUnitId'),formulaVersionId:batch.formulaVersionId,excludedPackagingIds:snap?.excludedPackagingIds,reservedPackagingIds:snap?.reservedPackagingIds});
         return {...result,batchId:id,batchNumber:batch.batchNumber};
       })() : buildBatchPlan(tx, id, override ?? undefined)
     );

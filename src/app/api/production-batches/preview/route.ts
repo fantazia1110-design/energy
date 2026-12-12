@@ -33,6 +33,8 @@ export async function POST(request: NextRequest) {
         productId,
         plannedQuantity: qty,
         quantityUnitId:body.quantityUnitId || null,
+          pieceSize:body.pieceSize,
+          pieceUnitId:body.pieceUnitId,
         formulaVersionId: formulaVersionId || null,
         excludedPackagingIds: Array.isArray(excludedPackagingIds) ? excludedPackagingIds : [],
         reservedPackagingIds: Array.isArray(reservedPackagingIds) ? reservedPackagingIds : [],

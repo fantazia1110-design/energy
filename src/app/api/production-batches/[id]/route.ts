@@ -312,6 +312,8 @@ export async function PUT(
           productId: existing.productId,
           plannedQuantity: dec(plannedQty),
           quantityUnitId:body.quantityUnitId || null,
+          pieceSize:body.pieceSize,
+          pieceUnitId:body.pieceUnitId,
           formulaVersionId: body.formulaVersionId || existing.formulaVersionId,
           excludedPackagingIds: nextExcluded,
           reservedPackagingIds: nextReserved,
