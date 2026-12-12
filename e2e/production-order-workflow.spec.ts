@@ -246,6 +246,7 @@ test('unit selection and operating costs are included in edit payload without re
  await page.locator('#plannedQuantity').fill('10');
  await expect(page.getByText(/حجم الخلطة: 10/)).toBeVisible();
  await page.getByRole('tab',{name:/التسعير والربح/}).click();
+ for(const key of ['laborCost','electricityCost','waterCost','transportCost','overheadCost','otherCosts']) await page.locator(`#production-${key}`).fill('0');
  await page.locator('#production-laborCost').fill('100');
  await page.locator('#production-electricityCost').fill('50');
  const summary=page.locator('.production-cost-summary');await expect(summary).toContainText('التشغيل');
