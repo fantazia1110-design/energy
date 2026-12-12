@@ -37,7 +37,10 @@ import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import { toApiNumber } from '@/lib/display-format';
 import { parseLocalizedNumber } from '@/lib/number-format';
 import { RMP_COLORS } from '@/design/palette/screens/raw-materials';
-import { CardShell } from '@/design/primitives/Card';
+import { useSectionList } from '@/lib/use-section-list';
+import Select from '@/design/primitives/field/Select';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
+import { FormCard, CardShell } from '@/design/primitives/Card';
 
 interface PriceRow {
   price: string;
@@ -78,7 +81,10 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
   const [prices, setPrices] = useState<PriceRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [addModal, setAddModal] = useState(false);
-  const [form, setForm] = useState({ price: '', effectiveDate: '', supplierName: '', notes: '' });
+  const [form, setForm] = useState({ price: '', effectiveDate: '', supplierId: '', notes: '' });
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const { data:suppliers } = useSectionList<Record<string, unknown>>('/api/suppliers', sectionId);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,21 +92,27 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
       if (!cancelled) setLoading(true);
     });
     const load = async () => {
+      if (!id) {
+        if (!cancelled) { setMaterial(null); setLoading(false); }
+        return;
+      }
       try {
-        const res = await fetch(`/api/raw-materials/${id}`);
+        const res = await fetch(`/api/raw-materials/${encodeURIComponent(id)}`);
         const json = await res.json();
-        if (!cancelled && json?.success && json.data) {
+        if (!cancelled && res.ok && json?.success && json.data?.id) {
           const d = json.data;
           setMaterial({
-            name: d.name,
+            name: normText(d.name) || 'مادة بدون اسم',
             code: String(d.code ?? ''),
           });
           setPrices(Array.isArray(d.priceHistory) ? (d.priceHistory as unknown[]).map(toPriceRow) : []);
+          setLoadError('');
           setLoading(false);
           return;
         }
+        if (!cancelled) setLoadError(res.status === 404 ? 'المادة الخام غير موجودة' : 'تعذر تحميل سجل الأسعار. أعد المحاولة.');
       } catch {
-        /* تجاهل */
+        if (!cancelled) setLoadError('تعذر الاتصال بالخادم. أعد المحاولة.');
       }
       if (!cancelled) {
         setMaterial(null);
@@ -118,40 +130,45 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
     setForm({
       price: '',
       effectiveDate: new Date().toISOString().slice(0, 10),
-      supplierName: '',
+      supplierId: '',
       notes: '',
     });
     setAddModal(true);
   };
 
   const savePrice = async () => {
-    if (!form.price || parseLocalizedNumber(form.price) <= 0) {
+    if (saving || !material || !id) return;
+    const price = parseLocalizedNumber(form.price);
+    if (!Number.isFinite(price) || price <= 0) {
       toast.warning('سعر غير صحيح', 'الرجاء إدخال سعر صحيح أكبر من صفر.');
       return;
     }
-    const row: PriceRow = {
-      price: toApiNumber(form.price, 4),
-      effectiveDate: form.effectiveDate,
-      supplierName: form.supplierName,
-      notes: form.notes,
-    };
-    setPrices((prev) => [row, ...prev]);
-    setAddModal(false);
-    toast.success('تم حفظ السعر', `السعر الجديد: $<MoneyAmount plain value={form.price} /> — أُضيف لسجل الأسعار.`);
+    if (!form.effectiveDate || Number.isNaN(new Date(form.effectiveDate).getTime())) {
+      toast.warning('تاريخ غير صحيح', 'اختر تاريخ سريان صحيحًا.');
+      return;
+    }
+    setSaving(true);
     try {
-      await fetch(`/api/raw-materials/${id}/prices`, {
+      const response = await fetch(`/api/raw-materials/${encodeURIComponent(id)}/prices`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           price: toApiNumber(form.price, 4),
-          effectiveDate: form.effectiveDate ? new Date(form.effectiveDate) : new Date(),
-          supplierId: null,
+          effectiveDate: new Date(form.effectiveDate).toISOString(),
+          supplierId: form.supplierId || null,
           notes: form.notes,
         }),
       });
-    } catch {
-      /* تجاهل */
-    }
+      const json = await response.json();
+      if (!response.ok || !json.success || !json.data) throw new Error(json.error || 'تعذر حفظ السعر');
+      const supplier = suppliers.find(item => item.id === form.supplierId);
+      const row = toPriceRow({ ...json.data, supplierName: supplier ? normText(supplier.name) : '' });
+      setPrices(prev => [row, ...prev].sort((a,b) => new Date(b.effectiveDate).getTime() - new Date(a.effectiveDate).getTime()));
+      setAddModal(false);
+      toast.success('تم حفظ السعر', `السعر الجديد: ${formatNumber(price)} ج.م — أُضيف لسجل الأسعار.`);
+    } catch (error) {
+      toast.error('لم يتم حفظ السعر', error instanceof Error ? error.message : 'تعذر الاتصال بالخادم. حاول مرة أخرى.');
+    } finally { setSaving(false); }
   };
 
   if (loading) {
@@ -168,7 +185,7 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
         <CardShell>
           <div className="card-body text-center py-16">
             <XCircle size={48} className="mx-auto mb-4 rmp-auto-1"   />
-            <h2 className="text-xl font-extrabold mb-2">المادة الخام غير موجودة</h2>
+            <h2 className="text-xl font-extrabold mb-2">{loadError || 'اختر مادة خام لعرض سجل أسعارها'}</h2>
             <ButtonLink variant="back" href={listHref} className="mt-4">
               <ArrowRight size={18} />
               العودة للقائمة
@@ -182,8 +199,9 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <StandardTemplate
-        title={`سجل أسعار: ${getLocalizedName(material.name as { ar: string; en?: string })}`}
-        subtitle={`كود: ${material.code}`}
+        title={`سجل أسعار: ${normText(material.name)}`}
+        icon={<History />}
+        subtitle={`كود: ${material.code || 'غير مسجل'}`}
         actions={
           <>
             <ButtonLink variant="back" href={listHref} >
@@ -202,15 +220,7 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
         }
       />
 
-      {/* جدول سجل الأسعار */}
-      <CardShell>
-        <div className="card-header">
-          <h3 className="card-title">
-            <History size={18} />
-            سجل الأسعار
-          </h3>
-        </div>
-        <div className="card-body">
+      <FormCard title="سجل الأسعار" subtitle="تاريخ تغيّر سعر الوحدة والمورد" icon={History}>
           {prices.length ? (
             <div className="flex flex-col gap-3">
               {prices.map((p, i) => {
@@ -273,25 +283,28 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
               })}
             </div>
           ) : (
-            <p className="text-sm text-[var(--text-muted)] font-bold">
-              لا يوجد سجل أسعار لهذه المادة. استخدم «إضافة سعر» لبدء السجل.
-            </p>
+            <EmptyState icon={<History />} title="لا يوجد سجل أسعار لهذه المادة بعد"
+              description="أضف أول سعر لتسجيل تاريخ السريان والمورد. السعر الحالي لا يعني وجود سجل سابق."
+              action={<Button bare variant="primary" onClick={openAdd}><Plus size={18} />إضافة أول سعر</Button>}
+            />
           )}
-        </div>
-      </CardShell>
+      </FormCard>
 
       {/* مودال إضافة سعر */}
       <Modal
         isOpen={addModal}
-        onClose={() => setAddModal(false)}
+        onClose={() => { if (!saving) setAddModal(false); }}
         title="إضافة سعر جديد"
   subtitle="السعر والمورد وتاريخ السريان"
         icon={Tag}
+        headerVariant="card"
+        accent={{main:MODULE_COLORS['raw-materials'].main,light:MODULE_COLORS['raw-materials'].light}}
         className="form-tinted"
         footer={
           <>
             <HeaderActionButton
-              label="حفظ السعر"
+              label={saving ? 'جاري الحفظ...' : 'حفظ السعر'}
+              disabled={saving}
               icon={<Check size={20} />}
               color={MODULE_COLORS['raw-materials'].main}
               colorLight={MODULE_COLORS['raw-materials'].light}
@@ -300,6 +313,7 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
             />
             <HeaderActionButton
               label="إلغاء"
+              disabled={saving}
               icon={<X size={20} />}
               color={RMP_COLORS.red600}
               colorLight={RMP_COLORS.red100}
@@ -327,11 +341,9 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
             />
           </Field>
           <Field label={<><FieldIcon><Building2 size={15} /></FieldIcon>المورد</>}>
-            <TextField
-              bare
-              placeholder="اسم المورد (اختياري)"
-              value={form.supplierName}
-              onChange={(v) => setForm({ ...form, supplierName: v })}
+            <Select value={form.supplierId} onChange={value => setForm({...form,supplierId:value})}
+              placeholder="اختر المورد (اختياري)"
+              options={[{value:'',label:'بدون مورد'},...suppliers.map(item => ({value:String(item.id),label:normText(item.name) || 'مورد بدون اسم'}))]}
             />
           </Field>
           <Field label={<><FieldIcon><FileText size={15} /></FieldIcon>ملاحظات</>}>
