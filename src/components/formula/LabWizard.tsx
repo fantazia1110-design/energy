@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { RMStatusPill } from '@/design/primitives/Badge';
+import { RequirementBadge, RMStatusPill } from '@/design/primitives/Badge';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { FormCard as FormCard } from '@/design/primitives/Card';
 import { Button } from '@/design/primitives/Button';
@@ -218,7 +218,6 @@ export function LabStepShell({
         ? 'open'
         : 'locked';
   const visibleRequirements = unlocked ? requirements : lockedRequirements;
-  const pendingLockedRequirements = lockedRequirements.filter((requirement) => !requirement.met);
   const statusLabel = done ? 'مكتملة' : current ? 'الخطوة الحالية' : unlocked ? 'متاحة' : 'مقفولة';
   const badgeStatus = done ? 'done' : status;
   const StepIcon = meta.icon;
@@ -259,59 +258,40 @@ export function LabStepShell({
       </p>
       <ul>
         {visibleRequirements.map((requirement) => (
-          <li key={requirement.label} className={requirement.met ? 'is-met' : 'is-missing'}>
-            <span>{requirement.met ? <Check size={15} strokeWidth={3} /> : <X size={15} strokeWidth={3} />}</span>
-            {requirement.label}
+          <li key={requirement.label} className={`lab-requirement-item ${requirement.met ? 'is-met' : 'is-missing'}`}>
+            <RequirementBadge met={requirement.met} label={requirement.label} tone={requirement.met ? LW_COLORS.green600 : LW_COLORS.red600} />
           </li>
         ))}
       </ul>
     </div>
   );
   const content = typeof children === 'function' ? children({ actions, guide }) : children;
+  const completedRequirements = lockedRequirements.filter((item) => item.met).length;
   const lockedBlock = (
-    <div
-      className="lab-step-locked"
-      data-step={meta.id}
-      role="group"
-      tabIndex={0}
-      aria-label={`${meta.title} — الخطوة ${meta.id}، مقفولة مؤقتًا.${pendingLockedRequirements.length > 0 ? ` تفتح بعد: ${pendingLockedRequirements.map((requirement) => requirement.label).join('، ')}.` : ''}`}
-    >
-      <span className="lab-step-locked-orb" aria-hidden="true">
-        <span className="lab-step-locked-orb-glow" />
-        <span className="lab-step-locked-orb-tilt">
-          <span className="lab-step-locked-orb-inner">
-            <StepIcon size={34} strokeWidth={2.2} />
-          </span>
-        </span>
-        <span className="lab-step-locked-orb-lock">
-          <LockKeyhole size={14} strokeWidth={2.8} />
-        </span>
-      </span>
-      <span className="lab-step-locked-tag">
-        <span className="lab-step-locked-tag-label">الخطوة</span>
-        <span className="lab-step-locked-tag-num">{meta.id}</span>
-        <span className="lab-step-locked-tag-sep" aria-hidden="true" />
-        <LockKeyhole size={12} strokeWidth={2.8} aria-hidden="true" />
-        مقفولة مؤقتًا
-      </span>
-      <strong>{meta.title}</strong>
-      <p className="lab-step-locked-desc">{meta.lockedDescription ?? meta.short}</p>
+    <div className="lab-readiness" role="group" aria-label={`متطلبات ${meta.title}`}>
+      <div className="lab-readiness-heading">
+        <span className="lab-readiness-icon" aria-hidden="true"><StepIcon size={24} /></span>
+        <div className="lab-readiness-title">
+          <span className="lab-readiness-eyebrow">الخطوة {meta.id} · في انتظار اكتمال المتطلبات</span>
+          <strong>{meta.title}</strong>
+          <p>{meta.lockedDescription ?? meta.short}</p>
+        </div>
+      </div>
       {lockedRequirements.length > 0 && (
-        <div className="lab-step-locked-gate">
-          <span className="lab-step-locked-gate-label">هتفتح تلقائيًا بعد</span>
+        <div className="lab-readiness-body">
+          <div className="lab-readiness-summary">
+            <span><LockKeyhole size={15} aria-hidden="true" /> تفتح تلقائيًا عند اكتمال الشروط</span>
+            <span className="lab-step-gate-count">مكتمل {completedRequirements} من {lockedRequirements.length}</span>
+          </div>
+          <progress className="lab-readiness-progress" value={completedRequirements} max={lockedRequirements.length} aria-label="اكتمال شروط فتح الخطوة" />
           <ul className="lab-step-locked-gate-list" aria-label="شروط فتح الخطوة وحالتها">
             {lockedRequirements.map((requirement, index) => (
-              <li
-                key={`${requirement.label}-${index}`}
-                className={requirement.met ? 'is-met' : 'is-missing'}
-              >
-                {requirement.met
-                  ? <Check size={12} strokeWidth={3} aria-hidden="true" />
-                  : <X size={12} strokeWidth={3} aria-hidden="true" />}
-                {requirement.label}
+              <li key={`${requirement.label}-${index}`} className={`lab-requirement-item ${requirement.met ? 'is-met' : 'is-missing'}`}>
+                <RequirementBadge met={requirement.met} label={requirement.label} tone={requirement.met ? LW_COLORS.green600 : LW_COLORS.red600} />
               </li>
             ))}
           </ul>
+          <p className="lab-readiness-legend"><span>✓ مكتمل</span><span>× يحتاج استكمال</span></p>
         </div>
       )}
     </div>

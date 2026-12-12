@@ -87,6 +87,11 @@ const TONE_COLORS: Record<ActionTone, string> = {
   neutral: 'var(--btn-neutral, var(--p-475569))',
 };
 
+/** Explicit amber actions share the reference header treatment everywhere. */
+function isAmberAction(color: string): boolean {
+  return [P['d97706'], P['b45309'], P['f59e0b'], 'var(--ds-flat-amber)', 'var(--ds-flat-amber-action)'].includes(color);
+}
+
 /** التنفيذ الوحيد لكل أزرار العائلة — الفروع لا تُكرَّر في ملفات أخرى. */
 function ButtonPrimitive({
   mode,
@@ -141,7 +146,7 @@ function ButtonPrimitive({
         onClick={onClick}
         disabled={disabled}
         className={cls}
-        style={{ background: actionColor, ['--btn-c' as string]: actionColor } as React.CSSProperties}
+        style={{ background: actionColor, ['--ui-action-tone' as string]: actionColor, ['--btn-c' as string]: actionColor } as React.CSSProperties}
       >
         {children}
       </button>
@@ -173,12 +178,14 @@ function ButtonPrimitive({
         opacity: disabled ? 0.55 : 1,
         position: 'relative',
         ['--hdr-accent' as string]: accent,
+        ['--ui-action-tone' as string]: accent,
         /* لون التأثير = لون الزر نفسه: ظل/هافر/تركيز أحمر لزر الخطر،
            ولا يورث لون القسم (كان زر إلغاء أحمر بظل أزرق). */
         ['--btn-c' as string]: accent,
         ['--btn-own' as string]: accent,
       } as React.CSSProperties;
       const compactProps = {
+        'data-amber-action': !isDanger && isAmberAction(color) ? 'true' : undefined,
         className: [
           'hdr-action-btn', 'hdr-action-btn--compact',
           isDanger ? 'hdr-action-btn--danger' : '',
@@ -215,6 +222,7 @@ function ButtonPrimitive({
     );
 
     const commonProps = {
+      'data-amber-action': isAmberAction(color) ? 'true' : undefined,
       className: 'hdr-action-btn hdr-action-btn--solid group relative flex items-center gap-2 p-2 dsr-control overflow-hidden animate-slide-up shrink-0',
       style: {
         animationDelay: `${0.1 + index * 0.1}s`,
@@ -225,6 +233,7 @@ function ButtonPrimitive({
         opacity: disabled ? 0.55 : 1,
         color: P['ffffff'],
         ['--hdr-accent' as string]: color,
+        ['--ui-action-tone' as string]: color,
         /* نفس القاعدة لأزرار الترويسة الملوّنة: التأثير من لون الزر،
            فزر الإلغاء الأحمر في أذيال النوافذ ياخد ظل وهافر أحمر. */
         ['--btn-c' as string]: color,

@@ -33,6 +33,24 @@ import '../design/styles/12-phone.css';
 import '../design/styles/13-control-system.css';
 /* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
 import '../design/styles/14-section-console.css';
+import '../design/styles/15-responsive-tables.css';
+import '../design/styles/16-unified-badges.css';
+import '../design/styles/17-mobile-workspace.css';
+import '../design/styles/18-point-of-sale.css';
+import '../design/styles/19-form-layout.css';
+import '../design/styles/20-formula-picker.css';
+import '../design/styles/21-typography.css';
+import '../design/styles/22-amber-actions.css';
+import '../design/styles/23-search-controls.css';
+import '../design/styles/24-unified-surfaces.css';
+import '../design/styles/25-table-balance.css';
+import '../design/styles/26-table-measures.css';
+import '../design/styles/27-professional-tabs.css';
+import '../design/styles/28-icon-depth.css';
+import '../design/styles/29-standard-tabs.css';
+import '../design/styles/30-lab-requirements.css';
+import '../design/styles/31-lab-readiness.css';
+import '../design/styles/32-standard-headers.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

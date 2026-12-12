@@ -1,6 +1,8 @@
 'use client';
 
-import { Beaker, Factory, FlaskConical, LayoutDashboard, ShoppingCart } from 'lucide-react';
+import { Home } from 'lucide-react';
+import { SECTION_NAV_ITEMS } from '@/config/navigation';
+import { MODULE_COLORS } from '@/config/sections';
 import React from 'react';
 
 export interface BottomNavItem {
@@ -8,20 +10,25 @@ export interface BottomNavItem {
   href: string;
   icon: React.ReactNode;
   match: string;
+  color?: string;
 }
 
-/**
- * مصدر واحد لقائمة التنقل السفلي (المسارات/الأيقونات/التسميات).
- * المسارات تُبنى من basePath القسم تمامًا كما كانت تُبنى داخل BottomNav.
- */
+/** اختصارات التشغيل بنفس مسارات وأيقونات القائمة الجانبية. */
 export function buildBottomNavItems(base: string): BottomNavItem[] {
-  const homeHref = '/';
+  const shortcuts = [
+    { key: 'formulas', label: 'التركيبات' },
+    { key: 'inventory', label: 'المخزون' },
+    { key: 'pos', label: 'الكاشير' },
+  ];
   return [
-    { label: 'الرئيسية', href: homeHref, icon: <LayoutDashboard size={22} />, match: homeHref },
-    { label: 'المواد الخام', href: `${base}/raw-materials`, icon: <FlaskConical size={22} />, match: `${base}/raw-materials` },
-    { label: 'التركيبات', href: `${base}/formulas`, icon: <Beaker size={22} />, match: `${base}/formulas` },
-    { label: 'التصنيع', href: `${base}/production`, icon: <Factory size={22} />, match: `${base}/production` },
-    { label: 'المبيعات', href: `${base}/sales`, icon: <ShoppingCart size={22} />, match: `${base}/sales` },
+    { label: 'الرئيسية', href: '/', icon: <Home size={22} />, match: '/' },
+    ...shortcuts.flatMap(({ key, label }) => {
+      const item = SECTION_NAV_ITEMS.find((entry) => entry.key === key);
+      if (!item) return [];
+      const Icon = item.icon;
+      const href = `${base}${item.path}`;
+      return [{ label, href, match: href, icon: <Icon size={22} />, color: MODULE_COLORS[item.module]?.main }];
+    }),
   ];
 }
 

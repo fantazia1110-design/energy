@@ -1,0 +1,78 @@
+/* One search contract across headers, tables, pickers, POS and select menus.
+ * Never position icons over text; keep section color on the border/focus only. */
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --search-accent: var(--sc, var(--ds-theme-primary));
+  display: flex !important;
+  align-items: center !important;
+  flex-direction: row !important;
+  gap: .65rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 46px !important;
+  height: auto !important;
+  padding: .1rem .8rem !important;
+  box-sizing: border-box !important;
+  background: var(--ds-theme-surface) !important;
+  border: 1px solid color-mix(in srgb,var(--search-accent) 35%,var(--ds-theme-surface)) !important;
+  border-radius: var(--ds-radius, .75rem) !important;
+  box-shadow: none !important;
+  color: var(--ds-ink-muted) !important;
+  overflow: visible !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  color: var(--ds-ink-muted) !important;
+  pointer-events: none !important;
+}
+html body :is(input[data-search-control='true'],input[type='search'],.select-search-input):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  background: var(--ds-theme-surface) !important;
+  color: var(--ds-ink-strong) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: inherit !important;
+  font-size: max(1rem, 16px) !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  text-align: start !important;
+  text-indent: 0 !important;
+  padding: .6rem .8rem !important;
+  border: 1px solid color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 35%,var(--ds-theme-surface)) !important;
+  border-radius: var(--ds-radius,.75rem) !important;
+  box-shadow: none !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: .5rem 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body :is(input[data-search-control='true'],input[type='search'],.select-search-input)::placeholder {
+  color: var(--ds-ink-muted) !important;
+  -webkit-text-fill-color: var(--ds-ink-muted) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])):focus-within:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  border-color: var(--sc,var(--ds-theme-primary)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 18%,transparent) !important;
+}
+html body :is(input[data-search-control='true'],input[type='search']):focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  outline: 2px solid var(--sc,var(--ds-theme-primary)) !important;
+  outline-offset: 2px !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > input:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  outline: none !important;
+}

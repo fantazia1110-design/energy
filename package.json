@@ -15,6 +15,7 @@
     "dev": "node scripts/dev-run.mjs",
     "dev:next": "next dev --turbopack",
     "dev:next:webpack": "next dev --webpack",
+    "dev:preview": "node scripts/preview-server.mjs",
     "dev:auto": "node scripts/dev-watch.mjs",
     "db:start": "node scripts/dev-db.cjs start",
     "db:stop": "node scripts/dev-db.cjs stop",
@@ -113,7 +114,9 @@
     "export:prepare": "node scripts/static-export-prepare.mjs",
     "pricing:unit-weight": "node scripts/tests/pricing-unit-weight.mjs",
     "pricing:unit-pcs": "node scripts/tests/pricing-unit-pcs.mjs",
-    "pricing:material-units": "node scripts/tests/pricing-material-units.mjs"
+    "pricing:material-units": "node scripts/tests/pricing-material-units.mjs",
+    "build:preview": "node scripts/build-preview.mjs",
+    "start:preview": "node scripts/preview-server.mjs --stable"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

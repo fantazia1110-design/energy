@@ -1,0 +1,43 @@
+/* RequirementBadge owns the color and skin. Its semantic list item must not
+ * create a second red/green pill around the already glossy badge. */
+html body [data-section='formula-lab'] li.lab-requirement-item:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+  list-style: none !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+html body li.lab-requirement-item::before,
+html body li.lab-requirement-item::after { content: none !important; display: none !important; }
+html body li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  min-height: 30px !important;
+  padding: .3rem .65rem !important;
+  font-size: max(.8rem,12px) !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+html body [data-section='formula-lab'] :is(.lab-step-guide-body ul,.lab-step-locked-gate-list):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: .5rem !important;
+  padding: 0 !important;
+  list-style: none !important;
+}

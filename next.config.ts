@@ -11,6 +11,8 @@ const DIST_DIR = process.env.NEXT_DIST_DIR || '.next';
 
 const baseConfig: NextConfig = {
   distDir: DIST_DIR,
+  ...(process.env.BRAVO_STABLE_BUILD === '1' ? { typescript: { tsconfigPath: 'tsconfig.preview.json' } } : {}),
+  ...(process.env.BRAVO_PREVIEW_RUNTIME === '1' ? { onDemandEntries: { maxInactiveAge: 30_000, pagesBufferLength: 2 } } : {}),
   /** يفضح بادئة البناء للمتصفح — كل مسار صورة محلي ياخدها من مكان واحد */
   env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
   /**
@@ -25,7 +27,7 @@ const baseConfig: NextConfig = {
    * وبدون هذا السطر بيتحسب جزء كبير منها في كل صفحة. التحويل بيخلّي الاستيراد
    * يجيب الأيقونة المستخدمة بس ⇒ تنقّل أسرع بين الصفحات.
    */
-  experimental: { optimizePackageImports: ['lucide-react'] },
+  experimental: { optimizePackageImports: ['lucide-react'], ...(process.env.BRAVO_STABLE_BUILD === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}) },
   outputFileTracingExcludes: {
     '*': ['image-search/**', '.reorder-backup-v2/**', '**/*.zip', 'desktop-resources/**'],
   },
@@ -40,17 +42,22 @@ const baseConfig: NextConfig = {
    *    ????? ??????? ?? ???????? ??????. ??????? ??????? ?? Next ?? ???????.
    */
   webpack: (config, { dev }) => {
-    if (dev) {
-      // حل مشكلة الـ file watcher على ويندوز مع المسارات العربية:
-      // Turbopack watcher بيكسر في مليون حالة، وwebpack بالـ poll
-      // بيراقب بشكل موثوق → التعديل يظهر فوري من غير إعادة تشغيل.
+    if (dev && (process.platform === 'win32' || process.env.BRAVO_PREVIEW_RUNTIME === '1')) {
+      // Sandboxed mounts can miss native filesystem events. Poll source files
+      // in preview as well as Windows so CSS and React Fast Refresh stay live.
       config.watchOptions = {
         ...(config.watchOptions || {}),
-        poll: 300,
+        poll: 500,
+        aggregateTimeout: 150,
         ignored: [
           '**/node_modules/**',
           '**/.next/**',
           '**/.agents/**',
+          '**/.cache/**',
+          '**/.git/**',
+          '**/docs/**',
+          '**/test-results/**',
+          '**/playwright-report/**',
           '**/*.log',
           '**/*.log.**',
         ],
@@ -108,6 +115,7 @@ const nextConfig: NextConfig = isStaticExport
   ? {
       output: "export",
       distDir: DIST_DIR,
+      ...(process.env.BRAVO_STABLE_BUILD === '1' ? { typescript: { tsconfigPath: 'tsconfig.preview.json' } } : {}),
       images: { unoptimized: true },
       env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
       basePath: process.env.BASE_PATH || "",

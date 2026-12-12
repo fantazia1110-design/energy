@@ -1,11 +1,10 @@
 'use client';
 
-import { useCurrencyStyle } from '@/lib/currency-style';
 import React from 'react';
-import { Droplets, Hash, Percent, Ruler, Weight } from 'lucide-react';
+import { Check, X, Droplets, Hash, Percent, Ruler, Weight } from 'lucide-react';
 import { getProgramCurrencyCode, refresh as refreshCurrencies, DEFAULT_CURRENCY_SYMBOL } from '@/lib/currencies';
 import { currencySymbol } from '@/lib/display-format';
-import { useBadgeTone, badgeGradient } from '@/design/primitives/badgeTone';
+import { useBadgeTone } from '@/design/primitives/badgeTone';
 import { CONTROL_EVENT, readPolicy } from '@/design/system/control/policy';
 
 /**
@@ -51,12 +50,13 @@ export function RMStatusPill({
 }) {
   return (
     <span
-      className="rm-status-pill"
+      className="bravo-badge rm-status-pill"
+      data-badge-kind="status"
       style={{
         ['--pill-bg' as string]: bg,
+        ['--badge-tone' as string]: bg,
         ['--pill-border' as string]: border,
         whiteSpace: 'normal',
-        overflow: 'visible',
         overflowWrap: 'anywhere',
         wordBreak: 'break-word',
         
@@ -67,6 +67,17 @@ export function RMStatusPill({
     </span>
   );
 }
+/** Checklist conditions use the same central skin as every program badge. */
+export function RequirementBadge({ met, label, tone }: { met: boolean; label: string; tone?: string }) {
+  const resolvedTone = tone ?? (met ? 'var(--success)' : 'var(--ds-flat-amber-action)');
+  return (
+    <RMStatusPill bg={resolvedTone} border={resolvedTone}>
+      {met ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <X size={14} strokeWidth={3} aria-hidden="true" />}
+      <span>{label}</span>
+    </RMStatusPill>
+  );
+}
+
 /* ألوان الحالات تُقرأ من المصادر المركزية (tokens.css) فقط — لا قيم محلية. */
 const TONES = {
   neutral: { bg: 'var(--ds-theme-badge-neutral-bg)', border: 'var(--ds-theme-badge-neutral-border)' },
@@ -253,17 +264,14 @@ export function CurrencyBadge({
   size = 'md',
   className,
   accent,
-  variant,
 }: {
   symbol?: string;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
   accent?: string;
-  /** 'text' = رمز العملة كنص صغير بجانب الرقم بدل الشارة الملونة */
+  /** توافق مع الاستدعاءات القديمة؛ عرض العملات موحّد الآن كشارة لامعة. */
   variant?: 'badge' | 'text';
 }) {
-  const globalStyle = useCurrencyStyle();
-  const style = variant ?? globalStyle; /* variant صريح يتفوق على الإعداد المركزي */
   const autoSymbol = useCurrencySymbol(symbol || currencySymbol());
   const badgeLang = React.useSyncExternalStore(subscribeBadgeLang, getBadgeLang, () => 'auto');
   const showCode = badgeLang === 'en' || badgeLang === 'fr';
@@ -274,11 +282,12 @@ export function CurrencyBadge({
   return (
     <span
       ref={ref}
-      className={`currency-badge currency-badge-${size}${style === 'text' ? ' currency-badge--text' : ''}${className ? ` ${className}` : ''}`}
+      className={`bravo-badge currency-badge currency-badge-${size}${className ? ` ${className}` : ''}`}
+      data-badge-kind="currency"
       style={
         {
           ...(accent ? { ['--sc' as string]: accent } : null),
-          ...(style === 'text' ? null : { background: badgeGradient(tone) }),
+          ['--badge-tone' as string]: tone,
         } as React.CSSProperties
       }
     >
@@ -360,16 +369,17 @@ export function UnitBadge({
   return (
     <span
       ref={ref}
-      className={`unit-badge ${sizeCls} ${className || ''}`}
+      className={`bravo-badge unit-badge ${sizeCls} ${className || ''}`}
+      data-badge-kind="unit"
       style={{
         ...(accent ? { ['--sc' as string]: accent } : null),
-        background: badgeGradient(tone),
+        ['--badge-tone' as string]: tone,
         maxWidth: '100%',
       }}
     >
       <span className="unit-badge-content" style={{ gap }}>
         <span style={{ display: 'inline-flex', flexShrink: 0 }}>{icon}</span>
-        <span dir="ltr">{txt}{symbol || '—'}</span>
+        <span dir="auto">{txt}{symbol || '—'}</span>
       </span>
     </span>
   );

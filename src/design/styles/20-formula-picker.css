@@ -1,0 +1,49 @@
+/* Formula importer: one scrolling modal body, readable cards, no nested rails.
+ * Badges/buttons retain their program primitives; only layout lives here. */
+html body .modal.formula-ready-picker:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  width: min(860px,calc(100vw - 2rem)) !important;
+  max-width:calc(100vw - 2rem) !important;
+  max-height:90dvh !important;
+  overflow:hidden !important;
+}
+html body .formula-ready-picker .modal-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex-shrink:0 !important; padding:1rem !important; gap:0.65rem !important; }
+html body .formula-ready-picker .modal-body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { min-height:0 !important; overflow-x:hidden !important; overflow-y:auto !important; padding:1rem !important; }
+.frp-workspace { display:grid; gap:1rem; min-width:0; }
+.frp-search { display:flex; align-items:center; gap:0.65rem; padding:0.25rem 0.75rem; min-height:50px; border:1px solid var(--ds-flat-amber); border-radius:0.8rem; background:var(--ds-surface-solid); color:var(--ds-color-amber-ink); }
+.frp-search > svg { flex:0 0 20px; }
+html body .formula-ready-picker .frp-search input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex:1 1 0 !important; width:100% !important; min-width:0 !important; height:44px !important; border:0 !important; background:transparent !important; padding:0.4rem !important; color:var(--text-primary) !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; font-size:16px !important; box-shadow:none !important; }
+.frp-search input::placeholder { color:var(--text-muted); opacity:1; }
+.frp-search:focus-within { outline:2px solid var(--ds-flat-amber); outline-offset:2px; }
+.frp-list { display:grid; gap:1rem; min-width:0; }
+.frp-card { min-width:0; border:1px solid var(--border); border-inline-start:3px solid var(--ds-flat-amber); border-radius:1rem; background:var(--ds-surface-solid); padding:1rem; box-shadow:var(--shadow-sm); }
+.frp-card-head { display:flex; align-items:center; gap:0.75rem; min-width:0; }
+.frp-image { display:grid; place-items:center; width:52px; height:52px; flex:0 0 52px; border:1px solid var(--border); border-radius:0.8rem; background:var(--c-amber-50); font-size:1.8rem; overflow:hidden; }
+.frp-image img { width:100%; height:100%; object-fit:contain; }
+.frp-identity { min-width:0; flex:1; }
+.frp-identity h3 { margin:0 0 0.5rem; color:var(--text-primary); font-size:1rem; line-height:1.6; font-weight:800; overflow-wrap:break-word; word-break:normal; }
+.frp-badges { display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem; }
+.frp-details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.6rem; margin:1rem 0; }
+.frp-details > div { display:flex; flex-direction:column; justify-content:center; gap:0.4rem; min-width:0; padding:0.75rem 0.5rem; border:1px solid var(--border); border-radius:0.7rem; background:var(--c-amber-50); text-align:center; }
+.frp-details dt { color:var(--text-muted); font-size:0.8rem; font-weight:700; line-height:1.5; }
+.frp-details dd { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.3rem; min-width:0; margin:0; color:var(--text-primary); font-size:0.9rem; font-weight:800; line-height:1.6; overflow-wrap:break-word; }
+.frp-code { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.frp-card-footer { display:flex; justify-content:flex-end; padding-top:0.75rem; border-top:1px solid var(--border); }
+.frp-empty { padding:2rem 1rem; text-align:center; color:var(--text-muted); }
+html body .formula-ready-picker .modal-close svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { color:var(--ds-flat-amber-action) !important; stroke:currentColor !important; }
+@media (max-width:767px) {
+  html body .modal.formula-ready-picker:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { width:100% !important; max-width:100% !important; max-height:92dvh !important; }
+  .frp-card { padding:0.75rem; }
+  .frp-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .frp-card-footer > button { width:100%; justify-content:center; }
+}
+html body .formula-ready-picker .frp-search input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::placeholder {
+  color:var(--text-muted) !important; -webkit-text-fill-color:var(--text-muted) !important; opacity:1 !important; text-shadow:none !important;
+}
+.frp-image > svg { color:var(--ds-flat-amber-action); }
+html body .formula-ready-picker .modal-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display:grid !important; place-items:center !important; width:36px !important; height:36px !important; min-width:36px !important; padding:6px !important; background:var(--ds-flat-amber-action) !important; color:var(--ds-color-white) !important;
+}
+html body .formula-ready-picker .modal-close svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .formula-ready-picker .modal-close svg path:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  display:block !important; opacity:1 !important; visibility:visible !important; color:var(--ds-color-white) !important; stroke:var(--ds-color-white) !important; fill:none !important; padding:0 !important; background:none !important;
+}

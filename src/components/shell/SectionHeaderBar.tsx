@@ -103,12 +103,12 @@ export default function SectionHeaderBar({
   filtersOpen,
   onToggleFilters,
   selectAction,
-  hideSelect = false,
+  hideSelect = true,
   selectLabel = 'تحديد',
   selectionActive = false,
   onToggleSelect,
   importExport,
-  hideImportExport = false,
+  hideImportExport = true,
   importExportLabel,
   importLabel,
   exportLabel,
@@ -129,17 +129,18 @@ export default function SectionHeaderBar({
   return (
     <div
       className="page-header"
+      data-header-template="standard"
       data-section-header-bar=""
       style={actionsOnNewRow ? { flexWrap: 'wrap' } : undefined}
     >
-      <div className="flex items-center gap-4">
+      <div className="page-header-identity flex items-center gap-4">
         <PageHeaderChrome
           className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm"
           sc={color}
           scLight={colorLight}
           icon={headerIcon}
         />
-        <div>
+        <div className="page-header-copy">
           <h1 className="page-title">{title}</h1>
           {subtitle && <p className="page-subtitle text-sm mt-1">{subtitle}</p>}
         </div>

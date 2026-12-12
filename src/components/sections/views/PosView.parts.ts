@@ -20,6 +20,9 @@ export interface PosProduct {
   currentQuantity: string | null;
   reservedQuantity: string | null;
   availableQuantity: string;
+  images?: string[];
+  emoji?: string | null;
+  packageSize?: string | null;
 }
 
 export interface CartItem {
@@ -208,6 +211,9 @@ export function toPosProduct(row: Record<string, unknown>): PosProduct {
     currentQuantity: current,
     reservedQuantity: reserved,
     availableQuantity: available,
+    images: Array.isArray(row.images) ? row.images.filter((image): image is string => typeof image === 'string' && image.trim().length > 0) : [],
+    emoji: typeof row.emoji === 'string' ? row.emoji : null,
+    packageSize: row.packageSize == null ? null : String(row.packageSize),
   };
 }
 

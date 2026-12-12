@@ -707,38 +707,8 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         searchPlaceholder="ابحث عن مورد بالاسم أو الكود أو جهة الاتصال..."
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
-        selectAction={
-          <BlockRenderer
-            id="list-selection-actions"
-            slot="select"
-            variant="with-select-all"
-            selectionMode={selectionMode}
-            selectedCount={selectedIds.length}
-            color={sc}
-            colorLight={scl}
-            onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
-            onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
-            onExport={handleExport}
-            selectAll={{ label: selectedIds.length === filteredSuppliers.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', icon: 'check-circle', onClick: selectAllVisible }}
-          />
-        }
-        importExport={
-          <BlockRenderer
-            id="list-selection-actions"
-            slot="importExport"
-            variant="with-select-all"
-            selectionMode={selectionMode}
-            selectedCount={selectedIds.length}
-            color={sc}
-            colorLight={scl}
-            onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
-            onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
-            onExport={handleExport}
-            selectAll={{ label: selectedIds.length === filteredSuppliers.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', icon: 'check-circle', onClick: selectAllVisible }}
-          />
-        }
+        hideSelect
+        hideImportExport
         showStats={showStats}
         stats={
           <>

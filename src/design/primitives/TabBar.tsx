@@ -25,7 +25,32 @@ export function TabBar({
   ariaLabel?: string;
 }) {
   return (
-    <div className={`form-tabs${className ? ` ${className}` : ''}`} role="tablist" aria-label={ariaLabel}>
+    <div data-tabs-template="standard" className={`form-tabs${className ? ` ${className}` : ''}`} role="tablist" aria-label={ariaLabel} onKeyDown={(event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const target = (event.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+      if (!target) return;
+      const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')).filter(item => !item.hasAttribute('disabled'));
+      const current = items.indexOf(target);
+      if (current < 0 || items.length === 0) return;
+      event.preventDefault();
+      const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+      const delta = event.key === 'ArrowLeft' ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (current + delta + items.length) % items.length;
+      items[next].focus({ preventScroll: true });
+      if (items[next].tagName === 'BUTTON') {
+        const label = items[next].getAttribute('aria-label');
+        const group = event.currentTarget.getAttribute('aria-label');
+        items[next].click();
+        // Some workspaces render the tab strip inside the newly active panel.
+        // Follow its replacement DOM so arrow navigation never drops focus.
+        requestAnimationFrame(() => {
+          const replacement = Array.from(document.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')).find(item =>
+            item.getAttribute('aria-label') === label && item.getClientRects().length > 0 && item.closest('[role="tablist"]')?.getAttribute('aria-label') === group
+          );
+          replacement?.focus({ preventScroll: true });
+        });
+      }
+    }}>
       {children}
     </div>
   );
@@ -40,6 +65,7 @@ export function TabItem({
   icon,
   label,
   trailing,
+  description,
   href,
   onClick,
   className,
@@ -49,6 +75,7 @@ export function TabItem({
   label: string;
   /** محتوى يلي التسمية (شارة الحالة في تبويبات الفورم) */
   trailing?: React.ReactNode;
+  description?: string;
   /** لو موجود التاب بيبقى رابط لصفحة تانية بدل تبديل داخلي */
   href?: string;
   onClick?: () => void;
@@ -58,17 +85,18 @@ export function TabItem({
   const cls = `form-tab${active ? ' active' : ''}${className ? ` ${className}` : ''}`;
   const inner = (
     <>
-      {icon}
+      {icon && <span className="form-tab-icon-shell" aria-hidden="true">{icon}</span>}
       <span className="form-tab-label">{label}</span>
       {trailing}
     </>
   );
+  const title = [label, active ? 'التبويب الحالي' : '', description].filter(Boolean).join(' — ');
   return href ? (
-    <Link href={href} role="tab" aria-selected={active} className={cls}>
+    <Link href={href} title={title} role="tab" aria-label={label} aria-selected={active} tabIndex={active ? 0 : -1} className={cls}>
       {inner}
     </Link>
   ) : (
-    <Button bare type="button" role="tab" ariaSelected={active} className={cls} onClick={onClick}>
+    <Button bare type="button" title={title} role="tab" ariaLabel={label} ariaSelected={active} tabIndex={active ? 0 : -1} className={cls} onClick={onClick}>
       {inner}
     </Button>
   );

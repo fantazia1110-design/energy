@@ -1,0 +1,156 @@
+/* Program-wide colored surfaces: one two-stop 145deg gradient contract.
+ * Preserve semantic hues, white page headers, readable inputs and tab states. */
+:root {
+  --ui-gradient-angle: 145deg;
+  --ui-gradient-lift: 24%;
+}
+html body :is(.btn-primary,.btn-success,.btn-save,.btn-danger,.btn-cancel,.rm-action-btn,.hdr-action-btn,.posv-primary,.posv-secondary):not([data-amber-action='true']):not(.btn-ghost):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --ui-tone: var(--ui-action-tone,var(--btn-own,var(--btn-c,var(--sc,var(--ds-theme-primary)))));
+  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--ui-tone),white var(--ui-gradient-lift)),var(--ui-tone)) !important;
+  color: var(--ds-color-white) !important;
+  border-radius: var(--ds-radius,.75rem) !important;
+  border: 1.5px solid color-mix(in srgb,var(--ui-tone),white 45%) !important;
+}
+/* Don't let inherited section color disguise destructive controls. */
+html body :is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger,.is-outline-danger):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --ui-action-tone: var(--btn-danger,var(--p-dc2626));
+}
+html body :is(.bravo-stat-card,.sup-stat,.page-header-icon,.empty-state-icon,.form-card-head-icon,.modal-header,table thead th,.form-tab[aria-selected='true'],.view-mode-toggle button[aria-pressed='true']):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --ui-tone: var(--stat-t,var(--sc,var(--ds-theme-primary)));
+  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--ui-tone),white var(--ui-gradient-lift)),var(--ui-tone)) !important;
+  color: var(--ds-color-white) !important;
+}
+/* Amber remains the exact reference rather than a synthesized approximation. */
+html body [data-section='formula-lab'] :is(.form-tab[aria-selected='true'],.page-header-icon,.si-formula-lab-1):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: var(--amber-action-gradient) !important;
+}
+html body :is(.bravo-badge,.rm-status-pill,.currency-badge,.unit-badge,.rm-code,.sup-pill,.pkg-status,.pkg-type,.pkg-code,.pkg-cat,.quality-badge,.fcd-cat,span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--badge-skin-tone),white var(--ui-gradient-lift)),var(--badge-skin-tone)) !important;
+}
+/* White content chrome must not inherit the colored-surface treatment. */
+html body :is(.page-header,[data-section-header-bar]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: var(--ds-theme-surface) !important;
+  color: var(--ds-ink-strong) !important;
+}
+html body .form-tab[aria-selected='false']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: var(--ds-theme-surface) !important;
+  border: 1.5px solid var(--sc,var(--ds-theme-primary)) !important;
+  color: var(--sc,var(--ds-theme-primary)) !important;
+}
+html body .form-tab[aria-selected='false'] :is(.form-tab-label,.form-tab-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  box-shadow: inset 0 -3px 0 color-mix(in srgb,var(--ds-color-white) 80%,transparent) !important;
+  font-weight: 800 !important;
+}
+/* Give small controls comfortable touch targets, without enlarging table rows. */
+html body :is(.page-header-actions .hdr-action-btn,.view-mode-toggle button):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+html body .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  display: inline-flex !important;
+  align-items: stretch !important;
+  gap: .25rem !important;
+  padding: .25rem !important;
+  background: var(--ds-theme-surface) !important;
+  border: 1px solid color-mix(in srgb,var(--sc) 30%,var(--ds-theme-surface)) !important;
+}
+html body .view-mode-toggle button[aria-pressed='false']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: transparent !important;
+  color: var(--ds-ink-strong) !important;
+}
+html body .view-mode-toggle button[aria-pressed='false'] svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  color: currentColor !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(.hdr-action-btn,.bravo-stat-card,.form-tab,.bravo-badge) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+/* Preserve the approved amber reference for all pricing actions, including
+ * modal/picker actions which do not go through HeaderActionButton. */
+html body :is(.formula-ready-picker .frp-card-footer .btn-primary,[data-section='formula-lab'] :is(#lab-step-1,#lab-step-3,#lab-step-4,.formula-lab-info-card,.pd-page) :is(.form-card-action,.btn-primary,.btn-outline,.lab-step-guide-toggle)):not(.is-danger):not(.is-outline-danger):not(.btn-danger):not(.btn-cancel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: var(--amber-action-gradient) !important;
+}
+html body :is(.nav-item-icon,.bottom-nav-icon,.field-3d-icon,.bravo-chip.is-active):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --ui-tone: var(--nav-c,var(--sc,var(--ds-theme-primary)));
+  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--ui-tone),white var(--ui-gradient-lift)),var(--ui-tone)) !important;
+  color: var(--ds-color-white) !important;
+}
+html body :is(.nav-item-icon,.bottom-nav-icon) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  color: currentColor !important;
+}
+/* Quality selection must not jump out of its aligned row on hover/selection. */
+html body .quality-family-grid .quality-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  transform: none !important;
+}
+/* Shared headers: titles can shrink/wrap without squeezing action controls. */
+html body .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex-wrap: wrap !important;
+  gap: .65rem !important;
+}
+html body .page-header-copy:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  min-width: 0 !important;
+  flex: 1 1 10rem !important;
+}
+@media(max-width:767px) {
+  html body :where(.page-header) .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: .5rem !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html body :where(.page-header-actions) > :is(.page-header-search,.view-mode-toggle):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+/* Retire legacy header fit-zoom: wrapping is preferable to miniature text. */
+html body .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  zoom: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 1rem !important;
+}
+html body .page-header > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex-shrink: 1 !important;
+}
+@media(min-width:768px) {
+  html body .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: .6rem !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+/* The pricing location caption must not inherit the old absolute shine layer. */
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true']::after {
+  content: '✓ أنت هنا' !important;
+  display: block !important;
+  position: static !important;
+  inset: auto !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  height: auto !important;
+  background: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+}

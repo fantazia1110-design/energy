@@ -43,8 +43,8 @@ export default function PageHeader({
 }) {
   const { sc, scLight } = resolveHeaderColors(color, colorLight);
   return (
-    <div className={`page-header${className ? ` ${className}` : ''}`}>
-      <div className="flex items-center gap-4 min-w-0">
+    <div data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
+      <div className="page-header-identity flex items-center gap-4 min-w-0">
         {icon && (
           <PageHeaderChrome
             className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm shrink-0"
@@ -58,7 +58,7 @@ export default function PageHeader({
               : icon}
           />
         )}
-        <div className="min-w-0">
+        <div className="page-header-copy min-w-0">
           <h1 className="page-title">{title}</h1>
           {subtitle && <p className="page-subtitle text-sm mt-1">{subtitle}</p>}
         </div>

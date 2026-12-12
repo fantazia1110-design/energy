@@ -34,7 +34,7 @@ export default function PageTabs({
   wrap?: boolean;
 }) {
   const bar = (
-    <TabBar className={`tabs-purchases mb-6${wrap ? ' form-tabs-wrap' : ''}`} ariaLabel={ariaLabel}>
+    <TabBar className={`page-tabs${wrap ? ' form-tabs-wrap' : ''}`} ariaLabel={ariaLabel}>
       {tabs.map((t) => (
         <TabItem
           key={t.key}

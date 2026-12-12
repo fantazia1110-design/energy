@@ -1,0 +1,39 @@
+/* Unified page-header contract: white surface, section-colored text/icon,
+ * one set of dimensions. Avoid pricing-only title/subtitle color exceptions. */
+html body .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  background: var(--ds-theme-surface) !important;
+  border: 1px solid color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 25%,var(--ds-theme-surface)) !important;
+  border-inline-start: 4px solid var(--sc,var(--ds-theme-primary)) !important;
+  border-radius: 16px !important;
+  padding: 1rem !important;
+  gap: 1rem !important;
+}
+html body .page-header :is(.page-title,.page-subtitle):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  color: var(--sc,var(--ds-theme-primary)) !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-align: start !important;
+}
+html body .page-header .page-title:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  font-size: 1.5rem !important;
+  font-weight: 800 !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+}
+html body .page-header .page-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  font-size: .85rem !important;
+  font-weight: 600 !important;
+  line-height: 1.7 !important;
+  margin: .2rem 0 0 !important;
+}
+html body .page-header .page-header-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 12px !important;
+}
+/* History uses a grid identity row; reserve the same canonical icon width. */
+html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) { grid-template-columns:48px minmax(0,1fr) auto !important; }
+@media(max-width:767px) {
+  html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) { grid-template-columns:48px minmax(0,1fr) !important; }
+}

@@ -1,0 +1,60 @@
+# Program-wide design review — 2026-12-11
+
+## Scope and decisions
+
+User requested proactive program-wide organization, consistent gradients and functional/design testing. Applied the same 145-degree two-stop gradient treatment across semantic hues, not an all-amber recoloring. Section hues and red destructive controls remain meaningful. Page headers/content remain white as previously requested. Existing financial and permission behavior was not intentionally changed.
+
+## Implementation
+
+- `24-unified-surfaces.css`: centralized gradient geometry for buttons, header icons, statistics, badges, table headings, selected tabs, view toggles, navigation icons and active filter chips.
+- `Button.tsx`: header/action buttons provide their actual action tone, so a red delete button does not inherit an unrelated section color. Existing approved amber actions retain their exact #fbbf24 → #d97706 reference.
+- Inactive tabs stay outlined/white; selected tabs are filled and underlined. Pricing location caption explicitly escapes the old absolute-positioned shine pseudo-element.
+- Consistent 44px header action/view-toggle touch targets; inherited central typography retained.
+- Mobile shared header actions use paired columns and full-width search. Existing three-action pricing history layout retained.
+- Removed legacy fit-zoom from headers: desktop header text/controls wrap at natural size instead of shrinking the whole header into miniature text. Visually inspected supplier mobile, pricing mobile and cosmetics raw-materials desktop screenshots locally.
+- Quality cards no longer move out of alignment on hover/selection.
+- Previously centralized search contract remains active: white inputs, readable hints/text, non-overlapping static icons, section-colored focus.
+
+## Build/runtime repair found during the review
+
+A live build was terminated during TypeScript checking; the active application stayed available. A leftover build worker was stopped. Stable builds now use `tsconfig.preview.json` with scoped source/test/generated-type includes rather than scanning broad historical build output trees. This does not disable type checking. Build subprocesses have their own process group, cleaned on exit to prevent orphan workers. Subsequent builds completed and activated through the persistent blue/green gateway without stopping port 5000.
+
+## Verification
+
+- All **204 non-parameterized static application routes** returned HTTP 200; repeated on the final build.
+- Broad browser review: **150/150 passed** (25 destinations × 3 sections × 320/1440 widths). Checks include HTTP response, rendered heading, page overflow, white headers, gradient presence and unhandled page JavaScript errors. This broad run preceded the final header zoom/caption polish; final scoped regression below followed it.
+- Final UI regression on build `lBm6t0f-AbgF6b5_ZlHnk`: **46/46 passed** in 4.5 minutes. Covers approved amber actions, responsive formula fields and quality controls, formula importer, POS catalog/cart/payment UI without completing sales, current pricing location, compact history header, retained editor state across tabs, table action alignment, responsive tabs, search controls, badge skin/reduced motion, invoice-line edits without save, and select keyboard/Escape behavior. Widths range from 320 to 1440 including tablet sizes.
+- Domain golden suites: **308 assertions passed** across domain/costing/pricing/weight/piece calculations.
+- Gateway tests: **7/7 passed**, including in-flight response preservation on upstream switch and no replay of writes.
+- Scoped ESLint, production TypeScript checking and whitespace check passed.
+- End-of-review local health reports gateway ready/backend listening; port 5000 remains running.
+
+## Failures encountered, not hidden
+
+Early regressions found synthesized amber on picker actions, hover movement of quality cards and unsettled animation geometry in assertions. Amber overrides and stable quality positioning were corrected; geometry checks now poll for settled layout rather than sampling an animation frame. Initial heavy concurrent runs also saw empty data/shift displays and missing table rows; final isolated regression passed. Those transient read failures do not prove an underlying data-service issue is permanently fixed.
+
+## Boundaries
+
+No claim that every possible record, dynamic detail URL, permission role or financial transaction was tested. Browser flows did not intentionally submit/save financial operations, change stock, close/open shifts or mutate balances. A route HTTP 200 alone is not proof every feature works; it is complemented by the browser interaction suites above. External exchange-rate availability and public Cloudflare/E2B ingress are not validated by local tests. Production source changes still require `npm run build:preview`, leaving the running gateway up.
+
+## Follow-up: table whitespace, centering and hover
+
+User screenshot showed intrinsic RTL tables leaving a large unused rail. `25-table-balance.css` replaces `width:max-content` with full viewport width for full/horizontal tables (keeping natural horizontal overflow when necessary), centers header/data content, and sizes action rails by their actual one/two/three-button footprint. Physical hover transforms on rows, cells and action buttons are replaced by stable tint/brightness feedback. Keyboard focus remains visible. Mobile record layout remains available.
+
+Final build: `9alJiJJ4b5dCHFUySD7Gm`, activated without stopping the public listener. Follow-up suite **18/18 passed** across 320/390/768/849/1024/1440, covering pricing header regression and table width/centering, action containment and same-row alignment. Strengthened hover checks then passed **9/9** on formulas, raw materials and suppliers: actual row background changes, button brightness changes, no transform or dimension change. One earlier raw-materials read displayed no rows; isolated retry and final full suite passed. No financial writes were submitted.
+
+### Confirmed RTL end-of-scroll root cause (second screenshot)
+
+Reproduced on raw-materials at 849px **after scrolling to the leftmost end**, which previous tests did not cover. Table width 1228.28px, but scrollWidth 1509px. Legacy heading `th::before` translated -100%, adding approximately 281px of invisible scrollable overflow. The last heading's pseudo-layer width matched the blank rail. Suppressing heading before/after shine layers reduced the table left edge from 307.72px to 26.72px against viewport edge 27px. No injected CSS was used for the final verification screenshot.
+
+Final build `UBCtG51LfpN6f6juM9DJP`: 18/18 tests passed. Strengthened tests now check both RTL scroll endpoints, scrollWidth versus actual table width, and absence of renewed overflow while hovering the final header. Row tint and button brightness checks, stable geometry, centered cells and action containment remain covered. Action-button shine is clipped within each button; headings retain their gradient and stable brightness hover, not the overflowing translated pseudo-element.
+
+### Professional tabs redesign
+
+`27-professional-tabs.css` provides a shared calm segmented rail, neutral inactive destinations, section-gradient active destination with an inset current-position edge, consistent icon/status sizing, paired mobile columns and stable hover/focus. Pricing retains its explicit current-location caption. All styling is shared by PageTabs/FormTabs. TabBar now supports RTL-aware arrows and Home/End with active-tab roving tabindex; focus follows replacement tab strips when pricing panels switch. No financial persistence was invoked.
+
+Fourteen layout/state/retained-editor tests passed at 320/390/768/1440; after the final focus-following refinement, four strengthened keyboard tests passed on final build `cHWR6CZn0c4vvn6IaKQWX`. Source lint/whitespace and production build/type checking passed. Port 5000 stayed running during build/activation.
+
+### Single purchases-reference tab template
+
+All PageTabs and FormTabs now explicitly render the same `data-tabs-template="standard"` TabBar. Removed the purchases-only legacy PageTabs class and screen-specific pricing caption in favor of the same active-state presentation everywhere. Shared dimensions, spacing, 3D icons, keyboard support and form completion badges remain. Tested equivalent tab geometry on purchases, inventory, raw materials, pricing, raw-material creation and supplier creation at 320/390/1440 (3 matrix tests, 18 page/width combinations); all passed. Ten additional pricing/editor/keyboard regressions passed on final build `SaVdfD_NXxI5SaHNhje7-`. Two initially selected form test routes had no tabs and were corrected to actual FormTabs consumers; no new unnecessary tabs were added to those forms.

@@ -170,3 +170,6 @@ playwright/.cache/
 # النسخ الاحتياطية المولّدة (قاعدة بيانات + git bundle) — بتتحفظ محليًا وتُشار لمستودع
 /backups/
 /.next-probe/
+
+# Local preview database binaries and runtime data
+/.cache/

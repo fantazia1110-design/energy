@@ -1,0 +1,9 @@
+/* One UI font source for inherited text, shared buttons and portal dialogs.
+ * Number/code/language-specific primitives retain their explicit font tokens. */
+:root {
+  --sys-font: var(--font-ui, var(--font-ar));
+}
+html,
+body {
+  font-family: var(--sys-font);
+}

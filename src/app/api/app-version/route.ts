@@ -10,7 +10,7 @@ let cached: string | null = null;
 export function GET() {
   if (cached === null) {
     try {
-      cached = readFileSync(join(process.cwd(), '.next', 'BUILD_ID'), 'utf8').trim();
+      cached = process.env.BRAVO_APP_BUILD_ID || readFileSync(join(process.cwd(), process.env.NEXT_DIST_DIR || '.next', 'BUILD_ID'), 'utf8').trim();
     } catch {
       cached = process.env.NODE_ENV === 'production' ? 'production' : 'development';
     }

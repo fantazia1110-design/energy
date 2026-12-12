@@ -41,10 +41,11 @@ export default function FormTabs({
             className={done ? 'done' : undefined}
             icon={Icon ? <Icon className="form-tab-icon" size={18} strokeWidth={2.4} /> : null}
             label={tab.label}
+            description={total > 0 ? (done ? 'كل الحقول المطلوبة مكتملة' : `متبقي ${missing} من ${total} حقول مطلوبة`) : undefined}
             onClick={() => onChange(tab.id)}
             trailing={
               total > 0 ? (
-                <span className="form-tab-state" aria-hidden="true">
+                <span className="form-tab-state" title={done ? 'مكتمل' : `متبقي ${missing} من ${total} حقول مطلوبة`} aria-hidden="true">
                   {done ? <Check size={15} strokeWidth={3.4} /> : missing}
                 </span>
               ) : null
