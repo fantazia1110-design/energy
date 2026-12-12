@@ -1,5 +1,7 @@
 ﻿'use client';
 
+import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
+import {emptyOperatingCosts,OPERATING_COST_FIELDS} from '@/lib/production-costs';
 import ProductionShortageModal from '@/components/production/ProductionShortageModal';
 import { Button, ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -153,6 +155,8 @@ export default function ProductionFormView({
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
+  const [quantityUnitId,setQuantityUnitId]=useState('');
+  const [operatingCosts,setOperatingCosts]=useState(emptyOperatingCosts);
   const [plannedQuantity, setPlannedQuantity] = useState('1');
   const [formulaVersions, setFormulaVersions] = useState<FormulaVersionOption[]>([]);
   const [formulaVersionId, setFormulaVersionId] = useState('');
@@ -208,10 +212,12 @@ export default function ProductionFormView({
           if (cancelled) return;
           if (batchJson?.success && batchJson.data) {
             const b = batchJson.data;
+            setOperatingCosts(Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>[key,String(b[key] ?? '0')])) as ReturnType<typeof emptyOperatingCosts>);
+            setQuantityUnitId(String(b.formulaSnapshot?.requestedProduction?.unitId || ''));
             setProductId(String(b.productId || ''));
             setFormulaVersionId(String(b.formulaVersionId || ''));
             setPlannedQuantity(() => {
-              const qty = Number(b.plannedQuantity ?? 1);
+              const qty = Number(b.formulaSnapshot?.requestedProduction?.quantity ?? b.plannedQuantity ?? 1);
               return Number.isFinite(qty) && qty > 0 ? String(qty) : '1';
             });
             setPlannedStartDate(toDateInput(b.plannedStartDate));
@@ -302,6 +308,7 @@ export default function ProductionFormView({
         body: JSON.stringify({
           productId,
           plannedQuantity,
+          quantityUnitId,
           formulaVersionId,
           section: activeSection,
           excludedPackagingIds,
@@ -332,7 +339,7 @@ export default function ProductionFormView({
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [productId, plannedQuantity, formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds]);
+  }, [productId, plannedQuantity, quantityUnitId, formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds]);
 
   /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
   type PackState = 'used' | 'reserved' | 'excluded';
@@ -376,7 +383,7 @@ export default function ProductionFormView({
   const materialCost = Number(preview?.rawMaterialsCost ?? 0) || 0;
   const packagingCost = Number(preview?.packagingCost ?? 0) || 0;
   const totalCost =
-    Number(preview?.totalCost ?? 0) || materialCost + packagingCost;
+    (Number(preview?.totalCost ?? 0) || materialCost + packagingCost) + OPERATING_COST_FIELDS.reduce((sum,[key])=>sum+(Number(operatingCosts[key])||0),0);
   const currency = getProgramCurrencySymbol();
   /** كميات النواقص: بدون كسور لو صحيحة */
   const fmtShortage = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 3);
@@ -442,6 +449,8 @@ export default function ProductionFormView({
           section: activeSection,
           productId,
           plannedQuantity,
+          quantityUnitId,
+          operatingCosts,
           formulaVersionId: formulaVersionId || undefined,
           excludedPackagingIds,
           reservedPackagingIds,
@@ -595,13 +604,15 @@ export default function ProductionFormView({
                     />
                   </Field>
                 )}
-                <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>الكمية المخططة</>} required htmlFor="plannedQuantity">
+                <ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId}/>
+                <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>كمية التصنيع المطلوبة</>} required htmlFor="plannedQuantity">
                   <NumberField
                     id="plannedQuantity"
                     value={plannedQuantity}
                     onChange={setPlannedQuantity}
                   />
                 </Field>
+                {preview && <p className="execution-field-hint">حجم الخلطة: {formatNumber(Number(preview.batchQuantity),4)} {preview.unit} — يعادل {formatNumber(Number(preview.plannedQuantity),4)} من وحدات المنتج حسب حجم العبوة. اختيار اللتر/الكجم يغيّر الحساب الفعلي، وليس اسم الوحدة فقط.</p>}
                 <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
@@ -869,7 +880,7 @@ export default function ProductionFormView({
                   {previewError}
                 </div>
               ) : preview ? (
-                <ProdPricing
+                <><ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={materialCost} packagingCost={packagingCost} outputQuantity={orderSize}/><ProdPricing
                   batchSize={orderSize}
                   batchUnit={preview.unit}
                   pieceCount={pieces}
@@ -882,7 +893,7 @@ export default function ProductionFormView({
                   onSellPriceChange={setSellPrice}
                   format={formatNumber}
                   currency={currency}
-                />
+                /></>
               ) : (
                 <ProdEmpty
                   icon={<Coins size={26} />}

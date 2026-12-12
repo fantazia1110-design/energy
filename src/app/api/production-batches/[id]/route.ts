@@ -1,9 +1,11 @@
+import {OPERATING_COST_FIELDS} from '@/lib/production-costs';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { productionBatches, products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   cancelBatch,
+  buildBatchPlan,
   completeBatch,
   computeProductionPlan,
   derivePlanStatus,
@@ -15,7 +17,7 @@ import {
   startBatch,
   type CompleteBatchParams,
 } from '@/lib/production-service';
-import { dec, toFixed } from '@/lib/decimal';
+import { dec, toFixed, add, div } from '@/lib/decimal';
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -281,10 +283,10 @@ export async function PUT(
       let planPatch: Record<string, unknown> = {};
       const hasExcluded = Array.isArray(body.excludedPackagingIds);
       const hasReserved = Array.isArray(body.reservedPackagingIds);
-      if ((hasExcluded || hasReserved) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
+      if ((hasExcluded || hasReserved || body.quantityUnitId) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
         throw new ProductionError('لا يمكن تغيير العبوات بعد بدء التنفيذ أو إغلاق الأمر');
       }
-      if (hasExcluded || hasReserved) {
+      if (hasExcluded || hasReserved || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined) {
         const plannedQty =
           body.plannedQuantity !== undefined ? String(body.plannedQuantity) : existing.plannedQuantity;
         const snap = (existing.formulaSnapshot ?? null) as {
@@ -309,11 +311,14 @@ export async function PUT(
         const plan = await computeProductionPlan(tx, {
           productId: existing.productId,
           plannedQuantity: dec(plannedQty),
-          formulaVersionId: existing.formulaVersionId,
+          quantityUnitId:body.quantityUnitId || null,
+          formulaVersionId: body.formulaVersionId || existing.formulaVersionId,
           excludedPackagingIds: nextExcluded,
           reservedPackagingIds: nextReserved,
         });
         planPatch = {
+          plannedQuantity:toFixed(plan.plannedQuantity,4),
+          formulaVersionId:plan.formulaVersionId,
           formulaSnapshot: serializePlan(plan),
           rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
           packagingCost: toFixed(plan.packagingCost, 4),
@@ -325,12 +330,25 @@ export async function PUT(
         };
       }
 
+      if(body.operatingCosts !== undefined) {
+        if(!body.operatingCosts || typeof body.operatingCosts!=='object' || Array.isArray(body.operatingCosts)) throw new ProductionError('تكاليف التشغيل غير صالحة');
+        if(['completed','cancelled'].includes(existing.status)) throw new ProductionError('لا يمكن تعديل تكلفة أمر مغلق');
+        const costPlan=await buildBatchPlan(tx,id);
+        let sum=add(dec(planPatch.rawMaterialsCost as string ?? toFixed(costPlan.rawMaterialsCost,4)),dec(planPatch.packagingCost as string ?? toFixed(costPlan.packagingCost,4)));
+        for(const [key] of OPERATING_COST_FIELDS) {
+          const value=dec(body.operatingCosts[key] ?? existing[key] ?? '0');
+          if(value<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+          planPatch[key]=toFixed(value,4);sum=add(sum,value);
+        }
+        planPatch.totalCost=toFixed(sum,4);
+        planPatch.costPerUnit=toFixed(div(sum,dec(planPatch.plannedQuantity as string ?? existing.plannedQuantity)),4);
+      }
       const [row] = await tx
         .update(productionBatches)
         .set({
           ...planPatch,
           ...(body.plannedQuantity !== undefined && {
-            plannedQuantity: String(body.plannedQuantity),
+            plannedQuantity: String(planPatch.plannedQuantity ?? body.plannedQuantity),
           }),
           ...(body.consumptionWarehouseId !== undefined &&
             ['draft', 'planned', 'awaiting_stock', 'shortage', 'ready'].includes(existing.status) && {
