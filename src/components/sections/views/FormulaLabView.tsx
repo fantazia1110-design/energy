@@ -132,7 +132,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
         };
       })
       .filter((material) => material.name);
-  }, [fetchedRaw.data, fetchedRaw.loading, fetchedRaw.usingFallback, unitsState.symbols]);
+  }, [fetchedRaw.data, fetchedRaw.loading, fetchedRaw.usingFallback]);
   const [formulaName, setFormulaName] = useState('');
   const [formulaDescription, setFormulaDescription] = useState('');
   const [batchSize, setBatchSize] = useState(0);

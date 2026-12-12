@@ -27,7 +27,7 @@ const baseConfig: NextConfig = {
    * وبدون هذا السطر بيتحسب جزء كبير منها في كل صفحة. التحويل بيخلّي الاستيراد
    * يجيب الأيقونة المستخدمة بس ⇒ تنقّل أسرع بين الصفحات.
    */
-  experimental: { optimizePackageImports: ['lucide-react'], ...(process.env.BRAVO_STABLE_BUILD === '1' ? { cpus: 1, webpackMemoryOptimizations: true } : {}) },
+  experimental: { optimizePackageImports: ['lucide-react'], ...(process.env.BRAVO_STABLE_BUILD === '1' ? { cpus: 1, webpackMemoryOptimizations: true, webpackBuildWorker: true } : {}) },
   outputFileTracingExcludes: {
     '*': ['image-search/**', '.reorder-backup-v2/**', '**/*.zip', 'desktop-resources/**'],
   },
