@@ -420,7 +420,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
                 onChange={(v) => setTypeFilter((v || 'all') as 'all' | 'purchased' | 'manufactured')}
                 options={[
                   { value: 'all', label: 'الكل' },
-                  { value: 'manufactured', label: 'مُنتج تصنيع' },
+                  { value: 'manufactured', label: 'منتجاتنا — تصنيع' },
                   { value: 'purchased', label: 'مشتري' },
                 ]}
               />

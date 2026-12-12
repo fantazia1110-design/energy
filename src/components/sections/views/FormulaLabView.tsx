@@ -126,7 +126,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
           name: material.name?.ar || material.name?.en || '',
           scientificName: material.scientificName || material.inciName,
           price: parseFloat(material.currentPrice) || 0,
-          unit: material.unitSymbol || unitsState.symbols[0] || UNIT_KG,
+          unit: material.unitSymbol || '',
           available: Math.max(0, current - reserved),
           category: material.categoryName?.ar || 'بدون تصنيف',
         };
@@ -776,9 +776,9 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
           other: Number(saved.other) || 0,
           wastagePercent: Number(saved.wastagePercent ?? f.wastagePercent ?? initialCosts.wastagePercent) || 0,
         });
-        setProductWeight(saved.productWeight ?? f.productWeight?.replace(/\D/g, '') ?? '');
+        setProductWeight(saved.productWeight ?? f.productWeight ?? '');
         setProductWeightUnit(saved.productWeightUnit || UNIT_G);
-        setProductPcs(saved.productPcs ?? '');
+        setProductPcs('');
         setAutoPieces(saved.autoPieces ?? true);
         setSellPrice(saved.sellPrice ?? '');
         setTargetProfitAmount(Number(saved.targetProfitAmount) || 0);
@@ -794,7 +794,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
           overhead: Number(f.overhead) || 0,
           wastagePercent: Number(f.wastagePercent ?? initialCosts.wastagePercent) || 0,
         });
-        let weight = f.productWeight ? f.productWeight.replace(/\D/g, '') : '';
+        let weight = f.productWeight || '';
         if (!weight && f.products?.[0]) {
           const weightMatch = f.products[0].match(/(\d+)\s*مل/);
           if (weightMatch) weight = weightMatch[1];
@@ -805,9 +805,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
       const savedRows = saved?.operatingRows || [];
       const savedHasCosts = savedRows.some((row) => Number(row.value) > 0);
       setCostsSkipped(saved ? (saved.costsSkipped ?? !savedHasCosts) : false);
-      const importedHasIngredients = (f.ingredients || []).some((ing) => ing.materialName);
-      const importedHasPricing = !!saved && (Number(saved.productWeight) > 0 || !!saved.sellPrice);
-      const nextStep: LabStepId = importedHasPricing ? 4 : importedHasIngredients ? 2 : 1;
+      const nextStep: LabStepId = 1;
       setCurrentStep(nextStep);
       setShowFormulaPicker(false);
       setSearchFormula('');

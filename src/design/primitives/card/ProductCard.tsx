@@ -231,7 +231,7 @@ export function ProductCard({
           </span>
           {product.productType ? (
             <span className="sup-pill" data-tone="solid" style={{ ['--pill-c' as string]: product.productType === 'manufactured' ? 'var(--pc-violet-600)' : 'var(--pc-cyan-600)' }}>
-              {product.productType === 'manufactured' ? 'مُنتج تصنيع' : 'مشتري'}
+              {product.productType === 'manufactured' ? 'منتجاتنا' : 'مشتري'}
             </span>
           ) : null}
         </div>
