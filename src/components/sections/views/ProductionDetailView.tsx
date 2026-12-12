@@ -447,6 +447,11 @@ export default function ProductionDetailView({
     {title:'التصنيع والخلط',sub:isFinished ? 'تم التصنيع' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'جاري التصنيع' : 'بانتظار بدء التصنيع',icon:Factory,done:isFinished},
     {title:'الإتمام والجودة',sub:isFinished ? 'اكتمل أمر التصنيع' : 'المراجعة ثم إضافة المنتج للمخزون',icon:ClipboardCheck,done:isFinished},
   ];
+  // Milestone indicator, not a measurement of produced quantity.
+  const progressMarks = [isFinished || rawReady, isFinished || packReady, isRunning || isFinished, isFinished];
+  const progressPercent = batch.status === 'cancelled' ? 0 : progressMarks.filter(Boolean).length * 25;
+  const nextStage = !rawReady ? 0 : !packReady ? 1 : !isRunning && !isFinished ? 2 : 3;
+  const progressMessage = batch.status === 'cancelled' ? 'الأمر ملغي' : isFinished ? 'اكتمل المسار وتم تسجيل الإنتاج' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'التصنيع جاري — الإتمام بعد مراجعة الجودة' : !rawReady ? 'الخطوة القادمة: استكمال جاهزية الخامات' : !packReady ? 'الخطوة القادمة: تجهيز العبوات والتغليف' : 'كل المتطلبات جاهزة — يمكنك بدء التصنيع';
   const savePackagingChoice = async (packagingId:string, included:boolean) => {
     const excluded = new Set(availability?.excludedPackagingIds ?? []);
     if (included) excluded.delete(packagingId); else excluded.add(packagingId);
@@ -485,10 +490,24 @@ export default function ProductionDetailView({
             <StatCard label="التعبئة والتغليف" value={availability ? formatNumber(packItems.length,0) : '—'} subtitle="صنف تعبئة" icon={<Package size={22}/>} index={2}/>
           </div>
         </div>
-        <p className="factory-preview-note">الكميات تُحسب تلقائيًا بنسب التركيبة. المعاينة لا تغيّر الأمر؛ حفظ كمية جديدة من «تعديل».</p>
+        <aside className="factory-guidance" aria-label="طريقة حساب الكميات وحفظها">
+          <div><span className="factory-guidance-icon"><Sparkles size={23}/></span><div><strong>الحساب تلقائي… والنسب ثابتة</strong><p>غيّر كمية المعاينة، وسنحسب احتياجات الخامات والتغليف فورًا وفق نسب التركيبة.</p></div></div>
+          <div><span className="factory-guidance-icon"><Pencil size={23}/></span><div><strong>المعاينة ليست حفظًا للأمر</strong><p>التجربة هنا لا تغيّر المخزون أو الكمية المحفوظة. لاعتماد كمية جديدة، افتح «تعديل» ثم احفظ.</p></div></div>
+        </aside>
       </section>
-      <div className="factory-progress-heading"><strong>خطوات أمر التصنيع</strong><span>١ خامات ← ٢ عبوات وتغليف ← ٣ تصنيع ← ٤ إتمام</span></div>
-      <div className="factory-production-progress" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(rawReady?25:0)+(packReady?25:0)+(isRunning||isFinished?25:0)+(isFinished?25:0)}><span style={{width:`${(rawReady?25:0)+(packReady?25:0)+(isRunning||isFinished?25:0)+(isFinished?25:0)}%`}}/></div>
+      <section className="factory-power" aria-label="لوحة تقدم مسار الإنتاج" data-complete={isFinished} style={{'--factory-progress':`${progressPercent}%`} as React.CSSProperties}>
+        <div className="factory-power-top">
+          <div className="factory-power-copy"><span className="factory-power-eyebrow"><Factory size={18}/> متابعة مسار الإنتاج</span><h2>خطوة بخطوة… حتى المنتج النهائي</h2><p>{progressMessage}</p><span className="factory-power-tag">{previewMatches ? 'حسب الأمر وجاهزية المخزون الحالية' : 'معاينة جاهزية بالكمية المختارة — لم تُحفظ'}</span></div>
+          <div className="factory-power-meter" aria-hidden="true"><div><strong>{formatNumber(progressPercent,0)}<small>٪</small></strong><span>تقدم المسار</span></div></div>
+        </div>
+        <div className="factory-production-progress factory-power-track" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent} aria-valuetext={`${progressPercent} بالمئة من محطات المسار: جاهزية الخامات والتغليف وبدء التصنيع والإتمام`}>
+          <span style={{width:`${progressPercent}%`}}/>{[25,50,75].map(value=><i key={value} style={{insetInlineStart:`${value}%`}}/>)}
+        </div>
+        <ol className="factory-power-milestones">{[
+          {title:'جاهزية الخامات',icon:Beaker}, {title:'جاهزية التغليف',icon:Package}, {title:'بدء التصنيع',icon:Factory}, {title:'الإتمام والجودة',icon:ClipboardCheck},
+        ].map((mark,index)=><li key={mark.title} data-achieved={batch.status!=='cancelled' && progressMarks[index]}><span><mark.icon size={18}/><b>{index+1}</b></span><div><strong>{mark.title}</strong><small>{batch.status==='cancelled' ? 'متوقف' : progressMarks[index] ? '✓ تحققت · ٢٥٪' : 'بانتظار التحقق · ٢٥٪'}</small></div></li>)}</ol>
+        <div className="factory-power-bottom"><p>كل محطة تضيف ٢٥٪: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
+      </section>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
         {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
