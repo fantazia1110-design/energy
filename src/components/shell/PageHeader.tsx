@@ -43,6 +43,7 @@ export default function PageHeader({
 }) {
   const { sc, scLight } = resolveHeaderColors(color, colorLight);
   return (
+    <>
     <div data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
       <div className="page-header-identity flex items-center gap-4 min-w-0">
         {icon && (
@@ -81,5 +82,7 @@ export default function PageHeader({
         </div>
       )}
     </div>
+    <div data-header-tabs-slot="" />
+    </>
   );
 }

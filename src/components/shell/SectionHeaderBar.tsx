@@ -127,6 +127,7 @@ export default function SectionHeaderBar({
     : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
 
   return (
+    <>
     <div
       className="page-header"
       data-header-template="standard"
@@ -237,5 +238,7 @@ export default function SectionHeaderBar({
         )}
       </div>
     </div>
+    <div data-header-tabs-slot="" />
+    </>
   );
 }
