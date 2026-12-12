@@ -507,7 +507,7 @@ export default function ProductionDetailView({
             </label>)}</div>
             {packMissing>0 && !isRunning && !isClosed && <div className="factory-packaging-declaration">
               <label><input type="checkbox" checked={packagingConfirmed} onChange={event=>setPackagingConfirmed(event.target.checked)}/> أقر على مسؤوليتي بأن العبوات الناقصة متوفرة فعليًا خارج الرصيد المسجل وأرغب ببدء التصنيع.</label>
-              {packagingConfirmed && <Field label="سبب الإقرار / مكان توفر العبوات"><Textarea value={packagingNote} onChange={setPackagingNote}/></Field>}
+              {packagingConfirmed && <Field label="سبب الإقرار / مكان توفر العبوات" htmlFor="packaging-declaration-note"><Textarea id="packaging-declaration-note" value={packagingNote} onChange={setPackagingNote}/></Field>}
               <p>الإقرار يُحفظ مع الأمر وسجل التدقيق. لا يضيف رصيدًا وهميًا؛ العبوات الناقصة لن تُحجز، ويجب تسجيل توريدها قبل الإتمام والخصم الفعلي.</p>
             </div>}
             {batch.formulaSnapshot?.packagingDeclaration && <div className="factory-notice is-warning"><strong>تم بدء الأمر بإقرار مسؤولية عن العبوات</strong><p>{batch.formulaSnapshot.packagingDeclaration.note} — يلزم تسجيل الرصيد قبل الإتمام.</p></div>}

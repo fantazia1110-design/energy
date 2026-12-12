@@ -66,12 +66,12 @@ test('factory stages use program typography and truthful operation state',async(
  await expect(page.locator('.factory-step')).toHaveCount(4);
  const typography=await page.locator('.prod-item-name').first().evaluate(el=>({font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),weight:Number(getComputedStyle(el).fontWeight)}));
  expect(typography.size).toBeGreaterThanOrEqual(15);expect(typography.weight).toBeGreaterThanOrEqual(700);
- await page.locator('.factory-step').nth(1).click();
+ await page.locator('.factory-step').nth(2).click();
  await expect(page.locator('.factory-operation h3')).toHaveText('الخامات جاهزة لبدء التصنيع');
  await expect(page.locator('.factory-machine')).not.toHaveClass(/is-running/);
  await page.getByRole('button',{name:'التوجه إلى التعبئة والتغليف'}).click();
- await expect(page.locator('.factory-step').nth(2)).toHaveAttribute('aria-current','step');
- await page.getByRole('button',{name:'التالي: الإتمام والجودة'}).click();
+ await expect(page.locator('.factory-step').nth(1)).toHaveAttribute('aria-current','step');
+ await page.locator('.factory-step').nth(3).click();
  await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
  await expect(page.locator('#factory-execution')).toHaveAttribute('open','');
 });
@@ -84,4 +84,32 @@ test('colored stage gradients and motion preferences',async({page})=>{
  expect(new Set(backgrounds).size).toBe(4);
  await page.emulateMedia({reducedMotion:'reduce'});
  expect(await page.locator('.factory-step.is-active').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
+});
+
+
+test('packaging shortages require a documented responsibility declaration before start',async({page})=>{
+ let sent:Record<string,unknown>|undefined;
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route(`**/api/production-batches/${id}/availability?*`,async route=>{
+  const response=await route.fetch();const json=await response.json();
+  const requirements=json.data.requirements.map((line:Record<string,unknown>)=>line.kind==='packaging'?{...line,available:'0',sufficient:false}:line);
+  await route.fulfill({response,json:{...json,data:{...json.data,requirements,shortages:requirements.filter((line:Record<string,unknown>)=>line.kind==='packaging')}}});
+ });
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+  if(route.request().method()==='PUT'){sent=route.request().postDataJSON();return route.fulfill({json:{success:false,error:'اختبار دون تعديل المخزون'}});}
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status:'awaiting_stock'}}});
+ });
+ await page.goto(`/perfumes/production/${id}`);
+ await expect(page.getByRole('table',{name:'احتياجات أمر التصنيع'})).toBeVisible();
+ await page.locator('.factory-step').nth(2).click();
+ await expect(page.locator('.factory-operation').getByRole('button',{name:'بدء التصنيع (حجز)'})).toBeDisabled();
+ await page.locator('.factory-step').nth(1).click();
+ await expect(page.locator('.factory-step').nth(1)).toHaveAttribute('data-state','shortage');
+ await expect(page.locator('.factory-package-option')).toHaveCount(2);
+ await expect(page.locator('.factory-package-option .prod-item-name').first()).not.toBeEmpty();
+ await page.getByRole('checkbox',{name:/أقر على مسؤوليتي/}).check();
+ await page.getByLabel('سبب الإقرار / مكان توفر العبوات').fill('العبوات متوفرة بالموقع ويجري تسجيل توريدها');
+ await page.locator('.factory-step').nth(2).click();
+ await page.locator('.factory-operation').getByRole('button',{name:'بدء التصنيع (حجز)'}).click();
+ await expect.poll(()=>sent?.packagingDeclaration).toEqual({confirmed:true,note:'العبوات متوفرة بالموقع ويجري تسجيل توريدها'});
 });
