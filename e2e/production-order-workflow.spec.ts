@@ -204,7 +204,7 @@ for(const width of [390,1440]) test(`execution review separates save from explic
  const costGeometry=await page.locator('.execution-workspace .measure-field').evaluateAll(els=>els.map(el=>{
   const input=el.querySelector('input')!,badge=el.querySelector('.currency-badge')!,r=el.getBoundingClientRect(),i=input.getBoundingClientRect(),b=badge.getBoundingClientRect();
   return {width:i.width,contained:b.left>=r.left&&b.right<=r.right&&b.top>=r.top&&b.bottom<=r.bottom,aligned:Math.abs((i.top+i.height/2)-(b.top+b.height/2))<2,unclipped:input.scrollWidth<=input.clientWidth+1};
- }));expect(costGeometry).toHaveLength(2);for(const cost of costGeometry){expect(cost.width).toBeGreaterThan(100);expect(cost.contained).toBe(true);expect(cost.aligned).toBe(true);expect(cost.unclipped).toBe(true);}
+ }));expect(costGeometry).toHaveLength(6);for(const cost of costGeometry){expect(cost.width).toBeGreaterThan(100);expect(cost.contained).toBe(true);expect(cost.aligned).toBe(true);expect(cost.unclipped).toBe(true);}
  const complete=page.getByRole('button',{name:'اعتماد وإتمام التصنيع',exact:true});await expect(complete).toBeDisabled();
  await page.locator('#qualityNotes').fill('تم فحص الدفعة واعتماد الجودة');await expect(complete).toBeEnabled();
  await page.getByRole('button',{name:'حفظ بيانات التنفيذ',exact:true}).click();
