@@ -81,7 +81,9 @@ test('colored stage gradients and motion preferences',async({page})=>{
  await expect(page.locator('.factory-step')).toHaveCount(4);
  const backgrounds=await page.locator('.factory-step').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundImage));
  expect(backgrounds.every(background=>background.includes('linear-gradient'))).toBe(true);
- expect(new Set(backgrounds).size).toBe(4);
+ const cards=await page.locator('.factory-step').evaluateAll(els=>els.map(el=>({state:el.getAttribute('data-state'),background:getComputedStyle(el).backgroundImage})));
+ for(const card of cards) for(const other of cards) if(card.state===other.state) expect(card.background).toBe(other.background);
+ expect(await page.locator('.factory-step-icon b').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(18);
  await page.emulateMedia({reducedMotion:'reduce'});
  expect(await page.locator('.factory-step.is-active').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
 });
