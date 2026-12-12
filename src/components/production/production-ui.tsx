@@ -23,6 +23,7 @@ import { MoneyAmount } from '@/design/primitives/Text';
 
 /** سطر في خطة التصنيع — مادة خام أو عبوة */
 export interface ProdLine {
+  percentage?: string;
   kind: 'raw_material' | 'packaging' | string;
   id: string;
   name: string;

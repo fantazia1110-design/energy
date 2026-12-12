@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { ButtonLink } from '@/design/primitives/Button';
+import ProductionShortageModal from '@/components/production/ProductionShortageModal';
+import { Button, ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, Beaker, Calendar, CalendarCheck, CheckCircle2, Coins, Factory, Hash, Layers, LayoutGrid, Package, Save, StickyNote, X } from 'lucide-react';
@@ -78,6 +79,7 @@ interface PreviewWarehouseStock {
 }
 
 interface PreviewRequirement {
+  percentage?: string;
   kind: 'raw_material' | 'packaging';
   id: string;
   name: string;
@@ -147,6 +149,8 @@ export default function ProductionFormView({
   const warehouseOptions = useWarehouseOptions(activeSection);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [materialStep, setMaterialStep] = useState<'raw_material' | 'packaging'>('raw_material');
+  const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
   const [plannedQuantity, setPlannedQuantity] = useState('1');
@@ -405,7 +409,7 @@ export default function ProductionFormView({
     : [!!section, !!productId, qtyOk];
   const tabs: FormTab[] = [
     { id: 'order', label: 'بيانات الأمر والمواعيد', icon: Factory, required: orderRequired },
-    { id: 'plan', label: 'الخطة والتوفر', icon: Layers, required: [] },
+    { id: 'plan', label: 'الخامات والتغليف', icon: Layers, required: [] },
     { id: 'pricing', label: 'التسعير والربح', icon: Coins, required: [] },
   ];
   const TAB_META: Record<'order' | 'plan' | 'pricing', { sub: string }> = {
@@ -652,19 +656,13 @@ export default function ProductionFormView({
                 </div>
               ) : preview ? (
                 <>
-                  <div className="prod-plan-meta">
-                    <span className="prod-chip">
-                      معامل التحجيم: <b>{formatNumber(Number(preview.scale))}</b>
-                    </span>
-                    <RMStatusPill
-                      bg={preview.status === 'ready' ? PFV_COLORS.green600 : PFV_COLORS.red600}
-                      border={preview.status === 'ready' ? PFV_COLORS.green700 : PFV_COLORS.red700}
-                    >
-                      {preview.status === 'ready' ? 'جاهز للتصنيع' : `ناقص ${preview.shortages.length} صنف`}
-                    </RMStatusPill>
+                  <div className="prod-toolbar" role="tablist" aria-label="مراحل احتياجات التصنيع">
+                    <Button type="button" role="tab" aria-selected={materialStep === 'raw_material'} variant={materialStep === 'raw_material' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('raw_material')}>١ · خامات التركيبة</Button>
+                    <Button type="button" role="tab" aria-selected={materialStep === 'packaging'} variant={materialStep === 'packaging' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('packaging')}>٢ · التعبئة والتغليف</Button>
+                    <Button type="button" variant="outline" onClick={()=>setShortageOpen(true)}>بيان النواقص ({preview.requirements.filter(line=>line.kind === materialStep && Number(line.requiredQty)>Number(line.available)).length})</Button>
                   </div>
-
-                  {rawLines.length > 0 && (
+                  <ProductionShortageModal open={shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements.filter(line=>line.kind === materialStep)} title={materialStep === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} quantity={plannedQuantity}/>
+                  {materialStep === 'raw_material' && rawLines.length > 0 && (
                     <ProdBlock
                       title="الخامات"
                       count={rawLines.length}
@@ -679,6 +677,7 @@ export default function ProductionFormView({
                         <THead>
                           <TR>
                             <TH className="rm-col-text">المادة الخام</TH>
+                            <TH>النسبة ٪</TH>
                             <TH>المطلوب</TH>
                             <TH>المتاح</TH>
                             <TH>الفائض</TH>
@@ -699,6 +698,7 @@ export default function ProductionFormView({
                                 <TD className="rm-col-text">
                                   <ProdItem name={line.name} code={line.code} image={line.image} />
                                 </TD>
+                                <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage),3)}٪`}</TD>
                                 <TD>
                                   <span className="inline-flex items-center gap-1">
                                     <span className="prod-num">{formatNumber(required)}</span>
@@ -843,6 +843,8 @@ export default function ProductionFormView({
                     </ProdBlock>
                   )}
 
+                  {materialStep === 'raw_material' && <Button type="button" variant="primary" onClick={()=>setMaterialStep('packaging')}>التالي: التعبئة والتغليف</Button>}
+                  {materialStep === 'packaging' && pkgLines.length === 0 && <p>لا توجد عبوات مرتبطة بالمنتج. راجع إعداد التعبئة قبل التصنيع.</p>}
                   {preview.status === 'ready' && (
                     <ProdAlert tone="success" icon={<CheckCircle2 size={18} />}>
                       جميع المكوّنات متوفرة — سيتم إنشاء الأمر بحالة «جاهز للبدء».

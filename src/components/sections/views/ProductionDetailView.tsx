@@ -268,7 +268,6 @@ export default function ProductionDetailView({
     setShortage(null);
     if (!planQuantity || Number(planQuantity) <= 0) return;
     const controller = new AbortController();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPlanBusy(true);
     const timer = setTimeout(async () => {
       try {
@@ -508,63 +507,6 @@ export default function ProductionDetailView({
   }
 
   /* ===== ملخّص الطلبية وبيان الخامات والعبوات ===== */
-  const snapshotRequirements = (batch.formulaSnapshot?.requirements ?? []) as ProdLine[];
-  const availability = shortage;
-
-  const rawLines: ProdLine[] = availability
-    ? availability.requirements.filter((line) => line.kind === 'raw_material')
-    : snapshotRequirements.filter((line) => line.kind === 'raw_material');
-
-  const packagingMap = new Map<string, ProdLine>();
-  for (const line of availability?.requirements ?? []) {
-    if (line.kind === 'packaging') packagingMap.set(line.id, line);
-  }
-  for (const line of availability?.reservedPackaging ?? []) {
-    if (!packagingMap.has(line.id)) packagingMap.set(line.id, line);
-  }
-  for (const line of availability?.excludedPackaging ?? []) {
-    if (!packagingMap.has(line.id)) packagingMap.set(line.id, line);
-  }
-  if (!availability) {
-    for (const line of snapshotRequirements) {
-      if (line.kind === 'packaging') packagingMap.set(line.id, line);
-    }
-  }
-  const pkgLines = Array.from(packagingMap.values());
-
-  /* لو لسه ما اتعملش فحص توفر، نعتمد على لقطة الأمر المحفوظة */
-  const excludedIds = availability
-    ? availability.excludedPackagingIds ?? []
-    : batch.formulaSnapshot?.excludedPackagingIds ?? [];
-  const reservedIds = availability
-    ? availability.reservedPackagingIds ?? []
-    : batch.formulaSnapshot?.reservedPackagingIds ?? [];
-
-  const packStateOf = (packagingId: string): PackState =>
-    excludedIds.includes(packagingId)
-      ? 'excluded'
-      : reservedIds.includes(packagingId)
-        ? 'reserved'
-        : 'used';
-
-  const activePackaging = pkgLines.filter((line) => packStateOf(line.id) !== 'excluded');
-  const { pieces, varieties } = packagingTotals(activePackaging);
-  const rawShortageCount = rawLines.filter((line) => line.sufficient === false).length;
-  const packShortageCount = activePackaging.filter((line) => line.sufficient === false).length;
-  const surplusCount = availability?.surpluses?.length ?? 0;
-  const batchSize = Number(availability?.batchQuantity ?? batch.formulaSnapshot?.batchQuantity ?? 0);
-  const unitSymbol = availability?.unit || batch.formulaSnapshot?.unit || '';
-  const estimatedTotal = Number(availability?.totalCost ?? batch.totalCost ?? 0);
-
-  const summaryFacts: ProdFact[] = [
-    { label: 'حجم الدفعة', value: formatNumber(batchSize), unit: unitSymbol },
-    { label: 'الكمية المخططة', value: formatNumber(Number(batch.plannedQuantity) || 0), unit: unitSymbol },
-    { label: 'قطع التعبئة', value: formatNumber(pieces, 0), unit: 'قطعة' },
-    { label: 'أنواع العبوات', value: formatNumber(varieties, 0) },
-    { label: 'عدد الخامات', value: formatNumber(rawLines.length, 0) },
-    { label: 'التكلفة التقديرية', value: <MoneyAmount plain value={estimatedTotal} /> },
-  ];
-
   const displayLines = (availability?.requirements ?? []).filter(line => line.kind === step);
   const missingLines = displayLines.filter(line => Number(line.requiredQty) > Number(line.available));
   const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
@@ -614,6 +556,7 @@ export default function ProductionDetailView({
         <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
       </Modal>
       <details style={{marginTop:'1rem'}}><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
+      <p className="prod-toolbar-note">التنفيذ يخص كمية الأمر المحفوظة ({formatNumber(Number(batch.plannedQuantity))})، وليس كمية المعاينة.</p>
         <FormCard title="تحديث التنفيذ" icon={CheckCircle2}>
           <form onSubmit={save} className="form-grid-2">
             <Field label="الحالة" htmlFor="status">
