@@ -40,6 +40,6 @@ for(const width of [390,1440]) test(`packaging detail header uses its own form c
  });
  expect(colors.actual).toBe(colors.expected);expect(colors.icon).toBe('rgb(255, 255, 255)');expect(colors.bg).toContain('linear-gradient');
  if(width===1440) await modal.locator('.modal-header').screenshot({path:'.cache/browser/packaging-header-preview.png'});
- await modal.getByRole('button',{name:'إغلاق',exact:true}).click();
+ await modal.locator('.modal-header').getByRole('button',{name:'إغلاق',exact:true}).click();
  await expect(modal).toHaveCount(0);
 });
