@@ -115,3 +115,22 @@ test('packaging shortages require a documented responsibility declaration before
  await page.locator('.factory-operation').getByRole('button',{name:'بدء التصنيع (حجز)'}).click();
  await expect.poll(()=>sent?.packagingDeclaration).toEqual({confirmed:true,note:'العبوات متوفرة بالموقع ويجري تسجيل توريدها'});
 });
+
+test('power console percentage follows milestones, not navigation',async({page})=>{
+ let status='awaiting_stock';
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.route(`**/api/production-batches/${id}`,async route=>{
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,status}}});
+ });
+ await page.route(`**/api/production-batches/${id}/availability?*`,async route=>{
+  const response=await route.fetch();const json=await response.json();await route.fulfill({response,json:{...json,data:{...json.data,requirements:json.data.requirements.map((line:Record<string,unknown>)=>({...line,available:'100000',sufficient:true})),shortages:[]}}});
+ });
+ for(const [state,percentage] of [['awaiting_stock','50'],['in_progress','75'],['completed','100'],['cancelled','0']]) {
+  status=state;await page.goto(`/perfumes/production/${id}`);
+  await expect(page.getByRole('progressbar',{name:'تقدم جاهزية وتنفيذ الإنتاج'})).toHaveAttribute('aria-valuenow',percentage);
+  await expect(page.locator('.factory-power-meter strong')).toContainText(percentage);
+  await expect(page.locator('.factory-guidance')).toContainText('المعاينة ليست حفظًا للأمر');
+  await page.locator('.factory-step').nth(1).click();
+  await expect(page.getByRole('progressbar',{name:'تقدم جاهزية وتنفيذ الإنتاج'})).toHaveAttribute('aria-valuenow',percentage);
+ }
+});
