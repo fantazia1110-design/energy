@@ -1,4 +1,5 @@
 'use client';
+import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
 import TableAction from '@/design/primitives/table/TableAction';
 import { detailSurface } from '@/lib/detail-surface';
 import { useRouter } from 'next/navigation';
@@ -149,6 +150,7 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
     return localBatches.length > 0 ? [...localBatches, ...base] : base;
   }, [fetchedBatches, localBatches]);
 
+  const [formulaPickerOpen,setFormulaPickerOpen]=useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const { symbols: unitSymbols } = useAllUnits();
@@ -371,11 +373,14 @@ render: (item: ProductionBatch) => (
       ),
     },
     {
-      key:'quantity',header:'حجم الطلبية / القطع',className:'prod-col-quantity',
+      key:'quantity',header:'الكمية المخططة',className:'prod-col-quantity',
       render:(item:ProductionBatch)=>(
         <div className="prod-measure">
-          {item.requestedProduction ? <><strong dir="ltr">{formatNumber(Number(item.requestedProduction.quantity))}</strong><UnitBadge symbol={item.requestedProduction.symbol} size="xs"/><small>{formatNumber(Number(item.plannedQuantity))} قطعة مخططة</small></> : <><strong dir="ltr">{formatNumber(Number(item.plannedQuantity))}</strong><UnitBadge symbol={item.unit} size="xs"/><small>كمية الأمر المحفوظة</small></>}
-          {item.pieceSpec && <small>القطعة: {formatNumber(Number(item.pieceSpec.size))} {item.pieceSpec.symbol}</small>}
+          <strong dir="ltr">{formatNumber(Number(item.plannedQuantity))}</strong>
+          <UnitBadge symbol={item.unit} size="xs"/>
+          {item.requestedProduction && <small>حجم الخلطة: {formatNumber(Number(item.requestedProduction.quantity))} {item.requestedProduction.symbol}</small>}
+          {item.pieceSpec && <small>وزن / حجم القطعة: {formatNumber(Number(item.pieceSpec.size))} {item.pieceSpec.symbol}</small>}
+
         </div>
       ),
     },
@@ -520,13 +525,13 @@ render: (item: ProductionBatch) => (
             </Button>
           </FilterRow>
         }
-        primary="ابدأ من تركيبة"
-        primaryHref={`${base}/formulas`}
+        primary="ابدأ التصنيع — اختر تركيبة"
+        primaryOnClick={()=>setFormulaPickerOpen(true)}
         extraActions={<ButtonLink variant="outline" href={`${base}/production/new`}>طلبية لمنتج مسجّل</ButtonLink>}
         tabs={<section className="production-entry" aria-label="بدء طلبية التصنيع">
           <div className="production-entry-lead"><span className="production-entry-icon"><Factory size={32}/></span><div><span className="production-entry-kicker">تصنيع حسب الطلب · لا كميات مفترضة</span><h2>أنت تحدد حجم الطلبية… والنسب تحسب الباقي</h2><p>اختر التركيبة، حدّد حجم الخلطة ووزن القطعة، ثم راجع الخامات والتغليف قبل التنفيذ.</p></div></div>
           <div className="production-entry-steps">
-            <Link href={`${base}/formulas`}><Beaker/><span><strong>١ · اختر التركيبة</strong><small>الخامات ونسبها المسجلة</small></span><ArrowLeft size={18}/></Link>
+            <Button bare onClick={()=>setFormulaPickerOpen(true)}><Beaker/><span><strong>١ · اختر التركيبة</strong><small>الخامات ونسبها المسجلة</small></span><ArrowLeft size={18}/></Button>
             <Link href={`${base}/production/new`}><Scale/><span><strong>٢ · حدّد الطلبية</strong><small>حجم الخلطة ووزن القطعة</small></span><ArrowLeft size={18}/></Link>
             <Link href={`${base}/formula-lab`}><PackageCheck/><span><strong>٣ · راجع التكلفة والتشغيل</strong><small>تسعير وحفظ التركيبة بالتشغيل</small></span><ArrowLeft size={18}/></Link>
           </div>
@@ -534,6 +539,7 @@ render: (item: ProductionBatch) => (
           {usingFallback && <p role="alert">تعذر تحميل الأوامر من قاعدة البيانات. لا نعرض بيانات تجريبية.<Button onClick={refresh}>إعادة المحاولة</Button></p>}
         </section>}
 
+        beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2><p>كل صف أمر محفوظ سابقًا، وليس تركيبة للاختيار. الكمية هي عدد الوحدات المخطط لهذا الأمر، وليست كمية ثابتة للمنتج. اضغط الصف لمتابعة التنفيذ.</p></div>}
         cardClassName="card rm-table-card"
         tableClassName="production-table"
         columns={columns}
@@ -552,6 +558,7 @@ render: (item: ProductionBatch) => (
           </TR>
         )}
       />
+      <ProductionFormulaPicker open={formulaPickerOpen} onClose={()=>setFormulaPickerOpen(false)} sectionId={sectionId} onSelect={formula=>{setFormulaPickerOpen(false);router.push(`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}&source=${formula.source}`);}}/>
       <FileInput accept="application/json" inputRef={fileInputRef} onChange={handleImport} />
 
       {/* نافذة تأكيد الحذف الجماعي */}

@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
 import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
 import {emptyOperatingCosts,OPERATING_COST_FIELDS} from '@/lib/production-costs';
 import ProductionShortageModal from '@/components/production/ProductionShortageModal';
@@ -157,6 +158,8 @@ export default function ProductionFormView({
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
   const [sourceFormulaId,setSourceFormulaId]=useState('');
+  const [sourceFormulaName,setSourceFormulaName]=useState('');
+  const [formulaPickerOpen,setFormulaPickerOpen]=useState(false);
   const [quantityUnitId,setQuantityUnitId]=useState('');
   const [pieceSize,setPieceSize]=useState('');
   const [pieceUnitId,setPieceUnitId]=useState('');
@@ -514,6 +517,7 @@ export default function ProductionFormView({
         }
       />
 
+      <ProductionFormulaPicker open={formulaPickerOpen} onClose={()=>setFormulaPickerOpen(false)} sectionId={activeSection} onSelect={formula=>{setSourceFormulaId(formula.id);setSourceFormulaName(formula.name);setProductId('');setFormulaVersionId('');setPlannedQuantity('');setPieceSize('');setQuantityUnitId('');setPieceUnitId('');setExcludedPackagingIds([]);setReservedPackagingIds([]);setFormulaPickerOpen(false);const matches=products.filter(p=>p.formulaId===formula.id);if(matches.length===1)setProductId(matches[0].id);}}/>
       {loading ? (
         <CardShell className="card-body text-center py-16 font-bold text-[color:var(--c-slate-500)]">
           جاري التحميل...
@@ -599,6 +603,7 @@ export default function ProductionFormView({
                     />
                   </Field>
                 )}
+                {!isEdit && <div className="production-formula-start"><strong>{sourceFormulaName || (sourceFormulaId?'تم اختيار تركيبة جاهزة':'ابدأ باختيار تركيبة جاهزة')}</strong><Button type="button" variant="primary" onClick={()=>setFormulaPickerOpen(true)}><Beaker size={18}/>اختيار من التركيبات أو التكلفة والتسعير</Button></div>}
                 <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} required htmlFor="productId">
                   <Select
                     placeholder="اختر المنتج"

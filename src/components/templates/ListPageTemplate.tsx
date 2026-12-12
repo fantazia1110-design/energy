@@ -48,6 +48,7 @@ export default function ListPageTemplate<T>({
   rowWrapper,
   tableClassName,
   children,
+  beforeTable,
 }: {
   title: string; subtitle?: string; icon: React.ComponentType<{ size?: number }>;
   color: string; colorLight: string;
@@ -72,6 +73,7 @@ export default function ListPageTemplate<T>({
   hideImportExport?: boolean;
   selectionActive?: boolean;
   onToggleSelect?: () => void;
+  beforeTable?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -107,6 +109,7 @@ export default function ListPageTemplate<T>({
       {stats ? <StatRow>{stats}</StatRow> : null}
       {filtersOpen && filters ? <div className={filtersCardClassName ?? 'card mb-4'}><div className="card-body">{filters}</div></div> : null}
       <div data-tabs-slot className="tabs-slot" />
+      {beforeTable}
       {children ?? (data.length === 0 && !isLoading ? <EmptyState title={emptyMessage} icon={emptyIcon} /> : (
         <div className={cardClassName}>
           <DataTable columns={columns} data={data} keyExtractor={keyExtractor} onRowClick={onRowClick} isLoading={isLoading} emptyMessage={emptyMessage} emptyIcon={emptyIcon} pagination={pagination} rowWrapper={rowWrapper} tableClassName={tableClassName} />
