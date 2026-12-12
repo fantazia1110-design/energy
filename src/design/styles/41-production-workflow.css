@@ -344,3 +344,27 @@ html body .production-order-workflow .factory-measure > .unit-badge:not(#_):not(
  .factory-power-meter:hover,.factory-power:hover .factory-power-eyebrow svg,.factory-power .factory-step:hover .factory-step-state,.factory-power .factory-step:focus-visible .factory-step-state {transform:none;}
  .factory-power-meter > div,.factory-power-tag,.factory-power-eyebrow svg,.factory-power .factory-step-state,.factory-power-bottom {transition:none;}
 }
+
+/* One form accent across the console and stages; status lives in badges. */
+.production-order-workflow .factory-power {
+ background:linear-gradient(125deg,color-mix(in srgb,var(--sc) 80%,black),var(--sc));
+ border-color:var(--sc);
+ box-shadow:0 7px 0 color-mix(in srgb,var(--sc) 70%,black),0 15px 32px color-mix(in srgb,var(--sc) 20%,transparent);
+}
+.production-order-workflow .factory-power-meter > div {background:color-mix(in srgb,var(--sc) 80%,black);}
+.production-order-workflow .factory-step[data-state] {
+ --stage-color:var(--sc);--stage-deep:color-mix(in srgb,var(--sc) 72%,black);
+}
+.production-order-workflow .factory-step[data-state='ready'] .factory-step-state,
+.production-order-workflow .factory-step[data-state='complete'] .factory-step-state {background:var(--c-emerald-50);color:var(--c-emerald-700);}
+.production-order-workflow .factory-step[data-state='shortage'] .factory-step-state {background:var(--c-red-700);color:white;}
+.production-order-workflow .factory-step[data-state='running'] .factory-step-state {background:var(--c-amber-50);color:var(--c-amber-700);}
+.production-order-workflow .factory-step[data-state='pending'] .factory-step-state {background:white;color:var(--c-slate-700);}
+.production-order-workflow .factory-stage-panel[data-stage] {
+ --panel-color:var(--sc);--panel-deep:color-mix(in srgb,var(--sc) 78%,black);
+ background:color-mix(in srgb,var(--sc) 5%,white);
+}
+.production-order-workflow .factory-stage-panel .factory-stage-heading {background:linear-gradient(115deg,var(--panel-deep),var(--sc));}
+.production-order-workflow .factory-operation {background:color-mix(in srgb,var(--sc) 6%,white);}
+.production-order-workflow .factory-stage-panel .factory-machine {background:linear-gradient(135deg,var(--panel-deep),var(--sc));}
+.production-order-workflow .factory-stage-footer {background:color-mix(in srgb,var(--sc) 9%,white);}
