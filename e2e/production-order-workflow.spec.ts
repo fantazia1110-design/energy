@@ -25,6 +25,10 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  await expect(table.locator('tbody tr')).toHaveCount(2);
  await expect(page.getByRole('button',{name:'بيان النواقص (2)'})).toBeEnabled();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await quantity.fill('0');
+ await expect(page.getByText('أدخل كمية أكبر من صفر لعرض الاحتياجات.')).toBeVisible();
+ await quantity.fill('85');
+ await expect(table).toBeVisible();
  await page.screenshot({path:`.cache/browser/production-workflow-${width}.png`});
 });
 test('edit order separates formula and packaging and shows printable shortage preview',async({page})=>{
@@ -37,4 +41,13 @@ test('edit order separates formula and packaging and shows printable shortage pr
  await expect(page.getByRole('table',{name:'بيان العبوات',exact:true})).toBeVisible();
  await page.getByRole('button',{name:/بيان النواقص/}).click();
  await expect(page.getByRole('dialog').getByRole('button',{name:'طباعة بيان النواقص'})).toBeVisible();
+ const popupPromise=page.waitForEvent('popup');
+ await page.getByRole('dialog').getByRole('button',{name:'طباعة بيان النواقص'}).click();
+ const popup=await popupPromise;await expect(popup.locator('h1')).toContainText('بيان نواقص التعبئة والتغليف');await popup.close();
+});
+
+test('shortage print uses preview quantity and selected phase',async({page})=>{
+ await page.goto(`/print/production-shortage/${id}?quantity=85000&kind=packaging`);
+ await expect(page.locator('body')).toContainText('بخاخ عطر');
+ await expect(page.locator('body')).not.toContainText('ألدهايدات');
 });
