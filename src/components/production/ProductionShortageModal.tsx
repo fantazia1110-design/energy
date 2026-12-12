@@ -1,0 +1,31 @@
+'use client';
+import React from 'react';
+import { Printer, AlertTriangle } from 'lucide-react';
+import Modal from '@/design/primitives/overlay/Modal';
+import { Button } from '@/design/primitives/Button';
+import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
+import { ProdTable } from './production-ui';
+import type { ProdLine } from './production-ui';
+import { formatNumber } from '@/lib/utils';
+
+export default function ProductionShortageModal({open,onClose,lines,title,quantity}:{open:boolean;onClose:()=>void;lines:ProdLine[];title:string;quantity:string}) {
+  const rows=lines.filter(line=>Number(line.requiredQty)>Number(line.available));
+  const values=(line:ProdLine)=>[line.name,formatNumber(Number(line.requiredQty),4),formatNumber(Number(line.available),4),formatNumber(Math.max(0,Number(line.requiredQty)-Number(line.available)),4),line.unit || '—'];
+  const headings=['الصنف','المطلوب','المتاح','الناقص','الوحدة'];
+  const print=()=>{
+    const popup=window.open('','_blank','width=1000,height=800');
+    if(!popup) return;
+    const doc=popup.document;doc.title=title;doc.documentElement.dir='rtl';doc.documentElement.lang='ar';
+    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:#17202a}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aab7b8;padding:12px;text-align:right}th{background:#edf8f5}h1{font-size:24px}';doc.head.append(style);
+    const heading=doc.createElement('h1');heading.textContent=title;doc.body.append(heading);
+    const subtitle=doc.createElement('p');subtitle.textContent=`الكمية المخططة: ${quantity} — ${new Date().toLocaleDateString('ar-EG')}`;doc.body.append(subtitle);
+    const table=doc.createElement('table');const header=table.createTHead().insertRow();headings.forEach(label=>{const cell=doc.createElement('th');cell.textContent=label;header.append(cell);});
+    const body=table.createTBody();rows.forEach(line=>{const row=body.insertRow();values(line).forEach(value=>{row.insertCell().textContent=value;});});doc.body.append(table);
+    popup.focus();popup.print();
+  };
+  return <Modal isOpen={open} onClose={onClose} title={title} icon={AlertTriangle} size="full">
+    <p>الكمية المخططة: {formatNumber(Number(quantity))}</p>
+    <ProdTable minWidth={580} label={title}><THead><TR>{headings.map(label=><TH key={label}>{label}</TH>)}</TR></THead><TBody>{rows.map(line=><TR key={`${line.kind}-${line.id}`}>{values(line).map((value,index)=><TD key={index}>{value}</TD>)}</TR>)}</TBody></ProdTable>
+    <Button type="button" variant="primary" onClick={print}><Printer size={16}/>طباعة بيان النواقص</Button>
+  </Modal>;
+}
