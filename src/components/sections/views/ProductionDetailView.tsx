@@ -10,6 +10,10 @@ import {
   Factory,
   Play,
   Pause,
+  Save,
+  Coins,
+  Scale,
+  ShieldCheck,
   MoveLeft,
   ClipboardCheck,
   Sparkles,
@@ -24,12 +28,10 @@ import Modal from '@/design/primitives/overlay/Modal';
 import PageHeader from '@/components/shell/PageHeader';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { FormCard, StatCard } from '@/design/primitives/Card';
-import { FormFooter } from '@/design/primitives/Card';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
-import Select from '@/design/primitives/field/Select';
 import MeasureField from '@/design/primitives/field/MeasureField';
 import NumberField from '@/design/primitives/field/NumberField';
 import { useToast } from '@/design/primitives/feedback/Toast';
@@ -147,7 +149,6 @@ export default function ProductionDetailView({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [status, setStatus] = useState('planned');
   const [actualQuantity, setActualQuantity] = useState('0');
   const [wastage, setWastage] = useState('0');
   const [wastageReason, setWastageReason] = useState('');
@@ -173,7 +174,6 @@ export default function ProductionDetailView({
         const b: BatchData = json.data;
         setBatch(b);
         setPlanQuantity(String(b.plannedQuantity));
-        setStatus(b.status);
         setActualQuantity(String(b.actualQuantity ?? b.plannedQuantity ?? '0'));
         setWastage(String(b.wastage ?? '0'));
         setWastageReason(String(b.wastageReason || ''));
@@ -209,7 +209,6 @@ export default function ProductionDetailView({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          status,
           actualQuantity: toApiNumber(actualQuantity, 4),
           wastage: toApiNumber(wastage, 4),
           wastageReason: wastageReason || undefined,
@@ -569,111 +568,58 @@ export default function ProductionDetailView({
         <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
       </Modal>
       <details id="factory-execution" className="factory-execution"><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
-      <p className="factory-review-help">لإنهاء الأمر: ١ راجع الكمية الفعلية، ٢ سجّل الهالك إن وجد، ٣ اكتب اعتماد الجودة، ٤ اضغط «إتمام (استهلاك)» وأكّد العملية. فتح هذه اللوحة وحده لا ينهي التصنيع.</p>
-      <p className="prod-toolbar-note">التنفيذ يخص كمية الأمر المحفوظة ({formatNumber(Number(batch.plannedQuantity))})، وليس كمية المعاينة.</p>
-        <FormCard title="تحديث التنفيذ" icon={CheckCircle2}>
-          <form onSubmit={save} className="form-grid-2">
-            <Field label="الحالة" htmlFor="status">
-              <Select
-                options={[
-                  { value: 'draft', label: 'مسودة' },
-                  { value: 'awaiting_stock', label: 'بانتظار المخزون' },
-                  { value: 'planned', label: 'مخطط' },
-                  { value: 'shortage', label: 'ناقص مواد' },
-                  { value: 'ready', label: 'جاهز' },
-                  { value: 'approved', label: 'معتمد' },
-                  { value: 'in_progress', label: 'جاري التصنيع' },
-                  { value: 'paused', label: 'متوقف' },
-                  { value: 'quality_check', label: 'فحص الجودة' },
-                  { value: 'completed', label: 'مكتمل' },
-                  { value: 'cancelled', label: 'ملغي' },
-                ]}
-                value={status}
-                onChange={setStatus}
-              />
-            </Field>
-            <Field label="الكمية الفعلية" htmlFor="actualQuantity">
-              <NumberField id="actualQuantity" value={actualQuantity} onChange={setActualQuantity} />
-            </Field>
-            <Field label="الهالك" htmlFor="wastage">
-              <NumberField id="wastage" value={wastage} onChange={setWastage} />
-            </Field>
-            <Field label="سبب الهالك" htmlFor="wastageReason">
-              <TextField bare id="wastageReason" value={wastageReason} onChange={setWastageReason} />
-            </Field>
-            <Field label="إجمالي التكلفة" htmlFor="totalCost">
-              <MeasureField
-                value={totalCost}
-                onChange={setTotalCost}
-                badge="currency"
-                placeholder="0.00"
-              />
-            </Field>
-            <Field label="تكلفة الوحدة" htmlFor="costPerUnit">
-              <MeasureField
-                value={costPerUnit}
-                onChange={setCostPerUnit}
-                badge="currency"
-                placeholder="0.00"
-              />
-            </Field>
-            <Field label="ملاحظات الجودة" htmlFor="qualityNotes">
-              <Textarea bare id="qualityNotes" className="min-h-[var(--p-px-80)]" value={qualityNotes} onChange={setQualityNotes} />
-            </Field>
-            <div className="text-xs font-bold text-[color:var(--c-amber-700)]">
-              عند اختيار «مكتمل» تُضاف الكمية الفعلية إلى مخزون المنتج مرة واحدة.
+      <div className="execution-workspace">
+        <div className="execution-intro"><span className="factory-panel-icon"><ClipboardCheck size={26}/></span><div><h2>مراجعة التنفيذ واعتماد الجودة</h2><p className="factory-review-help">راجع الكميات والتكاليف، ثم سجّل نتيجة فحص الجودة. حفظ البيانات لا يُنهي الأمر؛ الإتمام يحتاج تأكيدًا مستقلًا. فتح هذه اللوحة وحده لا ينهي التصنيع.</p></div><StatusBadge status={batch.status}/></div>
+        <div className="execution-saved-quantity"><Scale size={20}/><span>هذه المراجعة تخص الكمية المحفوظة: <strong>{formatNumber(Number(batch.plannedQuantity))}</strong>، وليست كمية المعاينة.</span></div>
+        <form onSubmit={save} aria-label="مراجعة تنفيذ أمر التصنيع">
+          <fieldset disabled={saving || isClosed} className="execution-fieldset">
+            <div className="execution-sections">
+              <FormCard title="١ · الكمية المنتَجة" subtitle="سجّل ناتج التصنيع الفعلي" icon={Factory} className="execution-card">
+                <div className="execution-fields">
+                  <Field label="الكمية المخططة"><div className="execution-reference-value">{formatNumber(Number(batch.plannedQuantity))}</div></Field>
+                  <Field label="الكمية الفعلية" htmlFor="actualQuantity" required><NumberField id="actualQuantity" value={actualQuantity} onChange={setActualQuantity}/></Field>
+                </div>
+                <p className="execution-field-hint">الكمية الفعلية هي التي ستُضاف إلى مخزون المنتج عند الإتمام.</p>
+              </FormCard>
+              <FormCard title="٢ · الهالك وأسبابه" subtitle="لضبط الفاقد ومراجعة كفاءة الإنتاج" icon={Scale} className="execution-card">
+                <div className="execution-fields">
+                  <Field label="كمية الهالك" htmlFor="wastage"><NumberField id="wastage" value={wastage} onChange={setWastage}/></Field>
+                  <Field label="سبب الهالك" htmlFor="wastageReason"><TextField bare id="wastageReason" value={wastageReason} onChange={setWastageReason} placeholder="مثال: فاقد أثناء الخلط أو التعبئة"/></Field>
+                </div>
+                <p className="execution-field-hint">إذا لم يوجد هالك، اترك الكمية صفرًا.</p>
+              </FormCard>
+              <FormCard title="٣ · مراجعة التكاليف" subtitle="نفس حقول العملة المستخدمة في تكلفة وتسعير الطلبية" icon={Coins} className="execution-card">
+                <div className="execution-fields">
+                  <Field label="إجمالي التكلفة"><MeasureField value={totalCost} onChange={setTotalCost} badge="currency" placeholder="0.00"/></Field>
+                  <Field label="تكلفة الوحدة"><MeasureField value={costPerUnit} onChange={setCostPerUnit} badge="currency" placeholder="0.00"/></Field>
+                </div>
+                <p className="execution-field-hint">قيم المراجعة محفوظة مع الأمر. عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والمصاريف المسجلة.</p>
+              </FormCard>
+              <FormCard title="٤ · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
+                <Field label="ملاحظات واعتماد الجودة" htmlFor="qualityNotes" required><Textarea bare id="qualityNotes" value={qualityNotes} onChange={setQualityNotes} placeholder="نتيجة الفحص، المطابقة، وأي ملاحظات قبل اعتماد الدفعة"/></Field>
+                <p className="execution-field-hint">مثال: تم فحص اللون والرائحة والتجانس وسلامة التعبئة واعتماد الدفعة.</p>
+              </FormCard>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" bare type="button" onClick={checkAvailability} disabled={saving}>
-                فحص النواقص
-              </Button>
-              <Button variant="outline"
-                bare
-                type="button"
-                
-                onClick={startBatch}
-                disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches || ['in_progress', 'paused', 'quality_check', 'completed', 'cancelled'].includes(batch.status)}
-              >
-                بدء التصنيع (حجز)
-              </Button>
-              <Button variant="primary"
-                bare
-                type="button"
-                
-                onClick={completeBatch}
-                disabled={saving || batch.status === 'completed' || batch.status === 'cancelled'}
-              >
-                إتمام (استهلاك)
-              </Button>
-              <Button variant="secondary"
-                bare
-                type="button"
-                
-                onClick={pauseBatch}
-                disabled={saving || batch.status !== 'in_progress'}
-              >
-                إيقاف مؤقت
-              </Button>
-              <Button variant="secondary"
-                bare
-                type="button"
-                
-                onClick={resumeBatch}
-                disabled={saving || batch.status !== 'paused'}
-              >
-                استئناف
-              </Button>
-              <Button variant="danger" bare type="button" onClick={cancelBatch} disabled={saving || batch.status === 'cancelled'}>
-                إلغاء
-              </Button>
-            </div>
-            <FormFooter align="start">
-              <Button variant="primary" bare type="submit" disabled={saving}>
-                {saving ? 'جاري الحفظ...' : 'حفظ التحديث'}
-              </Button>
-            </FormFooter>
-          </form>
-        </FormCard>
+          </fieldset>
+          <div className="execution-save-bar"><div><strong>حفظ بيانات المراجعة</strong><p>يحفظ الكميات والهالك وملاحظات الجودة فقط دون إنهاء التصنيع أو تحريك المخزون.</p></div><Button variant="primary" type="submit" disabled={saving || isClosed}><Save size={20}/>{saving?'جاري الحفظ…':'حفظ بيانات التنفيذ'}</Button></div>
+        </form>
+        <div className="execution-controls" aria-label="إجراءات مرحلة التصنيع"><strong>التحكم في التشغيل</strong><div>
+          <Button variant="outline" onClick={checkAvailability} disabled={saving}><LoaderCircle size={18}/>إعادة فحص التوفر</Button>
+          {!isRunning && !isClosed && <Button variant="outline" onClick={startBatch} disabled={saving || !rawReady || (!packReady && !declarationValid) || !previewMatches}><Play size={18}/>بدء التصنيع وحجز المواد</Button>}
+          {batch.status==='in_progress' && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
+          {batch.status==='paused' && <Button variant="outline" onClick={resumeBatch} disabled={saving}><Play size={18}/>استئناف التصنيع</Button>}
+        </div></div>
+        <section className="execution-approval" aria-label="اعتماد وإتمام التصنيع">
+          <div className="execution-approval-title"><span className="factory-panel-icon"><ShieldCheck size={28}/></span><div><h3>{isFinished?'تم إتمام هذا الأمر':'اعتماد الدفعة واستلام المنتج'}</h3><p>خطوة نهائية مستقلة: استهلاك المواد وإضافة الكمية الفعلية إلى مخزون المنتج مرة واحدة.</p></div></div>
+          <ul className="execution-checklist">
+            <li data-ready={Number(actualQuantity)>0}><CheckCircle2 size={18}/>كمية فعلية أكبر من صفر</li>
+            <li data-ready={!!qualityNotes.trim()}><CheckCircle2 size={18}/>تسجيل نتيجة واعتماد الجودة</li>
+            <li data-ready={isRunning && batch.status!=='paused' || isFinished}><CheckCircle2 size={18}/>التصنيع بدأ وغير متوقف</li>
+          </ul>
+          {batch.status==='paused' && <p className="execution-field-hint">استأنف التصنيع أولًا قبل الإتمام.</p>}
+          <div className="execution-approval-footer"><span>سيظهر تأكيد قبل تنفيذ الإتمام. فتح هذه اللوحة وحده لا ينهي التصنيع.</span><Button variant="primary" onClick={completeBatch} disabled={saving || isClosed || !isRunning || batch.status==='paused' || Number(actualQuantity)<=0 || !qualityNotes.trim()}><ClipboardCheck size={22}/>{isFinished?'مكتمل بالفعل':'اعتماد وإتمام التصنيع'}</Button></div>
+        </section>
+      </div>
       </details>
     </div>
   );

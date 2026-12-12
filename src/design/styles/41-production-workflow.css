@@ -393,3 +393,46 @@ html body .production-order-workflow .factory-operation-actions .factory-operati
 html body .production-order-workflow .factory-operation-actions .factory-operation-label strong:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________) {font-size:15px !important;font-weight:800 !important;line-height:1.5 !important;}
 html body .production-order-workflow .factory-operation-actions .factory-operation-label small:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________) {font-size:12px !important;font-weight:700 !important;line-height:1.5 !important;}
 .factory-review-help {font-size:15px;font-weight:750;line-height:2;padding:16px;border-inline-start:5px solid var(--sc);border-radius:10px;background:color-mix(in srgb,var(--sc) 8%,white);}
+
+/* Execution review: canonical FormCards/fields, separate save and inventory approval. */
+.execution-workspace {margin-top:22px;}
+.execution-intro {display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.execution-intro > div {flex:1;min-width:220px;}
+.execution-intro h2 {font-size:22px;font-weight:800;color:var(--sc);margin:0 0 8px;}
+.execution-intro .factory-review-help {background:none;border:0;padding:0;margin:0;font-size:14px;font-weight:700;line-height:1.9;}
+.execution-saved-quantity {display:flex;align-items:center;gap:10px;padding:14px 18px;border:1px solid var(--factory-line);border-inline-start:5px solid var(--sc);border-radius:12px;background:color-mix(in srgb,var(--sc) 6%,white);font-size:14px;font-weight:700;line-height:1.8;margin-block:20px;}
+.execution-fieldset {border:0;padding:0;margin:0;min-width:0;}
+.execution-sections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;}
+.execution-sections > .execution-card {margin:0 !important;min-width:0;}
+.execution-sections .card-body {padding:22px;}
+.execution-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;}
+.execution-reference-value {min-height:48px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--factory-line);border-radius:10px;background:color-mix(in srgb,var(--sc) 5%,white);font-weight:800;font-size:18px;}
+.execution-field-hint {margin:14px 0 0;color:var(--text-muted);font-size:13px;font-weight:700;line-height:1.9;}
+.execution-sections textarea {min-height:100px;}
+.execution-save-bar {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:20px;border:1px solid var(--factory-line);border-radius:14px;padding:20px;background:color-mix(in srgb,var(--sc) 5%,white);}
+.execution-save-bar strong {font-size:16px;font-weight:800;}
+.execution-save-bar p {font-size:13px;font-weight:700;line-height:1.9;margin:5px 0 0;}
+.execution-controls {padding:22px 0;margin-block:4px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;border-bottom:1px solid var(--factory-line);}
+.execution-controls > strong {font-size:15px;font-weight:800;}
+.execution-controls > div {display:flex;flex-wrap:wrap;gap:12px;}
+.execution-approval {padding:22px;margin-top:20px;border:2px solid var(--sc);border-radius:16px;background:color-mix(in srgb,var(--sc) 5%,white);}
+.execution-approval-title {display:flex;gap:16px;align-items:center;}
+.execution-approval h3 {font-size:20px;font-weight:800;color:var(--sc);margin:0 0 8px;}
+.execution-approval-title p {font-size:14px;font-weight:700;line-height:1.9;margin:0;}
+.execution-checklist {list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.execution-checklist li {padding:12px;border:1px solid var(--c-red-700);color:var(--c-red-700);background:white;border-radius:9px;font-size:13px;font-weight:750;display:flex;align-items:center;gap:8px;line-height:1.7;}
+.execution-checklist li[data-ready='true'] {color:var(--c-emerald-700);border-color:var(--c-emerald-700);background:var(--c-emerald-50);}
+.execution-checklist svg {flex-shrink:0;}
+.execution-approval-footer {border-top:1px solid var(--factory-line);padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:18px;}
+.execution-approval-footer > span {font-size:13px;font-weight:700;line-height:1.9;}
+@media(max-width:1000px){.execution-sections{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .execution-fields{grid-template-columns:minmax(0,1fr);gap:14px}
+ .execution-sections .card-body{padding:18px}
+ .execution-save-bar,.execution-approval-footer{flex-direction:column;align-items:stretch}
+ .execution-controls > div{display:grid;grid-template-columns:1fr;width:100%}
+ .execution-checklist{grid-template-columns:1fr}
+ .execution-approval{padding:18px 14px}
+ .execution-approval-title{align-items:flex-start}
+ .execution-intro h2{font-size:20px}
+}
