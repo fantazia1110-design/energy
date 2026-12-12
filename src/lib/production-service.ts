@@ -49,6 +49,7 @@ export class ProductionError extends Error {
 
 export interface RequirementLine {
   kind: 'raw_material' | 'packaging';
+  percentage?: string;
   id: string;
   name: string;
   requiredQty: Dec;
@@ -276,7 +277,8 @@ export async function computeProductionPlan(
     let requiredQty = sourceQty;
     try {
       requiredQty = convertQuantity(
-        sourceQty,
+        percentage: String(ing.percentage),
+      sourceQty,
         ing.unitId || stockUnitId,
         stockUnitId,
         unitMap,
@@ -562,6 +564,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -587,6 +590,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -611,6 +615,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -656,7 +661,8 @@ export function serializePlanResponse(plan: ComputedPlan) {
         id: r.id,
         name: r.name,
         code: r.code,
-        requiredQty: toFixed(r.requiredQty, 6),
+        percentage: r.percentage,
+      requiredQty: toFixed(r.requiredQty, 6),
         available: toFixed(r.available, 6),
         surplusQty: toFixed(r.surplusQty, 6),
         unit: r.stockUnitSymbol || '',

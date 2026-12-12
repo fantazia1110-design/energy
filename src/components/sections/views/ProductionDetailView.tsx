@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useState } from 'react';
@@ -17,6 +17,7 @@ import {
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
+import Modal from '@/design/primitives/overlay/Modal';
 import PageHeader from '@/components/shell/PageHeader';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { FormCard } from '@/design/primitives/Card';
@@ -98,6 +99,7 @@ interface BatchData {
 
 interface AvailabilityLine {
   kind: 'raw_material' | 'packaging';
+  percentage?: string;
   id: string;
   name: string;
   code?: string | null;
@@ -165,6 +167,12 @@ export default function ProductionDetailView({
   const [totalCost, setTotalCost] = useState('0');
   const [costPerUnit, setCostPerUnit] = useState('0');
   const [qualityNotes, setQualityNotes] = useState('');
+  const [planQuantity, setPlanQuantity] = useState('');
+  const [planRevision, setPlanRevision] = useState(0);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planError, setPlanError] = useState('');
+  const [step, setStep] = useState<'raw_material' | 'packaging'>('raw_material');
+  const [shortageOpen, setShortageOpen] = useState(false);
 
   const load = async () => {
     try {
@@ -173,6 +181,7 @@ export default function ProductionDetailView({
       if (json?.success && json.data) {
         const b: BatchData = json.data;
         setBatch(b);
+        setPlanQuantity(String(b.plannedQuantity));
         setStatus(b.status);
         setActualQuantity(String(b.actualQuantity ?? b.plannedQuantity ?? '0'));
         setWastage(String(b.wastage ?? '0'));
@@ -253,23 +262,27 @@ export default function ProductionDetailView({
   };
 
   const [shortage, setShortage] = useState<AvailabilityData | null>(null);
+  // Read-only preview; cancel stale requests when the quantity changes.
+  useEffect(() => {
+    setShortage(null);
+    if (!planQuantity || Number(planQuantity) <= 0) return;
+    const controller = new AbortController();
+    setPlanBusy(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}`, {cache:'no-store', signal:controller.signal});
+        const json = await res.json();
+        if (!res.ok || !json.success) throw new Error(json.error || 'تعذر حساب احتياجات التركيبة');
+        setShortage(json.data);
+        setPlanError('');
+      } catch (error) {
+        if (!controller.signal.aborted) setPlanError(error instanceof Error ? error.message : 'تعذر الاتصال');
+      } finally { if (!controller.signal.aborted) setPlanBusy(false); }
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [id, planQuantity, planRevision]);
   const checkAvailability = async () => {
-    try {
-      const res = await fetch(`/api/production-batches/${id}/availability`, { cache: 'no-store' });
-      const json = await res.json();
-      if (json?.success) {
-        setShortage(json.data as AvailabilityData);
-        if (json.data?.shortages?.length) {
-          toast.warning('نواقص', `يوجد ${json.data.shortages.length} صنف ناقص`);
-        } else {
-          toast.success('توفر', 'جميع المواد متوفرة');
-        }
-      } else {
-        toast.error('فشل الفحص', json?.error || 'حدث خطأ');
-      }
-    } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    }
+    setPlanRevision(value => value + 1);
   };
 
   /** حذف/إرجاع/حجز عبوة من الدفعة المحفوظة — يعيد حساب الخطة والتكلفة */
@@ -550,386 +563,55 @@ export default function ProductionDetailView({
     { label: 'التكلفة التقديرية', value: <MoneyAmount plain value={estimatedTotal} /> },
   ];
 
+  const displayLines = (availability?.requirements ?? []).filter(line => line.kind === step);
+  const missingLines = displayLines.filter(line => Number(line.requiredQty) > Number(line.available));
+  const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
+    <ProdTable minWidth={650} label={shortageOnly ? 'بيان النواقص' : 'احتياجات أمر التصنيع'}>
+      <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH></TR></THead>
+      <TBody>{lines.map(line => {
+        const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
+        return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} /></TD>
+          {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}٪`}</TD>}
+          <TD>{formatNumber(Number(line.requiredQty),4)}<div className="prod-item-meta">{line.unit}</div></TD>
+          <TD>{formatNumber(Number(line.available),4)}<div className="prod-item-meta">{line.unit}</div></TD>
+          <TD>{formatNumber(missing,4)}<div className="prod-item-meta">{line.unit}</div></TD>
+          <TD><StatusBadge label={missing > 0 ? 'غير متوفر بالكمية المطلوبة' : 'متوفر'} tone={missing > 0 ? 'red' : 'green'} /></TD></TR>;
+      })}</TBody>
+    </ProdTable>
+  );
   return (
-    <div data-section="production" className="prod-shell" style={moduleCssVars('production')}>
-      {header}
-      {confirmDialog}
-
-      <ProdSummary
-        image={availability?.productImage}
-        title={getLocalizedName(batch.productName || { ar: 'منتج' })}
-        subtitle={
-          <>
-            <span className="prod-chip">
-              أمر <b>{batch.batchNumber}</b>
-            </span>
-            {batch.formulaSnapshot?.formulaName ? (
-              <span className="prod-chip">
-                تركيبة <b>{batch.formulaSnapshot.formulaName}</b>
-              </span>
-            ) : null}
-            {batch.productCode ? (
-              <span className="prod-chip" dir="ltr">
-                {batch.productCode}
-              </span>
-            ) : null}
-            <StatusBadge status={batch.status} />
-            {availability ? (
-              <StatusBadge
-                label={
-                  availability.status === 'ready'
-                    ? 'كل المكوّنات متوفرة'
-                    : `${availability.shortages.length} صنف ناقص`
-                }
-                tone={availability.status === 'ready' ? 'green' : 'red'}
-              />
-            ) : null}
-          </>
-        }
-        facts={summaryFacts}
-      />
-
-      <FormCard title="بيانات الأمر" icon={Factory}>
-        <dl className="prod-dl">
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">المنتج</dt>
-            <dd className="prod-dl-value">{getLocalizedName(batch.productName || { ar: 'منتج' })}</dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">الكود</dt>
-            <dd className="prod-dl-value font-mono" dir="ltr">
-              {batch.productCode || '—'}
-            </dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">المخزون الحالي للمنتج</dt>
-            <dd className="prod-dl-value">{formatNumber(Number(batch.productStock) || 0)}</dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">البدء المخطط</dt>
-            <dd className="prod-dl-value">
-              {batch.plannedStartDate ? formatDate(batch.plannedStartDate) : '—'}
-            </dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">الانتهاء المخطط</dt>
-            <dd className="prod-dl-value">
-              {batch.plannedEndDate ? formatDate(batch.plannedEndDate) : '—'}
-            </dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">البدء الفعلي</dt>
-            <dd className="prod-dl-value">
-              {batch.actualStartDate ? formatDate(batch.actualStartDate) : '—'}
-            </dd>
-          </div>
-          <div className="prod-dl-item">
-            <dt className="prod-dl-label">الانتهاء الفعلي</dt>
-            <dd className="prod-dl-value">
-              {batch.actualEndDate ? formatDate(batch.actualEndDate) : '—'}
-            </dd>
-          </div>
-          <div className="prod-dl-item prod-dl-wide">
-            <dt className="prod-dl-label">ملاحظات</dt>
-            <dd className="prod-dl-value whitespace-pre-wrap">{batch.notes || '—'}</dd>
-          </div>
-        </dl>
-      </FormCard>
-
-      {/* ===== بيان الخامات والعبوات + فحص التوفر ===== */}
-      <FormCard
-        title="بيان الخامات والعبوات"
-        subtitle="المطلوب مقابل المتاح في المخزن — والنواقص الجاهزة للشراء"
-        icon={Gauge}
-        className="mt-5"
-      >
+    <div data-section="production" className="prod-shell production-order-workflow" style={moduleCssVars('production')}>
+      {header}{confirmDialog}
+      <FormCard title="كمية أمر التصنيع" icon={Factory} subtitle={getLocalizedName(batch.productName || {ar:'منتج'})}>
         <div className="prod-toolbar">
-          <Button variant="primary" bare type="button" onClick={checkAvailability} disabled={saving}>
-            <RefreshCw size={16} />
-            {availability ? 'إعادة الفحص' : 'فحص التوفر'}
-          </Button>
-          <Button variant="outline"
-            bare
-            type="button"
-            
-            onClick={createSuggestedOrders}
-            disabled={saving || !availability || availability.shortages.length === 0}
-            title="تحويل كل صنف ناقص إلى أمر شراء مسودة عند مورده"
-          >
-            <ShoppingCart size={16} />
-            طلب شراء مقترح
-          </Button>
-          <a
-            href={`/print/production-shortage/${id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-outline pdtl-auto-1"
-            
-          >
-            <Printer size={16} />
-            طباعة النواقص
-          </a>
-          <span className="prod-toolbar-note">
-            {availability ? (
-              <>
-                آخر فحص: {availability.requirements.length} صنف — التكلفة التقديرية{' '}
-                <MoneyAmount plain value={Number(availability.totalCost) || 0} />
-              </>
-            ) : (
-              'ابدأ بفحص التوفر لبناء بيان الخامات والعبوات'
-            )}
-          </span>
+          <Field label="الكمية المخططة — معاينة الاحتياجات" htmlFor="plan-quantity">
+            <NumberField id="plan-quantity" value={planQuantity} onChange={setPlanQuantity} />
+          </Field>
+          <StatusBadge status={batch.status} />
+          {availability && <span>حجم الخلطة: {formatNumber(Number(availability.batchQuantity),4)} {availability.unit}</span>}
         </div>
-        {!availability ? (
-          <ProdEmpty
-            icon={<Gauge size={26} />}
-            title="لم يُفحص التوفر بعد"
-            hint="اضغط «فحص التوفر» لعرض بيان الخامات والعبوات: المطلوب، المتاح في كل مستودع، الناقص، ونسبة التغطية."
-          />
-        ) : (
-          <>
-            <div className="prod-chips mb-4">
-              <span className="prod-chip">
-                المنتج: <b>{availability.productName}</b>
-              </span>
-              <span className="prod-chip">
-                التركيبة: <b>{availability.formulaName}</b>
-              </span>
-              <span className="prod-chip">
-                حجم الدفعة: <b>{formatNumber(batchSize)} {unitSymbol}</b>
-              </span>
-              {availability.shortages.length + surplusCount === 0 ? (
-                <span className="prod-chip" data-tone="success">
-                  كل المكوّنات متوفرة
-                </span>
-              ) : (
-                <>
-                  {availability.shortages.length > 0 ? (
-                    <span className="prod-chip" data-tone="danger">
-                      نواقص: <b><CountText value={availability.shortages.length} /></b>
-                    </span>
-                  ) : null}
-                  {surplusCount > 0 ? (
-                    <span className="prod-chip" data-tone="success">
-                      فائض: <b>{surplusCount}</b>
-                    </span>
-                  ) : null}
-                </>
-              )}
-            </div>
-
-            {rawLines.length > 0 ? (
-              <ProdBlock
-                title="الخامات"
-                count={rawLines.length}
-                icon={<Beaker size={15} />}
-                note={rawShortageCount > 0 ? `${rawShortageCount} صنف ناقص` : 'كل الخامات متوفرة'}
-              >
-                <ProdTable minWidth={980} label="بيان الخامات والتوفر">
-                  <THead>
-                    <TR>
-                      <TH className="rm-col-text">المادة الخام</TH>
-                      <TH>المطلوب</TH>
-                      <TH>المتاح</TH>
-                      <TH>الفائض</TH>
-                      <TH>الناقص</TH>
-                      <TH>التغطية</TH>
-                      <TH>الحالة</TH>
-                      <TH>التكلفة</TH>
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {rawLines.map((line) => {
-                      const required = Number(line.requiredQty) || 0;
-                      const available = Number(line.available) || 0;
-                      const shortageQty = Math.max(0, required - available);
-                      const surplusQty = Number(line.surplusQty) || 0;
-                      return (
-                        <TR key={`raw-${line.id}`}>
-                          <TD className="rm-col-text">
-                            <ProdItem name={line.name} code={line.code} image={line.image} />
-                          </TD>
-                          <TD>
-                            <span className="prod-num">{formatNumber(required)}</span>
-                            {line.unit ? <div className="prod-item-meta">{line.unit}</div> : null}
-                          </TD>
-                          <TD>
-                            <span className="prod-num">{formatNumber(available)}</span>
-                            <ProdWarehouseChips stocks={line.warehouseStocks} format={formatNumber} />
-                          </TD>
-                          <TD>
-                            {surplusQty > 0 ? (
-                              <span className="prod-num text-[color:var(--c-emerald-700)]">{formatNumber(surplusQty)}</span>
-                            ) : (
-                              <span className="prod-empty-cell">—</span>
-                            )}
-                          </TD>
-                          <TD>
-                            {shortageQty > 0 ? (
-                              <span className="prod-num text-[color:var(--c-red-600)]">{formatNumber(shortageQty)}</span>
-                            ) : (
-                              <span className="prod-empty-cell">—</span>
-                            )}
-                          </TD>
-                          <TD>
-                            <ProdCoverage required={required} available={available} />
-                          </TD>
-                          <TD>
-                            {line.sufficient !== false ? (
-                              <RMStatusPill bg={PDTL_COLORS.green600} border={PDTL_COLORS.green700}>
-                                متوفر
-                              </RMStatusPill>
-                            ) : line.optional ? (
-                              <RMStatusPill bg={PDTL_COLORS.amber500} border={PDTL_COLORS.amber600}>
-                                اختياري
-                              </RMStatusPill>
-                            ) : (
-                              <RMStatusPill bg={PDTL_COLORS.red600} border={PDTL_COLORS.red700}>
-                                ناقص
-                              </RMStatusPill>
-                            )}
-                          </TD>
-                          <TD>
-                            <MoneyAmount plain value={line.cost ?? 0} />
-                          </TD>
-                        </TR>
-                      );
-                    })}
-                  </TBody>
-                </ProdTable>
-              </ProdBlock>
-            ) : null}
-
-            {pkgLines.length > 0 ? (
-              <ProdBlock
-                title="العبوات"
-                count={pkgLines.length}
-                icon={<Package size={15} />}
-                note={
-                  packShortageCount > 0
-                    ? `${packShortageCount} عبوة ناقصة · حدّد حالة كل عبوة`
-                    : 'حدّد حالة كل عبوة: مستخدمة · محجوزة · مستبعدة'
-                }
-              >
-                <ProdTable minWidth={880} label="بيان العبوات والتوفر">
-                  <THead>
-                    <TR>
-                      <TH className="rm-col-text">العبوة</TH>
-                      <TH>المطلوب</TH>
-                      <TH>المتاح</TH>
-                      <TH>الناقص</TH>
-                      <TH>التغطية</TH>
-                      <TH>الحالة في الدفعة</TH>
-                    </TR>
-                  </THead>
-                  <TBody>
-                    {pkgLines.map((line) => {
-                      const required = Number(line.requiredQty) || 0;
-                      const available = Number(line.available) || 0;
-                      const shortageQty = Math.max(0, required - available);
-                      const state = packStateOf(line.id);
-                      const meta = [
-                        line.capacity && Number(line.capacity) > 0
-                          ? `${formatNumber(Number(line.capacity))}${
-                              line.capacityUnit ? ` ${line.capacityUnit}` : ''
-                            }`
-                          : '',
-                        line.material || '',
-                        line.dimensions || '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ');
-                      return (
-                        <TR key={`pkg-${line.id}`}  className="pdtl-auto-2" style={{ ['--pdtl-dyn-1' as string]: state === 'excluded' ? 0.72 : 1 }}>
-                          <TD className="rm-col-text">
-                            <ProdItem name={line.name} code={line.code} image={line.image} meta={meta} />
-                          </TD>
-                          <TD>
-                            <span className="prod-num">{formatNumber(required)}</span>
-                            {line.unit ? <div className="prod-item-meta">{line.unit}</div> : null}
-                          </TD>
-                          <TD>
-                            <span className="prod-num">{formatNumber(available)}</span>
-                          </TD>
-                          <TD>
-                            {shortageQty > 0 ? (
-                              <span className="prod-num text-[color:var(--c-red-600)]">{formatNumber(shortageQty)}</span>
-                            ) : (
-                              <span className="prod-empty-cell">—</span>
-                            )}
-                          </TD>
-                          <TD>
-                            <ProdCoverage required={required} available={available} />
-                          </TD>
-                          <TD>
-                            <PackStateControl
-                              value={state}
-                              onChange={(next) => void setPackagingState(line.id, next)}
-                              disabled={saving}
-                            />
-                          </TD>
-                        </TR>
-                      );
-                    })}
-                  </TBody>
-                </ProdTable>
-              </ProdBlock>
-            ) : null}
-
-            {availability.shortages.length > 0 ? (
-              <ProdAlert
-                tone="danger"
-                icon={<AlertTriangle size={18} />}
-                actions={
-                  <>
-                    <a
-                      href={`/print/production-shortage/${id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-outline pdtl-auto-1"
-                      
-                    >
-                      <Printer size={15} />
-                      طباعة كشف النواقص
-                    </a>
-                    <Button variant="primary"
-                      bare
-                      type="button"
-                      
-                      onClick={createSuggestedOrders}
-                      disabled={saving}
-                    >
-                      <ShoppingCart size={15} />
-                      أنشئ طلب شراء لكل مورد
-                    </Button>
-                  </>
-                }
-              >
-                <div>لا يمكن بدء التصنيع قبل توفير النواقص الآتية:</div>
-                <ul  className="pdtl-auto-3">
-                  {availability.shortages.map((shortageLine) => (
-                    <li key={`${shortageLine.kind}-${shortageLine.id}`}>
-                      {shortageLine.name} — ناقص{' '}
-                      <b>
-                        {formatNumber(
-                          Math.max(0, Number(shortageLine.requiredQty) - Number(shortageLine.available))
-                        )}
-                      </b>{' '}
-                      {shortageLine.unit || ''}
-                    </li>
-                  ))}
-                </ul>
-              </ProdAlert>
-            ) : (
-              <ProdAlert tone="success" icon={<CheckCircle2 size={18} />}>
-                كل الخامات والعبوات متوفرة — يمكن بدء التصنيع ثم إتمامه.
-              </ProdAlert>
-            )}
-          </>
-        )}
+        <p className="prod-toolbar-note">تتغير احتياجات الخامات والتغليف تلقائيًا مع الكمية مع الحفاظ على نسب التركيبة. هذه معاينة فقط؛ لتغيير كمية الأمر المحفوظة استخدم «تعديل».</p>
       </FormCard>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-5 items-start">
+      <div className="prod-toolbar" role="tablist" aria-label="مراحل أمر التصنيع" style={{marginBlock:'1rem'}}>
+        <Button role="tab" aria-selected={step === 'raw_material'} variant={step === 'raw_material' ? 'primary' : 'outline'} onClick={()=>setStep('raw_material')}>١ · الخامات والتركيبة</Button>
+        <Button role="tab" aria-selected={step === 'packaging'} variant={step === 'packaging' ? 'primary' : 'outline'} onClick={()=>setStep('packaging')}>٢ · التعبئة والتغليف</Button>
+      </div>
+      <FormCard title={step === 'raw_material' ? 'جدول خامات التركيبة' : 'جدول التعبئة والتغليف'} icon={step === 'raw_material' ? Beaker : Package}>
+        {planBusy ? <p role="status">جاري حساب الكميات وفحص المخزون…</p> : planError ? <div role="alert">{planError}</div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
+          <div className="prod-toolbar">
+            <span>{availability.formulaName}</span>
+            <Button variant={missingLines.length ? 'danger' : 'outline'} onClick={()=>setShortageOpen(true)} disabled={!missingLines.length}>بيان النواقص ({missingLines.length})</Button>
+          </div>
+          {displayLines.length ? renderMaterials(displayLines) : <ProdEmpty icon={<Package size={24}/>} title={step === 'packaging' ? 'لا توجد عبوات مرتبطة بهذا المنتج' : 'لا توجد خامات مرتبطة بهذه التركيبة'} hint="راجع إعداد المنتج والتركيبة؛ لا تُحسب أصناف غير مسجلة تلقائيًا." />}
+          {step === 'raw_material' && <div className="prod-toolbar"><Button variant="primary" onClick={()=>setStep('packaging')}>التالي: التعبئة والتغليف</Button></div>}
+        </>}
+      </FormCard>
+      <Modal isOpen={shortageOpen} onClose={()=>setShortageOpen(false)} title={step === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} size="full" icon={AlertTriangle}>
+        <p>{batch.batchNumber} · الكمية {formatNumber(Number(planQuantity))}</p>
+        {renderMaterials(missingLines,true)}
+        <ButtonLink variant="primary" href={`/print/production-shortage/${id}?quantity=${encodeURIComponent(planQuantity)}&kind=${step}`} target="_blank"><Printer size={16}/>طباعة البيان</ButtonLink>
+      </Modal>
+      <details style={{marginTop:'1rem'}}><summary>التنفيذ والجودة — بدء التصنيع وتحديث الأمر</summary>
         <FormCard title="تحديث التنفيذ" icon={CheckCircle2}>
           <form onSubmit={save} className="form-grid-2">
             <Field label="الحالة" htmlFor="status">
@@ -1033,70 +715,7 @@ export default function ProductionDetailView({
             </FormFooter>
           </form>
         </FormCard>
-
-        <FormCard
-          title="خطة المواد المحفوظة"
-          subtitle="لقطة وقت البدء — مرجع للمراجعة"
-          icon={Layers}
-          className="lg:col-span-2"
-        >
-          {snapshotRequirements.length > 0 ? (
-            <>
-              <div className="prod-chips mb-4">
-                <span className="prod-chip">
-                  التركيبة: <b>{batch.formulaSnapshot?.formulaName || '—'}</b>
-                </span>
-                <span className="prod-chip">
-                  كمية الدفعة: <b>{formatNumber(Number(batch.formulaSnapshot?.batchQuantity) || 0)}</b>
-                  {batch.formulaSnapshot?.unit ? ` ${batch.formulaSnapshot.unit}` : ''}
-                </span>
-                <span className="prod-chip">
-                  معامل التحجيم: <b>{formatNumber(Number(batch.formulaSnapshot?.scale) || 0)}</b>
-                </span>
-                <span className="prod-chip">
-                  أصناف: <b><CountText value={snapshotRequirements.length} /></b>
-                </span>
-              </div>
-              <ProdTable minWidth={720} label="لقطة خطة المواد">
-                <THead>
-                  <TR>
-                    <TH className="rm-col-text">المكوّن</TH>
-                    <TH>النوع</TH>
-                    <TH>الكمية</TH>
-                    <TH>سعر الوحدة</TH>
-                    <TH>التكلفة</TH>
-                  </TR>
-                </THead>
-                <TBody>
-                  {snapshotRequirements.map((line) => (
-                    <TR key={`snapshot-${line.kind}-${line.id}`}>
-                      <TD className="rm-col-text">
-                        <ProdItem name={line.name} />
-                      </TD>
-                      <TD>{line.kind === 'raw_material' ? 'مادة خام' : 'تعبئة'}</TD>
-                      <TD>
-                        <span className="prod-num">{formatNumber(Number(line.requiredQty) || 0)}</span>
-                      </TD>
-                      <TD>
-                        <MoneyAmount plain value={line.unitPrice ?? 0} />
-                      </TD>
-                      <TD>
-                        <MoneyAmount plain value={line.cost ?? 0} />
-                      </TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </ProdTable>
-            </>
-          ) : (
-            <ProdEmpty
-              icon={<Layers size={24} />}
-              title="لم تُحسب خطة المواد بعد"
-              hint="تُحفظ اللقطة تلقائياً عند إنشاء الأمر أو عند بدء/إتمام التصنيع."
-            />
-          )}
-        </FormCard>
-      </div>
+      </details>
     </div>
   );
 }
