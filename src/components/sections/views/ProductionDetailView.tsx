@@ -17,6 +17,7 @@ import {
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
+import { UnitBadge } from '@/design/primitives/UnitBadge';
 import Modal from '@/design/primitives/overlay/Modal';
 import PageHeader from '@/components/shell/PageHeader';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
@@ -266,9 +267,9 @@ export default function ProductionDetailView({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setShortage(null);
+    setPlanBusy(Number(planQuantity) > 0);
     if (!planQuantity || Number(planQuantity) <= 0) return;
     const controller = new AbortController();
-    setPlanBusy(true);
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}`, {cache:'no-store', signal:controller.signal});
@@ -517,9 +518,9 @@ export default function ProductionDetailView({
         const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
         return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} /></TD>
           {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}٪`}</TD>}
-          <TD>{formatNumber(Number(line.requiredQty),4)}<div className="prod-item-meta">{line.unit}</div></TD>
-          <TD>{formatNumber(Number(line.available),4)}<div className="prod-item-meta">{line.unit}</div></TD>
-          <TD>{formatNumber(missing,4)}<div className="prod-item-meta">{line.unit}</div></TD>
+          <TD>{formatNumber(Number(line.requiredQty),4)}<div><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
+          <TD>{formatNumber(Number(line.available),4)}<div><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
+          <TD>{formatNumber(missing,4)}<div><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><StatusBadge label={missing > 0 ? 'غير متوفر بالكمية المطلوبة' : 'متوفر'} tone={missing > 0 ? 'red' : 'green'} /></TD></TR>;
       })}</TBody>
     </ProdTable>
@@ -542,7 +543,7 @@ export default function ProductionDetailView({
         <Button role="tab" aria-selected={step === 'packaging'} variant={step === 'packaging' ? 'primary' : 'outline'} onClick={()=>setStep('packaging')}>٢ · التعبئة والتغليف</Button>
       </div>
       <FormCard title={step === 'raw_material' ? 'جدول خامات التركيبة' : 'جدول التعبئة والتغليف'} icon={step === 'raw_material' ? Beaker : Package}>
-        {planBusy ? <p role="status">جاري حساب الكميات وفحص المخزون…</p> : planError ? <div role="alert">{planError}</div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
+        {planBusy ? <p role="status">جاري حساب الكميات وفحص المخزون…</p> : planError ? <div role="alert">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
           <div className="prod-toolbar">
             <span>{availability.formulaName}</span>
             <Button variant={missingLines.length ? 'danger' : 'outline'} onClick={()=>setShortageOpen(true)} disabled={!missingLines.length}>بيان النواقص ({missingLines.length})</Button>
