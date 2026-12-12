@@ -149,3 +149,17 @@ test('single merged console contains progress and four interactive stages',async
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect.poll(()=>card.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
+
+test('shared form motion is triggered from body across forms',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ for(const route of [`/perfumes/production/${id}/edit`,'/perfumes/raw-materials/new']){
+  await page.goto(route);
+  const card=page.locator('.bravo-form-surface:has(> .form-card-head)').first();
+  await expect(card).toBeVisible();
+  await card.locator(':scope > .card-body').hover({position:{x:12,y:12}});
+  await expect.poll(()=>card.locator(':scope > .form-card-head').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('bravo-form-surface-shine');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect.poll(()=>card.locator(':scope > .form-card-head').evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ }
+});
