@@ -443,7 +443,7 @@ export default function ProductionDetailView({
   const openStage = (index:number) => { setStage(index); if(index===0) setStep('raw_material'); if(index===1) setStep('packaging'); };
   const stages = [
     {title:'تجهيز الخامات',sub:!availability ? 'فحص مكونات التركيبة' : rawMissing ? `${rawMissing} خامة تحتاج توفير` : rawReady ? 'الخامات متوفرة' : 'راجع مكونات التركيبة',icon:Beaker,done:rawReady},
-    {title:'التعبئة والتغليف',sub:!availability ? 'فحص العبوات' : packMissing ? `${packMissing} صنف تغليف ناقص` : packReady ? 'العبوات جاهزة للتعبئة' : 'راجع إعداد التعبئة',icon:Package,done:isFinished},
+    {title:'التعبئة والتغليف',sub:!availability ? 'فحص العبوات' : packMissing ? `${packMissing} صنف تغليف ناقص` : packReady ? 'العبوات جاهزة للتعبئة' : 'راجع إعداد التعبئة',icon:Package,done:packReady},
     {title:'التصنيع والخلط',sub:isFinished ? 'تم التصنيع' : batch.status === 'paused' ? 'التصنيع متوقف مؤقتًا' : isRunning ? 'جاري التصنيع' : 'بانتظار بدء التصنيع',icon:Factory,done:isFinished},
     {title:'الإتمام والجودة',sub:isFinished ? 'اكتمل أمر التصنيع' : 'المراجعة ثم إضافة المنتج للمخزون',icon:ClipboardCheck,done:isFinished},
   ];
@@ -488,8 +488,9 @@ export default function ProductionDetailView({
         <p className="factory-preview-note">الكميات تُحسب تلقائيًا بنسب التركيبة. المعاينة لا تغيّر الأمر؛ حفظ كمية جديدة من «تعديل».</p>
       </section>
       <div className="factory-progress-heading"><strong>خطوات أمر التصنيع</strong><span>١ خامات ← ٢ عبوات وتغليف ← ٣ تصنيع ← ٤ إتمام</span></div>
+      <div className="factory-production-progress" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(rawReady?25:0)+(packReady?25:0)+(isRunning||isFinished?25:0)+(isFinished?25:0)}><span style={{width:`${(rawReady?25:0)+(packReady?25:0)+(isRunning||isFinished?25:0)+(isFinished?25:0)}%`}}/></div>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
-        {stages.map((item,index)=><button type="button" key={item.title} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
+        {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
           <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em></span>
         </button>)}
@@ -499,7 +500,7 @@ export default function ProductionDetailView({
         {(stage===0 || stage===1) ? <>
           {stage===1 && availability && <div className="factory-packaging-selection">
             <h3>اختيار العبوات والتغليف لهذا الأمر</h3>
-            <p>اختر الأصناف المرتبطة بالمنتج. بعد بدء التصنيع يُقفل الاختيار لحماية الحجز والمخزون.</p>
+            <p>اختر الأصناف المرتبطة بالمنتج. بعد بدء التصنيع يُقفل الاختيار لحماية الحجز والمخزون.</p><ButtonLink variant="outline" href={`${base}/packaging`}>كتالوج العبوات والصور</ButtonLink>
             <div className="factory-packaging-options">{packagingOptions.map(line=><label key={line.id} className={`factory-package-option ${packItems.some(item=>item.id===line.id)?'is-selected':''}`}>
               <input type="checkbox" aria-label={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={event=>void savePackagingChoice(line.id,event.target.checked)}/>
               <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image ? undefined : 'أضف صورة حقيقية من سجل العبوة في المخزن'}/>
@@ -514,7 +515,7 @@ export default function ProductionDetailView({
           {planBusy ? <div className="factory-loading" role="status"><LoaderCircle/>جاري حساب الاحتياجات وفحص المخزون…</div> : planError ? <div role="alert" className="factory-notice is-warning">{planError}<Button onClick={checkAvailability}>إعادة المحاولة</Button></div> : !availability ? <p>أدخل كمية أكبر من صفر لعرض الاحتياجات.</p> : <>
             <div className={`factory-notice ${missingLines.length?'is-warning':'is-ready'}`}>
               {missingLines.length ? <AlertTriangle size={24}/> : <CheckCircle2 size={24}/>}
-              <div><strong>{missingLines.length ? `يوجد ${missingLines.length} صنف يحتاج توفير` : displayLines.length ? stage===0 ? 'الخامات متوفرة — جاهز لمرحلة التصنيع' : 'مستلزمات التعبئة متوفرة' : 'لم تُربط أصناف بهذه المرحلة'}</strong><p>{missingLines.length?'راجع بيان النواقص قبل بدء التنفيذ.':stage===0?'بعد بدء التصنيع والخلط، انتقل إلى تجهيز التعبئة والتغليف.':'جاهزية العبوات لا تعني تنفيذ التعبئة؛ الإتمام يُسجل بعد المراجعة.'}</p></div>
+              <div><strong>{missingLines.length ? `يوجد ${missingLines.length} صنف يحتاج توفير` : displayLines.length ? stage===0 ? 'الخامات متوفرة — التالي فحص العبوات والتغليف' : 'مستلزمات التعبئة متوفرة' : 'لم تُربط أصناف بهذه المرحلة'}</strong><p>{missingLines.length?'راجع بيان النواقص قبل بدء التنفيذ.':stage===0?'يجب مراجعة توفر العبوات والتغليف أولًا، ثم بدء التصنيع.':'جاهزية العبوات لا تعني تنفيذ التعبئة؛ الإتمام يُسجل بعد المراجعة.'}</p></div>
               <Button variant={missingLines.length?'danger':'outline'} onClick={()=>setShortageOpen(true)} disabled={!missingLines.length}>بيان النواقص ({missingLines.length})</Button>
             </div>
             <div className="factory-ledger-heading"><h3>{stage===0 ? 'بيان مكونات التركيبة' : 'بيان التعبئة والتغليف'}</h3><span>{displayLines.length} أصناف · الكمية {formatNumber(Number(planQuantity))}</span></div>
@@ -532,7 +533,7 @@ export default function ProductionDetailView({
             {batch.status==='paused' && <Button onClick={resumeBatch} disabled={saving}>استئناف التصنيع</Button>}
             <Button variant="outline" onClick={()=>openStage(1)}>التوجه إلى التعبئة والتغليف<MoveLeft size={18}/></Button>
           </div>
-          <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات معًا وفق نظام المخزون الحالي.</p>
+          <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات المتوفرة. الإقرار بالعبوات الناقصة لا يضيف مخزونًا؛ يلزم تسجيل التوريد قبل الإتمام.</p>
         </div> : <div className="factory-operation"><div className="factory-machine"><ClipboardCheck size={56}/></div><h3>{isFinished?'اكتمل أمر التصنيع بنجاح':'مراجعة الإنتاج قبل الإتمام'}</h3><p>راجع الكمية الفعلية والهالك والجودة من لوحة التنفيذ أدناه. الإتمام يستهلك المواد ويضيف المنتج للمخزون مرة واحدة.</p><Button variant="outline" onClick={()=>{const el=document.getElementById('factory-execution') as HTMLDetailsElement|null;if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}}}>فتح لوحة التنفيذ والجودة</Button></div>}
       </section>
       <div className="factory-quick-nav" aria-label="البيانات التفصيلية"><Button variant="outline" onClick={()=>openStage(0)}>١ · الخامات والتركيبة</Button><Button variant="outline" onClick={()=>openStage(1)}>٢ · التعبئة والتغليف</Button></div>

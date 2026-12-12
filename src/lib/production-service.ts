@@ -1007,7 +1007,9 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       totalCost: toFixed(totalCost, 4),
       costPerUnit: toFixed(costPerUnit, 4),
       reservationStatus: 'consumed',
-      formulaSnapshot: serializePlan(plan),
+      formulaSnapshot: {...serializePlan(plan), ...((batch.formulaSnapshot as Record<string,unknown> | null)?.packagingDeclaration ? {
+        packagingDeclaration: {...((batch.formulaSnapshot as Record<string,unknown>).packagingDeclaration as Record<string,unknown>), pendingInventoryReceipt:false},
+      }: {})},
       updatedAt: now,
     })
     .where(eq(productionBatches.id, batchId))
