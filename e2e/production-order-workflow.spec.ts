@@ -190,7 +190,8 @@ test('finish manufacturing opens explicit quantity and quality review without a 
  expect(writes).toBe(0);
 });
 
-test('execution review separates save from explicit completion',async({page})=>{
+for(const width of [390,1440]) test(`execution review separates save from explicit completion at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1000});
  const writes:Record<string,unknown>[]=[];
  await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await page.route(`**/api/production-batches/${id}`,async route=>{
@@ -199,6 +200,7 @@ test('execution review separates save from explicit completion',async({page})=>{
  });
  await page.goto(`/perfumes/production/${id}`);await page.locator('.factory-step').nth(3).click();await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
  await expect(page.locator('.execution-sections > .execution-card')).toHaveCount(4);
+ if(width===1440) {const tops=await page.locator('.execution-sections > .execution-card').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));expect(Math.abs(tops[0]-tops[1])).toBeLessThan(1);}
  const complete=page.getByRole('button',{name:'اعتماد وإتمام التصنيع',exact:true});await expect(complete).toBeDisabled();
  await page.locator('#qualityNotes').fill('تم فحص الدفعة واعتماد الجودة');await expect(complete).toBeEnabled();
  await page.getByRole('button',{name:'حفظ بيانات التنفيذ',exact:true}).click();
