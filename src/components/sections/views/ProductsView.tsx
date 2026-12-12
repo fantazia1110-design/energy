@@ -322,7 +322,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     { key: 'wholesale', header: 'سعر الجملة', render: (p: Product) => <MoneyAmount plain value={p.wholesalePrice} /> },
     { key: 'qty', header: 'المخزون', render: (p: Product) => formatNumber(p.currentQuantity, 0) },
     actionsColumn<Product>((p) => [
-      { onClick: () => setDetailsId(p.id), label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/products/${p.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];

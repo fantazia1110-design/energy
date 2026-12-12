@@ -690,7 +690,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
       ),
     },
     actionsColumn<Supplier>((s) => [
-      { onClick: () => setDetailsId(s.id), label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/suppliers/${s.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];

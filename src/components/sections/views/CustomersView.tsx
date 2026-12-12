@@ -302,7 +302,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
                   ? 'bg-[color:var(--c-orange-500)]'
                   : 'bg-[color:var(--c-green-500)]'
               } cus-auto-1`}
-              
+
              style={{ ['--cus-dyn-1' as string]: `${Math.min(
                   (parseFloat(item.balance) / parseFloat(item.creditLimit)) * 100,
                   100
@@ -317,11 +317,11 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
       className: 'rm-col-actions',
       render: (item: Customer) => (
         <div className="flex items-center justify-center gap-2">
-          
+
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/statement`}
             className="cus-auto-3"
-            
+
             title="كشف الحساب"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <FileText size={17} />
@@ -330,7 +330,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/payment`}
             className="cus-auto-4"
-            
+
             title="إضافة دفعة"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <CreditCard size={17} />
@@ -339,7 +339,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/edit`}
             className="cus-auto-5"
-            
+
             title="تعديل"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <Edit size={17} />
@@ -500,7 +500,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             />
             <Button variant="secondary"
               bare
-              className="cus-auto-6" 
+              className="cus-auto-6"
               onClick={() => {
                 setActiveFilter('');
                 setDebtFilter('');
@@ -631,7 +631,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
                 </div>
               </div>
             ))}
-        
+
         </div>
       </DeleteConfirm>
     </div>

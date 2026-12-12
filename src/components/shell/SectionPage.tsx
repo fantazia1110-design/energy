@@ -403,7 +403,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                     <div
                       key={index}
                       className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-[var(--ds-t-0p3)] overflow-hidden group animate-slide-up secp-auto-1"
-                      
+
                      style={{ ['--secp-dyn-1' as string]: `${1.2 + index * 0.1}s`, ['--secp-dyn-2' as string]: 'var(--sp-red-100)' }}>
                       <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-[var(--ds-t-0p5)] sp-auto-32" />
                       <div className="relative">
@@ -453,7 +453,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                   onKeyDown={(e)=>{ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRawLowOnly(v => !v); } }}
                   onClick={()=>setRawLowOnly(v => !v)}
                   className="lab-shine bravo-sp-lab-action secp-auto-4"
-                  
+
                  style={{ ['--secp-dyn-6' as string]: `var(--px-1-5) solid ${rawLowOnly ? tColor : `${tColor}20`}`, ['--secp-dyn-7' as string]: rawLowOnly ? tColor : undefined, ['--secp-dyn-8' as string]: rawLowOnly ? 'white' : undefined, ['--sp-action-color' as string]: tColor, ['--sp-action-shadow' as string]: `0 var(--px-8) var(--px-16) calc(-1 * var(--px-4)) ${tColor}66` }}>🔧 {rawLowOnly ? 'منخفض فقط' : 'فلترة'}</div>
               </div>
               {rawFilterActive && filteredRawMaterials.length === 0 ? (
@@ -476,7 +476,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                 </THead>
                 <TBody>
                   {filteredRawMaterials.map((r) => (
-                    <TableRowWithHover key={r.code} color={c}>
+                    <TableRowWithHover key={r.code} color={c} onOpen={() => setDetailsRaw(r)}>
                       <TD className="sp-auto-49">{r.code}</TD>
                       <TD>
                         <div>
@@ -495,7 +495,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                       <TD><StatusBadge status={r.status} /></TD>
                       <TD>
                         <div className="sp-auto-56">
-                          <Button variant="row" bare type="button" onClick={()=> setDetailsRaw(r)} title="عرض" className="secp-auto-5"  style={{ ['--secp-dyn-9' as string]: 'var(--sp-blue-600)', ['--btn-c' as string]: 'var(--sp-blue-600)' }}><Eye size={17} /><span>عرض</span></Button>
+
                           <Button variant="row" bare type="button" onClick={()=> router.push(`/raw-materials/${(r as RawMaterialRow).id ?? r.name}/edit`)} title="تعديل" className="secp-auto-6"  style={{ ['--secp-dyn-10' as string]: 'var(--sp-amber-600)', ['--btn-c' as string]: 'var(--sp-amber-600)' }}><Pencil size={17} /><span>تعديل</span></Button>
                           <Button variant="row" bare type="button" onClick={()=> { toast.info('حذف المادة', `انتقل لصفحة المواد الخام لحذف «${r.name}» نهائياً`); router.push(`${base}/raw-materials`); }} title="حذف" className="secp-auto-7"  style={{ ['--secp-dyn-4' as string]: 'var(--sp-red-600)', ['--btn-c' as string]: 'var(--sp-red-600)' }}><Trash2 size={17} /><span>حذف</span></Button>
                         </div>
@@ -699,7 +699,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
             ) : (
             <Table className="table">
               <THead><TR><TH className="sp-auto-101">المنتج</TH><TH className="sp-auto-101">التصنيف</TH><TH className="sp-auto-101">السعر</TH><TH className="sp-auto-101">المخزون</TH><TH className="sp-auto-101">القيمة</TH><TH className="sp-auto-101">الحالة</TH><TH className="sp-auto-101">إجراءات</TH></TR></THead>
-              <TBody>{filteredProducts.map((p, i) => (<TableRowWithHover key={i} color={c}><TD><div className="sp-auto-143"><span className="sp-auto-144">📦</span><div><p className="sp-auto-71">{p.name}</p><p className="sp-auto-145">{section.name}</p></div></div></TD><TD><StatusBadge label={p.category} tone="indigo" /></TD><TD className="sp-auto-106"><MoneyAmount plain value={p.price} /></TD><TD  className="secp-auto-10" style={{ ['--secp-dyn-15' as string]: p.stock < 150 ? 'var(--sp-amber-600)' : 'var(--sp-green-700)' }}><CountText value={p.stock} /></TD><TD className="sp-auto-53"><MoneyAmount plain value={p.price*p.stock} /></TD><TD><StatusBadge status={p.stock < 100 ? 'منخفض' : 'متوفر'} /></TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/products`}  title="عرض المنتجات" aria-label="عرض المنتجات"><Eye size={17} /><span>عرض</span></ButtonLink><ButtonLink variant="row" href={`${base}/products`}  title="تعديل منتج" aria-label="تعديل منتج"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
+              <TBody>{filteredProducts.map((p, i) => (<TableRowWithHover key={i} color={c} onOpen={() => router.push(`${base}/products`)}><TD><div className="sp-auto-143"><span className="sp-auto-144">📦</span><div><p className="sp-auto-71">{p.name}</p><p className="sp-auto-145">{section.name}</p></div></div></TD><TD><StatusBadge label={p.category} tone="indigo" /></TD><TD className="sp-auto-106"><MoneyAmount plain value={p.price} /></TD><TD  className="secp-auto-10" style={{ ['--secp-dyn-15' as string]: p.stock < 150 ? 'var(--sp-amber-600)' : 'var(--sp-green-700)' }}><CountText value={p.stock} /></TD><TD className="sp-auto-53"><MoneyAmount plain value={p.price*p.stock} /></TD><TD><StatusBadge status={p.stock < 100 ? 'منخفض' : 'متوفر'} /></TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/products`}  title="تعديل منتج" aria-label="تعديل منتج"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
             </Table>
             )}
           </SectionTableCard>
@@ -752,7 +752,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
             ) : (
             <Table className="table">
               <THead><TR><TH className="sp-auto-101">رقم الطلبية</TH><TH className="sp-auto-101">المنتج</TH><TH className="sp-auto-101">الكمية</TH><TH className="sp-auto-101">التقدم</TH><TH className="sp-auto-101">الحالة</TH><TH className="sp-auto-101">المسؤول</TH><TH className="sp-auto-101">إجراءات</TH></TR></THead>
-              <TBody>{filteredProduction.map((b, i) => (<TableRowWithHover key={i} color={c}><TD className="sp-auto-148">{b.batch}</TD><TD><div><p className="sp-auto-71">{b.product}</p><p className="sp-auto-145">{section.name}</p></div></TD><TD className="sp-auto-53"><NumberText value={b.qty} /></TD><TD><ProgressBar progress={b.progress} color={c} colorLight={cl} /></TD><TD><StatusBadge status={b.status} /></TD><TD className="sp-auto-149">أحمد</TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/production`}  title="عرض الطلبية" aria-label="عرض الطلبية"><Eye size={17} /><span>عرض</span></ButtonLink><ButtonLink variant="row" href={`${base}/production/new`}  title="تعديل الطلبية" aria-label="تعديل الطلبية"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
+              <TBody>{filteredProduction.map((b, i) => (<TableRowWithHover key={i} color={c} onOpen={() => router.push(`${base}/production`)}><TD className="sp-auto-148">{b.batch}</TD><TD><div><p className="sp-auto-71">{b.product}</p><p className="sp-auto-145">{section.name}</p></div></TD><TD className="sp-auto-53"><NumberText value={b.qty} /></TD><TD><ProgressBar progress={b.progress} color={c} colorLight={cl} /></TD><TD><StatusBadge status={b.status} /></TD><TD className="sp-auto-149">أحمد</TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/production/new`}  title="تعديل الطلبية" aria-label="تعديل الطلبية"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
             </Table>
             )}
           </SectionTableCard>

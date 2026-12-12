@@ -309,7 +309,7 @@ export function SupplierCard({
           </>
         ) : (
           <>
-            
+
             <Link href={`${href}/edit`} onClick={(e) => e.stopPropagation()} className="rm-action-btn" style={{ background: 'var(--suc-amber-600)', ['--btn-c' as string]: 'var(--suc-amber-600)' }} title="تعديل">
               <Edit size={14} />
               <span>تعديل</span>

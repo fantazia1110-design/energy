@@ -398,7 +398,7 @@ const [showFilters, setShowFilters] = useState(false);
     { key: 'cost', header: 'التكلفة', render: (f: Formula) => formatNumber(Number(f.estimatedCost), 2) },
     { key: 'status', header: 'الحالة', render: (f: Formula) => <StatusBadge status={f.status} /> },
     actionsColumn<Formula>((f) => [
-      { href: `${base}/formulas/${f.id}`, label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/formulas/${f.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];

@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import Link from 'next/link';
@@ -104,7 +105,7 @@ export function ListItem({ name, subtitle, badge, emoji, color, value }: { name:
     </div>
   );
 }
-export function TableRowWithHover({ children, color }: { children: React.ReactNode; color: string }) { return (<TR className="bravo-hover-row" style={{ ['--hr-border' as string]: `color-mix(in srgb, ${color} 7%, transparent)` } as React.CSSProperties}>{children}</TR>); }
+export function TableRowWithHover({ children, color, onOpen }: { children: React.ReactNode; color: string; onOpen?: () => void }) { return (<TR {...(onOpen ? detailSurface(onOpen) : {})} className="bravo-hover-row" style={{ ['--hr-border' as string]: `color-mix(in srgb, ${color} 7%, transparent)` } as React.CSSProperties}>{children}</TR>); }
 export function ProgressBar({ progress, color, colorLight }: { progress: number; color: string; colorLight: string }) {
   return (
     <div className="bravo-progress" style={{ ['--pg-color' as string]: color, ['--pg-light' as string]: colorLight, ['--pg-value' as string]: `${progress}%` } as React.CSSProperties}>
