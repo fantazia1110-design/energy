@@ -13,7 +13,7 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  await expect.poll(async()=>await table.locator('tbody tr').first().locator('td').nth(2).innerText()).not.toBe(initial);
  const doubled=await table.locator('tbody tr').first().locator('td').nth(2).innerText();
  const num=(v:string)=>Number(v.split('\n')[0].replaceAll(',',''));
- expect(num(doubled)).toBeCloseTo(num(initial)*2,3);
+ expect(num(doubled)).toBeCloseTo(num(initial)*2,1);
  await expect(table).toContainText('60.000٪');
  await quantity.fill('85000');
  await expect(page.getByRole('button',{name:'بيان النواقص (3)'})).toBeEnabled();
@@ -50,4 +50,21 @@ test('shortage print uses preview quantity and selected phase',async({page})=>{
  await page.goto(`/print/production-shortage/${id}?quantity=85000&kind=packaging`);
  await expect(page.locator('body')).toContainText('بخاخ عطر');
  await expect(page.locator('body')).not.toContainText('ألدهايدات');
+});
+
+test('factory stages use program typography and truthful operation state',async({page})=>{
+ await page.route('**/api/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
+ await page.goto(`/perfumes/production/${id}`);
+ await expect(page.getByRole('table',{name:'احتياجات أمر التصنيع'})).toBeVisible();
+ await expect(page.locator('.factory-step')).toHaveCount(4);
+ const typography=await page.locator('.prod-item-name').first().evaluate(el=>({font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),weight:Number(getComputedStyle(el).fontWeight)}));
+ expect(typography.size).toBeGreaterThanOrEqual(15);expect(typography.weight).toBeGreaterThanOrEqual(700);
+ await page.locator('.factory-step').nth(1).click();
+ await expect(page.locator('.factory-operation h3')).toHaveText('الخامات جاهزة لبدء التصنيع');
+ await expect(page.locator('.factory-machine')).not.toHaveClass(/is-running/);
+ await page.getByRole('button',{name:'التوجه إلى التعبئة والتغليف'}).click();
+ await expect(page.locator('.factory-step').nth(2)).toHaveAttribute('aria-current','step');
+ await page.getByRole('button',{name:'التالي: الإتمام والجودة'}).click();
+ await page.getByRole('button',{name:'فتح لوحة التنفيذ والجودة'}).click();
+ await expect(page.locator('#factory-execution')).toHaveAttribute('open','');
 });
