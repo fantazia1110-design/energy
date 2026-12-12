@@ -133,6 +133,18 @@ export default function ProductFormView({
     }
     defaultUnitIdRef.current = first;
   }, [units, isEdit, form.unitId]);
+  useEffect(()=>{
+    if(id)return;
+    const source=new URLSearchParams(window.location.search).get('formulaId');
+    if(!source)return;
+    let alive=true;
+    void fetch(`/api/formulas/${encodeURIComponent(source)}`,{cache:'no-store'}).then(r=>r.json()).then(json=>{
+      if(!alive||!json.success)return;
+      const formula=json.data;
+      setForm(prev=>({...prev,formulaId:source,productType:'manufactured',nameAr:typeof formula.name==='string'?formula.name:formula.name?.ar || '',currentQuantity:'0'}));
+    }).catch(()=>{});
+    return()=>{alive=false;};
+  },[id]);
   const warehouseOptions = useWarehouseOptions(sectionId);
   const [formulas, setFormulas] = useState<{ id: string; name: { ar: string } | string }[]>([]);
   const [loading, setLoading] = useState(isEdit);

@@ -375,6 +375,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               <ArrowRight size={16} /> رجوع للتركيبات
             </ButtonLink>
             <div className="flex flex-wrap gap-2">
+              {/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(formula.id) && <ButtonLink variant="primary" href={`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}`}>تجهيز طلبية تصنيع</ButtonLink>}
               <TopActionButton label="تعديل" icon={<Pencil size={18} />} tone="edit" href={editHref} />
               <TopActionButton label="حذف" icon={<Trash2 size={18} />} tone="delete" onClick={() => setDeleteModal(true)} />
             </div>
