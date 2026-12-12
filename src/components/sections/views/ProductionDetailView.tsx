@@ -448,9 +448,9 @@ export default function ProductionDetailView({
         const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
         return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} /></TD>
           {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}٪`}</TD>}
-          <TD><div className="factory-measure"><strong>{formatNumber(Number(line.requiredQty),2)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
-          <TD><div className="factory-measure"><strong>{formatNumber(Number(line.available),2)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
-          <TD><div className="factory-measure"><strong>{formatNumber(missing,2)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
+          <TD><div className="factory-measure"><strong>{formatNumber(Number(line.requiredQty),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
+          <TD><div className="factory-measure"><strong>{formatNumber(Number(line.available),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
+          <TD><div className="factory-measure"><strong>{formatNumber(missing,step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><StatusBadge label={missing > 0 ? 'غير متوفر بالكمية المطلوبة' : 'متوفر'} tone={missing > 0 ? 'red' : 'green'} /></TD></TR>;
       })}</TBody>
     </ProdTable>

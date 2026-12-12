@@ -13,7 +13,7 @@ for(const width of [390,1440]) test(`production order ratios, stock and packagin
  await expect.poll(async()=>await table.locator('tbody tr').first().locator('td').nth(2).innerText()).not.toBe(initial);
  const doubled=await table.locator('tbody tr').first().locator('td').nth(2).innerText();
  const num=(v:string)=>Number(v.split('\n')[0].replaceAll(',',''));
- expect(num(doubled)).toBeCloseTo(num(initial)*2,1);
+ expect(num(doubled)).toBeCloseTo(num(initial)*2,3);
  await expect(table).toContainText('60.000٪');
  await quantity.fill('85000');
  await expect(page.getByRole('button',{name:'بيان النواقص (3)'})).toBeEnabled();
