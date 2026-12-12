@@ -254,3 +254,14 @@ test('unit selection and operating costs are included in edit payload without re
  const submit=page.locator('button[type="submit"]').last();await submit.click();
  await expect.poll(()=>sent?.quantityUnitId).toBeTruthy();expect(sent?.plannedQuantity).toBe('10');expect(sent?.operatingCosts).toMatchObject({laborCost:'100',electricityCost:'50'});
 });
+
+for(const width of [390,1200,1440]) test(`quantity controls and statistics never overlap at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:1000});await page.goto(`/perfumes/production/${id}`);
+ const controls=page.locator('.production-quantity-fields'),stats=page.locator('.factory-program-stats');
+ await expect(controls).toBeVisible();await expect(stats.locator('.bravo-stat-card')).toHaveCount(3);
+ await expect.poll(async()=>{
+  const c=await controls.boundingBox(),s=await stats.boundingBox();return !!c&&!!s&&s.y>=c.y+c.height;
+ }).toBe(true);
+ const layout=await stats.evaluate(el=>{const r=el.getBoundingClientRect();return Array.from(el.children).every(child=>{const c=child.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1;});});expect(layout).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
