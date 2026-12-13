@@ -601,3 +601,8 @@ html body .production-picker-modal .production-choice-gallery img:not(#_):not(#_
 html body .production-picker-modal .production-choice-icon img:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {width:100%!important;height:100%!important;object-fit:cover!important;border-radius:11px!important;}
 
 html body .production-picker-modal .production-choice-card > button .production-choice-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {width:64px!important;height:64px!important;flex-basis:64px!important;}
+html body .production-picker-modal .production-choice-icon:not(#_):not(#__):not(#___):not(#____):not(#_____) {position:relative;overflow:hidden;}
+html body .production-picker-modal .production-choice-icon small:not(#_):not(#__):not(#___):not(#____):not(#_____) {font-size:9px!important;color:white!important;line-height:1!important;margin:0!important;}
+html body .production-picker-modal .production-choice-icon:has(img):not(#_):not(#__):not(#___):not(#____):not(#_____) {background:white!important;transform:none!important;padding:0!important;box-shadow:0 3px 8px #0002!important;}
+html body .production-picker-modal .production-choice-icon img:not(#_):not(#__):not(#___):not(#____):not(#_____) {object-fit:contain!important;}
+html body .production-picker-modal .production-choice-icon[data-image-error='true']::after {content:'تعذر تحميل الصورة';font-size:10px;text-align:center;color:var(--sc);}
