@@ -662,6 +662,7 @@ export default function ProductionFormView({
                     ariaLabel="تاريخ الانتهاء المخطط"
                   />
                 </Field>
+                <div className="production-order-warehouses">
                 <WarehouseSelect
                   label="مستودع استهلاك الخامات"
                   placeholder="أكبر مستودع يحمل الصنف (تلقائي)"
@@ -678,6 +679,7 @@ export default function ProductionFormView({
                   options={warehouseOptions}
                   hint="يُضاف إليه المنتج بعد اكتمال التصنيع."
                 />
+                </div>
                 <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات طلبية التصنيع</>} htmlFor="notes" className="sm:col-span-2" hint="اختياري — تعليمات إضافية تخص هذه الطلبية. لا تغيّر النسب أو الكميات المحسوبة.">
                   <Textarea
                     bare
