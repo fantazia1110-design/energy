@@ -7,6 +7,8 @@ import { eq, and, inArray, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   productionBatches,
+  inventoryMovements,
+  stockReservations,
   productionConsumption,
   productionPackagingConsumption,
   products,
@@ -1187,3 +1189,19 @@ export async function resumeBatch(tx: DbExecutor, batchId: string) {
 }
 
 export { InventoryError };
+
+/** Permanent removal is reserved for untouched drafts, with no inventory history. */
+export async function deleteUntouchedDraft(tx: DbExecutor, batchId: string) {
+ const [batch]=await tx.select().from(productionBatches).where(eq(productionBatches.id,batchId)).for('update').limit(1);
+ if(!batch)throw new ProductionError('الطلبية غير موجودة',{status:404});
+ if(batch.status!=='draft'||batch.actualStartDate||batch.actualEndDate||batch.formulaSnapshot||Number(batch.actualQuantity||0)>0||!['none',null].includes(batch.reservationStatus))throw new ProductionError('الحذف متاح للمسودة التي لم يبدأ تنفيذها فقط؛ استخدم إلغاء الطلبية للحفاظ على سجلها');
+ const [raw,packaging,movements,reservations]=await Promise.all([
+  tx.select({id:productionConsumption.id}).from(productionConsumption).where(eq(productionConsumption.batchId,batchId)).limit(1),
+  tx.select({id:productionPackagingConsumption.id}).from(productionPackagingConsumption).where(eq(productionPackagingConsumption.batchId,batchId)).limit(1),
+  tx.select({id:inventoryMovements.id}).from(inventoryMovements).where(eq(inventoryMovements.referenceId,batchId)).limit(1),
+  tx.select({id:stockReservations.id}).from(stockReservations).where(eq(stockReservations.referenceId,batchId)).limit(1),
+ ]);
+ if(raw.length||packaging.length||movements.length||reservations.length)throw new ProductionError('للطلبية ارتباطات مخزنية؛ لا يمكن حذف سجلها نهائيًا');
+ await tx.delete(productionBatches).where(eq(productionBatches.id,batchId));
+ return batch;
+}

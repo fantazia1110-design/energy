@@ -1,4 +1,5 @@
 'use client';
+import {getCsrfToken} from '@/lib/client-csrf';
 import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
 import TableAction from '@/design/primitives/table/TableAction';
 import { detailSurface } from '@/lib/detail-surface';
@@ -24,6 +25,8 @@ import {
   CheckCircle,
   Eye,
   Edit,
+  Trash2,
+  Ban,
   CheckSquare,
   X,
   AlertTriangle,
@@ -158,6 +161,8 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [rowAction,setRowAction]=useState<ProductionBatch|null>(null);
+  const [rowActionBusy,setRowActionBusy]=useState(false);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
   const { success, error } = useToast();
 
@@ -238,6 +243,18 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
     setSelectionMode(false);
     setBulkDeleteModal(false);
     success('تم الحذف بنجاح', `تم حذف ${selectedIds.size} طلبية`);
+  };
+
+  const handleRowAction=async()=>{
+    if(!rowAction||rowActionBusy)return;
+    setRowActionBusy(true);
+    try {
+      const token=await getCsrfToken();
+      if(!token)throw new Error('سجّل الدخول لتنفيذ الإجراء');
+      const response=await fetch(`/api/production-batches/${rowAction.id}${rowAction.status==='draft'?'?mode=delete':''}`,{method:'DELETE',headers:{'x-csrf-token':token}});
+      const json=await response.json();if(!response.ok||!json.success)throw new Error(json.error||'تعذر تنفيذ الإجراء');
+      success(rowAction.status==='draft'?'تم حذف المسودة':'تم إلغاء الطلبية',json.message);setRowAction(null);refresh();
+    }catch(e){error('لم يتم تنفيذ الإجراء',e instanceof Error?e.message:'حاول مرة أخرى');}finally{setRowActionBusy(false);}
   };
 
   const selectedCount = selectedIds.size;
@@ -387,7 +404,10 @@ render: (item: ProductionBatch) => (
       key:'actions',header:'الإجراءات',className:'rm-col-actions prod-col-actions',
       render:(item:ProductionBatch)=>(
         <div className="table-actions">
+          {['completed','cancelled'].includes(item.status)?<TableAction label="التفاصيل" icon={<Eye size={17}/>} kind="view" href={`${base}/production/${item.id}`}/>:<>
           <TableAction label="تعديل" icon={<Edit size={17} />} kind="edit" href={`${base}/production/${item.id}/edit`} />
+          <TableAction label={item.status==='draft'?'حذف':'إلغاء الطلبية'} icon={item.status==='draft'?<Trash2 size={17}/>:<Ban size={17}/>} kind="delete" onClick={()=>setRowAction(item)}/>
+          </>}
         </div>
       ),
     },
@@ -544,6 +564,11 @@ render: (item: ProductionBatch) => (
       <ProductionFormulaPicker open={formulaPickerOpen} onClose={()=>setFormulaPickerOpen(false)} sectionId={sectionId} onSelect={formula=>{setFormulaPickerOpen(false);router.push(`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}&source=${formula.source}`);}}/>
       <FileInput accept="application/json" inputRef={fileInputRef} onChange={handleImport} />
 
+      <DeleteConfirm isOpen={!!rowAction} onCancel={()=>{if(!rowActionBusy)setRowAction(null);}} onConfirm={()=>void handleRowAction()} deleting={rowActionBusy}
+        title={rowAction?.status==='draft'?'حذف مسودة التصنيع':'إلغاء طلبية التصنيع'} headline={rowAction?.batchNumber||''}
+        confirmLabel={rowAction?.status==='draft'?'حذف المسودة نهائيًا':'تأكيد إلغاء الطلبية'}
+        effect={rowAction?.status==='draft'?'تُحذف المسودة فقط إذا لم يبدأ تنفيذها ولم ترتبط بحجز أو حركة مخزون.':'تُلغى الطلبية وتُحرر الحجوزات، ويظل السجل محفوظًا للمراجعة.'}
+        warning={rowAction?.status==='draft'?'الحذف نهائي؛ أي ارتباط مخزني يمنع الحذف.':'لا يمكن إلغاء طلبية مكتملة أو إعادة هذا الإجراء من هنا.'}/>
       {/* نافذة تأكيد الحذف الجماعي */}
             <DeleteConfirm
         isOpen={bulkDeleteModal}

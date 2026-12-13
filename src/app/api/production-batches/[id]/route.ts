@@ -1,3 +1,4 @@
+import {getSessionFromRequest,checkMutationOriginAndCsrf} from '@/lib/auth';
 import {OPERATING_COST_FIELDS} from '@/lib/production-costs';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
@@ -5,6 +6,7 @@ import { productionBatches, products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   cancelBatch,
+  deleteUntouchedDraft,
   buildBatchPlan,
   completeBatch,
   computeProductionPlan,
@@ -406,14 +408,20 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session=await getSessionFromRequest(request.headers);
+    if(!session)return NextResponse.json({success:false,error:'سجّل الدخول لإلغاء أو حذف الطلبية'},{status:401});
+    if(!checkMutationOriginAndCsrf(request.headers,session))return NextResponse.json({success:false,error:'طلب غير موثوق'},{status:403});
     const { id } = await params;
+    const permanent=request.nextUrl.searchParams.get('mode')==='delete';
     const result = await db.transaction(async (tx) => {
-      const cancelled = await cancelBatch(tx, id);
+      const [owned]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).for('update').limit(1);
+      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId))throw new ProductionError('الطلبية غير موجودة',{status:404});
+      const cancelled = permanent?await deleteUntouchedDraft(tx,id):await cancelBatch(tx, id);
       await recordAudit(tx, {
-        action: 'cancel',
+        action: permanent?'delete':'cancel',
         entityType: 'production_batch',
         entityId: id,
-        newData: { status: 'cancelled' },
+        newData: permanent?{deletedDraft:true}:{ status: 'cancelled' },
         ...requestAuditContext(request),
       });
       return cancelled;
@@ -421,7 +429,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       data: result,
-      message: 'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
+      message: permanent?'تم حذف المسودة غير المنفذة':'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
     });
   } catch (error) {
     return errorResponse(error);
