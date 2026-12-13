@@ -1,4 +1,5 @@
 'use client';
+import {archiveLocalFormulaRevision} from '@/lib/formula-revisions';
 import { ButtonLink } from '@/design/primitives/Button';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
@@ -570,7 +571,8 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
 
     let saved: Formula;
     if (existing) {
-      saved = updateFormula(existing.id, payload)!;
+      try {archiveLocalFormulaRevision(existing);} catch {toast.error('لم يتم الحفظ','تعذر أرشفة النسخة السابقة؛ راجع مساحة تخزين المتصفح');return;}
+      saved = updateFormula(existing.id, {...payload,currentVersion:existing.currentVersion+1})!;
     } else {
       saved = createFormula(payload);
     }
