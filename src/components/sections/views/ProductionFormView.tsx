@@ -677,10 +677,11 @@ export default function ProductionFormView({
                   options={warehouseOptions}
                   hint="يُضاف إليه المنتج بعد اكتمال التصنيع."
                 />
-                <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات</>} htmlFor="notes" className="sm:col-span-2">
+                <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات طلبية التصنيع</>} htmlFor="notes" className="sm:col-span-2" hint="اختياري — تعليمات إضافية تخص هذه الطلبية. لا تغيّر النسب أو الكميات المحسوبة.">
                   <Textarea
                     bare
                     id="notes"
+                    placeholder="مثال: تعليمات خاصة بالخلط أو التعبئة، أو ملاحظة لفريق التصنيع…"
                     className="min-h-[var(--p-px-100)]"
                     value={notes}
                     onChange={setNotes}
