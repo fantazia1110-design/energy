@@ -1,6 +1,6 @@
 'use client';
 import React,{useState} from 'react';
-import {ChevronDown,Info,Hash,Layers,CheckCircle,Tags,GitBranch} from 'lucide-react';
+import {ChevronDown,Info,Hash,Layers,CheckCircle,Tags} from 'lucide-react';
 import {Button} from '@/design/primitives/Button';
 import {StatCard} from '@/design/primitives/Card';
 import {useFormat} from '@/lib/use-format';
@@ -21,7 +21,6 @@ export default function ProductionFormulaDetails({formula}:{formula:ProductionFo
   {label:'عدد المكونات',value:Array.isArray(data?.ingredients)?format.number(data.ingredients.length,0):'—',icon:<Layers size={20}/>},
   {label:'الحالة',value:({draft:'مسودة',testing:'قيد الاختبار',approved:'معتمدة',archived:'مؤرشفة'} as Record<string,string>)[text(data?.status)||formula.status||'']||text(data?.status)||'—',icon:<CheckCircle size={20}/>},
   {label:'الفئة',value:text(data?.categoryName||data?.category)||formula.category||'—',icon:<Tags size={20}/>},
-  {label:'الإصدار',value:data?.currentVersion!=null?format.number(Number(data.currentVersion),0):'—',icon:<GitBranch size={20}/>},
  ].map((stat,index)=><StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} index={index}/>)}
  </div>
 
