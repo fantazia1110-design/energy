@@ -661,3 +661,6 @@ html body .prod-shell .production-piece-output {grid-column:1 / -1;width:100%;mi
 .formula-revision-entry dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-block:12px;}
 .formula-revision-entry dl > div {text-align:center;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--sc) 7%,transparent);}
 .formula-revision-entry dd {margin:0;}
+
+/* Quantities share one column; their matching units share the adjacent column. */
+html body .prod-shell .production-order-measures {grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;width:100%;align-items:start;}

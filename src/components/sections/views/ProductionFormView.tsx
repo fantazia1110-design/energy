@@ -638,7 +638,7 @@ export default function ProductionFormView({
                     />
                   </Field>
                 )}
-                <ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId} requiredSelection={!isEdit}/>
+                <div className="production-order-measures">
                 <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>حجم الطلبية المطلوب</>} required htmlFor="plannedQuantity">
                   <NumberField
                     id="plannedQuantity"
@@ -646,8 +646,11 @@ export default function ProductionFormView({
                     onChange={setPlannedQuantity}
                   />
                 </Field>
+                <ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId} requiredSelection={!isEdit}/>
+
                 <Field label="وزن / حجم القطعة الواحدة" required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
                 <ProductionQuantityUnit value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
+                </div>
                 <div className="production-piece-output" aria-live="polite" aria-busy={previewLoading}>
                   <StatCard label="عدد القطع الناتج" value={previewLoading?'جارٍ الحساب…':preview?formatNumber(Math.floor(Number(preview.plannedQuantity)),0):'—'} icon={<Package size={24}/>} subtitle={preview?'قطعة — العدد المتوقع إنتاجه من هذه الطلبية':'يُحسب بعد تحديد حجم الطلبية ووزن / حجم القطعة'} />
                 </div>
