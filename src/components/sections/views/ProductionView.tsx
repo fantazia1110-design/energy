@@ -522,7 +522,7 @@ render: (item: ProductionBatch) => (
         }
         primary="بدء التصنيع"
         primaryOnClick={()=>setFormulaPickerOpen(true)}
-        beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2><p>كل صف أمر محفوظ سابقًا، وليس تركيبة للاختيار. الكمية هي عدد الوحدات المخطط لهذا الأمر، وليست كمية ثابتة للمنتج. اضغط الصف لمتابعة التنفيذ.</p></div>}
+        beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2></div>}
         cardClassName="card rm-table-card"
         tableClassName="production-table"
         columns={columns}
