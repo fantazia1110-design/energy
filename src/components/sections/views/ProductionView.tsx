@@ -3,7 +3,6 @@ import ProductionFormulaPicker from '@/components/production/ProductionFormulaPi
 import TableAction from '@/design/primitives/table/TableAction';
 import { detailSurface } from '@/lib/detail-surface';
 import { useRouter } from 'next/navigation';
-import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
@@ -523,7 +522,6 @@ render: (item: ProductionBatch) => (
         }
         primary="بدء التصنيع"
         primaryOnClick={()=>setFormulaPickerOpen(true)}
-        extraActions={<ButtonLink variant="outline" href={`${base}/production/new`}>طلبية لمنتج مسجّل</ButtonLink>}
         beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2><p>كل صف أمر محفوظ سابقًا، وليس تركيبة للاختيار. الكمية هي عدد الوحدات المخطط لهذا الأمر، وليست كمية ثابتة للمنتج. اضغط الصف لمتابعة التنفيذ.</p></div>}
         cardClassName="card rm-table-card"
         tableClassName="production-table"
