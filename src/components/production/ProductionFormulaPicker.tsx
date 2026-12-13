@@ -1,13 +1,15 @@
 'use client';
 import React,{useEffect,useState} from 'react';
 import {Beaker,Factory,Calculator,FlaskConical,Search,X,ArrowLeft,RefreshCw,PackageSearch,LoaderCircle} from 'lucide-react';
+import ProductionFormulaDetails from './ProductionFormulaDetails';
+import {Img} from '@/design/primitives/Image';
 import {MODULE_COLORS} from '@/config/sections';
 import Modal from '@/design/primitives/overlay/Modal';
 import {Button} from '@/design/primitives/Button';
 import {TextField} from '@/design/primitives/Field';
 import {getLocalizedName} from '@/lib/localization';
 import type {SectionId} from '@/config/sections';
-export interface ProductionFormulaChoice {id:string;name:string;code:string;source:'formulas'|'pricing'}
+export interface ProductionFormulaChoice {id:string;name:string;code:string;source:'formulas'|'pricing';image?:string;description?:string;category?:string;status?:string;snapshot?:Record<string,unknown>}
 export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId}:{open:boolean;onClose:()=>void;onSelect:(formula:ProductionFormulaChoice)=>void;sectionId?:SectionId}) {
  const [source,setSource]=useState<'formulas'|'pricing'>('formulas');
  const [items,setItems]=useState<ProductionFormulaChoice[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState(''),[revision,setRevision]=useState(0);
@@ -17,7 +19,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
    const params=new URLSearchParams();if(sectionId)params.set('section',sectionId);if(source==='formulas')params.set('limit','500');
    const response=await fetch(`${source==='formulas'?'/api/formulas':'/api/formula-pricing'}?${params}`,{cache:'no-store',signal:controller.signal});const json=await response.json();
    if(!response.ok||!json.success)throw new Error(json.error||'تعذر تحميل التركيبات');
-   if(!controller.signal.aborted)setItems((json.data||[]).map((f:{id:string;name:string|{ar:string};code?:string})=>({id:f.id,name:typeof f.name==='string'?f.name:getLocalizedName(f.name),code:f.code||'',source})));
+   if(!controller.signal.aborted)setItems((json.data||[]).map((f:{id:string;name:string|{ar:string};code?:string;image?:string;images?:string[];description?:string|{ar:string};categoryName?:{ar:string};category?:string;status?:string})=>({id:f.id,name:typeof f.name==='string'?f.name:getLocalizedName(f.name),code:f.code||'',source,image:f.image||f.images?.[0],description:typeof f.description==='string'?f.description:getLocalizedName(f.description),category:f.category||getLocalizedName(f.categoryName),status:f.status,snapshot:source==='pricing'?f:undefined})));
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'تعذر التحميل');}finally{if(!controller.signal.aborted)setBusy(false);}})();
   return()=>controller.abort();
  },[open,source,sectionId,revision]);
@@ -27,7 +29,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
   <div className="production-formula-picker">
    <div className="production-source-tabs" role="tablist" aria-label="مصدر تركيبة التصنيع">
     <Button bare type="button" role="tab" ariaSelected={source==='formulas'} aria-controls="production-picker-results" onClick={()=>setSource('formulas')}><span className="production-picker-icon"><FlaskConical aria-hidden="true"/></span><span>من قسم التركيبات<small>النسب والخامات المحفوظة</small></span></Button>
-    <Button bare type="button" role="tab" ariaSelected={source==='pricing'} aria-controls="production-picker-results" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير — بالتشغيل<small>التركيبات المحفوظة بتكاليف التشغيل</small></span></Button>
+    <Button bare type="button" role="tab" ariaSelected={source==='pricing'} aria-controls="production-picker-results" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير<small>التركيبات المحفوظة بالتكلفة والتسعير</small></span></Button>
    </div>
    <div className="production-picker-search" role="search">
     <span className="production-picker-icon"><Search aria-hidden="true" size={21}/></span>
@@ -36,7 +38,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
    </div>
    <div className="production-picker-summary"><strong>اختر تركيبة التصنيع</strong><span aria-live="polite">{busy?'جارٍ التحميل…':`${visible.length} تركيبة`}</span></div>
    <div id="production-picker-results" role="tabpanel" aria-label={source==='formulas'?'تركيبات محفوظة':'تركيبات التكلفة والتسعير'} aria-busy={busy}>
-   {busy?<div className="production-picker-state" role="status"><span className="production-picker-icon"><LoaderCircle className="animate-spin"/></span><p>جارٍ تحميل التركيبات المسجلة…</p></div>:error?<div className="production-picker-state" role="alert"><span className="production-picker-icon"><RefreshCw/></span><p>{error}</p><Button onClick={()=>setRevision(v=>v+1)}>إعادة المحاولة</Button></div>:!visible.length?<div className="production-picker-state"><span className="production-picker-icon"><PackageSearch/></span><p>لا توجد تركيبات محفوظة مطابقة في هذا المصدر.</p></div>:<div className="production-formula-options">{visible.map(f=><Button bare type="button" key={f.id} onClick={()=>onSelect(f)}><span className="production-choice-icon production-picker-icon"><Beaker aria-hidden="true"/></span><span className="production-choice-copy"><strong>{f.name}</strong><small><b dir="ltr">{f.code || '—'}</b> · {source==='pricing'?'محفوظة بالتشغيل والتسعير':'نسب وخامات التركيبة'}</small></span><span className="production-choice-select">اختيار <ArrowLeft aria-hidden="true" size={17}/></span></Button>)}</div>}
+   {busy?<div className="production-picker-state" role="status"><span className="production-picker-icon"><LoaderCircle className="animate-spin"/></span><p>جارٍ تحميل التركيبات المسجلة…</p></div>:error?<div className="production-picker-state" role="alert"><span className="production-picker-icon"><RefreshCw/></span><p>{error}</p><Button onClick={()=>setRevision(v=>v+1)}>إعادة المحاولة</Button></div>:!visible.length?<div className="production-picker-state"><span className="production-picker-icon"><PackageSearch/></span><p>لا توجد تركيبات محفوظة مطابقة في هذا المصدر.</p></div>:<div className="production-formula-options">{visible.map(f=><div className="production-choice-card" key={f.id}><Button bare type="button" onClick={()=>onSelect(f)}><span className="production-choice-icon production-picker-icon">{f.image?<Img src={f.image} alt={f.name} loading="lazy" onError={e=>{e.currentTarget.style.display='none';}}/>:<Beaker aria-hidden="true"/>}</span><span className="production-choice-copy"><strong>{f.name}</strong><small><b dir="ltr">{f.code || '—'}</b> · {source==='pricing'?'محفوظة بالتكلفة والتسعير':'نسب وخامات التركيبة'}</small></span><span className="production-choice-select">اختيار <ArrowLeft aria-hidden="true" size={17}/></span></Button><ProductionFormulaDetails formula={f}/></div>)}</div>}
    </div>
   </div>
  </Modal>;
