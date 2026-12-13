@@ -39,7 +39,6 @@ import '../design/styles/17-mobile-workspace.css';
 import '../design/styles/18-point-of-sale.css';
 import '../design/styles/19-form-layout.css';
 import '../design/styles/20-formula-picker.css';
-import '../design/styles/21-typography.css';
 import '../design/styles/22-amber-actions.css';
 import '../design/styles/23-search-controls.css';
 import '../design/styles/24-unified-surfaces.css';
@@ -61,6 +60,7 @@ import '../design/styles/39-colored-tab-edges.css';
 import '../design/styles/40-production-table.css';
 import '../design/styles/41-production-workflow.css';
 import '../design/styles/42-form-motion.css';
+import '../design/styles/21-typography.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
