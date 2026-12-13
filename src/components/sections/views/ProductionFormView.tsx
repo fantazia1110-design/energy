@@ -9,7 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, Beaker, Calendar, CalendarCheck, CheckCircle2, Coins, Factory, Hash, Layers, LayoutGrid, Package, Save, StickyNote, X } from 'lucide-react';
 import PageHeader from '@/components/shell/PageHeader';
-import { FormFooter } from '@/design/primitives/Card';
+import { FormFooter, StatCard } from '@/design/primitives/Card';
 import FormTabs from '@/design/primitives/FormTabs';
 import type { FormTab } from '@/design/primitives/FormTabs';
 import { Field as Field } from '@/design/primitives/field/Field';
@@ -286,6 +286,7 @@ export default function ProductionFormView({
         const res = await fetch(`/api/formulas/${formulaId}`, { cache: 'no-store' });
         const json = await res.json();
         if (cancelled) return;
+        if(json?.success)setSourceFormulaName(getLocalizedName(json.data?.name));
         const versions: FormulaVersionOption[] = json?.success ? json.data?.versions || [] : [];
         setFormulaVersions(versions);
         setFormulaVersionId((prev) => {
@@ -606,12 +607,22 @@ export default function ProductionFormView({
                 <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} required htmlFor="productId">
                   <Select
                     placeholder="اختر المنتج"
-                    options={products.filter(product=>!sourceFormulaId || product.formulaId===sourceFormulaId).map((product) => ({
+                    options={products.map((product) => ({
                       value: product.id,
                       label: `${getLocalizedName(product.name)}${product.code ? ` — ${product.code}` : ''}`,
                     }))}
                     value={productId}
-                    onChange={setProductId}
+                    onChange={(nextId)=>{
+                      const next=products.find(product=>product.id===nextId);
+                      setProductId(nextId);
+                      setSourceFormulaId(next?.formulaId||'');
+                      setSourceFormulaName('');
+                      setFormulaVersionId('');
+                      setFormulaVersions([]);
+                      setPreview(null);
+                      setExcludedPackagingIds([]);
+                      setReservedPackagingIds([]);
+                    }}
                     searchable
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
@@ -643,9 +654,9 @@ export default function ProductionFormView({
                 </Field>
                 <Field label="وزن / حجم القطعة الواحدة" required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
                 <ProductionQuantityUnit value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
-                <Field label={<><FieldIcon><Hash size={15}/></FieldIcon>عدد القطع الناتج</>} htmlFor="production-piece-count" className="production-piece-count-field">
-                  <NumberField id="production-piece-count" value={!previewLoading && preview?String(Math.floor(Number(preview.plannedQuantity))):''} readOnly placeholder={previewLoading?'جارٍ الحساب…':'يُحسب بعد تحديد حجم الطلبية والقطعة'} />
-                </Field>
+                <div className="production-piece-output" aria-live="polite" aria-busy={previewLoading}>
+                  <StatCard label="عدد القطع الناتج" value={previewLoading?'جارٍ الحساب…':preview?formatNumber(Math.floor(Number(preview.plannedQuantity)),0):'—'} icon={<Package size={24}/>} subtitle={preview?'قطعة — العدد المتوقع إنتاجه من هذه الطلبية':'يُحسب بعد تحديد حجم الطلبية ووزن / حجم القطعة'} />
+                </div>
                 <div className="production-order-warehouses">
                 <WarehouseSelect
                   label="مستودع استهلاك الخامات"

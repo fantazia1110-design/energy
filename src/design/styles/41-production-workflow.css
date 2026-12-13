@@ -652,3 +652,6 @@ html body .prod-shell .production-order-warehouses:not(#_):not(#__):not(#___):no
 
 /* Notes expand with their contents; no internal scrollbar or fixed maximum. */
 html body .prod-shell textarea#notes:not(#_):not(#__):not(#___):not(#____) {overflow:hidden!important;max-height:none!important;resize:none!important;}
+
+/* Output piece count uses the program statistic card, not an editable field. */
+html body .prod-shell .production-piece-output {grid-column:1 / -1;width:100%;min-width:0;}
