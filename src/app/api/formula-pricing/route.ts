@@ -39,7 +39,7 @@ export async function POST(request:NextRequest) {
    const resolveUnit=(symbol:string)=>unitRows.find(u=>u.symbol===symbol)?.id;
    const batchUnitId=resolveUnit(body.batchUnit);
    if(!batchUnitId)throw new FormulaError('وحدة التركيبة غير مسجلة');
-   const input={section,name:body.name,code:body.code,description:body.description,baseBatchSize:body.baseBatchSize,batchUnitId,status:body.status,organizationId:session.organizationId,createdBy:session.userId,ingredients:body.ingredients.map(ing=>{
+   const input={section,image:body.image,name:body.name,code:body.code,description:body.description,baseBatchSize:body.baseBatchSize,batchUnitId,status:body.status,organizationId:session.organizationId,createdBy:session.userId,ingredients:body.ingredients.map(ing=>{
     const unitId=resolveUnit(ing.materialUnit);if(!unitId||!uuid.test(ing.materialId))throw new FormulaError(`اربط «${ing.materialName}» بخامة ووحدة مسجلتين بالمخزن`);
     return {rawMaterialId:ing.materialId,unitId,percentage:ing.percentage,notes:ing.notes,isOptional:ing.isOptional};
    })};

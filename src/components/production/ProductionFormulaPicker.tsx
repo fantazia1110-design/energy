@@ -1,6 +1,7 @@
 'use client';
 import React,{useEffect,useState} from 'react';
 import {Beaker,Factory,Calculator,FlaskConical,Search,X,ArrowLeft,RefreshCw,PackageSearch,LoaderCircle} from 'lucide-react';
+import {getFormula} from '@/lib/formula-store';
 import ProductionFormulaDetails from './ProductionFormulaDetails';
 import {Img} from '@/design/primitives/Image';
 import {MODULE_COLORS} from '@/config/sections';
@@ -19,7 +20,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
    const params=new URLSearchParams();if(sectionId)params.set('section',sectionId);if(source==='formulas')params.set('limit','500');
    const response=await fetch(`${source==='formulas'?'/api/formulas':'/api/formula-pricing'}?${params}`,{cache:'no-store',signal:controller.signal});const json=await response.json();
    if(!response.ok||!json.success)throw new Error(json.error||'تعذر تحميل التركيبات');
-   if(!controller.signal.aborted)setItems((json.data||[]).map((f:{id:string;name:string|{ar:string};code?:string;image?:string;images?:string[];description?:string|{ar:string};categoryName?:{ar:string};category?:string;status?:string})=>({id:f.id,name:typeof f.name==='string'?f.name:getLocalizedName(f.name),code:f.code||'',source,image:f.image||f.images?.[0],description:typeof f.description==='string'?f.description:getLocalizedName(f.description),category:f.category||getLocalizedName(f.categoryName),status:f.status,snapshot:source==='pricing'?f:undefined})));
+   if(!controller.signal.aborted)setItems((json.data||[]).map((f:{id:string;name:string|{ar:string};code?:string;image?:string;images?:string[];description?:string|{ar:string};categoryName?:{ar:string};category?:string;status?:string})=>({id:f.id,name:typeof f.name==='string'?f.name:getLocalizedName(f.name),code:f.code||'',source,image:f.image||f.images?.[0]||getFormula(f.id)?.image,description:typeof f.description==='string'?f.description:getLocalizedName(f.description),category:f.category||getLocalizedName(f.categoryName),status:f.status,snapshot:source==='pricing'?f:undefined})));
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'تعذر التحميل');}finally{if(!controller.signal.aborted)setBusy(false);}})();
   return()=>controller.abort();
  },[open,source,sectionId,revision]);

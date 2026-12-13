@@ -595,6 +595,7 @@ function detailsToFormula(detail: Record<string, unknown>, sectionId?: string): 
     category: localizedName((detail.categoryName as unknown) ?? detail.categoryId) || '',
     categoryColor: '',
     emoji: String(detail.emoji ?? '🧪'),
+    image: typeof detail.image === 'string' ? detail.image : Array.isArray(detail.images) && typeof detail.images[0] === 'string' ? detail.images[0] : undefined,
     description: localizedName(detail.description) || '',
     baseBatchSize: String(detail.baseBatchSize ?? '1'),
     batchUnit: String(detail.batchUnitSymbol ?? detail.unitSymbol ?? ''),
