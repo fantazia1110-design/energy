@@ -664,17 +664,7 @@ export default function ProductionFormView({
                   hint="يُضاف إليه المنتج بعد اكتمال التصنيع."
                 />
                 </div>
-                <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات طلبية التصنيع</>} htmlFor="notes" className="sm:col-span-2" hint="اختياري — تعليمات إضافية تخص هذه الطلبية. لا تغيّر النسب أو الكميات المحسوبة.">
-                  <Textarea
-                    bare
-                    autoGrow
-                    id="notes"
-                    placeholder="مثال: تعليمات خاصة بالخلط أو التعبئة، أو ملاحظة لفريق التصنيع…"
-                    className="min-h-[var(--p-px-100)]"
-                    value={notes}
-                    onChange={setNotes}
-                  />
-                </Field>
+
                 <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
@@ -689,6 +679,17 @@ export default function ProductionFormView({
                     value={plannedEndDate}
                     onChange={setPlannedEndDate}
                     ariaLabel="تاريخ الانتهاء المخطط"
+                  />
+                </Field>
+                <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات طلبية التصنيع</>} htmlFor="notes" className="sm:col-span-2" hint="اختياري — تعليمات إضافية تخص هذه الطلبية. لا تغيّر النسب أو الكميات المحسوبة.">
+                  <Textarea
+                    bare
+                    autoGrow
+                    id="notes"
+                    placeholder="مثال: تعليمات خاصة بالخلط أو التعبئة، أو ملاحظة لفريق التصنيع…"
+                    className="min-h-[var(--p-px-100)]"
+                    value={notes}
+                    onChange={setNotes}
                   />
                 </Field>
 
