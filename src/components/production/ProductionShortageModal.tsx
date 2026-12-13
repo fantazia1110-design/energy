@@ -6,26 +6,26 @@ import { Button } from '@/design/primitives/Button';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { ProdTable } from './production-ui';
 import type { ProdLine } from './production-ui';
-import { formatNumber } from '@/lib/utils';
+const compactQuantity=(value:string|number)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(Number(value));
 
 export default function ProductionShortageModal({open,onClose,lines,title,quantity}:{open:boolean;onClose:()=>void;lines:ProdLine[];title:string;quantity:string}) {
   const rows=lines.filter(line=>Number(line.requiredQty)>Number(line.available));
-  const values=(line:ProdLine)=>[line.name,formatNumber(Number(line.requiredQty),4),formatNumber(Number(line.available),4),formatNumber(Math.max(0,Number(line.requiredQty)-Number(line.available)),4),line.unit || '—'];
+  const values=(line:ProdLine)=>[line.name,compactQuantity(line.requiredQty),compactQuantity(line.available),compactQuantity(Math.max(0,Number(line.requiredQty)-Number(line.available))),line.unit || '—'];
   const headings=['الصنف','المطلوب','المتاح','الناقص','الوحدة'];
   const print=()=>{
     const popup=window.open('','_blank','width=1000,height=800');
     if(!popup) return;
     const doc=popup.document;doc.title=title;doc.documentElement.dir='rtl';doc.documentElement.lang='ar';
-    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:whitesmoke}h1{font-size:24px}';doc.head.append(style);
+    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:#fef2f2;color:#b91c1c}h1{font-size:24px;color:#b91c1c}td:nth-child(4){color:#b91c1c;background:#fef2f2;font-weight:bold}td:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}';doc.head.append(style);
     const heading=doc.createElement('h1');heading.textContent=title;doc.body.append(heading);
-    const subtitle=doc.createElement('p');subtitle.textContent=`الكمية المخططة: ${quantity} — ${new Date().toLocaleDateString('ar-EG')}`;doc.body.append(subtitle);
+    const subtitle=doc.createElement('p');subtitle.textContent=`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${new Date().toLocaleDateString('ar-EG')}`;doc.body.append(subtitle);
     const table=doc.createElement('table');const header=table.createTHead().insertRow();headings.forEach(label=>{const cell=doc.createElement('th');cell.textContent=label;header.append(cell);});
     const body=table.createTBody();rows.forEach(line=>{const row=body.insertRow();values(line).forEach(value=>{row.insertCell().textContent=value;});});doc.body.append(table);
     popup.focus();popup.print();
   };
-  return <Modal isOpen={open} onClose={onClose} title={title} icon={AlertTriangle} size="full">
-    <p>الكمية المخططة: {formatNumber(Number(quantity))}</p>
-    <ProdTable minWidth={580} label={title}><THead><TR>{headings.map(label=><TH key={label}>{label}</TH>)}</TR></THead><TBody>{rows.map(line=><TR key={`${line.kind}-${line.id}`}>{values(line).map((value,index)=><TD key={index}>{value}</TD>)}</TR>)}</TBody></ProdTable>
-    <Button type="button" variant="primary" onClick={print}><Printer size={16}/>طباعة بيان النواقص</Button>
+  return <Modal isOpen={open} onClose={onClose} title={title} icon={AlertTriangle} size="full" className="production-shortage-modal" accent={{main:'var(--c-red-600)',light:'var(--c-red-400)',soft:'var(--c-red-50)'}}>
+    <div className="production-shortage-summary"><strong>الكمية المطلوبة للطلبية: {compactQuantity(quantity)}</strong><p>لا يمكن بدء التصنيع قبل توفير النواقص التالية. «الناقص» هو الفرق بين المطلوب والمتاح في المخزن.</p></div>
+    <ProdTable minWidth={580} label={title}><THead><TR>{headings.map(label=><TH key={label}>{label}</TH>)}</TR></THead><TBody>{rows.map(line=><TR key={`${line.kind}-${line.id}`}>{values(line).map((value,index)=><TD key={index}><span className={index===3?'production-shortage-value':undefined} dir={index>0&&index<4?'ltr':undefined}>{value}</span></TD>)}</TR>)}</TBody></ProdTable>
+    <Button type="button" variant="primary" className="production-shortage-print" onClick={print}><Printer size={16}/>طباعة بيان النواقص</Button>
   </Modal>;
 }
