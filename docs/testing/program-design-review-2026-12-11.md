@@ -196,3 +196,10 @@ Build stability: increased heap is optional via `PREVIEW_BUILD_HEAP_MB`; stable 
 - New-order screen also exposes the same picker and clears previous order size/unit, piece spec and packaging overrides when changing recipes. A uniquely linked product may be selected, not a manufactured quantity.
 - Entry choices now use solid manufacturing section color with readable white text. List table renamed to planned quantity and explicit «سجل طلبيات التصنيع» context; removed vague «كمية الأمر المحفوظة» annotation. Stored order/piece specs shown only when present; historical orders untouched.
 - Typecheck/targeted ESLint/diff checks passed; four tests passed (mobile/desktop list, blank new order, both modal sources and selection flow). Screenshots inspected in `.cache/browser/production-entry-list-{390,1440}.png`. Live activation verified by build script; no inventory/order writes in tests.
+
+### Strict typography correction
+- Removed fixed font-size overrides from shared header/search and manufacturing workflow CSS; semantic roles live in `21-typography.css`, imported after component skins.
+- Shared dropdowns, modal controls and table text use the UI font token; semantic sizes respond to `--font-scale`, weights to `data-fw`. Number primitives retain dedicated number fonts outside these text roles.
+- Shortage print inherits the live dialog font and computed table size instead of Arial.
+- `npm run typography:check` (also in lint) blocks increases in literal font sizes/families per source file. Existing legacy debt is budgeted, not claimed migrated. This is a ratchet, not proof that all old screens have been normalized.
+- Typecheck, scoped ESLint, build and typography guard passed. Read-only browser audit checks shared dropdown font family and scale changes without saving settings or financial/inventory writes.

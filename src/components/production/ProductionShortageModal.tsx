@@ -17,7 +17,6 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
   const print=()=>{
     const source=document.querySelector('.production-shortage-modal');
     const typography=getComputedStyle(source||document.body);
-    const rootStyle=getComputedStyle(document.documentElement);
     const sourceHead=source?.querySelector('th');
     const headingStyle=getComputedStyle(sourceHead||document.body);
     const popup=window.open('','_blank','width=1000,height=800');
@@ -25,7 +24,6 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     const doc=popup.document;doc.title=title;doc.documentElement.dir='rtl';doc.documentElement.lang='ar';
     const style=doc.createElement('style');style.textContent='body{font-family:inherit;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:firebrick;color:white;font-weight:800;text-align:center;height:44px}h1{font-size:inherit;color:firebrick}td:nth-child(5){color:firebrick;background:mistyrose;font-weight:bold}td:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}';doc.head.append(style);
     doc.documentElement.style.fontFamily=typography.fontFamily;
-    doc.body.style.fontSize=rootStyle.getPropertyValue('--type-body');
     doc.body.style.fontSize=getComputedStyle(source?.querySelector('td')||source||document.body).fontSize;
     const printType=doc.createElement('style');printType.textContent=`th{font-size:${headingStyle.fontSize};font-weight:${headingStyle.fontWeight}}`;doc.head.append(printType);
     const heading=doc.createElement('h1');heading.textContent=title;doc.body.append(heading);

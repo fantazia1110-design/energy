@@ -8,14 +8,14 @@ body {
   font-family: var(--sys-font);
 }
 
-/* Semantic text roles: all sizes respond to the program's font-scale setting. */
+/* Semantic roles use rem tokens; root --fs-root already applies font-scale once. */
 :root {
- --type-caption: calc(var(--fs-r75) * var(--font-scale));
- --type-body: calc(var(--fs-r88) * var(--font-scale));
- --type-control: calc(var(--fs-r88) * var(--font-scale));
- --type-section: calc(var(--fs-r100) * var(--font-scale));
- --type-title: calc(var(--fs-r150) * var(--font-scale));
- --type-number: calc(var(--fs-r125) * var(--font-scale));
+ --type-caption: var(--fs-r75);
+ --type-body: var(--fs-r88);
+ --type-control: var(--fs-r88);
+ --type-section: var(--fs-r100);
+ --type-title: var(--fs-r150);
+ --type-number: var(--fs-r125);
  --type-weight: 700;
  --type-strong: 800;
 }
