@@ -646,22 +646,6 @@ export default function ProductionFormView({
                 <Field label={<><FieldIcon><Hash size={15}/></FieldIcon>عدد القطع الناتج</>} htmlFor="production-piece-count" className="production-piece-count-field">
                   <NumberField id="production-piece-count" value={!previewLoading && preview?String(Math.floor(Number(preview.plannedQuantity))):''} readOnly placeholder={previewLoading?'جارٍ الحساب…':'يُحسب بعد تحديد حجم الطلبية والقطعة'} />
                 </Field>
-                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
-                  <DateTimePicker
-                    id="plannedStartDate"
-                    value={plannedStartDate}
-                    onChange={setPlannedStartDate}
-                    ariaLabel="تاريخ البدء المخطط"
-                  />
-                </Field>
-                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} htmlFor="plannedEndDate">
-                  <DateTimePicker
-                    id="plannedEndDate"
-                    value={plannedEndDate}
-                    onChange={setPlannedEndDate}
-                    ariaLabel="تاريخ الانتهاء المخطط"
-                  />
-                </Field>
                 <div className="production-order-warehouses">
                 <WarehouseSelect
                   label="مستودع استهلاك الخامات"
@@ -683,6 +667,7 @@ export default function ProductionFormView({
                 <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات طلبية التصنيع</>} htmlFor="notes" className="sm:col-span-2" hint="اختياري — تعليمات إضافية تخص هذه الطلبية. لا تغيّر النسب أو الكميات المحسوبة.">
                   <Textarea
                     bare
+                    autoGrow
                     id="notes"
                     placeholder="مثال: تعليمات خاصة بالخلط أو التعبئة، أو ملاحظة لفريق التصنيع…"
                     className="min-h-[var(--p-px-100)]"
@@ -690,6 +675,23 @@ export default function ProductionFormView({
                     onChange={setNotes}
                   />
                 </Field>
+                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
+                  <DateTimePicker
+                    id="plannedStartDate"
+                    value={plannedStartDate}
+                    onChange={setPlannedStartDate}
+                    ariaLabel="تاريخ البدء المخطط"
+                  />
+                </Field>
+                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} htmlFor="plannedEndDate">
+                  <DateTimePicker
+                    id="plannedEndDate"
+                    value={plannedEndDate}
+                    onChange={setPlannedEndDate}
+                    ariaLabel="تاريخ الانتهاء المخطط"
+                  />
+                </Field>
+
               </div>
             )}
 
