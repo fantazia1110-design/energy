@@ -12,12 +12,11 @@ const prefix='formula-pricing:';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request:NextRequest) {
  const session=await getSessionFromRequest(request.headers);
- if(!session)return NextResponse.json({success:false,error:'سجّل الدخول لقراءة التركيبات المحفوظة'},{status:401});
  try {
-  const rows=await db.select({value:settings.value}).from(settings).where(and(like(settings.key,`${prefix}%`),session.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId)));
+  const rows=await db.select({value:settings.value}).from(settings).where(and(like(settings.key,`${prefix}%`),session?.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId)));
   const section=parseSectionValue(request.nextUrl.searchParams.get('section'));
   return NextResponse.json({success:true,data:rows.map(r=>r.value as Formula).filter(f=>f && (!section||f.section===section))});
- }catch {return NextResponse.json({success:false,error:'تعذر تحميل التركيبات بالتشغيل'},{status:500});}
+ }catch {return NextResponse.json({success:false,error:'تعذر تحميل تركيبات التكلفة والتسعير'},{status:500});}
 }
 export async function POST(request:NextRequest) {
  const session=await getSessionFromRequest(request.headers);
