@@ -16,7 +16,7 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     const popup=window.open('','_blank','width=1000,height=800');
     if(!popup) return;
     const doc=popup.document;doc.title=title;doc.documentElement.dir='rtl';doc.documentElement.lang='ar';
-    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:mistyrose;color:firebrick}h1{font-size:24px;color:firebrick}td:nth-child(4){color:firebrick;background:mistyrose;font-weight:bold}td:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}';doc.head.append(style);
+    const style=doc.createElement('style');style.textContent='body{font:16px Arial;padding:24px;color:black}table{border-collapse:collapse;width:100%}td,th{border:1px solid silver;padding:12px;text-align:right}th{background:firebrick;color:white;font-weight:800;text-align:center;height:44px}h1{font-size:24px;color:firebrick}td:nth-child(4){color:firebrick;background:mistyrose;font-weight:bold}td:not(:first-child){text-align:center;font-variant-numeric:tabular-nums}';doc.head.append(style);
     const heading=doc.createElement('h1');heading.textContent=title;doc.body.append(heading);
     const subtitle=doc.createElement('p');subtitle.textContent=`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${new Date().toLocaleDateString('ar-EG')}`;doc.body.append(subtitle);
     const table=doc.createElement('table');const header=table.createTHead().insertRow();headings.forEach(label=>{const cell=doc.createElement('th');cell.textContent=label;header.append(cell);});
@@ -25,7 +25,7 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
   };
   return <Modal isOpen={open} onClose={onClose} title={title} icon={AlertTriangle} size="full" className="production-shortage-modal" accent={{main:'var(--c-red-600)',light:'var(--c-red-400)',soft:'var(--c-red-50)'}}>
     <div className="production-shortage-summary"><strong>الكمية المطلوبة للطلبية: {compactQuantity(quantity)}</strong><p>لا يمكن بدء التصنيع قبل توفير النواقص التالية. «الناقص» هو الفرق بين المطلوب والمتاح في المخزن.</p></div>
-    <ProdTable minWidth={580} label={title}><THead><TR>{headings.map(label=><TH key={label}>{label}</TH>)}</TR></THead><TBody>{rows.map(line=><TR key={`${line.kind}-${line.id}`}>{values(line).map((value,index)=><TD key={index}><span className={index===3?'production-shortage-value':undefined} dir={index>0&&index<4?'ltr':undefined}>{value}</span></TD>)}</TR>)}</TBody></ProdTable>
+    <ProdTable minWidth={580} label={title}><THead><TR>{headings.map(label=><TH scope="col" key={label}>{label}</TH>)}</TR></THead><TBody>{rows.map(line=><TR key={`${line.kind}-${line.id}`}>{values(line).map((value,index)=><TD key={index}><span className={index===3?'production-shortage-value':undefined} dir={index>0&&index<4?'ltr':undefined}>{value}</span></TD>)}</TR>)}</TBody></ProdTable>
     <Button type="button" variant="primary" className="production-shortage-print" onClick={print}><Printer size={16}/>طباعة بيان النواقص</Button>
   </Modal>;
 }
