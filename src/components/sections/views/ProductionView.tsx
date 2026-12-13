@@ -404,9 +404,9 @@ render: (item: ProductionBatch) => (
       key:'actions',header:'الإجراءات',className:'rm-col-actions prod-col-actions',
       render:(item:ProductionBatch)=>(
         <div className="table-actions">
-          {['completed','cancelled'].includes(item.status)?<TableAction label="التفاصيل" icon={<Eye size={17}/>} kind="info" href={`${base}/production/${item.id}`}/>:<>
+          {['completed','cancelled'].includes(item.status)?<TableAction label="تفاصيل" icon={<Eye size={17}/>} kind="info" href={`${base}/production/${item.id}`}/>:<>
           <TableAction label="تعديل" icon={<Edit size={17} />} kind="edit" href={`${base}/production/${item.id}/edit`} />
-          <TableAction label={item.status==='draft'?'حذف':'إلغاء الطلبية'} icon={item.status==='draft'?<Trash2 size={17}/>:<Ban size={17}/>} kind="danger" onClick={()=>setRowAction(item)}/>
+          <TableAction label={item.status==='draft'?'حذف':'إلغاء'} icon={item.status==='draft'?<Trash2 size={17}/>:<Ban size={17}/>} kind="danger" onClick={()=>setRowAction(item)}/>
           </>}
         </div>
       ),
