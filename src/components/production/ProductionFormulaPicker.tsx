@@ -26,8 +26,8 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
  return <Modal isOpen={open} onClose={onClose} title="اختيار تركيبة لبدء التصنيع" subtitle="اختر التركيبة الجاهزة، ثم حدد حجم الطلبية ووزن القطعة." icon={Factory} size="full" className="production-picker-modal" accent={{main:accent.main,light:accent.light,soft:accent.soft}}>
   <div className="production-formula-picker">
    <div className="production-source-tabs" role="tablist" aria-label="مصدر تركيبة التصنيع">
-    <Button bare type="button" role="tab" ariaSelected={source==='formulas'} aria-controls="production-picker-results" id="production-source-formulas" onClick={()=>setSource('formulas')}><span className="production-picker-icon"><FlaskConical aria-hidden="true"/></span><span>من قسم التركيبات<small>النسب والخامات المحفوظة</small></span></Button>
-    <Button bare type="button" role="tab" ariaSelected={source==='pricing'} aria-controls="production-picker-results" id="production-source-pricing" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير — بالتشغيل<small>التركيبات المحفوظة بتكاليف التشغيل</small></span></Button>
+    <button type="button" role="tab" aria-selected={source==='formulas'} aria-controls="production-picker-results" id="production-source-formulas" onClick={()=>setSource('formulas')}><span className="production-picker-icon"><FlaskConical aria-hidden="true"/></span><span>من قسم التركيبات<small>النسب والخامات المحفوظة</small></span></button>
+    <button type="button" role="tab" aria-selected={source==='pricing'} aria-controls="production-picker-results" id="production-source-pricing" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير — بالتشغيل<small>التركيبات المحفوظة بتكاليف التشغيل</small></span></button>
    </div>
    <div className="production-picker-search" role="search">
     <span className="production-picker-icon"><Search aria-hidden="true" size={21}/></span>
