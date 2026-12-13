@@ -206,9 +206,10 @@ export function ProdWarehouseChips({
   if (!stocks || stocks.length === 0) return null;
   return (
     <div className="prod-wh">
+      <small className="prod-wh-label">توزيع المتاح على المستودعات</small>
       {stocks.map((stock) => (
         <span key={stock.warehouseId}>
-          {stock.warehouseName}: <b>{format(stock.quantity)}</b>
+          <span className="prod-wh-name">{stock.warehouseName}</span><b dir="auto">{format(stock.quantity)}</b>
         </span>
       ))}
     </div>

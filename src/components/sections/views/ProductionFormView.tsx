@@ -464,7 +464,7 @@ export default function ProductionFormView({
     }
     if(!qtyOk) {toast.warning('بيانات ناقصة','حدد حجم الطلبية ووحدتها ووزن/حجم القطعة ووحدتها');setActiveTab('order');return;}
     if(previewLoading || !preview) {toast.warning('راجع الخطة','انتظر حساب الاحتياجات قبل الحفظ');return;}
-    if(preview.shortages.length>0) {setShortageOpen(true);setActiveTab('plan');toast.warning('نواقص المخزون','راجع النواقص واطبع البيان قبل التصنيع');return;}
+    if(preview.shortages.length>0) {setShortageOpen(true);setActiveTab('plan');return;}
     setSaving(true);
     try {
       const res = await fetch(isEdit ? `/api/production-batches/${id}` : '/api/production-batches', {
@@ -545,9 +545,8 @@ export default function ProductionFormView({
                   );
                   return (
                     <span className="prod-short-item" key={`short-${line.kind}-${line.id}`}>
-                      {line.name}
-                      {line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}
-                      ينقص <b>{fmtShortage(shortageQty)}</b>
+                      <span className="prod-short-identity"><strong>{line.name}</strong><small>{line.kind==='packaging'?'تغليف':'خامة'}</small></span>
+                      <span className="prod-short-amount"><small>الكمية الناقصة</small><b>{fmtShortage(shortageQty)}</b>{line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}</span>
                     </span>
                   );
                 })}
@@ -753,7 +752,7 @@ export default function ProductionFormView({
                                   <span className="prod-num">{formatNumber(available)}</span>
                                   <ProdWarehouseChips
                                     stocks={line.warehouseStocks}
-                                    format={formatNumber}
+                                    format={(value)=>formatNumber(Number(value),Math.min(3,(String(Number(value)).split('.')[1]||'').length))}
                                   />
                                 </TD>
                                 <TD>
