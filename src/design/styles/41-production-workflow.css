@@ -606,3 +606,4 @@ html body .production-picker-modal .production-choice-icon small:not(#_):not(#__
 html body .production-picker-modal .production-choice-icon:has(img):not(#_):not(#__):not(#___):not(#____):not(#_____) {background:white!important;transform:none!important;padding:0!important;box-shadow:0 3px 8px #0002!important;}
 html body .production-picker-modal .production-choice-icon img:not(#_):not(#__):not(#___):not(#____):not(#_____) {object-fit:contain!important;}
 html body .production-picker-modal .production-choice-icon[data-image-error='true']::after {content:'تعذر تحميل الصورة';font-size:10px;text-align:center;color:var(--sc);}
+html body .production-picker-modal .production-choice-emoji:not(#_):not(#__):not(#___):not(#____):not(#_____) {display:grid!important;place-items:center!important;font-size:34px!important;line-height:1.2!important;filter:drop-shadow(0 3px 2px #0003)!important;}
