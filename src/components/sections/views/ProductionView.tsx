@@ -521,7 +521,7 @@ render: (item: ProductionBatch) => (
             </Button>
           </FilterRow>
         }
-        primary="ابدأ التصنيع — اختر تركيبة"
+        primary="بدء التصنيع"
         primaryOnClick={()=>setFormulaPickerOpen(true)}
         extraActions={<ButtonLink variant="outline" href={`${base}/production/new`}>طلبية لمنتج مسجّل</ButtonLink>}
         beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2><p>كل صف أمر محفوظ سابقًا، وليس تركيبة للاختيار. الكمية هي عدد الوحدات المخطط لهذا الأمر، وليست كمية ثابتة للمنتج. اضغط الصف لمتابعة التنفيذ.</p></div>}
