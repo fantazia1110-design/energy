@@ -13,9 +13,13 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request:NextRequest) {
  const session=await getSessionFromRequest(request.headers);
  try {
-  const rows=await db.select({value:settings.value}).from(settings).where(and(like(settings.key,`${prefix}%`),session?.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId)));
+  const history=request.nextUrl.searchParams.get('history')==='1';
+  const formulaId=request.nextUrl.searchParams.get('formulaId');
+  if(history && (!formulaId||!uuid.test(formulaId)))return NextResponse.json({success:false,error:'حدد التركيبة لعرض النسخ'},{status:400});
+  const readPrefix=history?`formula-pricing-revision:${formulaId}:`:prefix;
+  const rows=await db.select({value:settings.value}).from(settings).where(and(like(settings.key,`${readPrefix}%`),session?.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId)));
   const section=parseSectionValue(request.nextUrl.searchParams.get('section'));
-  return NextResponse.json({success:true,data:rows.map(r=>r.value as Formula).filter(f=>f && (!section||f.section===section))});
+  return NextResponse.json({success:true,data:rows.map(r=>r.value as Formula).filter(f=>f && (!section||f.section===section)).sort((a,b)=>(b.currentVersion||0)-(a.currentVersion||0))});
  }catch {return NextResponse.json({success:false,error:'تعذر تحميل تركيبات التكلفة والتسعير'},{status:500});}
 }
 export async function POST(request:NextRequest) {
@@ -49,7 +53,17 @@ export async function POST(request:NextRequest) {
    }
    const saved=exists ? await updateFormula(tx,body.id,input):await createFormula(tx,input);
    const snapshot:Formula={...body,id:saved.formula.id,currentVersion:saved.formula.currentVersion,section,createdAt:saved.formula.createdAt.toISOString(),updatedAt:saved.formula.updatedAt.toISOString()};
+   // Immutable pricing snapshot per database formula version; old current value is retained as well.
    const key=`${prefix}${snapshot.id}`;
+   const currentScope=session.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId);
+   const [previous]=await tx.select({value:settings.value}).from(settings).where(and(eq(settings.key,key),currentScope));
+   if(previous?.value){
+    const prior=previous.value as Formula;
+    const priorKey=`formula-pricing-revision:${snapshot.id}:${prior.currentVersion||0}`;
+    const [kept]=await tx.select({id:settings.id}).from(settings).where(and(eq(settings.key,priorKey),currentScope));
+    if(!kept)await tx.insert(settings).values({key:priorKey,organizationId:session.organizationId,value:prior});
+   }
+   await tx.insert(settings).values({key:`formula-pricing-revision:${snapshot.id}:${snapshot.currentVersion}`,organizationId:session.organizationId,value:snapshot});
    const scope=session.organizationId ? eq(settings.organizationId,session.organizationId):isNull(settings.organizationId);
    const [old]=await tx.select({id:settings.id}).from(settings).where(and(eq(settings.key,key),scope));
    if(old)await tx.update(settings).set({value:snapshot,updatedAt:new Date()}).where(eq(settings.id,old.id));

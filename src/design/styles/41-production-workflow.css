@@ -655,3 +655,9 @@ html body .prod-shell textarea#notes:not(#_):not(#__):not(#___):not(#____) {over
 
 /* Output piece count uses the program statistic card, not an editable field. */
 html body .prod-shell .production-piece-output {grid-column:1 / -1;width:100%;min-width:0;}
+
+.formula-revision-history {display:grid;gap:18px;}
+.formula-revision-entry {padding:14px;border:1px solid color-mix(in srgb,var(--sc) 25%,transparent);border-radius:12px;}
+.formula-revision-entry dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-block:12px;}
+.formula-revision-entry dl > div {text-align:center;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--sc) 7%,transparent);}
+.formula-revision-entry dd {margin:0;}

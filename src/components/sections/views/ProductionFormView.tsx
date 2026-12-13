@@ -165,7 +165,7 @@ export default function ProductionFormView({
   const [pieceUnitId,setPieceUnitId]=useState('');
   const [operatingCosts,setOperatingCosts]=useState(emptyOperatingCosts);
   const [plannedQuantity, setPlannedQuantity] = useState('');
-  const [formulaVersions, setFormulaVersions] = useState<FormulaVersionOption[]>([]);
+  const [, setFormulaVersions] = useState<FormulaVersionOption[]>([]);
   const [formulaVersionId, setFormulaVersionId] = useState('');
   const [plannedStartDate, setPlannedStartDate] = useState('');
   const [plannedEndDate, setPlannedEndDate] = useState('');
@@ -628,22 +628,6 @@ export default function ProductionFormView({
                   />
                 </Field>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
-                {productId && formulaVersions.length > 0 && (
-                  <Field
-                    label={<><FieldIcon><Layers size={15} /></FieldIcon>نسخة التركيبة</>}
-                    htmlFor="formulaVersionId"
-                  >
-                    <Select
-                      placeholder="أحدث نسخة"
-                      options={formulaVersions.map((v) => ({
-                        value: v.id,
-                        label: `نسخة ${v.version}${v.changeReason ? ` — ${v.changeReason}` : ''}`,
-                      }))}
-                      value={formulaVersionId}
-                      onChange={setFormulaVersionId}
-                    />
-                  </Field>
-                )}
                 <ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId} requiredSelection={!isEdit}/>
                 <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>حجم الطلبية المطلوب</>} required htmlFor="plannedQuantity">
                   <NumberField

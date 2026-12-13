@@ -1,4 +1,5 @@
 ﻿'use client';
+import FormulaRevisionHistory from '@/components/formula/FormulaRevisionHistory';
 import { ButtonLink } from '@/design/primitives/Button';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
@@ -365,6 +366,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
             </ButtonLink>
             <>
               {/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(formula.id) && <ButtonLink variant="primary" href={`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}`}>تجهيز طلبية تصنيع</ButtonLink>}
+              <FormulaRevisionHistory id={/^[0-9a-f-]{36}$/i.test(formula.id)?formula.id:undefined}/>
               <TopActionButton label="تعديل" icon={<Pencil size={18} />} tone="edit" href={editHref} />
               <TopActionButton label="حذف" icon={<Trash2 size={18} />} tone="delete" onClick={() => setDeleteModal(true)} />
             </>

@@ -1,4 +1,5 @@
 'use client';
+import FormulaRevisionHistory from '@/components/formula/FormulaRevisionHistory';
 import PageHeader from '@/components/shell/PageHeader';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
@@ -1173,6 +1174,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
         color={FORMULA_LAB_COLORS.amber600}
         colorLight={FORMULA_LAB_COLORS.amber400}
         actions={<>
+          <FormulaRevisionHistory id={importedFormula?.id} pricing/>
           <HeaderActionButton label="تصدير PDF" icon={<Download size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={0} onClick={handleExportPricingPdf} />
           <HeaderActionButton label="حفظ التركيبة بالتشغيل" icon={<Save size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={1} onClick={handleSaveNewFormula} />
         </>}
