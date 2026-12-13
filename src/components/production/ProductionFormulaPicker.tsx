@@ -31,7 +31,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
    </div>
    <div className="production-picker-search" role="search">
     <span className="production-picker-icon"><Search aria-hidden="true" size={21}/></span>
-    <TextField plain type="search" value={query} onChange={setQuery} placeholder="ابحث باسم التركيبة أو الكود…" aria-label="بحث التركيبات الجاهزة"/>
+    <TextField bare plain type="search" value={query} onChange={setQuery} placeholder="ابحث باسم التركيبة أو الكود…" aria-label="بحث التركيبات الجاهزة"/>
     {query&&<Button bare type="button" ariaLabel="مسح البحث" onClick={()=>setQuery('')}><X size={18}/></Button>}
    </div>
    <div className="production-picker-summary"><strong>اختر تركيبة التصنيع</strong><span aria-live="polite">{busy?'جارٍ التحميل…':`${visible.length} تركيبة`}</span></div>
