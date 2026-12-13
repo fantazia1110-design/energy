@@ -11,6 +11,7 @@ export default function NumberField({
   name,
   ariaLabel,
   disabled,
+  readOnly,
   required,
   className,
 }: {
@@ -22,6 +23,7 @@ export default function NumberField({
   /** تسمية للقارئ الصوتي عندما لا يوجد label مرئي مرتبط */
   ariaLabel?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   required?: boolean;
   className?: string;
 }) {
@@ -40,6 +42,7 @@ export default function NumberField({
       value={display}
       placeholder={placeholder}
       disabled={disabled}
+      readOnly={readOnly}
       required={required}
       style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}
       onChange={(e) => onChange?.(normalizeNumberInput(e.target.value))}

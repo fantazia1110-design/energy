@@ -643,8 +643,9 @@ export default function ProductionFormView({
                 </Field>
                 <Field label="وزن / حجم القطعة الواحدة" required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
                 <ProductionQuantityUnit value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
-                {preview && <p className="execution-field-hint">حجم الخلطة: {formatNumber(Number(preview.batchQuantity),4)} {preview.unit} — يعادل {formatNumber(Number(preview.plannedQuantity),4)} من وحدات المنتج حسب حجم العبوة. اختيار اللتر/الكجم يغيّر الحساب الفعلي، وليس اسم الوحدة فقط.</p>}
-                {preview?.remainder && <p className="execution-field-hint">عدد القطع الكاملة: {formatNumber(Number(preview.plannedQuantity),0)} · الباقي غير المعبأ: {formatNumber(Number(preview.remainder.quantity),4)} {preview.remainder.unit}. لا يُضاف الباقي كمنتج قابل للبيع.</p>}
+                <Field label={<><FieldIcon><Hash size={15}/></FieldIcon>عدد القطع الناتج</>} htmlFor="production-piece-count" className="production-piece-count-field">
+                  <NumberField id="production-piece-count" value={!previewLoading && preview?String(Math.floor(Number(preview.plannedQuantity))):''} readOnly placeholder={previewLoading?'جارٍ الحساب…':'يُحسب بعد تحديد حجم الطلبية والقطعة'} />
+                </Field>
                 <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
