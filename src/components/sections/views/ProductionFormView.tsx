@@ -1,8 +1,9 @@
 'use client';
 import {fetchProductionPreview} from '@/lib/production-preview-client';
 
+import ProductionOrderPricing from '@/components/production/ProductionOrderPricing';
 import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
-import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
+import {ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
 import {emptyOperatingCosts,OPERATING_COST_FIELDS} from '@/lib/production-costs';
 import ProductionShortageModal from '@/components/production/ProductionShortageModal';
 import { Button, ButtonLink } from '@/design/primitives/Button';
@@ -30,7 +31,6 @@ import {
   ProdCoverage,
   ProdEmpty,
   ProdItem,
-  ProdPricing,
   ProdTable,
   ProdWarehouseChips,
   packagingTotals,
@@ -90,6 +90,7 @@ interface PreviewWarehouseStock {
 }
 
 interface PreviewRequirement {
+  pricingGrams?:string|null;
   percentage?: string;
   kind: 'raw_material' | 'packaging';
   id: string;
@@ -115,6 +116,7 @@ interface PreviewRequirement {
 }
 
 interface PlanPreview {
+  pricingUnitGrams?:string;
   productId: string;
   remainder?:{quantity:string;unit:string};
   productName: string;
@@ -969,21 +971,8 @@ export default function ProductionFormView({
                   {previewError}
                 </div>
               ) : preview ? (
-                <><ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={materialCost} packagingCost={packagingCost} outputQuantity={orderSize} batchQuantity={Number(preview.batchQuantity)} batchUnit={preview.unit}/><ProdPricing
-                  showCostDetails={false}
-                  batchSize={Number(preview.batchQuantity)}
-                  batchUnit={preview.unit}
-                  pieceCount={orderSize}
-                  pieceWeight={pieceWeight}
-                  pieceWeightUnit={pieceWeightUnit}
-                  materialCost={materialCost}
-                  packagingCost={packagingCost}
-                  totalCost={totalCost}
-                  sellPrice={sellPrice}
-                  onSellPriceChange={setSellPrice}
-                  format={formatNumber}
-                  currency={currency}
-                /></>
+                <ProductionOrderPricing name={preview.productName||preview.formulaName} lines={preview.requirements} pieces={orderSize} pieceSize={pieceSize} pieceUnit={pieceWeightUnit} batchSize={preview.batchQuantity} batchUnit={preview.unit} pricingUnitGrams={preview.pricingUnitGrams} costs={operatingCosts} onCosts={setOperatingCosts} sellPrice={sellPrice} onSellPrice={setSellPrice}/>
+
               ) : (
                 <ProdEmpty
                   icon={<Coins size={26} />}

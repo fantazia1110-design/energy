@@ -107,6 +107,7 @@ export interface ComputedPlan {
   remainder?: {quantity:string;unit:string};
   pieceSpec?: {size:string;unitId:string;symbol:string};
   requestedProduction?: {quantity:string; unitId:string; symbol:string};
+  pricingUnitGrams?: string;
   plannedQuantity: Dec;
   batchQuantity: Dec;
   baseBatchSize: Dec;
@@ -509,6 +510,7 @@ export async function computeProductionPlan(
     packagingCost,
     totalCost: add(rawMaterialsCost, packagingCost),
     unit: unitSymbol,
+    pricingUnitGrams:sizeUnitId&&unitMap.get(sizeUnitId)?.type==='weight' ? toFixed(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(1000)),9) : sizeUnitId&&unitMap.get(sizeUnitId)?.type==='volume'&&dec(product.density)>0n ? toFixed(mul(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(product.density)),dec(1000)),9) : '0',
     selectedPackagingId:params.selectedPackagingId || null,
     packagingWarehouseId:params.packagingWarehouseId || null,
     excludedPackagingIds,
@@ -585,6 +587,7 @@ export function serializePlan(plan: ComputedPlan) {
     remainder:plan.remainder,
     pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
+    pricingUnitGrams:plan.pricingUnitGrams,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
@@ -638,6 +641,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     remainder:plan.remainder,
     pieceSpec:plan.pieceSpec,
     requestedProduction: plan.requestedProduction,
+    pricingUnitGrams:plan.pricingUnitGrams,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
