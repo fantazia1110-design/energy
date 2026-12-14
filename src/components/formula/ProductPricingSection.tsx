@@ -1,4 +1,5 @@
 'use client';
+import {PricingOutput as Out} from './PricingOutput';
 import { UNIT_G } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
 import { PPS_COLORS } from '@/design/palette/screens/formulas';
@@ -126,38 +127,6 @@ const Field = memo(function Field({
 });
 
 /** مربع نتيجة — نفس شكل خانات البرنامج (كهرماني) مع شريط لوني يبيّن النوع */
-const Out = memo(function Out({
-  label,
-  value,
-  icon,
-  tone = 'plain',
-  big,
-  tip,
-}: {
-  label: string;
-  value: React.ReactNode;
-  icon?: React.ReactNode;
-  tone?: 'plain' | 'good' | 'bad' | 'key' | 'deep' | 'deepRed' | 'deepAmber';
-  big?: boolean;
-  tip?: string;
-}) {
-  return (
-    <div
-      className={`bravo-pp-out pps-out pps-out-${tone}${big ? ' is-big' : ''}`}
-      title={tip}
-    >
-      <span className="pps-out-strip" />
-      {icon && (
-        <span className="pps-auto-6">{icon}</span>
-      )}
-      <span className={`pps-out-label${big ? ' is-big' : ''}`}>{label}</span>
-      <span className={`pps-out-value${big ? ' is-big' : ''}`}>
-        {value}
-      </span>
-    </div>
-  );
-});
-
 /** خانة على نفس نمط خانات «اسم التركيبة» — مربع كهرماني ونص أبيض */
 const LabField = memo(function LabField({
   label,
