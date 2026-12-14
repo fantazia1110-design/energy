@@ -42,11 +42,13 @@ const IDS: Record<string, Partial<Record<DemoEntity, string[]>>> = {
 };
 
 export function demoParams(section: string, entity: DemoEntity): { id: string }[] {
+  if (entity === 'production') return Array.from({length:3}, (_, i) => ({id:`demo-prod-${section}-${i+1}`}));
+  if (entity === 'formulas') return Array.from({length:section==='detergents'?15:8}, (_, i) => ({id:`frm-${section}-${i+1}`}));
   return (IDS[section]?.[entity] ?? []).map((id) => ({ id }));
 }
 
 export function allDemoParams(entity: DemoEntity): { id: string }[] {
   const ids = new Set<string>();
-  for (const section of Object.keys(IDS)) (IDS[section]?.[entity] ?? []).forEach((id) => ids.add(id));
+  for (const section of Object.keys(IDS)) demoParams(section, entity).forEach(({id}) => ids.add(id));
   return [...ids].map((id) => ({ id }));
 }

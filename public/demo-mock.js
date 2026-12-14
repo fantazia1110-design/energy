@@ -1,7 +1,7 @@
-/* DEMO MODE: بيانات تجريبية في المتصفح فقط — مفيش سيرفر ولا داتابيز. التعديلات بتعيش في الذاكرة لحد ما الصفحة تتحدث. */
+/* DEMO MODE: بيانات تجريبية في المتصفح فقط — مفيش سيرفر ولا داتابيز. demo-runtime.js يضيف الحفظ المحلي للعمليات المدعومة. */
 (function(){
 var POSSHIFT=null,POSHIST=[];var of=window.fetch;var SEC=['detergents','cosmetics','perfumes'];var seq=1;var ACCMODE=(function(){try{return localStorage.getItem('bravo_demo_accounting_mode')==='simple'?'simple':'full'}catch(e){return 'full'}})();var ACCBAL={ar:8450,ap:6120};
-function uid(){return '00000000-0000-4000-8000-'+('000000000000'+(seq++)).slice(-12)}
+function uid(){if(window.__BRAVO_DEMO__&&window.crypto&&window.crypto.randomUUID)return window.crypto.randomUUID();return '00000000-0000-4000-8000-'+('000000000000'+(seq++)).slice(-12)}
 function J(o,s){return new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json'}})}
 function iso(d){return new Date(Date.now()-d*864e5).toISOString()}
 var NAMES_C=['شركة النور للتجارة','مصنع الأمل','سوبر ماركت السلام','صيدلية الشفاء','محلات الفجر','مؤسسة البركة','مغسلة الياسمين','أحمد محمد علي','منى حسن','مطعم الواحة','فندق النيل','شركة دلتا'];
@@ -80,7 +80,7 @@ if(D[res]&&parts.length<=2){
   if(res==='units'||res==='categories'||res==='warehouses'||res==='currencies')return Promise.resolve(J({success:true,data:D[res].filter(function(r){var sc=url.searchParams.get('section');return !sc||!r.section||r.section===sc})}));
   return Promise.resolve(J(page(D[res],url.searchParams)))}
  if(m==='POST'){var b={};try{b=JSON.parse(o.body)}catch(e){}b.id=uid();b.createdAt=iso(0);if(res==='invoices'){b.invoiceNumber=b.invoiceNumber||('INV-'+String(b.section||'cosmetics').slice(0,1).toUpperCase()+(2001+D.invoices.length));b.status=b.status||'paid'}D[res].unshift(b);if(res==='invoices'&&POSSHIFT){var tv=Number(b.total||0);POSSHIFT.invoicesCount++;POSSHIFT.salesTotal+=tv;if((b.paymentMethod||'cash')==='cash')POSSHIFT.cashSales+=tv;else POSSHIFT.creditTotal+=tv}return Promise.resolve(J({success:true,data:b}))}
- if(m==='PUT'||m==='PATCH'){var b2={};try{b2=JSON.parse(o.body)}catch(e){}var ix=D[res].findIndex(function(r){return r.id===parts[1]});if(ix>-1)Object.assign(D[res][ix],b2);return Promise.resolve(J({success:true,data:D[res][ix]||b2}))}
+ if(m==='PUT'||m==='PATCH'){var b2={};try{b2=JSON.parse(o.body)}catch(e){}var ix=D[res].findIndex(function(r){return r.id===parts[1]});if(ix<0)return Promise.resolve(J({success:false,error:'السجل غير موجود في المعاينة'},404));Object.assign(D[res][ix],b2);return Promise.resolve(J({success:true,data:D[res][ix]}))}
  if(m==='DELETE'){D[res]=D[res].filter(function(r){return r.id!==parts[1]});return Promise.resolve(J({success:true}))}
 }
 if(path==='reports/summary')return Promise.resolve(J({success:true,data:{stats:{totalSales:184500,totalCost:112300,grossProfit:72200,profitMargin:39.1,totalInvoices:42,totalCustomers:12,totalExpenses:9800,totalUnitsSold:1260},salesData:['يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map(function(mn,i){return {month:mn,sales:20000+i*6500,cost:12000+i*3800}}),topProducts:NAMES_P.slice(0,5).map(function(n,i){return {name:{ar:n},quantity:300-i*40,revenue:42000-i*6500}}),recentExpenses:D.expenses.slice(0,6).map(function(x){return {id:x.id,amount:x.amount,description:x.description,date:x.expenseDate}})}}));
@@ -91,7 +91,7 @@ if(path.indexOf('pos/held')===0&&m==='GET')return Promise.resolve(J({success:tru
 if(res==='settings'&&(m==='PUT'||m==='POST')){var sb={};try{sb=JSON.parse(o.body)}catch(e){}
   if(sb.key==='accounting_mode'){ACCMODE=(sb.value==='full'?'full':'simple');try{localStorage.setItem('bravo_demo_accounting_mode',ACCMODE)}catch(e){}}
   return Promise.resolve(J({ok:true,success:true,values:{accounting_mode:ACCMODE}}));}
-if(m!=='GET'&&!(m==='POST'&&(path.indexOf('accounting/journal')===0||path.indexOf('accounting/opening')===0)))return Promise.resolve(J({ok:true,success:true}));
+if(m!=='GET'&&!(m==='POST'&&(path.indexOf('accounting/journal')===0||path.indexOf('accounting/opening')===0)))return Promise.resolve(J({success:false,demo:true,error:'هذه العملية غير مدعومة بعد في المعاينة؛ لم يتم تنفيذ أو حفظ أي حركة.'},501));
 /* DEMO-404: كيانات مفيهاش داتا في المعاينة ترجع غير موجود بدل سجل فاضي */
 if(parts.length>=2&&['production','debts','academy'].indexOf(res)>-1)return Promise.resolve(J({success:false,error:'غير موجود'},404));
 if(res==='settings'){var k=(new URL(p,location.origin)).searchParams.get('key');var vv={};if(k==='accounting_mode')vv.accounting_mode=ACCMODE;return Promise.resolve(J({ok:true,values:vv}));}
@@ -226,6 +226,6 @@ if(path.indexOf('accounting/')===0){
     return Promise.resolve(J({success:true,data:{asOf:casOf,roots:RT.map(out),totals:{ar:accBal('1200',casOf).toFixed(2),ap:accBal('2100',casOf).toFixed(2),arSubledger:accBal('1200',casOf).toFixed(2),apSubledger:accBal('2100',casOf).toFixed(2)}}}));
   }
 }
-return Promise.resolve(J({ok:true,success:true,values:{},data:[],items:[],results:[],rows:[],total:0}))}
+return Promise.resolve(J({success:false,demo:true,error:'هذه البيانات غير متاحة بعد في نسخة المعاينة.'},501))}
 return of.apply(this,arguments)};
 })();

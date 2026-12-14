@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
 /* ═══ نظام التصميم الواحد ═══
    1) palette.css : كل قيمة خام (لون/ظل) في البرنامج — توكنات --p-*
@@ -104,20 +105,24 @@ export default function RootLayout({
           نفس الطلب ولا يُحمَّل الملف مرتين. الأوزان 400/500/800 بلا preload: تُحمَّل عند الحاجة. */}
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-900-normal.woff2"
+        href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/fonts/tajawal/tajawal-arabic-900-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+        href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/fonts/tajawal/tajawal-arabic-700-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
 
       <body className="antialiased">
+        {process.env.STATIC_EXPORT === 'true' && <>
+          <Script id="bravo-demo-data" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/demo-mock.js`} strategy="beforeInteractive" />
+          <Script id="bravo-demo-runtime" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/demo-runtime.js`} strategy="beforeInteractive" />
+        </>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

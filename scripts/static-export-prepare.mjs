@@ -63,3 +63,22 @@ if (leftover.length) {
   process.exit(1);
 }
 console.log('[static-export] جاهز لبناء output: export');
+
+// CSS url('/fonts/...') is not automatically prefixed by Next basePath.
+// This runs only on the disposable Pages build source, never the live server.
+const basePath = process.env.BASE_PATH || '/energy';
+if (!/^\/[a-zA-Z0-9_/-]*$/.test(basePath)) throw new Error('Invalid static BASE_PATH');
+let fontFiles = 0;
+function prefixFonts(dir) {
+  for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) prefixFonts(file);
+    else if (entry.name.endsWith('.css')) {
+      const before = fs.readFileSync(file, 'utf8');
+      const after = before.replace(/url\((['"]?)\/fonts\//g, `url($1${basePath}/fonts/`);
+      if (before !== after) {fs.writeFileSync(file, after); fontFiles++;}
+    }
+  }
+}
+prefixFonts(path.join(ROOT, 'src'));
+console.log(`[static-export] font asset paths prefixed in ${fontFiles} CSS files`);

@@ -34,19 +34,13 @@ jobs:
         run: npm run typography:check
       - name: Typecheck application
         run: npm run typecheck
-      - name: Inject demo mock (preview only, not committed)
-        run: |
-          python3 - <<'PY'
-          p='src/app/layout.tsx'; s=open(p,encoding='utf-8').read()
-          s=s.replace('        <meta charSet="utf-8" />','        <meta charSet="utf-8" />\n        <script src="/energy/demo-mock.js" />',1)
-          open(p,'w',encoding='utf-8').write(s)
-          PY
+      - name: Demo runtime tests (no database)
+        run: node scripts/tests/pages-demo-runtime.mjs
       - name: Drop server-only parts (not valid in a static export)
         run: |
           rm -rf src/app/api
           if [ -d src/app/print ]; then find src/app/print -type d -name '\[*\]' -prune -exec rm -rf {} +; fi
           rm -f src/proxy.ts
-          sed -i 's|output: "export",|output: "export", typescript: { ignoreBuildErrors: true },|' next.config.ts
           # Next 16 يرفض dynamicParams:true مع output:export ⇒ نُعيدها false في نسخة البناء فقط
           node scripts/static-export-prepare.mjs
       - name: Static export
@@ -57,6 +51,7 @@ jobs:
         run: |
           npx next build --webpack
           cp public/demo-mock.js out/demo-mock.js
+          cp public/demo-runtime.js out/demo-runtime.js
           touch out/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
