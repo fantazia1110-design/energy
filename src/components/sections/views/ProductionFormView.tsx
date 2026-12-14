@@ -161,7 +161,6 @@ export default function ProductionFormView({
   const warehouseOptions = useWarehouseOptions(activeSection);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [materialStep, setMaterialStep] = useState<'raw_material' | 'packaging'>('raw_material');
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
@@ -527,7 +526,7 @@ export default function ProductionFormView({
               <FormTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={(id) => {setShortageOpen(false);if(id==='plan'&&activeTab!=='plan')setMaterialStep('raw_material');setActiveTab(id as 'order' | 'plan' | 'pricing');}}
+                onChange={(id) => {setShortageOpen(false);setActiveTab(id as 'order' | 'plan' | 'pricing');}}
               />
 
 
@@ -546,10 +545,10 @@ export default function ProductionFormView({
             footer={
               <FormFooter align="start">
                 {activeTab !== 'pricing' && <HeaderActionButton
-                  label={activeTab==='order'?'التالي: خامات التركيبة':materialStep==='raw_material'?'التالي: التعبئة والتغليف':'التالي: التسعير والربح'}
+                  label={activeTab==='order'?'التالي: الخامات والعبوات':'التالي: التسعير والربح'}
                   icon={<ArrowRight size={20}/>}
                   color={SC} colorLight={SC_LIGHT} index={0} type="button"
-                  onClick={()=>{setShortageOpen(false);if(activeTab==='order'){setMaterialStep('raw_material');setActiveTab('plan');}else if(materialStep==='raw_material'){setMaterialStep('packaging');}else{setActiveTab('pricing');}}}
+                  onClick={()=>{setShortageOpen(false);setActiveTab(activeTab==='order'?'plan':'pricing');}}
                 />}
                 {activeTab === 'pricing' && <HeaderActionButton
                   label={saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إنشاء أمر التصنيع'}
@@ -698,12 +697,8 @@ export default function ProductionFormView({
                 </div>
               ) : preview ? (
                 <>
-                  <div className="prod-toolbar" role="tablist" aria-label="مراحل احتياجات التصنيع">
-                    <Button type="button" role="tab" aria-selected={materialStep === 'raw_material'} variant={materialStep === 'raw_material' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('raw_material')}>١ · خامات التركيبة</Button>
-                    <Button type="button" role="tab" aria-selected={materialStep === 'packaging'} variant={materialStep === 'packaging' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('packaging')}>٢ · التعبئة والتغليف</Button>
-                  </div>
-                  <ProductionShortageModal open={activeTab === 'plan' && materialStep === 'packaging' && shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements} title="بيان نواقص طلبية التصنيع" quantity={plannedQuantity}/>
-                  {materialStep === 'raw_material' && rawLines.length > 0 && (
+                  <ProductionShortageModal open={activeTab === 'plan' && shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements} title="بيان نواقص طلبية التصنيع" quantity={plannedQuantity}/>
+                  {rawLines.length > 0 && (
                     <ProdBlock
                       title="الخامات"
                       count={rawLines.length}
@@ -793,13 +788,12 @@ export default function ProductionFormView({
                     </ProdBlock>
                   )}
 
-                  {materialStep === 'packaging' && <div className="production-packaging-review">
+                  <div className="production-packaging-review">
                     <strong>اختيار عبوات الطلبية</strong>
                     <p>حدّد العبوات التي ستستخدمها من عمود «اختيار». العبوة المستبعدة لا تدخل في احتياجات الطلبية وتكلفتها.</p>
                     <p>المختارة: {formatNumber(activePackaging.length,0)} · المستبعدة: {formatNumber(allPackaging.length-activePackaging.length,0)}</p>
-                    <Button type="button" variant="outline" disabled={previewLoading} onClick={()=>setShortageOpen(true)}><AlertTriangle size={16}/>بيان نواقص الخامات والعبوات المختارة ({formatNumber(preview.requirements.filter(line=>Number(line.requiredQty)>Number(line.available)).length,0)})</Button>
-                  </div>}
-                  {materialStep === 'packaging' && allPackaging.length > 0 && (
+                  </div>
+                  {allPackaging.length > 0 && (
                     <ProdBlock
                       title="العبوات"
                       count={allPackaging.length}
@@ -886,7 +880,10 @@ export default function ProductionFormView({
                   )}
 
 
-                  {materialStep === 'packaging' && allPackaging.length === 0 && <p>لا توجد عبوات مرتبطة بالمنتج. راجع إعداد التعبئة قبل التصنيع.</p>}
+                  {allPackaging.length === 0 && <p>لا توجد عبوات مرتبطة بالمنتج. راجع إعداد التعبئة قبل التصنيع.</p>}
+                  <div className="production-shortage-actions">
+                    <Button type="button" variant="outline" disabled={previewLoading} onClick={()=>setShortageOpen(true)}><AlertTriangle size={16}/>بيان نواقص الخامات والعبوات المختارة ({formatNumber(preview.requirements.filter(line=>Number(line.requiredQty)>Number(line.available)).length,0)})</Button>
+                  </div>
                   {preview.status === 'ready' && (
                     <ProdAlert tone="success" icon={<CheckCircle2 size={18} />}>
                       جميع المكوّنات متوفرة — سيتم إنشاء الأمر بحالة «جاهز للبدء».
