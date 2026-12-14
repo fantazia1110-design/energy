@@ -2,10 +2,11 @@
 import { Img } from '@/design/primitives/Image';
 
 import React from 'react';
-import { Package } from 'lucide-react';
+import { Package, Coins, TrendingUp, TrendingDown, Calculator, ShoppingBag, Banknote, Percent, Scale, Layers } from 'lucide-react';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { Table } from '@/design/primitives/Table';
+import { parseLocalizedNumber } from '@/lib/number-format';
 import { MoneyAmount } from '@/design/primitives/Text';
 
 /**
@@ -361,7 +362,7 @@ export interface ProdPricingProps {
   pieceWeightUnit: string;
   materialCost: number;
   packagingCost: number;
-  /** الإجمالي = خامات + تعبئة */
+  /** الإجمالي = خامات + تعبئة + تشغيل */
   totalCost: number;
   sellPrice: string;
   onSellPriceChange: (value: string) => void;
@@ -375,14 +376,17 @@ function PricingTile({
   value,
   sub,
   tone = 'plain',
+  icon,
 }: {
   label: string;
   value: React.ReactNode;
   sub: string;
   tone?: 'plain' | 'good' | 'bad';
+  icon?: React.ReactNode;
 }) {
   return (
     <div className="prod-price-tile" data-tone={tone}>
+      <span className="prod-price-tile-icon" aria-hidden="true">{icon||<Coins size={20}/>}</span>
       <span className="prod-price-tile-lb">{label}</span>
       <span className="prod-price-tile-v" dir="ltr">
         {value}
@@ -408,7 +412,7 @@ export function ProdPricing({
 }: ProdPricingProps) {
   const count = Math.max(0, Math.floor(pieceCount) || 0);
   const hasPieces = count > 0;
-  const sell = Math.max(0, Number(sellPrice) || 0);
+  const sell = Math.max(0, parseLocalizedNumber(sellPrice) || 0);
   const hasSell = sell > 0;
   const sales = sell * count;
   const net = sales - totalCost;
@@ -428,6 +432,7 @@ export function ProdPricing({
         data-tone={isDown ? 'loss' : hasSell ? 'profit' : 'neutral'}
       >
         <div className="prod-pricing-hero-main">
+          <span className="production-profit-icon" aria-hidden="true">{isDown?<TrendingDown size={28}/>:<TrendingUp size={28}/>}</span>
           <span className="prod-pricing-hero-lb">
             {isDown ? 'صافي الخسارة على الطلبية' : 'صافي الربح على الطلبية'}
           </span>
@@ -436,12 +441,13 @@ export function ProdPricing({
           </span>
           <span className="prod-pricing-hero-note">
             {hasSell
-              ? 'بعد خصم الخامات والتعبئة من قيمة المبيعات'
+              ? 'بعد خصم الخامات والعبوات وجميع مصاريف التشغيل'
               : 'حدّد سعر البيع للقطعة لعرض الربح المتوقع'}
           </span>
         </div>
 
         <div className="prod-pricing-hero-pct">
+          <Percent size={22} aria-hidden="true"/>
           <span className="prod-pricing-hero-pct-lb">{isDown ? 'نسبة الخسارة' : 'نسبة الربح'}</span>
           <b className="prod-pricing-hero-pct-v" dir="ltr">
             {hasSell ? `${format(Math.abs(netPct), 1)}%` : '—'}
@@ -451,13 +457,13 @@ export function ProdPricing({
 
         <div className="prod-pricing-chips">
           <span className="prod-pricing-chip">
-            عدد القطع <b dir="ltr">{format(count, 0)}</b>
+            <Package size={18} aria-hidden="true"/>عدد القطع <b dir="ltr">{format(count, 0)}</b>
           </span>
           <span className="prod-pricing-chip">
-            وزن القطعة <b dir="ltr">{weightText}</b>
+            <Scale size={18} aria-hidden="true"/>وزن القطعة <b dir="ltr">{weightText}</b>
           </span>
           <span className="prod-pricing-chip">
-            حجم الطلبية <b dir="ltr">{`${qty(batchSize)}${batchUnit ? ` ${batchUnit}` : ''}`}</b>
+            <Layers size={18} aria-hidden="true"/>حجم الطلبية <b dir="ltr">{`${qty(batchSize)}${batchUnit ? ` ${batchUnit}` : ''}`}</b>
           </span>
         </div>
       </div>
@@ -465,7 +471,7 @@ export function ProdPricing({
       <div className="prod-pricing-groups">
         <section className="prod-pricing-group is-cost" aria-label="التكلفة">
           <header className="prod-pricing-group-head">
-            <b>التكلفة</b>
+            <Calculator size={22} aria-hidden="true"/><b>تفاصيل تكلفة القطعة</b>
             <span>إجمالي المصروف على الطلبية</span>
           </header>
           <div className="prod-pricing-tiles">
@@ -478,12 +484,13 @@ export function ProdPricing({
 
         <section className="prod-pricing-group is-sell" aria-label="البيع والربح">
           <header className="prod-pricing-group-head">
-            <b>البيع والربح</b>
+            <ShoppingBag size={22} aria-hidden="true"/><b>البيع والربح</b>
             <span>الإيراد والعائد الصافي</span>
           </header>
           <div className="prod-pricing-tiles">
             <div className="prod-price-tile" data-tone="sell">
-              <span className="prod-price-tile-lb">سعر البيع</span>
+              <span className="prod-price-tile-icon" aria-hidden="true"><Banknote size={20}/></span>
+              <span className="prod-price-tile-lb">سعر بيع القطعة</span>
               <TextField
                 plain
                 className="prod-price-input"
