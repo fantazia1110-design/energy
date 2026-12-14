@@ -729,9 +729,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   qualitySlot,
   sectionAccent,
   readOnlyIdentity=false,
+  consolidatedSummary=false,
 }: {
   sectionAccent?: string;
   readOnlyIdentity?:boolean;
+  /** Manufacturing: one results summary instead of repeating hero, tiles and distribution. */
+  consolidatedSummary?:boolean;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -1319,6 +1322,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         <>
         {/* ② شريط النتيجة — الرقم الكبير لصافي الربح مكانه هنا بس، تحت نموذج التسعير.
             ما بيظهرش غير لما يكون فيه سعر بيع — قبل كده الأرقام كلها صفر ومستقبله. */}
+        {!consolidatedSummary&&<>
         {T.hasSell && <ResBar T={T} unitLabel={unitLabel} pcsInvalid={pcsInvalid} materialsInvalid={materialsInvalid} />}
 
         {/* ③ المخرجات — ربح القطعة + النسب + التعادل + جدول التكلفة */}
@@ -1409,6 +1413,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           </Group>
         </Card>
 
+        </>}
+
         {/* 4) ملخص الطلبية — الجدول الموحّد الوحيد + شريط التوزيع */}
         <Card
           title="ملخص الطلبية"
@@ -1422,17 +1428,25 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           icon={Boxes}
           tone={resultTone}
         >
+          {consolidatedSummary&&<Group title="نتيجة البيع والربح" icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={pending?'amber':isDown?'red':'green'} scope="mixed">
+            <Out label={isDown?'صافي خسارة الطلبية':'صافي ربح الطلبية'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.net)}/>} icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={resultBoxTone} big/>
+            <Out label="قيمة المبيعات" value={pending||financialInvalid?'—':<MoneyAmount plain value={T.sales}/>} icon={<Coins size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'خسارة القطعة':'ربح القطعة'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.profitPiece)}/>} icon={<Package size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={pending||financialInvalid?'—':fmtPct(Math.abs(T.netPct))} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+            <Out label="العائد على التكلفة" value={pending||financialInvalid?'—':fmtPct(T.roe)} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+          </Group>}
           <div className={isDown ? 'pp-sum pp-sum-red' : 'pp-sum pp-sum-green'}>
           {isDown && (
             <div
               className="pps-auto-29" 
             >
               <AlertTriangle size={19} strokeWidth={2.6} />
-              <>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>
+              {consolidatedSummary?'سعر البيع أقل من تكلفة القطعة الموضحة في جدول التكلفة.':<>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>}
             </div>
           )}
 
 
+          {consolidatedSummary&&<p className="production-unified-summary-note">جدول واحد لتكلفة الخامات والعبوات والتشغيل، للقطعة وللطلبية. سعر التعادل هو إجمالي تكلفة القطعة في آخر الجدول.</p>}
           {/* ① المواد وتكاليف التشغيل في جدول واحد */}
           <div className="pp-run-sum pps-auto-30" >
             <div className="pps-auto-31" >
@@ -1457,7 +1471,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               الشريط فوق للحصة البصرية، وتحته جدول بالأعمدة المحاذية
               (الخامة | التكلفة | النسبة) مقسوم لمجموعتين: خامات + تشغيل.
               وقوف الماوس على أي سطر بيبّيقط القطعة المطابقة في الشريط. */}
-          <div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
+          {!consolidatedSummary&&(<div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
             <div className="pp-dist-head">
               <span className="pp-dist-title">
                 <Layers size={15} />
@@ -1549,7 +1563,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 </div>
               </>
             )}
-          </div>
+          </div>)}
+
           </div>
         </Card>
         </>
