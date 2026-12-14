@@ -613,6 +613,7 @@ export default function ProductionFormView({
                   </Field>
                 )}
                 {!isEdit && <div className="production-formula-start"><strong>{sourceFormulaName || (sourceFormulaId?'تم اختيار تركيبة جاهزة':'ابدأ باختيار تركيبة جاهزة')}</strong><Button type="button" variant="primary" onClick={()=>setFormulaPickerOpen(true)}><Beaker size={18}/>اختيار من التركيبات أو التكلفة والتسعير</Button></div>}
+                <div className="production-product-version-fields">
                 <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} required htmlFor="productId">
                   <Select
                     placeholder="اختر المنتج"
@@ -636,14 +637,6 @@ export default function ProductionFormView({
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
                 </Field>
-                <div className="production-packaging-fields">
-                <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
-                  <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
-                  {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
-                </Field>
-                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="نفس مستودع استهلاك الخامات" hint="تُخصم منه العبوات عند إكمال التصنيع. عند تركه فارغًا يُستخدم مستودع الخامات."/>
-                </div>
-                {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 {productId && formulaVersions.length > 0 && (
                   <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId">
                     <Select
@@ -654,6 +647,15 @@ export default function ProductionFormView({
                     />
                   </Field>
                 )}
+                </div>
+                <div className="production-packaging-fields">
+                <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
+                  <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
+                  {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
+                </Field>
+                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="نفس مستودع استهلاك الخامات" hint="تُخصم منه العبوات عند إكمال التصنيع. عند تركه فارغًا يُستخدم مستودع الخامات."/>
+                </div>
+                {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 <div className="production-order-measures">
                 <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>حجم الطلبية المطلوب</>} required htmlFor="plannedQuantity">
                   <NumberField

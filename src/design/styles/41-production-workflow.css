@@ -768,3 +768,14 @@ html body .prod-table .rm-status-pill:not(#_):not(#__):not(#___):not(#____):not(
 @media (max-width: 640px) {
   .production-packaging-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.production-product-version-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+@media (max-width: 640px) {
+  .production-product-version-fields { grid-template-columns: minmax(0, 1fr); }
+}
