@@ -64,8 +64,10 @@ export default function Textarea({
     if (!autoGrow) return;
     const el = ref.current;
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    el.style.setProperty('height', 'auto', 'important');
+    const border=el.offsetHeight-el.clientHeight;
+    el.style.setProperty('height', `${el.scrollHeight+border}px`, 'important');
+    el.style.setProperty('overflow-y','hidden','important');
   }, [autoGrow, value]);
 
   const control = (

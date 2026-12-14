@@ -276,7 +276,7 @@ export function QualityFamily({
   return (
     <div className={className}>
       {labelBlock}
-      <div className={gridClassName ?? `quality-grid grid gap-3 ${readOnly ? 'grid-cols-1' : 'grid-cols-3'}`}>
+      <div data-quality-readonly={readOnly ? 'true' : undefined} className={`quality-family-grid ${gridClassName ?? `quality-grid grid gap-3 ${readOnly ? 'grid-cols-1' : 'grid-cols-3'}`}`}>
         <QualityGoldStarDefs />
         {cards.map((q) => {
           const active = value === q.id;

@@ -1,0 +1,8 @@
+{$APP_DOMAIN} {
+    encode zstd gzip
+    # Extra access barrier: do not expose financial and inventory APIs publicly.
+    basic_auth {
+        {$ACCESS_USER} {$ACCESS_PASSWORD_HASH}
+    }
+    reverse_proxy app:3000
+}

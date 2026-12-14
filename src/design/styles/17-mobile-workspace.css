@@ -1,0 +1,206 @@
+/* Mobile shell: navigation owns its own grid row, never overlays content.
+ * One scroll owner (main) and one non-scrolling navigation row. Landing pages,
+ * desktop layouts, portal dialogs and the sidebar drawer retain their layout.
+ */
+@media (max-width: 767px) {
+  html:has(#bravo-workspace > .bottom-nav),
+  body:has(#bravo-workspace > .bottom-nav) {
+    height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+  html body #bravo-workspace.app-shell:has(> .bottom-nav):not(#_):not(#__):not(#___):not(#____) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    zoom: 1 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  html body #bravo-workspace.app-shell > .main-content:not(#_):not(#__):not(#___):not(#____) {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding-bottom: 1.5rem !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block: 1rem 1.5rem;
+    box-sizing: border-box !important;
+    zoom: 1 !important;
+  }
+  html body #bravo-workspace.app-shell > .bottom-nav:not(#_):not(#__):not(#___):not(#____) {
+    position: relative !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: calc(var(--phone-nav-h, 96px) + max(var(--sab, 0px), env(safe-area-inset-bottom, 0px))) !important;
+    margin: 0 !important;
+    padding-bottom: max(7px, var(--sab, 0px), env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    z-index: 60;
+  }
+  html body #bravo-workspace .bravo-scroll-fab:not(#_):not(#__):not(#___):not(#____) {
+    bottom: calc(var(--bottom-nav-occupied-height, 96px) + 0.75rem) !important;
+  }
+  html body #bravo-workspace .pos-checkout-actions:not(#_):not(#__):not(#___):not(#____) {
+    bottom: var(--bottom-nav-occupied-height, 96px) !important;
+  }
+  /* The POS checkout is the only extra fixed rail above navigation. */
+  html body #bravo-workspace .pos-page-root:not(#_):not(#__):not(#___):not(#____) {
+    padding-bottom: 6rem !important;
+  }
+  html body #bravo-workspace .main-content :is(.form-actions, .form-footer, .table-pagination) {
+    scroll-margin-block-end: 1.5rem;
+  }
+}
+
+/* Page/form tab bars: all labels remain visible, no zoom or clipped rail. */
+html body #bravo-workspace.app-shell .main-content .form-tabs:not(#_):not(#__):not(#___):not(#____) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  zoom: 1 !important;
+  gap: 0.5rem !important;
+  padding: 0.5rem !important;
+  box-sizing: border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 10rem !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 48px !important;
+  max-height: none !important;
+  padding: 0.65rem 0.8rem !important;
+  gap: 0.45rem !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  line-height: 1.5 !important;
+  zoom: 1 !important;
+  box-sizing: border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-tab :is(.form-tab-icon,.form-tab-state):not(#_):not(#__):not(#___):not(#____) { flex-shrink: 0 !important; }
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content .form-tabs:not(#_):not(#__):not(#___):not(#____) {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____) {
+    font-size: var(--fs-r82) !important;
+    padding: 0.65rem 0.5rem !important;
+  }
+  html body #bravo-workspace.app-shell .main-content [data-tabs-slot]:not(#_):not(#__):not(#___):not(#____) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+}
+
+/* Selection fields are inputs, not action buttons: keep their content legible
+ * under the global glossy button treatment, in every module and theme. */
+html body .select-trigger:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+  background: var(--ds-surface-solid) !important;
+  color: var(--text-primary) !important;
+}
+html body .select-trigger :is(.select-value,.select-placeholder,.select-chevron):not(#_):not(#__):not(#___):not(#____):not(#_____) {
+  color: var(--text-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body .select-trigger:focus-visible {
+  outline: 2px solid var(--sc, var(--primary)) !important;
+  outline-offset: 3px;
+}
+html body .select-option:focus-visible {
+  outline: 2px solid var(--sc, var(--primary)) !important;
+  outline-offset: -3px;
+}
+@media (max-width: 767px) {
+  /* 16px avoids automatic input zoom on iOS, which otherwise obscures controls. */
+  html body #bravo-workspace .main-content :is(input:not([type='checkbox']):not([type='radio']),textarea,.select-trigger) {
+    font-size: max(16px, 1rem) !important;
+  }
+  html body .select-popup .select-option { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #bravo-workspace *,
+  html body #bravo-workspace *::before,
+  html body #bravo-workspace *::after,
+  html body .select-popup {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Editable invoice records: money inputs need their own full-width row;
+   * readonly catalog cells can remain two-column. Never squeeze field badges. */
+  html body #bravo-workspace.app-shell .main-content [data-table-view='records'] .invoice-lines-table td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+  }
+  html body #bravo-workspace .invoice-lines-table .measure-field:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  html body #bravo-workspace .invoice-lines-table .measure-field-input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding-inline: 0.5rem !important;
+  }
+  html body #bravo-workspace .invoice-lines-table .measure-field > .currency-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    position: static !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+}

@@ -1,4 +1,5 @@
 'use client';
+import { useRouter } from 'next/navigation';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -154,7 +155,6 @@ function FormulaCard({
 
   const btnRow = (
     <>
-      {btn(`${base}/formulas/${formula.id}`, 'عرض', <Eye size={19} />, 'fcd-act--primary')}
       {btn(`${base}/formulas/${formula.id}/edit`, 'تعديل', <Edit size={19} />)}
       {btn(`${base}/formulas/${formula.id}/versions`, 'النسخ', <History size={19} />)}
     </>
@@ -206,6 +206,7 @@ const STATUS_VIEW_META: Record<StatusView, { title: string; sub: string; color: 
 };
 
 export default function FormulasView({ sectionId, statusView }: FormulasViewProps) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const mainSectionColor = sectionId ? SECTIONS[sectionId]?.color : undefined;
   const storeFormulas = useFormulaStore();
@@ -397,7 +398,7 @@ const [showFilters, setShowFilters] = useState(false);
     { key: 'cost', header: 'التكلفة', render: (f: Formula) => formatNumber(Number(f.estimatedCost), 2) },
     { key: 'status', header: 'الحالة', render: (f: Formula) => <StatusBadge status={f.status} /> },
     actionsColumn<Formula>((f) => [
-      { href: `${base}/formulas/${f.id}`, label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/formulas/${f.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];
@@ -556,25 +557,13 @@ const [showFilters, setShowFilters] = useState(false);
           </FilterRow>
         }
         columns={formulaColumns}
+            onRowClick={(item) => router.push(`${base}/formulas/${item.id}`)}
         data={filteredFormulas}
         keyExtractor={(item) => item.id}
         emptyMessage="لا توجد تركيبات"
       >
       {/* أقسام التركيبات */}
       {showFilters && (
-        <div className="mb-6 space-y-4 fmv-filter-panel">
-          <div className="flex items-center justify-between fmv-filter-head">
-            <div className="flex items-center gap-2">
-              <span className="fmv-filter-icon">
-                <FlaskConical size={18} color={FORMULAS_COLORS.white} />
-              </span>
-              <h3 className="text-lg font-extrabold fmv-filter-title">تصفية حسب القسم</h3>
-            </div>
-            <span className="bravo-fm-count-badge fmv-count-badge">
-              <Beaker size={15} />
-              <Stable>{formatNumber(filteredFormulas.length)}</Stable> تركيبة
-            </span>
-          </div>
           <SectionImageFilter
             design={filterDesign}
             categories={liveFilterCategories}
@@ -582,7 +571,6 @@ const [showFilters, setShowFilters] = useState(false);
             onChange={onImageFilterChange}
             showResult={false}
           />
-        </div>
       )}
 
       {/* قائمة التركيبات — شبكة أو جدول بنفس هيكل العبوات والتغليف */}
@@ -590,6 +578,7 @@ const [showFilters, setShowFilters] = useState(false);
         <CardShell>
           <DataTable
             columns={formulaColumns}
+            onRowClick={(item) => router.push(`${base}/formulas/${item.id}`)}
             data={filteredFormulas}
             keyExtractor={(item) => item.id}
             isLoading={false}

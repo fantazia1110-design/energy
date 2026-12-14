@@ -1,0 +1,15 @@
+/* One standard tab template (the purchases reference) for page and form tabs.
+ * No screen-specific caption/shine/height; form completion badges remain useful. */
+html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  margin-block: 0 1rem !important;
+}
+html body .form-tabs[data-tabs-template='standard'] .form-tab[role='tab']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________)::before,
+html body .form-tabs[data-tabs-template='standard'] .form-tab[role='tab']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________)::after {
+  content: none !important;
+  display: none !important;
+}
+html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  min-height: 58px !important;
+  align-content: center !important;
+  padding-block: .65rem !important;
+}

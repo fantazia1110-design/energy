@@ -81,7 +81,7 @@ export default function SectionDashboardInsights({
 
   return (
     <div className="bravo-analytics">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="dashboard-stat-grid grid grid-cols-2 md:grid-cols-4 gap-3">
         {headline.map((card, index) => (
           <StatCard key={card.title} title={card.title} value={card.value} subtitle={card.subtitle} icon={card.icon} delay={index + 1} />
         ))}
@@ -185,7 +185,7 @@ export default function SectionDashboardInsights({
         accent="var(--sp-orange-600)"
         actions={<SectionLink label="إدارة المخزون" color="var(--sp-orange-600)" href={inventoryHref} />}
       >
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="dashboard-stat-grid grid grid-cols-2 md:grid-cols-4 gap-3">
           {inventoryStats.map((stat, index) => (
             <StatCard
               key={stat.title}

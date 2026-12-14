@@ -1,3 +1,4 @@
+import Script from 'next/script';
 import type { Metadata, Viewport } from 'next';
 /* ═══ نظام التصميم الواحد ═══
    1) palette.css : كل قيمة خام (لون/ظل) في البرنامج — توكنات --p-*
@@ -33,6 +34,34 @@ import '../design/styles/12-phone.css';
 import '../design/styles/13-control-system.css';
 /* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
 import '../design/styles/14-section-console.css';
+import '../design/styles/15-responsive-tables.css';
+import '../design/styles/16-unified-badges.css';
+import '../design/styles/17-mobile-workspace.css';
+import '../design/styles/18-point-of-sale.css';
+import '../design/styles/19-form-layout.css';
+import '../design/styles/20-formula-picker.css';
+import '../design/styles/22-amber-actions.css';
+import '../design/styles/23-search-controls.css';
+import '../design/styles/24-unified-surfaces.css';
+import '../design/styles/25-table-balance.css';
+import '../design/styles/26-table-measures.css';
+import '../design/styles/27-professional-tabs.css';
+import '../design/styles/28-icon-depth.css';
+import '../design/styles/29-standard-tabs.css';
+import '../design/styles/30-lab-requirements.css';
+import '../design/styles/31-lab-readiness.css';
+import '../design/styles/32-standard-headers.css';
+import '../design/styles/33-category-strip.css';
+import '../design/styles/34-modal-close.css';
+import '../design/styles/35-header-icon-contract.css';
+import '../design/styles/36-semantic-actions.css';
+import '../design/styles/37-table-actions.css';
+import '../design/styles/38-reference-buttons.css';
+import '../design/styles/39-colored-tab-edges.css';
+import '../design/styles/40-production-table.css';
+import '../design/styles/41-production-workflow.css';
+import '../design/styles/42-form-motion.css';
+import '../design/styles/21-typography.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -76,20 +105,24 @@ export default function RootLayout({
           نفس الطلب ولا يُحمَّل الملف مرتين. الأوزان 400/500/800 بلا preload: تُحمَّل عند الحاجة. */}
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-900-normal.woff2"
+        href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/fonts/tajawal/tajawal-arabic-900-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+        href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/fonts/tajawal/tajawal-arabic-700-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
 
       <body className="antialiased">
+        {process.env.STATIC_EXPORT === 'true' && <>
+          <Script id="bravo-demo-data" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/demo-mock.js`} strategy="beforeInteractive" />
+          <Script id="bravo-demo-runtime" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/demo-runtime.js`} strategy="beforeInteractive" />
+        </>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

@@ -1,0 +1,15 @@
+.git
+node_modules
+.next*
+.cache
+.env
+.env.*
+backups
+desktop-resources
+electron
+dist
+out
+coverage
+test-results
+playwright-report
+*.log

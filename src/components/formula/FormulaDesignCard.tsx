@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 
 import React from 'react';
 import { Img } from '@/design/primitives/Image';
@@ -132,9 +133,8 @@ export default function FormulaDesignCard({
       style={moduleCssVars(null, cardVars)}
       data-design={safeDesign}
       data-selected={selected ? 'true' : undefined}
-      /* الكارت فيه روابط وأزرار فعليّة؛ إعطاؤه role=button يعمل nested-interactive.
-         فتح التفاصيل متاح بلوحة المفاتيح عبر رابط «عرض» داخل الكارت. */
-      onClick={clickable ? onOpen : undefined}
+
+      {...(clickable && onOpen ? detailSurface(onOpen) : {})}
     >
       <div className="fcd-media">
         <span className="fcd-media-frame">

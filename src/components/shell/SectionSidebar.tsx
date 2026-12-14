@@ -9,6 +9,7 @@ import { MobileSidebarToggle } from './MobileSidebarToggle';
 import { SidebarCollapseButton } from './SidebarCollapseButton';
 import { SidebarLogoutButton } from './SidebarLogoutButton';
 import { buildSectionNav } from '@/config/navigation';
+import { useNavigationIntent } from '@/lib/use-navigation-intent';
 import { usePermissions } from '@/lib/use-permissions';
 import { SECTIONS, MODULE_COLORS } from '@/config/sections';
 import { Button } from '@/design/primitives/Button';
@@ -24,6 +25,7 @@ import { CONTROL_EVENT, policyBool } from '@/design/system/control/policy';
 export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) {
   const pathname = usePathname();
   const router = useRouter();
+  const navigationIntent = useNavigationIntent();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -186,6 +188,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                 <div className="nav-row-pair ssb-auto-2"  style={{ ['--ssb-dyn-3' as string]: collapsed ? 0 : 2 }}>
                   <Link
                     href={item.href}
+                    {...navigationIntent(item.href)}
                     className={`nav-item ${active ? 'active' : ''}`}
                     onClick={() => setIsOpen(false)}
                     style={{
@@ -245,6 +248,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                         <Link
                           key={c.key}
                           href={c.href}
+                          {...navigationIntent(c.href)}
                           onClick={() => setIsOpen(false)}
                           title={c.label}
                           className={`nav-sub-item ${cActive ? 'active' : ''} ssb-auto-7`}

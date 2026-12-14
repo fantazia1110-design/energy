@@ -1,6 +1,8 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 
 import React, { useState, useSyncExternalStore } from 'react';
+import { Button } from '@/design/primitives/Button';
 import {
   TablePagination,
   TABLE_PAGE_SIZE,
@@ -20,6 +22,8 @@ function subscribePageSize(onChange: () => void): () => void {
 interface Column<T> {
   key: string;
   header: React.ReactNode;
+  /** عنوان البطاقة على الهاتف عندما يكون رأس العمود عنصرًا وليس نصًا. */
+  mobileLabel?: string;
   render?: (item: T, index: number) => React.ReactNode;
   className?: string;
   /** كلاس للرأس فقط (وضع plain) — يسمح بمحاذاة مختلفة عن الخلية. */
@@ -90,12 +94,37 @@ export interface DataTableProps<T> {
 function DefaultTableRow<T>({ children, onRowClick, className }: { children: React.ReactNode; onRowClick?: () => void, className?: string }) {
   return (
     <tr
-      onClick={onRowClick}
+      {...(onRowClick ? detailSurface(onRowClick) : {})}
       className={`bravo-dt-row transition-all duration-[var(--ds-t-0p2)] ease-out ${onRowClick ? 'cursor-pointer' : ''} ${className || ''}`}
       style={{ position: 'relative' }}
     >
       {children}
     </tr>
+  );
+}
+
+function subscribeCompactTable(onChange: () => void) {
+  const query = window.matchMedia('(max-width: 767px)');
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Phones show every field in a labelled two-column record, without scaling. */
+function TableViewport({ children }: { children: React.ReactNode }) {
+  const compact = useSyncExternalStore(subscribeCompactTable, () => window.matchMedia('(max-width: 767px)').matches, () => false);
+  const [horizontal, setHorizontal] = useState(false);
+  return (
+    <>
+      {compact && (
+        <div className="dt-view-controls" role="group" aria-label="طريقة عرض البيانات">
+          <Button bare type="button" className={`dt-view-mode ${!horizontal ? 'is-active' : ''}`} onClick={() => setHorizontal(false)} aria-pressed={!horizontal}>كل البيانات</Button>
+          <Button bare type="button" className={`dt-view-mode ${horizontal ? 'is-active' : ''}`} onClick={() => setHorizontal(true)} aria-pressed={horizontal}>جدول أفقي</Button>
+        </div>
+      )}
+      <div className="table-container overflow-x-auto dt-scroll-region dt-fit-viewport" data-table-view={compact && !horizontal ? 'records' : 'full'} tabIndex={0} role="region" aria-label={compact && !horizontal ? 'كل بيانات السجلات' : 'جدول البيانات — مرّر أفقيًا لعرض باقي الأعمدة'}>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -143,13 +172,13 @@ export default function DataTable<T>({
         <thead>
           <tr>
             {columns.map((col) => (
-              <th key={col.key} className={col.headerClassName || col.className || undefined}>{col.header}</th>
+              <th scope="col" key={col.key} className={col.headerClassName || col.className || undefined}>{col.header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {visibleData.map((item, idx) => (
-            <tr key={keyExtractor(item, idx)}>
+            <tr key={keyExtractor(item, idx)} {...(onRowClick ? detailSurface(() => onRowClick(item)) : {})}>
               {columns.map((col) => (
                 <td key={col.key} className={col.className || undefined}>
                   {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
@@ -163,19 +192,19 @@ export default function DataTable<T>({
     );
     return (
       <>
-        <div className={wrapperClassName || undefined}>{plainTable}</div>
+        <div className={`dt-scroll-region ${wrapperClassName || ''}`} tabIndex={0} role="region" aria-label="جدول البيانات — مرّر أفقيًا لعرض باقي الأعمدة">{plainTable}</div>
         {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
       </>
     );
   }
   if (isLoading) {
     return (
-      <div className="table-container">
+      <div className="table-container dt-scroll-region" aria-busy="true">
         <table className={`table${tableClassName ? ' ' + tableClassName : ''}`}>
           <thead>
             <tr>
               {columns.map(col => (
-                <th key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {col.header}
                 </th>
               ))}
@@ -204,12 +233,12 @@ export default function DataTable<T>({
 
   return (
     <div className="bravo-table-card">
-      <div className="table-container overflow-x-auto">
+      <TableViewport>
         <table className={`table bravo-data-table${tableClassName ? ' ' + tableClassName : ''}`}>
           <thead>
             <tr>
               {columns.map((col) => (
-                <th key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {col.header}
                 </th>
               ))}
@@ -220,21 +249,26 @@ export default function DataTable<T>({
               const rowContent = columns.map((col) => (
                 <td
                   key={col.key}
-                  data-label={typeof col.header === 'string' ? col.header : undefined}
+                  data-column-key={col.key}
+                  data-field-role={/^(name|title)$/.test(col.key) || col.className?.includes('rm-col-name') ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                  data-label={col.mobileLabel ?? (typeof col.header === 'string' ? col.header : undefined)}
+                  data-cell-kind={col.key === 'actions' || col.className?.includes('rm-col-actions') ? 'actions' : undefined}
                   className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
                 >
-                  {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                  <div className="dt-cell-value">
+                    {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                  </div>
                 </td>
               ));
 
               if (RowWrapper) {
                 return <RowWrapper key={keyExtractor(item, idx)} item={item}>{rowContent}</RowWrapper>;
               }
-              return <DefaultTableRow key={keyExtractor(item, idx)} onRowClick={() => onRowClick?.(item)} className="group default-hover">{rowContent}</DefaultTableRow>;
+              return <DefaultTableRow key={keyExtractor(item, idx)} onRowClick={onRowClick ? () => onRowClick(item) : undefined} className="group default-hover">{rowContent}</DefaultTableRow>;
             })}
           </tbody>
         </table>
-      </div>
+      </TableViewport>
 
       {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
     </div>

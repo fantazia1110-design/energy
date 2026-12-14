@@ -1,4 +1,6 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -108,6 +110,7 @@ function InvoiceStatusBadge({ status }: { status: Invoice['status'] | string }) 
  * عند توفر sectionId تجلب البيانات الخاصة بذلك القسم من قاعدة البيانات
  */
 export default function InvoicesView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedInvoices, loading } = useSectionList<Record<string, unknown>>(
     '/api/invoices',
@@ -354,15 +357,7 @@ key: 'select',
       className: 'rm-col-actions',
       render: (item: Invoice) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/invoices/${item.id}`}
-            className="inv-auto-2"
-            
-            title="عرض"
-           style={{ ['--inv-dyn-1' as string]: 'var(--ivv-blue-600)', ['--btn-c' as string]: 'var(--ivv-blue-600)' }}>
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+          
           <Button variant="row" bare
             type="button"
             className="inv-auto-3"
@@ -508,6 +503,7 @@ key: 'select',
           const selected = selectedIds.includes(item.id);
           return (
             <TR
+              {...detailSurface(() => router.push(`${base}/invoices/${item.id}`))}
               className={`bravo-inv-row transition-all duration-[var(--ds-t-0p2)] ease-out ${
                 selected ? 'bg-[color:var(--c-blue-50)]' : ''
               }`}

@@ -1,5 +1,6 @@
 ﻿'use client';
 import { ButtonLink } from '@/design/primitives/Button';
+import PageHeader from '@/components/shell/PageHeader';
 import StatRow from '@/design/primitives/StatRow';
 import { Img } from '@/design/primitives/Image';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -165,11 +166,8 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
   if (!supplier) {
     return (
       <div data-section="suppliers" style={moduleCssVars('suppliers')}>
-        <div className="page-header">
-          <ButtonLink variant="back" href={`${base}/suppliers`} >
-            <ArrowRight size={18} /> رجوع
-          </ButtonLink>
-        </div>
+        <PageHeader title="تفاصيل المورد" icon={<Truck/>} actions={<ButtonLink variant="back" href={`${base}/suppliers`}><ArrowRight size={18}/>رجوع</ButtonLink>}/>
+
         <CardShell className="sd-auto-7">
           <Truck size={48} className="mx-auto mb-4 text-[var(--text-muted)]" />
           <p className="sd-auto-8" style={{ ['--sd-dyn-2' as string]: 'var(--text-secondary)' }}>المورد غير موجود</p>

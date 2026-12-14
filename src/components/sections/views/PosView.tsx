@@ -1,4 +1,5 @@
 'use client';
+import PosProductMedia from '@/components/sections/pos/PosProductMedia';
 import { P } from '@/design/system/palette';
 import StatRow from '@/design/primitives/StatRow';
 
@@ -31,7 +32,7 @@ import {
   Package,
 } from 'lucide-react';
 import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
-import { StatusBadge } from '@/design/primitives/Badge';
+import { RMStatusPill, StatusBadge } from '@/design/primitives/Badge';
 import { MoneyAmount } from '@/design/primitives/Text';
 import Modal from '@/design/primitives/overlay/Modal';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
@@ -74,6 +75,15 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
   const { confirm, confirmDialog } = useConfirm();
   const [section, setSection] = useState<PosSection>('detergents');
   const [showStats, setShowStats] = useState(false);
+  const [posStep, setPosStep] = useState<'products' | 'cart' | 'payment'>('products');
+  const previousPosStep = useRef(posStep);
+  useEffect(() => {
+    if (previousPosStep.current === posStep) return;
+    previousPosStep.current = posStep;
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    const frame = requestAnimationFrame(() => document.querySelector('.posv-layout')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    return () => cancelAnimationFrame(frame);
+  }, [posStep]);
   const activeSection = (sectionId as PosSection | undefined) || section;
 
   const [products, setProducts] = useState<PosProduct[]>([]);
@@ -794,495 +804,104 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
      العرض
      ------------------------------------------------------------ */
   return (
-    <div data-section="pos" className="pos-page-root" style={moduleCssVars('pos')}>{/* PHONE-UI: pos-page-root hook لمساحة شريط الإتمام على الهاتف — لا يغيّر الديسكتوب */}
+    <div data-section="pos" className="pos-page-root posv-redesigned" style={moduleCssVars('pos')}>{/* PHONE-UI: pos-page-root hook لمساحة شريط الإتمام على الهاتف — لا يغيّر الديسكتوب */}
       <style>{PRINT_CSS}</style>
       {confirmDialog}
 
       <SectionHeaderBar
-        title="نقطة البيع (POS)"
-        subtitle="الكاشير — باركود / بحث / سلة / دفعات / وردية"
+        title="نقطة البيع"
+        subtitle="اختر المنتجات، راجع طلبك، ثم أتمّ الدفع"
         icon={ScanBarcode}
         color={SC}
         colorLight={SC_LIGHT}
         search={{ value: '', onChange: () => undefined }}
-        hideSearch
-        hideFilter
-        hideSelect
-        hideImportExport
-        statsActive={showStats}
-        onToggleStats={() => setShowStats(!showStats)}
-        extraActions={
-          <>
-            {shift ? (
-              <>
-                <HeaderActionButton label="تقرير الوردية" icon={<ReceiptText size={18} />} color={SC} colorLight={SC_LIGHT} index={4} onClick={() => openReport(shiftStats ? { shift, stats: shiftStats } : null)} />
-                <HeaderActionButton label="إغلاق الوردية" icon={<LockKeyhole size={18} />} color={DANGER} colorLight={DANGER_LIGHT} index={5} onClick={() => setCloseShiftModal(true)} />
-              </>
-            ) : (
-              <HeaderActionButton label="فتح وردية" icon={<UnlockKeyhole size={18} />} color={SC} colorLight={SC_LIGHT} index={4} onClick={() => setOpenShiftModal(true)} />
-            )}
-            <HeaderActionButton label="المعلّقة" icon={<ListChecks size={18} />} color={SC} colorLight={SC_LIGHT} index={6} onClick={openHeldList} />
-            <HeaderActionButton label="مرتجع" icon={<RotateCcw size={18} />} color={SC} colorLight={SC_LIGHT} index={7} onClick={() => setReturnModal(true)} />
-          </>
-        }
-        filtersOpen={false}
-        onToggleFilters={() => undefined}
+        hideSearch hideFilter hideSelect hideImportExport hideStats
+        filtersOpen={false} onToggleFilters={() => undefined}
       />
 
-      <div className="p-4 space-y-4">
-        {/* شريط الوردية والأدوات */}
-        <CardShell className="p-3 flex flex-wrap items-center gap-2">
-          {!sectionId && (
-            <div className="w-44">
-              <Select
-                options={sections}
-                value={section}
-                onChange={(value) => setSection(value as PosSection)}
-              />
+      <div className="posv-workspace">
+        <section className="posv-shift-bar" aria-label="الوردية وأدوات الكاشير">
+          <div className="posv-shift-info">
+            <span className="posv-section-icon"><Wallet size={22} /></span>
+            <div>
+              <strong>{shift ? 'الكاشير جاهز للبيع' : 'ابدأ وردية جديدة'}</strong>
+              <p>{shift ? `وردية مفتوحة · ${formatDateTime(shift.openedAt)}` : 'افتح الوردية لتتمكّن من إتمام الفواتير'}</p>
             </div>
-          )}
-
-          <StatusBadge
-            label={
-              <span className="inline-flex items-center gap-1.5">
-                {shift ? <UnlockKeyhole size={14} /> : <LockKeyhole size={14} />}
-                {shift
-                  ? `وردية مفتوحة · ${formatDateTime(shift.openedAt)}`
-                  : 'لا توجد وردية مفتوحة'}
-              </span>
-            }
-            tone={shift ? 'green' : 'amber'}
-          />
-          {!shift && (
-            <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--warning)]">
-              <AlertTriangle size={16} />
-              افتح وردية الكاشير لبدء البيع. لن يُسمح بإتمام أي فاتورة قبل فتح الوردية.
-            </span>
-          )}
-          {!shift && (
-            <Button size="sm" className="ms-auto" onClick={() => setOpenShiftModal(true)}>
-              <UnlockKeyhole size={16} /> فتح وردية
-            </Button>
-          )}
-        </CardShell>
-
-
-        {/* مؤشرات الوردية — نفس StatCard المركزي المستخدم في باقي الصفحات */}
-        {showStats && (
-        <StatRow>
-          {[
-            { label: 'مبيعات الوردية', value: shiftStats ? <MoneyAmount plain value={shiftStats.salesTotal} /> : '—', icon: <Wallet size={20} /> },
-            { label: 'عدد الفواتير', value: shiftStats ? formatNumber(shiftStats.invoicesCount, 0) : '—', icon: <ReceiptText size={20} /> },
-            { label: 'نقدي متوقع', value: shiftStats ? <MoneyAmount plain value={shiftStats.expectedCash} /> : '—', icon: <Banknote size={20} /> },
-            { label: 'مرتجعات', value: shiftStats ? <MoneyAmount plain value={shiftStats.returnsTotal} /> : '—', icon: <RotateCcw size={20} /> },
-          ].map((c, i) => (
-            <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
-          ))}
-        </StatRow>
-        )}
-
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_var(--p-px-430)] gap-4 items-start">
-          {/* المنتجات */}
-          <div className="space-y-4">
-            <CardShell className="p-3 space-y-3">
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <ScanBarcode
-                    size={18}
-                    className="absolute top-1/2 -translate-y-1/2 start-3 text-[var(--text-muted)] pointer-events-none"
-                  />
-                  <TextField
-                    bare
-                    className="ps-10"
-                    placeholder="امسح الباركود ثم اضغط Enter..."
-                    value={barcode}
-                    onChange={setBarcode}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        void scanBarcode();
-                      }
-                    }}
-                  />
-                </div>
-                <Button variant="primary" bare onClick={() => void scanBarcode()}>
-                  <ScanBarcode size={16} />
-                  إضافة
-                </Button>
-              </div>
-
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search
-                    size={17}
-                    className="absolute top-1/2 -translate-y-1/2 start-3 text-[var(--text-muted)] pointer-events-none"
-                  />
-                  <TextField
-                    bare
-                    className="ps-10"
-                    placeholder="بحث بالاسم أو الكود..."
-                    value={searchQuery}
-                    onChange={(v) => {
-                      setSearchQuery(v);
-                      if (!v.trim()) setResults(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        void runSearch();
-                      }
-                    }}
-                  />
-                </div>
-                <Button variant="secondary" bare onClick={() => void runSearch()}>
-                  <Search size={16} />
-                  بحث
-                </Button>
-              </div>
-            </CardShell>
-
-            <div className="flex items-center justify-between px-1">
-              <h2 className="font-extrabold text-sm flex items-center gap-2">
-                <ShoppingCart size={16} className="bravo-pos-accent" />
-                {results ? `نتائج البحث (${results.length})` : `المنتجات (${products.length})`}
-              </h2>
-              {loading && <span className="text-xs text-[var(--text-muted)]">جاري التحميل...</span>}
-            </div>
-
-            {displayedProducts.length === 0 ? (
-              <CardShell className="p-8 text-center text-sm text-[var(--text-muted)]">
-                {results ? 'لا توجد نتائج مطابقة' : 'لا توجد منتجات مفعّلة في هذا القسم'}
-              </CardShell>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-2 auto-rows-fr">
-                {displayedProducts.map((product) => {
-                  const available = num(product.availableQuantity);
-                  return (
-                    <Button
-                      bare
-                      key={product.id}
-                      type="button"
-                      onClick={() => addToCart(product)}
-                      disabled={available <= 0}
-                      className={`text-start dsr-control border p-3 transition-all h-full flex flex-col justify-between ${
-                        available > 0
-                          ? 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--success)] hover:shadow-md'
-                          : 'bg-[var(--surface-hover)] border-[var(--border)] opacity-55 cursor-not-allowed'
-                      }`}
-                    >
-                      <div className="flex items-start gap-2">
-                        <span className="pos-thumb shrink-0">
-                          {Array.isArray((product as { images?: string[] }).images) && (product as { images?: string[] }).images![0] ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={(product as { images?: string[] }).images![0]} alt="" />
-                          ) : (
-                            <Package size={18} />
-                          )}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <span className="font-bold text-sm line-clamp-2 min-h-[var(--p-rem-2-5)] block">
-                            {getLocalizedName(product.name)}
-                          </span>
-                          {product.code && (
-                            <span className="text-[var(--p-px-10)] text-[var(--text-muted)] whitespace-nowrap">{product.code}</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="font-extrabold text-sm bravo-pos-accent">
-                          <MoneyAmount plain value={product.retailPrice ?? product.wholesalePrice ?? '0'} />
-                        </span>
-                        <span
-                          className={`text-[var(--p-px-11)] font-bold ${
-                            available > 0 ? 'text-[var(--success)]' : 'text-[var(--error)]'
-                          }`}
-                        >
-                          متاح {formatNumber(available, 2)}
-                        </span>
-                      </div>
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
           </div>
+          {!sectionId && <div className="posv-section-select"><Select options={sections} value={section} onChange={(value) => setSection(value as PosSection)} /></div>}
+          <div className="posv-shift-actions">
+            <Button bare variant="primary" className="posv-tool" onClick={() => shift ? openReport(shiftStats ? { shift, stats: shiftStats } : null) : setOpenShiftModal(true)}>{shift ? <ReceiptText size={17} /> : <UnlockKeyhole size={17} />}{shift ? 'تقرير الوردية' : 'فتح وردية'}</Button>
+            <Button bare variant="primary" className="posv-tool" onClick={openHeldList}><PauseCircle size={17} />المعلّقات</Button>
+            <Button bare variant="primary" className="posv-tool" onClick={() => setReturnModal(true)}><RotateCcw size={17} />مرتجع</Button>
+            <Button bare variant="primary" className="posv-tool" onClick={() => setShowStats((value) => !value)} ariaPressed={showStats}><Wallet size={17} />الإحصائيات</Button>
+            {shift && <Button bare variant="danger" className="posv-tool posv-tool-danger" onClick={() => setCloseShiftModal(true)}><LockKeyhole size={17} />إغلاق الوردية</Button>}
+          </div>
+        </section>
 
-          {/* السلة والدفع */}
-          <div className="space-y-4 xl:sticky xl:top-4">
-            <CardShell className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold flex items-center gap-2">
-                  <ShoppingCart size={18} className="bravo-pos-accent" />
-                  السلة
-                  <span className="text-xs font-bold text-[var(--text-muted)]">({cart.length})</span>
-                </h3>
-                {cart.length > 0 && (
-                  <Button bare className="text-xs font-bold text-[var(--error)]" onClick={clearCart}>
-                    تفريغ
-                  </Button>
-                )}
+        {showStats && <StatRow>{[
+          { label: 'مبيعات الوردية', value: shiftStats ? <MoneyAmount plain value={shiftStats.salesTotal} /> : '—', icon: <Wallet size={20} /> },
+          { label: 'عدد الفواتير', value: shiftStats ? formatNumber(shiftStats.invoicesCount, 0) : '—', icon: <ReceiptText size={20} /> },
+          { label: 'النقدي المتوقع', value: shiftStats ? <MoneyAmount plain value={shiftStats.expectedCash} /> : '—', icon: <Banknote size={20} /> },
+          { label: 'المرتجعات', value: shiftStats ? <MoneyAmount plain value={shiftStats.returnsTotal} /> : '—', icon: <RotateCcw size={20} /> },
+        ].map((item, index) => <StatCard key={item.label} {...item} index={index} />)}</StatRow>}
+
+        <nav className="posv-mobile-steps" aria-label="خطوات البيع">
+          {([{ id: 'products', label: 'المنتجات', icon: <Package size={18} /> }, { id: 'cart', label: `السلة (${cart.length})`, icon: <ShoppingCart size={18} /> }, { id: 'payment', label: 'الدفع', icon: <CreditCard size={18} /> }] as const).map((step, index) => <Button bare variant="primary" key={step.id} className={`posv-step ${posStep === step.id ? 'is-active' : ''}`} ariaPressed={posStep === step.id} onClick={() => setPosStep(step.id)}><span className="posv-step-number">{index + 1}</span>{step.icon}<span>{step.label}</span></Button>)}
+        </nav>
+
+        <div className="posv-layout" data-pos-step={posStep}>
+          <section className="posv-panel posv-catalog" aria-label="اختيار المنتجات">
+            <header className="posv-panel-head"><div><span className="posv-eyebrow">01 · اختيار المنتجات</span><h2>كتالوج المنتجات</h2><p>ابحث عن منتج أو امسح الباركود لإضافته للسلة</p></div><span className="posv-count">{displayedProducts.length} منتج</span></header>
+            <div className="posv-search-area">
+              <div className="posv-search-row"><div className="posv-search-field"><Search size={18} /><TextField bare ariaLabel="البحث عن منتج" placeholder="اسم المنتج أو الكود" value={searchQuery} onChange={(value) => { setSearchQuery(value); if (!value.trim()) setResults(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void runSearch(); } }} /></div><Button bare variant="primary" className="posv-primary" onClick={() => void runSearch()}>بحث</Button></div>
+              <div className="posv-search-row"><div className="posv-search-field"><ScanBarcode size={18} /><TextField bare ariaLabel="باركود المنتج" placeholder="امسح أو اكتب الباركود" value={barcode} onChange={setBarcode} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void scanBarcode(); } }} /></div><Button bare variant="secondary" className="posv-secondary" onClick={() => void scanBarcode()}><Plus size={16} />إضافة</Button></div>
+              {results && <Button bare className="posv-text-button" onClick={() => { setResults(null); setSearchQuery(''); }}>مسح البحث وعرض كل المنتجات <X size={14} /></Button>}
+            </div>
+            {loading ? <div className="posv-empty" role="status"><span className="loading-spinner" />جاري تحميل المنتجات…</div> : displayedProducts.length === 0 ? <div className="posv-empty"><Package size={38} /><strong>لا توجد منتجات مطابقة</strong><span>جرّب اسمًا أو كودًا آخر</span></div> : <div className="posv-product-grid">{displayedProducts.map((product) => {
+              const available = num(product.availableQuantity);
+              const inCart = cart.find((item) => item.product.id === product.id);
+              return <Button bare key={product.id} type="button" className={`posv-product bravo-pc-card ${inCart ? 'is-in-cart' : ''}`} disabled={available <= 0} onClick={() => addToCart(product)} ariaLabel={`إضافة ${getLocalizedName(product.name)} للسلة`}>
+                <div className="posv-product-top"><PosProductMedia product={product} />{inCart && <span className="posv-product-quantity"><CheckCircle2 size={13} />{formatNumber(num(inCart.quantity), 2)} في السلة</span>}</div>
+                <strong className="posv-product-name">{getLocalizedName(product.name)}</strong>
+                <span className="posv-product-code"><RMStatusPill bg={SC} border={SC_LIGHT}><span dir="ltr">{product.code || '—'}</span></RMStatusPill></span>
+                <div className="posv-product-price"><MoneyAmount plain value={product.retailPrice ?? product.wholesalePrice ?? '0'} /><span className="posv-add-mark"><Plus size={18} /></span></div>
+                <span className={`posv-stock ${available <= 0 ? 'is-out' : ''}`}><span>{available > 0 ? `المخزون: ${formatNumber(available, 2)}` : 'غير متوفر حاليًا'}</span><span className="posv-product-action">{available > 0 ? 'إضافة للسلة' : 'نفد المخزون'}</span></span>
+              </Button>;
+            })}</div>}
+            <div className="posv-mobile-next"><Button bare variant="primary" className="posv-primary" onClick={() => setPosStep('cart')}><ShoppingCart size={18} />مراجعة السلة · {cart.length} صنف<MoneyAmount plain value={totals.total} /></Button></div>
+          </section>
+
+          <div className="posv-order-column">
+            <section className="posv-panel posv-cart" aria-label="سلة البيع">
+              <header className="posv-panel-head"><div><span className="posv-eyebrow">02 · مراجعة الطلب</span><h2>سلة المشتريات <span className="posv-inline-count">{cart.length}</span></h2></div>{cart.length > 0 && <Button bare className="posv-text-button posv-danger-text" onClick={clearCart}><Trash2 size={15} />تفريغ</Button>}</header>
+              <div className="posv-panel-body">
+                <Field label="العميل" htmlFor="pos-customer"><Select placeholder="اختر العميل" options={customers.map((customer) => ({ value: customer.id, label: customer.isSystem ? 'عميل نقدي' : getLocalizedName(customer.name) }))} value={customerId} onChange={(value) => { setCustomerId(value); if (cashCustomer && value === cashCustomer.id) setAllowCredit(false); }} searchable searchPlaceholder="ابحث عن عميل…" /></Field>
+                <div className="posv-cart-lines">{cart.length === 0 ? <div className="posv-empty"><ShoppingCart size={36} /><strong>سلتك لسه فاضية</strong><span>اختر المنتجات لإعداد فاتورة جديدة</span><Button bare variant="secondary" className="posv-secondary posv-mobile-only" onClick={() => setPosStep('products')}>اختيار المنتجات</Button></div> : cart.map((item) => <article key={item.key} className="posv-cart-line">
+                  <div className="posv-cart-line-head"><PosProductMedia product={item.product} compact /><strong>{getLocalizedName(item.product.name)}</strong><Button bare variant="danger" className="posv-remove" ariaLabel="حذف البند" onClick={() => removeFromCart(item.key)}><Trash2 size={16} /></Button></div>
+                  <div className="posv-line-quantity"><span>الكمية</span><div className="posv-quantity-control"><Button bare variant="outline" ariaLabel="إنقاص" onClick={() => changeQuantity(item, -1)}><Minus size={16} /></Button><NumberField ariaLabel={`كمية ${getLocalizedName(item.product.name)}`} value={item.quantity} onChange={(value) => patchCart(item.key, { quantity: value })} /><Button bare variant="outline" ariaLabel="زيادة" onClick={() => changeQuantity(item, 1)}><Plus size={16} /></Button></div></div>
+                  <div className="posv-two-fields"><Field label="سعر الوحدة"><NumberField ariaLabel="سعر الوحدة" value={item.unitPrice} onChange={(value) => patchCart(item.key, { unitPrice: value })} /></Field><Field label="خصم البند"><NumberField ariaLabel="خصم البند" value={item.discount} onChange={(value) => patchCart(item.key, { discount: value })} /></Field></div>
+                  <div className="posv-line-total"><span>إجمالي البند</span><MoneyAmount plain value={Math.max(0, num(item.quantity) * num(item.unitPrice) - num(item.discount))} /></div>
+                </article>)}</div>
+                <details className="posv-adjustments"><summary><Percent size={16} />خصم وضريبة الفاتورة</summary><div className="posv-two-fields"><Field label="خصم الفاتورة"><NumberField ariaLabel="خصم الفاتورة" value={discountAmount} onChange={setDiscountAmount} /></Field><Field label="الضريبة %"><NumberField ariaLabel="نسبة الضريبة" value={taxPercentage} onChange={setTaxPercentage} /></Field></div><Button bare className="posv-text-button" onClick={() => void saveTaxDefault()}>حفظ نسبة الضريبة كافتراضي</Button></details>
+                <div className="posv-totals"><div><span>المجموع الفرعي</span><MoneyAmount plain value={totals.subtotal} /></div><div><span>الخصم</span><MoneyAmount plain value={totals.discount} /></div><div><span>الضريبة</span><MoneyAmount plain value={totals.tax} /></div><div className="posv-grand-total"><strong>الإجمالي المطلوب</strong><MoneyAmount plain value={totals.total} /></div></div>
+                <div className="posv-mobile-next"><Button bare variant="primary" className="posv-primary" onClick={() => setPosStep('payment')} disabled={cart.length === 0}>متابعة الدفع<CreditCard size={18} /></Button></div>
               </div>
+            </section>
 
-              <Field label={<><FieldIcon><User size={14} /></FieldIcon>العميل</>} htmlFor="pos-customer">
-                <Select
-                  placeholder="اختر العميل"
-                  options={customers.map((customer) => ({
-                    value: customer.id,
-                    label: customer.isSystem
-                      ? 'عميل نقدي (نظامي)'
-                      : `${getLocalizedName(customer.name)}${customer.phone ? ` — ${customer.phone}` : ''}`,
-                  }))}
-                  value={customerId}
-                  onChange={(value) => {
-                    setCustomerId(value);
-                    if (cashCustomer && value === cashCustomer.id) setAllowCredit(false);
-                  }}
-                  searchable
-                  searchPlaceholder="ابحث باسم العميل..."
-                />
-              </Field>
-
-              <details className="dsr-control border border-[var(--border)] px-3 py-2">
-                <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">خصم وضريبة</summary>
-                <div className="space-y-3 pt-3">
-              <div className="grid grid-cols-2 gap-2">
-                <Field label="خصم الفاتورة" htmlFor="pos-discount">
-                  <NumberField
-                    value={discountAmount}
-                    onChange={setDiscountAmount}
-                    placeholder="0.00"
-                  />
-                </Field>
-                <Field
-                  label={
-                    <>
-                      <FieldIcon><Percent size={13} /></FieldIcon>
-                      الضريبة %
-                    </>
-                  }
-                  htmlFor="pos-tax"
-                >
-                  <NumberField value={taxPercentage} onChange={setTaxPercentage} placeholder="0" />
-                </Field>
+            <section className="posv-panel posv-payment" aria-label="الدفع وإتمام البيع">
+              <header className="posv-panel-head"><div><span className="posv-eyebrow">03 · إتمام البيع</span><h2>الدفع والتحصيل</h2><p>راجع المبلغ وطريقة الدفع قبل تأكيد الفاتورة</p></div><CreditCard size={24} /></header>
+              <div className="posv-panel-body">
+                <div className="posv-amount-due"><span>إجمالي الفاتورة</span><strong><MoneyAmount plain value={totals.total} /></strong></div>
+                <div className="posv-two-fields"><Button bare variant="secondary" className="posv-secondary" onClick={fillFullCash}><Banknote size={17} />الكل نقدًا</Button><Button bare variant="secondary" className="posv-secondary" onClick={addPaymentRow}><Plus size={17} />دفعة أخرى</Button></div>
+                <div className="posv-payments">{payments.map((row, index) => <div className="posv-payment-row" key={row.key}><span className="posv-payment-caption">الدفعة {index + 1}</span><Field label="طريقة الدفع"><Select options={paymentMethods} value={row.method} onChange={(value) => patchPayment(row.key, { method: value })} /></Field><Field label="المبلغ"><NumberField ariaLabel={`مبلغ الدفعة ${index + 1}`} value={row.amount} onChange={(value) => patchPayment(row.key, { amount: value })} placeholder="0.00" /></Field><Button bare variant="danger" className="posv-remove" onClick={() => removePaymentRow(row.key)} disabled={payments.length === 1} ariaLabel="حذف الدفعة"><X size={16} /></Button></div>)}</div>
+                <label className="posv-credit-option"><Checkbox bare checked={allowCredit} onChange={setAllowCredit} disabled={isCashCustomer} /><span>السماح بالبيع الآجل على حساب العميل</span></label>
+                <div className="posv-payment-summary"><div><span>المدفوع</span><MoneyAmount plain value={totals.paid} /></div><div><span>المتبقي</span><MoneyAmount plain value={totals.remaining} /></div><div><span>الفكة</span><MoneyAmount plain value={totals.change} /></div></div>
+                <Field label="ملاحظات الفاتورة (اختياري)"><Textarea bare placeholder="أضف ملاحظة…" value={notes} onChange={setNotes} /></Field>
+                {!shift && <div className="posv-notice"><AlertTriangle size={18} /><span>افتح وردية الكاشير أولًا لإتمام البيع.</span><Button bare className="posv-text-button" onClick={() => setOpenShiftModal(true)}>فتح وردية</Button></div>}
+                <div className="posv-checkout"><Button bare variant="primary" className="posv-primary" onClick={() => void checkout()} disabled={!canCheckout}>{saving ? <span className="loading-spinner" /> : <CheckCircle2 size={20} />}{saving ? 'جاري حفظ الفاتورة…' : 'تأكيد وإتمام البيع'}</Button><Button bare variant="secondary" className="posv-secondary" onClick={() => void holdCurrentSale()} disabled={cart.length === 0 || busy === 'hold'}><PauseCircle size={18} />تعليق الفاتورة</Button></div>
+                <Button bare className="posv-text-button posv-mobile-only" onClick={() => setPosStep('cart')}>الرجوع لمراجعة السلة</Button>
               </div>
-              <Button
-                bare
-                type="button"
-                className="text-[var(--p-px-11)] font-bold text-[var(--text-muted)] hover:text-[var(--text)] text-start"
-                onClick={() => void saveTaxDefault()}
-              >
-                حفظ نسبة الضريبة كافتراضي
-              </Button>
-                </div>
-              </details>
-
-              <div className="max-h-[38vh] overflow-y-auto space-y-2 pe-1">
-                {cart.length === 0 && (
-                  <div className="text-center py-8 text-sm text-[var(--text-muted)]">
-                    <ShoppingCart size={32} className="mx-auto mb-2 opacity-40" />
-                    السلة فارغة — امسح باركود أو اختر منتجًا
-                  </div>
-                )}
-                {cart.map((item) => {
-                  const lineTotal = Math.max(
-                    0,
-                    num(item.quantity) * num(item.unitPrice) - num(item.discount)
-                  );
-                  return (
-                    <div key={item.key} className="dsr-control border border-[var(--border)] p-2.5 space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="font-bold text-sm truncate">
-                            {getLocalizedName(item.product.name)}
-                          </p>
-                          <p className="text-[var(--p-px-11)] text-[var(--text-muted)]">
-                            <MoneyAmount plain value={item.unitPrice} /> × {formatNumber(num(item.quantity), 2)}
-                          </p>
-                        </div>
-                        <Button
-                          bare
-                          type="button"
-                          className="text-[var(--error)] shrink-0"
-                          onClick={() => removeFromCart(item.key)}
-                          ariaLabel="حذف البند"
-                        >
-                          <Trash2 size={15} />
-                        </Button>
-                      </div>
-                      <div className="grid grid-cols-[1fr_1fr_1fr] gap-1.5">
-                        <div className="flex items-center gap-1">
-                          <Button variant="outline"
-                            bare
-                            type="button"
-                            className="btn-xs shrink-0"
-                            onClick={() => changeQuantity(item, -1)}
-                            ariaLabel="إنقاص"
-                          >
-                            <Minus size={12} />
-                          </Button>
-                          <NumberField
-                            value={item.quantity}
-                            onChange={(value) => patchCart(item.key, { quantity: value })}
-                          />
-                          <Button variant="outline"
-                            bare
-                            type="button"
-                            className="btn-xs shrink-0"
-                            onClick={() => changeQuantity(item, 1)}
-                            ariaLabel="زيادة"
-                          >
-                            <Plus size={12} />
-                          </Button>
-                        </div>
-                        <NumberField
-                          value={item.unitPrice}
-                          onChange={(value) => patchCart(item.key, { unitPrice: value })}
-                          placeholder="السعر"
-                        />
-                        <NumberField
-                          value={item.discount}
-                          onChange={(value) => patchCart(item.key, { discount: value })}
-                          placeholder="خصم"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-[var(--text-muted)]">إجمالي البند</span>
-                        <span className="font-extrabold"><MoneyAmount plain value={lineTotal} /></span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="dsr-control bg-[var(--surface-hover)] p-3 space-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">المجموع الفرعي</span>
-                  <span className="font-bold"><MoneyAmount plain value={totals.subtotal} /></span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">الخصم</span>
-                  <span className="font-bold text-[var(--error)]">− <MoneyAmount plain value={totals.discount} /></span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">الضريبة ({formatNumber(num(taxPercentage), 2)}%)</span>
-                  <span className="font-bold"><MoneyAmount plain value={totals.tax} /></span>
-                </div>
-                <div className="flex justify-between border-t pt-2 text-base">
-                  <span className="font-extrabold">الإجمالي</span>
-                  <span className="font-extrabold bravo-pos-accent">
-                    <MoneyAmount plain value={totals.total} />
-                  </span>
-                </div>
-              </div>
-            </CardShell>
-
-            {/* الدفع */}
-            <CardShell className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold flex items-center gap-2">
-                  <CreditCard size={18} className="bravo-pos-accent" />
-                  الدفع
-                </h3>
-                <span className="text-xs font-bold text-[var(--text-muted)]">
-                  {payments.length} طريقة
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="primary" size="sm" bare type="button" onClick={fillFullCash}>
-                  <Banknote size={15} />
-                  دفع الكل نقدًا
-                </Button>
-                <Button variant="outline" size="sm" bare type="button" onClick={addPaymentRow}>
-                  <Plus size={15} />
-                  دفعة أخرى
-                </Button>
-              </div>
-
-              <div className="space-y-2">
-                {payments.map((row) => (
-                  <div key={row.key} className="grid grid-cols-[1fr_1fr_auto] gap-1.5 items-center">
-                    <Select
-                      options={paymentMethods}
-                      value={row.method}
-                      onChange={(value) => patchPayment(row.key, { method: value })}
-                    />
-                    <NumberField
-                      value={row.amount}
-                      onChange={(value) => patchPayment(row.key, { amount: value })}
-                      placeholder="المبلغ"
-                    />
-                    <Button variant="danger" size="sm"
-                      bare
-                      type="button"
-                      
-                      onClick={() => removePaymentRow(row.key)}
-                      disabled={payments.length === 1}
-                      ariaLabel="حذف الدفعة"
-                    >
-                      <X size={14} />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-
-              <label className="flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] select-none">
-                <Checkbox bare checked={allowCredit} onChange={setAllowCredit} disabled={isCashCustomer} />
-                السماح بالبيع الآجل (على حساب العميل)
-              </label>
-
-              <div className="dsr-control border border-[var(--border)] p-3 space-y-1.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">المدفوع</span>
-                  <span className="font-bold"><MoneyAmount plain value={totals.paid} /></span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">المتبقي</span>
-                  <span className={`font-bold ${totals.remaining > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}`}>
-                    <MoneyAmount plain value={totals.remaining} />
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">الفكة</span>
-                  <span className="font-bold"><MoneyAmount plain value={totals.change} /></span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[1fr_auto] gap-2 pos-checkout-actions">{/* PHONE-UI: يثبت أسفل شاشة الهاتف فقط عبر phone-ui.css */}
-                <Button variant="primary"
-                  bare
-                  type="button"
-                  
-                  onClick={() => void checkout()}
-                  disabled={!canCheckout}
-                >
-                  {saving ? (
-                    <span className="loading-spinner w-4 h-4" />
-                  ) : (
-                    <CheckCircle2 size={17} />
-                  )}
-                  {saving ? 'جاري الحفظ...' : 'إتمام البيع'}
-                </Button>
-                <Button variant="outline"
-                  bare
-                  type="button"
-                  
-                  onClick={() => void holdCurrentSale()}
-                  disabled={cart.length === 0 || busy === 'hold'}
-                  ariaLabel="تعليق الفاتورة"
-                >
-                  <PauseCircle size={17} />
-                </Button>
-              </div>
-
-              <Textarea
-                bare
-                className="min-h-[var(--p-px-64)]"
-                placeholder="ملاحظات على الفاتورة (اختياري)"
-                value={notes}
-                onChange={setNotes}
-              />
-            </CardShell>
+            </section>
           </div>
         </div>
       </div>

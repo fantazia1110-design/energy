@@ -1,0 +1,203 @@
+/* Amber actions share the exact reference header gradient. No badge, quality,
+ * destructive action or other module's color is recolored by this contract. */
+:root {
+  --amber-action-gradient: linear-gradient(145deg,var(--p-fbbf24),var(--p-d97706));
+}
+html body :is(
+  [data-amber-action='true'],
+  .formula-ready-picker .frp-card-footer .btn-primary,
+  [data-section='formula-lab'] :is(#lab-step-1,#lab-step-3,#lab-step-4,.formula-lab-info-card,.pd-page) :is(.form-card-action,.btn-primary,.btn-outline,.lab-step-guide-toggle)
+):not(.is-danger):not(.is-outline-danger):not(.btn-danger):not(.btn-cancel):not(.hdr-action-btn--danger):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  --btn-c:var(--p-d97706) !important;
+  --btn-own:var(--p-d97706) !important;
+  --bu-c:var(--p-d97706) !important;
+  background:var(--amber-action-gradient) !important;
+  color:var(--ds-color-white) !important;
+  border:1.5px solid color-mix(in srgb,var(--ds-color-white) 45%,transparent) !important;
+  border-radius:var(--ds-radius) !important;
+}
+
+/* Pricing workspace: its navigation and form header use the same amber skin
+ * as PDF/save, independently of the containing business section's palette. */
+html body [data-section='formula-lab'] :is(.formula-workspace-tabs .form-tab,.page-header):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  background: var(--amber-action-gradient) !important;
+  color: var(--ds-color-white) !important;
+  border-color: var(--p-d97706) !important;
+}
+html body [data-section='formula-lab'] :is(.formula-workspace-tabs .form-tab .form-tab-label,.formula-workspace-tabs .form-tab .form-tab-icon,.page-header .page-title,.page-header .page-subtitle):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  border-color: var(--ds-color-white) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb,var(--ds-color-white) 75%,transparent) !important;
+}
+html body [data-section='formula-lab'] .page-header :is(.si-formula-lab-1,.page-header-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  background: var(--amber-action-gradient) !important;
+  color: var(--ds-color-white) !important;
+  border: 1px solid color-mix(in srgb,var(--ds-color-white) 45%,transparent) !important;
+}
+
+/* Make the current pricing destination unmistakable without relying on color
+ * alone: solid amber current tab, quiet outlined inactive tab, bold underline. */
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='false']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  background: var(--ds-theme-surface) !important;
+  border: 2px solid var(--p-d97706) !important;
+  box-shadow: none !important;
+  color: var(--p-d97706) !important;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='false'] :is(.form-tab-label,.form-tab-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  color: var(--p-d97706) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true'] .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  font-weight: 800 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 3px !important;
+  text-underline-offset: 6px !important;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  outline: 3px solid var(--p-d97706) !important;
+  outline-offset: 3px !important;
+}
+
+/* Compact pricing history header: explicit layout, not stacked flex fallbacks. */
+html body [data-section='formula-lab'].pd-page .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  gap: 1rem !important;
+  padding: 1rem !important;
+  text-align: start !important;
+}
+html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0,1fr) auto !important;
+  align-items: center !important;
+  gap: .65rem !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+html body .pd-page .page-header-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  width: 44px !important;
+  height: 44px !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+html body .pd-page .page-header-copy:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  text-align: start !important;
+}
+html body .pd-page .page-header .page-title:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  font-size: 1.4rem !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+}
+html body .pd-page .page-header .page-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  font-size: .85rem !important;
+  line-height: 1.7 !important;
+  margin: .15rem 0 0 !important;
+}
+html body .pd-page .page-header .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  justify-self: end !important;
+  width: auto !important;
+}
+html body .pd-page .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) repeat(3,minmax(110px,auto)) !important;
+  gap: .6rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-items: stretch !important;
+}
+html body .pd-page .page-header-actions > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+html body .pd-page .page-header-search:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: .5rem !important;
+  padding: 0 .75rem !important;
+  background: var(--ds-theme-surface) !important;
+  border-radius: var(--ds-radius) !important;
+  color: var(--p-d97706) !important;
+}
+html body .pd-page .page-header-search input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: .5rem 0 !important;
+  color: var(--ds-theme-text) !important;
+  background: transparent !important;
+}
+@media(max-width:767px) {
+  html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    grid-template-columns: 44px minmax(0,1fr) !important;
+  }
+  html body .pd-page .page-header .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+  }
+  html body .pd-page .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+    gap: .5rem !important;
+  }
+  html body .pd-page .page-header-search:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    grid-column: 1 / -1 !important;
+  }
+  html body .pd-page .page-header-actions .hdr-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    padding: .4rem !important;
+    gap: .3rem !important;
+    font-size: .8rem !important;
+  }
+}
+
+/* Page headers remain white like the rest of the application. Amber is an
+ * accent for the icon, edge and actions, not the whole header background. */
+html body [data-section='formula-lab'] .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) {
+  background: var(--ds-theme-surface) !important;
+  color: var(--ds-theme-text, var(--ds-ink-strong)) !important;
+  border-color: color-mix(in srgb,var(--p-d97706) 28%,var(--ds-theme-surface)) !important;
+  border-inline-start-color: var(--p-d97706) !important;
+}
+html body [data-section='formula-lab'] .page-header .page-title:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) {
+  color: var(--ds-ink-strong) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body [data-section='formula-lab'] .page-header .page-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) {
+  color: var(--text-secondary, var(--ds-ink-strong)) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Explicit current-location cue, in addition to aria-selected and color. */
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) {
+  flex-wrap: wrap !important;
+  align-content: center !important;
+  row-gap: .3rem !important;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true']::after {
+  content: '✓ أنت هنا';
+  display: block;
+  flex: 0 0 100%;
+  color: var(--ds-color-white);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='false']::after {
+  content: '';
+  display: block;
+  flex: 0 0 100%;
+  height: 1.125rem;
+}

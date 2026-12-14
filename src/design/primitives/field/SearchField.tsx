@@ -41,6 +41,8 @@ export default function SearchField({
       <input
         className={`input${className ? ` ${className}` : ''}`}
         type="search"
+        data-search-control="true"
+        aria-label={label ?? placeholder}
         value={inner}
         placeholder={placeholder}
         onChange={(e) => setInner(e.target.value)}

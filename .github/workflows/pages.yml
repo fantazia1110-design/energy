@@ -28,15 +28,12 @@ jobs:
           node-version: 22
       - name: Install
         run: npm ci --no-audit --no-fund --ignore-scripts
-      - name: Design guard
-        run: node scripts/design-guard.mjs
-      - name: Inject demo mock (preview only, not committed)
-        run: |
-          python3 - <<'PY'
-          p='src/app/layout.tsx'; s=open(p,encoding='utf-8').read()
-          s=s.replace('        <meta charSet="utf-8" />','        <meta charSet="utf-8" />\n        <script src="/energy/demo-mock.js" />',1)
-          open(p,'w',encoding='utf-8').write(s)
-          PY
+      # The legacy design guard assumes the retired src/app/styles layout.
+      # Validate source before the static demo removes server-only routes.
+      - name: Typography regression guard
+        run: npm run typography:check
+      - name: Typecheck application
+        run: npm run typecheck
       - name: Drop server-only parts (not valid in a static export)
         run: |
           rm -rf src/app/api
@@ -53,6 +50,7 @@ jobs:
         run: |
           npx next build --webpack
           cp public/demo-mock.js out/demo-mock.js
+          cp public/demo-runtime.js out/demo-runtime.js
           touch out/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

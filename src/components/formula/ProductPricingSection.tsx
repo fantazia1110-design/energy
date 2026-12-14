@@ -1,4 +1,5 @@
 'use client';
+import {PricingOutput as Out} from './PricingOutput';
 import { UNIT_G } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
 import { PPS_COLORS } from '@/design/palette/screens/formulas';
@@ -63,6 +64,7 @@ export type { FormulaPricingMeta, PricingMaterial } from './ProductPricingSectio
  * كارت موحّد الشكل مع باقي البرنامج (نفس FormCard بتاع «معلومات التركيبة»).
  * المكوّن ده بيحوّل التشكيلة القديمة (tone) للون accent في FormCard.
  */
+const PricingSectionAccent=React.createContext<string|undefined>(undefined);
 const Card = memo(function Card({
   title,
   subtitle,
@@ -79,6 +81,7 @@ const Card = memo(function Card({
   children: React.ReactNode;
   tone?: 'gold' | 'violet' | 'green' | 'red';
 }) {
+  const sectionAccent=React.useContext(PricingSectionAccent);
   const accent =
     tone === 'gold' ? PPS_COLORS.amber600 : tone === 'green' ? PPS_COLORS.green700 : tone === 'red' ? PPS_COLORS.red600 : PPS_COLORS.violet600;
 
@@ -87,7 +90,7 @@ const Card = memo(function Card({
       title={title}
       subtitle={subtitle}
       icon={Icon}
-      accent={accent}
+      accent={sectionAccent && (tone==='gold'||tone==='violet') ? sectionAccent : accent}
       actions={action}
     >
       <div className="pps-auto-1" >{children}</div>
@@ -126,38 +129,6 @@ const Field = memo(function Field({
 });
 
 /** مربع نتيجة — نفس شكل خانات البرنامج (كهرماني) مع شريط لوني يبيّن النوع */
-const Out = memo(function Out({
-  label,
-  value,
-  icon,
-  tone = 'plain',
-  big,
-  tip,
-}: {
-  label: string;
-  value: React.ReactNode;
-  icon?: React.ReactNode;
-  tone?: 'plain' | 'good' | 'bad' | 'key' | 'deep' | 'deepRed' | 'deepAmber';
-  big?: boolean;
-  tip?: string;
-}) {
-  return (
-    <div
-      className={`bravo-pp-out pps-out pps-out-${tone}${big ? ' is-big' : ''}`}
-      title={tip}
-    >
-      <span className="pps-out-strip" />
-      {icon && (
-        <span className="pps-auto-6">{icon}</span>
-      )}
-      <span className={`pps-out-label${big ? ' is-big' : ''}`}>{label}</span>
-      <span className={`pps-out-value${big ? ' is-big' : ''}`}>
-        {value}
-      </span>
-    </div>
-  );
-});
-
 /** خانة على نفس نمط خانات «اسم التركيبة» — مربع كهرماني ونص أبيض */
 const LabField = memo(function LabField({
   label,
@@ -756,7 +727,18 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   guide,
   className,
   qualitySlot,
+  sectionAccent,
+  readOnlyIdentity=false,
+  consolidatedSummary=false,
+  streamlinedSummary=false,
+  showPresentation=true,
 }: {
+  sectionAccent?: string;
+  readOnlyIdentity?:boolean;
+  /** Manufacturing: one results summary instead of repeating hero, tiles and distribution. */
+  consolidatedSummary?:boolean;
+  streamlinedSummary?:boolean;
+  showPresentation?:boolean;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -823,9 +805,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   const showOutputs = view !== 'pricing';
   const compactIdentity = hideIdentityFields || view === 'pricing';
   useEffect(() => {
-    if (!exportToken || view === 'pricing') return;
+    if (!showPresentation || !exportToken || view === 'pricing') return;
     queueMicrotask(() => setPresOpen(true));
-  }, [exportToken, view]);
+  }, [exportToken, view, showPresentation]);
   /** ترتيب عرض الفئات: الترتيب المنطقي الثابت، وأي فئات مخصّصة بتتحط في الآخر */
   const categoryOrder = useMemo(() => {
     const used = new Set(operatingDetails.map((d) => d.category));
@@ -996,6 +978,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  ترجع للقيمة المحسوبة. */
   const [editingMargin, setEditingMargin] = useState(false);
   const [marginDraft, setMarginDraft] = useState('');
+  const [amountDraft,setAmountDraft]=useState('');
   const marginText = editingMargin
     ? marginDraft
     : T.sales > 0
@@ -1016,7 +999,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  أو يضغط على واحد من أزرار «اقتراحات البيع». */
 
   return (
-    <div className={`${className ?? 'mt-8'} pps-auto-22`} >
+    <PricingSectionAccent.Provider value={sectionAccent}><div className={`${className ?? 'mt-8'} pps-auto-22`} >
       {qualitySlot}
       {/* الترتيب: مدخل ← نتيجة ← تفاصيل
           ① نموذج التسعير (الإدخال)
@@ -1123,11 +1106,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={weight}
+                  readOnly={readOnlyIdentity}
                   onChange={onWeight}
                   placeholder="0"
                   ariaLabel="وزن القطعة"
                 />
-                <UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />
+                {readOnlyIdentity?<span className="box-suffix">{weightUnit}</span>:<UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />}
               </LabBox>
             </LabField>
             </div>
@@ -1144,11 +1128,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={pieces}
+                  readOnly={readOnlyIdentity}
                   onChange={onPieces}
                   placeholder="0"
                   ariaLabel="العدد المطلوب"
                 />
-                <div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
+                {!readOnlyIdentity&&<div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
                   <Button
                     bare
                     type="button"
@@ -1169,7 +1154,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   >
                     يدوي
                   </Button>
-                </div>
+                </div>}
               </LabBox>
               {pcsInvalid && (
                 <div className="pp-facts-bar" role="status">
@@ -1217,7 +1202,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
 
             <div className="pp-span3">
             <LabField label="هدف الربح" icon={marginMode === 'pct' ? <Percent size={14} /> : <Wallet size={14} />} tip="بيتحسب من سعر البيع — غيّر السعر أو اكتب النسبة والاتنين بيتحدثوا">
-              <LabBox className="is-center">
+              <LabBox className="is-center pp-target-profit-control">
                 {/* الرقم وعلامته مجموعة واحدة في نص المربع.
                     flex:1 عشان يتمدد وياخد عرض المربع، وبعدين يتوسّط جواه. */}
                 <div className="pp-center-value pps-auto-26" >
@@ -1228,11 +1213,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                       lang="en"
                       dir="ltr"
                       className="pps-num-input is-margin"
-                      value={marginMode === 'pct' ? marginText : targetProfit ? String(targetProfit) : ''}
+                      value={marginMode === 'pct' ? marginText : editingMargin?amountDraft:targetProfit ? String(targetProfit) : ''}
                       onFocus={() => {
                         // أثناء الكتابة: الخانة ملك المستخدم — يعدّل ويمسح بحرية
                         setEditingMargin(true);
                         setMarginDraft(T.sales > 0 ? String(round1(T.netPct)) : '');
+                        setAmountDraft(targetProfit?String(targetProfit):'');
                       }}
                       onBlur={() => {
                         // أول ما يسيب الخانة: يرجع للقيمة المحسوبة بالظبط
@@ -1246,6 +1232,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           if (!Number.isFinite(v) || v >= 100 || v <= -100) return;
                           onSellPrice(String(roundMoney(priceFromMargin(T.costPiece, v))));
                         } else {
+                          setAmountDraft(next);
                           const v = parseFloat(next);
                           onTargetProfit(Number.isFinite(v) ? v : 0);
                         }
@@ -1339,10 +1326,11 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         <>
         {/* ② شريط النتيجة — الرقم الكبير لصافي الربح مكانه هنا بس، تحت نموذج التسعير.
             ما بيظهرش غير لما يكون فيه سعر بيع — قبل كده الأرقام كلها صفر ومستقبله. */}
+        {!consolidatedSummary&&<>
         {T.hasSell && <ResBar T={T} unitLabel={unitLabel} pcsInvalid={pcsInvalid} materialsInvalid={materialsInvalid} />}
 
         {/* ③ المخرجات — ربح القطعة + النسب + التعادل + جدول التكلفة */}
-        <Card
+        {!streamlinedSummary&&(<Card
           title="المخرجات الناتجة عن التشغيل"
           subtitle={
             pending
@@ -1427,13 +1415,16 @@ export const ProductPricingSection = memo(function ProductPricingSection({
             <Out label="تكاليف التشغيل — للطلبية" value={<MoneyAmount plain value={T.opTotal} />} tone={isDown ? 'deepRed' : 'deep'} tip="مجموع كل فئات تكاليف التشغيل من قسم تكاليف التشغيل" />
             {/* الإجمالي الكلي مش هنا — رقم «التكلفة الإجمالية» في آخر جدول الملخص تحت */}
           </Group>
-        </Card>
+        </Card>)}
+
+
+        </>}
 
         {/* 4) ملخص الطلبية — الجدول الموحّد الوحيد + شريط التوزيع */}
         <Card
           title="ملخص الطلبية"
           subtitle={
-            pending
+            consolidatedSummary || streamlinedSummary ? 'تفاصيل الخامات والعبوات والتشغيل — للقطعة وللطلبية' : pending
               ? 'التكلفة والوزن جاهزين — حدّد سعر البيع عشان يظهر الربح أو الخسارة'
               : isDown
                 ? 'فيها خسارة — كل الألوان بقت أحمر للتحذير'
@@ -1442,17 +1433,25 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           icon={Boxes}
           tone={resultTone}
         >
+          {consolidatedSummary&&<Group title="نتيجة البيع والربح" icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={pending?'amber':isDown?'red':'green'} scope="mixed">
+            <Out label={isDown?'صافي خسارة الطلبية':'صافي ربح الطلبية'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.net)}/>} icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={resultBoxTone} big/>
+            <Out label="قيمة المبيعات" value={pending||financialInvalid?'—':<MoneyAmount plain value={T.sales}/>} icon={<Coins size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'خسارة القطعة':'ربح القطعة'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.profitPiece)}/>} icon={<Package size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={pending||financialInvalid?'—':fmtPct(Math.abs(T.netPct))} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+            <Out label="العائد على التكلفة" value={pending||financialInvalid?'—':fmtPct(T.roe)} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+          </Group>}
           <div className={isDown ? 'pp-sum pp-sum-red' : 'pp-sum pp-sum-green'}>
           {isDown && (
             <div
               className="pps-auto-29" 
             >
               <AlertTriangle size={19} strokeWidth={2.6} />
-              <>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>
+              {consolidatedSummary||streamlinedSummary?'سعر البيع أقل من تكلفة القطعة الموضحة في جدول التكلفة.':<>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>}
             </div>
           )}
 
 
+          {consolidatedSummary&&<p className="production-unified-summary-note">جدول واحد لتكلفة الخامات والعبوات والتشغيل، للقطعة وللطلبية. سعر التعادل هو إجمالي تكلفة القطعة في آخر الجدول.</p>}
           {/* ① المواد وتكاليف التشغيل في جدول واحد */}
           <div className="pp-run-sum pps-auto-30" >
             <div className="pps-auto-31" >
@@ -1477,7 +1476,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               الشريط فوق للحصة البصرية، وتحته جدول بالأعمدة المحاذية
               (الخامة | التكلفة | النسبة) مقسوم لمجموعتين: خامات + تشغيل.
               وقوف الماوس على أي سطر بيبّيقط القطعة المطابقة في الشريط. */}
-          <div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
+          {!consolidatedSummary&&!streamlinedSummary&&(<div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
             <div className="pp-dist-head">
               <span className="pp-dist-title">
                 <Layers size={15} />
@@ -1569,7 +1568,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 </div>
               </>
             )}
-          </div>
+          </div>)}
+
           </div>
         </Card>
         </>
@@ -1577,7 +1577,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
       </div>
 
 
-      {showOutputs && (
+      {showOutputs && showPresentation && (
       <>
       {/* ═══ زر + بريزنتيشن خطوات التسعير (قسم مستقل) ═══ */}
       <Button
@@ -1607,7 +1607,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
       )}
       </>
       )}
-    </div>
+    </div></PricingSectionAccent.Provider>
   );
 });
 

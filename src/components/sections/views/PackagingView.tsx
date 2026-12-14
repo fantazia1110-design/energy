@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { Img } from '@/design/primitives/Image';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FormModal } from '@/design/system/FormModal';
@@ -40,7 +41,6 @@ import {
   Package,
   Plus,
   ShoppingBag,
-  Tag,
   Trash2,
   Wallet,
   X,
@@ -114,9 +114,12 @@ const TYPE_META: Record<string, { label: string; icon: typeof Package }> = {
   bag: { label: 'كيس', icon: ShoppingBag },
   jar: { label: 'برطمان', icon: Beaker },
   bottle: { label: 'زجاجة', icon: FlaskConical },
-  cap: { label: 'غطاء', icon: CircleDot },
   box: { label: 'علبة', icon: Box },
-  label: { label: 'ملصق', icon: Tag },
+  drum: { label: 'برميل', icon: Package },
+  bucket: { label: 'جردل', icon: Package },
+  jerrycan: { label: 'جركن', icon: Package },
+  container: { label: 'عبوة', icon: Package },
+  pouch: { label: 'كيس تعبئة', icon: ShoppingBag },
 };
 
 const typeMeta = (type: string | null) =>
@@ -163,9 +166,8 @@ function PackageCard({
   return (
     <div
       className="bravo-pkg-card sup-card animate-slide-up pkg-auto-1"
-      /* الكارت فيه زر «عرض» وزر «تعديل»؛ إعطاؤه role=button يعمل nested-interactive.
-         فتح التفاصيل متاح بلوحة المفاتيح عبر زر «عرض» داخل الكارت. */
-      onClick={onOpen}
+
+      {...detailSurface(onOpen)}
       
      style={{ ['--pkg-dyn-1' as string]: `${0.05 + index * 0.06}s`, ['--pkg-dyn-2' as string]: `linear-gradient(180deg,
           color-mix(in srgb, ${sc} 16%, var(--pkg-white)) 0%,
@@ -259,20 +261,7 @@ function PackageCard({
       <div
         className="si-pkgv-12"
       >
-        <Button variant="row"
-          bare
-          type="button"
-          className="pkg-auto-3"
-          
-          title="عرض"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen();
-          }}
-         style={{ ['--btn-c' as string]: 'var(--pkg-blue-600)' }}>
-          <Eye size={14} />
-          <span>عرض</span>
-        </Button>
+        
         <Button variant="row"
           bare
           type="button"
@@ -566,16 +555,7 @@ export default function PackagingView({
         className: 'rm-col-actions',
         render: (p: PackagingItem) => (
           <div className="flex gap-2">
-            <Button variant="row"
-              bare
-              onClick={() => openDetail(p)}
-              className="pkg-auto-3"
-              
-              title="عرض"
-             style={{ ['--btn-c' as string]: 'var(--pkg-blue-600)' }}>
-              <Eye size={17} />
-              <span>عرض</span>
-            </Button>
+            
             <Button variant="row"
               bare
               onClick={() => openEdit(p)}

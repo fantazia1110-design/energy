@@ -1,5 +1,7 @@
 'use client';
 import { ButtonLink } from '@/design/primitives/Button';
+import PageHeader from '@/components/shell/PageHeader';
+import { useRouter } from 'next/navigation';
 import StatRow from '@/design/primitives/StatRow';
 
 import React, { useMemo, useState } from 'react';
@@ -20,9 +22,10 @@ import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { mapApiMaterial, type RawMaterial } from '@/lib/raw-materials-sample';
 import { RMPL_COLORS } from '@/design/palette/screens/raw-materials';
-import { CardShell } from '@/design/primitives/Card';
+import { FormCard } from '@/design/primitives/Card';
 
 export default function RawMaterialPricesListView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetched, loading } = useSectionList<Record<string, unknown>>(
     '/api/raw-materials',
@@ -58,18 +61,12 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
-      <div className="page-header">
-        <div className="flex items-center gap-4">
-          <ButtonLink variant="back" href={`${base}/raw-materials`} >
-            <ArrowRight size={18} />
-            رجوع للمواد
-          </ButtonLink>
-          <div>
-            <h1 className="page-title">أسعار المواد الخام</h1>
-            <p className="page-subtitle">سجل الأسعار الحالية وتاريخ تحديث كل مادة</p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="أسعار المواد الخام"
+        subtitle="الأسعار الحالية — اضغط على أي مادة لفتح سجل أسعارها"
+        icon={<History />}
+        search={{ value:search, onChange:setSearch, placeholder:'ابحث بالاسم أو الكود...' }}
+      />
 
       <StatRow>
         <StatCard
@@ -102,26 +99,10 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
         />
       </StatRow>
 
-      <CardShell>
-        <div className="card-header flex flex-wrap items-center justify-between gap-3">
-          <h3 className="card-title flex items-center gap-2">
-            <History size={18} />
-            قائمة الأسعار
-          </h3>
-          <div className="relative">
-            <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-[color:var(--c-slate-400)]" />
-            <TextField
-              bare
-              className="pr-9"
-              placeholder="ابحث بالاسم أو الكود..."
-              value={search}
-              onChange={setSearch}
-            />
-          </div>
-        </div>
-        <div className="card-body">
+      <FormCard title="قائمة الأسعار" subtitle="اختر مادة لعرض سجل أسعارها" icon={History}>
           <FinancialTable
             data={materials}
+            onRowClick={(m) => router.push(`${base}/raw-materials/${m.id}/prices`)}
             keyExtractor={(m) => m.id}
             isLoading={loading && fetched.length === 0}
             emptyMessage="لا توجد مواد خام مسجلة"
@@ -160,24 +141,10 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
                   </span>
                 ),
               },
-              {
-                key: 'actions',
-                header: '',
-                className: 'rm-col-actions',
-                render: (m) => (
-                  <ButtonLink variant="outline" size="sm"
-                    href={`${base}/raw-materials/${m.id}/prices`}
-                    
-                  >
-                    <History size={15} />
-                    السجل
-                  </ButtonLink>
-                ),
-              },
+
             ]}
           />
-        </div>
-      </CardShell>
+      </FormCard>
     </div>
   );
 }

@@ -1,0 +1,26 @@
+import {expect,test} from '@playwright/test';
+test('reference actions lift, shine and retain embossed icons without changing table actions',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto('/detergents/formula-lab');
+ const button=page.locator('.page-header-actions .hdr-action-btn').first();await expect(button).toBeVisible();
+ const icon=button.locator('.hdr-solid-icon,.hdr-mini-icon').first();
+ expect(await icon.evaluate(el=>getComputedStyle(el).boxShadow)).toContain('inset');
+ expect(await icon.locator('svg').evaluate(el=>getComputedStyle(el).filter)).toContain('drop-shadow');
+ const restingBox = await button.boundingBox();
+ await button.hover();
+ await expect.poll(() => button.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(restingBox!.width * 1.04);
+ await expect.poll(()=>button.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+ expect(await button.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('shineSweep');
+ await expect.poll(()=>icon.evaluate(el=>getComputedStyle(el).transform)).not.toBe('none');
+ const motion = await button.evaluate(el => ({duration:getComputedStyle(el,'::after').animationDuration, gradient:getComputedStyle(el,'::after').backgroundImage}));
+ expect(motion.duration).toBe('1s');expect(motion.gradient).toContain('linear-gradient');
+ await page.locator('.page-header-actions').screenshot({path:'.cache/browser/reference-hover-preview.png'});
+ await page.mouse.move(0,0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await button.hover();await expect(button).toHaveCSS('transform','none');
+ expect(await button.evaluate(el=>getComputedStyle(el,'::after').display)).toBe('none');
+ await page.route('**/api/customers?*', route => route.fulfill({json:{success:true,data:[{id:'hover-check',code:'QA',name:{ar:'معاينة الأزرار'},phone:'',creditLimit:'0',balance:'0',totalPurchases:'0',totalPayments:'0',isActive:true}]}}));
+ await page.goto('/detergents/customers');
+ const action=page.locator('table .rm-action-btn').first();await expect(action).toBeVisible();
+ await expect(action).toHaveCSS('border-radius','6px');await action.hover();await expect(action).toHaveCSS('transform','none');
+});

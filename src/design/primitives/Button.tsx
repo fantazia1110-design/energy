@@ -1,4 +1,5 @@
 'use client';
+import { tableActionKind } from './table/actionKinds';
 import { P } from '../system/palette';
 
 import React from 'react';
@@ -87,6 +88,11 @@ const TONE_COLORS: Record<ActionTone, string> = {
   neutral: 'var(--btn-neutral, var(--p-475569))',
 };
 
+/** Explicit amber actions share the reference header treatment everywhere. */
+function isAmberAction(color: string): boolean {
+  return [P['d97706'], P['b45309'], P['f59e0b'], 'var(--ds-flat-amber)', 'var(--ds-flat-amber-action)'].includes(color);
+}
+
 /** التنفيذ الوحيد لكل أزرار العائلة — الفروع لا تُكرَّر في ملفات أخرى. */
 function ButtonPrimitive({
   mode,
@@ -141,7 +147,7 @@ function ButtonPrimitive({
         onClick={onClick}
         disabled={disabled}
         className={cls}
-        style={{ background: actionColor, ['--btn-c' as string]: actionColor } as React.CSSProperties}
+        style={{ background: actionColor, ['--ui-action-tone' as string]: actionColor, ['--btn-c' as string]: actionColor } as React.CSSProperties}
       >
         {children}
       </button>
@@ -173,12 +179,14 @@ function ButtonPrimitive({
         opacity: disabled ? 0.55 : 1,
         position: 'relative',
         ['--hdr-accent' as string]: accent,
+        ['--ui-action-tone' as string]: accent,
         /* لون التأثير = لون الزر نفسه: ظل/هافر/تركيز أحمر لزر الخطر،
            ولا يورث لون القسم (كان زر إلغاء أحمر بظل أزرق). */
         ['--btn-c' as string]: accent,
         ['--btn-own' as string]: accent,
       } as React.CSSProperties;
       const compactProps = {
+        'data-amber-action': !isDanger && isAmberAction(color) ? 'true' : undefined,
         className: [
           'hdr-action-btn', 'hdr-action-btn--compact',
           isDanger ? 'hdr-action-btn--danger' : '',
@@ -195,10 +203,10 @@ function ButtonPrimitive({
         <>
           {shine}
           <span className="hdr-mini-icon" style={{ display: 'inline-flex', flexShrink: 0, position: 'relative', zIndex: 2 }}>{icon}</span>
-          {!iconOnly && <span style={{ position: 'relative', zIndex: 2 }}>{label}</span>}
+          {!iconOnly && <span className="hdr-action-label" style={{ position: 'relative', zIndex: 2 }}>{label}</span>}
         </>
       );
-      if (href) return <Link href={href} {...compactProps}>{compactContent}</Link>;
+      if (href) return <Link href={href} {...compactProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={disabled ? event=>event.preventDefault() : undefined}>{compactContent}</Link>;
       return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...compactProps}>{compactContent}</button>;
     }
 
@@ -209,12 +217,13 @@ function ButtonPrimitive({
           {icon}
         </div>
         <div style={{ position: 'relative', zIndex: 2 }}>
-          <span style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)', whiteSpace: 'nowrap' }}>{label}</span>
+          <span className="hdr-action-label" style={{ fontWeight: 700, fontSize: 'var(--rem-0-95)' }}>{label}</span>
         </div>
       </>
     );
 
     const commonProps = {
+      'data-amber-action': isAmberAction(color) ? 'true' : undefined,
       className: 'hdr-action-btn hdr-action-btn--solid group relative flex items-center gap-2 p-2 dsr-control overflow-hidden animate-slide-up shrink-0',
       style: {
         animationDelay: `${0.1 + index * 0.1}s`,
@@ -225,6 +234,7 @@ function ButtonPrimitive({
         opacity: disabled ? 0.55 : 1,
         color: P['ffffff'],
         ['--hdr-accent' as string]: color,
+        ['--ui-action-tone' as string]: color,
         /* نفس القاعدة لأزرار الترويسة الملوّنة: التأثير من لون الزر،
            فزر الإلغاء الأحمر في أذيال النوافذ ياخد ظل وهافر أحمر. */
         ['--btn-c' as string]: color,
@@ -235,8 +245,8 @@ function ButtonPrimitive({
       'aria-controls': ariaControls,
     };
 
-    if (href) return <Link href={href} {...commonProps}>{content}</Link>;
-    return <button type={type} disabled={disabled} onClick={onClick} {...commonProps}>{content}</button>;
+    if (href) return <Link href={href} {...commonProps} aria-disabled={disabled || undefined} tabIndex={disabled ? -1 : undefined} onClick={disabled ? event=>event.preventDefault() : undefined}>{content}</Link>;
+    return <button type={type ?? 'button'} disabled={disabled} onClick={onClick} {...commonProps}>{content}</button>;
   }
 
   /* ── الفرع القياسي (Button) ── */
@@ -255,6 +265,7 @@ function ButtonPrimitive({
       <button
         ref={buttonRef}
         type={type}
+        data-table-action={variant === 'row' || className.includes('rm-action-btn') ? tableActionKind(title || ariaLabel, children) : undefined}
         className={bareCls || undefined}
         style={style}
         title={title}
@@ -530,5 +541,5 @@ export function ButtonLink({
     back: 'btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
   };
   const cls = [v[variant], size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '', className].filter(Boolean).join(' ');
-  return <Link href={href} className={cls} {...rest}>{children}</Link>;
+  return <Link href={href} className={cls} data-table-action={variant === 'row' ? tableActionKind(rest.title, children) : undefined} {...rest}>{children}</Link>;
 }

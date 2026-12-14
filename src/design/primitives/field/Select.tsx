@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePortalPopup } from '@/design/primitives/overlay/usePortalPopup';
 import { ChevronDown, Check, Search } from 'lucide-react';
@@ -96,6 +96,7 @@ function CustomSelect({
   searchable = true,
   searchPlaceholder = 'ابحث...',
   estimatedHeight = 280,
+  ariaLabel,
 }: SelectProps) {
   const { open, setOpen, coords, wrapRef, triggerRef, popupRef, reposition } = usePortalPopup({
     estimatedHeight,
@@ -110,6 +111,7 @@ function CustomSelect({
     globalEscape: false,
     getMinWidth: (r) => minPopupWidth ?? r.width,
   });
+  const listId = useId();
   const [vars, setVars] = useState<Record<string, string>>({});
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -140,6 +142,33 @@ function CustomSelect({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const closeAndRestoreFocus = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const handlePopupKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAndRestoreFocus();
+      return;
+    }
+    if (event.key === 'Tab') {
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    if (event.target === searchRef.current && ['Home', 'End'].includes(event.key)) return;
+    const enabled = Array.from(popupRef.current?.querySelectorAll<HTMLButtonElement>('.select-option:not(:disabled)') ?? []);
+    if (!enabled.length) return;
+    event.preventDefault();
+    const index = enabled.indexOf(document.activeElement as HTMLButtonElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1 : event.key === 'ArrowDown' ? (index + 1) % enabled.length : (index - 1 + enabled.length) % enabled.length;
+    enabled[next].focus();
+  };
+
   const popup =
     open && typeof document !== 'undefined'
       ? createPortal(
@@ -147,7 +176,10 @@ function CustomSelect({
             /* بدون popupClassName مخصص: قالب tinted الموحد بلون القسم تلقائيًا */
             className={`select-popup${popupClassName ? ` ${popupClassName}` : ' tinted-popup'}`}
             ref={popupRef}
+            id={listId}
             role="listbox"
+            aria-label={ariaLabel ?? label ?? placeholder}
+            onKeyDown={handlePopupKeys}
             style={{
               position: 'fixed',
               top: coords.top,
@@ -167,21 +199,19 @@ function CustomSelect({
                   type="text"
                   value={q}
                   placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
                   onChange={(e) => {
                     setQ(e.target.value);
                     window.setTimeout(reposition, 0);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
+                    if (e.key === 'Enter') {
                       e.preventDefault();
-                      setOpen(false);
-                    } else if (e.key === 'Enter' && shown.length > 0) {
-                      e.preventDefault();
-                      onChange?.(shown[0].value);
-                      setOpen(false);
-                    } else if (e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      popupRef.current?.querySelector<HTMLButtonElement>('.select-option')?.focus();
+                      const firstEnabled = shown.find((option) => !option.disabled);
+                      if (firstEnabled) {
+                        onChange?.(firstEnabled.value);
+                        closeAndRestoreFocus();
+                      }
                     }
                   }}
                 />
@@ -201,7 +231,7 @@ function CustomSelect({
                 onClick={() => {
                   if (o.disabled) return;
                   onChange?.(o.value);
-                  setOpen(false);
+                  closeAndRestoreFocus();
                 }}
               >
                 <span className="select-option-label">{o.label}</span>
@@ -226,7 +256,16 @@ function CustomSelect({
           if (!open) setQ('');
           setOpen((o) => !o);
         }}
+        aria-label={ariaLabel ?? label ?? placeholder}
+        aria-controls={open ? listId : undefined}
         aria-haspopup="listbox"
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+            if (!searchable) window.setTimeout(() => popupRef.current?.querySelector<HTMLButtonElement>('.select-option:not(:disabled)')?.focus(), 0);
+          }
+        }}
         aria-expanded={open}
       >
         <span className={selected ? 'select-value' : 'select-placeholder'} title={selected ? (valueLabel ?? selected.label) : placeholder}>

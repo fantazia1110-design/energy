@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -268,6 +268,7 @@ export default function InvoiceFormView({
             )}
             <Field label={<><FieldIcon><User size={15} /></FieldIcon>العميل</>} required htmlFor="customerId">
               <Select
+                ariaLabel="العميل"
                 placeholder={loadingOptions ? 'جاري التحميل...' : 'اختر العميل'}
                 options={customers.map((customer) => ({
                   value: customer.id,
@@ -290,6 +291,7 @@ export default function InvoiceFormView({
             </Field>
             <Field label={<><FieldIcon><CreditCard size={15} /></FieldIcon>طريقة الدفع</>} htmlFor="paymentMethod">
               <Select
+                ariaLabel="طريقة الدفع"
                 options={paymentMethods.map((method) => ({ value: method.value, label: method.label }))}
                 value={paymentMethod}
                 onChange={setPaymentMethod}
@@ -315,21 +317,22 @@ export default function InvoiceFormView({
           }
         >
           <DataTable
-            variant="plain"
-            tableClassName="w-full min-w-[var(--p-px-760)]"
+            autoPaginate={false}
+            tableClassName="invoice-lines-table"
             data={lines}
             keyExtractor={(line) => line.key}
             columns={[
               {
                 key: 'product',
+                className: 'rm-col-name',
                 header: 'المنتج',
                 headerClassName: 'text-right',
-                className: 'min-w-[var(--p-px-220)]',
                 render: (line) => {
                   const product = products.find((p) => p.id === line.productId);
                   return (
                     <>
                       <Select
+                        ariaLabel="منتج البند"
                         placeholder="اختر المنتج"
                         options={products.map((p) => ({
                           value: p.id,

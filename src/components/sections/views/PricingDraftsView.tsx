@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import StatRow from '@/design/primitives/StatRow';
 import { Img } from '@/design/primitives/Image';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -31,7 +31,6 @@ import { MoneyAmount } from '@/design/primitives/Text';
 import { downloadBlob, downloadText } from '@/lib/download-file';
 import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
-import HeaderImportExport from '@/design/primitives/HeaderImportExport';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import Stable from '@/design/primitives/StableSpan';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -350,7 +349,7 @@ function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((x) => x.trim() !== ''));
 }
 
-export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId }) {
+export default function PricingDraftsView({ sectionId, navigation, active = true }: { sectionId?: SectionId; navigation?: React.ReactNode; active?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const labHref = sectionId ? sectionHref(sectionId, '/formula-lab') : '/formula-lab';
@@ -378,19 +377,18 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
   const refresh = useCallback(() => setGroups(groupByFormula()), []);
 
   useEffect(() => {
+    if (!active) return;
     const t = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
+    if (!active) return;
     Promise.resolve().then(() => {
-      /* الحفظ التلقائي اتشال — ننضّف أي نسخة «تلقائي» قديمة متبقية */
-      try {
-        if (Object.keys(loadLiveAll()).length) saveLiveMap({});
-      } catch {}
+      // Read drafts on activation; never delete live editor data on tab changes.
       refresh();
     });
-  }, [refresh]);
+  }, [active, refresh]);
 
   const usage = storageUsage();
   const writeWarning = getWriteWarning();
@@ -615,21 +613,10 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
         extraActions={
           <>
             <HeaderActionButton label="مسح الكل" icon={<Trash2 size={18} />} color="var(--pdv-red-600)" colorLight="var(--pdv-red-400)" index={6} onClick={() => setConfirm({ kind: 'all', count: totalShots })} disabled={!groups.length} />
-            <HeaderImportExport
-              color={ACCENT}
-              colorLight={ACCENT_LIGHT}
-              index={0}
-              gradient
-              onImport={() => fileRef.current?.click()}
-              exportItems={[
-                { key: 'json', label: 'تصدير JSON', icon: <Download size={16} />, onClick: onExport, disabled: !shownGroups.length },
-                { key: 'csv', label: 'تصدير CSV', icon: <FileSpreadsheet size={16} />, onClick: onExportCsv, disabled: !shownGroups.length },
-                { key: 'xlsx', label: 'تصدير Excel', icon: <Sheet size={16} />, onClick: onExportAllXlsx, disabled: !shownGroups.length },
-              ]}
-            />
           </>
         }
       />
+      {navigation}
       <FileInput inputRef={fileRef} accept="application/json,.json,text/csv,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,.xls" onChange={onImport} />
 
       {/* لوحة الفلترة (تظهر عند الضغط) */}

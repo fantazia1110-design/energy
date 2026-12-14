@@ -1,0 +1,134 @@
+/* Tables fill their viewport, rather than hugging intrinsic content in RTL
+ * and leaving a blank rail. Wide tables scroll; they never shrink text. */
+html body #bravo-workspace .main-content .dt-fit-viewport[data-table-view='full'] .bravo-data-table:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  table-layout: auto !important;
+  zoom: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html body #bravo-workspace .main-content table :is(th,td):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table :is(th,td,.dt-cell-value):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  text-align: center !important;
+  min-width: 0 !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table :is(th,td):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  padding: .65rem .75rem !important;
+  line-height: 1.6 !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table :is(.rm-name-cell,.rm-name-row,.rm-measure-cell,.rm-measure-tags):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  justify-content: center !important;
+  text-align: center !important;
+}
+/* Content-sized actions, including two/one-button rows. No phantom third slot. */
+html body #bravo-workspace .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: .5rem !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table .rm-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 4.5rem !important;
+  min-height: 44px !important;
+}
+/* Physical movement on table rows/buttons breaks grid alignment and clipping.
+ * Use color/lighting feedback, with the same restrained treatment everywhere. */
+html body #bravo-workspace .main-content table :is(tr,th,td):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  transform: none !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table tbody tr:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body :is(.rm-action-btn,.hdr-action-btn,.form-tab,.btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  transform: none !important;
+  transition: filter 160ms ease,box-shadow 160ms ease,background-color 160ms ease !important;
+}
+@media(hover:hover) and (pointer:fine) {
+  html body #bravo-workspace .main-content table tbody tr:hover > td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+    background: color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 10%,var(--ds-theme-surface)) !important;
+  }
+  html body :is(.rm-action-btn,.hdr-action-btn,.form-tab,.btn):hover:not(:disabled):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+    filter: brightness(1.07) !important;
+  }
+}
+html body #bravo-workspace .main-content table tbody tr:focus-within > td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  background: color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 10%,var(--ds-theme-surface)) !important;
+}
+html body :is(.rm-action-btn,.hdr-action-btn,.form-tab,.btn):focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  outline: 2px solid var(--sc,var(--ds-theme-primary)) !important;
+  outline-offset: 3px !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(.rm-action-btn,.hdr-action-btn,.form-tab,.btn) { transition: none !important; }
+}
+/* Reserve exactly the rail's real footprint (buttons + gap + cell padding).
+ * max-width:100% on a content-sized rail otherwise clips the last button. */
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  min-width: 6rem !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  min-width: 11rem !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:nth-child(3)):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+  min-width: 16rem !important;
+}
+
+/* ROOT CAUSE of the blank RTL scroll rail: legacy th::before translates by
+ * -100% outside the final heading. Invisible pseudo-content still contributes
+ * to scrollWidth (281px in the reproduced raw-materials table at 849px).
+ * Headings already have a gradient; do not render out-of-bounds shine layers. */
+html body table thead th::before,
+html body table thead th::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+html body .rm-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) {
+  overflow: hidden !important;
+  isolation: isolate;
+}
+@media(hover:hover) and (pointer:fine) {
+  html body table thead th:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    filter: brightness(1.07) !important;
+  }
+}
+
+/* Compact square table actions; keep labels and accessible names intact. */
+html body #bravo-workspace .main-content table .rm-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 4px !important;
+  border-radius: 6px !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+}
+html body #bravo-workspace .main-content table .rm-action-btn svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 15px !important;
+}
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { min-width: 72px !important; }
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { min-width: 128px !important; }
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:nth-child(3)):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { min-width: 184px !important; }

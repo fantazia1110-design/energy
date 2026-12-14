@@ -1,0 +1,105 @@
+/* One search contract across headers, tables, pickers, POS and select menus.
+ * Never position icons over text; keep section color on the border/focus only. */
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  --search-accent: var(--sc, var(--ds-theme-primary));
+  display: flex !important;
+  align-items: center !important;
+  flex-direction: row !important;
+  gap: .65rem !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 46px !important;
+  height: auto !important;
+  padding: .1rem .8rem !important;
+  box-sizing: border-box !important;
+  background: var(--ds-theme-surface) !important;
+  border: 1px solid color-mix(in srgb,var(--search-accent) 35%,var(--ds-theme-surface)) !important;
+  border-radius: var(--ds-radius, .75rem) !important;
+  box-shadow: none !important;
+  color: var(--ds-ink-muted) !important;
+  overflow: visible !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  color: var(--ds-ink-muted) !important;
+  pointer-events: none !important;
+}
+html body :is(input[data-search-control='true'],input[type='search'],.select-search-input):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  background: var(--ds-theme-surface) !important;
+  color: var(--ds-ink-strong) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: inherit !important;
+  font-size: max(1rem, 16px) !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  text-align: start !important;
+  text-indent: 0 !important;
+  padding: .6rem .8rem !important;
+  border: 1px solid color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 35%,var(--ds-theme-surface)) !important;
+  border-radius: var(--ds-radius,.75rem) !important;
+  box-shadow: none !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: .5rem 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body :is(input[data-search-control='true'],input[type='search'],.select-search-input)::placeholder {
+  color: var(--ds-ink-muted) !important;
+  -webkit-text-fill-color: var(--ds-ink-muted) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])):focus-within:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  border-color: var(--sc,var(--ds-theme-primary)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 18%,transparent) !important;
+}
+html body :is(input[data-search-control='true'],input[type='search']):focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  outline: 2px solid var(--sc,var(--ds-theme-primary)) !important;
+  outline-offset: 2px !important;
+}
+html body :is(.page-header-search,.posv-search-field,.frp-search,.matpick-searchbar,.lab-search-wrap,.select-search,div:has(> svg + input[data-search-control='true'])) > input:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  outline: none !important;
+}
+
+/* Portal select menus: colored surface/search and centered readable choices. */
+html body .select-popup:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {background:linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 85%,white),var(--sc,var(--ds-theme-primary)))!important;color:var(--ds-color-white)!important;border:1px solid color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 55%,white)!important;padding:8px!important;border-radius:14px!important;box-shadow:0 12px 28px #0003!important;box-sizing:border-box!important;}
+html body .select-popup .select-search:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {background:color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 82%,black)!important;color:var(--ds-color-white)!important;border:1px solid #ffffff66!important;border-radius:10px!important;min-height:46px!important;margin:0 0 8px!important;box-shadow:inset 0 1px 1px #ffffff22!important;}
+html body .select-popup .select-search-input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {background:transparent!important;color:var(--ds-color-white)!important;text-align:center!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-width:0!important;width:100%!important;font-family:inherit!important;font-size:inherit!important;}
+html body .select-popup .select-search > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {color:var(--ds-color-white)!important;}
+html body .select-popup .select-search-input::placeholder:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {color:var(--ds-color-white)!important;opacity:.85!important;text-align:center!important;}
+html body .select-popup .select-option:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important;width:100%!important;min-height:44px!important;padding:10px 32px!important;border-radius:9px!important;background:transparent!important;color:var(--ds-color-white)!important;border:0!important;font-family:inherit!important;font-weight:var(--type-strong)!important;white-space:normal!important;line-height:1.7!important;box-sizing:border-box!important;}
+html body .select-popup .select-option-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {flex:1!important;min-width:0!important;text-align:center!important;color:inherit!important;overflow-wrap:anywhere!important;}
+html body .select-popup .select-option > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {position:absolute!important;inset-inline-end:10px!important;top:50%!important;transform:translateY(-50%)!important;color:inherit!important;width:16px!important;height:16px!important;}
+html body .select-popup .select-option.selected:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {background:color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 70%,black)!important;color:var(--ds-color-white)!important;box-shadow:inset 0 0 0 1px #ffffff55!important;}
+html body .select-popup .select-option:not(:disabled):hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {background:color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 76%,black)!important;color:var(--ds-color-white)!important;}
+html body .select-popup .select-option:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {outline:2px solid var(--ds-color-white)!important;outline-offset:-3px!important;background:color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 70%,black)!important;}
+html body .select-popup .select-option:disabled:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {opacity:.45!important;cursor:not-allowed!important;}
+html body .select-popup .select-empty:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {text-align:center!important;color:var(--ds-color-white)!important;padding:16px!important;}
+html body .select-popup .select-search:focus-within:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {border-color:var(--ds-color-white)!important;box-shadow:0 0 0 2px #ffffff33!important;}
+html body .select-trigger :is(.select-value,.select-placeholder):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________) {text-align:center!important;flex:1!important;}
+
+/* Dropdown search: entered text, hint and caret stay pure white. */
+html body .select-popup input.select-search-input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________) {color:var(--ds-color-white)!important;-webkit-text-fill-color:var(--ds-color-white)!important;caret-color:var(--ds-color-white)!important;}
+html body .select-popup input.select-search-input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________)::placeholder {color:var(--ds-color-white)!important;-webkit-text-fill-color:var(--ds-color-white)!important;opacity:1!important;}
+
+/* Minimal dropdown separators only; preserve existing spacing and states. */
+html body .select-popup .select-option:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________) {border:0!important;border-bottom:1px solid #ffffff20!important;margin:0!important;box-shadow:none!important;}
+html body .select-popup .select-option:last-child:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________) {border-bottom:0!important;}
+html body .select-popup .select-option.selected:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________) {box-shadow:none!important;}
+html body .select-popup .select-option:not(:disabled):hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________) {box-shadow:none!important;}

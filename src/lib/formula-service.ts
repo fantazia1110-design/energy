@@ -54,6 +54,8 @@ export interface FormulaInput {
   code?: string;
   name: string | Localized;
   categoryId?: string | null;
+  image?: string | null;
+  images?: string[];
   description?: string | Localized | null;
   baseBatchSize: string | number;
   batchUnitId: string;
@@ -295,6 +297,7 @@ export async function createFormula(tx: DbExecutor, input: FormulaInput) {
       name: prepared.name,
       categoryId: input.categoryId || null,
       description: localized(input.description),
+      ...((input.images !== undefined || input.image !== undefined) && { images: Array.isArray(input.images) ? input.images.filter((src): src is string => typeof src === 'string') : input.image ? [input.image] : [] }),
       baseBatchSize: toFixed(prepared.baseBatchSize, 4),
       batchUnitId: prepared.batchUnitId,
       targetPh: input.targetPh === null || input.targetPh === undefined || input.targetPh === ''
@@ -358,6 +361,7 @@ export async function updateFormula(tx: DbExecutor, formulaId: string, input: Fo
       name: prepared.name,
       categoryId: input.categoryId || null,
       description: localized(input.description),
+      ...((input.images !== undefined || input.image !== undefined) && { images: Array.isArray(input.images) ? input.images.filter((src): src is string => typeof src === 'string') : input.image ? [input.image] : [] }),
       baseBatchSize: toFixed(prepared.baseBatchSize, 4),
       batchUnitId: prepared.batchUnitId,
       targetPh: input.targetPh === null || input.targetPh === undefined || input.targetPh === ''

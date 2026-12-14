@@ -1,0 +1,29 @@
+/* Numeric table values: number first, currency/unit badges beneath it.
+ * Scoped to tables: cards, headers, totals and editable controls are unchanged. */
+html body table :is(.money,.rm-money,.rm-measure-cell,span:has(> .unit-badge),span:has(> .currency-badge),div:has(> .unit-badge),div:has(> .currency-badge)):not(.rm-measure-tags):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .35rem !important;
+  vertical-align: middle !important;
+  text-align: center !important;
+  white-space: normal !important;
+}
+html body table :is(.money-number,.num-text,.rm-measure-number,.rm-price-num):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) {
+  order: -1 !important;
+}
+html body table :is(.unit-badge,.currency-badge,.rm-measure-tags):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) {
+  order: 1 !important;
+  margin: 0 !important;
+}
+/* A price can have both currency and a per-unit label. Keep that badge group
+ * together on the second line rather than making a three-storey number. */
+html body table .rm-measure-tags:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: .3rem !important;
+}
