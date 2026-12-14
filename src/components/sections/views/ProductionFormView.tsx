@@ -481,7 +481,8 @@ export default function ProductionFormView({
     return true;
   };
   const navigateTo=(next:'order'|'plan'|'pricing')=>{
-    if(next!=='order'&&!validateOrder())return;
+    // Temporary layout review: navigation is free; saving/execution validation stays enforced.
+    setOrderValidationShown(false);
     setShortageOpen(false);setActiveTab(next);
   };
   const tabs: FormTab[] = [
