@@ -276,7 +276,8 @@ export async function computeProductionPlan(
     requestedProduction={quantity:toFixed(planned,6),unitId:params.quantityUnitId,symbol:selectedUnit.symbol};
     batchQuantity=convertQuantity(planned,params.quantityUnitId,formulaUnitId,unitMap,product.density,{requireDensity:true});
     if (gt(pieceSize,0) && sizeUnitId) {
-      const inPackageUnit=convertQuantity(batchQuantity,formulaUnitId,sizeUnitId,unitMap,product.density,{requireDensity:true});
+      // Count pieces from the requested amount directly, not a rounded trip through the formula unit.
+      const inPackageUnit=convertQuantity(planned,params.quantityUnitId,sizeUnitId,unitMap,product.density,{requireDensity:true});
       planned=hasPieceSpec ? (inPackageUnit/pieceSize)*dec(1) : div(inPackageUnit,pieceSize);
       if(hasPieceSpec) remainder={quantity:toFixed(sub(inPackageUnit,mul(planned,pieceSize)),6),unit:unitMap.get(sizeUnitId)?.symbol || ''};
       if(planned<=0n) throw new ProductionError('حجم الطلبية لا يكفي قطعة كاملة');
