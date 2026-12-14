@@ -34,12 +34,13 @@ jobs:
         run: npm run typography:check
       - name: Typecheck application
         run: npm run typecheck
+      - name: Demo runtime tests (no database)
+        run: node scripts/tests/pages-demo-runtime.mjs
       - name: Drop server-only parts (not valid in a static export)
         run: |
           rm -rf src/app/api
           if [ -d src/app/print ]; then find src/app/print -type d -name '\[*\]' -prune -exec rm -rf {} +; fi
           rm -f src/proxy.ts
-          sed -i 's|output: "export",|output: "export", typescript: { ignoreBuildErrors: true },|' next.config.ts
           # Next 16 يرفض dynamicParams:true مع output:export ⇒ نُعيدها false في نسخة البناء فقط
           node scripts/static-export-prepare.mjs
       - name: Static export
