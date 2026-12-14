@@ -6,10 +6,10 @@ import MeasureField from '@/design/primitives/field/MeasureField';
 import {MoneyAmount} from '@/design/primitives/Text';
 import {OPERATING_COST_FIELDS,type OperatingCosts} from '@/lib/production-costs';
 
-export function ProductionQuantityUnit({value,onChange,requiredSelection=false,label="وحدة كمية التصنيع"}:{value:string;onChange:(value:string)=>void;requiredSelection?:boolean;label?:string}) {
+export function ProductionQuantityUnit({value,onChange,requiredSelection=false,label="وحدة كمية التصنيع",error}:{value:string;onChange:(value:string)=>void;requiredSelection?:boolean;label?:string;error?:string}) {
  const [units,setUnits]=useState<Array<{id:string;symbol:string;type:string}>>([]);
  useEffect(()=>{let alive=true;void fetch('/api/units',{cache:'no-store'}).then(res=>res.json()).then(json=>{if(alive&&json.success)setUnits(json.data.filter((unit:{type:string})=>['weight','volume'].includes(unit.type)));}).catch(()=>{});return()=>{alive=false};},[]);
- return <Field label={label}><Select ariaLabel={label} value={value} onChange={onChange} options={[...(!requiredSelection ? [{value:'',label:'وحدة منتج'}] : []),...units.map(unit=>({value:unit.id,label:unit.symbol}))]} placeholder="اختر الوحدة"/></Field>;
+ return <Field label={label} error={error} required={requiredSelection}><Select ariaLabel={label} value={value} onChange={onChange} options={[...(!requiredSelection ? [{value:'',label:'وحدة منتج'}] : []),...units.map(unit=>({value:unit.id,label:unit.symbol}))]} placeholder="اختر الوحدة"/></Field>;
 }
 export default function ProductionCostControls({costs,onChange,rawCost,packagingCost,outputQuantity,batchQuantity,batchUnit,readOnly=false}:{costs:OperatingCosts;onChange:(costs:OperatingCosts)=>void;rawCost:number;packagingCost:number;outputQuantity:number;batchQuantity?:number;batchUnit?:string;readOnly?:boolean}) {
  const operating=OPERATING_COST_FIELDS.reduce((sum,[key])=>sum+(Number(costs[key])||0),0),total=rawCost+packagingCost+operating;

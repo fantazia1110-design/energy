@@ -164,6 +164,7 @@ export default function ProductionFormView({
   const [selectedPackagingId,setSelectedPackagingId]=useState('');
   const [packagingWarehouseId,setPackagingWarehouseId]=useState('');
   const [packagingOptions,setPackagingOptions]=useState<{loading:boolean;error:string;items:{id:string;name:{ar:string;en?:string};code:string}[]}>({loading:true,error:'',items:[]});
+  const [orderValidationShown,setOrderValidationShown]=useState(false);
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
@@ -455,23 +456,25 @@ export default function ProductionFormView({
   const validWarehouse=(value:string)=>!!value&&warehouseOptions.some(option=>option.value===value);
   const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(`${value}T00:00:00`).getTime());
   const orderChecks = [
-    {ok:!!activeSection,message:'اختر قسم التصنيع'},
-    {ok:products.some(product=>product.id===productId),message:'اختر المنتج المراد تصنيعه'},
-    {ok:!!formulaVersionId&&formulaVersions.some(version=>version.id===formulaVersionId),message:'اختر نسخة صالحة من تركيبة المنتج'},
-    {ok:!!selectedPackagingId&&packagingOptions.items.some(item=>item.id===selectedPackagingId),message:'اختر عبوة من قائمة العبوات'},
-    {ok:Number.isFinite(parseLocalizedNumber(plannedQuantity))&&parseLocalizedNumber(plannedQuantity)>0,message:'أدخل حجم طلبية أكبر من صفر'},
-    {ok:!!quantityUnitId,message:'اختر وحدة كمية التصنيع'},
-    {ok:Number.isFinite(Number(pieceSize))&&Number(pieceSize)>0,message:'أدخل وزن أو حجم القطعة أكبر من صفر'},
-    {ok:!!pieceUnitId,message:'اختر وحدة وزن أو حجم القطعة'},
-    {ok:validWarehouse(consumptionWarehouseId),message:'اختر مستودع استهلاك الخامات'},
-    {ok:validWarehouse(packagingWarehouseId),message:'اختر مستودع استهلاك العبوات'},
-    {ok:validWarehouse(outputWarehouseId),message:'اختر مستودع استلام المنتج النهائي'},
-    {ok:validDate(plannedStartDate),message:'حدد تاريخ البدء المخطط'},
-    {ok:validDate(plannedEndDate),message:'حدد تاريخ الانتهاء المخطط'},
-    {ok:!plannedStartDate||!plannedEndDate||plannedEndDate>=plannedStartDate,message:'تاريخ الانتهاء لا يمكن أن يسبق تاريخ البدء'},
+    {key:'section',ok:!!activeSection,message:'اختر قسم التصنيع'},
+    {key:'product',ok:products.some(product=>product.id===productId),message:'اختر المنتج المراد تصنيعه'},
+    {key:'version',ok:!!formulaVersionId&&formulaVersions.some(version=>version.id===formulaVersionId),message:'اختر نسخة صالحة من تركيبة المنتج'},
+    {key:'packaging',ok:!!selectedPackagingId&&packagingOptions.items.some(item=>item.id===selectedPackagingId),message:'اختر عبوة من قائمة العبوات'},
+    {key:'quantity',ok:Number.isFinite(parseLocalizedNumber(plannedQuantity))&&parseLocalizedNumber(plannedQuantity)>0,message:'أدخل حجم طلبية أكبر من صفر'},
+    {key:'quantityUnit',ok:!!quantityUnitId,message:'اختر وحدة كمية التصنيع'},
+    {key:'pieceSize',ok:Number.isFinite(Number(pieceSize))&&Number(pieceSize)>0,message:'أدخل وزن أو حجم القطعة أكبر من صفر'},
+    {key:'pieceUnit',ok:!!pieceUnitId,message:'اختر وحدة وزن أو حجم القطعة'},
+    {key:'rawWarehouse',ok:validWarehouse(consumptionWarehouseId),message:'اختر مستودع استهلاك الخامات'},
+    {key:'packWarehouse',ok:validWarehouse(packagingWarehouseId),message:'اختر مستودع استهلاك العبوات'},
+    {key:'outputWarehouse',ok:validWarehouse(outputWarehouseId),message:'اختر مستودع استلام المنتج النهائي'},
+    {key:'startDate',ok:validDate(plannedStartDate),message:'حدد تاريخ البدء المخطط'},
+    {key:'endDate',ok:validDate(plannedEndDate),message:'حدد تاريخ الانتهاء المخطط'},
+    {key:'dateRange',ok:!plannedStartDate||!plannedEndDate||plannedEndDate>=plannedStartDate,message:'تاريخ الانتهاء لا يمكن أن يسبق تاريخ البدء'},
   ];
   const orderRequired=orderChecks.map(check=>check.ok);
+  const fieldError=(key:string)=>orderValidationShown?orderChecks.find(check=>check.key===key&&!check.ok)?.message:undefined;
   const validateOrder=()=>{
+    setOrderValidationShown(true);
     const missing=orderChecks.find(check=>!check.ok);
     const message=missing?.message || (previewError?`تعذر التحقق من الخطة: ${previewError}`:previewLoading||!preview?'انتظر اكتمال حساب الكميات والتحقق من الوحدات قبل المتابعة':'');
     if(message){setActiveTab('order');toast.warning('راجع بيانات الأمر',message);return false;}
@@ -641,7 +644,7 @@ export default function ProductionFormView({
                 )}
                 {!isEdit && <div className="production-formula-start"><strong>{sourceFormulaName || (sourceFormulaId?'تم اختيار تركيبة جاهزة':'ابدأ باختيار تركيبة جاهزة')}</strong><Button type="button" variant="primary" onClick={()=>setFormulaPickerOpen(true)}><Beaker size={18}/>اختيار من التركيبات أو التكلفة والتسعير</Button></div>}
                 <div className="production-product-version-fields">
-                <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} required htmlFor="productId">
+                <Field label={<><FieldIcon><Package size={15} /></FieldIcon>المنتج</>} error={fieldError('product')} required htmlFor="productId">
                   <Select
                     placeholder="اختر المنتج"
                     options={products.map((product) => ({
@@ -664,10 +667,11 @@ export default function ProductionFormView({
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
                 </Field>
-                {productId && formulaVersions.length > 0 && (
-                  <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId">
+                {(productId || orderValidationShown) && (
+                  <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId" required error={fieldError('version')}>
                     <Select
-                      placeholder="أحدث نسخة"
+                      disabled={!productId||formulaVersions.length===0}
+                      placeholder="اختر نسخة التركيبة"
                       options={formulaVersions.map(version=>({value:version.id,label:`نسخة ${formatNumber(version.version,0)}${version.changeReason?` — ${version.changeReason}`:''}`}))}
                       value={formulaVersionId}
                       onChange={setFormulaVersionId}
@@ -676,32 +680,34 @@ export default function ProductionFormView({
                 )}
                 </div>
                 <div className="production-packaging-fields">
-                <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
+                <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required error={fieldError('packaging')} htmlFor="selectedPackagingId">
                   <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
                   {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
                 </Field>
-                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="اختر مستودع استهلاك العبوات" hint="مطلوب — تُخصم منه العبوات عند إكمال التصنيع."/>
+                  <WarehouseSelect error={fieldError('packWarehouse')} label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="اختر مستودع استهلاك العبوات" hint="مطلوب — تُخصم منه العبوات عند إكمال التصنيع."/>
                 </div>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 <div className="production-order-measures">
-                <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>حجم الطلبية المطلوب</>} required htmlFor="plannedQuantity">
+                <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>حجم الطلبية المطلوب</>} error={fieldError('quantity')} required htmlFor="plannedQuantity">
                   <NumberField
                     id="plannedQuantity"
                     value={plannedQuantity}
                     onChange={setPlannedQuantity}
                   />
                 </Field>
-                <ProductionQuantityUnit value={quantityUnitId} onChange={setQuantityUnitId} requiredSelection={!isEdit}/>
+                <ProductionQuantityUnit error={fieldError('quantityUnit')} value={quantityUnitId} onChange={setQuantityUnitId} requiredSelection={!isEdit}/>
 
-                <Field label="وزن / حجم القطعة الواحدة" required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
-                <ProductionQuantityUnit value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
+                <Field label="وزن / حجم القطعة الواحدة" error={fieldError('pieceSize')} required htmlFor="piece-size"><NumberField id="piece-size" value={pieceSize} onChange={setPieceSize}/></Field>
+                <ProductionQuantityUnit error={fieldError('pieceUnit')} value={pieceUnitId} onChange={setPieceUnitId} requiredSelection label="وحدة وزن / حجم القطعة"/>
                 </div>
                 <div className="production-piece-output" aria-live="polite" aria-busy={previewLoading}>
+                  {orderValidationShown&&previewError&&<p className="input-error" role="alert">{previewError}</p>}
                   <StatCard label="عدد القطع الناتج" value={previewLoading?'جارٍ الحساب…':preview?formatNumber(Math.floor(Number(preview.plannedQuantity)),0):'—'} icon={<Package size={24}/>} subtitle={preview?'قطعة — العدد المتوقع إنتاجه من هذه الطلبية':'يُحسب بعد تحديد حجم الطلبية ووزن / حجم القطعة'} />
                 </div>
                 <div className="production-order-warehouses">
                 <WarehouseSelect
                   label="مستودع استهلاك الخامات"
+                  error={fieldError('rawWarehouse')}
                   placeholder="اختر مستودع استهلاك الخامات"
                   value={consumptionWarehouseId}
                   onChange={setConsumptionWarehouseId}
@@ -710,6 +716,7 @@ export default function ProductionFormView({
                 />
                 <WarehouseSelect
                   label="مستودع المنتج النهائي"
+                  error={fieldError('outputWarehouse')}
                   placeholder="اختر مستودع استلام المنتج النهائي"
                   value={outputWarehouseId}
                   onChange={setOutputWarehouseId}
@@ -718,7 +725,7 @@ export default function ProductionFormView({
                 />
                 </div>
 
-                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} required htmlFor="plannedStartDate">
+                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} error={fieldError('startDate')} required htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
                     required
@@ -727,7 +734,7 @@ export default function ProductionFormView({
                     ariaLabel="تاريخ البدء المخطط"
                   />
                 </Field>
-                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} required htmlFor="plannedEndDate">
+                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} error={fieldError('endDate')||fieldError('dateRange')} required htmlFor="plannedEndDate">
                   <DateTimePicker
                     id="plannedEndDate"
                     required
