@@ -116,6 +116,7 @@ export interface ComputedPlan {
   totalCost: Dec;
   unit: string;
   /** أصناف التعبئة المستثناة من هذه الدفعة (أزالها المستخدم) */
+  selectedPackagingId?: string | null;
   excludedPackagingIds: string[];
   /** تفاصيل العبوات المستثناة — لعرضها وإعادة إرجاعها */
   excludedPackaging: RequirementLine[];
@@ -194,7 +195,8 @@ export async function computeProductionPlan(
     pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
-    excludedPackagingIds?: string[] | null;
+    selectedPackagingId?: string | null;
+  excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز عند البدء ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
@@ -363,10 +365,16 @@ export async function computeProductionPlan(
   }
 
   // التعبئة المرتبطة بالمنتج (مع استثناء ما حذفه المستخدم)
-  const packagingRows = await (tx as DbExecutor)
+  let packagingRows: {packagingItemId:string;quantity:string}[] = await (tx as DbExecutor)
     .select()
     .from(productPackaging)
     .where(eq(productPackaging.productId, product.id));
+
+  if(params.selectedPackagingId){
+    const [selectedPackage]=await (tx as DbExecutor).select().from(packagingItems).where(eq(packagingItems.id,params.selectedPackagingId));
+    if(!selectedPackage || !selectedPackage.isActive)throw new ProductionError('العبوة المختارة غير موجودة أو غير نشطة');
+    packagingRows=[{packagingItemId:selectedPackage.id,quantity:'1'}];
+  }
 
   if (packagingRows.length > 0) {
     const pkgIds = packagingRows.map((p) => p.packagingItemId);
@@ -479,6 +487,7 @@ export async function computeProductionPlan(
     packagingCost,
     totalCost: add(rawMaterialsCost, packagingCost),
     unit: unitSymbol,
+    selectedPackagingId:params.selectedPackagingId || null,
     excludedPackagingIds,
     excludedPackaging,
     reservedPackagingIds,
@@ -500,6 +509,7 @@ export async function buildBatchPlan(
 
   /* العبوات المستثناة والمحجوزة محفوظة مع الأمر — تُطبَّق في كل إعادة حساب للخطة */
   const snapshot = (batch.formulaSnapshot ?? null) as {
+    selectedPackagingId?: string | null;
     excludedPackagingIds?: unknown;
     reservedPackagingIds?: unknown;
     pieceSpec?: ComputedPlan['pieceSpec'];
@@ -517,6 +527,7 @@ export async function buildBatchPlan(
     pieceSize:snapshot?.pieceSpec?.size,
     pieceUnitId:snapshot?.pieceSpec?.unitId,
     formulaVersionId: batch.formulaVersionId,
+    selectedPackagingId:snapshot?.selectedPackagingId,
     excludedPackagingIds,
     reservedPackagingIds,
   });
@@ -534,7 +545,8 @@ export async function previewBatchPlan(
     pieceSize?: string | null;
     pieceUnitId?: string | null;
     formulaVersionId?: string | null;
-    excludedPackagingIds?: string[] | null;
+    selectedPackagingId?: string | null;
+  excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
@@ -557,6 +569,7 @@ export function serializePlan(plan: ComputedPlan) {
     scale: toFixed(plan.scale, 6),
     unit: plan.unit,
     /** العبوات المستثناة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
+    selectedPackagingId:plan.selectedPackagingId,
     excludedPackagingIds: plan.excludedPackagingIds,
     /** العبوات المحجوزة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
     reservedPackagingIds: plan.reservedPackagingIds,
@@ -609,6 +622,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
     packagingCost: toFixed(plan.packagingCost, 4),
     totalCost: toFixed(plan.totalCost, 4),
+    selectedPackagingId:plan.selectedPackagingId,
     excludedPackagingIds: plan.excludedPackagingIds,
     reservedPackagingIds: plan.reservedPackagingIds,
     /** العبوات المستبعدة — تظهر في الواجهة بخيار الإرجاع */
@@ -744,6 +758,7 @@ export interface CreateBatchParams {
   operatingCosts?: Partial<OperatingCosts>;
   formulaVersionId?: string | null;
   /** أصناف التعبئة المستثناة من هذه الدفعة — يحذفها المستخدم من الخطة */
+  selectedPackagingId?: string | null;
   excludedPackagingIds?: string[] | null;
   /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
   reservedPackagingIds?: string[] | null;
@@ -774,6 +789,7 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
     pieceSize:params.pieceSize,
     pieceUnitId:params.pieceUnitId,
     formulaVersionId: params.formulaVersionId ?? null,
+    selectedPackagingId:params.selectedPackagingId,
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
