@@ -728,8 +728,10 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   className,
   qualitySlot,
   sectionAccent,
+  readOnlyIdentity=false,
 }: {
   sectionAccent?: string;
+  readOnlyIdentity?:boolean;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -1096,11 +1098,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={weight}
+                  readOnly={readOnlyIdentity}
                   onChange={onWeight}
                   placeholder="0"
                   ariaLabel="وزن القطعة"
                 />
-                <UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />
+                {readOnlyIdentity?<span className="box-suffix">{weightUnit}</span>:<UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />}
               </LabBox>
             </LabField>
             </div>
@@ -1117,11 +1120,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={pieces}
+                  readOnly={readOnlyIdentity}
                   onChange={onPieces}
                   placeholder="0"
                   ariaLabel="العدد المطلوب"
                 />
-                <div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
+                {!readOnlyIdentity&&<div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
                   <Button
                     bare
                     type="button"
@@ -1142,7 +1146,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   >
                     يدوي
                   </Button>
-                </div>
+                </div>}
               </LabBox>
               {pcsInvalid && (
                 <div className="pp-facts-bar" role="status">
