@@ -173,3 +173,6 @@ playwright/.cache/
 
 # Local preview database binaries and runtime data
 /.cache/
+
+# Non-secret production deployment template
+!deploy/.env.example
