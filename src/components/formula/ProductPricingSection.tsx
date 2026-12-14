@@ -971,6 +971,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  ترجع للقيمة المحسوبة. */
   const [editingMargin, setEditingMargin] = useState(false);
   const [marginDraft, setMarginDraft] = useState('');
+  const [amountDraft,setAmountDraft]=useState('');
   const marginText = editingMargin
     ? marginDraft
     : T.sales > 0
@@ -1194,7 +1195,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
 
             <div className="pp-span3">
             <LabField label="هدف الربح" icon={marginMode === 'pct' ? <Percent size={14} /> : <Wallet size={14} />} tip="بيتحسب من سعر البيع — غيّر السعر أو اكتب النسبة والاتنين بيتحدثوا">
-              <LabBox className="is-center">
+              <LabBox className="is-center pp-target-profit-control">
                 {/* الرقم وعلامته مجموعة واحدة في نص المربع.
                     flex:1 عشان يتمدد وياخد عرض المربع، وبعدين يتوسّط جواه. */}
                 <div className="pp-center-value pps-auto-26" >
@@ -1205,11 +1206,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                       lang="en"
                       dir="ltr"
                       className="pps-num-input is-margin"
-                      value={marginMode === 'pct' ? marginText : targetProfit ? String(targetProfit) : ''}
+                      value={marginMode === 'pct' ? marginText : editingMargin?amountDraft:targetProfit ? String(targetProfit) : ''}
                       onFocus={() => {
                         // أثناء الكتابة: الخانة ملك المستخدم — يعدّل ويمسح بحرية
                         setEditingMargin(true);
                         setMarginDraft(T.sales > 0 ? String(round1(T.netPct)) : '');
+                        setAmountDraft(targetProfit?String(targetProfit):'');
                       }}
                       onBlur={() => {
                         // أول ما يسيب الخانة: يرجع للقيمة المحسوبة بالظبط
@@ -1223,6 +1225,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           if (!Number.isFinite(v) || v >= 100 || v <= -100) return;
                           onSellPrice(String(roundMoney(priceFromMargin(T.costPiece, v))));
                         } else {
+                          setAmountDraft(next);
                           const v = parseFloat(next);
                           onTargetProfit(Number.isFinite(v) ? v : 0);
                         }
