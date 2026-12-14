@@ -568,7 +568,13 @@ export default function ProductionFormView({
             }
             footer={
               <FormFooter align="start">
-                <HeaderActionButton
+                {activeTab !== 'pricing' && <HeaderActionButton
+                  label={activeTab==='order'?'التالي: الخامات والتغليف':'التالي: التسعير والربح'}
+                  icon={<ArrowRight size={20}/>}
+                  color={SC} colorLight={SC_LIGHT} index={0} type="button"
+                  onClick={()=>{setShortageOpen(false);setActiveTab(activeTab==='order'?'plan':'pricing');}}
+                />}
+                {activeTab === 'pricing' && <HeaderActionButton
                   label={saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إنشاء أمر التصنيع'}
                   icon={saving ? <span className="loading-spinner w-4 h-4" /> : <Save size={20} />}
                   color={SC}
@@ -576,7 +582,7 @@ export default function ProductionFormView({
                   index={0}
                   type="submit"
                   disabled={saving}
-                />
+                />}
                 <HeaderActionButton
                   label="إلغاء"
                   icon={<X size={20} />}
