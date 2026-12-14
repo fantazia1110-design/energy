@@ -19,7 +19,7 @@ import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Bu
 import Select from '@/design/primitives/field/Select';
 import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import NumberField from '@/design/primitives/field/NumberField';
-import { Checkbox, Textarea } from '@/design/primitives/Field';
+import { Textarea } from '@/design/primitives/Field';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { RMMoney } from '@/design/primitives/Text';
 import { RMStatusPill } from '@/design/primitives/Badge';
@@ -161,7 +161,8 @@ export default function ProductionFormView({
   const warehouseOptions = useWarehouseOptions(activeSection);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [packagingOptions,setPackagingOptions]=useState<{productId:string;loading:boolean;error:string;items:{packagingItemId:string;name:{ar:string;en?:string};code:string}[]}>({productId:'',loading:false,error:'',items:[]});
+  const [selectedPackagingId,setSelectedPackagingId]=useState('');
+  const [packagingOptions,setPackagingOptions]=useState<{loading:boolean;error:string;items:{id:string;name:{ar:string;en?:string};code:string}[]}>({loading:true,error:'',items:[]});
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
@@ -189,7 +190,7 @@ export default function ProductionFormView({
   const [excludedPackagingIds, setExcludedPackagingIds] = useState<string[]>([]);
   /** عبوات محجوزة لهذه الدفعة فقط (تُحجز ولا تُستهلك) */
   const [reservedPackagingIds, setReservedPackagingIds] = useState<string[]>([]);
-  const currentPreviewKey=JSON.stringify([productId,plannedQuantity,quantityUnitId,pieceSize,pieceUnitId,formulaVersionId,activeSection,excludedPackagingIds,reservedPackagingIds]);
+  const currentPreviewKey=JSON.stringify([productId,plannedQuantity,quantityUnitId,pieceSize,pieceUnitId,formulaVersionId,activeSection,selectedPackagingId,excludedPackagingIds,reservedPackagingIds]);
   const preview=previewKey===currentPreviewKey ? previewResult : null;
   /** رموز الوحدات (id → رمز) لحساب وزن القطعة */
   const [unitSymbols, setUnitSymbols] = useState<Record<string, string>>({});
@@ -254,7 +255,8 @@ export default function ProductionFormView({
             setConsumptionWarehouseId(String(b.consumptionWarehouseId || ''));
             setOutputWarehouseId(String(b.outputWarehouseId || ''));
             /* العبوات المحذوفة محفوظة في لقطة الخطة */
-            const snap = b.formulaSnapshot as { excludedPackagingIds?: unknown } | null;
+            const snap = b.formulaSnapshot as { selectedPackagingId?:string; excludedPackagingIds?: unknown } | null;
+            setSelectedPackagingId(snap?.selectedPackagingId||'');
             setExcludedPackagingIds(
               Array.isArray(snap?.excludedPackagingIds)
                 ? (snap.excludedPackagingIds as unknown[]).map((v) => String(v)).filter(Boolean)
@@ -319,17 +321,23 @@ export default function ProductionFormView({
   }, [productId, products]);
 
   useEffect(()=>{
-    if(!productId)return;
     const controller=new AbortController();
-    const timer=window.setTimeout(()=>{
-      setPackagingOptions({productId,loading:true,error:'',items:[]});
-      fetch(`/api/products/${encodeURIComponent(productId)}/packaging`,{signal:controller.signal,cache:'no-store'})
-        .then(async response=>{const json=await response.json();if(!response.ok||!json.success)throw new Error('تعذر تحميل عبوات المنتج');return json.data;})
-        .then(items=>{if(!controller.signal.aborted)setPackagingOptions({productId,loading:false,error:'',items});})
-        .catch(error=>{if(!controller.signal.aborted)setPackagingOptions({productId,loading:false,error:error instanceof Error?error.message:'تعذر تحميل العبوات',items:[]});});
-    },0);
-    return ()=>{window.clearTimeout(timer);controller.abort();};
-  },[productId]);
+    const load=async()=>{
+      try{
+        const items:{id:string;name:{ar:string;en?:string};code:string}[]=[];
+        for(let page=1; ;page++){
+          const response=await fetch(`/api/packaging?limit=500&page=${page}`,{signal:controller.signal,cache:'no-store'});
+          const json=await response.json();
+          if(!response.ok||!json.success)throw new Error('تعذر تحميل قائمة العبوات');
+          items.push(...json.data);
+          if(page>=(json.pagination?.totalPages||1))break;
+        }
+        if(!controller.signal.aborted)setPackagingOptions({loading:false,error:'',items});
+      }catch(error){if(!controller.signal.aborted)setPackagingOptions({loading:false,error:error instanceof Error?error.message:'تعذر تحميل العبوات',items:[]});}
+    };
+    void load();
+    return ()=>controller.abort();
+  },[]);
 
   // معاينة فورية لخطة الإنتاج (BOM + التوفر + التكلفة) عند اختيار المنتج/تغيير الكمية.
   // نؤجل الطلب قليلاً (debounce) ونحدّث الحالة داخل ردود النداء فقط لتفادي setState المتزامن.
@@ -345,7 +353,7 @@ export default function ProductionFormView({
         return;
       }
       setPreviewLoading(true);
-      fetchProductionPreview({productId,plannedQuantity,quantityUnitId,pieceSize:pieceSize||undefined,pieceUnitId:pieceUnitId||undefined,formulaVersionId,section:activeSection,excludedPackagingIds,reservedPackagingIds},controller.signal)
+      fetchProductionPreview({productId,plannedQuantity,quantityUnitId,pieceSize:pieceSize||undefined,pieceUnitId:pieceUnitId||undefined,formulaVersionId,section:activeSection,selectedPackagingId:selectedPackagingId||undefined,excludedPackagingIds,reservedPackagingIds},controller.signal)
         .then((json) => {
           if (cancelled) return;
           if (json?.success) {
@@ -371,7 +379,7 @@ export default function ProductionFormView({
       controller.abort();
       window.clearTimeout(handle);
     };
-  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey,previewRetry]);
+  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, selectedPackagingId, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey,previewRetry]);
 
   /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
   type PackState = 'used' | 'reserved' | 'excluded';
@@ -471,6 +479,7 @@ export default function ProductionFormView({
       toast.warning('بيانات ناقصة', 'الكمية المخططة يجب أن تكون أكبر من صفر');
       return;
     }
+    if(!isEdit&&!selectedPackagingId){toast.warning('بيانات ناقصة','اختر العبوة من القائمة أسفل المنتج');setActiveTab('order');return;}
     if(!qtyOk) {toast.warning('بيانات ناقصة','حدد حجم الطلبية ووحدتها ووزن/حجم القطعة ووحدتها');setActiveTab('order');return;}
     if(previewLoading || !preview) {toast.warning('راجع الخطة','انتظر حساب الاحتياجات قبل الحفظ');return;}
     if(preview.shortages.length>0) {toast.warning('لا يمكن بدء التصنيع','راجع النواقص في تبويب الخامات والتعبئة والتغليف');return;}
@@ -488,6 +497,7 @@ export default function ProductionFormView({
           pieceUnitId:pieceUnitId || undefined,
           operatingCosts,
           formulaVersionId: formulaVersionId || undefined,
+          selectedPackagingId:selectedPackagingId||undefined,
           excludedPackagingIds,
           reservedPackagingIds,
           plannedStartDate: plannedStartDate || undefined,
@@ -623,16 +633,10 @@ export default function ProductionFormView({
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
                 </Field>
-                {productId&&<section className="production-order-packaging" aria-label="اختيار العبوات">
-                  <strong><Package size={18}/> اختيار العبوات</strong>
-                  <p>حدّد العبوات التي ستستخدمها لهذه الطلبية.</p>
-                  {packagingOptions.productId!==productId||packagingOptions.loading?<p role="status">جارٍ تحميل العبوات…</p>:packagingOptions.error?<p role="alert">{packagingOptions.error}</p>:packagingOptions.items.length===0?<p>لا توجد عبوات مرتبطة بهذا المنتج.</p>:<div className="production-order-packaging-options">
-                    {packagingOptions.items.map(item=><div key={item.packagingItemId} className="production-order-packaging-option">
-                      <Checkbox label={getLocalizedName(item.name)} checked={packState(item.packagingItemId)!=='excluded'} onChange={checked=>setPackagingState(item.packagingItemId,checked?'used':'excluded')}/>
-                      <span dir="ltr">{item.code}</span>
-                    </div>)}
-                  </div>}
-                </section>}
+                <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
+                  <Select id="selectedPackagingId" value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
+                  {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
+                </Field>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 {productId && formulaVersions.length > 0 && (
                   <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId">
@@ -814,7 +818,7 @@ export default function ProductionFormView({
 
                   <div className="production-packaging-review">
                     <strong>اختيار عبوات الطلبية</strong>
-                    <p>حدّد العبوات التي ستستخدمها من عمود «اختيار». العبوة المستبعدة لا تدخل في احتياجات الطلبية وتكلفتها.</p>
+                    <p>العبوة المختارة من بيانات الأمر هي المستخدمة في حساب الاحتياجات والتكلفة، بواقع عبوة لكل قطعة منتج.</p>
                     <p>المختارة: {formatNumber(activePackaging.length,0)} · المستبعدة: {formatNumber(allPackaging.length-activePackaging.length,0)}</p>
                   </div>
                   {allPackaging.length > 0 && (
@@ -824,14 +828,13 @@ export default function ProductionFormView({
                       icon={<Package size={15} />}
                       note={
                         packShortageCount > 0
-                          ? `${packShortageCount} عبوة ناقصة · اختر العبوات المطلوبة من عمود الاختيار`
-                          : 'اختر العبوات المطلوبة؛ إلغاء الاختيار يستبعد العبوة من الطلبية'
+                          ? `${packShortageCount} عبوة ناقصة`
+                          : 'العبوة المختارة في بيانات الأمر'
                       }
                     >
                       <ProdTable minWidth={880} label="بيان العبوات">
                         <THead>
                           <TR>
-                            <TH>اختيار</TH>
                             <TH className="rm-col-text">العبوة</TH>
                             <TH>المطلوب</TH>
                             <TH>المتاح</TH>
@@ -862,7 +865,6 @@ export default function ProductionFormView({
                                 key={`pkg-${line.id}`}
                                 
                                className="pfv-auto-2" style={{ ['--pfv-dyn-2' as string]: state === 'excluded' ? 0.72 : 1 }}>
-                                <TD><Checkbox bare checked={state!=='excluded'} ariaLabel={`استخدام ${line.name}`} onChange={checked=>setPackagingState(line.id,checked?'used':'excluded')}/></TD>
                                 <TD className="rm-col-text">
                                   <ProdItem
                                     name={line.name}
@@ -890,10 +892,7 @@ export default function ProductionFormView({
                                   <ProdCoverage required={required} available={available} />
                                 </TD>
                                 <TD>
-                                  <PackStateControl
-                                    value={state}
-                                    onChange={(next) => setPackagingState(line.id, next)}
-                                  />
+                                  {selectedPackagingId ? <span>{line.sufficient===false?'ناقص':'متوفر'}</span> : <PackStateControl value={state} onChange={next=>setPackagingState(line.id,next)}/>}
                                 </TD>
                               </TR>
                             );
