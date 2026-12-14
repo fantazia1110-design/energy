@@ -9,6 +9,15 @@ import path from 'path';
 
 const SRC = 'src';
 const SYSTEM = path.join('src', 'design', 'system');
+/**
+ * نظام الستايل الجديد: التوكنات تُعرَّف داخل طبقات `src/app/styles/` المولَّدة من
+ * `scripts/css-system.manifest.json` (الطبقة 01 = palette + scale + tokens + spacing…).
+ * الحارس بيقرأ المانيفست نفسه بدل مسارات ثابتة، فأي طبقة جديدة تدخل تلقائيًا.
+ */
+const CSS_SYSTEM_MANIFEST = JSON.parse(fs.readFileSync(path.join('scripts', 'css-system.manifest.json'), 'utf8'));
+const CSS_LAYERS = CSS_SYSTEM_MANIFEST.layers.map((layer) => path.join(CSS_SYSTEM_MANIFEST.outDir, layer.file));
+/** ملفات تعريف التوكنات (الطبقة الأولى: ألوان + مقاييس + مسافات). */
+const TOKEN_FILES = CSS_LAYERS.slice(0, 1);
 const QUERY_LINE = /^\s*@(media|supports|container|custom-media|import)/;
 
 const RULES = [
@@ -98,20 +107,26 @@ else {
   const lib = fs.readFileSync(LIB, 'utf8');
   for (const [name, re] of REQUIRED) if (!re.test(lib)) structural.push(`مكوّن ناقص في المكتبة: ${name}`);
 }
-for (const f of ['tokens.css', 'palette.css', 'scale.css']) {
-  if (!fs.existsSync(path.join(SYSTEM, f))) structural.push(`ملف نظام ناقص: src/design/system/${f}`);
+for (const layer of CSS_LAYERS) {
+  if (!fs.existsSync(layer)) structural.push(`طبقة ستايل ناقصة: ${layer}`);
 }
 const layout = fs.readFileSync(path.join('src', 'app', 'layout.tsx'), 'utf8');
-if (!layout.includes('design/system/tokens.css')) structural.push('layout.tsx مش بيحمّل tokens.css');
-if (!layout.includes('design/system/scale.css')) structural.push('layout.tsx مش بيحمّل scale.css');
-if (!layout.includes('design/system/palette.css')) structural.push('layout.tsx مش بيحمّل palette.css');
+const layoutCss = [...layout.matchAll(/import\s+'([^']+\.css)'/g)].map((m) => m[1]);
+const expectedLayers = CSS_SYSTEM_MANIFEST.layers.map((layer) => layer.file);
+const importedLayers = layoutCss.filter((p) => p.includes('styles/')).map((p) => p.split('/').pop());
+if (JSON.stringify(expectedLayers) !== JSON.stringify(importedLayers)) {
+  structural.push(`layout.tsx مش بيحمّل طبقات نظام الستايل بترتيبها (${expectedLayers.length} طبقة)`);
+}
+if (layoutCss.length !== importedLayers.length) {
+  structural.push(`layout.tsx فيه استيراد CSS خارج نظام الطبقات: ${layoutCss.filter((p) => !p.includes('styles/')).join(', ')}`);
+}
+if (!importedLayers.length) structural.push('layout.tsx مش بيحمّل أي طبقة من src/app/styles');
 
 // ——— كل توكن مستخدم لازم يكون معرّف (تمنع متغير ناقص يكسر التخطيط) ———
 const defined = new Set();
-for (const f of ['palette.css', 'scale.css', 'tokens.css']) {
-  const p = path.join(SYSTEM, f);
-  if (!fs.existsSync(p)) continue;
-  for (const m of fs.readFileSync(p, 'utf8').matchAll(/(--[a-z0-9-]+)\s*:/g)) defined.add(m[1]);
+for (const f of TOKEN_FILES) {
+  if (!fs.existsSync(f)) continue;
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/(--[a-z0-9-]+)\s*:/g)) defined.add(m[1]);
 }
 const missing = new Set();
 for (const file of files) {
@@ -130,7 +145,7 @@ if (violations.length) {
     for (const v of list.slice(0, 8)) console.error(`    ${v.file}:${v.line}  ${v.text}`);
     if (list.length > 8) console.error(`    … و${list.length - 8} غيرهم`);
   }
-  console.error('\nالحل: خد القيمة من src/design/system (tokens.css / palette.css / scale.css) أو من مكتبة المكوّنات، مش تكتبها في الشاشة.');
+  console.error('\nالحل: خد القيمة من أول طبقة في src/app/styles (التوكنات) أو من مكتبة المكوّنات، مش تكتبها في الشاشة.');
 }
 if (structural.length) {
   console.error(`\n✖ design-guard: ${structural.length} مشكلة في بناء النظام`);

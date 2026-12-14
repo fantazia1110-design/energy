@@ -11,8 +11,14 @@
 import fs from 'fs';
 import path from 'path';
 
-const PALETTE = path.join('src', 'design', 'system', 'palette.css');
-const SEMANTIC = [path.join('src', 'design', 'tokens.css'), path.join('src', 'design', 'system', 'tokens.css')];
+/* المصدر الحقيقي بعد توحيد الطبقات (B56/B57): توكنات --p-* في طبقة التوكنات،
+   والطبقة الدلالية هي أي تعريف --ds/--sys/--ui بيساوي var(--p-*) في نفس الطبقات.
+   (الملفات القديمة palette.css/tokens.css اتدمجت في src/design/styles). */
+const PALETTE = path.join('src', 'design', 'styles', '01-tokens.css');
+const SEMANTIC_DIRS = [path.join('src', 'design', 'styles'), path.join('src', 'design', 'screens')];
+const SEMANTIC = SEMANTIC_DIRS.flatMap((d) =>
+  fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.css')).map((f) => path.join(d, f)) : [],
+);
 const OUT = path.join('src', 'design', 'system', 'palette-usage.ts');
 const HEADER = '/* مولّد آليًا من palette.css وtokens.css — لا تُعدّل يدويًا. شغّل: node scripts/gen-palette-usage.mjs */';
 

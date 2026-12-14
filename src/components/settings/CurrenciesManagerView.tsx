@@ -125,7 +125,7 @@ function Chips({
             key={o.value}
             type="button"
             onClick={() => onChange(o.value)}
-            className={`bravo-cm-cat-btn flex items-center gap-2 px-5 py-2.5 dsr-control font-bold border-2 transition-all duration-200 cursor-pointer${
+            className={`bravo-cm-cat-btn flex items-center gap-2 px-5 py-2.5 dsr-control font-bold border-2 transition-all duration-[var(--ds-t-0p2)] cursor-pointer${
               active ? ' bravo-cm-cat-btn--active' : ''
             }`}
           >
@@ -543,7 +543,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       {currencies.length > 1 && <FeaturedCurrenciesCard currencies={currencies} baseCode={programCode || 'EGP'} onSelectCode={setProgramCode} onReorder={(next) => { saveCurrencies(next); setCurrencies(refresh()); void syncCurrenciesToDb(next); }} />}
 
             <StatRow>
-        <StatCard label="إجمالي العملات" value={stats.total} icon={<Coins size={20} />} color={SC.main} colorLight={SC.bright} index={0} />
+        <StatCard label="إجمالي العملات" value={stats.total} icon={<Coins size={20} />} index={0} />
         <StatCard
           label="أعلى سعر صرف"
           value={stats.top ? (
@@ -554,8 +554,8 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
           ) : '—'}
           subtitle={stats.top ? formatFactor(displayedRate(stats.top, currencies)) : undefined}
           icon={<TrendingUp size={20} />}
-          color={SC.main}
-          colorLight={SC.bright}
+         
+         
           index={1}
         />
         <StatCard
@@ -568,11 +568,11 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
           ) : '—'}
           subtitle={stats.lowest ? formatFactor(displayedRate(stats.lowest, currencies)) : undefined}
           icon={<TrendingDown size={20} />}
-          color={SC.main}
-          colorLight={SC.bright}
+         
+         
           index={2}
         />
-        <StatCard label="عملة البرنامج" value={<span  className="cmr-auto-6"><CountryFlag code={programCode} size={22} /><span dir="ltr" lang="en">{programCode}</span></span>} icon={<Star size={20} />} color={SC.main} colorLight={SC.bright} index={3} />
+        <StatCard label="عملة البرنامج" value={<span  className="cmr-auto-6"><CountryFlag code={programCode} size={22} /><span dir="ltr" lang="en">{programCode}</span></span>} icon={<Star size={20} />} index={3} />
       </StatRow>
 
 
@@ -676,7 +676,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
                     <TR
                       key={c.id}
                       data-currency-row={c.id}
-                      className={`bravo-cm-row cmr-currency-row transition-colors duration-150${
+                      className={`bravo-cm-row cmr-currency-row transition-colors duration-[var(--ds-t-0p15)]${
                         dragId ? ' bravo-cm-row--dragging' : ''
                       }${dragId === c.id ? ' is-dragging' : ''}${
                         overId === c.id && dragId && overId !== dragId ? ' is-drop-target' : ''
@@ -692,7 +692,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
                             title="اسحب لإعادة الترتيب"
                             ariaLabel="اسحب لإعادة الترتيب"
                             onPointerDown={(e) => startDrag(e, c.id)}
-                            className={`cmr-drag-handle w-9 h-9 dsr-chip border-2 flex items-center justify-center transition-all duration-150 ${
+                            className={`cmr-drag-handle w-9 h-9 dsr-chip border-2 flex items-center justify-center transition-all duration-[var(--ds-t-0p15)] ${
                               dragId === c.id ? 'is-dragging cursor-grabbing' : 'cursor-grab'
                             }`}
                           >

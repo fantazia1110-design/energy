@@ -84,6 +84,10 @@ export interface PricingSnapshot {
   netPct: number;
   /** العائد على التكلفة % */
   roe: number;
+  /** هل أرقام التسعير صالحة؟ `false` = عدد القطع غير متاح (وحدة مجهولة) —
+   *  فتُعرض الأرقام المعتمدة على القطع «—» ولا تُقرأ كقيمة مالية حقيقية.
+   *  لقطات قديمة/مستوردة بلا الحقل = `true`. */
+  metricsAvailable: boolean;
 }
 
 /** لقطة قديمة من غير أرقام التسعير — بنملاها بصفر */
@@ -141,6 +145,8 @@ export function normalizeSnapshot(raw: unknown): PricingSnapshot {
     netProfit: Number(s.netProfit) || 0,
     netPct: Number(s.netPct) || 0,
     roe: Number(s.roe) || 0,
+    /* غياب الحقل = لقطة قديمة/مستوردة قبل إضافة العلم ⇒ أرقامها كانت محسوبة فعليًا */
+    metricsAvailable: s.metricsAvailable !== false,
   };
 }
 
@@ -537,11 +543,15 @@ const TABLE_HEAD = [
   'الهالك %', 'عدد المواد', 'بنود تشغيل', 'اسم النسخة',
 ];
 
+/** خلية رقمية: قيمتها إن كانت أرقام التسعير صالحة، وإلا «—» بدل صفر مضلل */
+const metricCell = (s: PricingSnapshot, v: number): string | number => (s.metricsAvailable ? v : '—');
+
 function rowOf(s: PricingSnapshot, label: string, at: string): (string | number)[] {
   return [
     s.formulaName, s.formulaCode, s.formulaCategory, s.formulaStatus, at,
     s.batchSize, s.batchUnit, s.productWeight, s.productWeightUnit, s.productPcs, s.sellPrice,
-    s.costPiece, s.totalCost, s.netProfit, s.netPct, s.roe, s.wastagePercent,
+    metricCell(s, s.costPiece), s.totalCost, metricCell(s, s.netProfit),
+    metricCell(s, s.netPct), metricCell(s, s.roe), s.wastagePercent,
     (s.ingredients || []).length, (s.operatingRows || []).length, label,
   ];
 }
@@ -657,6 +667,8 @@ export function importTableRows(rows: (string | number)[][], head: (string | num
       netProfit: numFromCell(cell(r, idx.profit)),
       netPct: numFromCell(cell(r, idx.netPct)),
       roe: numFromCell(cell(r, idx.roe)),
+      /* عمود التكلفة/القطعة «—» في الملف = أرقام قطع غير متاحة وقت التصدير */
+      metricsAvailable: String(cell(r, idx.costPiece) ?? '').trim() !== '—',
       wastagePercent: numFromCell(cell(r, idx.waste)),
       ingredients: [],
       operatingRows: [],
@@ -731,11 +743,12 @@ export function diffSnapshots(a: PricingSnapshot, b: PricingSnapshot): SnapshotD
   push('وزن القطعة', `${a.productWeight} ${a.productWeightUnit}`, `${b.productWeight} ${b.productWeightUnit}`);
   push('القطع', String(a.productPcs || '—'), String(b.productPcs || '—'));
   push('سعر البيع', String(a.sellPrice || '—'), String(b.sellPrice || '—'));
-  push('تكلفة القطعة', numText(a.costPiece), numText(b.costPiece));
+  const m = (s: PricingSnapshot, v: number) => (s.metricsAvailable ? numText(v) : '—');
+  push('تكلفة القطعة', m(a, a.costPiece), m(b, b.costPiece));
   push('إجمالي التكلفة', numText(a.totalCost), numText(b.totalCost));
-  push('صافي الربح', numText(a.netProfit), numText(b.netProfit));
-  push('من المبيعات', `${numText(a.netPct)}%`, `${numText(b.netPct)}%`);
-  push('من التكلفة', `${numText(a.roe)}%`, `${numText(b.roe)}%`);
+  push('صافي الربح', m(a, a.netProfit), m(b, b.netProfit));
+  push('من المبيعات', a.metricsAvailable ? `${numText(a.netPct)}%` : '—', b.metricsAvailable ? `${numText(b.netPct)}%` : '—');
+  push('من التكلفة', a.metricsAvailable ? `${numText(a.roe)}%` : '—', b.metricsAvailable ? `${numText(b.roe)}%` : '—');
   push('الهالك', `${numText(a.wastagePercent)}%`, `${numText(b.wastagePercent)}%`);
   push('عدد المواد', String((a.ingredients || []).length), String((b.ingredients || []).length));
   push('بنود تشغيل', String((a.operatingRows || []).length), String((b.operatingRows || []).length));

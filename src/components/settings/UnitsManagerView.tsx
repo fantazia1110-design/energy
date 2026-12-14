@@ -132,7 +132,7 @@ function Chips({
             key={o.value}
             type="button"
             onClick={() => onChange(o.value)}
-            className={`bravo-um-cat-btn flex items-center gap-2 px-5 py-2.5 dsr-control font-bold border-2 transition-all duration-200 cursor-pointer${ 
+            className={`bravo-um-cat-btn flex items-center gap-2 px-5 py-2.5 dsr-control font-bold border-2 transition-all duration-[var(--ds-t-0p2)] cursor-pointer${ 
               active ? ' bravo-um-cat-btn--active' : ''
             }`}
             dataAttrs={{ 'data-um-active': active ? 'true' : undefined }}
@@ -484,10 +484,10 @@ export default function UnitsManagerView() {
     <div className="um-root">
       {/* بطاقات إحصائيات سريعة — مطابقة لشكل باقي الإحصائيات في البرنامج */}
       <StatRow>
-        <StatCard label="إجمالي الوحدات" value={stats.total} icon={<Ruler size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={0} />
-        <StatCard label="وحدات الوزن" value={stats.weight} icon={<Weight size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={1} />
-        <StatCard label="وحدات الحجم" value={stats.volume} icon={<Droplets size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={2} />
-        <StatCard label="وحدات العدد" value={stats.count} icon={<Hash size={20} />} color="var(--um-blue-600)" colorLight="var(--um-main)" index={3} />
+        <StatCard label="إجمالي الوحدات" value={stats.total} icon={<Ruler size={20} />} index={0} />
+        <StatCard label="وحدات الوزن" value={stats.weight} icon={<Weight size={20} />} index={1} />
+        <StatCard label="وحدات الحجم" value={stats.volume} icon={<Droplets size={20} />} index={2} />
+        <StatCard label="وحدات العدد" value={stats.count} icon={<Hash size={20} />} index={3} />
       </StatRow>
 
       <CardShell>
@@ -565,7 +565,7 @@ export default function UnitsManagerView() {
                         key={u.id}
                         data-unit-row={u.id}
                         data-um-drag-active={dragId ? 'true' : undefined}
-                        className={`bravo-um-row um-row ${meta.cls} transition-colors duration-150${ 
+                        className={`bravo-um-row um-row ${meta.cls} transition-colors duration-[var(--ds-t-0p15)]${ 
                           dragId === u.id ? ' is-dragging' : ''
                         }${ overId === u.id && dragId && overId !== dragId ? ' is-drop-target' : ''}${ 
                           overId === u.id && dragId && overId === dragId ? ' is-drop-self' : ''
@@ -579,7 +579,7 @@ export default function UnitsManagerView() {
                               title="اسحب لإعادة الترتيب"
                               ariaLabel="اسحب لإعادة الترتيب"
                               onPointerDown={(e) => startDrag(e, u.id)}
-                              className={`um-drag-handle w-9 h-9 dsr-chip border-2 flex items-center justify-center transition-all duration-150 ${
+                              className={`um-drag-handle w-9 h-9 dsr-chip border-2 flex items-center justify-center transition-all duration-[var(--ds-t-0p15)] ${
                                 dragId === u.id ? 'is-dragging cursor-grabbing' : 'cursor-grab'
                               }`}
                             >

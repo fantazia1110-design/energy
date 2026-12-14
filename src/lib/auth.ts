@@ -86,9 +86,24 @@ export function serializeClearCookie(): string {
   return `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`;
 }
 
+/**
+ * استخراج التوكن بترتيب المصدر المعتمد: x-bravo-session ثم Authorization: Bearer
+ * ثم كوكي bravo_session. الأولوية للهيدر لأن التطبيقات والوكلاء ما يضمنوش الكوكي.
+ */
+export function sessionTokenFromHeaders(headers: Headers): string | null {
+  const direct = headers.get('x-bravo-session')?.trim();
+  if (direct) return direct;
+  const authorization = headers.get('authorization')?.trim();
+  if (authorization) {
+    const match = /^Bearer\s+(.+)$/i.exec(authorization);
+    const token = match?.[1]?.trim();
+    if (token) return token;
+  }
+  return null;
+}
+
 export async function getSessionFromRequest(headers: Headers): Promise<SessionRecord | null> {
-  const cookies = parseCookies(headers.get('cookie'));
-  const raw = cookies[SESSION_COOKIE_NAME];
+  const raw = sessionTokenFromHeaders(headers) ?? parseCookies(headers.get('cookie'))[SESSION_COOKIE_NAME];
   if (!raw) return null;
   return verifySession(raw);
 }

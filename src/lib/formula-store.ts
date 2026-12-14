@@ -1,4 +1,6 @@
-import { FST_COLORS } from '@/design/fst-palette';
+import { FST_COLORS } from '@/design/palette/screens/formulas';
+import { lineAmount } from '@/domain/costing/amounts';
+import { roundMoney } from '@/domain/costing/rounding';
 // مخزن تركيبات محلي يعمل في المتصفح (localStorage) حتى يعمل كل شيء بدون قاعدة بيانات.
 // يحفظ التركيبات مع مكوناتها (بالكميات والنسب والوحدات) وطريقة العمل والتحذيرات والنصائح.
 
@@ -132,8 +134,9 @@ function withRestoredSeed(list: Formula[]): Formula[] {
 let seq = 1000;
 const uid = (prefix: string) => `${prefix}-${++seq}-${Math.floor(Math.random() * 1e6).toString(36)}`;
 
+/** تكلفة سطر بذرة — نفس سياسة المال (منزلتان) عبر مصدر التكلفة المركزي. */
 function costOf(qty: number, price: number) {
-  return Math.round(qty * price * 100) / 100;
+  return roundMoney(lineAmount(qty, price));
 }
 
 // بيانات أولية (تجريبية) تُدرج عند أول تشغيل
@@ -592,6 +595,7 @@ function detailsToFormula(detail: Record<string, unknown>, sectionId?: string): 
     category: localizedName((detail.categoryName as unknown) ?? detail.categoryId) || '',
     categoryColor: '',
     emoji: String(detail.emoji ?? '🧪'),
+    image: typeof detail.image === 'string' ? detail.image : Array.isArray(detail.images) && typeof detail.images[0] === 'string' ? detail.images[0] : undefined,
     description: localizedName(detail.description) || '',
     baseBatchSize: String(detail.baseBatchSize ?? '1'),
     batchUnit: String(detail.batchUnitSymbol ?? detail.unitSymbol ?? ''),

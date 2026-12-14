@@ -150,15 +150,15 @@ export default function FeaturedCurrenciesCard({
   return (
     <div className="mb-5 cursor-text select-text fcc-auto-1">
       {/* بطاقة العملة المميزة — بنفس تصميم بطاقة التركيبات (FRM-002) */}
-      <div className="group relative dsr-control overflow-hidden flex flex-col transition-all duration-300 fcc-card-hover-shadow fcc-auto-2"
+      <div className="group relative dsr-control overflow-hidden flex flex-col transition-all duration-[var(--ds-t-0p3)] fcc-card-hover-shadow fcc-auto-2"
 
  style={{ ['--fcc-dyn-3' as string]: `linear-gradient(135deg, ${FLAG_COLORS[code]?.main || SC.main}, ${FLAG_COLORS[code]?.deep || SC.deep})` }}>
         <div className="fcc-auto-3" />
         <div className="fcc-auto-4" />
 
-        <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)] hover:brightness-110 transition-all duration-200 [*]:cursor-text [*]:transition-all [*]:duration-200 [*]:hover:brightness-[1.08] fcc-auto-1">
+        <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)] hover:brightness-110 transition-all duration-[var(--ds-t-0p2)] [*]:cursor-text [*]:transition-all [*]:duration-[var(--ds-t-0p2)] [*]:hover:brightness-[1.08] fcc-auto-1">
           {/* العلم الكبير */}
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             <div className="flex items-center justify-center fcc-auto-5">
               <CountryFlag code={code} size={92} rounded={false} title={code} />
             </div>
@@ -197,7 +197,7 @@ export default function FeaturedCurrenciesCard({
 
             {/* الاسم */}
             <h1
- className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] fcc-title-hover-shadow fcc-auto-10">
+ className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] fcc-title-hover-shadow fcc-auto-10">
               {featured.name?.ar || code}
             </h1>
             {featured.name?.en ? (
@@ -207,7 +207,7 @@ export default function FeaturedCurrenciesCard({
             ) : null}
 
             {/* الوصف: سعر العملة + سعرها أمام الدولار */}
-            <p className="text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow space-y-1 transition-all duration-300 hover:brightness-125 group [&>span]:transition-all [&>span]:duration-200 [&>span:hover]:brightness-110">
+            <p className="text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow space-y-1 transition-all duration-[var(--ds-t-0p3)] hover:brightness-125 group [&>span]:transition-all [&>span]:duration-[var(--ds-t-0p2)] [&>span:hover]:brightness-110">
               <span className="block">
                 1&nbsp;
                 <span lang="en" dir="ltr" className="font-black">{code}</span>

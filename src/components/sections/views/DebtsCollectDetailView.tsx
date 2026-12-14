@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatDate, formatDigits } from '@/lib/utils';
 import { DetailPageTemplate } from '@/components/templates/PageArchetypes';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import Modal from '@/design/primitives/overlay/Modal';
@@ -38,7 +38,7 @@ import Link from 'next/link';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
-import { DCV_COLORS } from '@/design/dcv-palette';
+import { DCV_COLORS } from '@/design/palette/screens/debts';
 import { CardShell } from '@/design/primitives/Card';
 
 interface CustomerDebt {
@@ -286,10 +286,10 @@ export default function DebtsCollectDetailView({ sectionId, debtId }: { sectionI
           <>
             {/* ملخص العميل */}
             <StatRow>
-              <StatCard label="إجمالي المديونية" value={<MoneyAmount plain value={debt.totalDebt} />} icon={<CreditCard size={20} />} color={DCV_COLORS.red600} colorLight={DCV_COLORS.red500} />
-              <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={debt.remainingDebt} />} icon={<DollarSign size={20} />} color={DCV_COLORS.amber500} colorLight={DCV_COLORS.amber500} />
-              <StatCard label="المسدد" value={<MoneyAmount plain value={debt.paidAmount} />} icon={<CheckCircle size={20} />} color={DCV_COLORS.green600} colorLight={DCV_COLORS.green600} />
-              <StatCard label="الفواتير" value={<Stable>{formatNumber(debt.invoicesCount, 0)}</Stable>} icon={<FileText size={20} />} color={DCV_COLORS.sky600} colorLight={DCV_COLORS.sky600} />
+              <StatCard label="إجمالي المديونية" value={<MoneyAmount plain value={debt.totalDebt} />} icon={<CreditCard size={20} />} />
+              <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={debt.remainingDebt} />} icon={<DollarSign size={20} />} />
+              <StatCard label="المسدد" value={<MoneyAmount plain value={debt.paidAmount} />} icon={<CheckCircle size={20} />} />
+              <StatCard label="الفواتير" value={<Stable>{formatNumber(debt.invoicesCount, 0)}</Stable>} icon={<FileText size={20} />} />
             </StatRow>
 
             {/* بيانات العميل */}

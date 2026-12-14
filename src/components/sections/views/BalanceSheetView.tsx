@@ -6,11 +6,12 @@ import { RefreshCw, Landmark } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Data { asOf: string; assets: string; liabilities: string; equity: string; profit: string; totalRight: string; balanced: boolean }
 const day = (v: string) => (v ? new Date(v).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: 'long', year: 'numeric' }) : '—');
@@ -19,10 +20,11 @@ const money = (v: string | number) => formatMoney(v as string | number);
 export default function BalanceSheetView() {
   const [data, setData] = useState<Data | null>(null);
   const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
-  const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = asOf;
+  const loading = loadedKey !== requestKey;
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/balance-sheet?asOf=${asOf}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -30,19 +32,25 @@ export default function BalanceSheetView() {
     } catch {
       setData(null);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asOf]);
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Landmark />}
-        title="الميزانية العمومية"
+    <PageRenderer
+        page="balance-sheet"
         subtitle={`حتى ${day(asOf)}`}
         actions={
           <>
@@ -63,18 +71,18 @@ export default function BalanceSheetView() {
             ] : []}
           />
           <DateField value={asOf} onChange={setAsOf} label="bs-asof" />
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الميزانية</div>
+        <ErrorState variant="panel" title="تعذر تحميل الميزانية" />
       ) : (
         <>
           <div className="mb-3">
@@ -110,6 +118,6 @@ export default function BalanceSheetView() {
           </div>
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

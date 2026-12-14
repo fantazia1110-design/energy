@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, {useLayoutEffect, useRef} from 'react';
+import {registerFieldLayout} from './field-layout';
 import type { LucideIcon } from 'lucide-react';
 import { fieldIconFor, labelHasIcon } from '@/design/system/field-icons';
 
@@ -75,10 +76,12 @@ export function Field({
 }) {
   /* الأيقونة: من الـ prop، أو نوع الحقل من نص الـ label، أو محايدة — نفس الصندوق دايمًا.
      لو الـ label جواه <FieldIcon> بنسيبها زي ما هي. */
+  const fieldRef=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{const parent=fieldRef.current?.parentElement;if(parent)return registerFieldLayout(parent);},[]);
   const Icon = icon ?? (labelHasIcon(label) ? undefined : fieldIconFor(label));
 
   return (
-    <div className={`input-group${className ? ` ${className}` : ''}`}>
+    <div ref={fieldRef} className={`input-group${className ? ` ${className}` : ''}`}>
       {label && (
         <FieldLabel label={label} htmlFor={htmlFor} icon={Icon} required={required} className={labelClassName} />
       )}

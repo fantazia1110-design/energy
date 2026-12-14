@@ -21,7 +21,7 @@ import { sectionHref } from '@/lib/section-api';
 import { formatDigits } from '@/lib/utils';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { SUPF_COLORS } from '@/design/supf-palette';
+import { SUPF_COLORS } from '@/design/palette/screens/purchases';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
 
 /* لون وحدة الموردين الفرعية — نفس هوية القائمة */
@@ -369,7 +369,7 @@ export default function SuppliersForm({
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        const dataUrl = await processImageUpload(file, 5, (msg) => toast.warning('صورة كبيرة', msg));
+                        const dataUrl = await processImageUpload(file, undefined, (msg) => toast.warning('صورة كبيرة', msg));
                         if (dataUrl) setFormData((prev) => ({ ...prev, image: dataUrl, emoji: '' }));
                       }} />
                   </label>

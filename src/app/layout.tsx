@@ -3,129 +3,70 @@ import type { Metadata, Viewport } from 'next';
    1) palette.css : كل قيمة خام (لون/ظل) في البرنامج — توكنات --p-*
    2) tokens.css  : توكنات النظام الدلالية --sys-* / --ui-*
    أي ملف بعد كده بيقرأ منهم بس. الحارس design-guard بيمنع أي قيمة خام برّاهم. */
-import '../design/system/palette.css';
-import '../design/system/scale.css';
-import '../design/system/tokens.css';
-import '../design/system/home-welcome.css';
-import '../design/system/home-areas.css';
-import '../design/system/stat-row.css';
-import '../design/system/page-tabs.css';
-import '../design/system/drawer-layer.css';
-import '../design/system/danger-buttons.css';
-import '../design/system/form-card.css';
-import '../design/system/card-edges.css';
-import '../design/system/header-row.css';
-/* المصدر الوحيد للقيم الافتراضية لـ --ds-* — يُحمّل أولًا قبل بقية الطبقات. */
-import '../design/spacing.css';
-import '../design/radius-controls.css';
-import '../design/cards.css';
-import '../design/gradients.css';
-import '../design/tokens.css';
-/* طبقة الأساسات: المقياس والمسافات و z-index — ثابتة لا تتغيّر مع الثيم. */
-import '../design/foundations.css';
-/* مصادر الخطوط المستقلة: لغات ثلاثة، كل ملف يغيّر خطه على مستوى البرنامج كله. */
-import '../design/fonts/arabic.css';
-import '../design/fonts/english.css';
-import '../design/fonts/french.css';
-import './globals/01-theme-tokens.css';
-import './globals/02-typography-buttons-cards.css';
-import './globals/03-toasts-badges.css';
-import './globals/04-tables-stats-shell.css';
-import './globals/05-overlays-cards.css';
-import './globals/06-states-utilities.css';
-import './globals/07-layout-spacing-colors.css';
-import './globals/08-forms-dropdowns-details.css';
-import './globals/09-suppliers-formulas.css';
-import './globals/10-raw-materials-lab.css';
-import './globals/11-pricing.css';
-import './globals/12-hover-unified.css';
-import './globals/13-pricing-result-sidebar.css';
-import './globals/14-raw-materials-fixes.css';
-import './globals/15-template-gallery-fields.css';
-import './globals/16-form-tinted-quality.css';
-import './globals/legacy-formula-lab.css';
-import './globals/17-pricing-wizard.css';
-import './globals/18-responsive-scrollbars.css';
-import './globals/19-purchases-notes.css';
-import './design-overrides.css';
-/* حالات المرور/الوقوف المركزية للمكوّنات — تقرأ --ds-* من tokens.css. */
-import '../design/motion/motion-01.css';
-import '../design/motion/motion-02.css';
-import '../design/motion/motion-03.css';
-import '../design/motion/motion-04.css';
-import '../design/motion/motion-05.css';
-/* الطبقة الموحّدة للجداول (RTL) — لازم تبقى آخر ملف عشان تبني فوق البقع القديمة */
-import './tables.css';
-/* طبقة شاشات التصنيع — التوسيط وملخّص الطلبية وجداول البيان */
-import './production.css';
-/* طبقة شاشة العبوات — العرض الشبكي (البطاقات) ونافذة التفاصيل */
-import './packaging.css';
-/* أنماط المكوّنات المركّزة الجديدة (Textarea/ColorField/Chips/Tooltip/FilterBar/…) — آخر ملف
-   حتى تفوز أنماطها على قواعد .input القديمة، وحالات hover تبقى في motion.css. */
-import '../design/components/components-01.css';
-import '../design/components/components-02.css';
-import '../design/components/components-03.css';
-import '../design/components/components-04.css';
-import '../design/components/components-05.css';
-import '../design/components/components-06.css';
-import '../design/components/components-07.css';
-import '../design/components/components-08.css';
-import '../design/palette/palette-01.css';
-import '../design/palette/palette-02.css';
-import '../design/palette/palette-03.css';
-import '../design/palette/palette-04.css';
-import '../design/palette/palette-05.css';
-import '../design/palette/palette-06.css';
-import '../design/palette/palette-07.css';
-import '../design/screens/formula-lab.css';
-import '../design/screens/formula-tables.css';
-import '../design/screens/formula-form.css';
-import '../design/screens/formula-detail.css';
-/* معرض تصاميم فلتر الأقسام (10 تصاميم بصور واضحة لكل قسم) */
-import '../design/screens/category-filter-gallery.css';
-import '../design/extracted.css';
-/* المصدر المركزي لشكل كروت الفورمات وحوافها — يُحمّل قبل طبقة الشارات
-   عشان الشارات والأزرار تاخد حالتها الموحّدة من المصدر الأخير. */
-import '../design/form-surface.css';
-/* الطبقة الموحّدة لكل الشارات والوسوم — آخر ملف عشان تفوز على كل الاستثناءات
-   القديمة (الجداول/المختبر/المواد الخام) بشكل واحد وتأثير واحد. */
-import '../design/badge-unified.css';
-/* الملف الوحيد لكل الأرقام: خط/وزن/تباعد واحد يُحمّل بعد طبقة الشارات مباشرة. */
-import '../design/numbers.css';
-/* المصدر الوحيد لشكل وتأثيرات كل أشرطة التمرير — آخر ملف عشان يفوز على أي قاعدة قديمة. */
-import '../design/scrollbar-unified.css';
-/* المصدر الوحيد لهندسة المقاسات (سايدبار/محتوى/هيدر/شبكات/جداول) — يُحمّل آخرًا دائمًا. */
-import './responsive/responsive-01.css';
-import './responsive/responsive-02.css';
-import './responsive/responsive-03.css';
-import './responsive/responsive-04.css';
-import './responsive/responsive-05.css';
-import './responsive/responsive-06.css';
-import './responsive/responsive-07.css';
-import '../design/button-scale.css';
-import '../design/style-controls.css';
-import '../design/section-gap.css';
-import '../design/button-field-own-colour.css';
-import '../design/tables-standard.css';
-import '../design/unify-batch-a.css';
-import '../design/money.css';
-import '../design/notifications.css';
-import '../design/design-system-card.css';
-import '../design/theme-cards.css';
-import '../design/button-icon.css';
-import '../design/mobile/phone-ui.css';
-/* نظام الفورم الواحد: كارت وبانر القسم، أيقونة الحقل، عنصر التحكم، المساعدة،
-   صف الأزرار وشريحة التقدّم — آخر ملف ستايل عشان يفوز على القواعد القديمة. */
-import '../design/system/form-system.css';
-/* نظام الأزرار الواحد — آخر طبقة: ارتفاع واستدارة وخط ورقاقة أيقونة وحالات
-   (خامل/وقوف/ضغط/تركيز/تعطيل) لكل الأزرار، وأزرار الخطر حمرا بالكامل.
-   لا يمس صف أزرار الترويسة العلوية (header-row.css). */
-import '../design/system/buttons-unified.css';
+/* ═══════════════════════════════════════════════════════════════════════════
+   BRAVO CSS SYSTEM v2 — نظام ستايل واحد مبني على طبقات مرقّمة.
+   ---------------------------------------------------------------------------
+   كل طبقة ملف شامل واحد، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
+   المصادر القديمة (70 ملفًا) اندمجت داخل الطبقات بنفس ترتيب قواعدها حرفيًا —
+   الإثبات: `npm run css:system:compare` (مقارنة نص القواعد قبل/بعد = متطابق).
+   السجل والترتيب الرسمي: scripts/css-system.manifest.json
+   التحقق: `npm run css:system:check` (الطبقات + الترتيب + منع التحرير العشوائي).
+
+   01 التوكنات والأساس   02 الخطوط            03 نواة الواجهة
+   04 تجاوزات التطبيق    05 الحركة             06 شاشات البيانات
+   07 المكوّنات والألوان 08 شاشات التركيبات    09 الأجزاء الموحّدة
+   10 الاستجابة          11 التوحيد النهائي     12 الهاتف
+   13 نظام النماذج والأزرار والتحكم المركزي (آخر الشلال)
+   ═══════════════════════════════════════════════════════════════════════════ */
+import '../design/styles/01-tokens.css';
+import '../design/styles/02-fonts.css';
+import '../design/styles/03-kernel.css';
+import '../design/styles/04-app-overrides.css';
+import '../design/styles/05-motion.css';
+import '../design/styles/06-data-views.css';
+import '../design/styles/07-components.css';
+import '../design/styles/08-screens.css';
+import '../design/styles/09-parts.css';
+import '../design/styles/10-responsive.css';
+import '../design/styles/11-final-unification.css';
+import '../design/styles/12-phone.css';
+import '../design/styles/13-control-system.css';
+/* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
+import '../design/styles/14-section-console.css';
+import '../design/styles/15-responsive-tables.css';
+import '../design/styles/16-unified-badges.css';
+import '../design/styles/17-mobile-workspace.css';
+import '../design/styles/18-point-of-sale.css';
+import '../design/styles/19-form-layout.css';
+import '../design/styles/20-formula-picker.css';
+import '../design/styles/22-amber-actions.css';
+import '../design/styles/23-search-controls.css';
+import '../design/styles/24-unified-surfaces.css';
+import '../design/styles/25-table-balance.css';
+import '../design/styles/26-table-measures.css';
+import '../design/styles/27-professional-tabs.css';
+import '../design/styles/28-icon-depth.css';
+import '../design/styles/29-standard-tabs.css';
+import '../design/styles/30-lab-requirements.css';
+import '../design/styles/31-lab-readiness.css';
+import '../design/styles/32-standard-headers.css';
+import '../design/styles/33-category-strip.css';
+import '../design/styles/34-modal-close.css';
+import '../design/styles/35-header-icon-contract.css';
+import '../design/styles/36-semantic-actions.css';
+import '../design/styles/37-table-actions.css';
+import '../design/styles/38-reference-buttons.css';
+import '../design/styles/39-colored-tab-edges.css';
+import '../design/styles/40-production-table.css';
+import '../design/styles/41-production-workflow.css';
+import '../design/styles/42-form-motion.css';
+import '../design/styles/21-typography.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
 import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { DesignProvider } from '@/components/providers/DesignProvider';
+import { ControlProvider } from '@/design/control/ControlProvider';
 import ToastProvider from '@/design/primitives/feedback/Toast';
 import ClientVersionSync from '@/components/providers/ClientVersionSync';
 
@@ -152,23 +93,41 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <head>
-        <meta charSet="utf-8" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
+      {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
+          بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
+
+      {/* B93 — preload لوجهَي الخط المستخدمَين في أول شاشة فقط (900 للعناوين · 700 للنصوص)
+          في كل المسارات. القياس (4× CPU · كاش معطّل) أثبت أن الخط يبدأ التحميل بعد CSS
+          بنحو 300–800ms لأنه لا يُكتشَف إلا بعد بناء الشجرة؛ الـpreload يقدّمه إلى أول 100ms.
+          الرابط هنا مطابق حرفيًا لـsrc في 02-fonts.css (بلا basePath) لكي يُعاد استخدام
+          نفس الطلب ولا يُحمَّل الملف مرتين. الأوزان 400/500/800 بلا preload: تُحمَّل عند الحاجة. */}
+      <link
+        rel="preload"
+        href="/fonts/tajawal/tajawal-arabic-900-normal.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="preload"
+        href="/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin="anonymous"
+      />
+
       <body className="antialiased">
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>
-            <ToastProvider>
-              <AppShell>
-                {children}
-              </AppShell>
-            </ToastProvider>
+            <ControlProvider>
+              <ToastProvider>
+                <AppShell>
+                  {children}
+                </AppShell>
+              </ToastProvider>
+            </ControlProvider>
           </DesignProvider>
         </SettingsProvider>
       </body>

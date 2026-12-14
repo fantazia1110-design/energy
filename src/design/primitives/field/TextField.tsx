@@ -116,8 +116,10 @@ export default function TextField({
   spellCheck,
   style,
 }: TextFieldProps) {
+  const isSearch = type === 'search' || /ابحث|بحث|دوّر|دور في/.test(`${placeholder ?? ''} ${ariaLabel ?? ''}`) || /(?:search-input|header-search-input|matpick-search)/.test(className ?? '');
   const control = (
     <input
+      data-search-control={isSearch ? 'true' : undefined}
       ref={inputRef}
       id={id}
       title={title}
@@ -144,7 +146,7 @@ export default function TextField({
       pattern={pattern}
       list={list}
       lang={lang}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? (isSearch && !label ? placeholder : undefined)}
       aria-invalid={ariaInvalid ?? (error ? true : undefined)}
       aria-describedby={ariaDescribedBy}
       aria-readonly={ariaReadOnly}

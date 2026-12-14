@@ -24,7 +24,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatDate, formatDigits } from '@/lib/utils';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import Select from '@/design/primitives/field/Select';
@@ -40,7 +40,7 @@ import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { DBC_COLORS } from '@/design/dbc-palette';
+import { DBC_COLORS } from '@/design/palette/screens/debts';
 import Link from 'next/link';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
@@ -420,10 +420,10 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
       {/* الإحصائيات */}
       {showStats && (
         <StatRow>
-          <StatCard label="إجمالي المديونيات" value=<MoneyAmount plain value={totalDebt} /> icon={<CreditCard size={20} />} color={DBC_COLORS.red600} colorLight={DBC_COLORS.red400} />
-          <StatCard label="المتبقي للتحصيل" value=<MoneyAmount plain value={totalRemaining} /> icon={<DollarSign size={20} />} color={DBC_COLORS.amber500} colorLight={DBC_COLORS.amber400} />
-          <StatCard label="المسدد" value=<MoneyAmount plain value={totalPaid} /> icon={<CheckCircle size={20} />} color={DBC_COLORS.green600} colorLight={DBC_COLORS.green400} />
-          <StatCard label="معدل التحصيل" value={totalDebt > 0 ? `${Math.round((totalPaid / totalDebt) * 100)}%` : '0%'} icon={<BarChart3 size={20} />} color={DBC_COLORS.violet600} colorLight={DBC_COLORS.violet400} />
+          <StatCard label="إجمالي المديونيات" value={<MoneyAmount plain value={totalDebt} />} icon={<CreditCard size={20} />} />
+          <StatCard label="المتبقي للتحصيل" value={<MoneyAmount plain value={totalRemaining} />} icon={<DollarSign size={20} />} />
+          <StatCard label="المسدد" value={<MoneyAmount plain value={totalPaid} />} icon={<CheckCircle size={20} />} />
+          <StatCard label="معدل التحصيل" value={totalDebt > 0 ? `${Math.round((totalPaid / totalDebt) * 100)}%` : '0%'} icon={<BarChart3 size={20} />} />
         </StatRow>
       )}
 

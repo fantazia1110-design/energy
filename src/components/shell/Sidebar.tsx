@@ -9,7 +9,7 @@ import { MobileSidebarToggle } from './MobileSidebarToggle';
 import { SidebarCollapseButton } from './SidebarCollapseButton';
 import { SidebarLogoutButton } from './SidebarLogoutButton';
 import { getSectionFromPathname, SECTIONS } from '@/config/sections';
-import { SBR_COLORS } from '@/design/sbr-palette';
+import { SBR_COLORS } from '@/design/palette/screens/core';
 
 interface NavItem {
   label: string;
@@ -52,7 +52,7 @@ export default function Sidebar() {
       <aside
         className={`sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''} sbr-auto-1`}
         
-       style={{ ['--sbr-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--section-color' as string]: secColor, ['--section-color-light' as string]: secColorLight, ['--section-color-soft' as string]: secColor + '1f', ['--section-color-softer' as string]: secColor + '10', ['--section-color-border' as string]: secColor + '26' }}>
+       style={{ ['--sbr-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--section-color' as string]: secColor, ['--section-color-light' as string]: secColorLight, ['--section-color-border' as string]: secColor + '26' }}>
         {/* الشعار */}
         <Brand
           linkClassName="flex items-center gap-3"

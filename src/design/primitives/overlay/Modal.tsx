@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, AlertTriangle, type LucideIcon } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
+import { useBodyScrollLock } from './useBodyScrollLock';
 
 interface ModalProps {
   isOpen: boolean;
@@ -59,16 +60,8 @@ export default function Modal({
   const modalRef = useRef<HTMLDivElement>(null);
   useFocusTrap(isOpen, modalRef, onClose);
 
-  /* طمس خلفية الصفحة أثناء فتح النافذة — السلوك القديم محفوظ كما هو. */
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen]);
+  /* طمس خلفية الصفحة من المصدر المشترك (useBodyScrollLock) — نفس السلوك مع إرجاع القيمة السابقة. */
+  useBodyScrollLock(isOpen);
 
   const [rawMaterialsSection, setSectionCtx] = useState<{ name: string; sc: string; light: string; soft: string } | null>(null);
 
@@ -149,7 +142,7 @@ export default function Modal({
                   borderTop: 'none',
                   overflow: 'hidden',
                   color: P['ffffff'],
-                  background: 'linear-gradient(165deg, var(--p-ef4444) 0%, var(--p-dc2626) 45%, var(--p-991b1b) 100%)',
+                    background: 'linear-gradient(165deg, var(--p-ef4444) 0%, var(--p-dc2626) 45%, var(--p-991b1b) 100%)',
                   border: 'var(--p-px-1) solid var(--p-rgba-255-255-255-0-2)',
                   boxShadow: '0 var(--p-px-30) var(--p-px-70) -18px var(--p-rgba-153-27-27-0-8)',
                 }
@@ -169,7 +162,7 @@ export default function Modal({
               height: 'var(--px-8)',
               background: 'linear-gradient(90deg, var(--ds-color-red-200), var(--ds-color-white), var(--ds-color-red-200))',
               backgroundSize: '200% 100%',
-              animation: 'dangerShift var(--ds-t-2) linear infinite',
+              animation: 'dangerShift var(--ds-t-2) var(--ds-ease-linear) infinite',
             }}
           />
         )}
@@ -210,6 +203,7 @@ export default function Modal({
               </div>
               {showClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className="modal-close form-card-head-action"
                   aria-label="إغلاق"
@@ -254,6 +248,7 @@ export default function Modal({
               </h2>
               {showClose && (
                 <button
+                  type="button"
                   onClick={onClose}
                   className={`modal-close${isDanger ? ' modal-close-danger' : ''}`}
                   aria-label="إغلاق"

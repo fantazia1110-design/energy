@@ -1,5 +1,6 @@
 'use client';
 
+import PageHeader from '@/components/shell/PageHeader';
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -16,7 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { StatCard as StatCard } from '@/design/primitives/Card';
-import { StaticReportTable } from '@/components/templates/TablePresets';
+import { StaticReportTable } from '@/design/table/TablePresets';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import Stable from '@/design/primitives/StableSpan';
@@ -29,7 +30,7 @@ import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { RDV_COLORS } from '@/design/rdv-palette';
+import { RDV_COLORS } from '@/design/palette/screens/reports';
 import { CardShell } from '@/design/primitives/Card';
 
 type ReportType = 'sales' | 'profit' | 'costs' | 'inventory' | 'production' | 'customers';
@@ -224,7 +225,15 @@ export default function ReportDetailView({
     );
   }
 
-  const statCards = (() => {
+  type StatCardData = {
+    label: string;
+    value: React.ReactNode;
+    icon: React.ReactNode;
+    color: string;
+    colorLight: string;
+    subtitle?: string;
+  };
+  const statCards: StatCardData[] = (() => {
     if (validType === 'inventory') {
       return [
         {
@@ -335,17 +344,7 @@ export default function ReportDetailView({
 
   return (
     <div data-section="reports" style={moduleCssVars('reports')}>
-      <div className="page-header">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 dsr-control bg-gradient-to-br from-[color:var(--sys-success)] to-[color:var(--sys-success)] flex items-center justify-center shadow-lg text-[color:var(--sys-surface)]">
-            {meta?.icon}
-          </div>
-          <div>
-            <h1 className="page-title">{meta?.title}</h1>
-            <p className="page-subtitle text-sm mt-1">{meta?.description}</p>
-          </div>
-        </div>
-        <div className="page-header-actions">
+      <PageHeader title={meta?.title || 'التقرير'} subtitle={meta?.description} icon={meta?.icon || <BarChart3/>} actions={<>
           <ButtonLink variant="secondary"
             href={`${base}/reports`}
             className="inline-flex items-center gap-2"
@@ -361,8 +360,7 @@ export default function ReportDetailView({
             index={0}
             onClick={exportReport}
           />
-        </div>
-      </div>
+      </>}/>
 
       <CardShell className="mb-6">
         <div className="card-body">
@@ -395,8 +393,8 @@ export default function ReportDetailView({
             label={card.label}
             value={card.value}
             icon={card.icon}
-            color={card.color}
-            colorLight={card.colorLight}
+           
+           
             subtitle={card.subtitle}
             index={index}
           />

@@ -1,0 +1,14 @@
+/* Customer actions are colored by function, not all neutral slate. */
+.customer-action--statement { --customer-action:var(--p-2563eb); --customer-action-light:var(--p-60a5fa); }
+.customer-action--payment { --customer-action:var(--p-16a34a); --customer-action-light:var(--p-4ade80); }
+.customer-action--edit { --customer-action:var(--p-d97706); --customer-action-light:var(--p-fbbf24); }
+.customer-action--delete { --customer-action:var(--p-dc2626); --customer-action-light:var(--p-f87171); }
+html body .customer-action:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
+  --btn-c:var(--customer-action) !important;
+  --btn-own:var(--customer-action) !important;
+  background:linear-gradient(145deg,var(--customer-action-light),var(--customer-action)) !important;
+  color:white !important;
+  -webkit-text-fill-color:currentColor !important;
+}
+html body .customer-action :is(svg,span) { color:inherit !important; }
+html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.customer-action:nth-child(4)):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) { min-width:240px !important; }

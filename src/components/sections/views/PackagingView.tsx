@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { Img } from '@/design/primitives/Image';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FormModal } from '@/design/system/FormModal';
@@ -40,14 +41,14 @@ import {
   Package,
   Plus,
   ShoppingBag,
-  Tag,
   Trash2,
   Wallet,
   X,
 } from 'lucide-react';
-import { PKG_COLORS } from '@/design/pkg-palette';
+import { PKG_COLORS } from '@/design/palette/screens/inventory';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
 
 interface PackagingItem {
   id: string;
@@ -113,9 +114,12 @@ const TYPE_META: Record<string, { label: string; icon: typeof Package }> = {
   bag: { label: 'كيس', icon: ShoppingBag },
   jar: { label: 'برطمان', icon: Beaker },
   bottle: { label: 'زجاجة', icon: FlaskConical },
-  cap: { label: 'غطاء', icon: CircleDot },
   box: { label: 'علبة', icon: Box },
-  label: { label: 'ملصق', icon: Tag },
+  drum: { label: 'برميل', icon: Package },
+  bucket: { label: 'جردل', icon: Package },
+  jerrycan: { label: 'جركن', icon: Package },
+  container: { label: 'عبوة', icon: Package },
+  pouch: { label: 'كيس تعبئة', icon: ShoppingBag },
 };
 
 const typeMeta = (type: string | null) =>
@@ -162,9 +166,8 @@ function PackageCard({
   return (
     <div
       className="bravo-pkg-card sup-card animate-slide-up pkg-auto-1"
-      /* الكارت فيه زر «عرض» وزر «تعديل»؛ إعطاؤه role=button يعمل nested-interactive.
-         فتح التفاصيل متاح بلوحة المفاتيح عبر زر «عرض» داخل الكارت. */
-      onClick={onOpen}
+
+      {...detailSurface(onOpen)}
       
      style={{ ['--pkg-dyn-1' as string]: `${0.05 + index * 0.06}s`, ['--pkg-dyn-2' as string]: `linear-gradient(180deg,
           color-mix(in srgb, ${sc} 16%, var(--pkg-white)) 0%,
@@ -258,20 +261,7 @@ function PackageCard({
       <div
         className="si-pkgv-12"
       >
-        <Button variant="row"
-          bare
-          type="button"
-          className="pkg-auto-3"
-          
-          title="عرض"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen();
-          }}
-         style={{ ['--btn-c' as string]: 'var(--pkg-blue-600)' }}>
-          <Eye size={14} />
-          <span>عرض</span>
-        </Button>
+        
         <Button variant="row"
           bare
           type="button"
@@ -348,7 +338,11 @@ export default function PackagingView({
   const [filterCategory, setFilterCategory] = useState('');
   const [filterStock, setFilterStock] = useState('');
   const [statsOpen, setStatsOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
 
   /** نافذة العرض الكامل للعبوة — نفس نافذة المنتجات/الموردين/المواد الخام */
   const [detail, setDetail] = useState<PackagingItem | null>(null);
@@ -425,9 +419,13 @@ export default function PackagingView({
 
   useEffect(() => {
     if (!openNew) return;
-    setEditing(null);
-    setForm(emptyForm);
-    setModalOpen(true);
+    /* فتح النموذج بناءً على طلب الصفحة الأب — التنفيذ في ميكروتاسك حتى لا نكتب الحالة
+       بشكل متزامن داخل الـeffect (نفس نمط WarehousesView). */
+    queueMicrotask(() => {
+      setEditing(null);
+      setForm(emptyForm);
+      setModalOpen(true);
+    });
   }, [openNew]);
 
   const openEdit = (p: PackagingItem) => {
@@ -557,16 +555,7 @@ export default function PackagingView({
         className: 'rm-col-actions',
         render: (p: PackagingItem) => (
           <div className="flex gap-2">
-            <Button variant="row"
-              bare
-              onClick={() => openDetail(p)}
-              className="pkg-auto-3"
-              
-              title="عرض"
-             style={{ ['--btn-c' as string]: 'var(--pkg-blue-600)' }}>
-              <Eye size={17} />
-              <span>عرض</span>
-            </Button>
+            
             <Button variant="row"
               bare
               onClick={() => openEdit(p)}
@@ -661,16 +650,16 @@ export default function PackagingView({
         label="أصناف التعبئة"
         value={formatNumber(data.length, 0)}
         icon={<Package size={22} />}
-        color={color.main}
-        colorLight={color.light}
+       
+       
         index={0}
       />
       <StatCard
         label="قيمة المخزون"
         value={<MoneyAmount plain value={totals.value} />}
         icon={<Wallet size={22} />}
-        color={PKG_COLORS.green600}
-        colorLight={PKG_COLORS.green400}
+       
+       
         index={1}
       />
       <StatCard
@@ -678,16 +667,16 @@ export default function PackagingView({
         value={formatNumber(totals.low, 0)}
         subtitle={totals.low > 0 ? 'تحتاج إعادة طلب' : 'كل الأصناف آمنة'}
         icon={<AlertTriangle size={22} />}
-        color={PKG_COLORS.red600}
-        colorLight={PKG_COLORS.red400}
+       
+       
         index={2}
       />
       <StatCard
         label="إجمالي المتوفر"
         value={formatNumber(totals.qty, 0)}
         icon={<Boxes size={22} />}
-        color={PKG_COLORS.blue600}
-        colorLight={PKG_COLORS.blue400}
+       
+       
         index={3}
       />
     </>

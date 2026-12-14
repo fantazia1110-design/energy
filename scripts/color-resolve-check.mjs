@@ -6,6 +6,10 @@
 // حرفية، وبيطلّع ملف JSON فيه: كل توكن وقيمته النهائية، وعدد الألوان
 // الخام وعدد !important.
 //
+// ترتيب «آخر تعريف» = ترتيب الشلال الحقيقي من src/app/layout.tsx (بما فيه
+// @import الداخلي) وبعده ملفات CSS اللي بتُستورد من المكوّنات — يعني النتيجة
+// هي قيمة المتصفح الفعلية، مش ترتيب أبجدي للملفات.
+//
 // الاستخدام:
 //   node scripts/color-resolve-check.mjs --out scripts/color-resolve-baseline.json
 //   node scripts/color-resolve-check.mjs --compare scripts/color-resolve-baseline.json
@@ -15,6 +19,7 @@
 // ============================================================
 import fs from 'fs';
 import path from 'path';
+import { cascadeOrder } from './lib/css-parse.mjs';
 
 const SRC = 'src';
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(\s*\d|oklch\(\s*\d/g;
@@ -30,7 +35,27 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = walk(SRC).sort();
+/**
+ * ترتيب الملفات = **ترتيب الشلال الحقيقي** (layout.tsx + @import الداخلي)، مش
+ * ترتيب أبجدي. أي ملف مش داخل شلال الـlayout (زي ستايل شاشة يُستورد من مكوّن)
+ * بيتحسب بعده، لأن Next بيحمّل CSS المكوّنات بعد CSS الـlayout.
+ * ده يخلّي «آخر تعريف بيفوز» مطابق لما المتصفح بيعمله فعلًا.
+ */
+function cascadeRankedFiles() {
+  const order = cascadeOrder(path.join('src', 'app', 'layout.tsx'));
+  const rank = new Map();
+  let i = 0;
+  for (const [abs] of [...order.entries()].sort((a, b) => a[1] - b[1])) {
+    rank.set(path.relative(process.cwd(), abs).replaceAll('\\', '/'), i++);
+  }
+  return { rank, size: i };
+}
+const { rank, size: cascadeSize } = cascadeRankedFiles();
+const files = walk(SRC).sort((a, b) => {
+  const ra = rank.get(a) ?? cascadeSize;
+  const rb = rank.get(b) ?? cascadeSize;
+  return ra - rb || (a < b ? -1 : a > b ? 1 : 0);
+});
 const defs = new Map(); // token -> [{ file, raw }]
 let rawColors = 0;
 let important = 0;
@@ -50,7 +75,7 @@ for (const file of files) {
   }
 }
 
-// آخر تعريف بيفوز عند الحل (نفس ترتيب الملفات الثابت) — تقريب كافٍ للمقارنة.
+// آخر تعريف بيفوز عند الحل — بترتيب الشلال الحقيقي المحسوب فوق.
 const lastValue = new Map();
 for (const [token, list] of defs) lastValue.set(token, list[list.length - 1].raw);
 

@@ -1,4 +1,5 @@
 ﻿'use client';
+import FormulaRevisionHistory from '@/components/formula/FormulaRevisionHistory';
 import { ButtonLink } from '@/design/primitives/Button';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
@@ -8,7 +9,7 @@ import { DetailPageTemplate } from '@/components/templates/PageArchetypes';
 import React, { useState, useSyncExternalStore } from 'react';
 import { formatPercent, unitSymbol, formatQty } from '@/lib/display-format';
 import { RangeInput, TextField } from '@/design/primitives/Field';
-import { Button } from '@/design/primitives/Button';
+import { Button,HeaderActionButton } from '@/design/primitives/Button';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import { notifyFormulasChanged, useFormulaStore } from './FormulasView';
@@ -23,7 +24,8 @@ import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { QualityBadge } from '@/components/formula/quality';
 import Modal from '@/design/primitives/overlay/Modal';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { formatNumber, formatWeight, normalizePercentages, parseLocalizedNumber, toBaseFactor } from '@/lib/utils';
+import { formatNumber, formatWeight, normalizePercentages, parseLocalizedNumber, resolveUnit, toBaseFactor } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import {
   DEFAULT_UNITS as SETTINGS_DEFAULT_UNITS,
   initUnits,
@@ -34,12 +36,14 @@ import {
 } from '@/lib/measurement-units';
 import { MethodChips } from '@/components/formula/MethodStepsCard';
 
-// الكمية مخزنة بوحدة القياس الخاصة بالمادة (جم/كجم/مل…)؛ نحولها دائمًا للجرام للتوحيد.
-const ingGrams = (ing: { quantity?: number; materialUnit?: string }) =>
-  (ing.quantity || 0) * ((toBaseFactor(ing.materialUnit || UNIT_G) || 1) * 1000);
-// تكلفة المكوّن من سعر الكيلو وكميته بالجرام (تُحسب دائمًا، وليست مخزّنة)
-const ingCostOf = (ing: { quantity?: number; materialUnit?: string; price?: number }) =>
-  (ingGrams(ing) / 1000) * (ing.price || 0);
+/* معامل الوحدة: الوحدات المعروفة فقط — لا معامل افتراضي 1 لوحدة مجهولة أو فارغة */
+const unitFactorOf = (unit?: string): number | null => {
+  const res = resolveUnit(unit ?? '');
+  return res.known ? res.factor : null;
+};
+/** سطر الخامة محسوبًا من الكمية والسعر والوحدة الحالية — غير صالح ⇒ قيم null لا أصفار */
+const ingLine = (ing: { quantity?: number; materialUnit?: string; price?: number }) =>
+  resolveMaterialLine({ quantity: ing.quantity, price: ing.price, factor: unitFactorOf(ing.materialUnit) });
 // قائمة الوحدات (وزن/حجم) من إعدادات البرنامج نفسها — نفس الترتيب والمعاملات
 const DEFAULT_CALC_UNITS: MeasurementUnit[] = SETTINGS_DEFAULT_UNITS.filter(
   (u) => u.category === 'weight' || u.category === 'volume',
@@ -77,7 +81,6 @@ function gramsPerUnitOf(symbol: string, list: MeasurementUnit[]): number {
   if (GRAMS_PER_KNOWN[symbol] != null) return GRAMS_PER_KNOWN[symbol];
   return 1000;
 }
-function round2(n: number) { return Math.round(n * 100) / 100; }
 // عرض القيمة بنفس تنسيق البرنامج (فواصل الآلاف/الأرقام العربية…) مع تجنب الأصفار الزائدة
 function calcDisplay(n: number): string {
   const v = Math.round(n * 10000) / 10000;
@@ -93,6 +96,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import Stable from '@/design/primitives/StableSpan';
 import { CountText, MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
+import { round2 } from '@/lib/round';
 
 const CAT_COLORS: Record<string, { c: string; cl: string }> = {
   'العطور': { c: 'var(--fd-amber-600)', cl: 'var(--fd-amber-400)' },
@@ -144,18 +149,7 @@ function TopActionButton({
   onClick?: () => void;
   href?: string;
 }) {
-  const content = (
-    <>
-      <div data-bravo-shine="" aria-hidden="true" className="fd-top-shine" />
-      <div className="w-9 h-9 dsr-chip flex items-center justify-center shadow-lg transition-all duration-300 bravo-top-action-icon fd-top-icon">{icon}</div>
-      <div className="fd-top-label"><span>{label}</span></div>
-    </>
-  );
-  const commonProps = {
-    className: 'group relative flex items-center gap-2.5 dsr-control overflow-hidden bravo-top-action fd-top-action',
-  };
-  if (href) return <Link href={href} {...commonProps} data-fd-tone={tone}>{content}</Link>;
-  return <Button bare onClick={onClick} {...commonProps} dataAttrs={{ 'data-fd-tone': tone }}>{content}</Button>;
+  return <HeaderActionButton label={label} icon={icon} color={tone==='delete'?'var(--c-red-600)':'var(--c-amber-600)'} colorLight={tone==='delete'?'var(--c-red-400)':'var(--c-amber-400)'} index={tone==='delete'?1:0} href={href} onClick={onClick}/>;
 }
 export default function FormulaDetailView(props: { sectionId?: SectionId; id: string }) {
   return <FormulaDetailContent key={`${props.sectionId || ''}:${props.id}`} {...props} />;
@@ -187,6 +181,8 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
   // (نفس المنطق المستخدم في شاشة التعديل لضمان التناسق بين العرض والتعديل).
   // يُستدعى بلا شرط (قبل أي return مبكر) التزامًا بقواعد الهوكس.
   const smartTotal = React.useMemo(() => {
+    /* تحويل عرضي فقط (النص المرئي) — الوحدات هنا تأتي من إعدادات الوحدات،
+       والقيم المالية لا تُشتق منه؛ تكلفة الخامات تُحسب من ingLine بوحداتها. */
     const gramsPer = (u?: string) => (toBaseFactor(u || UNIT_G) || 1) * 1000;
     const ings = formula?.ingredients ?? [];
     if (ings.length === 0) return { value: '0', num: 0, unit: formula?.batchUnit || firstUnit, grams: 0 };
@@ -200,7 +196,7 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
     for (const [u, c] of Object.entries(unitCounts)) {
       if (c > maxCount) { maxCount = c; dominantUnit = u; }
     }
-    const grams = ings.reduce((s, i) => s + ingGrams(i), 0);
+    const grams = ings.reduce((s, i) => s + (ingLine(i).grams ?? 0), 0);
     const num = round2(grams / gramsPer(dominantUnit));
     return { value: formatNumber(num), num, unit: dominantUnit, grams };
   }, [formula, firstUnit]);
@@ -209,12 +205,13 @@ function FormulaDetailContent({ sectionId, id }: { sectionId?: SectionId; id: st
   // الطلبية المحفوظة) — بلا تأثيرات ولا تهيئة مؤجلة.
   const derivedSeed = React.useMemo(() => {
     if (!formula) return { grams: 0, text: '0' };
-    const tw = formula.ingredients.reduce((s, i) => s + ingGrams(i), 0);
+    const tw = formula.ingredients.reduce((s, i) => s + (ingLine(i).grams ?? 0), 0);
     let seed = tw;
     const oq = parseLocalizedNumber(formula.orderQuantity || '');
-    if (Number.isFinite(oq) && oq > 0) {
-      const factor = toBaseFactor(formula.orderUnit || firstUnit) || 1;
-      seed = oq * factor * 1000;
+    /* كمية الطلبية المحفوظة تُستخدم فقط لو وحدتها معروفة — وحدة مجهولة لا تُقدَّر بمعامل 1 */
+    const oqUnit = resolveUnit(formula.orderUnit || firstUnit || '');
+    if (Number.isFinite(oq) && oq > 0 && oqUnit.known) {
+      seed = oq * (oqUnit.factor as number) * 1000;
     }
     const dom = smartTotal.unit;
     const gramsPer = (u?: string) => (toBaseFactor(u || UNIT_G) || 1) * 1000;
@@ -286,13 +283,12 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
   if (!formula) {
     return (
-      <div className="empty-state py-20">
-        <div className="empty-state-icon">
-          <FlaskConical />
-        </div>
-        <p className="empty-state-title">التركيبة غير موجودة</p>
-        <ButtonLink variant="outline" href={`${base}/formulas`} className="mt-4"><ArrowRight size={18} /> رجوع للقائمة</ButtonLink>
-      </div>
+      <EmptyState
+        className="py-20"
+        icon={<FlaskConical />}
+        title="التركيبة غير موجودة"
+        action={<ButtonLink variant="outline" href={`${base}/formulas`} className="mt-4"><ArrowRight size={18} /> رجوع للقائمة</ButtonLink>}
+      />
     );
   }
 
@@ -303,10 +299,17 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
   const secLight = activeSection ? activeSection.colorLight : col.cl;
   // لون التركيبة: يُشتق أولاً من categoryColor (نفس بطاقات التركيبات)، ثم من القسم، ثم من الفئة.
   const formulaColor = CATCLASS_HEX[formula.categoryColor] || secColor;
-  const quantityList = formula.ingredients.map((i) => ingGrams(i));
+  /* سطر واحد لكل مكوّن — الكمية/الوزن/التكلفة كلها مشتقة من الوحدة الحالية */
+  const ingredientLines = formula.ingredients.map(ingLine);
+  const invalidIngredients = formula.ingredients
+    .map((ing, i) => ({ ing, line: ingredientLines[i] }))
+    .filter((x) => !x.line.valid)
+    .map((x) => `${x.ing.materialName} (${x.ing.materialUnit || 'بدون وحدة'})`);
+  const materialsValid = invalidIngredients.length === 0;
+  const quantityList = ingredientLines.map((l) => l.grams ?? 0);
   const pctList = formula.ingredients.map((i) => i.percentage || 0);
   const totalPercentage = pctList.reduce((s, p) => s + p, 0);
-  const rawCost = formula.ingredients.reduce((s, i) => s + ingCostOf(i), 0);
+  const rawCost = ingredientLines.reduce((s, l) => s + (l.cost ?? 0), 0);
   const totalWeight = quantityList.reduce((s, q) => s + q, 0);
   // وحدة العرض الحالية: يختارها المستخدم من القائمة المنسدلة، وإلا الوحدة الذكية (الأكثر استخداماً)
   const effUnit = calcUnitOverride || smartTotal.unit;  // جرام لكل وحدة من وحدة العرض الحالية — يُستخدم لتحويل الحاسبة بين الوحدة والجرام
@@ -361,10 +364,12 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
             <ButtonLink variant="back" href={listHref} >
               <ArrowRight size={16} /> رجوع للتركيبات
             </ButtonLink>
-            <div className="flex flex-wrap gap-2">
+            <>
+              {/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(formula.id) && <ButtonLink variant="primary" href={`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}`}>تجهيز طلبية تصنيع</ButtonLink>}
+              <FormulaRevisionHistory id={formula.id}/>
               <TopActionButton label="تعديل" icon={<Pencil size={18} />} tone="edit" href={editHref} />
               <TopActionButton label="حذف" icon={<Trash2 size={18} />} tone="delete" onClick={() => setDeleteModal(true)} />
-            </div>
+            </>
           </>
         }
       />
@@ -377,7 +382,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
         <div   className="fd-auto-5" />
         <div   className="fd-auto-6" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {formula.image ? (
               <Img src={formula.image} alt={formula.name}
                 className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
@@ -394,24 +399,24 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               <StatusBadge status={formula.status} />
               <QualityBadge id={formula.quality} />
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] fd-av-2">{formula.name}</h2>
-            {formula.description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{formula.description}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] fd-av-2">{formula.name}</h2>
+            {formula.description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{formula.description}</p>}
           </div>
         </div>
       </div>
 
       {/* حاسبة الطلبية: زيّد أو قّلل كمية الطلبية بحرية مع بقاء النسب ثابتة */}
-      <div         className="group card calc-card mb-6 overflow-hidden transition-all duration-300 group-hover:bg-[color-mix(in_srgb,var(--sc-soft)_8%,white)] fd-auto-39" >
+      <div         className="group card calc-card mb-6 overflow-hidden transition-all duration-[var(--ds-t-0p3)] group-hover:bg-[color-mix(in_srgb,var(--sc-soft)_8%,white)] fd-auto-39" >
         <div className="card-body p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               {/* دائرة كاملة تحتضن رمز الدولار في المنتصف */}
-              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg transition-all duration-300 hover:scale-110 hover:rotate-12 fd-av-3 fd-auto-8" >
-                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4 transition-transform duration-300 group-hover:scale-125" />
+              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-12 fd-av-3 fd-auto-8" >
+                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4 transition-transform duration-[var(--ds-t-0p3)] group-hover:scale-125" />
               </div>
               <div>
-                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:text-[color:var(--c-slate-800)]">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
-                <p className="text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:drop-shadow-sm fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
+                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2 transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-[1.02] hover:text-[color:var(--c-slate-800)]">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
+                <p className="text-sm font-bold transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:drop-shadow-sm fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
               </div>
             </div>
             <span className="calc-badge fd-auto-40" >المكوّنات تبقى
@@ -426,7 +431,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 step={round2((totalWeight * 0.05) / gpuSel)}
                 value={effTargetUnit}
                 onChange={(v) => { const u = Number(v); const g = u * gpuSel; setComputedTargetWeight(g); setComputedTargetText(calcDisplay(round2(u))); }}
-                className="flex-1 transition-all duration-300 hover:scale-y-[1.06] hover:brightness-105 fd-auto-41"
+                className="flex-1 transition-all duration-[var(--ds-t-0p3)] hover:scale-y-[1.06] hover:brightness-105 fd-auto-41"
                 
                />
               <span className="calc-badge shrink-0 fd-auto-40" >
@@ -483,7 +488,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                   if (Number.isFinite(num)) setComputedTargetText(calcDisplay(Math.max(0, num)));
                 }}
                 placeholder="0.000"
-                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg fd-auto-42"
+                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-1 hover:shadow-lg fd-auto-42"
                 
                />
               <Select
@@ -502,10 +507,10 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-300 hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
+          <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-[var(--ds-t-0p3)] hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
             <div className="flex flex-wrap items-center justify-between gap-2 w-full fd-auto-44" >
-              <span className="calc-badge fd-auto-40" >الحجم الأصلي: {calcDisplay(round2(totalWeight / gpuSel))} {effUnit} — التكلفة الأصلية: <Stable><MoneyAmount plain value={rawCost} /></Stable></span>
-              <span className="calc-badge fd-auto-40" >للطلبية الحالية: {calcDisplay(round2(effTarget / gpuSel))} {effUnit} ≈ <Stable><MoneyAmount plain value={scaledRawCost} /></Stable></span>
+              <span className="calc-badge fd-auto-40" >الحجم الأصلي: {materialsValid ? calcDisplay(round2(totalWeight / gpuSel)) : '—'} {effUnit} — التكلفة الأصلية: <Stable>{materialsValid ? <MoneyAmount plain value={rawCost} /> : '—'}</Stable></span>
+              <span className="calc-badge fd-auto-40" >للطلبية الحالية: {materialsValid ? calcDisplay(round2(effTarget / gpuSel)) : '—'} {effUnit} ≈ <Stable>{materialsValid ? <MoneyAmount plain value={scaledRawCost} /> : '—'}</Stable></span>
             </div>
           </div>
         </div>
@@ -523,6 +528,14 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               <span className="form-card-count"><CountText value={formula.ingredients.length} /> مكون</span>
             }
           >
+              {!materialsValid && (
+                <div className="mb-3 flex" role="status">
+                  <span className="calc-badge" title="صحّح وحدة السطر — الكمية والسعر محفوظين">
+                    <AlertTriangle size={14} strokeWidth={2.6} />
+                    تكلفة الخامات غير متاحة — سطور بوحدة غير معروفة: {invalidIngredients.join(' · ')}. الأرقام المعتمدة عليها «—» لحد ما تتصحّح وحدة السطر.
+                  </span>
+                </div>
+              )}
               <IngTableHeader variant="view" />
               {formula.ingredients.map((ing, i) => (
                 <IngViewRow
@@ -530,10 +543,14 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                   idx={i}
                   name={ing.materialName}
                   unitText={unitSymbol(ing.materialUnit) || formula.batchUnit}
-                  qtyText={formatWeight(ingGrams(ing) * scale)}
+                  qtyText={ingredientLines[i].valid ? formatWeight((ingredientLines[i].grams ?? 0) * scale) : '—'}
                   pctText={`${formatNumber(pctList[i], 2)}%`}
                   priceNode={<MoneyAmount plain value={ing.price ?? 0} />}
-                  costNode={<MoneyAmount plain value={ingCostOf(ing) * scale} />}
+                  costNode={
+                    ingredientLines[i].valid
+                      ? <MoneyAmount plain value={(ingredientLines[i].cost ?? 0) * scale} />
+                      : <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                  }
                 />
               ))}
               <div className="mt-4">
@@ -542,16 +559,16 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                 <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(formula.ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-violet-600)" cl="var(--fd-violet-400)" />
-                <IngSummaryCard label="الكمية الكلية" value={formatQty(effTargetUnit, effUnit)} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-blue-600)" cl="var(--fd-blue-400)" />
+                <IngSummaryCard label="الكمية الكلية" value={materialsValid ? formatQty(effTargetUnit, effUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-blue-600)" cl="var(--fd-blue-400)" />
                 <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-emerald-600)" cl="var(--fd-emerald-400)" />
-                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value=<MoneyAmount plain value={scaledRawCost} /> icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
+                <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={materialsValid ? <MoneyAmount plain value={scaledRawCost} /> : '—'} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c="var(--fd-amber-600)" cl="var(--fd-amber-400)" />
                 </div>
               </div>
           </FormCard>
 
           {/* طريقة العمل */}
           <CardShell className="steps-card overflow-hidden fd-auto-10">
-            <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-500 fd-auto-11" >
+            <div className="group/wm relative overflow-hidden flex flex-col items-center gap-2 text-center transition-all duration-[var(--ds-t-0p5)] fd-auto-11" >
 
               <span className="pointer-events-none absolute inset-0 opacity-60 fd-auto-45"   />
               <span className="pointer-events-none absolute top-0 left-0 right-0 h-[var(--p-px-3)] fd-auto-46"   />
@@ -604,7 +621,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                       return (
                         <div
                           key={step.id}
-                          className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-5 fd-auto-16"
+                          className="group relative overflow-hidden dsr-control border-2 bg-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-5 fd-auto-16"
                           
                         >
                           <div className="absolute top-0 right-0 bottom-0 w-1.5 fd-auto-17"   />
@@ -613,12 +630,12 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                               className="wm-step-badge mt-0.5 shrink-0 grid place-items-center text-[color:var(--sys-surface)] fd-auto-47"
                               >{i + 1}</span>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-extrabold tracking-wide transition-colors duration-300 group-hover:text-[color:var(--c-purple-700)] fd-auto-18" >الخطوة رقم {i + 1}</p>
+                              <p className="text-sm font-extrabold tracking-wide transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-700)] fd-auto-18" >الخطوة رقم {i + 1}</p>
                               {shownHead && (
-                                <p className="mt-1 font-black text-xl leading-snug transition-colors duration-300 group-hover:text-[color:var(--c-purple-800)] fd-auto-19" >{shownHead}</p>
+                                <p className="mt-1 font-black text-xl leading-snug transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-800)] fd-auto-19" >{shownHead}</p>
                               )}
                               {shownBody && stepTitle && (
-                                <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-300 group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>
+                                <p className="mt-1 text-lg font-bold leading-relaxed text-[color:var(--c-slate-700)] transition-colors duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--c-purple-900)]">{shownBody}</p>
                               )}
                               <div className="mt-2 flex flex-wrap items-center gap-2">
                                 {step.duration != null && (
@@ -628,7 +645,8 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                                   <span className="bravo-badge inline-flex items-center gap-1 fd-auto-20" >🌡 <Stable>{formatNumber(step.temperature)}</Stable>°</span>
                                 )}
                                 {linked.map((ing) => {
-                                  const liveQty = (ingGrams(ing) * scale) / ((toBaseFactor(ing.materialUnit || UNIT_G) || 1) * 1000);
+                                  const liveLine = ingLine(ing);
+                                  const liveQty = liveLine.valid ? (liveLine.grams ?? 0) * scale / 1000 : null;
                                   return (
                                     <span
                                       key={ing.id}
@@ -639,7 +657,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                                       <FlaskConical size={13} />
                                       {ing.materialName}
                                       <span className="dsr-pill px-2 py-0.5 text-xs font-black text-[color:var(--sys-surface)] fd-auto-22" >
-                                        {formatNumber(liveQty, 2)} {ing.materialUnit || formula.batchUnit} آ· {formatNumber(Number.isFinite(pctOf(ing.id)) ? pctOf(ing.id) : ing.percentage, 1)}%
+                                        {liveQty === null ? '—' : formatNumber(liveQty, 2)} {ing.materialUnit || formula.batchUnit} آ· {formatNumber(Number.isFinite(pctOf(ing.id)) ? pctOf(ing.id) : ing.percentage, 1)}%
                                       </span>
                                     </span>
                                   );
@@ -656,7 +674,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               </div>
               {formula.image && (
                 <div className="group hidden sm:flex items-center justify-center p-6 m-0">
-                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain transition-all duration-500 group-hover:-translate-y-1 fd-av-6 fd-auto-48"   />
+                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain transition-all duration-[var(--ds-t-0p5)] group-hover:-translate-y-1 fd-av-6 fd-auto-48"   />
                 </div>
               )}
             </div>
@@ -664,44 +682,44 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
           {/* التحذيرات والنصائح */}
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-7 fd-auto-23"
+            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-7 fd-auto-23"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-300 group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-25"
+                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-25"
                   >
                   <AlertTriangle size={40} className="animate-warn fd-av-8 fd-icon-warn-lg" strokeWidth={2} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-300 group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >التحذيرات</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >التحذيرات</h3>
                 <div className="w-full space-y-2.5">
                   {formula.warnings.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد تحذيرات</p>
                   ) : formula.warnings.map((w, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
                       >
-                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125 fd-icon-warn-sm" strokeWidth={2.2} />
+                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-warn-sm" strokeWidth={2.2} />
                       <span>{w}</span>
                     </p>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-300 fd-av-10 fd-auto-28"
+            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-10 fd-auto-28"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-300 group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-29"
+                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-29"
                   >
                   <Lightbulb size={40} className="animate-tip fd-av-11 fd-icon-tip" strokeWidth={1.8} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-300 group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >النصائح</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >النصائح</h3>
                 <div className="w-full space-y-2.5">
                   {formula.tips.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد نصائح</p>
                   ) : formula.tips.map((t, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
                       >
-                      <Lightbulb size={22} className="flex-shrink-0 mt-1 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125 fd-icon-tip" strokeWidth={2.2} />
+                      <Lightbulb size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-tip" strokeWidth={2.2} />
                       <span>{t}</span>
                     </p>
                   ))}
@@ -747,13 +765,13 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                         key={p}
                         href={`${base}/formulas/${r.formula.id}`}
                         title={p}
-                        className="block prod-card group relative w-72 sm:w-80 dsr-control overflow-hidden text-[color:var(--sys-surface)] transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] fd-av-13 fd-auto-31"
+                        className="block prod-card group relative w-72 sm:w-80 dsr-control overflow-hidden text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-2 hover:scale-[1.03] fd-av-13 fd-auto-31"
                         
                       >
                         <div   className="fd-auto-32" />
                         <div   className="fd-auto-33" />
                         <div className="relative z-10 flex items-center gap-4 p-4 sm:p-5">
-                          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+                          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
                             {img ? (
                               <Img src={img} alt={p} className="w-24 h-24 sm:w-28 sm:h-28 object-contain fd-auto-48"   />
                             ) : (

@@ -5,6 +5,7 @@ import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import Select from '@/design/primitives/field/Select';
 
 import SettingsCardHead from './SettingsCardHead';
 /**
@@ -37,23 +38,33 @@ export function TableSection() {
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">نمط رأس الجدول</span>
-          <select className="input" value={effects.tableHeadWeight ?? '900'}
-            onChange={(e) => setHeadWeight(e.target.value)} aria-label="نمط رأس الجدول">
-            <option value="900">عريض جدًا (الحالي)</option>
-            <option value="700">عريض</option>
-            <option value="600">شبه عريض</option>
-            <option value="500">عادي</option>
-          </select>
+          <Select
+            native
+            value={effects.tableHeadWeight ?? '900'}
+            onChange={setHeadWeight}
+            ariaLabel="نمط رأس الجدول"
+            options={[
+              { value: '900', label: 'عريض جدًا (الحالي)' },
+              { value: '700', label: 'عريض' },
+              { value: '600', label: 'شبه عريض' },
+              { value: '500', label: 'عادي' },
+            ]}
+          />
         </label>
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">حدود الصفوف</span>
-          <select className="input" value={effects.tableBorder ?? 'default'}
-            onChange={(e) => setBorder(e.target.value as 'default' | 'unified' | 'none')} aria-label="حدود الصفوف">
-            <option value="default">افتراضي (لكل جدول حدوده)</option>
-            <option value="unified">لون موحّد لكل الجداول</option>
-            <option value="none">بلا حدود</option>
-          </select>
+          <Select
+            native
+            value={effects.tableBorder ?? 'default'}
+            onChange={(v) => setBorder(v as 'default' | 'unified' | 'none')}
+            ariaLabel="حدود الصفوف"
+            options={[
+              { value: 'default', label: 'افتراضي (لكل جدول حدوده)' },
+              { value: 'unified', label: 'لون موحّد لكل الجداول' },
+              { value: 'none', label: 'بلا حدود' },
+            ]}
+          />
         </label>
 
         <label className="flex items-center gap-3 text-sm font-bold">

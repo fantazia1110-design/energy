@@ -64,7 +64,7 @@ export default function ImagePicker({
     }
     setBusy(true);
     try {
-      const dataUrl = await processImageUpload(file, 5, (msg) => toast.warning('صورة كبيرة', msg));
+      const dataUrl = await processImageUpload(file, undefined, (msg) => toast.warning('صورة كبيرة', msg));
       if (dataUrl) onChange([...images, dataUrl]);
     } finally {
       setBusy(false);

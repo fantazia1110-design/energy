@@ -165,7 +165,7 @@ function toDetail(input: unknown): MaterialDetail | null {
   };
 }
 
-function Field({
+function DetailField({
   label,
   value,
   icon,
@@ -363,7 +363,7 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       <div
  className="bravo-hero-card group relative dsr-control overflow-hidden mb-6 flex items-center rmd-auto-4"
  style={{ ['--rmd-dyn-2' as string]: view.isActive ? 'linear-gradient(135deg, var(--rmd-blue-700), var(--rmd-blue-500))' : 'linear-gradient(135deg, var(--rmd-red-600), var(--rmd-red-800))' }}>
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 rmd-auto-5"   />
+        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--ds-t-0p5)] group-hover:opacity-100 rmd-auto-5"   />
         <div className="group-hover:scale-125 group-hover:rotate-12 rmd-auto-6"  />
         <div className="group-hover:scale-110 rmd-auto-7"  />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
@@ -389,12 +389,12 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
                 {view.isActive ? '✓' : '✕'} {view.isActive ? 'نشط' : 'غير نشط'}
               </span>
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
             {view.scientificName ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide transition-all duration-300 group-hover:text-[color:var(--sys-surface)] group-hover:-translate-y-0.5 rmd-sub-hover-shadow hover:text-[color:var(--sys-surface)]">{view.scientificName}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide transition-all duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--sys-surface)] group-hover:-translate-y-0.5 rmd-sub-hover-shadow hover:text-[color:var(--sys-surface)]">{view.scientificName}</p>
             ) : null}
             {(view.description || view.functionText) ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)] rmd-desc-hover-shadow group-hover:scale-[1.01] origin-right">{view.description || view.functionText}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)] rmd-desc-hover-shadow group-hover:scale-[1.01] origin-right">{view.description || view.functionText}</p>
             ) : null}
           </div>
         </div>
@@ -403,28 +403,28 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* بطاقات سريعة */}
       {showStats && (
         <StatRow>
-          <StatCard label="الحالة" value={status} color={statusColor} colorLight={statusColorLight} icon={statusIcon} />
+          <StatCard label="الحالة" value={status} icon={statusIcon} />
           <StatCard
             label="الكمية المتاحة"
             value={formatNumber(available)}
             subtitle={view.unitSymbol ? <UnitBadge symbol={view.unitSymbol} unitType={view.unitType} size="sm" /> : undefined}
-            color="var(--rmf-blue-500)"
-            colorLight="var(--sp-blue-400)"
+           
+           
             icon={<Weight size={24} />}
           />
           <StatCard
             label="السعر الحالي"
             value={formatNumber(view.currentPrice)}
             subtitle={<CurrencyBadge variant="text" size="sm" />}
-            color="var(--sp-teal-600)"
-            colorLight="var(--sp-teal-400)"
+           
+           
             icon={<Tag size={24} />}
           />
           <StatCard
             label="المورد"
             value={view.supplierName || '—'}
-            color="var(--fl-amber-700)"
-            colorLight="var(--sp-amber-500)"
+           
+           
             icon={<Building2 size={24} />}
           />
         </StatRow>
@@ -433,39 +433,39 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* البيانات الأساسية */}
       <SectionCard title="البيانات الأساسية" icon={Package}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Field
+          <DetailField
             label="الكود"
             value={formatDigits(view.code)}
             icon={<Tag size={14} />}
             />
-          <Field
+          <DetailField
             label="التصنيف"
             value={view.categoryName}
             icon={<Package size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم بالعربية"
             value={nameObj.ar}
             />
-          <Field
+          <DetailField
             label="المورد"
             value={view.supplierName}
             icon={<Building2 size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم بالإنجليزية"
             value={nameObj.en || ''}
             />
-          <Field
+          <DetailField
             label="وحدة القياس"
             value={view.unitSymbol}
             icon={<Weight size={14} />}
             />
-          <Field
+          <DetailField
             label="الاسم العلمي"
             value={view.scientificName}
             />
-          <Field
+          <DetailField
             label="اسم INCI"
             value={view.inciName}
             />
@@ -475,29 +475,29 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* المخزون والسعر */}
       <SectionCard title="المخزون والسعر" icon={Weight}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <Field
+          <DetailField
             label="السعر الحالي"
             value={view.currentPrice}
             icon={<Tag size={14} />}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية الحالية"
             value={view.currentQuantity}
             icon={<Weight size={14} />}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية المحجوزة"
             value={view.reservedQuantity}
             type="number"
             />
-          <Field
+          <DetailField
             label="الحد الأدنى"
             value={view.minStock}
             type="number"
             />
-          <Field
+          <DetailField
             label="الكمية المتاحة"
             value={view.unitSymbol ? (
               <>
@@ -515,16 +515,16 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* الوظيفة والوصف */}
       <SectionCard title="الوظيفة والوصف والاستخدامات" icon={FileText}>
         <div className="space-y-5">
-          <Field
+          <DetailField
             label="الوظيفة"
             value={view.functionText}
             />
-          <Field
+          <DetailField
             label="الوصف"
             value={view.description}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="الاستخدامات"
             value={view.usages}
             type="textarea"
@@ -535,19 +535,19 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* السلامة والتخزين */}
       <SectionCard title="السلامة والتخزين" icon={ShieldAlert}>
         <div className="space-y-5">
-          <Field
+          <DetailField
             label="شروط التخزين"
             value={view.storageConditions}
             icon={<FileText size={14} />}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="تعليمات السلامة"
             value={view.safetyInstructions}
             icon={<ShieldAlert size={14} />}
             type="textarea"
             />
-          <Field
+          <DetailField
             label="التحذيرات"
             value={view.warnings}
             icon={<AlertTriangle size={14} />}

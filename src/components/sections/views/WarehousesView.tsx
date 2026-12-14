@@ -30,7 +30,7 @@ import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Bu
 import Select from '@/design/primitives/field/Select';
 import { Field as Field } from '@/design/primitives/field/Field';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
-import { InventoryTable } from '@/components/templates/TablePresets';
+import { InventoryTable } from '@/design/table/TablePresets';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { DataTable, TR, TD } from '@/design/primitives/Table';
@@ -41,8 +41,9 @@ import type { SectionId } from '@/config/sections';
 import { sectionHref } from '@/lib/section-api';
 import { useSearchParams } from 'next/navigation';
 import { formatNumber, formatDate } from '@/lib/utils';
-import { WH_COLORS } from '@/design/wh-palette';
+import { WH_COLORS } from '@/design/palette/screens/inventory';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* ============================================================
    الأنواع
@@ -361,7 +362,7 @@ export default function WarehousesView({
       }
       if (openFromUrl) openCreate();
     });
-  }, [params, openCreate]);
+  }, [params, openCreate, initialTab]);
 
   const openEdit = (w: WarehouseRow) => {
     setForm({
@@ -692,10 +693,10 @@ export default function WarehousesView({
       {/* الإحصائيات */}
       {showStats && (
         <StatRow>
-          <StatCard label="المستودعات" value={formatNumber(totals.count, 0)} icon={<Warehouse size={20} />} color={MAIN_COLOR} colorLight={WH_COLORS.indigo400} index={0} />
-          <StatCard label="الأصناف" value={formatNumber(totals.items)} icon={<Boxes size={20} />} color={WH_COLORS.cyan600} colorLight={WH_COLORS.cyan400} index={1} />
-          <StatCard label="إجمالي الكميات" value={formatNumber(totals.qty)} icon={<Package size={20} />} color={WH_COLORS.teal600} colorLight={WH_COLORS.teal400} index={2} />
-          <StatCard label="قيمة المخزون" value={formatNumber(totals.value)} icon={<FlaskConical size={20} />} color={WH_COLORS.orange700} colorLight={WH_COLORS.orange400} index={3} />
+          <StatCard label="المستودعات" value={formatNumber(totals.count, 0)} icon={<Warehouse size={20} />} index={0} />
+          <StatCard label="الأصناف" value={formatNumber(totals.items)} icon={<Boxes size={20} />} index={1} />
+          <StatCard label="إجمالي الكميات" value={formatNumber(totals.qty)} icon={<Package size={20} />} index={2} />
+          <StatCard label="قيمة المخزون" value={formatNumber(totals.value)} icon={<FlaskConical size={20} />} index={3} />
         </StatRow>
       )}
 
@@ -748,13 +749,15 @@ export default function WarehousesView({
           {loading ? (
             <CardShell><div className="card-body">جارٍ التحميل...</div></CardShell>
           ) : filteredWarehouses.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon"><Warehouse /></div>
-              <p className="empty-state-title">لا توجد مستودعات</p>
-              <Button variant="primary" bare className="mt-4" onClick={openCreate}>
-                <Plus size={18} /> إضافة مستودع
-              </Button>
-            </div>
+            <EmptyState
+              icon={<Warehouse />}
+              title="لا توجد مستودعات"
+              action={
+                <Button variant="primary" bare className="mt-4" onClick={openCreate}>
+                  <Plus size={18} /> إضافة مستودع
+                </Button>
+              }
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredWarehouses.map((w) => (

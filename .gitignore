@@ -166,3 +166,10 @@ playwright/.cache/
 
 # نسخ قواعد بيانات احتياطية
 /desktop-resources/db.backup-*/
+
+# النسخ الاحتياطية المولّدة (قاعدة بيانات + git bundle) — بتتحفظ محليًا وتُشار لمستودع
+/backups/
+/.next-probe/
+
+# Local preview database binaries and runtime data
+/.cache/

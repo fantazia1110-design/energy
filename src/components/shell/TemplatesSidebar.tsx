@@ -57,8 +57,6 @@ export default function TemplatesSidebar() {
           /* متغيرات القائمة الأساسية — كلها لون القسم الثابت */
           ['--section-color' as string]: sc,
           ['--section-color-light' as string]: sc,
-          ['--section-color-soft' as string]: 'var(--tsb-white-18)',
-          ['--section-color-softer' as string]: 'var(--tsb-white-14)',
           ['--section-color-border' as string]: 'var(--tsb-white-28)',
           /* خلفية القائمة كلها = لون القسم الثابت */
           background: sc,

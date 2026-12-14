@@ -1,4 +1,5 @@
 'use client';
+import {archiveLocalFormulaRevision} from '@/lib/formula-revisions';
 import { ButtonLink } from '@/design/primitives/Button';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
@@ -35,7 +36,7 @@ import { CountText, MoneyAmount } from '@/design/primitives/Text';
 import { MaterialPickerModal, MaterialCreatorModal, type MaterialSelection } from '@/components/formula/MaterialPickerModal';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { processImageUpload } from '@/lib/image-upload';
-import { FF_COLORS } from '@/design/ff-palette';
+import { FF_COLORS } from '@/design/palette/screens/formulas';
 import { useAllUnits } from '@/lib/units';
 import { useSectionList } from '@/lib/use-section-list';
 import { mapApiMaterial } from '@/lib/raw-materials-sample';
@@ -48,13 +49,16 @@ import {
 import {
   cleanMethodLine,
   gramsPerUnit,
+  gramsPerUnitOf,
   hexToRgb,
   normalizeToTrial,
-  round2,
-  round4,
+  unitFactorOf,
 } from './model';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
+import { round2, round4 } from '@/lib/round';
 import { FormProgress, FormActionBar } from '@/design/system/FormPage';
 import { Field } from '@/design/primitives/field/Field';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* أدوات الحساب/التنسيق → FormulaFormView.model.ts */
 
@@ -335,7 +339,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const dataUrl = await processImageUpload(file, 5, (msg) => toast.warning('صورة كبيرة', msg));
+    const dataUrl = await processImageUpload(file, undefined, (msg) => toast.warning('صورة كبيرة', msg));
     if (dataUrl) {
       compressImage(dataUrl, (out) => setImage(out));
     }
@@ -346,12 +350,19 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     setIngredients((prev) => {
       const have = new Set(prev.map((i) => i.materialId));
       const fresh: FormulaIngredient[] = [];
+      const skipped: string[] = [];
       for (const s of sels) {
         const mat = materials.find((m) => m.id === s.matId);
         if (!mat || have.has(mat.id)) continue;
         const unit = s.unit || mat.unit || UNIT_KG;
         const qty = parseFloat(s.qty) || 0;
-        const grams = round4(qty * gramsPerUnit(unit));
+        const gpu = gramsPerUnitOf(unit);
+        /* وحدة غير معروفة: لا تحويل بمعامل 1 ولا تكلفة مخترعة — السطر لا يُضاف */
+        if (gpu === null) {
+          skipped.push(`${mat.name} (${unit || 'بدون وحدة'})`);
+          continue;
+        }
+        const grams = round4(qty * gpu);
         fresh.push({
           id: nuid('ing'),
           materialId: mat.id,
@@ -365,6 +376,9 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         });
         have.add(mat.id);
       }
+      if (skipped.length) {
+        toast.warning('وحدة غير معروفة', `لم تُضف: ${skipped.join(' · ')} — الوحدة غير مسجّلة في إعدادات الوحدات.`);
+      }
       return [...prev, ...fresh];
     });
     setShowPicker(false);
@@ -374,8 +388,14 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
     const qty = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => {
       const target = prev.find((i) => i.id === id);
-      const unit = (target?.materialUnit || UNIT_G);
-      const grams = round4(qty * gramsPerUnit(unit));
+      const unit = target?.materialUnit;
+      const gpu = gramsPerUnitOf(unit);
+      /* وحدة السطر غير معروفة: لا نكتب كمية بمعامل مخترع — العدد المدخل يبقى في الحقل */
+      if (gpu === null) {
+        if (qty !== 0) toast.warning('وحدة غير معروفة', `وحدة السطر «${unit || 'بدون وحدة'}» غير مسجّلة — اختر وحدة معروفة الأول.`);
+        return prev;
+      }
+      const grams = round4(qty * gpu);
       const updated = prev.map((ing) => {
         if (ing.id !== id) return ing;
         return { ...ing, quantity: grams, cost: round2((grams / 1000) * (ing.price ?? 0)) };
@@ -386,7 +406,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, percentage: round4(p) };
       });
     });
-  }, []);
+  }, [toast]);
 
   const setTrialPrice = useCallback((id: string, value: string) => {
     const price = value === '' ? 0 : parseFloat(value) || 0;
@@ -400,7 +420,14 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
 
   const setTrialPct = useCallback((id: string, value: string) => {
     const p = value === '' ? 0 : parseFloat(value) || 0;
-    const batchGrams = (parseFloat(batchSize) || 0) > 0 ? (parseFloat(batchSize) || 0) * gramsPerUnit(batchUnit) : trialTotalG;
+    const sizeNum = parseFloat(batchSize) || 0;
+    const batchGpu = gramsPerUnitOf(batchUnit);
+    /* وحدة الطلبية غير معروفة ⇒ لا كمية تُشتق من نسبة */
+    if (sizeNum > 0 && batchGpu === null) {
+      toast.warning('وحدة غير معروفة', `وحدة الطلبية «${batchUnit || 'بدون وحدة'}» غير مسجّلة — النسبة لا تتحول لكمية.`);
+      return;
+    }
+    const batchGrams = sizeNum > 0 ? sizeNum * (batchGpu as number) : trialTotalG;
     setIngredients((prev) =>
       prev.map((ing) => {
         if (ing.id !== id) return ing;
@@ -408,16 +435,26 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, quantity: grams, percentage: round4(p), cost: round2((grams / 1000) * (ing.price ?? 0)) };
       })
     );
-  }, [batchSize, batchUnit, trialTotalG]);
+  }, [batchSize, batchUnit, trialTotalG, toast]);
 
   const setTrialUnit = useCallback((id: string, unit: string) => {
     setIngredients((prev) => {
       const updated = prev.map((ing) => {
         if (ing.id !== id || !unit) return ing;
-        const oldFactor = gramsPerUnit(ing.materialUnit || UNIT_G);
-        const newFactor = gramsPerUnit(unit);
+        const newFactor = gramsPerUnitOf(unit);
+        const oldFactor = gramsPerUnitOf(ing.materialUnit);
+        /* وحدة جديدة غير معروفة: لا تغيير على السطر */
+        if (newFactor === null) {
+          toast.warning('وحدة غير معروفة', `الوحدة «${unit}» غير مسجّلة — السطر زي ما هو.`);
+          return ing;
+        }
+        /* الوحدة القديمة غير معروفة: نغيّر الوحدة فقط ولا نخترع تحويلًا — الكمية تبقى كما هي */
+        if (oldFactor === null) {
+          return { ...ing, materialUnit: unit };
+        }
         const grams = round4(((ing.quantity || 0) / oldFactor) * newFactor);
-        return { ...ing, materialUnit: unit, quantity: grams, cost: round2((grams / 1000) * (ing.price ?? 0)) };
+        const line = resolveMaterialLine({ quantity: grams / newFactor, price: ing.price ?? 0, factor: newFactor });
+        return { ...ing, materialUnit: unit, quantity: grams, cost: line.valid ? round2(line.cost ?? 0) : ing.cost };
       });
       const totalG = updated.reduce((s, i) => s + (i.quantity || 0), 0);
       return updated.map((ing) => {
@@ -425,7 +462,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         return { ...ing, percentage: round4(p) };
       });
     });
-  }, []);
+  }, [toast]);
 
   const copyIngredient = useCallback((id: string) => {
     const src = ingredients.find((i) => i.id === id);
@@ -467,16 +504,31 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
       toast.warning('بيانات ناقصة', `أكمل: ${missing.join('، ')}`);
       return;
     }
-    const totalBatch = round2(trialTotalG / gramsPerUnit(batchUnit));
+    const batchGpu = gramsPerUnitOf(batchUnit);
+    /* لا حفظ بمعامل مخترع: وحدة الطلبية أو أي سطر غير معروفة ⇒ نوقف ونسمّي السبب */
+    const badUnits = ingredients
+      .filter((ing) => gramsPerUnitOf(ing.materialUnit || batchUnit) === null)
+      .map((ing) => `${ing.materialName} (${ing.materialUnit || batchUnit || 'بدون وحدة'})`);
+    if (batchGpu === null || badUnits.length) {
+      toast.error(
+        'وحدة غير معروفة',
+        `${badUnits.length ? `سطور: ${badUnits.join(' · ')}` : `وحدة الطلبية «${batchUnit}»`} — صحّح الوحدة قبل الحفظ.`,
+      );
+      return;
+    }
+    const totalBatch = round2(trialTotalG / batchGpu);
     const ingredientsToSave: FormulaIngredient[] = ingredients.map((ing, idx) => {
       const unit = ing.materialUnit || batchUnit || UNIT_G;
+      const gpu = gramsPerUnitOf(unit) ?? batchGpu;
+      const quantity = round2((ing.quantity || 0) / gpu);
+      const line = resolveMaterialLine({ quantity, price: ing.price ?? 0, factor: unitFactorOf(unit) });
       return {
         ...ing,
-        quantity: round2((ing.quantity || 0) / gramsPerUnit(unit)),
+        quantity,
         materialUnit: unit,
         priceUnit: UNIT_KG,
         percentage: pctMode === 'auto' ? livePct[idx] : (ing.percentage || 0),
-        cost: round2(((ing.quantity || 0) / 1000) * (ing.price ?? 0)),
+        cost: line.valid ? round2(line.cost ?? 0) : round2(((ing.quantity || 0) / 1000) * (ing.price ?? 0)),
       };
     });
     const payload = {
@@ -519,7 +571,8 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
 
     let saved: Formula;
     if (existing) {
-      saved = updateFormula(existing.id, payload)!;
+      try {archiveLocalFormulaRevision(existing);} catch {toast.error('لم يتم الحفظ','تعذر أرشفة النسخة السابقة؛ راجع مساحة تخزين المتصفح');return;}
+      saved = updateFormula(existing.id, {...payload,currentVersion:existing.currentVersion+1})!;
     } else {
       saved = createFormula(payload);
     }
@@ -585,7 +638,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         <div   className="ff-auto-7" />
         <div   className="ff-auto-8" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {image ? (
               <Img src={image} alt={name} className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
             ) : (
@@ -602,8 +655,8 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
               <span className="bravo-badge inline-block cursor-default text-[color:var(--sys-surface)] py-1.5 hover:scale-110 hover:brightness-110 ff-auto-10"  style={{ ['--ff-dyn-3' as string]: `linear-gradient(135deg, ${heroLight}, ${heroSc})`, ['--bu-c' as string]: heroSc }}>القسم: {category}</span>
               <StatusBadge status={status} />
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] ff-title-hover-shadow">{name || 'اسم التركيبة'}</h2>
-            {description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{description}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] ff-title-hover-shadow">{name || 'اسم التركيبة'}</h2>
+            {description && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{description}</p>}
           </div>
         </div>
       </div>
@@ -812,31 +865,29 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             }
           >
                   {ingredients.length === 0 ? (
-                <div className="empty-state py-12">
-                  <div className="empty-state-icon">
-                    <FlaskConical />
-                  </div>
-                  <p className="empty-state-title">لا توجد خامات بعد</p>
-                  <p className="empty-state-description">
-                    ابدأ بإضافة الخامات من زر «إضافة خامة» فوق
-                  </p>
-                </div>
+                <EmptyState
+                  className="py-12"
+                  icon={<FlaskConical />}
+                  title="لا توجد خامات بعد"
+                  description="ابدأ بإضافة الخامات من زر «إضافة خامة» فوق"
+                  descriptionVariant="spaced"
+                />
               ) : (
                 <>
-                  <div className="mb-4 dsr-control border overflow-hidden transition-all duration-300 ff-auto-13" >
+                  <div className="mb-4 dsr-control border overflow-hidden transition-all duration-[var(--ds-t-0p3)] ff-auto-13" >
                     <Button
                       bare
                       type="button"
                       onClick={() => setShowPctPanel((v) => !v)}
-                      className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-[color:var(--sys-surface)] transition-all duration-300 hover:brightness-110"
+                      className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:brightness-110"
                     >
                       <span className="flex items-center gap-2 text-base font-black ff-auto-14" >
-                        <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-15" >
+                        <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-15" >
                           <Percent size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                         </span>
                         إعدادات حساب النسب والحفظ
                       </span>
-                      <ChevronDown size={20} strokeWidth={2.5} className={`shrink-0 transition-transform duration-300 ${showPctPanel ? '' : '-rotate-90'}`} />
+                      <ChevronDown size={20} strokeWidth={2.5} className={`shrink-0 transition-transform duration-[var(--ds-t-0p3)] ${showPctPanel ? '' : '-rotate-90'}`} />
                     </Button>
                     {showPctPanel && (
                     <>
@@ -844,7 +895,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                       {/* حساب النسب */}
                       <div className="flex-1 px-4 py-3 sm:px-5 sm:py-3.5">
                         <div className="flex items-center gap-2 mb-2.5">
-                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-17" >
+                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-17" >
                             <Percent size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                           </span>
                           <span className="text-base font-black text-[color:var(--sys-surface)] ff-auto-14" >حساب النسب</span>
@@ -855,7 +906,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setPctMode('auto')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               pctMode === 'auto'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-violet-700)] border border-[color:var(--c-violet-200)] hover:border-[color:var(--c-violet-400)] hover:shadow-sm'
@@ -869,7 +920,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setPctMode('manual')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               pctMode === 'manual'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-violet-700)] border border-[color:var(--c-violet-200)] hover:border-[color:var(--c-violet-400)] hover:shadow-sm'
@@ -887,7 +938,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                       {/* سياسة الحفظ */}
                       <div className="flex-1 px-4 py-3 sm:px-5 sm:py-3.5">
                         <div className="flex items-center gap-2 mb-2.5">
-                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-300 hover:scale-110 hover:rotate-6 ff-auto-20" >
+                          <span className="grid place-items-center w-8 h-8 dsr-control shrink-0 transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-6 ff-auto-20" >
                             <AlertTriangle size={16} strokeWidth={2.5} className="text-[color:var(--sys-surface)] drop-shadow ff-auto-16"   />
                           </span>
                           <span className="text-base font-black text-[color:var(--sys-surface)] ff-auto-14" >عند نسب غير مضبوطة</span>
@@ -898,7 +949,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setSavePctPolicy('block')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               savePctPolicy === 'block'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-red-700)] border border-[color:var(--c-red-200)] hover:border-[color:var(--c-red-400)] hover:shadow-sm'
@@ -915,7 +966,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                             bare
                             type="button"
                             onClick={() => setSavePctPolicy('warn')}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-300 hover:-translate-y-0.5 ${
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 dsr-control px-2 py-1.5 text-sm font-black transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 ${
                               savePctPolicy === 'warn'
                                 ? 'text-[color:var(--sys-surface)] shadow-md'
                                 : 'bg-[color:var(--sys-surface)] text-[color:var(--c-amber-700)] border border-[color:var(--c-amber-200)] hover:border-[color:var(--c-amber-400)] hover:shadow-sm'
@@ -956,12 +1007,18 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                         materialValue={rowMatId}
                         unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
                         unitValue={ing.materialUnit || batchUnit}
-                        qtyText={String(round4((ing.quantity || 0) / gramsPerUnit(ing.materialUnit || batchUnit)))}
+                        qtyText={gramsPerUnitOf(ing.materialUnit || batchUnit) === null
+                          ? '—'
+                          : String(round4((ing.quantity || 0) / (gramsPerUnitOf(ing.materialUnit || batchUnit) as number)))}
                         pctText={String(round4(rowPct))}
                         pctDisplay={`${formatNumber(rowPct, 2)}%`}
                         pctEditable={pctMode === 'manual'}
                         priceText={String(ing.price ?? 0)}
-                        costText={<MoneyAmount plain value={round2((ing.quantity || 0) / 1000 * (ing.price ?? 0))} />}
+                        costText={
+                          gramsPerUnitOf(ing.materialUnit) === null
+                            ? <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                            : <MoneyAmount plain value={round2((ing.quantity || 0) / 1000 * (ing.price ?? 0))} />
+                        }
                         onPick={(v) => pickMaterial(ing.id, v)}
                         onUnit={(v) => setTrialUnit(ing.id, v)}
                         onWeight={(v) => setTrialWeight(ing.id, v)}
@@ -1092,7 +1149,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             <Button
               bare
               type="button"
-              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-26"
+              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-26"
               
               onClick={() => setShowPctDialog(false)}
             >
@@ -1107,7 +1164,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
             <Button
               bare
               type="button"
-              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-28"
+              className="w-full flex items-center gap-3 dsr-control px-5 py-4 font-black text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-28"
               
               onClick={() => { setShowPctDialog(false); performSave(); }}
             >
@@ -1123,7 +1180,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
           <Button
             bare
             type="button"
-            className="w-full flex items-center justify-center gap-2 text-base font-extrabold text-[color:var(--sys-surface)] transition-all duration-200 mt-4 py-3 dsr-control hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-29"
+            className="w-full flex items-center justify-center gap-2 text-base font-extrabold text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p2)] mt-4 py-3 dsr-control hover:-translate-y-0.5 hover:scale-[1.02] ff-auto-29"
             
             onClick={() => setShowPctDialog(false)}
           >

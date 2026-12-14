@@ -1,0 +1,200 @@
+/* ============================================================================
+ * BRAVO CSS SYSTEM · 14-section-console.css
+ * الطبقة الأخيرة: «كونسول لون القسم» — مصدر واحد لشكل كل عنصر.
+ * ----------------------------------------------------------------------------
+ * القاعدة: كل شيء يُصبغ من `--sc` (لون القسم/الوحدة). مفيش لون ثابت هنا.
+ *   · خلفيات مسطّحة: لا تدرّجات ولا هالات ولا شبكة نقطية ولا شريط متحرّك.
+ *   · الهيدر · الأزرار · الإحصائيات · التبويبات · الجداول · النوافذ · القوائم
+ *     المنسدلة · الشرائح · الحقول — كلها بنفس اللون عبر `--sc`.
+ * الطبقات 02–13 بتحمل تفاصيل التنسيق؛ الطبقة دي بتوصلهم بمصدر لون واحد بدل
+ * ما كل عنصر يبقى له تصحيح ثابت. آخر الشلال، فتفوز بالشكل النهائي بأقل تدخّل.
+ * ========================================================================== */
+
+/* ─────────────────────────────────────────────────────────────
+   0) أسماء الألوان القديمة تُوصَّل بلون القسم (بلا !important)
+   الأزرار والشرائح والبطاقات في الطبقات السابقة تقرأ `--btn-c` و`--bu-c`
+   و`--pill-bg`؛ ربطها هنا يجعلها تتبع القسم تلقائيًا في كل الشاشات.
+   ───────────────────────────────────────────────────────────── */
+/* النطاق بيشمل <html> لأن النوافذ والإشعارات تُرسم في portal على <body>
+   خارج #bravo-workspace — فلازم تلاقي نفس لون القسم. */
+:where(html, #bravo-workspace, #bravo-workspace *) {
+  --sc-cn: var(--sc, var(--ds-theme-primary));
+  --sc-cn-line: color-mix(in srgb, var(--sc-cn) 32%, var(--ds-theme-surface));
+  --sc-cn-line-strong: color-mix(in srgb, var(--sc-cn) 55%, var(--ds-theme-surface));
+  /* النص فوق أي سطح ملوّن أبيض دائمًا (قرار صاحب المشروع) — لا نستخدم
+     --sc-on لأنه بيرجع حبرًا غامقًا للألوان الفاتحة فتطلع نصوص سوداء. */
+  --sc-cn-ink: var(--ds-color-white);
+  /* لون واحد فقط لكل العناصر: لون القسم بالحرف (طلب صاحب المشروع — مفيش
+     درجة تانية على الشاشة). التغميق ٨٪ للنشط/الهوفر مش لون جديد. */
+  --sc-cn-solid: var(--sc-cn);
+  --sc-cn-solid-deep: color-mix(in srgb, var(--sc-cn) 88%, var(--ds-ink-strong));
+  --sc-cn-ring: 0 0 0 3px color-mix(in srgb, var(--sc-cn) 22%, var(--ds-color-transparent));
+
+  --btn-c: var(--sc-cn-solid);
+  --bu-c: var(--sc-cn-solid);
+  --pill-bg: var(--sc-cn-solid);
+  --card-bar-color: var(--sc-cn);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1) خلفيات مسطّحة — لا رسومات ولا تدرّجات ولا هالات
+   ───────────────────────────────────────────────────────────── */
+#bravo-workspace,
+html[data-section-theming='on'] #bravo-workspace {
+  background-color: var(--ds-theme-background);
+  background-image: none !important;
+  background-size: auto;
+}
+
+#bravo-workspace::before,
+#bravo-workspace::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2) الهيدر — كارت أبيض + شريط لون القسم على الطرف + أيقونة مصمتة
+   (بلا تدرّجات ولا زخرفة: سطح مسطّح + حدّ + ظل خفيف)
+   ───────────────────────────────────────────────────────────── */
+[data-section-header-bar],
+.page-header {
+  position: relative;
+  background: var(--ds-theme-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--sc-cn-line) !important;
+  border-inline-start: 4px solid var(--sc-cn) !important;
+  border-radius: 1.15rem !important;
+  padding: 0.8rem 1.05rem !important;
+  margin-bottom: 1.6rem !important;
+  box-shadow:
+    0 10px 26px -24px color-mix(in srgb, var(--sc-cn) 65%, var(--ds-color-transparent)),
+    0 1px 2px -1px color-mix(in srgb, var(--sc-cn) 28%, var(--ds-color-transparent)) !important;
+}
+
+.page-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  [data-section-header-bar],
+  .page-header {
+    padding: 0.65rem 0.8rem !important;
+    border-radius: 1rem !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3) الإحصائيات: الشكل والحركة في 05-motion + 07-components (مصدر واحد)
+      هنا بس ضمان إن النص أبيض مهما جاء من قواعد أقدم.
+   ───────────────────────────────────────────────────────────── */
+.bravo-stat-card-value,
+.bravo-stat-card-heading,
+.bravo-stat-card-subtitle {
+  color: var(--ds-color-white) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4) التبويبات: النشط وغير النشط بلون القسم ونص أبيض
+      (التمييز بإطار داخلي أبيض + خلفية أغمق قليلًا)
+   ───────────────────────────────────────────────────────────── */
+.form-tab {
+  background: var(--sc-cn-solid) !important;
+  border-color: var(--sc-cn-line-strong) !important;
+  color: var(--sc-cn-ink) !important;
+  background-image: none !important;
+}
+
+.form-tab * {
+  color: var(--sc-cn-ink) !important;
+}
+
+.form-tab[aria-selected='true'],
+.form-tab.is-active,
+.form-tab.active {
+  background: var(--sc-cn-solid-deep) !important;
+  border-color: var(--sc-cn-ink) !important;
+  color: var(--sc-cn-ink) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-color-white) 55%, var(--ds-color-transparent)) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5) مبدّل شكل العرض (شبكة/جدول): شرائح بلون القسم ونص أبيض
+   ───────────────────────────────────────────────────────────── */
+.page-header-actions .view-mode-toggle {
+  background: var(--sc-cn-solid) !important;
+  border-color: var(--sc-cn-line-strong) !important;
+  box-shadow: none !important;
+}
+
+.page-header-actions .view-mode-toggle button,
+.page-header-actions .view-mode-toggle button:hover {
+  background: var(--ds-color-transparent) !important;
+  color: var(--sc-cn-ink) !important;
+  transform: none !important;
+}
+
+.page-header-actions .view-mode-toggle button svg,
+.page-header-actions .view-mode-toggle button:hover svg {
+  color: var(--sc-cn-ink) !important;
+}
+
+.page-header-actions .view-mode-toggle button.active,
+.page-header-actions .view-mode-toggle button[aria-pressed='true'] {
+  background: var(--sc-cn-solid-deep) !important;
+  color: var(--sc-cn-ink) !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ds-color-white) 52%, var(--ds-color-transparent)) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6) الحقول: حلقة تركيز بلون القسم
+   ───────────────────────────────────────────────────────────── */
+.input:focus,
+.input:focus-visible,
+.select-search-input:focus,
+.form-control:focus {
+  border-color: var(--sc-cn) !important;
+  box-shadow: var(--sc-cn-ring) !important;
+  outline: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7) نفس السطح المصمت للأيقونة ورأس الجدول ورأس النافذة والإجراءات
+   ───────────────────────────────────────────────────────────── */
+.page-header-icon {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.page-header-icon svg {
+  color: var(--ds-color-white) !important;
+}
+
+.table thead th,
+table thead th {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.modal-header,
+[data-section] .modal-header {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}
+
+.modal-header *,
+.modal-title {
+  color: var(--ds-color-white) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8) أيقونة الحالة الفارغة: لون القسم المسطّح (كانت تدرّج ٣ درجات)
+   ───────────────────────────────────────────────────────────── */
+.empty-state-icon {
+  background: var(--sc-cn-solid) !important;
+  background-image: none !important;
+  color: var(--ds-color-white) !important;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {useHeaderActionsLayout} from './useHeaderActionsLayout';
 import { Search } from 'lucide-react';
 import { PageHeaderChrome, resolveHeaderColors } from './PageHeaderChrome';
 import { TextField } from '@/design/primitives/Field';
@@ -41,13 +42,15 @@ export default function PageHeader({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const headerRef=useHeaderActionsLayout();
   const { sc, scLight } = resolveHeaderColors(color, colorLight);
   return (
-    <div className={`page-header${className ? ` ${className}` : ''}`}>
-      <div className="flex items-center gap-4 min-w-0">
+    <>
+    <div ref={headerRef} data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
+      <div className="page-header-identity flex items-center gap-4 min-w-0">
         {icon && (
           <PageHeaderChrome
-            className="page-header-icon w-14 h-14 dsr-control flex items-center justify-center shadow-lg shrink-0"
+            className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm shrink-0"
             sc={sc}
             scLight={scLight}
             icon={React.isValidElement(icon)
@@ -58,13 +61,13 @@ export default function PageHeader({
               : icon}
           />
         )}
-        <div className="min-w-0">
+        <div className="page-header-copy min-w-0">
           <h1 className="page-title">{title}</h1>
           {subtitle && <p className="page-subtitle text-sm mt-1">{subtitle}</p>}
         </div>
       </div>
       {(search || actions || children) && (
-        <div className="page-header-actions">
+        <div className="page-header-actions" aria-label="أدوات الصفحة">
           {search && (
             <div className="page-header-search">
               <Search size={15} />
@@ -81,5 +84,7 @@ export default function PageHeader({
         </div>
       )}
     </div>
+    <div data-header-tabs-slot="" />
+    </>
   );
 }

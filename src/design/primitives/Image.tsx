@@ -21,14 +21,15 @@ export type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 /** أي مسار محلي يبدأ بـ / لازم ياخد بادئة البناء، وإلا الصورة 404 على أي نشر تحت مسار */
-function withBasePath(src?: string): string | undefined {
+function withBasePath(src?: string | Blob): string | Blob | undefined {
   if (typeof src !== 'string' || !src.startsWith('/') || src.startsWith('//')) return src;
   return `${BASE_PATH}${src}`;
 }
 
-export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img({ src, ...props }, ref) {
+export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img({ src, alt = '', ...props }, ref) {
+  /* alt افتراضي = '' (صورة زخرفية) — يمنع تحذير a11y ويسمح بالتمرير الصريح فوقه. */
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={withBasePath(src)} {...props} />;
+  return <img ref={ref} src={withBasePath(src)} alt={alt} {...props} />;
 });
 
 export default Img;

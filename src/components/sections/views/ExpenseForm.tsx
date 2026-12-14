@@ -35,7 +35,7 @@ import { Button } from '@/design/primitives/Button';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, SECTION_IDS, SECTIONS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { EXF_COLORS } from '@/design/exf-palette';
+import { EXF_COLORS } from '@/design/palette/screens/expenses';
 import { useExpenseCategories } from '@/lib/use-expense-categories';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
@@ -267,7 +267,7 @@ export default function ExpenseForm({
               <Field label="القسم" required hint="اختار القسم الأول عشان نحمل تصنيفات المصروف بتاعته">
                 <Select
                   placeholder="اختار القسم"
-                  options={SECTION_IDS.map((sid) => ({ value: sid, label: SECTIONS[sid].label }))}
+                  options={SECTION_IDS.map((sid) => ({ value: sid, label: SECTIONS[sid].name }))}
                   value=""
                   onChange={(v) => setSection(v as SectionId)}
                 />
@@ -285,7 +285,7 @@ export default function ExpenseForm({
                     key={cat.id}
                     type="button"
                     onClick={() => handleChange('category', cat.id)}
-                    className="relative p-4 dsr-control border-2 transition-all duration-200 text-center cursor-pointer flex flex-col items-center gap-2 hover:shadow-md exf-auto-2"
+                    className="relative p-4 dsr-control border-2 transition-all duration-[var(--ds-t-0p2)] text-center cursor-pointer flex flex-col items-center gap-2 hover:shadow-md exf-auto-2"
                     
                    style={{ ['--exf-dyn-2' as string]: isSelected ? catColor : 'var(--efm-slate-200)', ['--exf-dyn-3' as string]: isSelected ? `${catColor}12` : 'var(--efm-white)', ['--exf-dyn-4' as string]: isSelected ? `0 var(--px-8) var(--px-22) -10px ${catColor}` : 'none', ['--exf-dyn-5' as string]: isSelected ? 'translateY(-2px)' : undefined }}>
                     {isSelected && (

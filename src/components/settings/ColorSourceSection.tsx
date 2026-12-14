@@ -34,9 +34,13 @@ export function ColorSourceSection() {
   const [themeOwned, setThemeOwned] = useState<string[]>([]);
 
   useEffect(() => {
-    const stored = loadColorSource();
-    setOverrides(stored);
-    applyColorSource(stored);
+    /* قراءة التخزين المحلي وتطبيق التوكنات تتم بعد أول رسم (ميكروتاسك) حتى يطابق
+       السيرفر والعميل، وبلا كتابة حالة متزامنة داخل الـeffect. */
+    queueMicrotask(() => {
+      const stored = loadColorSource();
+      setOverrides(stored);
+      applyColorSource(stored);
+    });
   }, []);
 
   const rows = useMemo(() => {
@@ -51,11 +55,19 @@ export function ColorSourceSection() {
      لحد ما الثيم نفسه يتغيّر. بنقولها للمستخدم بدل ما نفاجئه. */
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const target = PALETTE_USAGE.find((u) => u.key === selected) ?? PALETTE_USAGE[0];
-    if (!target) return;
-    const root = document.documentElement;
-    const owned = target.semantics.filter((name) => root.style.getPropertyValue(name).trim() !== '');
-    setThemeOwned((prev) => (prev.join('|') === owned.join('|') ? prev : owned));
+    let alive = true;
+    /* قراءة ما كتبه محرك الثيم على :root بعد الرسم — ميكروتاسك، ومفيش setState متزامن */
+    queueMicrotask(() => {
+      if (!alive) return;
+      const target = PALETTE_USAGE.find((u) => u.key === selected) ?? PALETTE_USAGE[0];
+      if (!target) return;
+      const root = document.documentElement;
+      const owned = target.semantics.filter((name) => root.style.getPropertyValue(name).trim() !== '');
+      setThemeOwned((prev) => (prev.join('|') === owned.join('|') ? prev : owned));
+    });
+    return () => {
+      alive = false;
+    };
   }, [selected, overrides]);
   const base = row ? hexOf(P[row.key as PaletteKey]) : null;
   const current = row ? overrides[row.key] ?? base ?? '' : '';

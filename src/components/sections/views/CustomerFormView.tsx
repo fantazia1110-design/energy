@@ -18,7 +18,7 @@ import { toApiNumber } from '@/lib/display-format';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CUSF_COLORS } from '@/design/cusf-palette';
+import { CUSF_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 
 const SC = MODULE_COLORS.customers.main;

@@ -6,10 +6,11 @@ import { RefreshCw, TrendingUp } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Data { from: string; to: string; totals: { netSales: string; grossProfit: string; operatingExpenses: string; netProfit: string } }
 
@@ -26,7 +27,6 @@ export default function IncomeStatementView() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/income-statement?from=${from}&to=${to}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -38,11 +38,19 @@ export default function IncomeStatementView() {
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const cogs = data ? (Number(data.totals.netSales) - Number(data.totals.grossProfit)).toFixed(2) : '0.00';
+  const cogs = data ? Number(data.totals.netSales) - Number(data.totals.grossProfit) : 0;
   const lines = data
     ? [
         { label: 'صافي المبيعات', value: data.totals.netSales, strong: false },
@@ -54,10 +62,8 @@ export default function IncomeStatementView() {
     : [];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<TrendingUp />}
-        title="قائمة الدخل"
+    <PageRenderer
+        page="income-statement"
         subtitle={`من ${day(from)} إلى ${day(to)}`}
         actions={
           <>
@@ -73,18 +79,18 @@ export default function IncomeStatementView() {
           />
           <DateField value={from} onChange={setFrom} label="is-from" />
           <DateField value={to} onChange={setTo} label="is-to" />
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoading(true); void load(); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل القائمة</div>
+        <ErrorState variant="panel" title="تعذر تحميل القائمة" />
       ) : (
         <DataTable<(typeof lines)[number]>
           autoPaginate={false}
@@ -96,6 +102,6 @@ export default function IncomeStatementView() {
           ]}
         />
       )}
-    </div>
+    </PageRenderer>
   );
 }

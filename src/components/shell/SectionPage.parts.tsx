@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import Link from 'next/link';
@@ -7,16 +8,18 @@ import { ChevronLeft, Plus, type LucideIcon } from 'lucide-react';
 import { TR } from '@/design/primitives/Table';
 import { FormCard } from '@/design/primitives/Card';
 
-export function QuickActionLink({ action, index }: { action: { label: string; href: string; icon: React.ReactNode; color: string; colorLight: string }; index: number; sectionColor: string; }) {
+/* لون الإجراء السريع = لون القسم فقط (مفيش لون لكل إجراء). */
+export function QuickActionLink({ action, index, sectionColor }: { action: { label: string; href: string; icon: React.ReactNode }; index: number; sectionColor: string; }) {
+  const sc = sectionColor || 'var(--sc)';
   return (
     <Link href={action.href}
       className="bravo-quick-action group relative flex flex-col items-center justify-center overflow-hidden animate-slide-up spp-auto-1"
       style={{
         ['--spp-dyn-1' as string]: `${0.6 + index * 0.1}s`,
-        ['--qa-color' as string]: action.color,
-        ['--qa-color-light' as string]: action.colorLight,
-        ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${action.color} 28%, transparent)`,
-        ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${action.color} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${action.color} 35%, transparent)`,
+        ['--qa-color' as string]: sc,
+        ['--qa-color-light' as string]: `color-mix(in srgb, ${sc} 78%, var(--ds-color-white))`,
+        ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${sc} 28%, transparent)`,
+        ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${sc} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${sc} 35%, transparent)`,
       }}>
       <div className="bravo-quick-action-icon">{action.icon}</div>
       <span className="bravo-quick-action-label">{action.label}</span>
@@ -102,7 +105,7 @@ export function ListItem({ name, subtitle, badge, emoji, color, value }: { name:
     </div>
   );
 }
-export function TableRowWithHover({ children, color }: { children: React.ReactNode; color: string }) { return (<TR className="bravo-hover-row" style={{ ['--hr-border' as string]: `color-mix(in srgb, ${color} 7%, transparent)` } as React.CSSProperties}>{children}</TR>); }
+export function TableRowWithHover({ children, color, onOpen }: { children: React.ReactNode; color: string; onOpen?: () => void }) { return (<TR {...(onOpen ? detailSurface(onOpen) : {})} className="bravo-hover-row" style={{ ['--hr-border' as string]: `color-mix(in srgb, ${color} 7%, transparent)` } as React.CSSProperties}>{children}</TR>); }
 export function ProgressBar({ progress, color, colorLight }: { progress: number; color: string; colorLight: string }) {
   return (
     <div className="bravo-progress" style={{ ['--pg-color' as string]: color, ['--pg-light' as string]: colorLight, ['--pg-value' as string]: `${progress}%` } as React.CSSProperties}>

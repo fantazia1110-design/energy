@@ -1,0 +1,108 @@
+/* Field surfaces are not action surfaces. Preserve status/action colors,
+ * but keep formula identity inputs readable at every viewport. */
+html body #bravo-workspace .main-content .pp-formula-info-grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:1rem !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { min-width:0 !important; order:0 !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid > .pp-info-wide:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { grid-column:span 2 !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:flex !important; align-items:center !important; width:100% !important; min-width:0 !important; height:52px !important; min-height:52px !important; max-height:none !important; padding:0 !important; gap:0 !important; border:1px solid var(--c-amber-500) !important; border-radius:0.8rem !important; background:var(--c-amber-50) !important; background-image:none !important; color:var(--ds-color-amber-ink) !important; box-shadow:none !important; transform:none !important; text-shadow:none !important; overflow:hidden !important; box-sizing:border-box !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex:1 1 0 !important; width:100% !important; min-width:0 !important; height:50px !important; padding:0.6rem !important; border:0 !important; border-radius:0 !important; background:transparent !important; color:var(--ds-color-amber-ink) !important; -webkit-text-fill-color:var(--ds-color-amber-ink) !important; text-shadow:none !important; font-size:16px !important; font-weight:700 !important; box-shadow:none !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::placeholder { color:var(--ds-color-amber-ink) !important; -webkit-text-fill-color:var(--ds-color-amber-ink) !important; opacity:1 !important; text-shadow:none !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box .select-wrapper:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { width:100% !important; min-width:0 !important; height:100% !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box :is(.select-trigger,.unit-select-trigger):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { width:100% !important; min-width:0 !important; height:50px !important; min-height:50px !important; padding:0.5rem !important; border:0 !important; border-radius:0 !important; background:var(--c-amber-50) !important; color:var(--ds-color-amber-ink) !important; box-shadow:none !important; transform:none !important; text-shadow:none !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box :is(.select-value,.select-placeholder,.select-chevron,.unit-select-value,.unit-select-chevron):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { color:var(--ds-color-amber-ink) !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; font-size:0.9rem !important; white-space:normal !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box .unit-select:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex:0 0 4rem !important; width:4rem !important; min-width:0 !important; height:50px !important; border-inline-start:1px solid var(--border) !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .input-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:block !important; font-size:0.9rem !important; line-height:1.6 !important; margin-bottom:0.4rem !important; color:var(--ds-color-amber-ink) !important; text-shadow:none !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .input-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before { content:none !important; display:none !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box:focus-within:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { border-color:var(--sc,var(--primary)) !important; outline:2px solid color-mix(in srgb,var(--sc,var(--primary)) 25%,transparent) !important; outline-offset:1px !important; }
+
+@media (max-width: 1023px) {
+html body #bravo-workspace .main-content .pp-formula-info-grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem !important; }
+}
+@media (max-width: 767px) {
+html body #bravo-workspace .main-content .form-grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content .form-grid-2:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content form .grid.grid-cols-2:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content form .grid.grid-cols-3:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content form .grid.grid-cols-4:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content .form-tinted .grid.grid-cols-2:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content .form-tinted .grid.grid-cols-3:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content .form-tinted .grid.grid-cols-4:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.85rem 0.65rem !important; }
+html body #bravo-workspace .main-content :is(.form-grid,.form-grid-2) > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { min-width:0 !important; max-width:100% !important; }
+html body #bravo-workspace .main-content :is(.form-grid,.form-grid-2) > :has(textarea):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { grid-column:1 / -1 !important; }
+}
+
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box > .input-group:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:flex !important; flex:1 1 0 !important; min-width:0 !important; width:0 !important; height:50px !important; margin:0 !important; padding:0 !important; }
+
+/* Shared quality family: three equal compact choices at every viewport.
+ * The read-only variant deliberately displays only the selected quality. */
+html body .quality-family-grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  grid-auto-rows:1fr !important;
+  align-items:stretch !important;
+  gap:0.5rem !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+html body .quality-family-grid[data-quality-readonly='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { grid-template-columns:minmax(0,1fr) !important; }
+html body .quality-family-grid .quality-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:0.3rem !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  padding:0.5rem 0.35rem !important;
+  border-radius:0.85rem !important;
+  box-sizing:border-box !important;
+  white-space:normal !important;
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+}
+html body .quality-family-grid .quality-btn-head:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { position:static !important; width:100% !important; margin:0 !important; padding:0.25rem !important; font-size:0.7rem !important; line-height:1.4 !important; }
+html body .quality-family-grid .quality-btn-medal:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width:32px !important; height:32px !important; min-width:32px !important; min-height:32px !important; margin:0 !important; padding:0.25rem !important; }
+html body .quality-family-grid .quality-btn-medal svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width:22px !important; height:22px !important; min-width:0 !important; min-height:0 !important; padding:0 !important; }
+html body .quality-family-grid .quality-btn-name:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { font-size:0.8rem !important; line-height:1.5 !important; margin:0 !important; }
+html body .quality-family-grid .quality-btn-tagline:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { font-size:0.65rem !important; line-height:1.5 !important; margin:0 !important; }
+html body .quality-family-grid .quality-btn-stars:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { gap:1px !important; margin:0 !important; }
+html body .quality-family-grid .quality-btn-stars svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width:12px !important; height:12px !important; }
+html body .quality-family-grid .quality-btn-progress:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width:100% !important; height:14px !important; margin-top:auto !important; }
+html body .quality-family-grid .quality-btn-pct:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { font-size:0.65rem !important; line-height:14px !important; }
+
+/* Pricing tabs use PageTabs unmodified, exactly like inventory. */
+html body #bravo-workspace .lab-step-locked-gate:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display:block !important; width:100% !important; max-width:42rem !important; padding:0.85rem !important; margin:0.85rem auto 0 !important;
+  border:1px solid var(--border) !important; border-radius:0.85rem !important; background:var(--ds-surface-solid) !important; box-shadow:none !important; transform:none !important; box-sizing:border-box !important;
+}
+.lab-step-gate-heading { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; }
+html body #bravo-workspace .lab-step-locked-gate-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { font-size:0.85rem !important; color:var(--text-primary) !important; margin:0 !important; padding:0 !important; text-shadow:none !important; }
+.lab-step-gate-count { color:var(--ds-color-amber-ink); font-size:0.75rem; font-weight:700; }
+.lab-step-gate-progress { display:block; width:100%; height:6px; margin:0.7rem 0; accent-color:var(--ds-flat-amber); }
+html body #bravo-workspace .lab-step-locked-gate-list:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:0.45rem !important; padding:0 !important; margin:0 !important; list-style:none !important; }
+/* List items provide layout only; Badge owns every visual badge property. */
+html body #bravo-workspace .lab-step-locked-gate-list li:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display:flex !important; align-items:stretch !important; justify-content:center !important;
+  width:auto !important; min-width:0 !important; margin:0 !important; padding:0 !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important; transform:none !important;
+}
+
+/* Pricing workspace identity: active navigation and generic action buttons
+ * inherit amber, not the application-wide blue. Quality tiers keep their colors. */
+html body #bravo-workspace[data-section='formula-lab'] :is(.nav-caret.on-active,.nav-sub-item.active):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  background:var(--ds-flat-amber-action) !important;
+  color:var(--ds-color-white) !important;
+  border-color:var(--ds-flat-amber) !important;
+}
+html body #bravo-workspace .main-content [data-section='formula-lab'] :is(.btn-primary,.btn-outline):not(.btn-danger):not(.btn-cancel):not(.btn-success):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  --btn-c:var(--ds-flat-amber-action) !important;
+  --bu-c:var(--ds-flat-amber-action) !important;
+  background:var(--ds-flat-amber-action) !important;
+  border-color:var(--ds-flat-amber) !important;
+  color:var(--ds-color-white) !important;
+}
+
+/* Retain editor/filter state between local tabs without hidden layout/portals. */
+html body #bravo-workspace .pricing-tab-panel[hidden] { display:none !important; }

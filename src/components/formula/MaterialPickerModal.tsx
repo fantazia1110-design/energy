@@ -9,13 +9,11 @@ import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import Stable from '@/design/primitives/StableSpan';
-import { formatCurrency, toBaseFactor } from '@/lib/utils';
+import { formatCurrency, resolveUnit } from '@/lib/utils';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/mp-palette';
-
-function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
+import { MP_COLORS, DEFAULT_MP_ACCENT } from '@/design/palette/screens/formulas';
+import { round2 } from '@/lib/round';
 
 /* ============================================================
  * قوالب مشتركة لاختيار وإضافة الخامات — نفس شكل معمل المنتجات
@@ -74,7 +72,7 @@ function UnitMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const place = () => {
+  const place = React.useCallback(() => {
     const el = wrapRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -86,7 +84,7 @@ function UnitMenu({
     const w = r.width;
     const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
     setBox({ top: upNow ? r.top - 8 : r.bottom + 6, left, width: w });
-  };
+  }, [options.length]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -114,7 +112,7 @@ function UnitMenu({
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onScroll);
     };
-  }, [open ]);
+  }, [open, place]);
 
   const toggle = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -345,7 +343,7 @@ export function MaterialPickerModal({
               setMultiSel(next);
             }
           }}
-          className="w-full mb-2 px-3 py-2 dsr-control text-sm font-extrabold transition-all duration-300 flex items-center justify-center gap-2 mpa-auto-13"
+          className="w-full mb-2 px-3 py-2 dsr-control text-sm font-extrabold transition-all duration-[var(--ds-t-0p3)] flex items-center justify-center gap-2 mpa-auto-13"
           
          style={{ ['--mpa-dyn-26' as string]: allChecked ? `linear-gradient(145deg, ${A.light}, ${A.main})` : A.soft, ['--mpa-dyn-27' as string]: allChecked ? 'var(--mpm-white)' : A.main, ['--mpa-dyn-13' as string]: `var(--px-1-5) solid ${A.border}`, ['--mpa-dyn-28' as string]: available.length === 0 ? 'not-allowed' : 'pointer', ['--mpa-dyn-29' as string]: available.length === 0 ? 0.5 : 1, ['--mpa-dyn-30' as string]: allChecked ? `0 var(--px-6) var(--px-14) -6px color-mix(in srgb, ${A.main} 65%, transparent), inset 0 var(--px-1) 0 var(--mpm-white-40)` : 'none' }}>
           <CheckCircle size={16} /> {allChecked ? 'إلغاء تحديد الكل' : `تحديد الكل (${available.length})`}
@@ -356,10 +354,17 @@ export function MaterialPickerModal({
             const sel = multiSel[m.id];
             const isSel = !!sel;
             const qtyNum = parseFloat(sel?.qty || '') || 0;
-            const costPreview = round2(qtyNum * (toBaseFactor(sel?.unit || m.unit) || 1) * m.price);
+            /* معاينة التكلفة من الوحدة الحالية — وحدة غير معروفة ⇒ لا رقم، لا صفر */
+            const unitRes = resolveUnit(sel?.unit || m.unit || '');
+            const previewLine = resolveMaterialLine({
+              quantity: qtyNum,
+              price: m.price,
+              factor: unitRes.known ? unitRes.factor : null,
+            });
+            const costPreview = previewLine.valid ? round2(previewLine.cost ?? 0) : null;
             return (
               <div key={m.id} onClick={() => toggle(m)} title={m.name}
-              className={`group/mrow relative p-3 dsr-control border-2 transition-all duration-300 ${isAdded ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_var(--p-px-8)_var(--p-px-16)_-4px_color-mix(in_srgb,var(--mp-main,var(--mpm-violet-600))_45%,transparent)]'}`}
+              className={`group/mrow relative p-3 dsr-control border-2 transition-all duration-[var(--ds-t-0p3)] ${isAdded ? 'cursor-default' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_var(--p-px-8)_var(--p-px-16)_-4px_color-mix(in_srgb,var(--mp-main,var(--mpm-violet-600))_45%,transparent)]'}`}
               style={(isAdded
                 ? { background: 'linear-gradient(145deg, var(--mpm-c-ecfdf5), var(--mpm-c-d1fae5))', borderColor: 'var(--mpm-emerald-500)', boxShadow: '0 0 0 var(--p-px-3) var(--mpm-emerald-500-20)', ['--sc' as string]: 'var(--mpm-emerald-500)' }
                 : isSel
@@ -368,7 +373,7 @@ export function MaterialPickerModal({
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0 flex-1 justify-start text-right">
                     <p className="font-black break-words mpa-auto-15"  style={{ ['--mpa-dyn-31' as string]: isAdded ? 'var(--mpm-emerald-800)' : 'var(--mp-text, var(--mpm-c-1e1b4b))' }}>{m.name}</p>
-                    <span className="grid place-items-center w-7 h-7 shrink-0 dsr-pill text-[color:var(--sys-surface)] shadow-md transition-all duration-300"
+                    <span className="grid place-items-center w-7 h-7 shrink-0 dsr-pill text-[color:var(--sys-surface)] shadow-md transition-all duration-[var(--ds-t-0p3)]"
                       style={isAdded
                         ? { background: 'var(--mpm-emerald-500)', boxShadow: '0 var(--p-px-4) var(--p-px-10) -3px var(--mpm-emerald-500-80)' }
                   : isSel
@@ -392,7 +397,7 @@ export function MaterialPickerModal({
                         type="text" inputMode="decimal" dir="ltr" placeholder="الكمية"
                         value={sel.qty}
                         onChange={(v) => setMultiSel((prev) => ({ ...prev, [m.id]: { ...prev[m.id], qty: v.replace(/[^0-9.]/g, '') } }))}
-                        className="w-full text-center font-black dsr-chip outline-none transition-all duration-300 mpa-auto-20"
+                        className="w-full text-center font-black dsr-chip outline-none transition-all duration-[var(--ds-t-0p3)] mpa-auto-20"
                         
                        style={{ ['--mpa-dyn-35' as string]: `var(--px-2) solid ${A.border}`, ['--mpa-dyn-36' as string]: A.text, ['--mpa-dyn-11' as string]: 'var(--mpm-white)', ['--mpa-dyn-37' as string]: `0 var(--px-4) var(--px-12) -4px color-mix(in srgb, ${A.main} 35%, transparent)` }} />
                     </div>
@@ -405,7 +410,9 @@ export function MaterialPickerModal({
                       />
                     </div>
                     <span className="text-xs font-black whitespace-nowrap px-2.5 py-2 dsr-chip mpa-auto-22"  style={{ ['--mpa-dyn-11' as string]: 'var(--mpm-white)', ['--mpa-dyn-14' as string]: `linear-gradient(145deg, ${A.light}, ${A.main})`, ['--mpa-dyn-38' as string]: `0 var(--px-4) var(--px-12) -4px color-mix(in srgb, ${A.main} 65%, transparent), inset 0 var(--px-1) 0 var(--mpm-white-40)` }}>
-                      = <Stable><MoneyAmount plain value={costPreview} accent={A.main} /></Stable>
+                      = {costPreview === null
+                        ? <span title={`الوحدة «${sel?.unit || m.unit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                        : <Stable><MoneyAmount plain value={costPreview} accent={A.main} /></Stable>}
                     </span>
                   </div>
                 )}

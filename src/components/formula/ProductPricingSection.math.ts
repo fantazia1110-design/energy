@@ -26,7 +26,6 @@ export interface PricingMaterial {
 
 /* ---------------- أدوات ---------------- */
 
-export const r2 = (n: number) => Math.round(n * 100) / 100;
 /** منزلة واحدة — للهامش عشان مايعرضش 32.142857% */
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -55,29 +54,4 @@ export const fmtPct = (n: number) => formatPercent(n, decimalsFor(n, 1));
  */
 export function cur(n: number): string {
   return formatMoneyLean(n);
-}
-
-/**
- * سعر بيع من هامش ربح **على سعر البيع** (مش زيادة على التكلفة).
- * الهامش 10% على تكلفة 36.30 → 36.30 ÷ 0.9 = 40.33 بالظبط.
- *
- * مفيش تقريب «لأرقام حلوة» هنا عن قصد: التقريب بيبوّل الهامش المتفق عليه
- * (تقريب لأعلى → الهامش يقل عن المطلوب، لتحت → يزيد)، فبيبقى الرقم اللي
- * في خانة «هدف الربح» غلط بعد الضغط على الزر.
- *
- * الأثمنة كلها بالسنت، فسعر 40.3333 بيبقى 40.33 والهامش بيطلع 9.99 بدل 10.
- * عشان كده لو التقريب خلّى الرقم الظاهر في الخانة مش زي المطلوب،
- * بنظبط السعر بالقرش من غير ما نكبّر رقمه.
- */
-export function priceFromMargin(cost: number, marginPct: number): number {
-  if (cost <= 0 || marginPct >= 100) return 0;
-  const raw = cost / (1 - marginPct / 100);
-  const shown = (p: number) => round1(((p - cost) / p) * 100);
-  const base = r2(raw);
-  if (shown(base) === marginPct) return base;
-  for (const d of [0.01, -0.01, 0.02, -0.02, 0.03, -0.03]) {
-    const cand = r2(base + d);
-    if (cand > 0 && shown(cand) === marginPct) return cand;
-  }
-  return base;
 }

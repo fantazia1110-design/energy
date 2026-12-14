@@ -9,7 +9,7 @@ import PageTabs from '@/design/primitives/PageTabs';
 import React, { useState } from 'react';
 import { FlaskConical, Layers } from 'lucide-react';
 import RawMaterialsView from '@/components/sections/views/RawMaterialsView';
-import RawMaterialPricesView from '@/components/sections/views/RawMaterialPricesView';
+import RawMaterialPricesListView from '@/components/sections/views/RawMaterialPricesListView';
 import type { SectionId } from '@/config/sections';
 
 export type RawMaterialsTab = 'materials' | 'prices';
@@ -29,7 +29,7 @@ export default function RawMaterialsTabs({
   return (
     <div>
       <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as RawMaterialsTab)} ariaLabel="المواد الخام وأسعارها" />
-      {tab === 'materials' ? <RawMaterialsView sectionId={sectionId} /> : <RawMaterialPricesView sectionId={sectionId} />}
+      {tab === 'materials' ? <RawMaterialsView sectionId={sectionId} /> : <RawMaterialPricesListView sectionId={sectionId} />}
     </div>
   );
 }

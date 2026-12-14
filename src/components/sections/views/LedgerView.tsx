@@ -4,12 +4,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, BookText, ArrowUpRight, ArrowDownRight, Wallet } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface LineRow {
   entryDate: string;
@@ -31,10 +32,11 @@ const day = (v: string) => (v ? new Date(v).toLocaleDateString('ar-EG-u-nu-latn'
 export default function LedgerView() {
   const [account, setAccount] = useState('ar_customers');
   const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = account;
+  const loading = loadedKey !== requestKey;
 
   const load = async (ref: string) => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/ledger?account=${encodeURIComponent(ref)}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -42,11 +44,19 @@ export default function LedgerView() {
     } catch {
       setData(null);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load(account);
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load(account);
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [account]);
 
@@ -63,11 +73,8 @@ export default function LedgerView() {
   }, [data]);
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<BookText />}
-        title="دفتر الأستاذ"
-        subtitle="حركات الحساب بالترتيب مع رصيد جاري"
+    <PageRenderer
+        page="ledger"
         actions={
           <>
           <select
@@ -84,25 +91,25 @@ export default function LedgerView() {
             <option value="cogs">تكلفة البضاعة المباعة (5100)</option>
             <option value="tax_payable">ضريبة مبيعات مستحقة (2200)</option>
           </select>
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load(account)}>
+          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(account); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الحساب</div>
+        <ErrorState variant="panel" title="تعذر تحميل الحساب" />
       ) : (
         <>
           <StatRow>
-            <StatCard label="رصيد ما قبل الفترة" value={money((Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<BookText size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={0} />
-            <StatCard label="إجمالي المدين" value={money(data.rows.reduce((s, r) => s + (Number(r.debit) || 0), 0))} icon={<ArrowUpRight size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={1} />
-            <StatCard label="إجمالي الدائن" value={money(data.rows.reduce((s, r) => s + (Number(r.credit) || 0), 0))} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={2} />
-            <StatCard label="الرصيد الحالي" value={money(withRunning.length ? withRunning[withRunning.length - 1].running : (Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<Wallet size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={3} />
+            <StatCard label="رصيد ما قبل الفترة" value={money((Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<BookText size={20} />} index={0} />
+            <StatCard label="إجمالي المدين" value={money(data.rows.reduce((s, r) => s + (Number(r.debit) || 0), 0))} icon={<ArrowUpRight size={20} />} index={1} />
+            <StatCard label="إجمالي الدائن" value={money(data.rows.reduce((s, r) => s + (Number(r.credit) || 0), 0))} icon={<ArrowDownRight size={20} />} index={2} />
+            <StatCard label="الرصيد الحالي" value={money(withRunning.length ? withRunning[withRunning.length - 1].running : (Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<Wallet size={20} />} index={3} />
           </StatRow>
           <div className="mb-3 rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-4">
             <div className="text-xs text-[color:var(--sys-text-3)]">الحساب</div>
@@ -129,6 +136,6 @@ export default function LedgerView() {
           />
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

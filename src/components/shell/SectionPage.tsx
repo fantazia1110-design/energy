@@ -282,12 +282,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
   };
 
   const quickActions = [
-    { label: 'إضافة مادة خام', href: `?tab=raw`, icon: <FlaskConical size={24} />, color: c, colorLight: cl },
-    { label: 'تركيبة جديدة', href: `?tab=formula-lab`, icon: <Beaker size={24} />, color: 'var(--sp-violet-600)', colorLight: 'var(--sp-violet-400)' },
-    { label: 'بدء تصنيع', href: `?tab=production`, icon: <Factory size={24} />, color: 'var(--sp-cyan-600)', colorLight: 'var(--sp-cyan-400)' },
-    { label: 'فاتورة جديدة', href: `?tab=invoices`, icon: <FileText size={24} />, color: 'var(--sp-orange-600)', colorLight: 'var(--sp-orange-500)' },
-    { label: 'التقارير', href: `${base}/reports`, icon: <BarChart3 size={24} />, color: 'var(--sp-emerald-600)', colorLight: 'var(--sp-emerald-400)' },
-    { label: 'المخزون', href: inventoryHref, icon: <Warehouse size={24} />, color: 'var(--sp-orange-600)', colorLight: 'var(--sp-orange-500)' },
+    { label: 'إضافة مادة خام', href: `?tab=raw`, icon: <FlaskConical size={24} /> },
+    { label: 'تركيبة جديدة', href: `?tab=formula-lab`, icon: <Beaker size={24} /> },
+    { label: 'بدء تصنيع', href: `?tab=production`, icon: <Factory size={24} /> },
+    { label: 'فاتورة جديدة', href: `?tab=invoices`, icon: <FileText size={24} /> },
+    { label: 'التقارير', href: `${base}/reports`, icon: <BarChart3 size={24} /> },
+    { label: 'المخزون', href: inventoryHref, icon: <Warehouse size={24} /> },
   ];
   const tabColors: Record<string, { color: string; colorLight: string }> = {
     overview: { color: c, colorLight: cl },
@@ -402,10 +402,10 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                   {rawMaterials.filter(r => r.status === 'منخفض').map((item, index) => (
                     <div
                       key={index}
-                      className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-300 overflow-hidden group animate-slide-up secp-auto-1"
-                      
+                      className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-[var(--ds-t-0p3)] overflow-hidden group animate-slide-up secp-auto-1"
+
                      style={{ ['--secp-dyn-1' as string]: `${1.2 + index * 0.1}s`, ['--secp-dyn-2' as string]: 'var(--sp-red-100)' }}>
-                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-500 sp-auto-32" />
+                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-[var(--ds-t-0p5)] sp-auto-32" />
                       <div className="relative">
                         <div className="flex items-center justify-between mb-3">
                           <h3 className="sp-auto-33">{item.name}</h3>
@@ -453,7 +453,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                   onKeyDown={(e)=>{ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRawLowOnly(v => !v); } }}
                   onClick={()=>setRawLowOnly(v => !v)}
                   className="lab-shine bravo-sp-lab-action secp-auto-4"
-                  
+
                  style={{ ['--secp-dyn-6' as string]: `var(--px-1-5) solid ${rawLowOnly ? tColor : `${tColor}20`}`, ['--secp-dyn-7' as string]: rawLowOnly ? tColor : undefined, ['--secp-dyn-8' as string]: rawLowOnly ? 'white' : undefined, ['--sp-action-color' as string]: tColor, ['--sp-action-shadow' as string]: `0 var(--px-8) var(--px-16) calc(-1 * var(--px-4)) ${tColor}66` }}>🔧 {rawLowOnly ? 'منخفض فقط' : 'فلترة'}</div>
               </div>
               {rawFilterActive && filteredRawMaterials.length === 0 ? (
@@ -476,7 +476,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                 </THead>
                 <TBody>
                   {filteredRawMaterials.map((r) => (
-                    <TableRowWithHover key={r.code} color={c}>
+                    <TableRowWithHover key={r.code} color={c} onOpen={() => setDetailsRaw(r)}>
                       <TD className="sp-auto-49">{r.code}</TD>
                       <TD>
                         <div>
@@ -495,7 +495,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                       <TD><StatusBadge status={r.status} /></TD>
                       <TD>
                         <div className="sp-auto-56">
-                          <Button variant="row" bare type="button" onClick={()=> setDetailsRaw(r)} title="عرض" className="secp-auto-5"  style={{ ['--secp-dyn-9' as string]: 'var(--sp-blue-600)', ['--btn-c' as string]: 'var(--sp-blue-600)' }}><Eye size={17} /><span>عرض</span></Button>
+
                           <Button variant="row" bare type="button" onClick={()=> router.push(`/raw-materials/${(r as RawMaterialRow).id ?? r.name}/edit`)} title="تعديل" className="secp-auto-6"  style={{ ['--secp-dyn-10' as string]: 'var(--sp-amber-600)', ['--btn-c' as string]: 'var(--sp-amber-600)' }}><Pencil size={17} /><span>تعديل</span></Button>
                           <Button variant="row" bare type="button" onClick={()=> { toast.info('حذف المادة', `انتقل لصفحة المواد الخام لحذف «${r.name}» نهائياً`); router.push(`${base}/raw-materials`); }} title="حذف" className="secp-auto-7"  style={{ ['--secp-dyn-4' as string]: 'var(--sp-red-600)', ['--btn-c' as string]: 'var(--sp-red-600)' }}><Trash2 size={17} /><span>حذف</span></Button>
                         </div>
@@ -514,12 +514,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         <div className="space-y-6">
           <StatRow>
             {[
-              { label: 'إجمالي الموردين', value: suppliers.length, icon: <Truck size={20} />, color: c, colorLight: cl },
-              { label: 'إجمالي المشتريات', value: <MoneyAmount plain value={suppliers.length * 120000} />, icon: <Package size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
-              { label: 'المستحقات', value: <MoneyAmount plain value={48000} />, icon: <CreditCard size={20} />, color: 'var(--sp-red-600)', colorLight: 'var(--sp-red-400)' },
-              { label: 'المواد', value: suppliers.length * 8, icon: <FlaskConical size={20} />, color: 'var(--sp-purple-600)', colorLight: 'var(--sp-purple-500)' },
+              { label: 'إجمالي الموردين', value: suppliers.length, icon: <Truck size={20} /> },
+              { label: 'إجمالي المشتريات', value: <MoneyAmount plain value={suppliers.length * 120000} />, icon: <Package size={20} /> },
+              { label: 'المستحقات', value: <MoneyAmount plain value={48000} />, icon: <CreditCard size={20} /> },
+              { label: 'المواد', value: suppliers.length * 8, icon: <FlaskConical size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <FormCard title={`الموردون - ${section.name}`} icon={Truck} accent={c}
@@ -656,12 +656,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         <div className="space-y-6">
           <StatRow>
             {[
-              { label: 'إجمالي المنتجات', value: products.length, icon: <Package size={20} />, color: c, colorLight: cl },
-              { label: 'قيمة المخزون', value: <MoneyAmount plain value={products.reduce((s, p) => s + p.price * p.stock, 0)} />, icon: <DollarSign size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'مخزون منخفض', value: products.filter(p => p.stock < 150).length, icon: <AlertTriangle size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
-              { label: 'متاح', value: products.filter(p => p.stock >= 150).length, icon: <CheckCircle size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
+              { label: 'إجمالي المنتجات', value: products.length, icon: <Package size={20} /> },
+              { label: 'قيمة المخزون', value: <MoneyAmount plain value={products.reduce((s, p) => s + p.price * p.stock, 0)} />, icon: <DollarSign size={20} /> },
+              { label: 'مخزون منخفض', value: products.filter(p => p.stock < 150).length, icon: <AlertTriangle size={20} /> },
+              { label: 'متاح', value: products.filter(p => p.stock >= 150).length, icon: <CheckCircle size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <SectionTableCard
@@ -699,7 +699,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
             ) : (
             <Table className="table">
               <THead><TR><TH className="sp-auto-101">المنتج</TH><TH className="sp-auto-101">التصنيف</TH><TH className="sp-auto-101">السعر</TH><TH className="sp-auto-101">المخزون</TH><TH className="sp-auto-101">القيمة</TH><TH className="sp-auto-101">الحالة</TH><TH className="sp-auto-101">إجراءات</TH></TR></THead>
-              <TBody>{filteredProducts.map((p, i) => (<TableRowWithHover key={i} color={c}><TD><div className="sp-auto-143"><span className="sp-auto-144">📦</span><div><p className="sp-auto-71">{p.name}</p><p className="sp-auto-145">{section.name}</p></div></div></TD><TD><StatusBadge label={p.category} tone="indigo" /></TD><TD className="sp-auto-106"><MoneyAmount plain value={p.price} /></TD><TD  className="secp-auto-10" style={{ ['--secp-dyn-15' as string]: p.stock < 150 ? 'var(--sp-amber-600)' : 'var(--sp-green-700)' }}><CountText value={p.stock} /></TD><TD className="sp-auto-53"><MoneyAmount plain value={p.price*p.stock} /></TD><TD><StatusBadge status={p.stock < 100 ? 'منخفض' : 'متوفر'} /></TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/products`}  title="عرض المنتجات" aria-label="عرض المنتجات"><Eye size={17} /><span>عرض</span></ButtonLink><ButtonLink variant="row" href={`${base}/products`}  title="تعديل منتج" aria-label="تعديل منتج"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
+              <TBody>{filteredProducts.map((p, i) => (<TableRowWithHover key={i} color={c} onOpen={() => router.push(`${base}/products`)}><TD><div className="sp-auto-143"><span className="sp-auto-144">📦</span><div><p className="sp-auto-71">{p.name}</p><p className="sp-auto-145">{section.name}</p></div></div></TD><TD><StatusBadge label={p.category} tone="indigo" /></TD><TD className="sp-auto-106"><MoneyAmount plain value={p.price} /></TD><TD  className="secp-auto-10" style={{ ['--secp-dyn-15' as string]: p.stock < 150 ? 'var(--sp-amber-600)' : 'var(--sp-green-700)' }}><CountText value={p.stock} /></TD><TD className="sp-auto-53"><MoneyAmount plain value={p.price*p.stock} /></TD><TD><StatusBadge status={p.stock < 100 ? 'منخفض' : 'متوفر'} /></TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/products`}  title="تعديل منتج" aria-label="تعديل منتج"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
             </Table>
             )}
           </SectionTableCard>
@@ -709,12 +709,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         <div className="space-y-6">
           <StatRow>
             {[
-              { label: 'إجمالي الطلبيات', value: recentProduction.length, icon: <Factory size={20} />, color: c, colorLight: cl },
-              { label: 'قيد التصنيع', value: recentProduction.filter(b => b.status === 'جاري').length, icon: <Clock size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
-              { label: 'مكتملة', value: recentProduction.filter(b => b.status === 'مكتمل').length, icon: <CheckCircle size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'فحص جودة', value: recentProduction.filter(b => b.status === 'فحص جودة').length, icon: <AlertTriangle size={20} />, color: 'var(--sp-purple-600)', colorLight: 'var(--sp-violet-400)' },
+              { label: 'إجمالي الطلبيات', value: recentProduction.length, icon: <Factory size={20} /> },
+              { label: 'قيد التصنيع', value: recentProduction.filter(b => b.status === 'جاري').length, icon: <Clock size={20} /> },
+              { label: 'مكتملة', value: recentProduction.filter(b => b.status === 'مكتمل').length, icon: <CheckCircle size={20} /> },
+              { label: 'فحص جودة', value: recentProduction.filter(b => b.status === 'فحص جودة').length, icon: <AlertTriangle size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <SectionTableCard
@@ -752,7 +752,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
             ) : (
             <Table className="table">
               <THead><TR><TH className="sp-auto-101">رقم الطلبية</TH><TH className="sp-auto-101">المنتج</TH><TH className="sp-auto-101">الكمية</TH><TH className="sp-auto-101">التقدم</TH><TH className="sp-auto-101">الحالة</TH><TH className="sp-auto-101">المسؤول</TH><TH className="sp-auto-101">إجراءات</TH></TR></THead>
-              <TBody>{filteredProduction.map((b, i) => (<TableRowWithHover key={i} color={c}><TD className="sp-auto-148">{b.batch}</TD><TD><div><p className="sp-auto-71">{b.product}</p><p className="sp-auto-145">{section.name}</p></div></TD><TD className="sp-auto-53"><NumberText value={b.qty} /></TD><TD><ProgressBar progress={b.progress} color={c} colorLight={cl} /></TD><TD><StatusBadge status={b.status} /></TD><TD className="sp-auto-149">أحمد</TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/production`}  title="عرض الطلبية" aria-label="عرض الطلبية"><Eye size={17} /><span>عرض</span></ButtonLink><ButtonLink variant="row" href={`${base}/production/new`}  title="تعديل الطلبية" aria-label="تعديل الطلبية"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
+              <TBody>{filteredProduction.map((b, i) => (<TableRowWithHover key={i} color={c} onOpen={() => router.push(`${base}/production`)}><TD className="sp-auto-148">{b.batch}</TD><TD><div><p className="sp-auto-71">{b.product}</p><p className="sp-auto-145">{section.name}</p></div></TD><TD className="sp-auto-53"><NumberText value={b.qty} /></TD><TD><ProgressBar progress={b.progress} color={c} colorLight={cl} /></TD><TD><StatusBadge status={b.status} /></TD><TD className="sp-auto-149">أحمد</TD><TD><div className="sp-auto-146"><ButtonLink variant="row" href={`${base}/production/new`}  title="تعديل الطلبية" aria-label="تعديل الطلبية"><Pencil size={17} /><span>تعديل</span></ButtonLink></div></TD></TableRowWithHover>))}</TBody>
             </Table>
             )}
           </SectionTableCard>
@@ -760,12 +760,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
       )}
       {activeTab === 'sales' && (<div className="space-y-6"><StatRow>
             {[
-              { label: 'صافي المبيعات هذا الشهر', value: <MoneyAmount plain value={insights?.sales.net ?? 0} />, icon: <TrendingUp size={20} />, color: c, colorLight: cl },
-              { label: 'الربح الإجمالي', value: <MoneyAmount plain value={insights?.sales.profit ?? 0} />, icon: <Calendar size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
-              { label: 'فواتير', value: <CountText value={insights?.sales.invoices ?? 0} />, icon: <ShoppingCart size={20} />, color: c, colorLight: cl },
-              { label: 'هامش الربح', value: formatPercent(insights?.sales.margin ?? 0), icon: <DollarSign size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
+              { label: 'صافي المبيعات هذا الشهر', value: <MoneyAmount plain value={insights?.sales.net ?? 0} />, icon: <TrendingUp size={20} /> },
+              { label: 'الربح الإجمالي', value: <MoneyAmount plain value={insights?.sales.profit ?? 0} />, icon: <Calendar size={20} /> },
+              { label: 'فواتير', value: <CountText value={insights?.sales.invoices ?? 0} />, icon: <ShoppingCart size={20} /> },
+              { label: 'هامش الربح', value: formatPercent(insights?.sales.margin ?? 0), icon: <DollarSign size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <SectionTableCard
@@ -781,12 +781,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
       {activeTab === 'invoices' && (<div className="space-y-6">
         <StatRow>
             {[
-              { label: 'إجمالي الفواتير', value: invoicesData.length, icon: <FileText size={20} />, color: c, colorLight: cl },
-              { label: 'مدفوعة', value: invoicesData.filter(i => i.status === "paid").length, icon: <CheckCircle size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'جزئياً', value: invoicesData.filter(i => i.status === "partially_paid").length, icon: <Clock size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
-              { label: 'غير مدفوعة', value: invoicesData.filter(i => i.status === "confirmed").length, icon: <XCircle size={20} />, color: 'var(--sp-red-600)', colorLight: 'var(--sp-red-400)' },
+              { label: 'إجمالي الفواتير', value: invoicesData.length, icon: <FileText size={20} /> },
+              { label: 'مدفوعة', value: invoicesData.filter(i => i.status === "paid").length, icon: <CheckCircle size={20} /> },
+              { label: 'جزئياً', value: invoicesData.filter(i => i.status === "partially_paid").length, icon: <Clock size={20} /> },
+              { label: 'غير مدفوعة', value: invoicesData.filter(i => i.status === "confirmed").length, icon: <XCircle size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
 <SectionTableCard
@@ -802,12 +802,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
       {activeTab === 'customers' && (<div className="space-y-6">
         <StatRow>
             {[
-              { label: 'إجمالي العملاء', value: <CountText value={customersData.length} />, icon: <Users size={20} />, color: c, colorLight: cl },
-              { label: 'نشطين', value: <CountText value={customersData.filter(x => x.status === 'نشط').length} />, icon: <Users size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'إجمالي الطلبات', value: <CountText value={customersData.reduce((s, x) => s + x.totalOrders, 0)} />, icon: <Users size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
-              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={customersData.reduce((s, x) => s + x.totalSpent, 0)} />, icon: <Users size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
+              { label: 'إجمالي العملاء', value: <CountText value={customersData.length} />, icon: <Users size={20} /> },
+              { label: 'نشطين', value: <CountText value={customersData.filter(x => x.status === 'نشط').length} />, icon: <Users size={20} /> },
+              { label: 'إجمالي الطلبات', value: <CountText value={customersData.reduce((s, x) => s + x.totalOrders, 0)} />, icon: <Users size={20} /> },
+              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={customersData.reduce((s, x) => s + x.totalSpent, 0)} />, icon: <Users size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
 <FormCard title={`العملاء - ${section.name}`} icon={Users} accent={c} bodyClassName="p-0"
@@ -851,12 +851,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         <div className="space-y-6">
           <StatRow>
             {[
-              { label: 'الدورات المتاحة', value: academyData.length, icon: <GraduationCap size={20} />, color: c, colorLight: cl },
-              { label: 'مكتملة', value: academyData.filter(c => c.status === 'مكتمل').length, icon: <Award size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'قيد التقدم', value: academyData.filter(c => c.status === 'قيد التقدم').length, icon: <GraduationCap size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
-              { label: 'إجمالي المتدربين', value: academyData.reduce((s, c) => s + c.enrolled, 0), icon: <Users size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
+              { label: 'الدورات المتاحة', value: academyData.length, icon: <GraduationCap size={20} /> },
+              { label: 'مكتملة', value: academyData.filter(c => c.status === 'مكتمل').length, icon: <Award size={20} /> },
+              { label: 'قيد التقدم', value: academyData.filter(c => c.status === 'قيد التقدم').length, icon: <GraduationCap size={20} /> },
+              { label: 'إجمالي المتدربين', value: academyData.reduce((s, c) => s + c.enrolled, 0), icon: <Users size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <FormCard title={`كورسات - ${section.name}`} icon={GraduationCap} accent={c} bodyClassName="p-0">{academyData.map(course=>(<div key={course.id} className="sp-auto-173"><div className="sp-auto-174"><PlayCircle size={24} /></div><div className="sp-auto-64"><h4 className="sp-auto-50">{course.title}</h4><p className="sp-auto-175">{course.instructor} • {course.duration} • {course.level}</p><div className="sp-auto-176"><div className="sp-auto-177"><div   className="secp-auto-14" style={{ ['--secp-dyn-19' as string]: `${course.progress}%`, ['--secp-dyn-20' as string]: `linear-gradient(90deg, ${c}, ${cl})` }} /></div><span className="sp-auto-178">{course.progress}%</span></div></div><div className="sp-auto-179"><p className="sp-auto-180">{course.enrolled}</p><p className="sp-auto-181">متدرب</p></div><StatusBadge status={course.status} /></div>))}</FormCard>
@@ -866,12 +866,12 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         <div className="space-y-6">
           <StatRow>
             {[
-              { label: 'الكتب المتاحة', value: booksData.length, icon: <BookOpen size={20} />, color: c, colorLight: cl },
-              { label: 'إجمالي الصفحات', value: booksData.reduce((s, b) => s + b.pages, 0), icon: <FileText size={20} />, color: 'var(--sp-blue-600)', colorLight: 'var(--sp-blue-400)' },
-              { label: 'أعلى تقييم', value: booksData.reduce((m, b) => Math.max(m, b.rating), 0), icon: <Award size={20} />, color: 'var(--sp-green-600)', colorLight: 'var(--sp-green-400)' },
-              { label: 'متوسط التقييم', value: '4.8 ⭐', icon: <Star size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
+              { label: 'الكتب المتاحة', value: booksData.length, icon: <BookOpen size={20} /> },
+              { label: 'إجمالي الصفحات', value: booksData.reduce((s, b) => s + b.pages, 0), icon: <FileText size={20} /> },
+              { label: 'أعلى تقييم', value: booksData.reduce((m, b) => Math.max(m, b.rating), 0), icon: <Award size={20} /> },
+              { label: 'متوسط التقييم', value: '4.8 ⭐', icon: <Star size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </StatRow>
           <FormCard title={`الكتب الرقمية - ${section.name}`} icon={BookOpen} accent={c} bodyClassName="p-0"

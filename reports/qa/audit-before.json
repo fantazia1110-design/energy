@@ -1,0 +1,3108 @@
+{
+  "meta": {
+    "at": "2026-12-07T18:49:11.146Z",
+    "base": "http://127.0.0.1:3000",
+    "tag": "before",
+    "chromium": "HeadlessChrome/131.0.6778.0",
+    "commit": "aedeefa",
+    "routes": [
+      "/",
+      "/detergents",
+      "/cosmetics",
+      "/perfumes",
+      "/detergents/pos",
+      "/detergents/inventory",
+      "/detergents/formula-lab",
+      "/detergents/raw-materials",
+      "/detergents/customers",
+      "/detergents/reports",
+      "/detergents/settings/control",
+      "/design-system"
+    ],
+    "sizes": [
+      "desktop:1440x900",
+      "tablet:834x1000",
+      "mobile:390x844"
+    ]
+  },
+  "results": [
+    {
+      "route": "/",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/",
+      "viewport": "1440×900",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.min-h-screen > main > div.si-hpg-14 > a.si-hpg-15 → 1.11:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /detergents?_rsc=5CB68i4pnAekjehf",
+        "net::ERR_ABORTED /detergents?_rsc=yIp22O3xgPPxC28X",
+        "net::ERR_ABORTED /detergents?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /detergents/settings",
+        "net::ERR_ABORTED /detergents?_rsc=-qliqienR-uVOu6a",
+        "net::ERR_ABORTED /detergents?_rsc=gD1N4CU81LpZeXD8",
+        "net::ERR_ABORTED /detergents/settings?_rsc=G07taXW56DOwVflt",
+        "net::ERR_ABORTED /perfumes?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /perfumes?_rsc=yUS6lWKy5NqVHrS9",
+        "net::ERR_ABORTED /perfumes?_rsc=uInqiDNssHptYzM2",
+        "net::ERR_ABORTED /?_rsc=7h4NYy5eoyMcNlUN"
+      ],
+      "loadMs": 2094,
+      "screenshot": "/tmp/shots/before/home-1440.png",
+      "screenshotBytes": 741151
+    },
+    {
+      "route": "/",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/",
+      "viewport": "834×1000",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.min-h-screen > main > div.si-hpg-14 > a.si-hpg-15 → 1.11:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /perfumes?_rsc=5CB68i4pnAekjehf",
+        "net::ERR_ABORTED /cosmetics?_rsc=5CB68i4pnAekjehf",
+        "net::ERR_ABORTED /detergents?_rsc=5CB68i4pnAekjehf",
+        "net::ERR_ABORTED /perfumes?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /perfumes?_rsc=yIp22O3xgPPxC28X",
+        "net::ERR_ABORTED /perfumes?_rsc=yUS6lWKy5NqVHrS9",
+        "net::ERR_ABORTED /detergents/settings",
+        "net::ERR_ABORTED /perfumes?_rsc=uInqiDNssHptYzM2",
+        "net::ERR_ABORTED /cosmetics?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /cosmetics?_rsc=HhCvwopgSWqvQES4",
+        "net::ERR_ABORTED /detergents/settings?_rsc=x7lSH5BmIbj8TAXW"
+      ],
+      "loadMs": 2065,
+      "screenshot": "/tmp/shots/before/home-834.png",
+      "screenshotBytes": 612123
+    },
+    {
+      "route": "/",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/",
+      "viewport": "390×844",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.min-h-screen > main > div.si-hpg-14 > a.si-hpg-15 → 1.11:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > p.si-hpg-6 → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "a.bravo-landing-section.animate-slide-up.pg-auto-1 > div.si-hpg-1.bravo-landing-media.landing-card-media > div.si-hpg-4 > h2.si-hpg-5 → 1.00:1 (المطلوب 3:1 · 35px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /?_rsc=yIp22O3xgPPxC28X",
+        "net::ERR_ABORTED /detergents/settings",
+        "net::ERR_ABORTED /detergents?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /detergents?_rsc=-qliqienR-uVOu6a",
+        "net::ERR_ABORTED /detergents?_rsc=gD1N4CU81LpZeXD8",
+        "net::ERR_ABORTED /detergents/settings?_rsc=7h4NYy5eoyMcNlUN",
+        "net::ERR_ABORTED /detergents/settings?_rsc=G07taXW56DOwVflt",
+        "net::ERR_ABORTED /detergents/settings?_rsc=x7lSH5BmIbj8TAXW",
+        "net::ERR_ABORTED /?_rsc=8nTjltbQWvg6NcbE",
+        "HTTP500 /api/v1/settings"
+      ],
+      "loadMs": 1996,
+      "screenshot": "/tmp/shots/before/home-390.png",
+      "screenshotBytes": 400921
+    },
+    {
+      "route": "/detergents",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=detergents&limit=20",
+            "500 api/formulas?section=detergents&limit=20",
+            "500 api/products?section=detergents&limit=20",
+            "500 api/suppliers?section=detergents&limit=20",
+            "500 api/production-batches?section=detergents&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full > span.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/reports/summary?section=detergents",
+        "HTTP500 /api/purchases/summary?section=detergents",
+        "HTTP500 /api/expenses?section=detergents&limit=1",
+        "HTTP500 /api/debts?section=detergents",
+        "HTTP500 /api/products?section=detergents&limit=100",
+        "HTTP500 /api/raw-materials?section=detergents&limit=100",
+        "HTTP500 /api/production-batches?section=detergents&limit=100",
+        "HTTP500 /api/raw-materials?section=detergents&limit=20",
+        "HTTP500 /api/products?section=detergents&limit=20",
+        "HTTP500 /api/formulas?section=detergents&limit=20"
+      ],
+      "loadMs": 2000,
+      "screenshot": "/tmp/shots/before/detergents-1440.png",
+      "screenshotBytes": 1321098
+    },
+    {
+      "route": "/detergents",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=detergents&limit=20",
+            "500 api/formulas?section=detergents&limit=20",
+            "500 api/products?section=detergents&limit=20",
+            "500 api/suppliers?section=detergents&limit=20",
+            "500 api/production-batches?section=detergents&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > p.form-card-head-sub.truncate → 2.54:1 (المطلوب 4.5:1 · 13px)",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 2.54:1 (المطلوب 4.5:1 · 14px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/purchases/summary?section=detergents",
+        "HTTP500 /api/reports/summary?section=detergents",
+        "HTTP500 /api/expenses?section=detergents&limit=1",
+        "HTTP500 /api/debts?section=detergents",
+        "HTTP500 /api/raw-materials?section=detergents&limit=100",
+        "HTTP500 /api/products?section=detergents&limit=100",
+        "HTTP500 /api/production-batches?section=detergents&limit=100",
+        "HTTP500 /api/raw-materials?section=detergents&limit=20",
+        "HTTP500 /api/production-batches?section=detergents&limit=10",
+        "HTTP500 /api/products?section=detergents&limit=20"
+      ],
+      "loadMs": 1854,
+      "screenshot": "/tmp/shots/before/detergents-834.png",
+      "screenshotBytes": 1071996
+    },
+    {
+      "route": "/detergents",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=detergents&limit=20",
+            "500 api/formulas?section=detergents&limit=20",
+            "500 api/products?section=detergents&limit=20",
+            "500 api/suppliers?section=detergents&limit=20",
+            "500 api/production-batches?section=detergents&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 139×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 178×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 149×32",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 158×32"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > p.form-card-head-sub.truncate → 2.54:1 (المطلوب 4.5:1 · 13px)",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 2.54:1 (المطلوب 4.5:1 · 14px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/purchases/summary?section=detergents",
+        "HTTP500 /api/expenses?section=detergents&limit=1",
+        "HTTP500 /api/reports/summary?section=detergents",
+        "HTTP500 /api/debts?section=detergents",
+        "HTTP500 /api/products?section=detergents&limit=100",
+        "HTTP500 /api/production-batches?section=detergents&limit=100",
+        "HTTP500 /api/raw-materials?section=detergents&limit=100",
+        "HTTP500 /api/formulas?section=detergents&limit=20",
+        "HTTP500 /api/raw-materials?section=detergents&limit=20",
+        "HTTP500 /api/production-batches?section=detergents&limit=10"
+      ],
+      "loadMs": 2321,
+      "screenshot": "/tmp/shots/before/detergents-390.png",
+      "screenshotBytes": 778527
+    },
+    {
+      "route": "/cosmetics",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/cosmetics",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=cosmetics&limit=20",
+            "500 api/formulas?section=cosmetics&limit=20",
+            "500 api/products?section=cosmetics&limit=20",
+            "500 api/suppliers?section=cosmetics&limit=20",
+            "500 api/production-batches?section=cosmetics&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full > span.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/reports/summary?section=cosmetics",
+        "HTTP500 /api/purchases/summary?section=cosmetics",
+        "HTTP500 /api/expenses?section=cosmetics&limit=1",
+        "HTTP500 /api/debts?section=cosmetics",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=100",
+        "HTTP500 /api/products?section=cosmetics&limit=100",
+        "HTTP500 /api/production-batches?section=cosmetics&limit=100",
+        "HTTP500 /api/products?section=cosmetics&limit=20",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=20",
+        "HTTP500 /api/production-batches?section=cosmetics&limit=10"
+      ],
+      "loadMs": 1888,
+      "screenshot": "/tmp/shots/before/cosmetics-1440.png",
+      "screenshotBytes": 1313284
+    },
+    {
+      "route": "/cosmetics",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/cosmetics",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=cosmetics&limit=20",
+            "500 api/formulas?section=cosmetics&limit=20",
+            "500 api/products?section=cosmetics&limit=20",
+            "500 api/suppliers?section=cosmetics&limit=20",
+            "500 api/production-batches?section=cosmetics&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > p.form-card-head-sub.truncate → 2.54:1 (المطلوب 4.5:1 · 13px)",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 2.54:1 (المطلوب 4.5:1 · 14px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/expenses?section=cosmetics&limit=1",
+        "HTTP500 /api/debts?section=cosmetics",
+        "HTTP500 /api/reports/summary?section=cosmetics",
+        "HTTP500 /api/purchases/summary?section=cosmetics",
+        "HTTP500 /api/products?section=cosmetics&limit=100",
+        "HTTP500 /api/production-batches?section=cosmetics&limit=100",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=20",
+        "HTTP500 /api/formulas?section=cosmetics&limit=20",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=100",
+        "HTTP500 /api/products?section=cosmetics&limit=20"
+      ],
+      "loadMs": 2122,
+      "screenshot": "/tmp/shots/before/cosmetics-834.png",
+      "screenshotBytes": 1066804
+    },
+    {
+      "route": "/cosmetics",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/cosmetics",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=cosmetics&limit=20",
+            "500 api/formulas?section=cosmetics&limit=20",
+            "500 api/products?section=cosmetics&limit=20",
+            "500 api/suppliers?section=cosmetics&limit=20",
+            "500 api/production-batches?section=cosmetics&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 139×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 178×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 149×32",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 158×32"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > p.form-card-head-sub.truncate → 2.54:1 (المطلوب 4.5:1 · 13px)",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 2.54:1 (المطلوب 4.5:1 · 14px)",
+            "div.card-header.form-card-head.flex > div.form-card-head-text.flex.items-center > div.min-w-0 > h2.form-card-head-title.truncate → 2.54:1 (المطلوب 3:1 · 19px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/reports/summary?section=cosmetics",
+        "HTTP500 /api/purchases/summary?section=cosmetics",
+        "HTTP500 /api/debts?section=cosmetics",
+        "HTTP500 /api/expenses?section=cosmetics&limit=1",
+        "HTTP500 /api/products?section=cosmetics&limit=100",
+        "HTTP500 /api/production-batches?section=cosmetics&limit=100",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=100",
+        "HTTP500 /api/raw-materials?section=cosmetics&limit=20",
+        "HTTP500 /api/formulas?section=cosmetics&limit=20",
+        "HTTP500 /api/production-batches?section=cosmetics&limit=10"
+      ],
+      "loadMs": 2231,
+      "screenshot": "/tmp/shots/before/cosmetics-390.png",
+      "screenshotBytes": 774882
+    },
+    {
+      "route": "/perfumes",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/perfumes",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "7 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "429 api/raw-materials?section=perfumes&limit=20",
+            "429 api/formulas?section=perfumes&limit=20",
+            "429 api/products?section=perfumes&limit=20",
+            "429 api/suppliers?section=perfumes&limit=20",
+            "429 api/production-batches?section=perfumes&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 3.19:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > div.sidebar-header > div.sidebar-section-badge > span → 3.19:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > button.nav-item.nav-flat.w-full > span.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP429 /api/purchases/summary?section=perfumes",
+        "HTTP429 /api/expenses?section=perfumes&limit=1",
+        "HTTP429 /api/reports/summary?section=perfumes",
+        "HTTP429 /api/debts?section=perfumes",
+        "HTTP429 /api/raw-materials?section=perfumes&limit=100",
+        "HTTP429 /api/products?section=perfumes&limit=100",
+        "HTTP429 /api/production-batches?section=perfumes&limit=100",
+        "HTTP429 /api/settings?key=section.preferences.perfumes",
+        "HTTP429 /api/raw-materials?section=perfumes&limit=20",
+        "HTTP429 /api/formulas?section=perfumes&limit=20"
+      ],
+      "loadMs": 1961,
+      "screenshot": "/tmp/shots/before/perfumes-1440.png",
+      "screenshotBytes": 1257964
+    },
+    {
+      "route": "/perfumes",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/perfumes",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "10 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 auth/session",
+            "429 api/raw-materials?section=perfumes&limit=20",
+            "429 api/formulas?section=perfumes&limit=20"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.grid.grid-cols-2.md:grid-cols-4 > div.bravo-stat-card.group.relative > div.bravo-stat-card-body > p.bravo-stat-card-value → 3.19:1 (المطلوب 4.5:1 · 18px)",
+            "div.bravo-stat-card.group.relative > div.bravo-stat-card-body > p.bravo-stat-card-value > span.money → 3.19:1 (المطلوب 4.5:1 · 18px)",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 3.19:1 (المطلوب 4.5:1 · 17px)",
+            "p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 3.19:1 (المطلوب 4.5:1 · 17px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1862,
+      "screenshot": "/tmp/shots/before/perfumes-834.png",
+      "screenshotBytes": 1035539
+    },
+    {
+      "route": "/perfumes",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/perfumes",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "6 مورد رجّع خطأ",
+          "sample": [
+            "401 auth/session",
+            "500 api/raw-materials?section=perfumes&limit=20",
+            "500 api/formulas?section=perfumes&limit=20",
+            "500 api/products?section=perfumes&limit=20",
+            "500 api/suppliers?section=perfumes&limit=20",
+            "500 api/production-batches?section=perfumes&limit=10"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.hw-banner > div.hw-avatar > span.hw-new → 10px",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 11.4px",
+            "p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 11.4px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 139×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 178×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 163×32",
+            "div.card.animate-slide-up > div.card-body > nav.bravo-analytics-links > a.bravo-section-link → 149×32",
+            "div.card > div.card-header.form-card-head.flex > div.form-card-head-actions > a.bravo-section-link → 158×32"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-subtitle > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 18 > 11",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > h2.sp-auto-9 → 1.11:1 (المطلوب 3:1 · 40px)",
+            "div.space-y-8.sp-page.form-tinted > div.sp-auto-5 > div.sp-auto-8 > p.sp-auto-10 → 1.11:1 (المطلوب 4.5:1 · 18px)",
+            "div.grid.grid-cols-2.md:grid-cols-4 > div.bravo-stat-card.group.relative > div.bravo-stat-card-body > p.bravo-stat-card-value → 3.19:1 (المطلوب 4.5:1 · 18px)",
+            "div.bravo-stat-card.group.relative > div.bravo-stat-card-body > p.bravo-stat-card-value > span.money → 3.19:1 (المطلوب 4.5:1 · 18px)",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 3.19:1 (المطلوب 4.5:1 · 17px)",
+            "p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text > span.currency-badge-label → 3.19:1 (المطلوب 4.5:1 · 17px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/expenses?section=perfumes&limit=1",
+        "HTTP500 /api/debts?section=perfumes",
+        "HTTP500 /api/reports/summary?section=perfumes",
+        "HTTP500 /api/purchases/summary?section=perfumes",
+        "HTTP500 /api/raw-materials?section=perfumes&limit=100",
+        "HTTP500 /api/production-batches?section=perfumes&limit=100",
+        "HTTP500 /api/raw-materials?section=perfumes&limit=20",
+        "HTTP500 /api/formulas?section=perfumes&limit=20",
+        "HTTP500 /api/products?section=perfumes&limit=100",
+        "HTTP500 /api/products?section=perfumes&limit=20"
+      ],
+      "loadMs": 1843,
+      "screenshot": "/tmp/shots/before/perfumes-390.png",
+      "screenshotBytes": 770490
+    },
+    {
+      "route": "/detergents/pos",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/pos",
+      "viewport": "1440×900",
+      "sheets": 15,
+      "rules": 6402,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "4 مورد رجّع خطأ",
+          "sample": [
+            "500 api/customers?section=detergents&limit=500",
+            "500 api/products?section=detergents&limit=500",
+            "500 pos/system-customer?section=detergents",
+            "500 pos/shifts?section=detergents"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold.text-[var(--error)] > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between.border-t > span.font-extrabold.bravo-pos-accent > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 24 > 15",
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold.text-[var(--success)] > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/products?section=detergents&limit=500",
+        "HTTP500 /api/customers?section=detergents&limit=500",
+        "HTTP500 /api/pos/system-customer?section=detergents",
+        "HTTP500 /api/pos/shifts?section=detergents",
+        "net::ERR_ABORTED /detergents/production?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/products?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=NzerrJB6R4w7ODTq"
+      ],
+      "loadMs": 1991,
+      "screenshot": "/tmp/shots/before/detergents-pos-1440.png",
+      "screenshotBytes": 300588
+    },
+    {
+      "route": "/detergents/pos",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/pos",
+      "viewport": "834×1000",
+      "sheets": 15,
+      "rules": 6402,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "4 مورد رجّع خطأ",
+          "sample": [
+            "500 api/customers?section=detergents&limit=500",
+            "500 api/products?section=detergents&limit=500",
+            "500 pos/system-customer?section=detergents",
+            "500 pos/shifts?section=detergents"
+          ]
+        },
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "main.main-content > div.pos-page-root > div.page-header > div.page-header-actions → -225..303px",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -109..9px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -36..0px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] → -27..-9px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -25..-21px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -25..-21px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -100..-44px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -100..-44px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold.text-[var(--error)] > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between.border-t > span.font-extrabold.bravo-pos-accent > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 24 > 15",
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold.text-[var(--success)] > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/customers?section=detergents&limit=500",
+        "HTTP500 /api/pos/system-customer?section=detergents",
+        "HTTP500 /api/pos/shifts?section=detergents",
+        "HTTP500 /api/products?section=detergents&limit=500",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/raw-materials?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/production?_rsc=F1lI673Aprb8ugZ0",
+        "net::ERR_ABORTED /detergents/production?_rsc=dvCZEct2sV3my48m"
+      ],
+      "loadMs": 1823,
+      "screenshot": "/tmp/shots/before/detergents-pos-834.png",
+      "screenshotBytes": 140095
+    },
+    {
+      "route": "/detergents/pos",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/pos",
+      "viewport": "390×844",
+      "sheets": 15,
+      "rules": 6402,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "4 مورد رجّع خطأ",
+          "sample": [
+            "500 api/customers?section=detergents&limit=500",
+            "500 api/products?section=detergents&limit=500",
+            "500 pos/system-customer?section=detergents",
+            "500 pos/shifts?section=detergents"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.pos-page-root > div.p-4.space-y-4 > div.card.p-3.flex > button.btn.btn-primary.btn-sm → 132×36",
+            "div.card.p-4.space-y-3 > details.dsr-control.border.border-[var(--border)] > div.space-y-3.pt-3 > button.text-[var(--p-px-11)].font-bold.text-[var(--text-muted)] → 234×27",
+            "div.space-y-4.xl:sticky.xl:top-4 > div.card.p-4.space-y-3 > div.grid.grid-cols-2.gap-2 > button.btn.btn-primary.btn-sm → 293×36",
+            "div.space-y-4.xl:sticky.xl:top-4 > div.card.p-4.space-y-3 > div.grid.grid-cols-2.gap-2 > button.btn.btn-outline.btn-sm → 283×36",
+            "div.card.p-4.space-y-3 > div.space-y-2 > div.grid.grid-cols-[1fr_1fr_auto].gap-1.5 > button.btn.btn-danger.btn-sm → 66×36",
+            "div.space-y-4.xl:sticky.xl:top-4 > div.card.p-4.space-y-3 > label.flex.items-center.gap-2 > input → 13×13"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.flex.justify-between > span.font-bold > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13",
+            "div.flex.justify-between > span.font-bold.text-[var(--error)] > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 21 > 13"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.pos-page-root > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/products?section=detergents&limit=500",
+        "HTTP500 /api/customers?section=detergents&limit=500",
+        "HTTP500 /api/pos/system-customer?section=detergents",
+        "HTTP500 /api/pos/shifts?section=detergents",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=NzerrJB6R4w7ODTq",
+        "net::ERR_ABORTED /detergents/sales?_rsc=F1lI673Aprb8ugZ0",
+        "net::ERR_ABORTED /detergents/sales?_rsc=dvCZEct2sV3my48m",
+        "HTTP401 /api/notifications",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=a7isVHsbCOD34Xve"
+      ],
+      "loadMs": 1779,
+      "screenshot": "/tmp/shots/before/detergents-pos-390.png",
+      "screenshotBytes": 130088
+    },
+    {
+      "route": "/detergents/inventory",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/inventory",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -353..677px",
+            "div > div.page-header > div.page-header-actions > div → -10..190px",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → -10..190px",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → -195..-18px",
+            "div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -63..-27px",
+            "div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] → -54..-36px",
+            "a.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -51..-38px",
+            "a.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -51..-48px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > a.nav-item.active → 1.11:1 (المطلوب 4.5:1 · 14px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "HTTP500 /api/products?section=detergents",
+        "HTTP500 /api/inventory/movements?limit=500",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/raw-materials?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=EmkrH_eSvEQN8T26",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=m79Nt4o2MOTEyUyS",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=8Hwbi65d2SJs6Cer"
+      ],
+      "loadMs": 1940,
+      "screenshot": "/tmp/shots/before/detergents-inventory-1440.png",
+      "screenshotBytes": 191529
+    },
+    {
+      "route": "/detergents/inventory",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/inventory",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -651..379px",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -100..2px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -43..-7px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] → -33..-17px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -31..-19px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -27..-19px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -91..-51px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -91..-51px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 1.11:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "HTTP500 /api/products?section=detergents",
+        "HTTP500 /api/inventory/movements?limit=500",
+        "HTTP401 /api/notifications",
+        "net::ERR_ABORTED /detergents/production?_rsc=W1kBNCIdHrYRIUJO",
+        "net::ERR_ABORTED /detergents/production?_rsc=AnjB9MGYjsVFQO5P",
+        "net::ERR_ABORTED /detergents/production?_rsc=EmkrH_eSvEQN8T26",
+        "net::ERR_ABORTED /detergents/production?_rsc=8ce1F7m1Wcnw7uHk",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=W1kBNCIdHrYRIUJO",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=1Jqf7lDlMPs6XLoq"
+      ],
+      "loadMs": 1964,
+      "screenshot": "/tmp/shots/before/detergents-inventory-834.png",
+      "screenshotBytes": 71139
+    },
+    {
+      "route": "/detergents/inventory",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/inventory",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.flex.items-center.gap-4 → -376..-45px",
+            "div > div.page-header > div.flex.items-center.gap-4 > div.page-header-icon.w-12.h-12 → -101..-45px",
+            "div.page-header > div.flex.items-center.gap-4 > div.page-header-icon.w-12.h-12 > svg.[object.SVGAnimatedString] → -87..-59px",
+            "div.flex.items-center.gap-4 > div.page-header-icon.w-12.h-12 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -80..-66px",
+            "div.flex.items-center.gap-4 > div.page-header-icon.w-12.h-12 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -85..-61px",
+            "div > div.page-header > div.flex.items-center.gap-4 > div → -367..-45px",
+            "div.page-header > div.flex.items-center.gap-4 > div > h1.page-title → -367..-45px",
+            "div.page-header > div.flex.items-center.gap-4 > div > p.page-subtitle.text-sm.mt-1 → -367..-45px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 1.11:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "HTTP500 /api/products?section=detergents",
+        "HTTP500 /api/inventory/movements?limit=500",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/products?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=nGNqe0HsYCWjNYd2",
+        "net::ERR_ABORTED /detergents/sales?_rsc=W1kBNCIdHrYRIUJO",
+        "net::ERR_ABORTED /detergents/sales?_rsc=AnjB9MGYjsVFQO5P"
+      ],
+      "loadMs": 1958,
+      "screenshot": "/tmp/shots/before/detergents-inventory-390.png",
+      "screenshotBytes": 55346
+    },
+    {
+      "route": "/detergents/formula-lab",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/formula-lab",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > a.nav-item.active → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > a.nav-item.active > span.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-sub.ssb-auto-6 > a.nav-sub-item.active.ssb-auto-7 → 1.11:1 (المطلوب 4.5:1 · 13px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/products?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/production?_rsc=HacZo_3NrEhmNXrA",
+        "net::ERR_ABORTED /detergents/production?_rsc=qQqQT2jzfiTTGxad",
+        "net::ERR_ABORTED /detergents/production?_rsc=8S8teRVt-9FVed58",
+        "net::ERR_ABORTED /detergents/formula-lab/filter-designs?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/production?_rsc=GI5CVKUM_YkWuBeR"
+      ],
+      "loadMs": 1865,
+      "screenshot": "/tmp/shots/before/detergents-formula-lab-1440.png",
+      "screenshotBytes": 1268517
+    },
+    {
+      "route": "/detergents/formula-lab",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/formula-lab",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "4 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div.form-tinted > div.page-header > div.page-header-actions → -103..378px",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -103..60px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -94..7px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -94..7px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active > span.form-tab-label → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab > span.form-tab-label → 3.19:1 (المطلوب 4.5:1 · 15px)",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 1.00:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=HacZo_3NrEhmNXrA",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=qQqQT2jzfiTTGxad",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/raw-materials?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=8S8teRVt-9FVed58",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=IgevhadfoR_JURHh",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=Xm0Pb0srE_IRwckz",
+        "net::ERR_ABORTED /detergents/products?_rsc=HacZo_3NrEhmNXrA"
+      ],
+      "loadMs": 2143,
+      "screenshot": "/tmp/shots/before/detergents-formula-lab-834.png",
+      "screenshotBytes": 956757
+    },
+    {
+      "route": "/detergents/formula-lab",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/formula-lab",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div.form-tinted > nav.lab-wizard-stepper > ol.lab-wizard-steps > li.lab-wizard-step-item.is-locked → -120..40px",
+            "nav.lab-wizard-stepper > ol.lab-wizard-steps > li.lab-wizard-step-item.is-locked > button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked → -120..40px",
+            "ol.lab-wizard-steps > li.lab-wizard-step-item.is-locked > button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-dot.lw-auto-3 → -63..-18px",
+            "li.lab-wizard-step-item.is-locked > button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-dot.lw-auto-3 > svg.[object.SVGAnimatedString] → -47..-33px",
+            "button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-dot.lw-auto-3 > svg.[object.SVGAnimatedString] > circle.[object.SVGAnimatedString] → -41..-40px",
+            "button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-dot.lw-auto-3 > svg.[object.SVGAnimatedString] > rect.[object.SVGAnimatedString] → -46..-35px",
+            "button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-dot.lw-auto-3 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -43..-38px",
+            "ol.lab-wizard-steps > li.lab-wizard-step-item.is-locked > button.lab-wizard-step-btn.bravo-lab-step-btn.is-locked > span.lab-wizard-step-text.lw-auto-4 → -111..30px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.si-formula-lab-33 > div > div.mb-[.var(--p-rem-55)].flex.items-center > button → 26×26"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active > span.form-tab-label → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "main.main-content > div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 1.11:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.form-tabs.tabs-purchases.mb-6 > button.form-tab > span.form-tab-label → 3.19:1 (المطلوب 4.5:1 · 15px)",
+            "div.form-tinted > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 1.00:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/formula-lab/filter-designs?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=8_WeqA-TJKuavFyZ",
+        "net::ERR_ABORTED /detergents/sales?_rsc=HacZo_3NrEhmNXrA",
+        "net::ERR_ABORTED /detergents/sales?_rsc=qQqQT2jzfiTTGxad",
+        "net::ERR_ABORTED /detergents/sales?_rsc=8S8teRVt-9FVed58",
+        "net::ERR_ABORTED /detergents/sales?_rsc=e5R0jW4pbDvgdJAc",
+        "net::ERR_ABORTED /detergents/sales?_rsc=FztpTM252n-WL_6A",
+        "net::ERR_ABORTED /detergents/production?_rsc=HacZo_3NrEhmNXrA"
+      ],
+      "loadMs": 1880,
+      "screenshot": "/tmp/shots/before/detergents-formula-lab-390.png",
+      "screenshotBytes": 778439
+    },
+    {
+      "route": "/detergents/raw-materials",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/raw-materials",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -301..570px",
+            "div > div.page-header > div.page-header-actions > div → -117..83px",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → -117..83px",
+            "div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group > div → -108..30px",
+            "div > button.bravo-hdr-io-btn.hdr-io-btn.group > div > span → -86..30px",
+            "div > button.bravo-hdr-io-btn.hdr-io-btn.group > div > svg.[object.SVGAnimatedString] → -108..-92px",
+            "button.bravo-hdr-io-btn.hdr-io-btn.group > div > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -104..-96px",
+            "div > div.page-header > div.page-header-actions > a.hdr-action-btn.hdr-action-btn--solid.group → -301..-125px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > a.nav-item.active → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "nav.sidebar-nav > div.nav-row-pair.ssb-auto-2 > a.nav-item.active > span.w-full → 1.11:1 (المطلوب 4.5:1 · 14px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-sub.ssb-auto-6 > a.nav-sub-item.active.ssb-auto-7 → 1.11:1 (المطلوب 4.5:1 · 13px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/production?_rsc=yK7cIeB7LqdTihNT",
+        "net::ERR_ABORTED /detergents/production?_rsc=_Fdo3ONIVPmlr-LO",
+        "net::ERR_ABORTED /detergents/production?_rsc=I67Hei2xWCTBw1yc",
+        "net::ERR_ABORTED /detergents/production?_rsc=MzUw9obRoRTy3ows",
+        "net::ERR_ABORTED /detergents/production?_rsc=fCuQVnZQKjbYZfEJ",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=yK7cIeB7LqdTihNT"
+      ],
+      "loadMs": 1854,
+      "screenshot": "/tmp/shots/before/detergents-raw-materials-1440.png",
+      "screenshotBytes": 188570
+    },
+    {
+      "route": "/detergents/raw-materials",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/raw-materials",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -599..272px",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -97..5px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -40..-4px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] → -32..-12px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -30..-13px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -88..-48px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -88..-48px",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -207..-105px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.page-header > div.flex.items-center.gap-4 > div.view-mode-toggle > button.active → 1.00:1 (المطلوب 4.5:1 · 12px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.68:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.68:1 (المطلوب 4.5:1 · 15px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 16px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/products?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/suppliers?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/raw-materials/new?_rsc=cNEJJHVuLi6eRhUP",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=yK7cIeB7LqdTihNT",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=I67Hei2xWCTBw1yc",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=qk1ejKkjDnb3_GPF",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=32r9lqF2_dWIFxP7"
+      ],
+      "loadMs": 1966,
+      "screenshot": "/tmp/shots/before/detergents-raw-materials-834.png",
+      "screenshotBytes": 68143
+    },
+    {
+      "route": "/detergents/raw-materials",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/raw-materials",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a.active → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a.active > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "div.page-header > div.flex.items-center.gap-4 > div.view-mode-toggle > button → 75×36",
+            "div.page-header > div.flex.items-center.gap-4 > div.view-mode-toggle > button.active → 77×36"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab.active → 59 > 42",
+            "div > div.tabs-slot > div.form-tabs.tabs-purchases.mb-6 > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.page-header > div.flex.items-center.gap-4 > div.view-mode-toggle > button.active → 1.00:1 (المطلوب 4.5:1 · 12px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.68:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.68:1 (المطلوب 4.5:1 · 15px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 14px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/raw-materials?section=detergents",
+        "net::ERR_ABORTED /detergents/sales?_rsc=yK7cIeB7LqdTihNT",
+        "net::ERR_ABORTED /detergents/sales?_rsc=_Fdo3ONIVPmlr-LO",
+        "net::ERR_ABORTED /detergents/sales?_rsc=I67Hei2xWCTBw1yc",
+        "net::ERR_ABORTED /detergents/sales?_rsc=KqW92jlUaj2SuspF",
+        "net::ERR_ABORTED /?_rsc=yK7cIeB7LqdTihNT",
+        "net::ERR_ABORTED /?_rsc=ArxuFYaBtwkYYLoW",
+        "net::ERR_ABORTED /detergents/raw-materials/new?_rsc=yK7cIeB7LqdTihNT",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=V70NBAhiBbeApYud",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=yK7cIeB7LqdTihNT"
+      ],
+      "loadMs": 1983,
+      "screenshot": "/tmp/shots/before/detergents-raw-materials-390.png",
+      "screenshotBytes": 77000
+    },
+    {
+      "route": "/detergents/customers",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/customers",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "5 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -117..730px",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -117..35px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -10..26px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -108..-18px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -108..-18px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 35 > 22"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "HTTP500 /api/customers?section=detergents",
+        "net::ERR_ABORTED /detergents/raw-materials?_rsc=rMauFc32xJxTIuPZ",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=jAdtuhG3CCgnAX1c",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=AY8KCaD0Ma3uvkoP",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=nIa7NiwnHdZjXY6q",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=6b5j8rgH-0kARe_q",
+        "net::ERR_ABORTED /detergents/inventory?_rsc=BdX5FtHzT3zAaELS",
+        "net::ERR_ABORTED /detergents/production?_rsc=jAdtuhG3CCgnAX1c",
+        "net::ERR_ABORTED /detergents/production?_rsc=3MDS4JuQ2U63WBhc",
+        "net::ERR_ABORTED /detergents/production?_rsc=TJym7KjheVVywWlQ"
+      ],
+      "loadMs": 1998,
+      "screenshot": "/tmp/shots/before/detergents-customers-1440.png",
+      "screenshotBytes": 182509
+    },
+    {
+      "route": "/detergents/customers",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/customers",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "4 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 api/notifications"
+          ]
+        },
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div > div > div.page-header > div.page-header-actions → -471..376px",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → -104..-2px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 → -47..-11px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] → -37..-21px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -35..-23px",
+            "button.hdr-action-btn.hdr-action-btn--solid.group > div.hdr-solid-icon.w-9.h-9 > svg.[object.SVGAnimatedString] > path.[object.SVGAnimatedString] → -31..-22px",
+            "div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div → -95..-55px",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → -95..-55px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 28 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > button.bravo-hdr-io-btn.hdr-io-btn.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1971,
+      "screenshot": "/tmp/shots/before/detergents-customers-834.png",
+      "screenshotBytes": 65903
+    },
+    {
+      "route": "/detergents/customers",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/customers",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "4 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 api/notifications"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17",
+            "div.bravo-stat-card-body > p.bravo-stat-card-value > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 27 > 17"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.page-header > div.page-header-actions > div > button.bravo-hdr-io-btn.hdr-io-btn.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div > button.bravo-hdr-io-btn.hdr-io-btn.group > div > span → 2.77:1 (المطلوب 4.5:1 · 15px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 2044,
+      "screenshot": "/tmp/shots/before/detergents-customers-390.png",
+      "screenshotBytes": 69407
+    },
+    {
+      "route": "/detergents/reports",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/reports",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "5 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 reports/summary?from=2026-12-01&to=2026-12-07&section=detergents",
+            "429 api/notifications"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "p.text-2xl.font-bold > span > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 45 > 28"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1838,
+      "screenshot": "/tmp/shots/before/detergents-reports-1440.png",
+      "screenshotBytes": 270175
+    },
+    {
+      "route": "/detergents/reports",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/reports",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "5 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 reports/summary?from=2026-12-01&to=2026-12-07&section=detergents",
+            "429 api/notifications"
+          ]
+        },
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "1 عنصر خارج حدود العرض",
+          "sample": [
+            "div.card.mb-6 > div.card-body > div.reports-date-filter.flex.items-center > button.btn.btn-primary → -66..61px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "p.text-2xl.font-bold > span > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 45 > 28"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.card.mb-6 > div.card-body > div.reports-date-filter.flex.items-center > button.btn.btn-primary → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "table.table > thead > tr > th.font-medium → 1.00:1 (المطلوب 4.5:1 · 14px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1838,
+      "screenshot": "/tmp/shots/before/detergents-reports-834.png",
+      "screenshotBytes": 125014
+    },
+    {
+      "route": "/detergents/reports",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/reports",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "5 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode",
+            "429 api/settings?key=notifications.prefs",
+            "429 reports/summary?from=2026-12-01&to=2026-12-07&section=detergents",
+            "429 api/notifications"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px",
+            "span.setp-auto-1 > div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > nav.bottom-nav > a > span → 11.52px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 47 > 42",
+            "p.text-2xl.font-bold > span > span.money > span.currency-badge.currency-badge-xs.currency-badge--text → 45 > 28"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group → 1.00:1 (المطلوب 4.5:1 · 14px)",
+            "div.page-header-actions > button.hdr-action-btn.hdr-action-btn--solid.group > div > span → 3.77:1 (المطلوب 4.5:1 · 15px)",
+            "div.card.mb-6 > div.card-body > div.reports-date-filter.flex.items-center > button.btn.btn-primary → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "table.table > thead > tr > th.font-medium → 1.00:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1836,
+      "screenshot": "/tmp/shots/before/detergents-reports-390.png",
+      "screenshotBytes": 146891
+    },
+    {
+      "route": "/detergents/settings/control",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/detergents/settings/control",
+      "viewport": "1440×900",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "2 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.sidebar-header > div.sidebar-brand > div.sidebar-brand-copy > p.sidebar-brand-subtitle → 11.84px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 11.52px",
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading → 11.52px"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)",
+            "aside.sidebar.ssb-auto-1 > nav.sidebar-nav > div.nav-group-heading > span → 4.31:1 (المطلوب 4.5:1 · 12px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 2037,
+      "screenshot": "/tmp/shots/before/detergents-settings-control-1440.png",
+      "screenshotBytes": 412967
+    },
+    {
+      "route": "/detergents/settings/control",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/detergents/settings/control",
+      "viewport": "834×1000",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "موارد فشلت",
+          "severity": "حرج",
+          "message": "2 مورد رجّع خطأ",
+          "sample": [
+            "429 api/settings",
+            "429 api/settings?key=accounting_mode"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.cc-shell > header.cc-header > div > span.cc-eyebrow → 11.52px",
+            "div.cc-shell > header.cc-header > div.cc-header-actions > span.cc-chip → 10.24px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-label → 10.88px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-hint → 10.24px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-label → 10.88px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-hint → 10.24px"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.cc-shell > header.cc-header > div.cc-header-actions > button.cc-btn → 1.45:1 (المطلوب 4.5:1 · 13px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP429 /api/app-version",
+        "HTTP429 /api/settings?key=design.button_scale.v1",
+        "HTTP429 /api/settings?key=design.shadow_level.v1",
+        "HTTP429 /api/settings?key=design.density.v1",
+        "HTTP429 /api/settings?key=design.font_scale.v1",
+        "HTTP429 /api/settings?key=design.style_controls.v1",
+        "HTTP429 /api/settings?key=design.theme.v1",
+        "HTTP429 /api/settings",
+        "HTTP429 /api/settings?key=design.overrides.v1",
+        "HTTP429 /api/auth/session",
+        "HTTP429 /api/settings?key=accounting_mode"
+      ],
+      "loadMs": 1907,
+      "screenshot": "/tmp/shots/before/detergents-settings-control-834.png",
+      "screenshotBytes": 238214
+    },
+    {
+      "route": "/detergents/settings/control",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/detergents/settings/control",
+      "viewport": "390×844",
+      "sheets": 14,
+      "rules": 6401,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div.cc-shell > header.cc-header > div > span.cc-eyebrow → 11.52px",
+            "div.cc-shell > header.cc-header > div.cc-header-actions > span.cc-chip → 10.24px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-label → 10.88px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-hint → 10.24px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-label → 10.88px",
+            "div.cc-shell > div.cc-kpis > div.cc-kpi > div.cc-kpi-hint → 10.24px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "section.cc-card > div.cc-settings > div.cc-row > button.cc-switch → 46×25",
+            "section.cc-card > div.cc-settings > div.cc-row > select.cc-select → 272×33",
+            "section.cc-card > div.cc-settings > div.cc-row > select.cc-select → 272×33",
+            "section.cc-card > div.cc-settings > div.cc-row > button.cc-switch → 46×25"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div.cc-shell > header.cc-header > div.cc-header-actions > button.cc-btn → 1.45:1 (المطلوب 4.5:1 · 13px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "HTTP401 /api/auth/session",
+        "net::ERR_ABORTED /detergents/production?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/formulas?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/raw-materials?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/sales?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/packaging?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/products?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/settings",
+        "net::ERR_ABORTED /detergents/formula-lab?_rsc=XDXl1UzMvh1FU_qP",
+        "net::ERR_ABORTED /detergents/purchases?_rsc=XDXl1UzMvh1FU_qP"
+      ],
+      "loadMs": 1844,
+      "screenshot": "/tmp/shots/before/detergents-settings-control-390.png",
+      "screenshotBytes": 219306
+    },
+    {
+      "route": "/design-system",
+      "size": "desktop",
+      "width": 1440,
+      "height": 900,
+      "httpStatus": 200,
+      "url": "/design-system",
+      "viewport": "1440×900",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 1440,
+      "issues": [
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab.active → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > aside.sidebar.sbr-auto-1 > div.sidebar-footer > button.sbr-auto-5 → 4.37:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-outline → 1.00:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-primary → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /cosmetics?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /detergents?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /perfumes?_rsc=QuxDK2M9fSdsmzhi",
+        "net::ERR_ABORTED /perfumes?_rsc=ElrH8ZlBPsdzM77Y",
+        "net::ERR_ABORTED /perfumes?_rsc=dIuN7aqR80ITIPpo",
+        "net::ERR_ABORTED /perfumes?_rsc=ZcDQjI6GxyxqKRzt",
+        "net::ERR_ABORTED /cosmetics?_rsc=QuxDK2M9fSdsmzhi",
+        "net::ERR_ABORTED /cosmetics?_rsc=Hium1sptzx_O-J00",
+        "HTTP500 /api/v1/settings"
+      ],
+      "loadMs": 2094,
+      "screenshot": "/tmp/shots/before/design-system-1440.png",
+      "screenshotBytes": 485848
+    },
+    {
+      "route": "/design-system",
+      "size": "tablet",
+      "width": 834,
+      "height": 1000,
+      "httpStatus": 200,
+      "url": "/design-system",
+      "viewport": "834×1000",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 834,
+      "issues": [
+        {
+          "type": "عناصر خارج الشاشة",
+          "severity": "تحذير",
+          "message": "8 عنصر خارج حدود العرض",
+          "sample": [
+            "div#bravo-workspace.min-h-screen.app-shell.ash-auto-1 > main.main-content > div > div.page-header → -176..810px",
+            "main.main-content > div > div.page-header > div.page-header-actions → -198..29px",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-outline → -61..29px",
+            "div.page-header > div.page-header-actions > button.btn.btn-outline > span.inline-flex.shrink-0 → -12..20px",
+            "div.page-header-actions > button.btn.btn-outline > span.inline-flex.shrink-0 > svg.[object.SVGAnimatedString] → -12..20px",
+            "div.page-header > div.page-header-actions > button.btn.btn-outline > span.inline-flex.items-center.gap-2 → -52..-20px",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-primary → -198..-80px",
+            "div.page-header > div.page-header-actions > button.btn.btn-primary > span.inline-flex.shrink-0 → -133..-93px"
+          ]
+        },
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab.active → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.btn.btn-outline → 1.00:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-primary → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /perfumes?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /cosmetics?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /detergents?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /perfumes?_rsc=dIuN7aqR80ITIPpo",
+        "net::ERR_ABORTED /perfumes?_rsc=ZcDQjI6GxyxqKRzt",
+        "net::ERR_ABORTED /cosmetics?_rsc=QuxDK2M9fSdsmzhi",
+        "net::ERR_ABORTED /cosmetics?_rsc=Hium1sptzx_O-J00",
+        "net::ERR_ABORTED /cosmetics?_rsc=JD0jFKWjyDMPdDC6",
+        "net::ERR_ABORTED /detergents?_rsc=QuxDK2M9fSdsmzhi",
+        "net::ERR_ABORTED /detergents?_rsc=fsHd8ZOOjkA3lumY",
+        "net::ERR_ABORTED /detergents?_rsc=SBjpitg3XtJ94BGF"
+      ],
+      "loadMs": 1853,
+      "screenshot": "/tmp/shots/before/design-system-834.png",
+      "screenshotBytes": 408809
+    },
+    {
+      "route": "/design-system",
+      "size": "mobile",
+      "width": 390,
+      "height": 844,
+      "httpStatus": 200,
+      "url": "/design-system",
+      "viewport": "390×844",
+      "sheets": 13,
+      "rules": 6400,
+      "blockedSheets": 0,
+      "fontFamily": "Tajawal, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "fontLoaded": true,
+      "dir": "rtl",
+      "lang": "ar",
+      "scrollWidth": 390,
+      "issues": [
+        {
+          "type": "نص صغير",
+          "severity": "تحذير",
+          "message": "نص أصغر من 12px",
+          "sample": [
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 11px"
+          ]
+        },
+        {
+          "type": "أهداف لمس صغيرة",
+          "severity": "تحذير",
+          "message": "عناصر أصغر من 40px",
+          "sample": [
+            "section.sys-card > div.sys-card__body > div.sys-demo-row > button.btn.btn-primary.btn-sm → 73×36"
+          ]
+        },
+        {
+          "type": "نص مقطوع",
+          "severity": "تحذير",
+          "message": "نص مخفي رأسيًا بدون ellipsis مقصود",
+          "sample": [
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab.active → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42",
+            "section.sys-card > div.sys-card__body > div.form-tabs > button.form-tab → 59 > 42"
+          ]
+        },
+        {
+          "type": "تباين ضعيف",
+          "severity": "تحذير",
+          "message": "نص أقل من حد WCAG AA",
+          "sample": [
+            "div > div.page-header > div.page-header-actions > button.btn.btn-outline → 1.00:1 (المطلوب 4.5:1 · 15px)",
+            "div > div.page-header > div.page-header-actions > button.btn.btn-primary → 1.00:1 (المطلوب 4.5:1 · 16px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)",
+            "div > div.flex.items-center.gap-2 > div.min-w-0 > p → 4.31:1 (المطلوب 4.5:1 · 11px)"
+          ]
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONNECTION_CLOSED",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "failedRequests": [
+        "net::ERR_CONNECTION_CLOSED https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap",
+        "net::ERR_ABORTED /cosmetics?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /detergents?_rsc=hAa11gBZ2HWo6cnB",
+        "net::ERR_ABORTED /detergents/sales?_rsc=rF3f2HLosU4W4Kak",
+        "net::ERR_ABORTED /detergents/sales?_rsc=qEQcFA32Q5Qve0hb",
+        "net::ERR_ABORTED /detergents/production?_rsc=QuxDK2M9fSdsmzhi",
+        "net::ERR_ABORTED /detergents/production?_rsc=RuXyPQMoIEu0sQBD",
+        "HTTP500 /api/v1/settings"
+      ],
+      "loadMs": 2058,
+      "screenshot": "/tmp/shots/before/design-system-390.png",
+      "screenshotBytes": 412869
+    }
+  ]
+}

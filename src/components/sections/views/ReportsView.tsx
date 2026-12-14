@@ -28,10 +28,10 @@ import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import DateTimePicker from '@/design/primitives/field/DateTimePicker';
-import { StaticReportTable } from '@/components/templates/TablePresets';
+import { StaticReportTable } from '@/design/table/TablePresets';
 import { Button } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { RPV_COLORS } from '@/design/rpv-palette';
+import { RPV_COLORS } from '@/design/palette/screens/reports';
 import { CardShell } from '@/design/primitives/Card';
 
 interface ReportCard {
@@ -250,12 +250,12 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
       {showStats && (
         <StatRow>
               {[
-                { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} />, color: RPV_COLORS.green600, colorLight: RPV_COLORS.green400 },
-                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} />, color: RPV_COLORS.red600, colorLight: RPV_COLORS.red400 },
-                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <DollarSign size={20} />, color: RPV_COLORS.blue600, colorLight: RPV_COLORS.blue400, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
-                { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} />, color: RPV_COLORS.blue600, colorLight: RPV_COLORS.blue400 },
+                { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} /> },
+                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} /> },
+                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <DollarSign size={20} />, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
+                { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} /> },
               ].map((s, i) => (
-                <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} subtitle={s.subtitle} index={i} />
+                <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} subtitle={s.subtitle} index={i} />
               ))}
         </StatRow>
       )}
@@ -272,7 +272,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
           >
             <div className="card-body">
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 dsr-chip ${report.color} flex items-center justify-center shrink-0 transition-transform duration-300`}>
+                <div className={`w-12 h-12 dsr-chip ${report.color} flex items-center justify-center shrink-0 transition-transform duration-[var(--ds-t-0p3)]`}>
                   {report.icon}
                 </div>
                 <div className="flex-1 min-w-0">

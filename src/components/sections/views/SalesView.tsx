@@ -38,8 +38,9 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
 import { getLocalizedName } from '@/lib/localization';
-import { SLS_COLORS } from '@/design/sls-palette';
+import { SLS_COLORS } from '@/design/palette/screens/sales';
 import { CardShell } from '@/design/primitives/Card';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Sale {
   id: string;
@@ -403,19 +404,19 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
         stats={
           <>
             {[
-              { label: 'مبيعات اليوم', value: <MoneyAmount plain value={salesStats.todaySales} />, icon: <TrendingUp size={20} />, color: SLS_COLORS.green600, colorLight: SLS_COLORS.green400 },
-              { label: 'مبيعات الأسبوع', value: <MoneyAmount plain value={salesStats.weekSales} />, icon: <Calendar size={20} />, color: SLS_COLORS.blue600, colorLight: SLS_COLORS.blue400 },
-              { label: 'طلبات اليوم', value: formatNumber(salesStats.todayOrders), icon: <ShoppingCart size={20} />, color: SLS_COLORS.violet600, colorLight: SLS_COLORS.violet400 },
-              { label: 'متوسط قيمة الطلب', value: <MoneyAmount plain value={salesStats.avgOrderValue} />, icon: <CreditCard size={20} />, color: SLS_COLORS.amber600, colorLight: SLS_COLORS.amber400 },
+              { label: 'مبيعات اليوم', value: <MoneyAmount plain value={salesStats.todaySales} />, icon: <TrendingUp size={20} /> },
+              { label: 'مبيعات الأسبوع', value: <MoneyAmount plain value={salesStats.weekSales} />, icon: <Calendar size={20} /> },
+              { label: 'طلبات اليوم', value: formatNumber(salesStats.todayOrders), icon: <ShoppingCart size={20} /> },
+              { label: 'متوسط قيمة الطلب', value: <MoneyAmount plain value={salesStats.avgOrderValue} />, icon: <CreditCard size={20} /> },
             ].map((c, i) => (
-              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+              <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
             ))}
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -471,7 +472,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
              style={{ ['--sls-dyn-1' as string]: 'var(--slv-green-600)', ['--sls-dyn-1' as string]: 'var(--slv-green-600)', ['--sls-dyn-2' as string]: '0 var(--px-4) var(--px-12) -2px var(--slv-green-600-35)' }}>
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary="عملية بيع جديدة"
         primaryHref={`${base}/sales/new`}

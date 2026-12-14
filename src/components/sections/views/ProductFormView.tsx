@@ -20,7 +20,6 @@ import { Button } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { getLocalizedName } from '@/lib/localization';
 import { formatNumber } from '@/lib/utils';
-import { categoriesForSection } from '@/lib/category-store';
 import { toApiNumber } from '@/lib/display-format';
 import { useAllUnits } from '@/lib/units';
 import { useDbUnits } from '@/lib/use-db-units';
@@ -28,7 +27,7 @@ import { unitsInSettingsOrder } from '@/lib/unit-order';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { PRDF_COLORS } from '@/design/prdf-palette';
+import { PRDF_COLORS } from '@/design/palette/screens/production';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
@@ -133,6 +132,18 @@ export default function ProductFormView({
     }
     defaultUnitIdRef.current = first;
   }, [units, isEdit, form.unitId]);
+  useEffect(()=>{
+    if(id)return;
+    const source=new URLSearchParams(window.location.search).get('formulaId');
+    if(!source)return;
+    let alive=true;
+    void fetch(`/api/formulas/${encodeURIComponent(source)}`,{cache:'no-store'}).then(r=>r.json()).then(json=>{
+      if(!alive||!json.success)return;
+      const formula=json.data;
+      setForm(prev=>({...prev,formulaId:source,productType:'manufactured',nameAr:typeof formula.name==='string'?formula.name:formula.name?.ar || '',currentQuantity:'0'}));
+    }).catch(()=>{});
+    return()=>{alive=false;};
+  },[id]);
   const warehouseOptions = useWarehouseOptions(sectionId);
   const [formulas, setFormulas] = useState<{ id: string; name: { ar: string } | string }[]>([]);
   const [loading, setLoading] = useState(isEdit);
@@ -150,30 +161,7 @@ export default function ProductFormView({
       try {
         const res = await fetch(`/api/categories?type=product&section=${section}`, { cache: 'no-store' });
         const json = await res.json();
-        let list = json?.success ? json.data || [] : [];
-        /* لو مفيش تصنيفات منتجات في قاعدة البيانات، ننشئ نفس تصنيفات القسم
-           المحلية (المستخدمة في التركيبات) عشان القائمة ما تفضلش فاضية. */
-        if (!cancelled && list.length === 0) {
-          const local = categoriesForSection(section);
-          if (local.length > 0) {
-            const created = await Promise.all(
-              local.map(async (c) => {
-                try {
-                  const r = await fetch('/api/categories', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: { ar: c.name }, type: 'product', section }),
-                  });
-                  const j = await r.json();
-                  return j?.success ? j.data : null;
-                } catch {
-                  return null;
-                }
-              })
-            );
-            list = created.filter(Boolean);
-          }
-        }
+        const list = json?.success ? json.data || [] : [];
         if (!cancelled) setCategories(list);
       } catch {
         /* ignore */

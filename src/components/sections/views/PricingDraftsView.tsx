@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import StatRow from '@/design/primitives/StatRow';
 import { Img } from '@/design/primitives/Image';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -31,7 +31,6 @@ import { MoneyAmount } from '@/design/primitives/Text';
 import { downloadBlob, downloadText } from '@/lib/download-file';
 import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
-import HeaderImportExport from '@/design/primitives/HeaderImportExport';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import Stable from '@/design/primitives/StableSpan';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -78,6 +77,8 @@ import {
   type DraftsBackup,
 } from '@/lib/pricing-drafts';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /**
  * ══════════════════════════════════════════════════════════════════════
@@ -185,7 +186,9 @@ function Bit({ icon, label, value, titleValue }: { icon: React.ReactNode; label:
 
 /** كل بيانات اللقطة — صورة + كل الأرقام + نسبة الربح */
 function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
-  const down = s.netProfit < 0;
+  /* أرقام القطع غير متاحة (وحدة مجهولة) ⇒ «—» بدل صفر يُقرأ كربح حقيقي */
+  const mOk = s.metricsAvailable !== false;
+  const down = mOk && s.netProfit < 0;
   const thumb = s.formulaImage || img || '';
   return (
     <div className="si-pdv-1">
@@ -195,10 +198,10 @@ function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
         ) : (
           <span className="si-pdv-4">{s.formulaEmoji || '🧴'}</span>
         )}
-        <span className={`pd-profit${down ? ' is-loss' : ''}`}>
-          <span className="pd-profit-label">{down ? 'خسارة' : 'ربح'}</span>
-          <span className="pd-profit-val"><MoneyAmount plain value={s.netProfit} /></span>
-          <span className="pd-profit-pct">({smartNum(s.netPct)}%)</span>
+        <span className={`pd-profit${down ? ' is-loss' : ''}`} title={mOk ? undefined : 'عدد القطع غير متاح — أرقام التسعير غير محسوبة'}>
+          <span className="pd-profit-label">{mOk ? (down ? 'خسارة' : 'ربح') : 'غير متاح'}</span>
+          <span className="pd-profit-val">{mOk ? <MoneyAmount plain value={s.netProfit} /> : '—'}</span>
+          <span className="pd-profit-pct">({mOk ? `${smartNum(s.netPct)}%` : '—'})</span>
         </span>
         {s.formulaQuality ? <QualityBadge id={s.formulaQuality} /> : null}
         {s.formulaStatus && <StatusBadge status={s.formulaStatus} />}
@@ -209,10 +212,10 @@ function SnapshotBits({ s, img }: { s: PricingSnapshot; img?: string }) {
         <Bit icon={<Layers size={12} />} label="وزن القطعة" value={withUnit(s.productWeight, s.productWeightUnit || 'جم')} />
         <Bit icon={<Boxes size={12} />} label="القطع" value={s.productPcs ? smartNum(Number(s.productPcs)) : '—'} />
         <Bit icon={<Coins size={12} />} label="سعر البيع" value={Number(s.sellPrice) > 0 ? <MoneyAmount plain value={Number(s.sellPrice)} /> : '—'} titleValue={smartMoney(Number(s.sellPrice))} />
-        <Bit icon={<Tag size={12} />} label="تكلفة القطعة" value={s.costPiece > 0 ? <MoneyAmount plain value={s.costPiece} /> : '—'} titleValue={smartMoney(s.costPiece)} />
+        <Bit icon={<Tag size={12} />} label="تكلفة القطعة" value={mOk && s.costPiece > 0 ? <MoneyAmount plain value={s.costPiece} /> : '—'} titleValue={mOk ? smartMoney(s.costPiece) : undefined} />
         <Bit icon={<Banknote size={12} />} label="إجمالي التكلفة" value={s.totalCost > 0 ? <MoneyAmount plain value={s.totalCost} /> : '—'} titleValue={smartMoney(s.totalCost)} />
-        <Bit icon={<Percent size={12} />} label="من المبيعات" value={`${smartNum(s.netPct)}%`} />
-        <Bit icon={<TrendingUp size={12} />} label="من التكلفة" value={`${smartNum(s.roe)}%`} />
+        <Bit icon={<Percent size={12} />} label="من المبيعات" value={mOk ? `${smartNum(s.netPct)}%` : '—'} />
+        <Bit icon={<TrendingUp size={12} />} label="من التكلفة" value={mOk ? `${smartNum(s.roe)}%` : '—'} />
         <Bit icon={<Clock size={12} />} label="الهالك" value={`${smartNum(s.wastagePercent)}%`} />
         <Bit icon={<Sparkles size={12} />} label="مواد" value={smartNum(s.ingredients.length)} />
         <Bit icon={<Archive size={12} />} label="بنود تشغيل" value={smartNum(s.operatingRows.length)} />
@@ -346,7 +349,7 @@ function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((x) => x.trim() !== ''));
 }
 
-export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId }) {
+export default function PricingDraftsView({ sectionId, navigation, active = true }: { sectionId?: SectionId; navigation?: React.ReactNode; active?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const labHref = sectionId ? sectionHref(sectionId, '/formula-lab') : '/formula-lab';
@@ -356,7 +359,11 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
   const [backup, setBackup] = useState<{ data: DraftsBackup; name: string } | null>(null);
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [marks, setMarks] = useState<Record<string, string[]>>({});
   const [compareOn, setCompareOn] = useState<Record<string, boolean>>({});
   const [shown, setShown] = useState<Record<string, number>>({});
@@ -370,19 +377,18 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
   const refresh = useCallback(() => setGroups(groupByFormula()), []);
 
   useEffect(() => {
+    if (!active) return;
     const t = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
+    if (!active) return;
     Promise.resolve().then(() => {
-      /* الحفظ التلقائي اتشال — ننضّف أي نسخة «تلقائي» قديمة متبقية */
-      try {
-        if (Object.keys(loadLiveAll()).length) saveLiveMap({});
-      } catch {}
+      // Read drafts on activation; never delete live editor data on tab changes.
       refresh();
     });
-  }, [refresh]);
+  }, [active, refresh]);
 
   const usage = storageUsage();
   const writeWarning = getWriteWarning();
@@ -607,21 +613,10 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
         extraActions={
           <>
             <HeaderActionButton label="مسح الكل" icon={<Trash2 size={18} />} color="var(--pdv-red-600)" colorLight="var(--pdv-red-400)" index={6} onClick={() => setConfirm({ kind: 'all', count: totalShots })} disabled={!groups.length} />
-            <HeaderImportExport
-              color={ACCENT}
-              colorLight={ACCENT_LIGHT}
-              index={0}
-              gradient
-              onImport={() => fileRef.current?.click()}
-              exportItems={[
-                { key: 'json', label: 'تصدير JSON', icon: <Download size={16} />, onClick: onExport, disabled: !shownGroups.length },
-                { key: 'csv', label: 'تصدير CSV', icon: <FileSpreadsheet size={16} />, onClick: onExportCsv, disabled: !shownGroups.length },
-                { key: 'xlsx', label: 'تصدير Excel', icon: <Sheet size={16} />, onClick: onExportAllXlsx, disabled: !shownGroups.length },
-              ]}
-            />
           </>
         }
       />
+      {navigation}
       <FileInput inputRef={fileRef} accept="application/json,.json,text/csv,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,.xls" onChange={onImport} />
 
       {/* لوحة الفلترة (تظهر عند الضغط) */}
@@ -682,10 +677,10 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
 
       {/* الأرقام */}
       <StatRow>
-        <StatCard label="التركيبات في السجل" value={<Stable>{formatNumber(realGroups.length, 0)}</Stable>} icon={<Layers size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={0} />
-        <StatCard label="نسخ محفوظة" value={<Stable>{formatNumber(totalShots, 0)}</Stable>} icon={<History size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={1} />
-        <StatCard label="مساحة التخزين" value={<Stable>{formatNumber(usage.pct, 0)}%</Stable>} icon={<Archive size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={2} />
-        <StatCard label="متوسط النسخ لكل تركيبة" value={<Stable>{formatNumber(realGroups.length ? totalShots / realGroups.length : 0, 1)}</Stable>} icon={<TrendingUp size={20} />} color={ACCENT} colorLight={ACCENT_LIGHT} gradientIcon index={3} />
+        <StatCard label="التركيبات في السجل" value={<Stable>{formatNumber(realGroups.length, 0)}</Stable>} icon={<Layers size={20} />} gradientIcon index={0} />
+        <StatCard label="نسخ محفوظة" value={<Stable>{formatNumber(totalShots, 0)}</Stable>} icon={<History size={20} />} gradientIcon index={1} />
+        <StatCard label="مساحة التخزين" value={<Stable>{formatNumber(usage.pct, 0)}%</Stable>} icon={<Archive size={20} />} gradientIcon index={2} />
+        <StatCard label="متوسط النسخ لكل تركيبة" value={<Stable>{formatNumber(realGroups.length ? totalShots / realGroups.length : 0, 1)}</Stable>} icon={<TrendingUp size={20} />} gradientIcon index={3} />
       </StatRow>
 
       {/* سجل كل تركيبة — شبكة أو جدول بنفس هيكل العبوات والتغليف */}
@@ -705,28 +700,28 @@ export default function PricingDraftsView({ sectionId }: { sectionId?: SectionId
       ) : realGroups.length === 0 ? (
         <CardShell>
           <div className="card-body">
-            <div className="empty-state">
-              <div className="empty-state-icon"><History size={40} /></div>
-              <p className="empty-state-title">السجل فاضي</p>
-              <p className="empty-state-description">
-                افتح صفحة «تكلفة وتسعير الطلبية» وابدأ إدخال — كل تركيبة بتتحفظ لوحدها هنا
-              </p>
+            <EmptyState
+              icon={<History size={40} />}
+              title="السجل فاضي"
+              description="افتح صفحة «تكلفة وتسعير الطلبية» وابدأ إدخال — كل تركيبة بتتحفظ لوحدها هنا"
+              descriptionVariant="spaced"
+              action={
                 <Button bare type="button" className="btn btn-sm pdv-auto-14"  onClick={() => router.push(labHref)} style={{ ['--pdv-dyn-12' as string]: `linear-gradient(145deg, ${ACCENT_LIGHT}, ${ACCENT})`, ['--pdv-dyn-13' as string]: `0 var(--px-6) var(--px-16) -6px ${ACCENT}` }}>
                   <ArrowRight size={15} /> افتح صفحة التسعير
                 </Button>
-            </div>
+              }
+            />
           </div>
         </CardShell>
       ) : shownGroups.length === 0 ? (
         <CardShell>
           <div className="card-body">
-            <div className="empty-state">
-              <div className="empty-state-icon"><History size={40} /></div>
-              <p className="empty-state-title">مفيش نتيجة</p>
-              <p className="empty-state-description">
-                {q ? 'مفيش تركيبة بالاسم أو الكود ده — جرّب كلمة تانية' : 'مفيش نسخ محفوظة في المدة المختارة — جرّب «الكل»'}
-              </p>
-            </div>
+            <EmptyState
+              icon={<History size={40} />}
+              title="مفيش نتيجة"
+              description={q ? 'مفيش تركيبة بالاسم أو الكود ده — جرّب كلمة تانية' : 'مفيش نسخ محفوظة في المدة المختارة — جرّب «الكل»'}
+              descriptionVariant="spaced"
+            />
           </div>
         </CardShell>
       ) : (

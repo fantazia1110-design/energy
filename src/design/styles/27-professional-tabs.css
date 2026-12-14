@@ -1,0 +1,139 @@
+/* Shared segmented navigation for PageTabs and FormTabs. White content stays
+ * calm; section hues only emphasize the current destination and its icons. */
+html body .form-tabs:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: .4rem !important;
+  padding: .4rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  border: 1px solid color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 15%,var(--ds-theme-surface)) !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 4%,var(--ds-theme-surface)) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  zoom: 1 !important;
+}
+html body .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  display: flex !important;
+  flex: 1 1 10rem !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  align-content: center !important;
+  justify-content: center !important;
+  gap: .5rem !important;
+  min-height: 52px !important;
+  height: auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  padding: .65rem .85rem !important;
+  box-sizing: border-box !important;
+  background: var(--ds-theme-surface) !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  color: var(--ds-ink-muted) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  animation: none !important;
+  font-family: inherit !important;
+  font-size: .9rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  text-decoration: none !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  zoom: 1 !important;
+  transition: background-color 160ms ease,box-shadow 160ms ease !important;
+}
+html body .form-tabs .form-tab :is(.form-tab-label,.form-tab-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-decoration: none !important;
+  font-weight: inherit !important;
+  letter-spacing: normal !important;
+  text-align: center !important;
+  line-height: 1.5 !important;
+}
+html body .form-tabs .form-tab .form-tab-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  filter: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .form-tabs .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  background: linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--ds-theme-primary)),white 24%),var(--sc,var(--ds-theme-primary))) !important;
+  color: var(--ds-color-white) !important;
+  border-color: color-mix(in srgb,var(--sc,var(--ds-theme-primary)),white 20%) !important;
+  box-shadow: 0 3px 8px -3px color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 35%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--ds-color-white) 65%,transparent) !important;
+  font-weight: 800 !important;
+}
+html body [data-section='formula-lab'] .form-tabs .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  background: var(--amber-action-gradient) !important;
+}
+html body .form-tabs .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 2px 5px !important;
+  border-radius: 7px !important;
+  border: 1px solid color-mix(in srgb,currentColor 20%,transparent) !important;
+  background: color-mix(in srgb,currentColor 10%,transparent) !important;
+  color: inherit !important;
+  transform: none !important;
+  font-size: .75rem !important;
+}
+/* No translated shine pseudo-elements: they previously added phantom space. */
+html body .form-tabs .form-tab::before { content: none !important; display: none !important; }
+html body .form-tabs .form-tab::after { content: none !important; display: none !important; }
+html body .formula-workspace-tabs .form-tab[aria-selected='true']::after {
+  content: '✓ أنت هنا' !important;
+  display: block !important;
+  position: static !important;
+  flex: 0 0 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: .7rem !important;
+  line-height: 1.3 !important;
+  transform: none !important;
+  background: none !important;
+}
+@media(max-width:767px) {
+  html body .form-tabs:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  html body .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+    padding: .6rem .4rem !important;
+    font-size: .85rem !important;
+    gap: .35rem !important;
+  }
+}
+@media(hover:hover) and (pointer:fine) {
+  html body .form-tabs .form-tab[aria-selected='false']:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+    background: color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 8%,var(--ds-theme-surface)) !important;
+    color: var(--sc,var(--ds-theme-primary)) !important;
+  }
+}
+html body .form-tabs .form-tab:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  outline: 2px solid var(--sc,var(--ds-theme-primary)) !important;
+  outline-offset: 2px !important;
+}
+@media(prefers-reduced-motion:reduce) { html body .form-tabs .form-tab { transition: none !important; } }

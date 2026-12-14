@@ -5,7 +5,7 @@
 'use client';
 
 import type { BarcodeType } from './barcode-service';
-import { BCD_COLORS } from '@/design/bcd-palette';
+import { BCD_COLORS } from '@/design/palette/screens/inventory';
 import { downloadBlob } from '@/lib/download-file';
 
 export interface BarcodeRenderOptions {

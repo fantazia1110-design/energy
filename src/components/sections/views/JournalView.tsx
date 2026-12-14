@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronLeft, RefreshCw, BookOpen, Hash, ArrowUpRight, ArrowDownRight, ListOrdered } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -13,6 +13,8 @@ import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
 import ManualEntryModal from '../ManualEntryModal';
+import { LoadingState, PanelMessage } from '@/design/primitives/feedback/Feedback';
+import { PAGE_SETTINGS } from '@/config/page-settings';
 
 interface EntryRow {
   id: string;
@@ -54,7 +56,6 @@ export default function JournalView() {
   const [savedMsg, setSavedMsg] = useState('');
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/accounting/journal', { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: EntryRow[] };
@@ -66,7 +67,15 @@ export default function JournalView() {
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const toggle = async (id: string) => {
@@ -87,44 +96,42 @@ export default function JournalView() {
   };
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      {savedMsg && (
-        <div className="mb-3 rounded-[var(--r-control)] bg-[color:var(--sys-success-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sys-success-text)]">
-          تم حفظ القيد {savedMsg} — ظهر في أول القائمة
-        </div>
-      )}
-      <PageHeader
-        icon={<BookOpen />}
-        title="القيود اليومية"
-        subtitle={`${rows.length} قيد — كل قيد متوازن مدين = دائن`}
+    <PageRenderer
+        page="journal"
+        subtitle={`${rows.length} قيد — ${PAGE_SETTINGS['journal'].subtitle ?? ''}`}
         actions={
           <>
             <Button type="button" className="h-9 rounded-[var(--p-px-10)] px-3 text-xs" onClick={() => setManualOpen(true)}>
               قيد يدوي
             </Button>
-            <Button bare type="button" className="h-9 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] px-3 text-xs font-semibold text-[color:var(--sys-text)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-9 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] px-3 text-xs font-semibold text-[color:var(--sys-text)]" onClick={() => { setLoading(true); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>
           </>
         }
-      />
+      >
+        {savedMsg && (
+          <div className="mb-3 rounded-[var(--r-control)] bg-[color:var(--sys-success-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--sys-success-text)]">
+            تم حفظ القيد {savedMsg} — ظهر في أول القائمة
+          </div>
+        )}
 
-          <StatRow>
-            <StatCard label="عدد القيود" value={rows.length} icon={<Hash size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-            <StatCard label="إجمالي المدين" value={money(rows.reduce((s, r) => s + (Number(r.totalDebit) || 0), 0))} icon={<ArrowUpRight size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={1} />
-            <StatCard label="إجمالي الدائن" value={money(rows.reduce((s, r) => s + (Number(r.totalCredit) || 0), 0))} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={2} />
-            <StatCard label="عدد السطور" value={rows.reduce((s, r) => s + (Number(r.lines) || 0), 0)} icon={<ListOrdered size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={3} />
+        <StatRow>
+            <StatCard label="عدد القيود" value={rows.length} icon={<Hash size={20} />} index={0} />
+            <StatCard label="إجمالي المدين" value={money(rows.reduce((s, r) => s + (Number(r.totalDebit) || 0), 0))} icon={<ArrowUpRight size={20} />} index={1} />
+            <StatCard label="إجمالي الدائن" value={money(rows.reduce((s, r) => s + (Number(r.totalCredit) || 0), 0))} icon={<ArrowDownRight size={20} />} index={2} />
+            <StatCard label="عدد السطور" value={rows.reduce((s, r) => s + (Number(r.lines) || 0), 0)} icon={<ListOrdered size={20} />} index={3} />
           </StatRow>
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : rows.length === 0 ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center">
+        <PanelMessage>
           <p className="text-sm font-semibold text-[color:var(--sys-text)]">مفيش قيود بعد</p>
           <p className="mt-2 text-xs leading-6 text-[color:var(--sys-text-2)]">
             القيود بتتولد تلقائيًا مع أول فاتورة أو دفعة أو استلام أو مصروف. الشاشة دي بتعرضها بالترتيب الزمني.
           </p>
-        </div>
+        </PanelMessage>
       ) : (
         <>
           {/* موبايل: كل قيد كارت والمبلغان جنب بعض — مقارنة مدين/دائن بدون تمرير */}
@@ -187,7 +194,7 @@ export default function JournalView() {
         </div>
         </>
       )}
-      <ManualEntryModal isOpen={manualOpen} onClose={() => setManualOpen(false)} onSaved={(n) => { setSavedMsg(n); void load(); }} />
-    </div>
+      <ManualEntryModal isOpen={manualOpen} onClose={() => setManualOpen(false)} onSaved={(n) => { setSavedMsg(n); setLoading(true); void load(); }} />
+    </PageRenderer>
   );
 }

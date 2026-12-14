@@ -30,7 +30,6 @@ export const DESIGN_COMPONENT_IDS = [
   'search-field',
   'chips',
   'chip',
-  'tooltip',
   'skeleton',
   'progress',
   'alert',
@@ -228,11 +227,6 @@ export const COMPONENT_REGISTRY = {
     variants: ['default', 'with-count', 'with-icon'],
     states: ['default', 'active', 'focus', 'disabled'],
   },
-  tooltip: {
-    implementationPath: 'src/design/primitives/Tooltip.tsx',
-    variants: ['top', 'bottom', 'left', 'right'],
-    states: ['hidden', 'visible', 'focus-within'],
-  },
   skeleton: {
     implementationPath: 'src/design/primitives/feedback/Skeleton.tsx',
     variants: ['block', 'text-lines'],
@@ -264,12 +258,12 @@ export const COMPONENT_REGISTRY = {
     states: ['visible', 'dismissed'],
   },
   'data-table': {
-    implementationPath: 'src/components/ui/DataTable.tsx',
+    implementationPath: 'src/design/primitives/table/DataTable.tsx',
     variants: ['default', 'loading', 'empty', 'paginated'],
     states: ['default', 'row-hover', 'selected', 'loading', 'empty'],
   },
   'text-cell': {
-    implementationPath: 'src/design/table/cellRenderers.tsx',
+    implementationPath: 'src/design/primitives/Table.tsx',
     variants: ['default'],
     states: ['default'],
   },
@@ -294,7 +288,7 @@ export const COMPONENT_REGISTRY = {
     states: ['known', 'unknown'],
   },
   'actions-cell': {
-    implementationPath: 'src/design/table/cellRenderers.tsx',
+    implementationPath: 'src/design/primitives/Table.tsx',
     variants: ['default', 'end'],
     states: ['default', 'focus', 'disabled'],
   },

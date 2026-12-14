@@ -2,21 +2,9 @@
 import React from 'react';
 import { DataTable } from '@/design/primitives/Table';
 import { EmptyState } from '@/design/primitives/Feedback';
-/** Table presets مركزية: Editable/Selection/Hierarchical/Transaction/Inventory/Financial/Responsive عبر DataTable. */
-type Col<T> = { key: string; header: React.ReactNode; render?: (item: T, index: number) => React.ReactNode; className?: string; align?: 'start' | 'center' | 'end' };
-export function EditableTable<T>({ columns, data, keyExtractor, onRowClick, isLoading, emptyMessage, pagination, rowWrapper, tableClassName }: { columns: Col<T>[]; data: T[]; keyExtractor: (item: T) => string; onRowClick?: (item: T) => void; isLoading?: boolean; emptyMessage?: string; pagination?: { currentPage: number; totalPages: number; onPageChange: (p: number) => void }; rowWrapper?: ({ children, item }: { children: React.ReactNode; item: T }) => React.ReactNode; tableClassName?: string }) {
-  return <DataTable columns={columns} data={data} keyExtractor={keyExtractor} onRowClick={onRowClick} isLoading={isLoading} emptyMessage={emptyMessage} pagination={pagination} rowWrapper={rowWrapper} tableClassName={`editable-table ${tableClassName ?? ''}`} />;
-}
-export function SelectionTable<T>({ columns, data, keyExtractor, selected, onToggle, onRowClick, isLoading, emptyMessage, pagination }: { columns: Col<T>[]; data: T[]; keyExtractor: (item: T) => string; selected: Set<string>; onToggle: (id: string, on: boolean) => void; onRowClick?: (item: T) => void; isLoading?: boolean; emptyMessage?: string; pagination?: { currentPage: number; totalPages: number; onPageChange: (p: number) => void } }) {
-  const cols: Col<T>[] = [{ key: '__sel', header: '', render: (item) => { const id = keyExtractor(item); return <input type="checkbox" aria-label={`تحديد ${id}`} checked={selected.has(id)} onChange={(e) => onToggle(id, e.target.checked)} style={{ accentColor: 'var(--sc, var(--ds-color-violet-700))' }} />; } }, ...columns];
-  return <DataTable columns={cols} data={data} keyExtractor={keyExtractor} onRowClick={onRowClick} isLoading={isLoading} emptyMessage={emptyMessage} pagination={pagination} tableClassName="selection-table" />;
-}
-export function HierarchicalTable<T>({ columns, data, keyExtractor, getChildren, onRowClick, isLoading, emptyMessage }: { columns: Col<T>[]; data: T[]; keyExtractor: (item: T) => string; getChildren: (item: T) => T[]; onRowClick?: (item: T) => void; isLoading?: boolean; emptyMessage?: string }) {
-  const flat: T[] = [];
-  const walk = (items: T[]) => { for (const it of items) { flat.push(it); walk(getChildren(it)); } };
-  walk(data);
-  return <DataTable columns={columns} data={flat} keyExtractor={keyExtractor} onRowClick={onRowClick} isLoading={isLoading} emptyMessage={emptyMessage} tableClassName="hierarchical-table" />;
-}
+/** Table presets مركزية فوق DataTable — الأنواع المستخدمة فعليًا فقط:
+ *  Transaction / Inventory / Financial (وسوم صنف بلا CSS خاص) + StaticReportTable (جداول تقارير ثابتة). */
+
 export function TransactionTable<T>(props: React.ComponentProps<typeof DataTable<T>>) {
   return <DataTable {...props} tableClassName={`transaction-table ${props.tableClassName ?? ''}`} />;
 }
@@ -25,13 +13,6 @@ export function InventoryTable<T>(props: React.ComponentProps<typeof DataTable<T
 }
 export function FinancialTable<T>(props: React.ComponentProps<typeof DataTable<T>>) {
   return <DataTable {...props} tableClassName={`financial-table ${props.tableClassName ?? ''}`} />;
-}
-export function ResponsiveTable<T>(props: React.ComponentProps<typeof DataTable<T>>) {
-  // السلوك التجاوبي يعتمد data-table-mode من adaptive.css/SizingProvider — لا تُعاد إدارته هنا.
-  return <DataTable {...props} tableClassName={`bravo-data-table ${props.tableClassName ?? ''}`} />;
-}
-export function TableEmpty({ title = 'لا توجد بيانات' }: { title?: string }) {
-  return <EmptyState title={title} />;
 }
 
 /* ── التقارير المطبوعة ──

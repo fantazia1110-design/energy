@@ -1,7 +1,7 @@
 'use client';
 
 import { putSetting } from './client-csrf';
-import { VC_COLORS } from '@/design/visual-control-palette';
+import { VC_COLORS } from '@/design/palette/screens/core';
 
 /**
  * BRAVO Visual Control Engine — محرك التحكم البصري الكامل.
@@ -510,5 +510,5 @@ export async function loadOverridesFromServer(): Promise<OverrideStore | null> {
 }
 
 /* الثيمات العشرون الموحّدة الآن في src/design/theme-palette.ts (مصدر واحد). */
-export { THEME_PALETTES } from '@/design/theme-palette';
-export type { ThemePalette } from '@/design/theme-palette';
+export { THEME_PALETTES } from '@/design/palette/screens/core';
+export type { ThemePalette } from '@/design/palette/screens/core';

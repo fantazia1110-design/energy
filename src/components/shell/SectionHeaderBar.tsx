@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {useHeaderActionsLayout} from './useHeaderActionsLayout';
 import { BarChart3, CheckSquare, Filter, Plus, Search, type LucideIcon } from 'lucide-react';
 import { PageHeaderChrome } from './PageHeaderChrome';
 import NotificationBell from './NotificationBell'; // AUTH-BELL: جرس الإشعارات (من feature/auth-phase1) — يُركَّب في الهيدر الموحّد
@@ -103,12 +104,12 @@ export default function SectionHeaderBar({
   filtersOpen,
   onToggleFilters,
   selectAction,
-  hideSelect = false,
+  hideSelect = true,
   selectLabel = 'تحديد',
   selectionActive = false,
   onToggleSelect,
   importExport,
-  hideImportExport = false,
+  hideImportExport = true,
   importExportLabel,
   importLabel,
   exportLabel,
@@ -122,35 +123,39 @@ export default function SectionHeaderBar({
   actionsOnNewRow = false,
   gradientButtons = false,
 }: SectionHeaderBarProps) {
+  const headerRef=useHeaderActionsLayout();
   const headerIcon = React.isValidElement(icon)
     ? icon
     : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
 
   return (
+    <>
     <div
+      ref={headerRef}
       className="page-header"
+      data-header-template="standard"
       data-section-header-bar=""
-      style={actionsOnNewRow ? { flexWrap: 'wrap' } : undefined}
+      data-actions-new-row={actionsOnNewRow || undefined}
     >
-      <div className="flex items-center gap-4">
+      <div className="page-header-identity flex items-center gap-4">
         <PageHeaderChrome
-          className="page-header-icon w-14 h-14 dsr-control flex items-center justify-center shadow-lg"
+          className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm"
           sc={color}
           scLight={colorLight}
           icon={headerIcon}
         />
-        <div>
+        <div className="page-header-copy">
           <h1 className="page-title">{title}</h1>
           {subtitle && <p className="page-subtitle text-sm mt-1">{subtitle}</p>}
         </div>
-        {titleActions}
         <NotificationBell color={color} /> {/* AUTH-BELL: بجانب العنوان في كل صفحات القوائم */}
       </div>
 
       <div
         className="page-header-actions"
-        style={actionsOnNewRow ? { width: '100%', justifyContent: 'flex-start' } : undefined}
+        aria-label="أدوات الصفحة"
       >
+        {titleActions && <div className="page-header-view-controls">{titleActions}</div>}
         {beforeSearch}
 
         {!hideSearch && (
@@ -236,5 +241,7 @@ export default function SectionHeaderBar({
         )}
       </div>
     </div>
+    <div data-header-tabs-slot="" />
+    </>
   );
 }

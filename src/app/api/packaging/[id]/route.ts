@@ -1,3 +1,4 @@
+import { isContainerPackagingType } from '@/lib/packaging-types';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { packagingItems, units } from '@/db/schema';
@@ -88,6 +89,7 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
+    if(body.type!==undefined&&!isContainerPackagingType(body.type))return NextResponse.json({success:false,error:'نوع العبوة يجب أن يكون عبوة أو كيسًا أو برميلًا، وليس غطاء أو ملصقًا.'},{status:400});
 
     const updated = await db.transaction(async (tx) => {
       const [existing] = await tx

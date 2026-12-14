@@ -1,78 +1,60 @@
-import { execSync } from 'child_process';
-import { watch } from 'fs';
-import { join } from 'path';
+/** Local auto-save commits. Never switches branches or pushes to a remote. */
+import { execFileSync } from 'node:child_process';
+import { watch, existsSync } from 'node:fs';
+import { join } from 'node:path';
 
-const ROOT = process.cwd();
-const WATCH_DIRS = ['src', 'scripts', 'package.json', 'tailwind.config.ts', 'next.config.ts', 'drizzle.config.ts', 'kilo.json', 'AGENTS.md'];
-const DEBOUNCE_MS = 2000;
-
-let timer = null;
-let lastCommit = 0;
-
-function run(cmd, opts = {}) {
+const root = process.cwd();
+const watched = ['src', 'scripts', 'docs', 'e2e', 'package.json', 'package-lock.json', 'next.config.ts', 'tsconfig.json', 'tsconfig.preview.json', '.gitignore'];
+const quietMs = 15_000;
+let timer;
+let stopped = false;
+function git(...args) {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+const branch = git('branch', '--show-current');
+if (!branch) throw new Error('Auto-save requires an attached working branch.');
+function commit() {
+  if (stopped) return;
   try {
-    return execSync(cmd, { cwd: ROOT, stdio: 'pipe', encoding: 'utf8', ...opts }).trim();
-  } catch (e) {
-    return '';
+    if (git('branch', '--show-current') !== branch) {
+      console.error('[auto-save] Branch changed; stopping to avoid committing to another branch.');
+      process.exit(1);
+    }
+    if (!git('status', '--porcelain')) return;
+    // Standard git ignore rules exclude local env, database, cache and builds.
+    git('add', '-A');
+    if (!git('diff', '--cached', '--name-only')) return;
+    const message = `Auto-save: workspace updates ${new Date().toISOString()}`;
+    const output = git('commit', '-m', message);
+    console.log(`[auto-save] Saved on ${branch}: ${output.split('\n')[0]}`);
+  } catch (error) {
+    console.error('[auto-save] Commit FAILED; changes remain in the working tree:', error.stderr?.toString() || error.message);
   }
 }
-
-function hasChanges() {
-  const status = run('git status --porcelain');
-  return status.length > 0;
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(() => { timer = undefined; commit(); }, quietMs);
 }
-
-function ensureGitIdentity() {
-  const name = run('git config user.name');
-  const email = run('git config user.email');
-  if (!name) run('git config user.name "BRAVO Auto"');
-  if (!email) run('git config user.email "bravo-auto@local"');
+const watchers = [];
+for (const path of watched) {
+  if (!existsSync(join(root, path))) continue;
+  try {
+    watchers.push(watch(join(root, path), { recursive: true }, (_, name) => {
+      if (name && /(^|[/\\])(node_modules|\.git|\.cache|\.next)([/\\]|$)/.test(String(name))) return;
+      schedule();
+    }));
+  } catch (error) { console.warn(`[auto-save] Watch unavailable for ${path}: ${error.message}; polling remains active.`); }
 }
-
-function commit() {
-  ensureGitIdentity();
-  if (!hasChanges()) return;
-  run('git add -A');
-  const now = new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' });
-  const msg = 'Auto-save: تحديث تلقائي — ' + now;
-  run('git commit -m "' + msg + '"');
-  lastCommit = Date.now();
-  console.log('[' + new Date().toLocaleTimeString('ar-EG') + '] تم الكوميت التلقائي: ' + msg);
-}
-
-function scheduleCommit() {
-  if (timer) clearTimeout(timer);
-  timer = setTimeout(function () {
-    commit();
-    timer = null;
-  }, DEBOUNCE_MS);
-}
-
-function startWatcher() {
-  console.log('مراقب التلقائي يعمل — مراقبة src/ وملفات الإعداد للكوميت التلقائي...');
-  WATCH_DIRS.forEach(function (dir) {
-    const full = join(ROOT, dir);
-    try {
-      watch(full, { recursive: true }, function (eventType, filename) {
-        if (!filename) return;
-        const name = String(filename);
-        if (name.includes('.next') || name.includes('node_modules') || name.includes('.git')) return;
-        if (timer) clearTimeout(timer);
-        if (Date.now() - lastCommit < 1000) return;
-        console.log('[' + new Date().toLocaleTimeString('ar-EG') + '] تغيير تم اكتشافه: ' + name);
-        scheduleCommit();
-      });
-    } catch (e) {
-      console.log('لا يمكن مراقبة ' + dir + ': ' + e.message);
-    }
+// Polling covers missed filesystem events, replaced watched files and deletions.
+const polling = setInterval(() => { if (!timer) commit(); }, 30_000);
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    stopped = true;
+    clearTimeout(timer);
+    clearInterval(polling);
+    for (const watcher of watchers) watcher.close();
+    process.exit(0);
   });
 }
-
+console.log(`[auto-save] Watching ${branch}; commit after 15s idle, polling every 30s. Local only; no push.`);
 commit();
-startWatcher();
-
-process.on('SIGINT', function () {
-  console.log('\nإيقاف المراقب التلقائي...');
-  if (timer) clearTimeout(timer);
-  process.exit(0);
-});

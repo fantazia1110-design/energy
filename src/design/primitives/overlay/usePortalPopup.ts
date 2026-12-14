@@ -16,7 +16,9 @@ export interface UsePortalPopupOptions {
   /** Fallback popup height when the popup is not rendered yet (280 / 240 / 220 per owner). */
   estimatedHeight?: number;
   margin?: number;
-  align?: 'left' | 'right';
+  align?: 'left' | 'right' | 'center';
+  /** Keep a tall picker visible even when neither side of its trigger has enough room. */
+  fitViewport?: boolean;
   edgePadding?: number;
   /** Minimum trigger-based width before content expansion. */
   getMinWidth?: (triggerRect: DOMRect) => number;
@@ -85,27 +87,31 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
       width: gr.width / z,
       height: gr.height / z,
     } as DOMRect;
-    const vh = window.innerHeight / z;
-    const vw = window.innerWidth / z;
+    const viewport = o.fitViewport ? window.visualViewport : null;
+    const viewportTop = (viewport?.offsetTop ?? 0) / z;
+    const viewportLeft = (viewport?.offsetLeft ?? 0) / z;
+    const vh = (viewport?.height ?? window.innerHeight) / z;
+    const vw = (viewport?.width ?? window.innerWidth) / z;
     const ph = naturalHeight();
-    const spaceBelow = vh - r.bottom;
+    const spaceBelow = viewportTop + vh - r.bottom;
     /* اقلب للأعلى لو المكان اللي تحت أضيق، واللي فوق أوسع — بدل ما تقتطع النافذة من الحافة */
     const flipAbove = spaceBelow < ph + margin * 2 && r.top > spaceBelow;
     const available = Math.max(
       120 / z,
       flipAbove ? r.top - margin * 2 : vh - r.bottom - margin * 2,
     );
-    const visibleH = Math.min(ph, available);
+    const usableHeight = o.fitViewport ? Math.max(1, vh - edge * 2) : available;
+    const visibleH = Math.min(ph, usableHeight);
     if (popupRef.current) {
-      const clamp = ph > available + 1;
-      if (clamp) popupRef.current.style.setProperty('max-height', `${available}px`, 'important');
+      const clamp = ph > usableHeight + 1;
+      if (clamp) popupRef.current.style.setProperty('max-height', `${usableHeight}px`, 'important');
       else popupRef.current.style.removeProperty('max-height');
       popupRef.current.style.overflowY = clamp ? 'auto' : '';
     }
     /* التموضع النهائي يُحسب مرة واحدة على الارتفاع المرئي بعد القصّ،
        فما فيش قفزة بين أول رسم والـ rAF اللي بعده. */
     const wantedTop = flipAbove ? Math.max(edge, r.top - visibleH - margin) : r.bottom + margin;
-    const top = Math.max(edge, Math.min(wantedTop, vh - visibleH - edge));
+    const top = Math.max(viewportTop + edge, Math.min(wantedTop, viewportTop + vh - visibleH - edge));
     let w: number;
     if (o.getMinWidth) w = o.getMinWidth(r);
     else w = r.width;
@@ -118,10 +124,13 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
       const inset = (o.inset ?? 24) / z;
       const src = o.maxWidthSource === 'trigger' ? r.width : w;
       maxW = Math.max(src, vw - inset);
+      if (o.fitViewport) maxW = Math.max(1, vw - edge * 2);
       if (w > maxW) w = maxW;
     }
     const alignRight = o.align === 'right';
-    const left = alignRight
+    const left = o.align === 'center'
+      ? Math.max(viewportLeft + edge, Math.min(r.left + (r.width - w) / 2, viewportLeft + vw - w - edge))
+      : alignRight
       ? Math.max(edge, Math.min(r.right - w, vw - w - edge))
       : Math.max(edge, Math.min(r.left, vw - w - edge));
     setCoords((prev) =>
@@ -168,6 +177,8 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
       window.cancelAnimationFrame(raf);
       ro?.disconnect();
     };
+    // reposition/naturalHeight يقرآن refs فقط (هوية ثابتة سلوكيًا) — إضافتهما للتبعيات تعيد التشغيل كل رندر
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
@@ -179,10 +190,15 @@ export function usePortalPopup(options: UsePortalPopupOptions = {}) {
     const onResize = () => reposition();
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('scroll', onResize);
     return () => {
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('scroll', onResize);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {

@@ -6,7 +6,7 @@ import { P } from '../design/system/palette';
  *  كل الألوان inline عشان الـ rasterization يطلع بنفس الشكل بالظبط.
  * ══════════════════════════════════════════════════════════════════════ */
 
-import { DECK_COLORS } from '@/design/deck-palette';
+import { DECK_COLORS } from '@/design/palette/screens/core';
 import { cssFontStack } from './font-stack';
 
 export const PRES_ART_SRCS: Record<string, string> = {

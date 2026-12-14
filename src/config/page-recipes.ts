@@ -69,8 +69,3 @@ export const PAGE_RECIPES: Record<PageKind, PageRecipe> = {
 export type PageRecipeSet = readonly PageRecipe[];
 
 export const DEFAULT_PAGE_RECIPES: PageRecipeSet = Object.values(PAGE_RECIPES);
-
-/** وصفة نوع صفحة واحدة — للاستخدام في الصفحات/الحارس بدل استيراد القالب مباشرة. */
-export function getPageRecipe(kind: PageKind): PageRecipe {
-  return PAGE_RECIPES[kind];
-}

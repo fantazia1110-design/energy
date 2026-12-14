@@ -12,11 +12,12 @@ import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { getLocalizedName } from '@/lib/localization';
+import { formatNumber } from '@/lib/display-format';
 import { formatDate } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CSV_COLORS } from '@/design/csv-palette';
+import { CSV_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 
 interface StatementRow {
@@ -141,10 +142,10 @@ export default function CustomerStatementView({
       ) : (
         <>
           <StatRow>
-            <StatCard label="إجمالي المدين" value={<Stable><MoneyAmount plain value={totals.debit} /></Stable>} icon={<FileText size={22} />} color={CSV_COLORS.blue600} colorLight={CSV_COLORS.blue400} />
-            <StatCard label="إجمالي الدائن" value={<Stable><MoneyAmount plain value={totals.credit} /></Stable>} icon={<FileText size={22} />} color={CSV_COLORS.green600} colorLight={CSV_COLORS.green400} />
-            <StatCard label="الرصيد الحالي" value={<Stable><MoneyAmount plain value={Math.max(0, Number(customer.balance || 0))} /></Stable>} icon={<FileText size={22} />} color={CSV_COLORS.red600} colorLight={CSV_COLORS.red400} />
-            <StatCard label="عدد الحركات" value={<Stable>{formatNumber(rows.length, 0)}</Stable>} icon={<FileText size={22} />} color={CSV_COLORS.blue600} colorLight={CSV_COLORS.blue400} />
+            <StatCard label="إجمالي المدين" value={<Stable><MoneyAmount plain value={totals.debit} /></Stable>} icon={<FileText size={22} />} />
+            <StatCard label="إجمالي الدائن" value={<Stable><MoneyAmount plain value={totals.credit} /></Stable>} icon={<FileText size={22} />} />
+            <StatCard label="الرصيد الحالي" value={<Stable><MoneyAmount plain value={Math.max(0, Number(customer.balance || 0))} /></Stable>} icon={<FileText size={22} />} />
+            <StatCard label="عدد الحركات" value={<Stable>{formatNumber(rows.length, 0)}</Stable>} icon={<FileText size={22} />} />
           </StatRow>
 
           <CardShell className="mb-6">

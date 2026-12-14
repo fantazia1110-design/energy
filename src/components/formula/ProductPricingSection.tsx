@@ -1,7 +1,8 @@
 'use client';
+import {PricingOutput as Out} from './PricingOutput';
 import { UNIT_G } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
-import { PPS_COLORS } from '@/design/pps-palette';
+import { PPS_COLORS } from '@/design/palette/screens/formulas';
 
 /**
  * ============================================================
@@ -45,7 +46,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { formatNumber } from '@/lib/number-format';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { usePricingTotals, type PricingTotals } from '@/lib/pricing-totals';
+import { computePricingTotals, type PricingTotals } from '@/domain/costing/pricing';
 import UnitSelect from '@/design/primitives/field/UnitSelect';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
@@ -53,7 +54,9 @@ import { Table, THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { FormCard } from '@/design/primitives/Card';
 import { useToast } from '@/design/primitives/feedback/Toast';
 
-import { r2, round1, decimalsFor, fmtW, fmtPct, cur, priceFromMargin, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { round1, decimalsFor, fmtW, fmtPct, cur, type FormulaPricingMeta, type PricingMaterial } from './ProductPricingSection.math';
+import { priceFromMargin } from '@/domain/costing/margins';
+import { roundMoney } from '@/domain/costing/rounding';
 export type { FormulaPricingMeta, PricingMaterial } from './ProductPricingSection.math';
 
 
@@ -61,6 +64,7 @@ export type { FormulaPricingMeta, PricingMaterial } from './ProductPricingSectio
  * كارت موحّد الشكل مع باقي البرنامج (نفس FormCard بتاع «معلومات التركيبة»).
  * المكوّن ده بيحوّل التشكيلة القديمة (tone) للون accent في FormCard.
  */
+const PricingSectionAccent=React.createContext<string|undefined>(undefined);
 const Card = memo(function Card({
   title,
   subtitle,
@@ -77,6 +81,7 @@ const Card = memo(function Card({
   children: React.ReactNode;
   tone?: 'gold' | 'violet' | 'green' | 'red';
 }) {
+  const sectionAccent=React.useContext(PricingSectionAccent);
   const accent =
     tone === 'gold' ? PPS_COLORS.amber600 : tone === 'green' ? PPS_COLORS.green700 : tone === 'red' ? PPS_COLORS.red600 : PPS_COLORS.violet600;
 
@@ -85,7 +90,7 @@ const Card = memo(function Card({
       title={title}
       subtitle={subtitle}
       icon={Icon}
-      accent={accent}
+      accent={sectionAccent && (tone==='gold'||tone==='violet') ? sectionAccent : accent}
       actions={action}
     >
       <div className="pps-auto-1" >{children}</div>
@@ -124,38 +129,6 @@ const Field = memo(function Field({
 });
 
 /** مربع نتيجة — نفس شكل خانات البرنامج (كهرماني) مع شريط لوني يبيّن النوع */
-const Out = memo(function Out({
-  label,
-  value,
-  icon,
-  tone = 'plain',
-  big,
-  tip,
-}: {
-  label: string;
-  value: React.ReactNode;
-  icon?: React.ReactNode;
-  tone?: 'plain' | 'good' | 'bad' | 'key' | 'deep' | 'deepRed' | 'deepAmber';
-  big?: boolean;
-  tip?: string;
-}) {
-  return (
-    <div
-      className={`bravo-pp-out pps-out pps-out-${tone}${big ? ' is-big' : ''}`}
-      title={tip}
-    >
-      <span className="pps-out-strip" />
-      {icon && (
-        <span className="pps-auto-6">{icon}</span>
-      )}
-      <span className={`pps-out-label${big ? ' is-big' : ''}`}>{label}</span>
-      <span className={`pps-out-value${big ? ' is-big' : ''}`}>
-        {value}
-      </span>
-    </div>
-  );
-});
-
 /** خانة على نفس نمط خانات «اسم التركيبة» — مربع كهرماني ونص أبيض */
 const LabField = memo(function LabField({
   label,
@@ -233,26 +206,39 @@ const Tile = memo(function Tile({ t }: { t: TileData }) {
   );
 });
 
+/** سبب عدم توفّر عدد القطع — الرسالة تختلف، والتقنيع واحد */
+export type PcsIssue = 'units' | 'auto' | 'value' | null;
+
+/** قيمة بديلة للحقول المعتمدة على عدد القطع عندما تكون وحدة الوزن/الطلبية غير صالحة */
+const PCS_DASH = <span title="عدد القطع غير متاح — وحدة الطلبية أو وزن المنتج غير معروفة. أدخل عدد القطع يدويًا.">—</span>;
+
 const ResBar = memo(function ResBar({
   T,
   unitLabel,
+  pcsInvalid,
+  materialsInvalid,
 }: {
   T: PricingTotals;
   unitLabel: string;
+  pcsInvalid: boolean;
+  materialsInvalid: boolean;
 }) {
+  const pv = (node: React.ReactNode) => (pcsInvalid ? PCS_DASH : node);
+  /* مادة خامة غير صالحة ⇒ كل رقم يعتمد على تكلفة الخامات «—» */
+  const mv = (node: React.ReactNode) => (pcsInvalid || materialsInvalid ? PCS_DASH : node);
   /* الأرقام مقسومة مجموعتين واضحتين: التكلفة / البيع والربح.
    *  كل مجموعة 2×2 بدل 4 أعمدة مضغوطة — الأرقام بتتنفس والشرح بيبان. */
   const costTiles = [
-    { label: 'تكلفة القطعة', sub: 'للقطعة', value: <MoneyAmount plain value={T.costPiece} />, icon: <Scale size={16} />, tip: 'إجمالي التكلفة ÷ عدد القطع' },
-    { label: 'تكلفة الخامات', sub: 'للطلبية', value: <MoneyAmount plain value={T.matTotal} />, icon: <Layers size={16} />, tip: 'مجموع تكلفة كل الخامات في الطلبية' },
-    { label: 'تكاليف التشغيل', sub: 'للطلبية', value: <MoneyAmount plain value={T.opTotal} />, icon: <Factory size={16} />, tip: 'مجموع كل فئات تكاليف التشغيل' },
-    { label: 'إجمالي التكلفة', sub: 'للطلبية', value: <MoneyAmount plain value={T.grand} />, icon: <Wallet size={16} />, tip: 'تكلفة الخامات + كل تكاليف التشغيل' },
+    { label: 'تكلفة القطعة', sub: 'للقطعة', value: mv(<MoneyAmount plain value={T.costPiece} />), icon: <Scale size={16} />, tip: 'إجمالي التكلفة ÷ عدد القطع' },
+    { label: 'تكلفة الخامات', sub: 'للطلبية', value: mv(<MoneyAmount plain value={T.matTotal} />), icon: <Layers size={16} />, tip: 'مجموع تكلفة كل الخامات في الطلبية' },
+    { label: 'تكاليف التشغيل', sub: 'للطلبية', value: mv(<MoneyAmount plain value={T.opTotal} />), icon: <Factory size={16} />, tip: 'مجموع كل فئات تكاليف التشغيل' },
+    { label: 'إجمالي التكلفة', sub: 'للطلبية', value: mv(<MoneyAmount plain value={T.grand} />), icon: <Wallet size={16} />, tip: 'تكلفة الخامات + كل تكاليف التشغيل' },
   ];
   const sellTiles = [
     { label: 'سعر البيع', sub: 'للقطعة', value: <MoneyAmount plain value={T.sell} />, icon: <Coins size={16} />, tip: 'السعر اللي بتبيع بيه القطعة الواحدة' },
-    { label: T.isDown ? 'خسارة القطعة' : 'ربح القطعة', sub: 'للقطعة', value: <MoneyAmount plain value={T.isDown ? Math.abs(T.profitPiece) : T.profitPiece} />, icon: <Sparkles size={16} />, tip: 'سعر البيع − تكلفة القطعة' },
-    { label: 'قيمة المبيعات', sub: 'للطلبية', value: <MoneyAmount plain value={T.sales} />, icon: <TrendingUp size={16} />, tip: 'سعر البيع × عدد القطع' },
-    { label: T.isDown ? 'خسارة الطلبية' : 'ربح الطلبية كلها', sub: 'للطلبية', value: <MoneyAmount plain value={T.isDown ? Math.abs(T.net) : T.net} />, icon: <Wallet size={16} />, tip: 'قيمة المبيعات − إجمالي التكلفة' },
+    { label: T.isDown ? 'خسارة القطعة' : 'ربح القطعة', sub: 'للقطعة', value: mv(<MoneyAmount plain value={T.isDown ? Math.abs(T.profitPiece) : T.profitPiece} />), icon: <Sparkles size={16} />, tip: 'سعر البيع − تكلفة القطعة' },
+    { label: 'قيمة المبيعات', sub: 'للطلبية', value: pv(<MoneyAmount plain value={T.sales} />), icon: <TrendingUp size={16} />, tip: 'سعر البيع × عدد القطع' },
+    { label: T.isDown ? 'خسارة الطلبية' : 'ربح الطلبية كلها', sub: 'للطلبية', value: mv(<MoneyAmount plain value={T.isDown ? Math.abs(T.net) : T.net} />), icon: <Wallet size={16} />, tip: 'قيمة المبيعات − إجمالي التكلفة' },
   ];
 
   /** الكارد الكبير: الرقم الصافي + النسبة + وصف قصير، والوزن والقطع في شارات. */
@@ -271,21 +257,27 @@ const ResBar = memo(function ResBar({
         <div className="pp-res-hero-main">
           <span className="pp-res-hero-lb">{heroLabel}</span>
           <span className="pp-res-hero-num" dir="ltr">
-            <MoneyAmount plain value={T.isDown ? Math.abs(T.net) : T.net} />
+            {mv(<MoneyAmount plain value={T.isDown ? Math.abs(T.net) : T.net} />)}
           </span>
           <span className="pp-res-hero-note">{heroNote}</span>
         </div>
 
         <div className="pp-res-hero-pct">
           <span className="pp-res-hero-pct-lb">{pctLabel}</span>
-          <b className="pp-res-hero-pct-v" dir="ltr">{heroPct}</b>
+          <b className="pp-res-hero-pct-v" dir="ltr">{pcsInvalid || materialsInvalid ? '—' : heroPct}</b>
           <span className="pp-res-hero-pct-sub">من قيمة المبيعات</span>
         </div>
 
         <div className="pp-res-meta">
-          <span className="pp-res-chip"><Boxes size={14} />{fmtW(T.pcs)} قطعة</span>
-          {T.weightInUnit > 0 && (
-            <span className="pp-res-chip"><Scale size={14} />{fmtW(T.weightInUnit)} {unitLabel}</span>
+          <span className="pp-res-chip"><Boxes size={14} />{pcsInvalid ? '—' : `${fmtW(T.pcs)} قطعة`}</span>
+          {T.unitWeightValid ? (
+            (materialsInvalid || T.weightInUnit > 0) && (
+              <span className="pp-res-chip"><Scale size={14} />{materialsInvalid ? '—' : `${fmtW(T.weightInUnit)} ${unitLabel}`}</span>
+            )
+          ) : (
+            <span className="pp-res-chip" title="وحدة الوزن غير معروفة أو غير صالحة — لم يُحسب الوزن">
+              <Scale size={14} />— وحدة الوزن غير محددة
+            </span>
           )}
         </div>
       </div>
@@ -452,8 +444,9 @@ const SummaryTable = memo(function SummaryTable({
   T,
   materials,
   unitLabel,
-  unitFactor,
   pieces,
+  pcsInvalid,
+  materialsInvalid,
   opRows,
   categoryOrder,
   tone,
@@ -462,19 +455,22 @@ const SummaryTable = memo(function SummaryTable({
   T: PricingTotals;
   materials: PricingMaterial[];
   unitLabel: string;
-  unitFactor: number;
   pieces: number;
+  pcsInvalid: boolean;
+  materialsInvalid: boolean;
   opRows: { id: string; name: string; category: string; categoryLabel: string; mode: 'amount' | 'perPiece' | 'percent'; value: string; amount: number; kindLabel: string; color: string; deep: string }[];
   categoryOrder: { value: string; label: string; c: string; light: string; deep: string; icon: React.ReactNode }[];
   tone: 'gold' | 'violet' | 'green' | 'red';
   emptyHint: string;
 }) {
-  const f = unitFactor > 0 ? unitFactor : 1;
+  /* لا حارس هنا: المحرك يعلن صلاحية الوحدة (`unitWeightValid`) ويرجع الوزن 0 عند عدمها */
   const pcs = Math.max(1, Math.floor(pieces) || 1);
+  const pv = (node: React.ReactNode) => (pcsInvalid ? PCS_DASH : node);
+  const mv = (node: React.ReactNode) => (pcsInvalid || materialsInvalid ? PCS_DASH : node);
   const matTotal = T.matTotal;
   const opTotal = T.opTotal;
   const grand = T.grand;
-  const weightTotal = T.weightInUnit || materials.reduce((s, m) => s + m.grams / f, 0);
+  const weightTotal = T.weightInUnit;
 
   const isEmpty = materials.length === 0 && opRows.length === 0;
 
@@ -541,13 +537,13 @@ const SummaryTable = memo(function SummaryTable({
                   <span className="pps-auto-15">{m.name}</span>
                 </span>
               </TD>
-              <TD className="pps-cell">{fmtW(m.grams / f) + ' ' + unitLabel}</TD>
+              <TD className="pps-cell">{T.unitWeightValid ? fmtW(m.grams / T.unitFactor) + ' ' + unitLabel : '—'}</TD>
               <TD className="pps-cell" title={`${fmtPct(m.pct)} من وزن التركيبة`}>
                 {grand > 0 ? fmtPct((m.cost / grand) * 100) : '0%'}
               </TD>
               <TD className="pps-cell"><MoneyAmount plain value={m.pricePerKg} /></TD>
               <TD className="pps-cell">
-                <MoneyAmount plain value={m.cost > 0 ? m.cost / pcs : 0} />
+                {mv(<MoneyAmount plain value={m.cost > 0 ? m.cost / pcs : 0} />)}
               </TD>
               <TD className="pps-cell"><MoneyAmount plain value={m.cost} /></TD>
             </TR>
@@ -563,7 +559,7 @@ const SummaryTable = memo(function SummaryTable({
               </TD>
               <TD className="pps-cell">{grand > 0 ? fmtPct((matTotal / grand) * 100) : '0%'}</TD>
               <TD className="pps-cell is-muted">—</TD>
-              <TD className="pps-cell"><MoneyAmount plain value={matTotal / pcs} /></TD>
+              <TD className="pps-cell">{mv(<MoneyAmount plain value={matTotal / pcs} />)}</TD>
               <TD className="pps-cell"><MoneyAmount plain value={matTotal} /></TD>
             </TR>
           )}
@@ -601,7 +597,7 @@ const SummaryTable = memo(function SummaryTable({
                   <TD className="pps-tot-cell is-compact is-dim">—</TD>
                   <TD className="pps-tot-cell is-compact is-dim">—</TD>
                   <TD className="pps-tot-cell is-compact">
-                    <MoneyAmount plain value={sub > 0 && pcs > 0 ? sub / pcs : 0} />
+                    {mv(<MoneyAmount plain value={sub > 0 && pcs > 0 ? sub / pcs : 0} />)}
                   </TD>
                   <TD className="pps-tot-cell is-compact"><MoneyAmount plain value={sub} /></TD>
                 </TR>
@@ -633,7 +629,7 @@ const SummaryTable = memo(function SummaryTable({
                     </TD>
                     <TD className="pps-cell">{grand > 0 ? fmtPct((d.amount / grand) * 100) : '0%'}</TD>
                     <TD className="pps-cell is-soft">—</TD>
-                    <TD className="pps-cell"><MoneyAmount plain value={d.amount / pcs} /></TD>
+                    <TD className="pps-cell">{mv(<MoneyAmount plain value={d.amount / pcs} />)}</TD>
                     <TD className="pps-cell"><MoneyAmount plain value={d.amount} /></TD>
                     </TR>
                   ))}
@@ -651,7 +647,7 @@ const SummaryTable = memo(function SummaryTable({
               </TD>
               <TD className="pps-cell">{grand > 0 ? fmtPct((opTotal / grand) * 100) : '0%'}</TD>
               <TD className="pps-cell is-muted">—</TD>
-              <TD className="pps-cell"><MoneyAmount plain value={opTotal / pcs} /></TD>
+              <TD className="pps-cell">{mv(<MoneyAmount plain value={opTotal / pcs} />)}</TD>
               <TD className="pps-cell"><MoneyAmount plain value={opTotal} /></TD>
             </TR>
           )}
@@ -667,12 +663,18 @@ const SummaryTable = memo(function SummaryTable({
                 </span>
               </TD>
               <TD className="pps-tot-cell">
-                {fmtW(weightTotal)} <span className="pps-tot-unit">{unitLabel}</span>
+                {T.unitWeightValid ? (
+                  <>
+                    {fmtW(weightTotal)} <span className="pps-tot-unit">{unitLabel}</span>
+                  </>
+                ) : (
+                  <span className="pps-tot-unit" title="وحدة الوزن غير معروفة أو غير صالحة">— وحدة الوزن غير محددة</span>
+                )}
               </TD>
               <TD className="pps-tot-cell">{fmtPct(100)}</TD>
               <TD className="pps-tot-cell is-soft">—</TD>
-              <TD className="pps-tot-cell is-big"><MoneyAmount plain value={grand / pcs} /></TD>
-              <TD className="pps-tot-cell is-big"><MoneyAmount plain value={grand} /></TD>
+              <TD className="pps-tot-cell is-big">{mv(<MoneyAmount plain value={grand / pcs} />)}</TD>
+              <TD className="pps-tot-cell is-big">{materialsInvalid ? PCS_DASH : <MoneyAmount plain value={grand} />}</TD>
             </TR>
           </tfoot>
         )}
@@ -700,6 +702,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   unitOptions,
   unitGrams,
   pieces,
+  pcsIssue = null,
+  materialsIssue = null,
   onPieces,
   batchSize,
   onBatchSize,
@@ -723,7 +727,18 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   guide,
   className,
   qualitySlot,
+  sectionAccent,
+  readOnlyIdentity=false,
+  consolidatedSummary=false,
+  streamlinedSummary=false,
+  showPresentation=true,
 }: {
+  sectionAccent?: string;
+  readOnlyIdentity?:boolean;
+  /** Manufacturing: one results summary instead of repeating hero, tiles and distribution. */
+  consolidatedSummary?:boolean;
+  streamlinedSummary?:boolean;
+  showPresentation?:boolean;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -734,6 +749,11 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   /** عدد الجرامات في الوحدة المختارة (جم=1، كجم=1000) */
   unitGrams: number;
   pieces: string;
+  /** عدد القطع غير متاح: وحدة مجهولة · غير قابل للحساب تلقائيًا · إدخال يدوي غير صالح
+   *  ⇒ الحقول المعتمدة عليه تُعرض «—» ولا تُصدَّر كأرقام مالية */
+  pcsIssue?: PcsIssue;
+  /** أسماء سطور الخامات غير الصالحة — وجودها يحجب تكلفة الخامات والإجماليات */
+  materialsIssue?: string[] | null;
   onPieces: (v: string) => void;
   batchSize: string;
   onBatchSize: (v: string) => void;
@@ -744,7 +764,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   /** بيانات التركيبة الكاملة — الاسم/الوصف/الكود/القسم/الحالة/الجودة */
   formulaMeta?: FormulaPricingMeta;
   /** أرقام التسعير — بتتبعت للأعلى عشان تتحفظ مع كل لقطة في سجل التسعير */
-  onMetrics?: (m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number }) => void;
+  /** أرقام التسعير للأعلى. `available=false` ⇒ القطع غير متاح (وحدة مجهولة):
+   *  المستهلك يجب أن يعرض «—» لا أصفارًا تُقرأ كقيمة مالية حقيقية. */
+  onMetrics?: (m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number; available: boolean }) => void;
   autoPieces: boolean;
   onToggleAuto: () => void;
   sellPrice: string;
@@ -783,9 +805,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   const showOutputs = view !== 'pricing';
   const compactIdentity = hideIdentityFields || view === 'pricing';
   useEffect(() => {
-    if (!exportToken || view === 'pricing') return;
+    if (!showPresentation || !exportToken || view === 'pricing') return;
     queueMicrotask(() => setPresOpen(true));
-  }, [exportToken, view]);
+  }, [exportToken, view, showPresentation]);
   /** ترتيب عرض الفئات: الترتيب المنطقي الثابت، وأي فئات مخصّصة بتتحط في الآخر */
   const categoryOrder = useMemo(() => {
     const used = new Set(operatingDetails.map((d) => d.category));
@@ -801,14 +823,18 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   /** إجمالي تكاليف التشغيل المعروضة في الجدول */
   /** إجمالي تكلفة الخامات في الطلبية — أساس حساب بنود التشغيل النسبية */
   const unitLabel = weightUnit || UNIT_G;
-  /* ══ المحرك الوحيد لكل الأرقام — see src/lib/pricing-totals.ts ══ */
-  const T = usePricingTotals({
-    materials,
-    opRows: opDistRows,
-    pieces,
-    sellPrice,
-    unitGrams,
-  });
+  /* ══ المحرك الوحيد لكل الأرقام — see src/domain/costing/pricing.ts ══ */
+  const T = useMemo(
+    () => computePricingTotals({ materials, opRows: opDistRows, pieces, sellPrice, unitGrams }),
+    [materials, opDistRows, pieces, sellPrice, unitGrams],
+  );
+  /* حقل مالي معتمد على عدد القطع: يُستبدل بـ«—» عندما لا يكون العدد متاحًا */
+  const pcsInvalid = pcsIssue !== null;
+  const materialsInvalid = (materialsIssue?.length ?? 0) > 0;
+  /** أي رقم يعتمد على تكلفة الخامات أو على عدد القطع لا يُعرض كرقم مالي */
+  const financialInvalid = pcsInvalid || materialsInvalid;
+  const pv = (node: React.ReactNode) => (pcsInvalid ? PCS_DASH : node);
+  const mv = (node: React.ReactNode) => (financialInvalid ? PCS_DASH : node);
   /** الهامش بيتحسب من المحرك الواحد (T.netPct) — مصدر واحد للحقيقة.
    *  فاضي (ما فيش سعر بيع) = T.sales صفر. */
   const marginNum = T.netPct;
@@ -859,8 +885,13 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   /* أرقام التسعير بتتبعت للأعلى — عشان كل لقطة في سجل التسعير تحفظها
    *  وتعرضها (تكلفة القطعة، إجمالي التكلفة، صافي الربح، الهامش، العائد). */
   useEffect(() => {
-    onMetrics?.({ costPiece: T.costPiece, totalCost: T.grand, netProfit: T.net, netPct: T.netPct, roe: T.roe });
-  }, [T.costPiece, T.grand, T.net, T.netPct, T.roe, onMetrics]);
+    /* عند وحدة غير صالحة: `available=false` هو ما يحمل الحقيقة — لا يُقرأ الصفر كرقم مالي */
+    onMetrics?.(
+      financialInvalid
+        ? { costPiece: 0, totalCost: T.grand, netProfit: 0, netPct: 0, roe: 0, available: false }
+        : { costPiece: T.costPiece, totalCost: T.grand, netProfit: T.net, netPct: T.netPct, roe: T.roe, available: true },
+    );
+  }, [T.costPiece, T.grand, T.net, T.netPct, T.roe, onMetrics, financialInvalid]);
 
   /* اقتراحات البيع: هوامش شائعة محسوبة على سعر البيع.
    *
@@ -870,8 +901,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  كان زمان بيتقرّب السعر لأرقام حلوة بـ Math.ceil — فكان «10%» بيطلع 9.3%
    *  لأن المعادلة كانت زيادة على التكلفةمش هامش على البيع. اتشال التقريب. */
   const suggestions = useMemo(
-    () => [10, 20, 25, 30, 40, 50, 60].map((m) => ({ margin: m, price: priceFromMargin(T.costPiece, m) })),
-    [T.costPiece]
+    () => (financialInvalid ? [] : [10, 20, 25, 30, 40, 50, 60].map((m) => ({ margin: m, price: priceFromMargin(T.costPiece, m) }))),
+    [T.costPiece, financialInvalid]
   );
   /** رقم الهامش اللي شايفه المستخدم في خانة «هدف الربح» — الزرار المختار بيقفل عليه */
   const pickedMargin = Math.round(marginNum);
@@ -947,6 +978,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  ترجع للقيمة المحسوبة. */
   const [editingMargin, setEditingMargin] = useState(false);
   const [marginDraft, setMarginDraft] = useState('');
+  const [amountDraft,setAmountDraft]=useState('');
   const marginText = editingMargin
     ? marginDraft
     : T.sales > 0
@@ -957,7 +989,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   // كان هيبقى سعر ← هامش ← سعر ← … حلقة لا نهائية.
   useEffect(() => {
     if (marginMode !== 'amount') return;
-    if (T.pcs > 0) onSellPrice(String(r2((T.grand + targetProfit) / T.pcs)));
+    if (T.pcs > 0) onSellPrice(String(roundMoney((T.grand + targetProfit) / T.pcs)));
   }, [targetProfit, marginMode, T.grand, T.pcs, onSellPrice]);
 
   /* مفيش أي كتابة تلقائية لسعر البيع هنا.
@@ -967,7 +999,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  أو يضغط على واحد من أزرار «اقتراحات البيع». */
 
   return (
-    <div className={`${className ?? 'mt-8'} pps-auto-22`} >
+    <PricingSectionAccent.Provider value={sectionAccent}><div className={`${className ?? 'mt-8'} pps-auto-22`} >
       {qualitySlot}
       {/* الترتيب: مدخل ← نتيجة ← تفاصيل
           ① نموذج التسعير (الإدخال)
@@ -1074,11 +1106,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={weight}
+                  readOnly={readOnlyIdentity}
                   onChange={onWeight}
                   placeholder="0"
                   ariaLabel="وزن القطعة"
                 />
-                <UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />
+                {readOnlyIdentity?<span className="box-suffix">{weightUnit}</span>:<UnitSelect options={unitOptions} value={weightUnit} placeholder={unitOptions[0]?.label} popupClassName="lab-amber-popup" onChange={(v) => onWeightUnit(v)} title="وحدة قياس وزن القطعة" />}
               </LabBox>
             </LabField>
             </div>
@@ -1095,11 +1128,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   dir="ltr"
                   className="pps-num-input is-min"
                   value={pieces}
+                  readOnly={readOnlyIdentity}
                   onChange={onPieces}
                   placeholder="0"
                   ariaLabel="العدد المطلوب"
                 />
-                <div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
+                {!readOnlyIdentity&&<div className="box-switch" role="group" aria-label="طريقة تحديد العدد المطلوب">
                   <Button
                     bare
                     type="button"
@@ -1120,8 +1154,28 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                   >
                     يدوي
                   </Button>
-                </div>
+                </div>}
               </LabBox>
+              {pcsInvalid && (
+                <div className="pp-facts-bar" role="status">
+                  <span className="pp-fact-warn">
+                    <AlertTriangle size={16} strokeWidth={2.6} />
+                    {pcsIssue === 'value'
+                      ? 'عدد القطع غير صالح — اكتب عددًا أكبر من صفر. النتائج المعتمدة عليه تفضل «—» لحد ما يصح.'
+                      : pcsIssue === 'auto'
+                        ? 'عدد القطع غير متاح — حدّد وزن القطعة وحجم الطلبية، أو اكتب العدد يدويًا.'
+                        : 'إدخال يدوي مطلوب — وحدة الطلبية أو وزن المنتج غير معروفة، فمش ممكن حساب عدد القطع تلقائيًا.'}
+                  </span>
+                </div>
+              )}
+              {materialsInvalid && (
+                <div className="pp-facts-bar" role="status">
+                  <span className="pp-fact-warn" title={materialsIssue?.join(' · ')}>
+                    <AlertTriangle size={16} strokeWidth={2.6} />
+                    تكلفة الخامات غير متاحة — سطر خامة بوحدة غير معروفة: {materialsIssue?.join(' · ') || 'سطر غير معروف'}. صحّح وحدة السطر (الكمية والسعر محفوظين) والإجماليات تتحسب تاني.
+                  </span>
+                </div>
+              )}
             </LabField>
             </div>
 
@@ -1148,7 +1202,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
 
             <div className="pp-span3">
             <LabField label="هدف الربح" icon={marginMode === 'pct' ? <Percent size={14} /> : <Wallet size={14} />} tip="بيتحسب من سعر البيع — غيّر السعر أو اكتب النسبة والاتنين بيتحدثوا">
-              <LabBox className="is-center">
+              <LabBox className="is-center pp-target-profit-control">
                 {/* الرقم وعلامته مجموعة واحدة في نص المربع.
                     flex:1 عشان يتمدد وياخد عرض المربع، وبعدين يتوسّط جواه. */}
                 <div className="pp-center-value pps-auto-26" >
@@ -1159,11 +1213,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                       lang="en"
                       dir="ltr"
                       className="pps-num-input is-margin"
-                      value={marginMode === 'pct' ? marginText : targetProfit ? String(targetProfit) : ''}
+                      value={marginMode === 'pct' ? marginText : editingMargin?amountDraft:targetProfit ? String(targetProfit) : ''}
                       onFocus={() => {
                         // أثناء الكتابة: الخانة ملك المستخدم — يعدّل ويمسح بحرية
                         setEditingMargin(true);
                         setMarginDraft(T.sales > 0 ? String(round1(T.netPct)) : '');
+                        setAmountDraft(targetProfit?String(targetProfit):'');
                       }}
                       onBlur={() => {
                         // أول ما يسيب الخانة: يرجع للقيمة المحسوبة بالظبط
@@ -1175,8 +1230,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           const v = parseFloat(next);
                           // اكتب هامش → نحوّله سعر بيع.  سعر = تكلفة ÷ (1 − الهامش÷100)
                           if (!Number.isFinite(v) || v >= 100 || v <= -100) return;
-                          onSellPrice(String(priceFromMargin(T.costPiece, v)));
+                          onSellPrice(String(roundMoney(priceFromMargin(T.costPiece, v))));
                         } else {
+                          setAmountDraft(next);
                           const v = parseFloat(next);
                           onTargetProfit(Number.isFinite(v) ? v : 0);
                         }
@@ -1247,7 +1303,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 return (
                   <SuggBtn
                     key={s.margin}
-                    onClick={() => onSellPrice(String(s.price))}
+                    onClick={() => onSellPrice(String(roundMoney(s.price)))}
                     title={`سعر بيع بهامش ربح ${s.margin}% على سعر البيع — اضغط لاستخدامه`}
                     best={picked}
                     disabled={s.price <= 0}
@@ -1270,10 +1326,11 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         <>
         {/* ② شريط النتيجة — الرقم الكبير لصافي الربح مكانه هنا بس، تحت نموذج التسعير.
             ما بيظهرش غير لما يكون فيه سعر بيع — قبل كده الأرقام كلها صفر ومستقبله. */}
-        {T.hasSell && <ResBar T={T} unitLabel={unitLabel} />}
+        {!consolidatedSummary&&<>
+        {T.hasSell && <ResBar T={T} unitLabel={unitLabel} pcsInvalid={pcsInvalid} materialsInvalid={materialsInvalid} />}
 
         {/* ③ المخرجات — ربح القطعة + النسب + التعادل + جدول التكلفة */}
-        <Card
+        {!streamlinedSummary&&(<Card
           title="المخرجات الناتجة عن التشغيل"
           subtitle={
             pending
@@ -1296,9 +1353,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
             tone={pending ? 'amber' : isDown ? 'red' : 'green'}
             scope="mixed"
           >
-            <Out label={isDown ? 'خسارة القطعة' : 'ربح القطعة'} value={pending ? '—' : <MoneyAmount plain value={isDown ? Math.abs(T.profitPiece) : T.profitPiece} />} icon={isDown ? <TrendingDown size={16} /> : <TrendingUp size={16} />} tone={resultBoxTone} big tip={pending ? 'حدّد سعر البيع الأول — مفيش ربح من غير سعر' : 'سعر البيع ناقص تكلفة القطعة — السالب يعني خسارة'} />
-            <Out label="نسبة الربح من المبيعات" value={pending ? '—' : fmtPct(T.netPct)} icon={<Percent size={16} />} tone={resultBoxTone} big tip="صافي الربح ÷ قيمة المبيعات × 100" />
-            <Out label="نسبة العائد على التكلفة" value={pending ? '—' : fmtPct(T.roe)} icon={<Percent size={16} />} tone={resultBoxTone} tip="صافي الربح ÷ التكلفة × 100" />
+            <Out label={isDown ? 'خسارة القطعة' : 'ربح القطعة'} value={pending || financialInvalid ? '—' : <MoneyAmount plain value={isDown ? Math.abs(T.profitPiece) : T.profitPiece} />} icon={isDown ? <TrendingDown size={16} /> : <TrendingUp size={16} />} tone={resultBoxTone} big tip={pending ? 'حدّد سعر البيع الأول — مفيش ربح من غير سعر' : 'سعر البيع ناقص تكلفة القطعة — السالب يعني خسارة'} />
+            <Out label="نسبة الربح من المبيعات" value={pending || financialInvalid ? '—' : fmtPct(T.netPct)} icon={<Percent size={16} />} tone={resultBoxTone} big tip="صافي الربح ÷ قيمة المبيعات × 100" />
+            <Out label="نسبة العائد على التكلفة" value={pending || financialInvalid ? '—' : fmtPct(T.roe)} icon={<Percent size={16} />} tone={resultBoxTone} tip="صافي الربح ÷ التكلفة × 100" />
           </Group>
 
           {/* التعادل والبيع — كله للقطعة.
@@ -1309,12 +1366,12 @@ export const ProductPricingSection = memo(function ProductPricingSection({
             tone={pending ? 'amber' : isDown ? 'red' : 'green'}
             scope="piece"
           >
-            <Out label="سعر التعادل" value={<MoneyAmount plain value={T.breakEven} />} icon={<Target size={16} />} tone={resultBoxTone} big tip="أقل سعر تقدر تبيع بيه من غير خسارة" />
-            <Out label="السعر المقترح للبيع" value={<MoneyAmount plain value={T.suggested} />} icon={<TrendingUp size={16} />} tone={resultBoxTone} big tip="اقتراح مرجعي بهامش 25% على سعر البيع — مش مرتبط بهامشك الحالي" />
+            <Out label="سعر التعادل" value={mv(<MoneyAmount plain value={T.breakEven} />)} icon={<Target size={16} />} tone={resultBoxTone} big tip="أقل سعر تقدر تبيع بيه من غير خسارة" />
+            <Out label="السعر المقترح للبيع" value={mv(<MoneyAmount plain value={T.suggested} />)} icon={<TrendingUp size={16} />} tone={resultBoxTone} big tip="اقتراح مرجعي بهامش 25% على سعر البيع — مش مرتبط بهامشك الحالي" />
             {/* ① أقل كمية تغطّي التكاليف الثابتة — مش بس أقل سعر */}
             <Out
               label="أقل كمية تغطي التكاليف الثابتة"
-              value={!T.hasFixed ? 'مفيش تكاليف ثابتة' : !T.hasSell ? '—' : T.bePieces > 0 ? `${fmtW(T.bePieces)} قطعة` : 'مش هتغطي أبداً'}
+              value={financialInvalid ? '—' : !T.hasFixed ? 'مفيش تكاليف ثابتة' : !T.hasSell ? '—' : T.bePieces > 0 ? `${fmtW(T.bePieces)} قطعة` : 'مش هتغطي أبداً'}
               icon={<Boxes size={16} />}
               tone={
                 T.hasFixed && T.hasSell && T.bePieces > 0 && T.overBePieces < 0
@@ -1345,26 +1402,29 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               <Package size={14} />
               القِطعة الواحدة
             </p>
-            <Out label="تكلفة الخامات" value={<MoneyAmount plain value={T.matPerPiece} />} tone={isDown ? 'deepRed' : 'deep'} tip="تكلفة الخامات ÷ عدد القطع" />
-            <Out label="تكاليف التشغيل" value={<MoneyAmount plain value={T.opPerPiece} />} tone={isDown ? 'deepRed' : 'deep'} tip="كل الفئات: التعبئة والعمالة والكهرباء ومصاريف أخرى — ÷ عدد القطع" />
-            <Out label="إجمالي تكلفة القطعة" value={<MoneyAmount plain value={T.costPiece} />} tone={isDown ? 'deepRed' : 'deep'} big tip="الخامات + كل تكاليف التشغيل — كله للقطعة الواحدة" />
+            <Out label="تكلفة الخامات" value={mv(<MoneyAmount plain value={T.matPerPiece} />)} tone={isDown ? 'deepRed' : 'deep'} tip="تكلفة الخامات ÷ عدد القطع" />
+            <Out label="تكاليف التشغيل" value={mv(<MoneyAmount plain value={T.opPerPiece} />)} tone={isDown ? 'deepRed' : 'deep'} tip="كل الفئات: التعبئة والعمالة والكهرباء ومصاريف أخرى — ÷ عدد القطع" />
+            <Out label="إجمالي تكلفة القطعة" value={mv(<MoneyAmount plain value={T.costPiece} />)} tone={isDown ? 'deepRed' : 'deep'} big tip="الخامات + كل تكاليف التشغيل — كله للقطعة الواحدة" />
 
             {/* جدول الطلبية — ورا جدول القطعة */}
             <p className="pps-auto-28" >
               <Boxes size={14} />
-              الطلبية كلها ({fmtW(T.pcs)} قطعة)
+              الطلبية كلها ({pcsInvalid ? '—' : `${fmtW(T.pcs)} قطعة`})
             </p>
             <Out label="تكلفة الخامات — للطلبية" value={<MoneyAmount plain value={T.matTotal} />} tone={isDown ? 'deepRed' : 'deep'} tip="مجموع تكلفة كل الخامات في الطلبية" />
             <Out label="تكاليف التشغيل — للطلبية" value={<MoneyAmount plain value={T.opTotal} />} tone={isDown ? 'deepRed' : 'deep'} tip="مجموع كل فئات تكاليف التشغيل من قسم تكاليف التشغيل" />
             {/* الإجمالي الكلي مش هنا — رقم «التكلفة الإجمالية» في آخر جدول الملخص تحت */}
           </Group>
-        </Card>
+        </Card>)}
+
+
+        </>}
 
         {/* 4) ملخص الطلبية — الجدول الموحّد الوحيد + شريط التوزيع */}
         <Card
           title="ملخص الطلبية"
           subtitle={
-            pending
+            consolidatedSummary || streamlinedSummary ? 'تفاصيل الخامات والعبوات والتشغيل — للقطعة وللطلبية' : pending
               ? 'التكلفة والوزن جاهزين — حدّد سعر البيع عشان يظهر الربح أو الخسارة'
               : isDown
                 ? 'فيها خسارة — كل الألوان بقت أحمر للتحذير'
@@ -1373,17 +1433,25 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           icon={Boxes}
           tone={resultTone}
         >
+          {consolidatedSummary&&<Group title="نتيجة البيع والربح" icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={pending?'amber':isDown?'red':'green'} scope="mixed">
+            <Out label={isDown?'صافي خسارة الطلبية':'صافي ربح الطلبية'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.net)}/>} icon={isDown?<TrendingDown size={18}/>:<TrendingUp size={18}/>} tone={resultBoxTone} big/>
+            <Out label="قيمة المبيعات" value={pending||financialInvalid?'—':<MoneyAmount plain value={T.sales}/>} icon={<Coins size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'خسارة القطعة':'ربح القطعة'} value={pending||financialInvalid?'—':<MoneyAmount plain value={Math.abs(T.profitPiece)}/>} icon={<Package size={18}/>} tone={resultBoxTone}/>
+            <Out label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={pending||financialInvalid?'—':fmtPct(Math.abs(T.netPct))} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+            <Out label="العائد على التكلفة" value={pending||financialInvalid?'—':fmtPct(T.roe)} icon={<Percent size={18}/>} tone={resultBoxTone}/>
+          </Group>}
           <div className={isDown ? 'pp-sum pp-sum-red' : 'pp-sum pp-sum-green'}>
           {isDown && (
             <div
               className="pps-auto-29" 
             >
               <AlertTriangle size={19} strokeWidth={2.6} />
-              <>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>
+              {consolidatedSummary||streamlinedSummary?'سعر البيع أقل من تكلفة القطعة الموضحة في جدول التكلفة.':<>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>}
             </div>
           )}
 
 
+          {consolidatedSummary&&<p className="production-unified-summary-note">جدول واحد لتكلفة الخامات والعبوات والتشغيل، للقطعة وللطلبية. سعر التعادل هو إجمالي تكلفة القطعة في آخر الجدول.</p>}
           {/* ① المواد وتكاليف التشغيل في جدول واحد */}
           <div className="pp-run-sum pps-auto-30" >
             <div className="pps-auto-31" >
@@ -1391,8 +1459,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 T={T}
                 materials={materials}
                 unitLabel={unitLabel}
-                unitFactor={unitGrams}
                 pieces={T.pcs}
+                pcsInvalid={pcsInvalid}
+                materialsInvalid={materialsInvalid}
                 opRows={opDistRows}
                 categoryOrder={categoryOrder}
                 tone={resultTone}
@@ -1407,14 +1476,14 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               الشريط فوق للحصة البصرية، وتحته جدول بالأعمدة المحاذية
               (الخامة | التكلفة | النسبة) مقسوم لمجموعتين: خامات + تشغيل.
               وقوف الماوس على أي سطر بيبّيقط القطعة المطابقة في الشريط. */}
-          <div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
+          {!consolidatedSummary&&!streamlinedSummary&&(<div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
             <div className="pp-dist-head">
               <span className="pp-dist-title">
                 <Layers size={15} />
                 توزيع التكلفة على الطلبية
               </span>
               <span className="pp-dist-total" dir="ltr">
-                <MoneyAmount plain value={T.grand} /> · {fmtW(T.pcs)} قطعة
+                <MoneyAmount plain value={T.grand} /> · {pcsInvalid ? '—' : `${fmtW(T.pcs)} قطعة`}
               </span>
             </div>
 
@@ -1460,7 +1529,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           color={s.color}
                           amount={s.amount}
                           share={s.share}
-                          perPiece={cur(s.amount / T.pcs)}
+                          perPiece={financialInvalid ? '—' : cur(s.amount / T.pcs)}
                           on={distHover === s.key}
                           onHover={setDistHover}
                         />
@@ -1489,7 +1558,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                           color={s.color}
                           amount={s.amount}
                           share={s.share}
-                          perPiece={cur(s.amount / T.pcs)}
+                          perPiece={financialInvalid ? '—' : cur(s.amount / T.pcs)}
                           on={distHover === s.key}
                           onHover={setDistHover}
                         />
@@ -1499,7 +1568,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
                 </div>
               </>
             )}
-          </div>
+          </div>)}
+
           </div>
         </Card>
         </>
@@ -1507,7 +1577,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
       </div>
 
 
-      {showOutputs && (
+      {showOutputs && showPresentation && (
       <>
       {/* ═══ زر + بريزنتيشن خطوات التسعير (قسم مستقل) ═══ */}
       <Button
@@ -1528,15 +1598,16 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           categoryOrder={categoryOrder}
           materials={materials}
           unitLabel={unitLabel}
-          unitFactor={unitGrams}
           formulaMeta={formulaMeta}
           exportToken={exportToken}
+          pcsInvalid={pcsInvalid}
+          materialsInvalid={materialsInvalid}
           onClose={() => setPresOpen(false)}
         />
       )}
       </>
       )}
-    </div>
+    </div></PricingSectionAccent.Provider>
   );
 });
 

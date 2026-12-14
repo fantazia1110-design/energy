@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, Scale, ArrowUpRight, ArrowDownRight, ListOrdered } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
@@ -13,6 +13,7 @@ import DateField from '../DateField';
 import ExportButtons from '../ExportButtons';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
 
 interface Row { code: string; name: { ar?: string } | null; type: string; d: string; c: string }
 interface Data { asOf: string; rows: Row[]; totals: { debit: string; credit: string }; balanced: boolean }
@@ -21,11 +22,12 @@ const money = (v: string | number) => formatMoney(v as string | number);
 
 export default function TrialBalanceView() {
   const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(true);
   const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = asOf;
+  const loading = loadedKey !== requestKey;
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/trial-balance?asOf=${asOf}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: Data };
@@ -33,11 +35,19 @@ export default function TrialBalanceView() {
     } catch {
       setData(null);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asOf]);
 
@@ -47,11 +57,8 @@ export default function TrialBalanceView() {
     : [];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Scale />}
-        title="ميزان المراجعة"
-        subtitle="أرصدة كل الحسابات حتى تاريخ محدد"
+    <PageRenderer
+        page="trial-balance"
         actions={
           <>
             <ExportButtons
@@ -68,25 +75,25 @@ export default function TrialBalanceView() {
               totalsRow={data ? { code: '', name: 'الإجمالي', debit: data.totals.debit, credit: data.totals.credit } : undefined}
             />
             <DateField value={asOf} onChange={setAsOf} label="tb-asof" />
-            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>
           </>
         }
-      />
+      >
 
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : !data ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">تعذر تحميل الميزان</div>
+        <ErrorState variant="panel" title="تعذر تحميل الميزان" />
       ) : (
         <>
           <StatRow>
-            <StatCard label="مجموع المدين" value={money(data.totals.debit)} icon={<ArrowUpRight size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-            <StatCard label="مجموع الدائن" value={money(data.totals.credit)} icon={<ArrowDownRight size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-            <StatCard label="عدد الحسابات" value={data.rows.length} icon={<ListOrdered size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={2} />
-            <StatCard label="الفرق بين المدين والدائن" value={money((Number(data.totals.debit) || 0) - (Number(data.totals.credit) || 0))} icon={<Scale size={20} />} color={data.balanced ? 'var(--sp-green-600)' : 'var(--sp-red-600)'} colorLight={data.balanced ? 'var(--sp-green-400)' : 'var(--sp-red-400)'} index={3} />
+            <StatCard label="مجموع المدين" value={money(data.totals.debit)} icon={<ArrowUpRight size={20} />} index={0} />
+            <StatCard label="مجموع الدائن" value={money(data.totals.credit)} icon={<ArrowDownRight size={20} />} index={1} />
+            <StatCard label="عدد الحسابات" value={data.rows.length} icon={<ListOrdered size={20} />} index={2} />
+            <StatCard label="الفرق بين المدين والدائن" value={money((Number(data.totals.debit) || 0) - (Number(data.totals.credit) || 0))} icon={<Scale size={20} />} index={3} />
           </StatRow>
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <StatusBadge
@@ -112,6 +119,6 @@ export default function TrialBalanceView() {
           />
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

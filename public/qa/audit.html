@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BRAVO · الفحص البصري الآلي</title>
+    <style>
+      :root {
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --ok: #16a34a;
+        --warn: #d97706;
+        --bad: #dc2626;
+        --bg: #f8fafc;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: 'Segoe UI', Tahoma, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      p.sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+      .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+      }
+      button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      #status { font-size: 14px; color: var(--muted); }
+      #progressWrap { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+      #progressBar { height: 100%; width: 0; background: #2563eb; transition: width 0.2s; }
+      table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 13px; }
+      th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { background: #f1f5f9; font-weight: 600; }
+      tr.bad td { background: #fef2f2; }
+      tr.warn td { background: #fffbeb; }
+      .chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; }
+      .chip.ok { background: #dcfce7; color: #166534; }
+      .chip.warn { background: #fef3c7; color: #92400e; }
+      .chip.bad { background: #fee2e2; color: #991b1b; }
+      details { margin-top: 8px; }
+      summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+      ul { margin: 6px 0 0; padding-inline-start: 18px; }
+      li { font-size: 12px; line-height: 1.7; }
+      code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+      #frames { position: fixed; inset-inline-start: -10000px; top: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>الفحص البصري الآلي — BRAVO</h1>
+    <p class="sub">
+      يفحص كل صفحة × 3 مقاسات داخل إطارات من نفس الأصل (CSS والخطوط تعمل طبيعيًا)، ويجمع
+      النتيجة في جدول واحد. لا يعدّل شيئًا في التطبيق.
+    </p>
+
+    <div class="bar">
+      <button class="primary" id="run">ابدأ الفحص</button>
+      <button id="copy" disabled>انسخ JSON</button>
+      <button id="download" disabled>نزّل JSON</button>
+      <span id="status">جاهز</span>
+    </div>
+    <div id="progressWrap"><div id="progressBar"></div></div>
+    <div id="report"></div>
+    <div id="frames" aria-hidden="true"></div>
+
+    <script>
+      const ROUTES = [
+        '/',
+        '/detergents',
+        '/cosmetics',
+        '/perfumes',
+        '/detergents/pos',
+        '/detergents/inventory',
+        '/detergents/formula-lab',
+        '/detergents/raw-materials',
+        '/detergents/customers',
+        '/detergents/reports',
+        '/detergents/settings/control',
+        '/design-system',
+      ];
+      const SIZES = [
+        { label: 'Desktop', width: 1440, height: 900 },
+        { label: 'Tablet', width: 834, height: 1000 },
+        { label: 'Mobile', width: 390, height: 844 },
+      ];
+      const SETTLE_MS = 700;
+      const LOAD_TIMEOUT_MS = 25000;
+
+      const results = [];
+      const $ = (id) => document.getElementById(id);
+
+      function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function withTimeout(promise, ms, label) {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('انتهت المهلة: ' + label)), ms)),
+        ]);
+      }
+
+      async function auditInFrame(frame, route) {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        await withTimeout(
+          (async () => {
+            if (doc.readyState !== 'complete') {
+              await new Promise((resolve) => {
+                frame.addEventListener('load', resolve, { once: true });
+              });
+            }
+            if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
+            await wait(SETTLE_MS);
+          })(),
+          LOAD_TIMEOUT_MS,
+          route
+        );
+
+        if (!win.__BRAVO_AUDIT__) {
+          await new Promise((resolve, reject) => {
+            const script = doc.createElement('script');
+            script.src = '/qa/audit-engine.js?t=' + Date.now();
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('تعذّر تحميل محرّك الفحص'));
+            doc.head.appendChild(script);
+          });
+        }
+
+        const report = win.__BRAVO_AUDIT__();
+        report.textLength = (doc.body.innerText || '').trim().length;
+        report.frameWidth = frame.clientWidth;
+        return report;
+      }
+
+      async function runOne(route, size) {
+        const frame = document.createElement('iframe');
+        frame.style.width = size.width + 'px';
+        frame.style.height = size.height + 'px';
+        frame.style.border = '0';
+        frame.setAttribute('title', route + ' @' + size.label);
+        $('frames').appendChild(frame);
+
+        const record = { route, size: size.label, width: size.width };
+        try {
+          const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+          frame.src = route;
+          await withTimeout(loaded, LOAD_TIMEOUT_MS, route);
+          const report = await auditInFrame(frame, route);
+          Object.assign(record, report);
+        } catch (error) {
+          record.error = error.message;
+          record.issues = [];
+        } finally {
+          frame.remove();
+        }
+        return record;
+      }
+
+      function severitySummary(issues) {
+        return {
+          critical: issues.filter((i) => i.severity === 'حرج').length,
+          warning: issues.filter((i) => i.severity === 'تحذير').length,
+        };
+      }
+
+      function render() {
+        if (!results.length) return;
+        const rows = results
+          .map((r) => {
+            if (r.error) {
+              return (
+                '<tr class="bad"><td>' +
+                r.route +
+                '</td><td>' +
+                r.size +
+                '</td><td colspan="4"><span class="chip bad">تعذّر: ' +
+                r.error +
+                '</span></td></tr>'
+              );
+            }
+            const { critical, warning } = severitySummary(r.issues || []);
+            const cls = critical ? 'bad' : warning ? 'warn' : '';
+            const chip = critical
+              ? '<span class="chip bad">' + critical + ' حرج</span>'
+              : warning
+                ? '<span class="chip warn">' + warning + ' تحذير</span>'
+                : '<span class="chip ok">سليمة</span>';
+            const details = (r.issues || [])
+              .map(
+                (i) =>
+                  '<li><strong>' +
+                  i.type +
+                  ':</strong> ' +
+                  i.message +
+                  (i.sample && i.sample.length ? ' — <code>' + i.sample.join(' · ') + '</code>' : '') +
+                  '</li>'
+              )
+              .join('');
+            return (
+              '<tr class="' +
+              cls +
+              '"><td>' +
+              r.route +
+              '</td><td>' +
+              r.size +
+              '<br><small>' +
+              r.viewport +
+              '</small></td><td>' +
+              r.rules +
+              '</td><td>' +
+              r.textLength +
+              '</td><td>' +
+              chip +
+              '</td><td>' +
+              (details ? '<details><summary>التفاصيل</summary><ul>' + details + '</ul></details>' : '—') +
+              '</td></tr>'
+            );
+          })
+          .join('');
+
+        $('report').innerHTML =
+          '<table><thead><tr><th>الصفحة</th><th>المقاس</th><th>قواعد CSS</th><th>حروف ظاهرة</th><th>الحالة</th><th>التفاصيل</th></tr></thead><tbody>' +
+          rows +
+          '</tbody></table>';
+      }
+
+      async function runAll() {
+        $('run').disabled = true;
+        results.length = 0;
+        const total = ROUTES.length * SIZES.length;
+        let done = 0;
+
+        for (const route of ROUTES) {
+          for (const size of SIZES) {
+            $('status').textContent = 'يفحص ' + route + ' @ ' + size.label + ' (' + (done + 1) + '/' + total + ')';
+            const record = await runOne(route, size);
+            results.push(record);
+            done += 1;
+            $('progressBar').style.width = Math.round((done / total) * 100) + '%';
+            render();
+          }
+        }
+
+        const bad = results.filter((r) => r.error || (r.issues || []).some((i) => i.severity === 'حرج')).length;
+        const warn = results.filter((r) => !r.error && (r.issues || []).some((i) => i.severity === 'تحذير')).length;
+        $('status').textContent =
+          'انتهى: ' + total + ' فحصًا · ' + bad + ' بها مشكلة حرجة · ' + warn + ' تحذيرات · ' + (total - bad - warn) + ' سليمة';
+        $('run').disabled = false;
+        $('copy').disabled = false;
+        $('download').disabled = false;
+      }
+
+      $('run').addEventListener('click', () => {
+        runAll().catch((error) => {
+          $('status').textContent = 'توقف: ' + error.message;
+          $('run').disabled = false;
+        });
+      });
+
+      $('copy').addEventListener('click', async () => {
+        const payload = JSON.stringify({ at: new Date().toISOString(), results }, null, 2);
+        try {
+          await navigator.clipboard.writeText(payload);
+          $('status').textContent = 'نُسخ JSON إلى الحافظة (' + Math.round(payload.length / 1024) + 'KB)';
+        } catch {
+          $('status').textContent = 'تعذّر النسخ — استخدم زر التنزيل';
+        }
+      });
+
+      $('download').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ at: new Date().toISOString(), results }, null, 2)], {
+          type: 'application/json',
+        });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'bravo-visual-audit.json';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+    </script>
+  </body>
+</html>

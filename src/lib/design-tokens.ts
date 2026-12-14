@@ -2,9 +2,9 @@
 import { P } from '../design/system/palette';
 
 import { putSetting } from './client-csrf';
-import { THEME_PALETTES } from '@/design/theme-palette';
-import { DEFAULT_COLORS, DEFAULT_MODULES, type DesignColors, type ModuleOverride } from '@/design/default-palette';
-import { DT_COLORS } from '@/design/token-palette';
+import { THEME_PALETTES } from '@/design/palette/screens/core';
+import { DEFAULT_COLORS, DEFAULT_MODULES, type DesignColors, type ModuleOverride } from '@/design/palette/screens/core';
+import { DT_COLORS } from '@/design/palette/screens/core';
 
 export { DEFAULT_COLORS, DEFAULT_MODULES, type DesignColors, type ModuleOverride };
 

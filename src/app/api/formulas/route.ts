@@ -41,6 +41,8 @@ export async function GET(request: NextRequest) {
       name: formulas.name,
       categoryId: formulas.categoryId,
       description: formulas.description,
+      images: formulas.images,
+      emoji: formulas.emoji,
       baseBatchSize: formulas.baseBatchSize,
       batchUnitId: formulas.batchUnitId,
       targetPh: formulas.targetPh,

@@ -1,4 +1,6 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -31,6 +33,7 @@ import {
   Save,
   User,
   Users,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -43,7 +46,8 @@ import { RMMoney } from '@/design/primitives/Text';
 import { RMCode } from '@/design/primitives/Table';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { CUS_COLORS } from '@/design/cus-palette';
+import { CUS_COLORS } from '@/design/palette/screens/customers';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Customer {
   id: string;
@@ -76,6 +80,7 @@ function mapApiCustomer(c: Record<string, unknown>): Customer {
 }
 
 export default function CustomersView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedCustomers, loading } = useSectionList<Record<string, unknown>>(
     '/api/customers',
@@ -121,6 +126,8 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   /* ربط القائمة الجانبية: /customers?new=1 يفتح نافذة إضافة عميل مباشرة. */
   const params = useSearchParams();
@@ -139,19 +146,33 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     );
   };
 
-  const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
-    const ids = [...selectedIds];
-    setBulkDeleteModal(false);
-    setLocalDeletable((prev) => {
-      const next = new Set(prev ?? customers.map((c) => c.id));
-      ids.forEach((id) => next.add(id));
-      return next;
-    });
-    setSelectedIds([]);
-    setSelectionMode(false);
-    toast.success('تم الحذف', `تم حذف ${ids.length} عميل بنجاح.`);
+  const deleteCustomers = async (ids: string[]) => {
+    if (deleting || !ids.length) return;
+    setDeleting(true);
+    const removed: string[] = [];
+    try {
+      for (const id of ids) {
+        const response = await fetch(`/api/customers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'تعذر حذف العميل');
+        removed.push(id);
+      }
+      setDeleteTarget(null);
+      setBulkDeleteModal(false);
+      setSelectionMode(false);
+      toast.success('تم الحذف', 'تم إلغاء تفعيل العميل مع الاحتفاظ بالفواتير والحركات.');
+    } catch (error) {
+      toast.error('تعذر إتمام الحذف', error instanceof Error ? error.message : 'حاول مرة أخرى.');
+    } finally {
+      if (removed.length) {
+        setLocalDeletable(prev => new Set([...(prev ?? []), ...removed]));
+        setSelectedIds(prev => prev.filter(id => !removed.includes(id)));
+      }
+      setDeleting(false);
+    }
   };
+  const handleBulkDelete = () => { void deleteCustomers([...selectedIds]); };
+
 
   // استيراد / تصدير العملاء (JSON)
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -298,7 +319,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
                   ? 'bg-[color:var(--c-orange-500)]'
                   : 'bg-[color:var(--c-green-500)]'
               } cus-auto-1`}
-              
+
              style={{ ['--cus-dyn-1' as string]: `${Math.min(
                   (parseFloat(item.balance) / parseFloat(item.creditLimit)) * 100,
                   100
@@ -313,19 +334,11 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
       className: 'rm-col-actions',
       render: (item: Customer) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/customers/${item.id}`}
-            className="cus-auto-2"
-            
-            title="عرض الملف"
-           style={{ ['--btn-c' as string]: 'var(--sc)' }}>
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/statement`}
-            className="cus-auto-3"
-            
+            className="cus-auto-3 customer-action customer-action--statement"
+
             title="كشف الحساب"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <FileText size={17} />
@@ -333,8 +346,8 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
           </ButtonLink>
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/payment`}
-            className="cus-auto-4"
-            
+            className="cus-auto-4 customer-action customer-action--payment"
+
             title="إضافة دفعة"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <CreditCard size={17} />
@@ -342,13 +355,17 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
           </ButtonLink>
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/edit`}
-            className="cus-auto-5"
-            
+            className="cus-auto-5 customer-action customer-action--edit"
+
             title="تعديل"
            style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
             <Edit size={17} />
             <span>تعديل</span>
           </ButtonLink>
+          <Button bare variant="row" type="button" title="حذف" ariaLabel={`حذف ${getLocalizedName(item.name)}`}
+            className="customer-action customer-action--delete" onClick={() => setDeleteTarget(item)}>
+            <Trash2 size={17} /><span>حذف</span>
+          </Button>
         </div>
       ),
     },
@@ -450,19 +467,19 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         stats={
           <>
             {[
-              { label: 'إجمالي العملاء', value: formatNumber(totalCustomers), icon: <Users size={20} />, color: CUS_COLORS.sky500, colorLight: CUS_COLORS.sky300 },
-              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={totalPurchases} />, icon: <CreditCard size={20} />, color: CUS_COLORS.green600, colorLight: CUS_COLORS.green400 },
-              { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <CreditCard size={20} />, color: CUS_COLORS.red600, colorLight: CUS_COLORS.red400 },
-              { label: 'عملاء لديهم مديونية', value: formatNumber(displayCustomers.filter((c) => parseFloat(c.balance) > 0).length), icon: <Users size={20} />, color: CUS_COLORS.orange600, colorLight: CUS_COLORS.orange400 },
+              { label: 'إجمالي العملاء', value: formatNumber(totalCustomers), icon: <Users size={20} /> },
+              { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={totalPurchases} />, icon: <CreditCard size={20} /> },
+              { label: 'إجمالي المديونيات', value: <MoneyAmount plain value={totalDebt} />, icon: <CreditCard size={20} /> },
+              { label: 'عملاء لديهم مديونية', value: formatNumber(displayCustomers.filter((c) => parseFloat(c.balance) > 0).length), icon: <Users size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -504,7 +521,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             />
             <Button variant="secondary"
               bare
-              className="cus-auto-6" 
+              className="cus-auto-6"
               onClick={() => {
                 setActiveFilter('');
                 setDebtFilter('');
@@ -513,12 +530,13 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary={t('customers.add_new')}
         primaryOnClick={() => setShowAddModal(true)}
         cardClassName="card rm-table-card"
         columns={tableColumns}
+        onRowClick={(item) => router.push(`${base}/customers/${item.id}`)}
         data={filteredCustomers}
         keyExtractor={(item) => item.id}
         isLoading={loading}
@@ -613,15 +631,28 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         </div>
       </Modal>
 
+      <DeleteConfirm
+        isOpen={!!deleteTarget}
+        title="حذف العميل"
+        headline={deleteTarget ? `إلغاء تفعيل «${getLocalizedName(deleteTarget.name)}»` : ''}
+        effect="سيختفي العميل من القائمة النشطة مع الاحتفاظ بفواتيره وحركاته المالية."
+        warning="هذا الإجراء يلغي تفعيل العميل ولا يحذف سجلاته المالية."
+        confirmLabel="تأكيد حذف العميل"
+        deleting={deleting}
+        onCancel={() => { if (!deleting) setDeleteTarget(null); }}
+        onConfirm={() => { if (deleteTarget) void deleteCustomers([deleteTarget.id]); }}
+      />
       {/* مودال تأكيد الحذف الجماعي */}
             <DeleteConfirm
         isOpen={bulkDeleteModal}
-        onCancel={() => setBulkDeleteModal(false)}
+        onCancel={() => { if (!deleting) setBulkDeleteModal(false); }}
+        deleting={deleting}
         onConfirm={handleBulkDelete}
         title={`حذف ${selectedIds.length} عميل`}
         headline={`${selectedIds.length} عميل`}
-        effect={"هؤولاء العملاء سيتم حذفهم نهائيًا."}
-        warning={"الإجراء ده ما بيتترجعش."}
+        effect="سيتم إلغاء تفعيل العملاء المحددين مع الاحتفاظ بفواتيرهم وحركاتهم المالية."
+        warning="لا يتم حذف السجلات المالية."
+        confirmLabel="تأكيد حذف العملاء"
       >
         <div className="rm-delete-card cus-auto-7" >
             {customers.filter((c) => selectedIds.includes(c.id)).map((c) => (
@@ -635,7 +666,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
                 </div>
               </div>
             ))}
-        
+
         </div>
       </DeleteConfirm>
     </div>

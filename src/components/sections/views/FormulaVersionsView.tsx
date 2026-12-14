@@ -14,7 +14,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import { FormCard as FormCard } from '@/design/primitives/Card';
 import { TextField } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
-import { TransactionTable } from '@/components/templates/TablePresets';
+import { TransactionTable } from '@/design/table/TablePresets';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { getLocalizedName } from '@/lib/localization';
 import { formatDate, formatNumber } from '@/lib/utils';

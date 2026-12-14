@@ -1,7 +1,0 @@
-/* زوايا الحقول والنوافذ من مقياس الزوايا (cards.css). غيّر الرمز فتتغير كلها. */
-html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea, .input):not(#_):not(#__):not(#___) {
-  border-radius: var(--r-control) !important;
-}
-html body .modal:not(#_):not(#__):not(#___) {
-  border-radius: calc(var(--r-card) * var(--ds-popup-radius-scale, 1)) !important;
-}

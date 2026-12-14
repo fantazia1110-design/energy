@@ -51,6 +51,7 @@ export function WarehouseSelect({
   placeholder = 'الافتراضي (المستودع الرئيسي)',
   hint,
   plainLabel = false,
+  error,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -60,6 +61,7 @@ export function WarehouseSelect({
   hint?: string;
   /** فورم بدون أيقونات على العناوين (مثل فورم العبوات): العنوان نص عادي ليتسق مع باقي الحقول */
   plainLabel?: boolean;
+  error?: string;
 }) {
   return (
     <Field
@@ -74,6 +76,7 @@ export function WarehouseSelect({
         )
       }
       hint={hint}
+      error={error}
     >
       <Select
         placeholder={placeholder}

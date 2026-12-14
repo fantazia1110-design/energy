@@ -19,8 +19,23 @@ if (TEST_DB === 'app_db') {
   process.exit(1);
 }
 
-const PG = path.join(process.cwd(), 'desktop-resources', 'pg', 'node_modules');
-const { Client } = require(path.join(PG, 'pg'));
+/* pg موجود في النسخة المكتبية (desktop-resources) أو كتبعية عادية في المشروع */
+function loadPg() {
+  for (const candidate of [path.join(process.cwd(), 'desktop-resources', 'pg', 'node_modules', 'pg'), 'pg']) {
+    try { return require(candidate); } catch { /* جرّب التالي */ }
+  }
+  return null;
+}
+const pgModule = loadPg();
+if (!pgModule) {
+  console.log('SKIP: حزمة pg غير متاحة (شغّل npm install أو استخدم النسخة المكتبية).');
+  process.exit(0);
+}
+if (!String(process.env.DATABASE_URL || '').trim()) {
+  console.log('SKIP: DATABASE_URL غير مضبوط — الاختبار محتاج قاعدة اختبار معزولة.');
+  process.exit(0);
+}
+const { Client } = pgModule;
 
 /* ── تحميل وحدة idempotency عبر ترجمة TS إلى مجلد مؤقت ── */
 const OUT = fs.mkdtempSync(path.join(process.cwd(), '.tmp-idem-'));

@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { categories } from '@/db/schema';
-import { EXF_COLORS } from '@/design/exf-palette';
+import { EXF_COLORS } from '@/design/palette/screens/expenses';
 
 /** تصنيفات المصروفات الابتدائية — تُزرع في قاعدة البيانات مرة واحدة فقط لو الجدول فاضي، وبعدها الإعدادات هي المصدر. */
 const DEFAULT_EXPENSE_CATEGORIES = [

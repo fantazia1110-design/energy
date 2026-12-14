@@ -12,6 +12,8 @@ export function fileToDataUrl(file: Blob): Promise<string> {
   });
 }
 
+import { policyCompressionQuality, policyUploadMaxMb } from '@/design/system/control/policy';
+
 export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -38,7 +40,7 @@ function downscaleForRemoval(src: string, maxDim = 640): Promise<string> {
       const ctx = c.getContext('2d');
       if (!ctx) { resolve(src); return; }
       ctx.drawImage(img, 0, 0, w, h);
-      resolve(c.toDataURL('image/jpeg', 0.85));
+      resolve(c.toDataURL('image/jpeg', policyCompressionQuality(0.85)));
     };
     img.onerror = () => resolve(src);
     img.src = src;
@@ -544,7 +546,7 @@ function askBgDialog(previewSrc: string): Promise<string | null> {
  * التدفق الموحد: تحقق الحجم + قراءة الصورة + حوار (بخلفية / بدون خلفية).
  * يرجع بيانات الصورة النهائية أو null عند الإلغاء.
  */
-export async function processImageUpload(file: Blob, maxMB = 5, onError?: (message: string) => void): Promise<string | null> {
+export async function processImageUpload(file: Blob, maxMB = policyUploadMaxMb(), onError?: (message: string) => void): Promise<string | null> {
   if (file.size > maxMB * 1024 * 1024) {
     onError?.(`حجم الصورة كبير — يرجى اختيار صورة أقل من ${maxMB} ميجابايت`);
     return null;

@@ -10,7 +10,7 @@ const VIEWS = path.join(__dirname, '..', 'src', 'components', 'sections', 'views
 const TEMPLATES = path.join(__dirname, '..', 'src', 'components', 'templates');
 // استثناءات موثقة: flows متخصصة (POS/Wizard/Lab/Reports/Details raw) — تلتزم بالمكونات المركزية (DataTable/Modal/FormCard) وتستخدم الاكلينيكون (لسنا حاسدين لكل بديل).
 const EXEMPT = new Set([
-  'AcademyLessonView.tsx', 'CustomerFormView.tsx', 'ExpenseForm.tsx', 'FormulaCalculatorView.tsx', 'InventoryAddView.tsx',
+  'AcademyLessonView.tsx', 'CustomerFormView.tsx', 'ExpenseForm.tsx', 'InventoryAddView.tsx',
   'InvoiceDetailView.tsx', 'InvoiceFormView.tsx', 'PricingDraftsView.tsx', 'ProductDetailView.tsx', 'ProductFormView.tsx',
   'ProductionDetailView.tsx', 'ProductionFormView.tsx', 'ReportDetailView.tsx', 'ReportsView.tsx', 'SuppliersForm.tsx',
   'ProductsView.tsx', 'PosView.tsx', 'FormulaLabView.tsx',

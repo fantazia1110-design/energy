@@ -73,7 +73,7 @@ export function QualityFamily({
   const [internalOpen, setInternalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [color, setColor] = useState(DEFAULT_QUALITY_COLOR);
+  const [color, setColor] = useState<string>(DEFAULT_QUALITY_COLOR);
   const [image, setImage] = useState('');
 
   const managerControlled = managerOpen !== undefined;
@@ -195,7 +195,7 @@ export function QualityFamily({
                 key={q.id}
                 type="button"
                 onClick={() => openEdit(q.id, q.name, q.c, q.image)}
-                className="transition-all duration-300 hover:-translate-y-0.5"
+                className="transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5"
                 style={qualityChipStyle(q.c, editingId === q.id)}
               >
                 {q.name}
@@ -276,7 +276,7 @@ export function QualityFamily({
   return (
     <div className={className}>
       {labelBlock}
-      <div className={gridClassName ?? `quality-grid grid gap-3 ${readOnly ? 'grid-cols-1' : 'grid-cols-3'}`}>
+      <div data-quality-readonly={readOnly ? 'true' : undefined} className={`quality-family-grid ${gridClassName ?? `quality-grid grid gap-3 ${readOnly ? 'grid-cols-1' : 'grid-cols-3'}`}`}>
         <QualityGoldStarDefs />
         {cards.map((q) => {
           const active = value === q.id;

@@ -1,4 +1,5 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
 import { ButtonLink } from '@/design/primitives/Button';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
@@ -45,7 +46,7 @@ import {
   X,
   XCircle
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
@@ -56,8 +57,12 @@ import {
   formatSmartAmount,
   pickMaterialName,
 } from './utils';
-import { RMV_COLORS } from '@/design/rmv-palette';
+import { RMV_COLORS } from '@/design/palette/screens/raw-materials';
 import { cssFontName } from '@/lib/font-stack';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import { Img } from '@/design/primitives/Image';
+import { recordOfflineThresholdConflicts } from '@/lib/offline-thresholds';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 /* أدوات الأسماء/التنسيق → RawMaterialsView.utils.ts */
 
@@ -92,7 +97,7 @@ function CategoryBadge({ name, color }: { name: string | undefined; color?: stri
 }
 
 function TableRowWithHover({ children, status, onClick }: { children: React.ReactNode; status: string; onClick?: () => void }) {
-  return <TR data-status={status} className="rm-row rmv-auto-1" onClick={onClick} >{children}</TR>;
+  return <TR data-status={status} className="rm-row rmv-auto-1" {...(onClick ? detailSurface(onClick) : {})} >{children}</TR>;
 }
 
 // أدوات CSV
@@ -258,6 +263,21 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
   }, [fetchedMaterials]);
   const materials = localItems ?? baseMaterials;
 
+  /* تعارض حدود المخزون دون إنترنت (permissions_workflow.flagOfflineThresholdConflicts):
+     لو الجهاز فاصل، أي صنف عند/تحت الحد بيتسجل «محتاج مراجعة» ويظهر في سجل التدقيق.
+     لو الإعداد مقفول أو الجهاز متصل، الدالة ترجع 0 ولا تكتب حاجة. */
+  useEffect(() => {
+    recordOfflineThresholdConflicts(
+      materials.map((m) => ({
+        id: m.id,
+        name: getLocalizedName(m.name) || m.code || m.id,
+        stock: parseFloat(m.currentQuantity) - parseFloat(m.reservedQuantity || '0'),
+        min: parseFloat(m.minStock),
+        kind: 'raw' as const,
+      })),
+    );
+  }, [materials]);
+
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -285,7 +305,11 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
   /* شكل العرض: كروت (شبكة) أو جدول — نفس شكل كارت المنتجات بصورة بمقاس ثابت */
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
 
   // حالة المخزون
   const getStatus = (item: RawMaterial) => {
@@ -316,7 +340,7 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
       }
     }
     const opts = Array.from(map.entries())
-      .map(([name, value]) => ({ value: name, label: name, color: value.color, firstCode: value.firstCode }))
+      .map(([name, value]) => ({ value: name, label: name, firstCode: value.firstCode }))
       .sort((a, b) => compareMaterialCodes(a.firstCode, b.firstCode));
     return [{ value: '', label: 'الكل' }, ...opts];
   }, [materials]);
@@ -1087,8 +1111,8 @@ render: (item: RawMaterial) => {
                 label={card.label}
                 value={formatNumber(card.value, 0)}
                 icon={card.icon}
-                color={card.color}
-                colorLight={card.colorLight}
+               
+               
                 index={index}
               />
             ))}
@@ -1097,7 +1121,7 @@ render: (item: RawMaterial) => {
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <FilterRow center>
             <Select
               label="التصنيف"
               placeholder="الكل"
@@ -1168,7 +1192,7 @@ render: (item: RawMaterial) => {
                 إعادة تعيين
               </Button>
             </div>
-          </div>
+          </FilterRow>
         }
         titleActions={<ViewModeToggle mode={viewMode} onChange={setViewMode} />}
         primary={t('raw_materials.add_new')}
@@ -1195,9 +1219,9 @@ render: (item: RawMaterial) => {
                 const img = m.images && m.images.length ? m.images[0] : '';
                 const tone = status === 'متوفر' ? 'ok' : status === 'نفذ المخزون' ? 'out' : 'low';
                 return (
-                  <article key={m.id} className="rmv-card" onClick={() => setDetailsId(m.id)}>
+                  <article key={m.id} className="rmv-card" {...detailSurface(() => setDetailsId(m.id))}>
                     <div className="rmv-head">
-                      <div className="rmv-thumb">{img ? <img src={img} alt="" /> : <span>{m.emoji || '🧪'}</span>}</div>
+                      <div className="rmv-thumb">{img ? <Img src={img} alt="" /> : <span>{m.emoji || '🧪'}</span>}</div>
                       <div className="rmv-body">
                       <p className="rmv-name" title={getLocalizedName(m.name)}>{getLocalizedName(m.name)}</p>
                       <p className="rmv-code" lang="en" dir="ltr">{formatDigits(m.code)}</p>
@@ -1222,9 +1246,7 @@ render: (item: RawMaterial) => {
                       </div>
                     </div>
                     <div className="rmv-card-actions" onClick={(e) => e.stopPropagation()}>
-                      <ButtonLink variant="row" href={`${base}/raw-materials/${m.id}`}  title="عرض">
-                        <Eye size={16} /><span>عرض</span>
-                      </ButtonLink>
+                      
                       <ButtonLink variant="row" href={`${base}/raw-materials/${m.id}/edit`}  title="تعديل">
                         <Edit size={16} /><span>تعديل</span>
                       </ButtonLink>

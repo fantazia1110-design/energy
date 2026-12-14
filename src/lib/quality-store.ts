@@ -1,4 +1,4 @@
-import { QS_COLORS } from '@/design/qs-palette';
+import { QS_COLORS } from '@/design/palette/screens/quality';
 // مخزن درجات جودة التركيبات المحلي (localStorage) — عام لكل الأقسام.
 // كل جودة لها: اسم + لون أساسي وفاتح. إضافة/تعديل/حذف من نافذة إدارة الجودات.
 

@@ -1,0 +1,37 @@
+/* Embossed vector icons: consistent depth, not layout-shifting hover motion.
+ * Lucide-only filter does not affect logos, photographs, flags or charts. */
+html body svg.lucide:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  filter: drop-shadow(0 1px 0 color-mix(in srgb,var(--ds-color-white) 32%,transparent)) drop-shadow(0 2px 1px color-mix(in srgb,var(--ds-color-black) 23%,transparent)) !important;
+  transform: none !important;
+}
+html body :is(.form-tab-icon-shell,.page-header-icon,.hdr-solid-icon,.nav-item-icon,.bottom-nav-icon,.field-3d-icon,.bravo-stat-card-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  border: 1px solid color-mix(in srgb,var(--ds-color-white) 50%,transparent) !important;
+  box-shadow: inset 0 2px 1px color-mix(in srgb,var(--ds-color-white) 55%,transparent),inset 0 -2px 2px color-mix(in srgb,var(--ds-color-black) 16%,transparent),0 3px 0 color-mix(in srgb,var(--ds-color-black) 12%,transparent),0 5px 8px -3px color-mix(in srgb,var(--ds-color-black) 25%,transparent) !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+html body .form-tabs .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 5px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--ds-theme-primary)),white 24%),var(--sc,var(--ds-theme-primary))) !important;
+  color: var(--ds-color-white) !important;
+}
+html body .form-tabs .form-tab[aria-selected='true'] .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  background: linear-gradient(145deg,color-mix(in srgb,var(--ds-color-white) 35%,transparent),color-mix(in srgb,var(--ds-color-white) 10%,transparent)) !important;
+}
+html body .form-tabs .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+  font-size: max(.85rem,13px) !important;
+}

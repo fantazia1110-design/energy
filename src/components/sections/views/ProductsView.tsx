@@ -1,8 +1,9 @@
 'use client';
+import CategoryFilterStrip from '@/design/primitives/CategoryFilterStrip';
 import StatRow from '@/design/primitives/StatRow';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
-import { PRODUCTS_COLORS } from '@/design/products-palette';
+import { PRODUCTS_COLORS } from '@/design/palette/screens/production';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,18 +24,19 @@ import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { getProducts } from './ProductDetailView';
-import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { useSectionList } from '@/lib/use-section-list';
 import { ProductCard } from '@/design/primitives/card/ProductCard';
 import { PRODUCT_GRID, type ProductData } from '@/design/primitives/card/ProductCard.parts';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
-import { getCategory } from '@/lib/category-store';
+import { categoryImage, getCategory } from '@/lib/category-store';
 import DataTable from '@/design/primitives/table/DataTable';
 import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 type Product = ProductData;
 
@@ -158,7 +160,11 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     });
   }, [sectionId]);
   const categories = buildCategories(visibleProducts);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -300,51 +306,6 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     { ...ST[3], value: formatNumber(lowStockCount, 0), icon: <StatIcon def={ST[3]} /> },
   ];
 
-  /* خلطات الألوان لكل قسم — نفس الألوان اللي بيستخدمها الهيدر والكروت */
-  const CAT_COLORS: Record<string, { c: string; cl: string }> = {
-    'العطور': { c: PRODUCTS_COLORS.amber600, cl: PRODUCTS_COLORS.amber400 },
-    'عطور رجالي': { c: PRODUCTS_COLORS.slate600, cl: PRODUCTS_COLORS.slate400 },
-    'عطور حريمي': { c: PRODUCTS_COLORS.pink600, cl: PRODUCTS_COLORS.pink300 },
-    'عطور نيش': { c: PRODUCTS_COLORS.violet600, cl: PRODUCTS_COLORS.violet300 },
-    'المسك': { c: PRODUCTS_COLORS.amber800, cl: PRODUCTS_COLORS.amber600 },
-    'دهن العود': { c: PRODUCTS_COLORS.amber900, cl: PRODUCTS_COLORS.amber700 },
-    'المنظفات': { c: PRODUCTS_COLORS.blue600, cl: PRODUCTS_COLORS.blue400 },
-    'الصابون': { c: PRODUCTS_COLORS.green600, cl: PRODUCTS_COLORS.green400 },
-    'المنظفات العامة': { c: PRODUCTS_COLORS.blue600, cl: PRODUCTS_COLORS.blue400 },
-    'العناية بالبشرة': { c: PRODUCTS_COLORS.cyan600, cl: PRODUCTS_COLORS.cyan400 },
-    'العناية بالشعر': { c: PRODUCTS_COLORS.rose600, cl: PRODUCTS_COLORS.rose400 },
-    'العناية الشخصية': { c: PRODUCTS_COLORS.indigo600, cl: PRODUCTS_COLORS.indigo400 },
-    'مستحضرات التجميل': { c: PRODUCTS_COLORS.pink700, cl: PRODUCTS_COLORS.pink400 },
-  };
-
-  /* زرار قسم واحد — كبير، من غير خلفية بيضا ورا الأيقونة، وبيعرض ملء الشاشة.
-     مفيش أي تأثير عند الوقوف: مفيش رفع ولا لمعة ولا إعادة أنيميشن */
-  const CategoryButton = ({ cat, onClick }: {
-    cat: { id: string; name: string; c: string; cl: string; emoji: string; count: number };
-    onClick: () => void;
-  }) => {
-    const cc = CAT_COLORS[cat.name] ?? { c: cat.c, cl: cat.cl };
-    const accent = cat.id === 'all' ? { c: sc, cl: scl } : cc;
-    return (
-      <Button bare
-        onClick={onClick}
-        className="group relative flex flex-col items-center justify-center gap-1.5 dsr-control overflow-hidden pdt-cat-btn"
-        style={{ ['--pdt-accent' as string]: accent.c, ['--pdt-accent-light' as string]: accent.cl }}
->
-        <span className="pdt-cat-content">
-          {/* الأيقونة على التدرّج مباشرة — من غير أي خلفية بيضا، كبيرة وواضحة */}
-          <span className="pdt-cat-emoji">{cat.emoji}</span>
-          <span className="pdt-cat-name">{cat.name}</span>
-          <span className="pdt-cat-count">
-            <Stable>{formatNumber(cat.count, 0)}</Stable>
-          </span>
-        </span>
-      </Button>
-    );
-  };
-
-  /* زرار قسم واحد — كبير، من غير خلفية بيضا ورا الأيقونة، وبيعرض ملء الشاشة */
-
   /* أعمدة وضع الجدول — نفس هيكل جدول العبوات والتغليف */
   const productColumns = [
     imageColumn<Product>({
@@ -361,7 +322,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     { key: 'wholesale', header: 'سعر الجملة', render: (p: Product) => <MoneyAmount plain value={p.wholesalePrice} /> },
     { key: 'qty', header: 'المخزون', render: (p: Product) => formatNumber(p.currentQuantity, 0) },
     actionsColumn<Product>((p) => [
-      { onClick: () => setDetailsId(p.id), label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/products/${p.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];
@@ -459,7 +420,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
                 onChange={(v) => setTypeFilter((v || 'all') as 'all' | 'purchased' | 'manufactured')}
                 options={[
                   { value: 'all', label: 'الكل' },
-                  { value: 'manufactured', label: 'مُنتج تصنيع' },
+                  { value: 'manufactured', label: 'منتجاتنا — تصنيع' },
                   { value: 'purchased', label: 'مشتري' },
                 ]}
               />
@@ -503,41 +464,22 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
       {showStats && (
         <StatRow>
           {statCards.map((card, index) => (
-            <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} color={card.color} colorLight={card.colorLight} index={index} />
+            <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} index={index} />
           ))}
         </StatRow>
       )}
-      {/* تصفية حسب القسم — أزرار كبيرة بأيقونة مباشرة على التدرّج، وبتملّي عرض الصفحة */}
-      <div className="mb-6 pdt-cat-panel" style={{ ['--pdt-sc' as string]: sc }}>
-        <div className="flex items-center justify-between mb-4 pdt-cat-head">
-          <div className="flex items-center gap-2">
-            <span className="pdt-cat-icon">
-              <Package size={18} color={PRODUCTS_COLORS.white} />
-            </span>
-            <h2 className="text-lg font-extrabold pdt-cat-title">تصفية حسب القسم</h2>
-          </div>
-          <span className="bravo-badge pdt-cat-count-badge">
-            <Package size={15} />
-            <Stable>{formatNumber(filteredProducts.length)}</Stable> منتج
-          </span>
-        </div>
-        {/* شبكة بتملّي عرض الصفحة كلها: على الواسع 7 جنب بعض، وعلى الضيّق بتنزل لصفوف */}
-        <div className="pdt-cat-grid">
-          {categories.map((cat, i) => (
-            <CategoryButton
-              key={cat.id}
-              cat={cat}
-              onClick={() => setSelectedCategory(cat.id)}
-            />
-          ))}
-        </div>
-      </div>
+      <CategoryFilterStrip
+        options={categories.map(cat => ({ id: cat.id, label: cat.name, count: cat.count, image: cat.id === 'all' ? '/images/category-filters/all.svg' : categoryImage(getCategory(cat.name) ?? { name: cat.name }) }))}
+        value={selectedCategory}
+        onChange={setSelectedCategory}
+      />
 
       {/* قائمة المنتجات — شبكة أو جدول بنفس هيكل العبوات والتغليف */}
       {viewMode === 'table' ? (
         <CardShell>
           <DataTable
             columns={productColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
             data={filteredProducts}
             keyExtractor={(item) => item.id}
             isLoading={false}
@@ -566,13 +508,12 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
       </div>
 
       {filteredProducts.length === 0 && (
-        <div className="empty-state">
-          <div className="empty-state-icon">
-            <Package />
-          </div>
-          <p className="empty-state-title">لا توجد منتجات</p>
-          <p className="empty-state-description">لم يتم العثور على منتجات تطابق البحث</p>
-        </div>
+        <EmptyState
+          icon={<Package />}
+          title="لا توجد منتجات"
+          description="لم يتم العثور على منتجات تطابق البحث"
+          descriptionVariant="spaced"
+        />
       )}
         </>
       )}

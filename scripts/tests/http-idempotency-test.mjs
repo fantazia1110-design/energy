@@ -7,7 +7,24 @@ const BASE = process.env.IDEM_BASE || 'http://127.0.0.1:3477';
 // نقرأ عدد الدفعات من قاعدة الاختبار مباشرة (لا يوجد endpoint قائمة للدفعات).
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { Client } = require(require('node:path').join(process.cwd(), 'desktop-resources', 'pg', 'node_modules', 'pg'));
+/* pg من النسخة المكتبية أو من تبعيات المشروع، مع تخطي صريح لو غير متاح */
+const nodePath = require('node:path');
+function loadPg() {
+  for (const candidate of [nodePath.join(process.cwd(), 'desktop-resources', 'pg', 'node_modules', 'pg'), 'pg']) {
+    try { return require(candidate); } catch { /* جرّب التالي */ }
+  }
+  return null;
+}
+const pgModule = loadPg();
+if (!pgModule) {
+  console.log('SKIP: حزمة pg غير متاحة (شغّل npm install أو استخدم النسخة المكتبية).');
+  process.exit(0);
+}
+if (!String(process.env.DATABASE_URL || '').trim()) {
+  console.log('SKIP: DATABASE_URL غير مضبوط — الاختبار محتاج قاعدة اختبار معزولة.');
+  process.exit(0);
+}
+const { Client } = pgModule;
 const TEST_DB = process.env.TEST_DB_NAME || 'bravo_idem_test';
 if (TEST_DB === 'app_db') { console.error('REFUSING: app_db is protected'); process.exit(1); }
 const pgConn = { host: '127.0.0.1', port: Number(process.env.DEV_DB_PORT || 55432), user: 'postgres', password: 'postgres', database: TEST_DB };

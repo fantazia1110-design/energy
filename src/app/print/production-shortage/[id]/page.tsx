@@ -1,5 +1,9 @@
 
-export const dynamicParams = false;
+/**
+ * معرّفات السجلات الحقيقية تأتي من قاعدة البيانات (UUID) ولا يمكن حصرها وقت البناء،
+ * فتُقبل هنا. التصدير الثابت يبقى يبني المعرّفات التجريبية فقط من generateStaticParams.
+ */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
@@ -25,14 +29,18 @@ export const dynamic = 'force-dynamic';
  */
 export default async function ProductionShortagePrintPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{quantity?: string; kind?: string}>;
 }) {
   const { id } = await params;
+  const query = await searchParams;
+  const kind = ['raw_material','packaging'].includes(query.kind || '') ? query.kind : undefined;
 
   let plan: Awaited<ReturnType<typeof buildBatchPlan>>;
   try {
-    plan = await db.transaction(async (tx) => buildBatchPlan(tx, id));
+    plan = await db.transaction(async (tx) => buildBatchPlan(tx, id, query.quantity));
   } catch {
     notFound();
   }
@@ -60,9 +68,9 @@ export default async function ProductionShortagePrintPage({
     estimatedCost: toFixed(line.cost, 2),
   });
 
-  const shortages = plan.shortages.map((line) => toRow(line, 'short'));
+  const shortages = plan.shortages.filter(line => !kind || line.kind === kind).map((line) => toRow(line, 'short'));
   const surpluses = plan.requirements
-    .filter((line) => line.surplusQty > 0n)
+    .filter((line) => (!kind || line.kind === kind) && line.surplusQty > 0n)
     .map((line) => toRow(line, 'extra'));
 
   const rawLines = plan.requirements.filter((line) => line.kind === 'raw_material');

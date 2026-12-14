@@ -17,9 +17,10 @@ import Select from '@/design/primitives/field/Select';
 import { Switch } from '@/design/primitives/field/ChoiceFields';
 import { Button, HeaderActionButton } from '@/design/primitives/Button';
 import PageHeader from '@/components/shell/PageHeader';
-import { BKV_COLORS } from '@/design/bkv-palette';
+import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 interface Book {
   id: string;
@@ -140,12 +141,12 @@ export default function BooksView() {
 
       <StatRow>
         {[
-          { label: 'كتاب متاح', value: fmt.number(published.length, 0), icon: <BookOpen size={20} />, color: BKV_COLORS.violet600, colorLight: BKV_COLORS.violet400 },
-          { label: 'كتاب مجاني', value: fmt.number(published.filter((b) => b.isFree).length, 0), icon: <Download size={20} />, color: BKV_COLORS.green600, colorLight: BKV_COLORS.green400 },
-          { label: 'عملية تحميل', value: fmt.number(books.reduce((s, b) => s + (b.downloadCount ?? 0), 0), 0), icon: <Download size={20} />, color: BKV_COLORS.violet600, colorLight: BKV_COLORS.violet400 },
-          { label: 'تصنيف', value: fmt.number(usedTopics.length, 0), icon: <Star size={20} />, color: BKV_COLORS.amber600, colorLight: BKV_COLORS.amber400 },
+          { label: 'كتاب متاح', value: fmt.number(published.length, 0), icon: <BookOpen size={20} /> },
+          { label: 'كتاب مجاني', value: fmt.number(published.filter((b) => b.isFree).length, 0), icon: <Download size={20} /> },
+          { label: 'عملية تحميل', value: fmt.number(books.reduce((s, b) => s + (b.downloadCount ?? 0), 0), 0), icon: <Download size={20} /> },
+          { label: 'تصنيف', value: fmt.number(usedTopics.length, 0), icon: <Star size={20} /> },
         ].map((c, i) => (
-          <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} color={c.color} colorLight={c.colorLight} index={i} />
+          <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
         ))}
       </StatRow>
 
@@ -215,19 +216,24 @@ export default function BooksView() {
       </div>
 
       {error && (
-        <div className="empty-state py-12">
-          <p className="empty-state-title">تعذّر تحميل الكتب</p>
-          <p className="empty-state-description">تأكد من اتصال قاعدة البيانات ثم أعد المحاولة</p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={null}
+          title="تعذّر تحميل الكتب"
+          description="تأكد من اتصال قاعدة البيانات ثم أعد المحاولة"
+          descriptionVariant="spaced"
+        />
       )}
       {!error && !loading && filteredBooks.length === 0 && (
-        <div className="empty-state py-12">
-          <div className="empty-state-icon"><BookOpen /></div>
-          <p className="empty-state-title">{books.length === 0 ? 'لا توجد كتب بعد' : 'لا توجد كتب مطابقة'}</p>
-          <p className="empty-state-description">
-            {books.length === 0 ? (canCreate ? 'اضغط «إضافة كتاب» لإضافة أول كتاب' : 'لم تُضف كتب حتى الآن') : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'}
-          </p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={<BookOpen />}
+          title={books.length === 0 ? 'لا توجد كتب بعد' : 'لا توجد كتب مطابقة'}
+          description={
+            books.length === 0 ? (canCreate ? 'اضغط «إضافة كتاب» لإضافة أول كتاب' : 'لم تُضف كتب حتى الآن') : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'
+          }
+          descriptionVariant="spaced"
+        />
       )}
 
       <Modal

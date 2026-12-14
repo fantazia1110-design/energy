@@ -2,10 +2,14 @@
 import { Img } from '@/design/primitives/Image';
 
 import React from 'react';
-import { Package } from 'lucide-react';
-import { TextField } from '@/design/primitives/Field';
+import {FormCard} from '@/design/primitives/Card';
+import {PricingOutput} from '@/components/formula/PricingOutput';
+import { Package, Coins, TrendingUp, TrendingDown, Calculator, ShoppingBag, Banknote, Percent, Scale, Layers } from 'lucide-react';
+import {Field} from '@/design/primitives/field/Field';
+import MeasureField from '@/design/primitives/field/MeasureField';
 import { Button } from '@/design/primitives/Button';
 import { Table } from '@/design/primitives/Table';
+import { parseLocalizedNumber } from '@/lib/number-format';
 import { MoneyAmount } from '@/design/primitives/Text';
 
 /**
@@ -23,6 +27,7 @@ import { MoneyAmount } from '@/design/primitives/Text';
 
 /** سطر في خطة التصنيع — مادة خام أو عبوة */
 export interface ProdLine {
+  percentage?: string;
   kind: 'raw_material' | 'packaging' | string;
   id: string;
   name: string;
@@ -205,9 +210,10 @@ export function ProdWarehouseChips({
   if (!stocks || stocks.length === 0) return null;
   return (
     <div className="prod-wh">
+      <small className="prod-wh-label">توزيع المتاح على المستودعات</small>
       {stocks.map((stock) => (
         <span key={stock.warehouseId}>
-          {stock.warehouseName}: <b>{format(stock.quantity)}</b>
+          <span className="prod-wh-name">{stock.warehouseName}</span><b dir="auto">{format(stock.quantity)}</b>
         </span>
       ))}
     </div>
@@ -349,6 +355,7 @@ export function ProdEmpty({
      نسبة الربح        = الربح ÷ قيمة المبيعات      (هامش على البيع، مش زيادة على التكلفة)
    ------------------------------------------------------------ */
 export interface ProdPricingProps {
+  showCostDetails?: boolean;
   /** حجم الطلبية (الكمية المخططة) */
   batchSize: number;
   batchUnit: string;
@@ -359,7 +366,7 @@ export interface ProdPricingProps {
   pieceWeightUnit: string;
   materialCost: number;
   packagingCost: number;
-  /** الإجمالي = خامات + تعبئة */
+  /** الإجمالي = خامات + تعبئة + تشغيل */
   totalCost: number;
   sellPrice: string;
   onSellPriceChange: (value: string) => void;
@@ -368,29 +375,8 @@ export interface ProdPricingProps {
   currency: string;
 }
 
-function PricingTile({
-  label,
-  value,
-  sub,
-  tone = 'plain',
-}: {
-  label: string;
-  value: React.ReactNode;
-  sub: string;
-  tone?: 'plain' | 'good' | 'bad';
-}) {
-  return (
-    <div className="prod-price-tile" data-tone={tone}>
-      <span className="prod-price-tile-lb">{label}</span>
-      <span className="prod-price-tile-v" dir="ltr">
-        {value}
-      </span>
-      <span className="prod-price-tile-sub">{sub}</span>
-    </div>
-  );
-}
-
 export function ProdPricing({
+  showCostDetails=true,
   batchSize,
   batchUnit,
   pieceCount,
@@ -404,9 +390,10 @@ export function ProdPricing({
   format,
   currency,
 }: ProdPricingProps) {
+  const sellPriceId=React.useId();
   const count = Math.max(0, Math.floor(pieceCount) || 0);
   const hasPieces = count > 0;
-  const sell = Math.max(0, Number(sellPrice) || 0);
+  const sell = Math.max(0, parseLocalizedNumber(sellPrice) || 0);
   const hasSell = sell > 0;
   const sales = sell * count;
   const net = sales - totalCost;
@@ -419,103 +406,35 @@ export function ProdPricing({
   const weightText =
     pieceWeight > 0 ? `${qty(pieceWeight)}${pieceWeightUnit ? ` ${pieceWeightUnit}` : ''}` : '—';
 
-  return (
-    <section className="prod-pricing" aria-label="تسعير الطلبية">
-      <div
-        className="prod-pricing-hero"
-        data-tone={isDown ? 'loss' : hasSell ? 'profit' : 'neutral'}
-      >
-        <div className="prod-pricing-hero-main">
-          <span className="prod-pricing-hero-lb">
-            {isDown ? 'صافي الخسارة على الطلبية' : 'صافي الربح على الطلبية'}
-          </span>
-          <span className="prod-pricing-hero-num" dir="ltr" aria-label={`${isDown ? 'صافي الخسارة' : 'صافي الربح'} ${currency}`}>
-            {hasSell ? <MoneyAmount plain value={Math.abs(net)} /> : '—'}
-          </span>
-          <span className="prod-pricing-hero-note">
-            {hasSell
-              ? 'بعد خصم الخامات والتعبئة من قيمة المبيعات'
-              : 'حدّد سعر البيع للقطعة لعرض الربح المتوقع'}
-          </span>
-        </div>
-
-        <div className="prod-pricing-hero-pct">
-          <span className="prod-pricing-hero-pct-lb">{isDown ? 'نسبة الخسارة' : 'نسبة الربح'}</span>
-          <b className="prod-pricing-hero-pct-v" dir="ltr">
-            {hasSell ? `${format(Math.abs(netPct), 1)}%` : '—'}
-          </b>
-          <span className="prod-pricing-hero-pct-sub">من قيمة المبيعات</span>
-        </div>
-
-        <div className="prod-pricing-chips">
-          <span className="prod-pricing-chip">
-            عدد القطع <b dir="ltr">{format(count, 0)}</b>
-          </span>
-          <span className="prod-pricing-chip">
-            وزن القطعة <b dir="ltr">{weightText}</b>
-          </span>
-          <span className="prod-pricing-chip">
-            حجم الطلبية <b dir="ltr">{`${qty(batchSize)}${batchUnit ? ` ${batchUnit}` : ''}`}</b>
-          </span>
-        </div>
+  const tone=!hasSell?'key':isDown?'deepRed':'deep';
+  return <section className="production-pricing-unified" aria-label="تسعير الطلبية">
+    <FormCard title="البيع والتسعير" subtitle="سعر بيع القطعة لمحاكاة الإيراد والربح" icon={Banknote}>
+      <Field label="سعر بيع القطعة" htmlFor={sellPriceId}>
+        <div className="lab-box pps-lab-box production-pricing-input"><MeasureField id={sellPriceId} badge="currency" value={sellPrice} onChange={onSellPriceChange}/></div>
+      </Field>
+    </FormCard>
+    <FormCard accent={isDown?'var(--c-red-600)':hasSell?'var(--c-emerald-700)':undefined} title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
+      <div className="production-pricing-output-grid">
+        <PricingOutput label={isDown?'صافي الخسارة على الطلبية':'صافي الربح على الطلبية'} value={hasSell?<MoneyAmount plain value={Math.abs(net)}/>:'—'} icon={isDown?<TrendingDown size={20}/>:<TrendingUp size={20}/>} tone={tone} big/>
+        <PricingOutput label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={hasSell?`${format(Math.abs(netPct),1)}٪`:'—'} icon={<Percent size={20}/>} tone={tone} big/>
+        <PricingOutput label={isDown?'خسارة القطعة':'ربح القطعة'} value={hasSell&&hasPieces?<MoneyAmount plain value={Math.abs(profitPiece)}/>:'—'} icon={<Coins size={20}/>} tone={tone}/>
+        <PricingOutput label="قيمة المبيعات للطلبية" value={hasSell?<MoneyAmount plain value={sales}/>:'—'} icon={<ShoppingBag size={20}/>} tone="key"/>
       </div>
-
-      <div className="prod-pricing-groups">
-        <section className="prod-pricing-group is-cost" aria-label="التكلفة">
-          <header className="prod-pricing-group-head">
-            <b>التكلفة</b>
-            <span>إجمالي المصروف على الطلبية</span>
-          </header>
-          <div className="prod-pricing-tiles">
-            <PricingTile label="تكلفة القطعة" sub="للقطعة" value={hasPieces ? <MoneyAmount plain value={costPiece} /> : '—'} />
-            <PricingTile label="تكلفة الخامات" sub="للطلبية" value={<MoneyAmount plain value={materialCost} />} />
-            <PricingTile label="تكلفة التعبئة" sub="للطلبية" value={<MoneyAmount plain value={packagingCost} />} />
-            <PricingTile label="إجمالي التكلفة" sub="للطلبية" value={<MoneyAmount plain value={totalCost} />} />
-          </div>
-        </section>
-
-        <section className="prod-pricing-group is-sell" aria-label="البيع والربح">
-          <header className="prod-pricing-group-head">
-            <b>البيع والربح</b>
-            <span>الإيراد والعائد الصافي</span>
-          </header>
-          <div className="prod-pricing-tiles">
-            <div className="prod-price-tile" data-tone="sell">
-              <span className="prod-price-tile-lb">سعر البيع</span>
-              <TextField
-                plain
-                className="prod-price-input"
-                inputMode="decimal"
-                dir="ltr"
-                value={sellPrice}
-                onChange={onSellPriceChange}
-                ariaLabel="سعر البيع للقطعة"
-                title="سعر بيع القطعة — عدّله لمحاكاة الربح، لا يُحفظ مع أمر التصنيع"
-              />
-              <span className="prod-price-tile-sub">للقطعة</span>
-            </div>
-            <PricingTile
-              label="ربح القطعة"
-              sub="للقطعة"
-              tone={!hasSell ? 'plain' : isDown ? 'bad' : 'good'}
-              value={hasSell && hasPieces ? <MoneyAmount plain value={profitPiece} /> : '—'}
-            />
-            <PricingTile
-              label="قيمة المبيعات"
-              sub="للطلبية"
-              value={hasSell && hasPieces ? <MoneyAmount plain value={sales} /> : '—'}
-            />
-            <PricingTile
-              label={isDown ? 'خسارة الطلبية' : 'ربح الطلبية كلها'}
-              sub="للطلبية"
-              tone={!hasSell ? 'plain' : isDown ? 'bad' : 'good'}
-              value={hasSell ? <MoneyAmount plain value={net} /> : '—'}
-            />
-          </div>
-        </section>
+    </FormCard>
+    <FormCard title="بيانات الإنتاج" subtitle="عدد القطع ووزنها وحجم الخلطة" icon={Package}>
+      <div className="production-pricing-output-grid">
+        <PricingOutput label="عدد القطع" value={format(count,0)} icon={<Package size={20}/>} tone="key"/>
+        <PricingOutput label="وزن / حجم القطعة" value={weightText} icon={<Scale size={20}/>} tone="key"/>
+        <PricingOutput label="حجم الخلطة" value={`${qty(batchSize)} ${batchUnit}`} icon={<Layers size={20}/>} tone="key"/>
       </div>
-    </section>
-  );
+    </FormCard>
+    {showCostDetails&&<FormCard title="تكلفة الإنتاج" subtitle="تكلفة القطعة ومكونات تكلفة الطلبية" icon={Calculator}><div className="production-pricing-output-grid">
+      <PricingOutput label="تكلفة القطعة" value={hasPieces?<MoneyAmount plain value={costPiece}/>:'—'} tone="key"/>
+      <PricingOutput label="الخامات" value={<MoneyAmount plain value={materialCost}/>} tone="key"/>
+      <PricingOutput label="التعبئة" value={<MoneyAmount plain value={packagingCost}/>} tone="key"/>
+      <PricingOutput label="إجمالي التكلفة" value={<MoneyAmount plain value={totalCost}/>} tone="deepAmber"/>
+    </div></FormCard>}
+  </section>;
 }
 
 /* ------------------------------------------------------------

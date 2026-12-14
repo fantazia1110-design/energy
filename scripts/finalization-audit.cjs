@@ -69,7 +69,7 @@ for (const p of files) {
       if (ts.isBinaryExpression(node) && arithmetic.has(node.operatorToken.kind) && financial.test(node.getText(ast))) {
         calculations.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart()).line + 1, kind: 'candidate-arithmetic', expression: node.getText(ast).replace(/\s+/g, ' ').slice(0, 230) });
       }
-      if (ts.isCallExpression(node) && /^(dec|add|sub|mul|div|scaleDec|percentOf|Math\.round|parseFloat|convertCurrency|convertQuantity|priceFromCostAndMargin)$/.test(node.expression.getText(ast))) {
+      if (ts.isCallExpression(node) && /^(dec|add|sub|mul|div|scaleDec|percentOf|Math\.round|parseFloat|convertCurrency|convertQuantity)$/.test(node.expression.getText(ast))) {
         calculations.push({ file, line: ast.getLineAndCharacterOfPosition(node.getStart()).line + 1, kind: 'numeric-call', expression: node.expression.getText(ast) });
       }
       if (ts.isCallExpression(node) && ((node.expression.kind === ts.SyntaxKind.ImportKeyword) || node.expression.getText(ast) === 'require') && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) imported(node.arguments[0].text, node);
@@ -116,7 +116,8 @@ const adoption = pages.map(page => {
   // AST JSX evidence is static only: not proof of a live reachable render branch.
   return { file: page.file, classification: rendered.length ? 'STRONG-TEMPLATE' : central.length ? 'CENTRAL-COMPONENT' : 'WEAK', evidence: 'STATIC-JSX; runtime NOT TESTED', templates: rendered, centralComponentsIn: central };
 });
-const protectedPaths = ['next.config.ts', 'tsconfig.json', 'src/app/globals.css', 'src/config/sections.ts', 'src/app/adaptive.css'];
+const protectedPaths = ['next.config.ts', 'tsconfig.json', 'src/app/globals/01-theme-tokens.css', 'src/config/sections.ts', 'src/app/adaptive.css']
+  .filter(p => fs.existsSync(path.join(root, p)));
 const protectedHashes = Object.fromEntries(protectedPaths.map(p => [p, hash(fs.readFileSync(path.join(root, p)))]));
 const summary = { files: table.length, source: table.filter(x => x.file.startsWith('src/')).length, pages: pages.length, views: views.length, apiRoutes: table.filter(x => /^src\/app\/api\/.*route\.ts$/.test(x.file)).length, tests: table.filter(x => /(?:test|spec)\.[cm]?[jt]sx?$/.test(x.file)).length, uiFiles: table.filter(x => x.file.startsWith('src/components/ui/')).length, edges: edges.length, cycles: cycles.length, exactDuplicateGroups: exactDuplicates.length, calculationCandidates: calculations.length, pageClassifications: adoption.reduce((a, x) => { a[x.classification] = (a[x.classification] || 0) + 1; return a; }, {}) };
 const output = path.join(root, 'docs/testing/evidence/finalization');

@@ -56,3 +56,36 @@ export async function canManageAcademy(request: NextRequest): Promise<boolean> {
 }
 
 export const MANAGE_FORBIDDEN = 'ليست لديك صلاحية لعرض المسودات';
+
+/**
+ * تحليل جسم كتاب (إنشاء/تعديل) — مكانه هنا لأن ملفات route لا يجوز أن تُصدّر
+ * غير معالجات HTTP؛ التصدير من route.ts يوقف `next build` (تحقق أنواع المسارات).
+ */
+export function parseBookBody(body: Record<string, unknown>) {
+  const title = optText(body.title, 255);
+  if (!title) return { error: 'عنوان الكتاب مطلوب' } as const;
+  const categoryId = optUuid(body.categoryId);
+  if (categoryId === undefined) return { error: 'التصنيف غير صالح' } as const;
+  const pdfUrl = safeUrl(body.pdfUrl);
+  if (pdfUrl === undefined) return { error: 'رابط الملف غير صالح' } as const;
+  const isFree = body.isFree !== false;
+  const price = Number(body.price ?? 0);
+  if (!isFree && (!Number.isFinite(price) || price <= 0)) return { error: 'سعر الكتاب المدفوع يجب أن يكون أكبر من صفر' } as const;
+  const pages = body.pageCount == null || body.pageCount === '' ? null : Math.trunc(Number(body.pageCount));
+  if (pages !== null && (!Number.isFinite(pages) || pages < 1)) return { error: 'عدد الصفحات غير صالح' } as const;
+  const isPublished = body.isPublished === true;
+  return {
+    value: {
+      title: { ar: title },
+      categoryId,
+      description: optLocalized(body.description),
+      author: optText(body.author, 255),
+      pdfUrl,
+      pageCount: pages,
+      isFree,
+      price: isFree ? '0' : String(price),
+      isPublished,
+    },
+    isPublished,
+  } as const;
+}

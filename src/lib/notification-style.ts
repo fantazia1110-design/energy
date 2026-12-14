@@ -10,13 +10,6 @@ export function getNotificationColorMode(): NotificationColorMode {
   if (typeof window === 'undefined') return 'semantic';
   try { return window.localStorage.getItem(NOTIFICATION_COLOR_KEY) === 'section' ? 'section' : 'semantic'; } catch { return 'semantic'; }
 }
-
-export function setNotificationColorMode(mode: NotificationColorMode): void {
-  try { window.localStorage.setItem(NOTIFICATION_COLOR_KEY, mode); } catch { /* ignore */ }
-  pushLocalSetting(NOTIFICATION_COLOR_KEY);
-  window.dispatchEvent(new Event(EVENT));
-}
-
 function subscribe(cb: () => void) {
   window.addEventListener(EVENT, cb);
   window.addEventListener('storage', cb);

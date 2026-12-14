@@ -8,7 +8,7 @@
  * • Log is an append-only JSONL at logs/log.jsonl with one line per change.
  * ============================================================================
  */
-import { createHash } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import {
   closeSync,
@@ -24,6 +24,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { isValidSha256 } from './backup-guard.mjs';
 import { homedir } from 'node:os';
 
 export const BACKUP_ROOT = String(process.env.BRAVO_BACKUP_ROOT || 'D:\\البرنامج\\نسخ احتياطية كوميت');
@@ -85,6 +86,8 @@ export function hashFile(absPath) {
 }
 
 export function sha256ToBlobPath(sha) {
+  /* البصمة لازم 64 خانة hex — يمنع أي حقن مسار عبر اسم blob */
+  if (!isValidSha256(sha)) throw new Error('بصمة blob غير صالحة: ' + String(sha).slice(0, 80));
   const dir = join(BLOBS_DIR, sha.slice(0, 2), sha.slice(2, 4));
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   return join(dir, sha);
@@ -95,6 +98,59 @@ export function blobExists(sha) {
 }
 
 /** Store a blob (compressed) idempotently. */
+/* ============================================================
+ * تشفير البLOBات — security_backup.encryptBackupsAes256
+ * ------------------------------------------------------------
+ * • AES-256-GCM، مفتاح 32 بايت، IV عشوائي 12 بايت لكل ملف.
+ * • الشكل على القرص: "BRVB1" + iv(12) + tag(16) + ciphertext.
+ * • المفتاح: BRAVO_BACKUP_KEY (64 خانة hex) أو BRAVO_BACKUP_KEY_FILE أو
+ *   config/backup.key داخل جذر النسخ (يُنشأ تلقائيًا بصلاحية 0600).
+ * • التفعيل: BRAVO_BACKUP_ENCRYPT=1 (يضبطه backup-watch من المحرك المركزي).
+ * • البLOBات القديمة غير المشفّرة تُقرأ عادي (توافق خلفي كامل).
+ * ============================================================ */
+const ENCRYPT_MAGIC = Buffer.from('BRVB1', 'ascii');
+
+export function encryptionEnabled() {
+  return process.env.BRAVO_BACKUP_ENCRYPT === '1';
+}
+
+let cachedKey = null;
+export function encryptionKey() {
+  if (cachedKey) return cachedKey;
+  const inline = String(process.env.BRAVO_BACKUP_KEY || '').trim();
+  const keyFile = String(process.env.BRAVO_BACKUP_KEY_FILE || '').trim() || join(CONFIG_DIR, 'backup.key');
+  let hex = inline;
+  if (!hex) {
+    if (existsSync(keyFile)) hex = String(readFileSync(keyFile, 'utf8')).trim();
+    else {
+      hex = randomBytes(32).toString('hex');
+      mkdirSync(dirname(keyFile), { recursive: true });
+      writeFileSync(keyFile, hex + '\n', { mode: 0o600 });
+    }
+  }
+  if (!/^[0-9a-f]{64}$/i.test(hex)) {
+    throw new Error('مفتاح تشفير النسخ غير صالح (لازم 64 خانة hex): ' + keyFile);
+  }
+  cachedKey = Buffer.from(hex, 'hex');
+  return cachedKey;
+}
+
+function encryptBuffer(buf) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
+  const body = Buffer.concat([cipher.update(buf), cipher.final()]);
+  return Buffer.concat([ENCRYPT_MAGIC, iv, cipher.getAuthTag(), body]);
+}
+
+function decryptBuffer(buf) {
+  const iv = buf.subarray(ENCRYPT_MAGIC.length, ENCRYPT_MAGIC.length + 12);
+  const tag = buf.subarray(ENCRYPT_MAGIC.length + 12, ENCRYPT_MAGIC.length + 28);
+  const body = buf.subarray(ENCRYPT_MAGIC.length + 28);
+  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(body), decipher.final()]);
+}
+
 export function putBlob(absPath) {
   const raw = readFileSync(absPath);
   if (raw.length > LIMITS.maxBlobUncompressed) {
@@ -106,18 +162,24 @@ export function putBlob(absPath) {
   const compressed = brotliCompressSync(raw, {
     params: { [constants.BROTLI_PARAM_QUALITY]: 4, [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_GENERIC },
   });
+  const stored = encryptionEnabled() ? encryptBuffer(compressed) : compressed;
   const tmp = dest + '.tmp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-  writeFileSync(tmp, compressed, { flag: 'wx' });
+  writeFileSync(tmp, stored, { flag: 'wx' });
   // atomic rename
   renameSync(tmp, dest);
-  return { sha, stored: true, reason: 'stored', bytes: raw.length, compressed: compressed.length };
+  return { sha, stored: true, reason: 'stored', bytes: raw.length, compressed: compressed.length, encrypted: stored !== compressed };
 }
 
 export function readBlob(sha) {
+  if (!isValidSha256(sha)) return null;
   const p = sha256ToBlobPath(sha);
   if (!existsSync(p)) return null;
   let buf;
   try { buf = readFileSync(p); } catch { return null; }
+  /* مشفّر؟ نفكّ التشفير الأول ثم فك الضغط */
+  if (buf.length > ENCRYPT_MAGIC.length && buf.subarray(0, ENCRYPT_MAGIC.length).equals(ENCRYPT_MAGIC)) {
+    try { buf = decryptBuffer(buf); } catch { return null; }
+  }
   let raw;
   try { raw = brotliDecompressSync(buf); } catch { return null; }
   if (createHash('sha256').update(raw).digest('hex') !== sha) return null;

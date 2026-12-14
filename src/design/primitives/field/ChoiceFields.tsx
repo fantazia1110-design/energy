@@ -66,7 +66,7 @@ export function Switch({ label, checked, onChange, disabled }: { label?: string;
   return (
     <button type="button" role="switch" aria-checked={!!checked} disabled={disabled} onClick={() => onChange?.(!checked)} className="inline-flex items-center gap-2">
       <span className="relative inline-block w-11 h-6 dsr-pill" style={{ background: checked ? 'var(--sc, var(--ds-color-violet-700))' : 'var(--border, var(--ds-color-slate-300))' }}>
-        <span className="absolute top-0.5 w-5 h-5 bg-[color:var(--sys-surface)] dsr-pill shadow" style={{ insetInlineStart: checked ? 'var(--rem-1-375)' : 'var(--rem-0-125)', transition: 'inset-inline-start var(--ds-t-0p2) ease' }} />
+        <span className="absolute top-0.5 w-5 h-5 bg-[color:var(--sys-surface)] dsr-pill shadow" style={{ insetInlineStart: checked ? 'var(--rem-1-375)' : 'var(--rem-0-125)', transition: 'inset-inline-start var(--ds-t-0p2) var(--ds-ease-default)' }} />
       </span>
       {label && <span className="text-sm">{label}</span>}
     </button>

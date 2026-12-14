@@ -24,14 +24,6 @@ export function calculateQuantityFromPercentage(
   return (batchSize * percentage) / 100;
 }
 
-// حساب تكلفة المادة
-export function calculateMaterialCost(
-  quantity: number,
-  pricePerUnit: number
-): number {
-  return quantity * pricePerUnit;
-}
-
 // ضبط نسب مئوية بحيث يكون مجموعها يساوي 100.00 بالضبط (بدقة منزلتين عشريتين)
 // باستخدام طريقة "أكبر باقٍ" (Largest Remainder Method) على أساس 10000 جزء.
 export function normalizePercentages(values: number[]): number[] {
@@ -72,20 +64,6 @@ export function validatePercentageSum(percentages: number[]): {
   }
 }
 
-// حساب التكلفة الإجمالية للإنتاج
-export function calculateTotalProductionCost(costs: {
-  rawMaterials: number;
-  packaging: number;
-  labor: number;
-  electricity: number;
-  water: number;
-  transport: number;
-  overhead: number;
-  other: number;
-}): number {
-  return Object.values(costs).reduce((sum, cost) => sum + cost, 0);
-}
-
 // التحقق من توفر المخزون
 export function checkStockAvailability(
   availableQuantity: number,
@@ -113,6 +91,67 @@ const TO_BASE_FACTOR: Record<string, number> = {
   'لتر': 1,
   'مل': 0.001,
 };
+
+/**
+ * هل هذه الوحدة معروفة؟ (سجل الوحدات المُعدَّل من الإعدادات أو الخريطة الاحتياطية)
+ * تُستخدم للتحقق قبل التقريب: `toBaseFactor` ترجع 1 لأي وحدة مجهولة، و1 تعني
+ * «جرام» — فلا يمكن التمييز بين وحدة مجهولة ووحدة جرام صحيحة إلا بهذا الفحص.
+ */
+export function isKnownUnit(unit: string): boolean {
+  const key = String(unit ?? '').trim().toLowerCase();
+  if (!key) return false;
+  const inRegistry = getUnits().some(
+    (u) =>
+      String(u.symbol).trim().toLowerCase() === key ||
+      String(u.id).trim().toLowerCase() === key ||
+      String(u.name).trim().toLowerCase() === key,
+  );
+  if (inRegistry) return true;
+  return Object.keys(TO_BASE_FACTOR).some((k) => k.trim().toLowerCase() === key);
+}
+
+/**
+ * نتيجة حلّ وحدة: معروفة ومعاملها صالح، أم لا.
+ * `known=false` يعني: إما الاسم غير مسجّل (`reason='unknown'`)، أو الاسم مسجّل
+ * لكن معامله ليس رقمًا منتهيًا موجبًا (`reason='invalid-factor'`).
+ * **لا يُعاد أي معامل افتراضي** — القرار للمستهلك المالي.
+ */
+export type UnitResolution = {
+  known: boolean;
+  factor: number | null;
+  name: string;
+  reason: 'unknown' | 'invalid-factor' | null;
+};
+
+export function resolveUnit(unit: string): UnitResolution {
+  const name = String(unit ?? '').trim();
+  if (!name) return { known: false, factor: null, name, reason: 'unknown' };
+  const key = name.toLowerCase();
+  const found = getUnits().find(
+    (u) =>
+      String(u.symbol).trim().toLowerCase() === key ||
+      String(u.id).trim().toLowerCase() === key ||
+      String(u.name).trim().toLowerCase() === key,
+  );
+  let factor: number | undefined;
+  if (found) {
+    /* نحسب المعامل من الحقول الخام — **لا** عبر effectiveFactor لأنها تُرجع 1
+       عندما يكون المعامل 0 أو NaN (`Number(u.factor) || 1`)، فيختفي التالف. */
+    if (found.hasContent && found.contentUnitId) {
+      const content = getUnits().find((u) => u.id === found.contentUnitId);
+      const contentFactor = content ? Number(content.factor) : Number.NaN;
+      factor = Number(found.contentQuantity ?? 0) * contentFactor;
+    } else {
+      factor = Number(found.factor);
+    }
+  } else if (Object.prototype.hasOwnProperty.call(TO_BASE_FACTOR, name)) factor = TO_BASE_FACTOR[name];
+  else return { known: false, factor: null, name, reason: 'unknown' };
+
+  if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) {
+    return { known: false, factor: null, name, reason: 'invalid-factor' };
+  }
+  return { known: true, factor, name, reason: null };
+}
 
 export function toBaseFactor(unit: string): number {
   /* إعدادات وحدات القياس هي المصدر الأول — أي تعديل في المعامل أو وحدة

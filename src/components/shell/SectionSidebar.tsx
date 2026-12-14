@@ -3,16 +3,18 @@
 import { Beaker, ChevronDown, ChevronRight, Home, LayoutDashboard } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from './Brand';
 import { MobileSidebarToggle } from './MobileSidebarToggle';
 import { SidebarCollapseButton } from './SidebarCollapseButton';
 import { SidebarLogoutButton } from './SidebarLogoutButton';
 import { buildSectionNav } from '@/config/navigation';
+import { useNavigationIntent } from '@/lib/use-navigation-intent';
 import { usePermissions } from '@/lib/use-permissions';
 import { SECTIONS, MODULE_COLORS } from '@/config/sections';
 import { Button } from '@/design/primitives/Button';
 import type { SectionId } from '@/config/sections';
+import { CONTROL_EVENT, policyBool } from '@/design/system/control/policy';
 
 /**
  * القائمة الجانبية الموحدة للأقسام الثلاثة
@@ -23,9 +25,27 @@ import type { SectionId } from '@/config/sections';
 export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) {
   const pathname = usePathname();
   const router = useRouter();
+  const navigationIntent = useNavigationIntent();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  /* «طي القائمة الجانبية» من التحكم المركزي — يتزامن مع أي تغيير هناك،
+     ولا يلمس الحالة اليدوية للمستخدم إلا لما قيمة المحرك تتغيّر فعلًا. */
+  const appliedCollapsed = useRef<boolean | null>(null);
+  useEffect(() => {
+    const sync = () => {
+      const next = policyBool('layout', 'sidebarCollapsed', false);
+      if (appliedCollapsed.current === next) return;
+      appliedCollapsed.current = next;
+      setCollapsed(next);
+    };
+    const timer = window.setTimeout(sync, 0);
+    window.addEventListener(CONTROL_EVENT, sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(CONTROL_EVENT, sync);
+    };
+  }, []);
   /** العناصر المفتوحة نزولها — والمفتوح تلقائياً لو فيه وجه نشط جواه */
   const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
 
@@ -83,7 +103,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
       <aside
         className={`sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''} ssb-auto-1`}
         
-       style={{ ['--ssb-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--ssb-dyn-2' as string]: collapsed ? 'var(--px-72)' : undefined, ['--section-color' as string]: section.color, ['--section-color-light' as string]: section.colorLight, ['--section-color-soft' as string]: section.color + '1f', ['--section-color-softer' as string]: section.color + '10', ['--section-color-border' as string]: section.color + '26' }}>
+       style={{ ['--ssb-dyn-1' as string]: isOpen ? 'translateX(0)' : undefined, ['--ssb-dyn-2' as string]: collapsed ? 'var(--px-72)' : undefined, ['--section-color' as string]: section.color, ['--section-color-light' as string]: section.colorLight, ['--section-color-border' as string]: section.color + '26' }}>
         {/* الهيدر: الشعار وشارة القسم */}
         <Brand
           linkClassName="sidebar-brand"
@@ -168,6 +188,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                 <div className="nav-row-pair ssb-auto-2"  style={{ ['--ssb-dyn-3' as string]: collapsed ? 0 : 2 }}>
                   <Link
                     href={item.href}
+                    {...navigationIntent(item.href)}
                     className={`nav-item ${active ? 'active' : ''}`}
                     onClick={() => setIsOpen(false)}
                     style={{
@@ -219,7 +240,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                   <div
                     className="nav-sub ssb-auto-6"
                     
-                   style={{ ['--ssb-dyn-12' as string]: 'var(--px-2) solid var(--section-color-border)', ['--ssb-dyn-13' as string]: 'navSubIn var(--ds-t-0p2) ease both' }}>
+                   style={{ ['--ssb-dyn-12' as string]: 'var(--px-2) solid var(--section-color-border)', ['--ssb-dyn-13' as string]: 'navSubIn var(--ds-t-0p2) var(--ds-ease-default) both' }}>
                     {kids.map((c) => {
                       const CIcon = c.icon ?? ChevronRight;
                       const cActive = isSubActive(c.href);
@@ -227,6 +248,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
                         <Link
                           key={c.key}
                           href={c.href}
+                          {...navigationIntent(c.href)}
                           onClick={() => setIsOpen(false)}
                           title={c.label}
                           className={`nav-sub-item ${cActive ? 'active' : ''} ssb-auto-7`}

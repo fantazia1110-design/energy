@@ -1,11 +1,16 @@
+import {getSessionFromRequest,checkMutationOriginAndCsrf} from '@/lib/auth';
+import {OPERATING_COST_FIELDS} from '@/lib/production-costs';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { productionBatches, products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   cancelBatch,
+  deleteUntouchedDraft,
+  buildBatchPlan,
   completeBatch,
   computeProductionPlan,
+  validateProductionPieceSpec,
   derivePlanStatus,
   pauseBatch,
   ProductionError,
@@ -15,7 +20,7 @@ import {
   startBatch,
   type CompleteBatchParams,
 } from '@/lib/production-service';
-import { dec, toFixed } from '@/lib/decimal';
+import { dec, toFixed, add, div } from '@/lib/decimal';
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -132,12 +137,15 @@ export async function PUT(
 
     if (action === 'start') {
       const result = await db.transaction(async (tx) => {
-        const started = await startBatch(tx, id);
+        const declaration = body.packagingDeclaration;
+        const started = await startBatch(tx, id, declaration?.confirmed === true ? {
+          confirmed: true, note: typeof declaration.note === 'string' ? declaration.note.slice(0,2000) : '',
+        } : undefined);
         await recordAudit(tx, {
           action: 'start',
           entityType: 'production_batch',
           entityId: id,
-          newData: { status: 'in_progress', reservationStatus: 'reserved' },
+          newData: { status: 'in_progress', reservationStatus: 'reserved', packagingDeclaration: (started.batch?.formulaSnapshot as Record<string, unknown> | null)?.packagingDeclaration },
           ...requestAuditContext(request),
         });
         return started;
@@ -278,12 +286,18 @@ export async function PUT(
       let planPatch: Record<string, unknown> = {};
       const hasExcluded = Array.isArray(body.excludedPackagingIds);
       const hasReserved = Array.isArray(body.reservedPackagingIds);
-      if (hasExcluded || hasReserved) {
+      if ((body.packagingWarehouseId !== undefined || body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.quantityUnitId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
+        throw new ProductionError('لا يمكن تغيير العبوات بعد بدء التنفيذ أو إغلاق الأمر');
+      }
+      if (body.packagingWarehouseId !== undefined || body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.quantityUnitId !== undefined) {
         const plannedQty =
           body.plannedQuantity !== undefined ? String(body.plannedQuantity) : existing.plannedQuantity;
         const snap = (existing.formulaSnapshot ?? null) as {
+          selectedPackagingId?: string | null;
+          packagingWarehouseId?: string | null;
           excludedPackagingIds?: unknown;
           reservedPackagingIds?: unknown;
+          pieceSpec?:{size:string;unitId:string};
         } | null;
         const prevExcluded = Array.isArray(snap?.excludedPackagingIds)
           ? (snap.excludedPackagingIds as unknown[]).map((v) => String(v))
@@ -303,11 +317,19 @@ export async function PUT(
         const plan = await computeProductionPlan(tx, {
           productId: existing.productId,
           plannedQuantity: dec(plannedQty),
-          formulaVersionId: existing.formulaVersionId,
+          quantityUnitId:body.quantityUnitId || null,
+          pieceSize:body.pieceSize ?? snap?.pieceSpec?.size,
+          pieceUnitId:body.pieceUnitId ?? snap?.pieceSpec?.unitId,
+          formulaVersionId: body.formulaVersionId || existing.formulaVersionId,
+          packagingWarehouseId:body.packagingWarehouseId !== undefined ? body.packagingWarehouseId || null : snap?.packagingWarehouseId,
+          selectedPackagingId:body.selectedPackagingId !== undefined ? body.selectedPackagingId : snap?.selectedPackagingId,
           excludedPackagingIds: nextExcluded,
           reservedPackagingIds: nextReserved,
         });
+        await validateProductionPieceSpec(tx,plan);
         planPatch = {
+          plannedQuantity:toFixed(plan.plannedQuantity,4),
+          formulaVersionId:plan.formulaVersionId,
           formulaSnapshot: serializePlan(plan),
           rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
           packagingCost: toFixed(plan.packagingCost, 4),
@@ -319,12 +341,25 @@ export async function PUT(
         };
       }
 
+      if(body.operatingCosts !== undefined || planPatch.totalCost !== undefined) {
+        if(body.operatingCosts !== undefined && (!body.operatingCosts || typeof body.operatingCosts!=='object' || Array.isArray(body.operatingCosts))) throw new ProductionError('تكاليف التشغيل غير صالحة');
+        if(['completed','cancelled'].includes(existing.status)) throw new ProductionError('لا يمكن تعديل تكلفة أمر مغلق');
+        const costPlan=await buildBatchPlan(tx,id);
+        let sum=add(dec(planPatch.rawMaterialsCost as string ?? toFixed(costPlan.rawMaterialsCost,4)),dec(planPatch.packagingCost as string ?? toFixed(costPlan.packagingCost,4)));
+        for(const [key] of OPERATING_COST_FIELDS) {
+          const value=dec(body.operatingCosts?.[key] ?? existing[key] ?? '0');
+          if(value<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+          planPatch[key]=toFixed(value,4);sum=add(sum,value);
+        }
+        planPatch.totalCost=toFixed(sum,4);
+        planPatch.costPerUnit=toFixed(div(sum,dec(planPatch.plannedQuantity as string ?? existing.plannedQuantity)),4);
+      }
       const [row] = await tx
         .update(productionBatches)
         .set({
           ...planPatch,
           ...(body.plannedQuantity !== undefined && {
-            plannedQuantity: String(body.plannedQuantity),
+            plannedQuantity: String(planPatch.plannedQuantity ?? body.plannedQuantity),
           }),
           ...(body.consumptionWarehouseId !== undefined &&
             ['draft', 'planned', 'awaiting_stock', 'shortage', 'ready'].includes(existing.status) && {
@@ -377,14 +412,20 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session=await getSessionFromRequest(request.headers);
+    if(!session)return NextResponse.json({success:false,error:'سجّل الدخول لإلغاء أو حذف الطلبية'},{status:401});
+    if(!checkMutationOriginAndCsrf(request.headers,session))return NextResponse.json({success:false,error:'طلب غير موثوق'},{status:403});
     const { id } = await params;
+    const permanent=request.nextUrl.searchParams.get('mode')==='delete';
     const result = await db.transaction(async (tx) => {
-      const cancelled = await cancelBatch(tx, id);
+      const [owned]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).for('update').limit(1);
+      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId))throw new ProductionError('الطلبية غير موجودة',{status:404});
+      const cancelled = permanent?await deleteUntouchedDraft(tx,id):await cancelBatch(tx, id);
       await recordAudit(tx, {
-        action: 'cancel',
+        action: permanent?'delete':'cancel',
         entityType: 'production_batch',
         entityId: id,
-        newData: { status: 'cancelled' },
+        newData: permanent?{deletedDraft:true}:{ status: 'cancelled' },
         ...requestAuditContext(request),
       });
       return cancelled;
@@ -392,7 +433,7 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       data: result,
-      message: 'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
+      message: permanent?'تم حذف المسودة غير المنفذة':'تم إلغاء دفعة التصنيع وتحرير الحجوزات',
     });
   } catch (error) {
     return errorResponse(error);

@@ -18,8 +18,8 @@ import { TextField, ColorPickerField, ImageUploadButton } from '@/design/primiti
 import { Button } from '@/design/primitives/Button';
 import { Img } from '@/design/primitives/Image';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import '@/design/screens/category-manager.css';
-import { CMR_COLORS } from '@/design/cmr-palette';
+import '@/design/screens/views.css';
+import { CMR_COLORS } from '@/design/palette/screens/formulas';
 
 // اللون الثابت لقسم التركيبات (الموف) — يُستخدم للنموذج والعناصر لا يتغيّر مع لون التصنيف
 const FORM_PURPLE = CMR_COLORS.violet600;
@@ -55,7 +55,7 @@ export default function CategoryManagerView({ sectionId }: { sectionId?: Section
   }, [sectionId, catVersion]);
   const [editingCat, setEditingCat] = useState<CategoryDef | null>(null);
   const [catName, setCatName] = useState('');
-  const [catColor, setCatColor] = useState(CMR_COLORS.violet600);
+  const [catColor, setCatColor] = useState<string>(CMR_COLORS.violet600);
   const [catImage, setCatImage] = useState<string>(DEFAULT_CATEGORY_IMAGE);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<CategoryDef | null>(null);
@@ -247,7 +247,7 @@ export default function CategoryManagerView({ sectionId }: { sectionId?: Section
                   title={choice.name}
                   ariaLabel={`صورة ${choice.name}`}
                   onClick={() => setCatImage(choice.image)}
-                  className="w-14 h-14 p-0 dsr-control border-2 overflow-hidden transition-transform duration-200 hover:scale-105 cmr-auto-37"
+                  className="w-14 h-14 p-0 dsr-control border-2 overflow-hidden transition-transform duration-[var(--ds-t-0p2)] hover:scale-105 cmr-auto-37"
                   
                  style={{ ['--cmr-dyn-8' as string]: catImage === choice.image ? catColor : 'transparent' }}>
                   <Img src={choice.image} alt="" className="w-full h-full object-cover" />

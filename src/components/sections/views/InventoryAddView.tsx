@@ -21,7 +21,7 @@ import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
-import { INVA_COLORS } from '@/design/inva-palette';
+import { INVA_COLORS } from '@/design/palette/screens/inventory';
 import { FormProgress } from '@/design/system/FormPage';
 
 const SC = MODULE_COLORS.inventory.main;

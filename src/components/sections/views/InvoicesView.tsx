@@ -1,4 +1,6 @@
 'use client';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -37,7 +39,8 @@ import Link from 'next/link';
 import React, { useMemo, useRef, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { INV_COLORS } from '@/design/inv-palette';
+import { INV_COLORS } from '@/design/palette/screens/sales';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface Invoice {
   id: string;
@@ -107,6 +110,7 @@ function InvoiceStatusBadge({ status }: { status: Invoice['status'] | string }) 
  * عند توفر sectionId تجلب البيانات الخاصة بذلك القسم من قاعدة البيانات
  */
 export default function InvoicesView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedInvoices, loading } = useSectionList<Record<string, unknown>>(
     '/api/invoices',
@@ -353,15 +357,7 @@ key: 'select',
       className: 'rm-col-actions',
       render: (item: Invoice) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/invoices/${item.id}`}
-            className="inv-auto-2"
-            
-            title="عرض"
-           style={{ ['--inv-dyn-1' as string]: 'var(--ivv-blue-600)', ['--btn-c' as string]: 'var(--ivv-blue-600)' }}>
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
+          
           <Button variant="row" bare
             type="button"
             className="inv-auto-3"
@@ -437,19 +433,19 @@ key: 'select',
         stats={
           <>
             {[
-              { label: 'إجمالي الفواتير', value: formatNumber(totalInvoices), icon: <FileText size={20} />, color: INV_COLORS.orange700, colorLight: INV_COLORS.orange300 },
-              { label: 'إجمالي المبالغ', value: <MoneyAmount plain value={totalAmount} />, icon: <FileText size={20} />, color: INV_COLORS.blue600, colorLight: INV_COLORS.blue400 },
-              { label: 'إجمالي المدفوع', value: <MoneyAmount plain value={totalPaid} />, icon: <FileText size={20} />, color: INV_COLORS.green600, colorLight: INV_COLORS.green400 },
-              { label: 'إجمالي المتبقي', value: <MoneyAmount plain value={totalRemaining} />, icon: <FileText size={20} />, color: INV_COLORS.red600, colorLight: INV_COLORS.red400 },
+              { label: 'إجمالي الفواتير', value: formatNumber(totalInvoices), icon: <FileText size={20} /> },
+              { label: 'إجمالي المبالغ', value: <MoneyAmount plain value={totalAmount} />, icon: <FileText size={20} /> },
+              { label: 'إجمالي المدفوع', value: <MoneyAmount plain value={totalPaid} />, icon: <FileText size={20} /> },
+              { label: 'إجمالي المتبقي', value: <MoneyAmount plain value={totalRemaining} />, icon: <FileText size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -492,7 +488,7 @@ key: 'select',
              style={{ ['--inv-dyn-4' as string]: 'var(--ivv-c-4f46e5)', ['--inv-dyn-4' as string]: 'var(--ivv-c-4f46e5)', ['--inv-dyn-5' as string]: '0 var(--px-4) var(--px-12) -2px var(--ivv-c-4f46e5-35)' }}>
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
         primary={t('invoices.add_new')}
         primaryHref={`${base}/invoices/new`}
@@ -507,7 +503,8 @@ key: 'select',
           const selected = selectedIds.includes(item.id);
           return (
             <TR
-              className={`bravo-inv-row transition-all duration-200 ease-out ${
+              {...detailSurface(() => router.push(`${base}/invoices/${item.id}`))}
+              className={`bravo-inv-row transition-all duration-[var(--ds-t-0p2)] ease-out ${
                 selected ? 'bg-[color:var(--c-blue-50)]' : ''
               }`}
               data-selected={selected ? 'true' : 'false'}

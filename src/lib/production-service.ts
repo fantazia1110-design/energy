@@ -1,11 +1,15 @@
+import { isContainerPackagingType } from '@/lib/packaging-types';
 /**
  * خدمة التصنيع — تفكيك التركيبة، فحص النواقص، الحجز، الاستهلاك، وإخراج المنتج.
  * كل العمليات داخل معاملة واحدة (transaction) ولا تُنفَّذ مرتين.
  */
+import { OPERATING_COST_FIELDS, type OperatingCosts } from './production-costs';
 import { eq, and, inArray, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   productionBatches,
+  inventoryMovements,
+  stockReservations,
   productionConsumption,
   productionPackagingConsumption,
   products,
@@ -21,6 +25,7 @@ import {
 } from '@/db/schema';
 import { add, dec, div, mul, sub, toFixed, toNumber, gt, gte, isZero, type Dec } from './decimal';
 import { convertQuantity, toUnitMap, UnitConversionError } from './units-server';
+import { policyBoolIfSet } from './control-policy-server';
 import { firstImage, formatDimensions } from './product-media';
 import {
   consumeReservedStock,
@@ -46,10 +51,24 @@ export class ProductionError extends Error {
   }
 }
 
+/** Manufacturing must update both the item total and the chosen warehouse, or roll back. */
+async function moveProductionStock(tx:DbExecutor,params:Parameters<typeof moveStock>[1]) {
+  if(!params.warehouseId)throw new ProductionError('حدد مخزن استهلاك الخامات ومخزن استلام المنتج قبل التنفيذ');
+  const where=and(eq(warehouseStocks.warehouseId,params.warehouseId),eq(warehouseStocks.itemType,params.itemType),eq(warehouseStocks.itemId,params.itemId));
+  const [before]=await tx.select().from(warehouseStocks).where(where).for('update').limit(1);
+  const expected=add(dec(before?.quantity),dec(params.delta));
+  if(expected<0n)throw new ProductionError('رصيد الصنف في مخزن التصنيع المختار غير كافٍ؛ انقل الكمية إلى المخزن أولًا');
+  await moveStock(tx,params);
+  const [after]=await tx.select().from(warehouseStocks).where(where).limit(1);
+  if(!after || dec(after.quantity)!==dec(toFixed(expected,4)))throw new ProductionError('تعذر مطابقة حركة المخزن؛ تم التراجع عن عملية التصنيع بالكامل');
+}
+
 export interface RequirementLine {
   kind: 'raw_material' | 'packaging';
+  percentage?: string;
   id: string;
   name: string;
+  pricingGrams?: Dec;
   requiredQty: Dec;
   stockUnitId: string | null;
   /** رمز وحدة المخزون (كجم/لتر/...) لعرضها في الواجهة */
@@ -85,6 +104,10 @@ export interface ComputedPlan {
   formulaId: string;
   formulaVersionId: string;
   formulaName: string;
+  remainder?: {quantity:string;unit:string};
+  pieceSpec?: {size:string;unitId:string;symbol:string};
+  requestedProduction?: {quantity:string; unitId:string; symbol:string};
+  pricingUnitGrams?: string;
   plannedQuantity: Dec;
   batchQuantity: Dec;
   baseBatchSize: Dec;
@@ -96,6 +119,8 @@ export interface ComputedPlan {
   totalCost: Dec;
   unit: string;
   /** أصناف التعبئة المستثناة من هذه الدفعة (أزالها المستخدم) */
+  selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
   excludedPackagingIds: string[];
   /** تفاصيل العبوات المستثناة — لعرضها وإعادة إرجاعها */
   excludedPackaging: RequirementLine[];
@@ -147,11 +172,14 @@ function computeBatchQuantity(params: {
   formulaUnitId: string | null;
   units: ReturnType<typeof toUnitMap>;
   productDensity?: string | null;
+  requireDensity?: boolean;
 }): Dec {
   const { planned, packageSize, packageUnitId, formulaUnitId, units, productDensity } = params;
   if (gt(packageSize, 0) && packageUnitId && formulaUnitId) {
     const totalInPackageUnit = mul(planned, packageSize);
-    return convertQuantity(totalInPackageUnit, packageUnitId, formulaUnitId, units, productDensity);
+    return convertQuantity(totalInPackageUnit, packageUnitId, formulaUnitId, units, productDensity, {
+      requireDensity: params.requireDensity !== false,
+    });
   }
   return planned;
 }
@@ -166,13 +194,22 @@ export async function computeProductionPlan(
   params: {
     productId: string;
     plannedQuantity: Dec | string | number;
+    quantityUnitId?: string | null;
+    pieceSize?: string | null;
+    pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
+    selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز عند البدء ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
 ): Promise<ComputedPlan> {
+  if(params.packagingWarehouseId){
+    const [warehouse]=await (tx as DbExecutor).select({id:warehouses.id,isActive:warehouses.isActive}).from(warehouses).where(eq(warehouses.id,params.packagingWarehouseId)).limit(1);
+    if(!warehouse?.isActive)throw new ProductionError('مستودع استهلاك العبوات غير موجود أو غير مفعّل');
+  }
   const excludedPackagingIds = Array.from(
     new Set((params.excludedPackagingIds ?? []).map((v) => String(v)).filter(Boolean))
   );
@@ -221,25 +258,44 @@ export async function computeProductionPlan(
   if (!version) throw new ProductionError('لا يوجد إصدار محفوظ للتركيبة');
 
   const unitMap = await loadUnits(tx);
+  /* currency_units.requireDensityForConversion: افتراضي المحرك إلزام الكثافة
+     (لو المستخدم قفله ⇒ التحويل بين الوزن والحجم يكمل بكثافة الماء بدل الرفض) */
+  const requireDensity = (await policyBoolIfSet('currency_units', 'requireDensityForConversion')) !== false;
   /* عبوات التعبئة تُحسب بالقطعة — السعة (مل/جم) سِمة للعبوة لا وحدة قياس الرصيد */
   const pieceUnit =
     unitMap.values().find((u) => u.type === 'piece' && u.isBase) ||
     Array.from(unitMap.values()).find((u) => u.type === 'piece');
   const pieceUnitId = pieceUnit?.id ?? null;
-  const planned = dec(params.plannedQuantity);
+  const hasPieceSpec=params.pieceSize !== undefined && params.pieceSize !== null;
+  const pieceSize=hasPieceSpec ? dec(params.pieceSize) : dec(product.packageSize);
+  const sizeUnitId=hasPieceSpec ? params.pieceUnitId : product.packageUnitId;
+  if(hasPieceSpec && (pieceSize<=0n || !sizeUnitId || !['weight','volume'].includes(unitMap.get(sizeUnitId)?.type ?? ''))) throw new ProductionError('حدد وزن/حجم القطعة ووحدتها');
+  let planned = dec(params.plannedQuantity);
   if (planned <= 0n) throw new ProductionError('الكمية المخططة يجب أن تكون أكبر من صفر');
 
   const baseBatchSize = dec(version.baseBatchSize);
   if (baseBatchSize <= 0n) throw new ProductionError('حجم دفعة التركيبة غير صالح');
 
-  const batchQuantity = computeBatchQuantity({
-    planned,
-    packageSize: dec(product.packageSize),
-    packageUnitId: product.packageUnitId,
-    formulaUnitId: version.batchUnitId || formula.batchUnitId,
-    units: unitMap,
-    productDensity: product.density,
-  });
+  const formulaUnitId = version.batchUnitId || formula.batchUnitId;
+  let requestedProduction: ComputedPlan['requestedProduction'];
+  let batchQuantity: Dec;
+  let remainder: ComputedPlan['remainder'];
+  if (params.quantityUnitId) {
+    const selectedUnit=unitMap.get(params.quantityUnitId);
+    if (!selectedUnit || !['weight','volume'].includes(selectedUnit.type)) throw new ProductionError('اختر وحدة وزن أو حجم صالحة');
+    if (!formulaUnitId) throw new ProductionError('حدد وحدة دفعة التركيبة أولًا');
+    requestedProduction={quantity:toFixed(planned,6),unitId:params.quantityUnitId,symbol:selectedUnit.symbol};
+    batchQuantity=convertQuantity(planned,params.quantityUnitId,formulaUnitId,unitMap,product.density,{requireDensity:true});
+    if (gt(pieceSize,0) && sizeUnitId) {
+      // Count pieces from the requested amount directly, not a rounded trip through the formula unit.
+      const inPackageUnit=convertQuantity(planned,params.quantityUnitId,sizeUnitId,unitMap,product.density,{requireDensity:true});
+      planned=hasPieceSpec ? (inPackageUnit/pieceSize)*dec(1) : div(inPackageUnit,pieceSize);
+      if(hasPieceSpec) remainder={quantity:toFixed(sub(inPackageUnit,mul(planned,pieceSize)),6),unit:unitMap.get(sizeUnitId)?.symbol || ''};
+      if(planned<=0n) throw new ProductionError('حجم الطلبية لا يكفي قطعة كاملة');
+    } else { throw new ProductionError('حدد وزن/حجم القطعة لحساب عدد المنتجات'); }
+  } else {
+    batchQuantity = computeBatchQuantity({planned,packageSize:pieceSize,packageUnitId:sizeUnitId ?? null,formulaUnitId,units:unitMap,productDensity:product.density,requireDensity});
+  }
   const scale = div(batchQuantity, baseBatchSize);
 
   const ingredientRows = await (tx as DbExecutor)
@@ -272,7 +328,8 @@ export async function computeProductionPlan(
         ing.unitId || stockUnitId,
         stockUnitId,
         unitMap,
-        material.density
+        material.density,
+        { requireDensity }
       );
     } catch (error) {
       if (error instanceof UnitConversionError) {
@@ -289,8 +346,16 @@ export async function computeProductionPlan(
     const avgCost = dec((material as { avgCost?: string | null }).avgCost ?? '0');
     const unitPrice = gt(avgCost, 0n) ? avgCost : dec(material.currentPrice);
     const cost = mul(requiredQty, unitPrice);
+    // Pricing summary needs true mass, never assume a litre weighs a kilogram.
+    let pricingGrams:Dec|undefined;
+    const weightUnit=Array.from(unitMap.values()).find(unit=>unit.type==='weight');
+    if(stockUnitId&&weightUnit){
+      try{pricingGrams=mul(mul(convertQuantity(requiredQty,stockUnitId,weightUnit.id,unitMap,material.density,{requireDensity:true}),dec(weightUnit.conversionFactor||'1')),dec(1000));}
+      catch(error){if(!(error instanceof UnitConversionError))throw error;}
+    }
 
     requirements.push({
+      pricingGrams,
       kind: 'raw_material',
       id: material.id,
       name: localized(material.name),
@@ -302,6 +367,7 @@ export async function computeProductionPlan(
       available,
       sufficient: !gt(requiredQty, available),
       optional: Boolean(ing.isOptional),
+      percentage: String(ing.percentage),
       sourceQty,
       sourceUnitId: ing.unitId || stockUnitId,
       surplusQty: gt(available, requiredQty) ? sub(available, requiredQty) : 0n,
@@ -316,10 +382,16 @@ export async function computeProductionPlan(
   }
 
   // التعبئة المرتبطة بالمنتج (مع استثناء ما حذفه المستخدم)
-  const packagingRows = await (tx as DbExecutor)
+  let packagingRows: {packagingItemId:string;quantity:string}[] = await (tx as DbExecutor)
     .select()
     .from(productPackaging)
     .where(eq(productPackaging.productId, product.id));
+
+  if(params.selectedPackagingId){
+    const [selectedPackage]=await (tx as DbExecutor).select().from(packagingItems).where(eq(packagingItems.id,params.selectedPackagingId));
+    if(!selectedPackage || !selectedPackage.isActive || !isContainerPackagingType(selectedPackage.type))throw new ProductionError('العبوة المختارة غير موجودة أو غير نشطة');
+    packagingRows=[{packagingItemId:selectedPackage.id,quantity:'1'}];
+  }
 
   if (packagingRows.length > 0) {
     const pkgIds = packagingRows.map((p) => p.packagingItemId);
@@ -332,7 +404,10 @@ export async function computeProductionPlan(
     for (const link of packagingRows) {
       const item = pkgMap.get(link.packagingItemId);
       if (!item) continue;
-      const requiredQty = mul(planned, dec(link.quantity));
+      const packageRequirement=mul(planned,dec(link.quantity));
+      const wholePiece=dec(1);
+      // Packaging stock is counted in indivisible pieces, not volume fractions.
+      const requiredQty=packageRequirement>0n ? ((packageRequirement+wholePiece-1n)/wholePiece)*wholePiece : packageRequirement;
       const available = sub(dec(item.currentQuantity), dec(item.reservedQuantity));
       const avgCost = dec((item as { avgCost?: string | null }).avgCost ?? '0');
       const unitPrice = gt(avgCost, 0n) ? avgCost : dec(item.currentPrice);
@@ -395,6 +470,12 @@ export async function computeProductionPlan(
       line.warehouseStocks = (byItem.get(line.id) || []).sort((a, b) =>
         b.quantity > a.quantity ? 1 : b.quantity < a.quantity ? -1 : 0
       );
+      if(line.kind==='packaging'&&params.packagingWarehouseId){
+        const stock=line.warehouseStocks.find(row=>row.warehouseId===params.packagingWarehouseId)?.quantity ?? 0n;
+        line.available=stock<line.available?stock:line.available;
+        line.sufficient=gte(line.available,line.requiredQty);
+        line.surplusQty=gt(line.available,line.requiredQty)?sub(line.available,line.requiredQty):0n;
+      }
     }
   }
 
@@ -416,6 +497,9 @@ export async function computeProductionPlan(
     formulaId: formula.id,
     formulaVersionId: version.id,
     formulaName: localized(formula.name),
+    remainder,
+    pieceSpec:hasPieceSpec && sizeUnitId ? {size:toFixed(pieceSize,6),unitId:sizeUnitId,symbol:unitMap.get(sizeUnitId)?.symbol || ''} : undefined,
+    requestedProduction,
     plannedQuantity: planned,
     batchQuantity,
     baseBatchSize,
@@ -426,6 +510,9 @@ export async function computeProductionPlan(
     packagingCost,
     totalCost: add(rawMaterialsCost, packagingCost),
     unit: unitSymbol,
+    pricingUnitGrams:sizeUnitId&&unitMap.get(sizeUnitId)?.type==='weight' ? toFixed(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(1000)),9) : sizeUnitId&&unitMap.get(sizeUnitId)?.type==='volume'&&dec(product.density)>0n ? toFixed(mul(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(product.density)),dec(1000)),9) : '0',
+    selectedPackagingId:params.selectedPackagingId || null,
+    packagingWarehouseId:params.packagingWarehouseId || null,
     excludedPackagingIds,
     excludedPackaging,
     reservedPackagingIds,
@@ -447,8 +534,11 @@ export async function buildBatchPlan(
 
   /* العبوات المستثناة والمحجوزة محفوظة مع الأمر — تُطبَّق في كل إعادة حساب للخطة */
   const snapshot = (batch.formulaSnapshot ?? null) as {
+    selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: unknown;
     reservedPackagingIds?: unknown;
+    pieceSpec?: ComputedPlan['pieceSpec'];
   } | null;
   const excludedPackagingIds = Array.isArray(snapshot?.excludedPackagingIds)
     ? (snapshot.excludedPackagingIds as unknown[]).map((v) => String(v)).filter(Boolean)
@@ -460,12 +550,16 @@ export async function buildBatchPlan(
   const plan = await computeProductionPlan(tx, {
     productId: batch.productId,
     plannedQuantity: overrideQuantity ?? batch.plannedQuantity,
+    pieceSize:snapshot?.pieceSpec?.size,
+    pieceUnitId:snapshot?.pieceSpec?.unitId,
     formulaVersionId: batch.formulaVersionId,
+    selectedPackagingId:snapshot?.selectedPackagingId,
+    packagingWarehouseId:snapshot?.packagingWarehouseId,
     excludedPackagingIds,
     reservedPackagingIds,
   });
 
-  return { ...plan, batchId: batch.id, batchNumber: batch.batchNumber };
+  return { ...plan, ...((batch.formulaSnapshot as Record<string,unknown> | null)?.requestedProduction ? {requestedProduction:(batch.formulaSnapshot as unknown as {requestedProduction:NonNullable<ComputedPlan['requestedProduction']>}).requestedProduction}:{}), batchId: batch.id, batchNumber: batch.batchNumber };
 }
 
 /** معاينة خطة الإنتاج قبل إنشاء أمر التصنيع — لا تحفظ أي بيانات. */
@@ -474,7 +568,12 @@ export async function previewBatchPlan(
   params: {
     productId: string;
     plannedQuantity: Dec | string | number;
+    quantityUnitId?: string | null;
+    pieceSize?: string | null;
+    pieceUnitId?: string | null;
     formulaVersionId?: string | null;
+    selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
@@ -485,6 +584,10 @@ export async function previewBatchPlan(
 
 export function serializePlan(plan: ComputedPlan) {
   return {
+    remainder:plan.remainder,
+    pieceSpec:plan.pieceSpec,
+    requestedProduction: plan.requestedProduction,
+    pricingUnitGrams:plan.pricingUnitGrams,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
@@ -495,6 +598,8 @@ export function serializePlan(plan: ComputedPlan) {
     scale: toFixed(plan.scale, 6),
     unit: plan.unit,
     /** العبوات المستثناة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
+    selectedPackagingId:plan.selectedPackagingId,
+    packagingWarehouseId:plan.packagingWarehouseId,
     excludedPackagingIds: plan.excludedPackagingIds,
     /** العبوات المحجوزة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
     reservedPackagingIds: plan.reservedPackagingIds,
@@ -503,6 +608,7 @@ export function serializePlan(plan: ComputedPlan) {
       kind: r.kind,
       id: r.id,
       name: r.name,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -532,6 +638,10 @@ export function serializePlanResponse(plan: ComputedPlan) {
     productId: plan.productId,
     productName: plan.productName,
     productImage: plan.productImage,
+    remainder:plan.remainder,
+    pieceSpec:plan.pieceSpec,
+    requestedProduction: plan.requestedProduction,
+    pricingUnitGrams:plan.pricingUnitGrams,
     formulaId: plan.formulaId,
     formulaVersionId: plan.formulaVersionId,
     formulaName: plan.formulaName,
@@ -544,6 +654,8 @@ export function serializePlanResponse(plan: ComputedPlan) {
     rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
     packagingCost: toFixed(plan.packagingCost, 4),
     totalCost: toFixed(plan.totalCost, 4),
+    selectedPackagingId:plan.selectedPackagingId,
+    packagingWarehouseId:plan.packagingWarehouseId,
     excludedPackagingIds: plan.excludedPackagingIds,
     reservedPackagingIds: plan.reservedPackagingIds,
     /** العبوات المستبعدة — تظهر في الواجهة بخيار الإرجاع */
@@ -553,6 +665,8 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -578,6 +692,8 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -602,6 +718,8 @@ export function serializePlanResponse(plan: ComputedPlan) {
       name: r.name,
       code: r.code,
       image: r.image,
+      percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -647,7 +765,9 @@ export function serializePlanResponse(plan: ComputedPlan) {
         id: r.id,
         name: r.name,
         code: r.code,
-        requiredQty: toFixed(r.requiredQty, 6),
+        percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
+      requiredQty: toFixed(r.requiredQty, 6),
         available: toFixed(r.available, 6),
         surplusQty: toFixed(r.surplusQty, 6),
         unit: r.stockUnitSymbol || '',
@@ -655,12 +775,28 @@ export function serializePlanResponse(plan: ComputedPlan) {
   };
 }
 
+export async function validateProductionPieceSpec(tx:DbExecutor,plan:ComputedPlan) {
+  if(plan.pieceSpec) {
+    const [target]=await tx.select().from(products).where(eq(products.id,plan.productId)).limit(1);
+    if(!target?.packageUnitId || dec(target.packageSize)<=0n) throw new ProductionError('سجّل وزن/حجم القطعة في بطاقة المنتج أولًا لحماية رصيد المخزن والكاشير');
+    const unitMap=await loadUnits(tx);
+    const sizeInProductUnit=convertQuantity(dec(plan.pieceSpec.size),plan.pieceSpec.unitId,target.packageUnitId,unitMap,target.density,{requireDensity:true});
+    if(sizeInProductUnit!==dec(target.packageSize)) throw new ProductionError('حجم القطعة مختلف عن بطاقة المنتج؛ أنشئ صنف منتج مستقل لهذا الحجم حتى لا تختلط أحجام مختلفة في رصيد واحد');
+  }
+}
+
 export interface CreateBatchParams {
   section: string;
   productId: string;
   plannedQuantity: Dec | string | number;
+  quantityUnitId?: string | null;
+  pieceSize?: string | null;
+  pieceUnitId?: string | null;
+  operatingCosts?: Partial<OperatingCosts>;
   formulaVersionId?: string | null;
   /** أصناف التعبئة المستثناة من هذه الدفعة — يحذفها المستخدم من الخطة */
+  selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
   excludedPackagingIds?: string[] | null;
   /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
   reservedPackagingIds?: string[] | null;
@@ -687,11 +823,24 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
   const plan = await computeProductionPlan(tx, {
     productId: params.productId,
     plannedQuantity: planned,
+    quantityUnitId:params.quantityUnitId,
+    pieceSize:params.pieceSize,
+    pieceUnitId:params.pieceUnitId,
     formulaVersionId: params.formulaVersionId ?? null,
+    selectedPackagingId:params.selectedPackagingId,
+    packagingWarehouseId:params.packagingWarehouseId,
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
 
+  await validateProductionPieceSpec(tx,plan);
+
+  const operatingPatch = Object.fromEntries(OPERATING_COST_FIELDS.map(([key])=>{
+    const value=dec(params.operatingCosts?.[key] ?? '0');
+    if(value<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+    return [key,toFixed(value,4)];
+  }));
+  const estimatedTotal=OPERATING_COST_FIELDS.reduce((sum,[key])=>add(sum,dec(operatingPatch[key])),plan.totalCost);
   const status = derivePlanStatus(plan);
   const now = new Date();
 
@@ -717,12 +866,14 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
       batchNumber: params.batchNumber,
       productId: params.productId,
       formulaVersionId: plan.formulaVersionId,
-      plannedQuantity: toFixed(planned, 4),
+      plannedQuantity: toFixed(plan.plannedQuantity, 4),
       status,
       formulaSnapshot: serializePlan(plan),
       rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
       packagingCost: toFixed(plan.packagingCost, 4),
-      totalCost: toFixed(plan.totalCost, 4),
+      ...operatingPatch,
+      totalCost: toFixed(estimatedTotal, 4),
+      costPerUnit:toFixed(div(estimatedTotal,plan.plannedQuantity),4),
       plannedStartDate: params.plannedStartDate ?? undefined,
       plannedEndDate: params.plannedEndDate ?? undefined,
       consumptionWarehouseId,
@@ -742,7 +893,7 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
 }
 
 /** يبدأ التصنيع: يفحص النواقص ثم يحجز كل المكونات */
-export async function startBatch(tx: DbExecutor, batchId: string) {
+export async function startBatch(tx: DbExecutor, batchId: string, packagingDeclaration?: { confirmed: boolean; note: string }) {
   const [batch] = await (tx as DbExecutor)
     .select()
     .from(productionBatches)
@@ -757,9 +908,19 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
   }
 
   const plan = await buildBatchPlan(tx, batchId);
-  if (plan.shortages.length > 0) {
+  if(!batch.consumptionWarehouseId || !batch.outputWarehouseId)throw new ProductionError('حدد مخزن استهلاك الخامات ومخزن استلام المنتج قبل بدء التصنيع');
+  for(const line of plan.requirements) {
+    if(line.optional && !line.sufficient)continue;
+    const [stock]=await tx.select().from(warehouseStocks).where(and(eq(warehouseStocks.warehouseId,line.kind==='packaging'?(plan.packagingWarehouseId||batch.consumptionWarehouseId):batch.consumptionWarehouseId),eq(warehouseStocks.itemType,line.kind),eq(warehouseStocks.itemId,line.id))).for('update').limit(1);
+    if(dec(stock?.quantity)<line.requiredQty)throw new ProductionError(`رصيد «${line.name}» في مخزن التصنيع المختار غير كافٍ؛ سجّل التوريد أو التحويل المخزني أولًا`);
+  }
+  const packagingShortages = plan.shortages.filter(line => line.kind === 'packaging');
+  const acknowledged = packagingDeclaration?.confirmed === true && packagingDeclaration.note.trim().length >= 5;
+  if (packagingDeclaration?.confirmed && !acknowledged) throw new ProductionError('اكتب سبب الإقرار بتوفر العبوات (خمسة أحرف على الأقل)');
+  const blockingShortages = plan.shortages;
+  if (blockingShortages.length > 0) {
     throw new ProductionError('لا يمكن بدء التصنيع — توجد نواقص في المخزون', {
-      shortages: plan.shortages.map((s) => ({
+      shortages: blockingShortages.map((s) => ({
         id: s.id,
         kind: s.kind,
         name: s.name,
@@ -772,6 +933,7 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
 
   for (const line of plan.requirements) {
     if (line.optional && !line.sufficient) continue;
+    if (acknowledged && line.kind === 'packaging' && !line.sufficient) continue;
     await reserveStock(tx, {
       itemType: line.kind,
       itemId: line.id,
@@ -784,6 +946,7 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
 
   /* العبوات المحجوزة لهذه الدفعة فقط — تُحجز فلا يأخذها أمر آخر، ولا تُستهلك */
   for (const line of plan.reservedPackaging) {
+    if (acknowledged && !line.sufficient) continue;
     await reserveStock(tx, {
       itemType: 'packaging',
       itemId: line.id,
@@ -802,7 +965,14 @@ export async function startBatch(tx: DbExecutor, batchId: string) {
       reservationStatus: 'reserved',
       formulaVersionId: plan.formulaVersionId,
       actualStartDate: batch.actualStartDate || now,
-      formulaSnapshot: serializePlan(plan),
+      formulaSnapshot: {
+        ...serializePlan(plan),
+        ...(acknowledged && packagingShortages.length > 0 ? { packagingDeclaration: {
+          confirmed: true, note: packagingDeclaration!.note.trim(), at: new Date().toISOString(),
+          items: packagingShortages.map(line=>({id:line.id,name:line.name,required:toFixed(line.requiredQty,6),available:toFixed(line.available,6)})),
+          pendingInventoryReceipt: true,
+        }} : {}),
+      },
       rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
       packagingCost: toFixed(plan.packagingCost, 4),
       totalCost: toFixed(plan.totalCost, 4),
@@ -839,8 +1009,19 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   if (batch.status === 'completed') throw new ProductionError('تم إكمال أمر التصنيع بالفعل — لا يمكن استهلاك المواد مرتين');
   if (batch.status === 'cancelled') throw new ProductionError('أمر التصنيع ملغي');
 
-  const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity ?? batch.plannedQuantity);
+  /* permissions_workflow.requireQcBeforeFgReceipt: لا استلام للمنتج النهائي بدون اعتماد جودة.
+     المستخدم يقدر يقفل الإعداد من التحكم المركزي فيمرّ الاستلام عادي. */
+  const requireQc = (await policyBoolIfSet('permissions_workflow', 'requireQcBeforeFgReceipt')) !== false;
+  const qualityNotes = String(params.qualityNotes ?? batch.qualityNotes ?? '').trim();
+  if (requireQc && !qualityNotes) {
+    throw new ProductionError('اعتماد الجودة مطلوب قبل استلام المنتج النهائي — سجّل ملاحظات/اعتماد الجودة أولًا', {
+      status: 422,
+    });
+  }
+
+  const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity);
   if (actualQuantity <= 0n) throw new ProductionError('الكمية الفعلية يجب أن تكون أكبر من صفر');
+  if((batch.formulaSnapshot as {pieceSpec?:unknown}|null)?.pieceSpec && actualQuantity%dec(1)!==0n)throw new ProductionError('سجّل عددًا صحيحًا من القطع المكتملة؛ الباقي غير المعبأ ليس منتجًا قابلًا للبيع');
 
   // نحرّر أي حجوزات سابقة أولاً حتى لا تُحسب مرتين، ثم نستهلك الكمية الفعلية مرة واحدة.
   const reservationActive = batch.reservationStatus === 'reserved';
@@ -868,14 +1049,14 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
 
   for (const line of plan.requirements) {
     if (line.optional && !line.sufficient) continue;
-    await moveStock(tx, {
+    await moveProductionStock(tx, {
       itemType: line.kind,
       itemId: line.id,
       delta: -line.requiredQty,
       movementType: 'production_consumption',
       referenceType: 'production_batch',
       referenceId: batchId,
-      warehouseId: batch.consumptionWarehouseId || null,
+      warehouseId: line.kind==='packaging'?(plan.packagingWarehouseId||batch.consumptionWarehouseId||null):(batch.consumptionWarehouseId||null),
       organizationId: batch.organizationId,
       notes: `استهلاك أمر تصنيع ${batch.batchNumber}`,
     });
@@ -917,6 +1098,9 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     .limit(1);
   if (!product) throw new ProductionError('المنتج النهائي غير موجود');
 
+  for(const [key] of OPERATING_COST_FIELDS) {
+    if(dec(params[key] ?? batch[key])<0n) throw new ProductionError('تكاليف التشغيل لا يمكن أن تكون سالبة');
+  }
   const labor = dec(params.laborCost ?? batch.laborCost);
   const electricity = dec(params.electricityCost ?? batch.electricityCost);
   const water = dec(params.waterCost ?? batch.waterCost);
@@ -936,7 +1120,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   );
   const costPerUnit = div(totalCost, actualQuantity);
 
-  await moveStock(tx, {
+  await moveProductionStock(tx, {
     itemType: 'product',
     itemId: batch.productId,
     delta: actualQuantity,
@@ -969,7 +1153,9 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       totalCost: toFixed(totalCost, 4),
       costPerUnit: toFixed(costPerUnit, 4),
       reservationStatus: 'consumed',
-      formulaSnapshot: serializePlan(plan),
+      formulaSnapshot: {...serializePlan(plan), ...((batch.formulaSnapshot as Record<string,unknown> | null)?.packagingDeclaration ? {
+        packagingDeclaration: {...((batch.formulaSnapshot as Record<string,unknown>).packagingDeclaration as Record<string,unknown>), pendingInventoryReceipt:false},
+      }: {})},
       updatedAt: now,
     })
     .where(eq(productionBatches.id, batchId))
@@ -980,6 +1166,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       .update(products)
       .set({
         productionCost: toFixed(costPerUnit, 4),
+        productType:'manufactured',
         sourceBatchId: batchId,
         updatedAt: now,
       })
@@ -1058,3 +1245,19 @@ export async function resumeBatch(tx: DbExecutor, batchId: string) {
 }
 
 export { InventoryError };
+
+/** Permanent removal is reserved for untouched drafts, with no inventory history. */
+export async function deleteUntouchedDraft(tx: DbExecutor, batchId: string) {
+ const [batch]=await tx.select().from(productionBatches).where(eq(productionBatches.id,batchId)).for('update').limit(1);
+ if(!batch)throw new ProductionError('الطلبية غير موجودة',{status:404});
+ if(batch.status!=='draft'||batch.actualStartDate||batch.actualEndDate||batch.formulaSnapshot||Number(batch.actualQuantity||0)>0||!['none',null].includes(batch.reservationStatus))throw new ProductionError('الحذف متاح للمسودة التي لم يبدأ تنفيذها فقط؛ استخدم إلغاء الطلبية للحفاظ على سجلها');
+ const [raw,packaging,movements,reservations]=await Promise.all([
+  tx.select({id:productionConsumption.id}).from(productionConsumption).where(eq(productionConsumption.batchId,batchId)).limit(1),
+  tx.select({id:productionPackagingConsumption.id}).from(productionPackagingConsumption).where(eq(productionPackagingConsumption.batchId,batchId)).limit(1),
+  tx.select({id:inventoryMovements.id}).from(inventoryMovements).where(eq(inventoryMovements.referenceId,batchId)).limit(1),
+  tx.select({id:stockReservations.id}).from(stockReservations).where(eq(stockReservations.referenceId,batchId)).limit(1),
+ ]);
+ if(raw.length||packaging.length||movements.length||reservations.length)throw new ProductionError('للطلبية ارتباطات مخزنية؛ لا يمكن حذف سجلها نهائيًا');
+ await tx.delete(productionBatches).where(eq(productionBatches.id,batchId));
+ return batch;
+}

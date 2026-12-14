@@ -154,6 +154,28 @@ function PaletteFilterBar({
   );
 }
 
+/**
+ * صف حقول الفلترة — التعريف الوحيد لبنية صف الفلاتر الذي تكتبه الشاشات
+ * داخل `filters={…}` في `ListPageTemplate` (نفس الصف في كل الشاشات).
+ * لا يملك أي شكل خاص: الأصناف هي نفسها التي كانت تُكتب يدويًا في كل شاشة،
+ * فتمرير `center` يعطي `justify-center` للشاشات التي كانت توسّط الحقول.
+ */
+export function FilterRow({
+  children,
+  center = false,
+  className,
+}: {
+  children: React.ReactNode;
+  center?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap items-center${center ? ' justify-center' : ''} gap-4${className ? ` ${className}` : ''}`}>
+      {children}
+    </div>
+  );
+}
+
 /** شريط الفلترة المركزي — بحث + حقول + إفراغ، بنفس الشكل في كل الشاشات. */
 export default function FilterBar(props: FilterBarProps) {
   if (props.palette) {

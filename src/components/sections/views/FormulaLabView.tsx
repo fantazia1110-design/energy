@@ -1,20 +1,22 @@
 'use client';
+import FormulaRevisionHistory from '@/components/formula/FormulaRevisionHistory';
+import PageHeader from '@/components/shell/PageHeader';
 import { UNIT_G, UNIT_KG } from '@/lib/unit-defaults';
 import { Img } from '@/design/primitives/Image';
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { unitSymbol, formatQty } from '@/lib/display-format';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
-import { FORMULA_LAB_COLORS } from '@/design/formula-lab-palette';
+import { FORMULA_LAB_COLORS } from '@/design/palette/screens/formulas';
 import {
   Plus,
+  Search,
   Trash2,
   Save,
   Calculator,
   Sliders,
   AlertTriangle,
   Check,
-  Copy,
   Download,
   FlaskConical,
   Package,
@@ -50,20 +52,23 @@ import {
   getNumberLocale,
   parseLocalizedNumber,
   toBaseFactor,
+  isKnownUnit,
+  resolveUnit,
   calculateQuantityFromPercentage,
-  calculateMaterialCost,
   validatePercentageSum,
-  calculateTotalProductionCost,
 } from '@/lib/utils';
 import Modal from '@/design/primitives/overlay/Modal';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
+import { RMStatusPill } from '@/design/primitives/Badge';
 import { QualityBadge } from '@/components/formula/quality';
+import { lineAmount } from '@/domain/costing/amounts';
+import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { BlockRenderer } from '@/design/blocks';
 import { MaterialPickerModal, type MaterialSelection } from '@/components/formula/MaterialPickerModal';
 import { CountText, MoneyAmount } from '@/design/primitives/Text';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import CostIntelligenceSection from '@/components/formula/CostIntelligenceSection';
-import ProductPricingSection, { PricingMaterial } from '@/components/formula/ProductPricingSection';
+import ProductPricingSection, { PricingMaterial, type PcsIssue } from '@/components/formula/ProductPricingSection';
 import { LabStepper, LabStepShell, LAB_STEPS, type LabStepId, type LabRequirement } from '@/components/formula/LabWizard';
 import type { OperatingTotals, OperatingDetail, OperatingCostRow } from '@/components/formula/CostEntryTables';
 import { useToast } from '@/design/primitives/feedback/Toast';
@@ -72,7 +77,8 @@ import Stable from '@/design/primitives/StableSpan';
 
 import { sectionHref } from '@/lib/section-api';
 import { type SectionId } from '@/config/sections';
-import { loadFormulas, createFormula, updateFormula, type Formula } from '@/lib/formula-store';
+import {getCsrfToken} from '@/lib/client-csrf';
+import { loadFormulas, saveFormulas, type Formula } from '@/lib/formula-store';
 import { processImageUpload } from '@/lib/image-upload';
 import {
   saveLive, saveDraft, loadLiveAll, loadDrafts, groupByFormula, clearLive, groupKey,
@@ -84,7 +90,11 @@ import { categoriesForSection, loadCategories, useCategoriesVersion } from '@/li
 import { loadQualities, upsertQuality, deleteQuality, type QualityDef } from '@/lib/quality-store';
 import { useAllUnits } from '@/lib/units';
 
-import { hexToRgb, ingGrams, ingCostOf, WarnStat, round2, statusLabel, shade, previewLiveCost, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, round4r, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
+import { round2, round4 } from '@/lib/round';
+import { marginPct } from '@/domain/costing/margins';
+import { roundMoney } from '@/domain/costing/rounding';
+import { hexToRgb, previewLiveCost as liveCostOf, WarnStat, statusLabel, shade, resolveSnapshotStep, type RawMaterial, type Ingredient, type ProductionCosts, initialCosts, EMPTY_LAB_FORMULA, LabIngBox, LabPickBox, LabOrangePickBox } from './FormulaLabView.parts';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
    توسيع محلي للـ prop عند حدود العرض بدون لمس المكوّن المشترك. */
@@ -94,7 +104,7 @@ const MoneyIngEditRow = IngEditRow as unknown as React.ComponentType<MoneyEditRo
 // عدّاد ثابت لتوليد معرّفات فريدة للمكونات (بديل نقي عن Date.now)
 let ingredientSeq = 0;
 
-export default function FormulaLabView({ sectionId }: { sectionId?: SectionId }) {
+export default function FormulaLabView({ sectionId, navigation, active = true,openFormula }: { sectionId?: SectionId; navigation?: React.ReactNode; active?: boolean;openFormula?:Formula|null }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
   /* هوية المعمل البرتقالية موحّدة لكل خطوات القسم. */
   const secColor = MODULE_COLORS['formula-lab'].main;
@@ -117,13 +127,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           name: material.name?.ar || material.name?.en || '',
           scientificName: material.scientificName || material.inciName,
           price: parseFloat(material.currentPrice) || 0,
-          unit: material.unitSymbol || unitsState.symbols[0] || UNIT_KG,
+          unit: material.unitSymbol || '',
           available: Math.max(0, current - reserved),
           category: material.categoryName?.ar || 'بدون تصنيف',
         };
       })
       .filter((material) => material.name);
-  }, [fetchedRaw.data, fetchedRaw.loading, fetchedRaw.usingFallback, unitsState.symbols]);
+  }, [fetchedRaw.data, fetchedRaw.loading, fetchedRaw.usingFallback]);
   const [formulaName, setFormulaName] = useState('');
   const [formulaDescription, setFormulaDescription] = useState('');
   const [batchSize, setBatchSize] = useState(0);
@@ -173,7 +183,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const url = await processImageUpload(file, 5);
+    const url = await processImageUpload(file);
     if (url) setFormulaImage(url);
   }, []);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -187,6 +197,11 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const [productWeightUnit, setProductWeightUnit] = useState(UNIT_G);
   /** وحدة وزن القطعة مشتقة من state حتى تُستخدم في كل التحويلات (جم) بدل 'g' الثابتة */
   const effectiveProductWeightUnit = (productWeightUnit || UNIT_G) as string;
+  /* B — الوحدة المجهولة تُكتشف هنا ولا تُستبدل في البيانات المحفوظة أو المسودة.
+     الحساب والعرض يستخدمان الجرام (وحدة الأساس) مؤقتًا، مع تحذير صريح للمستخدم. */
+  const productWeightUnitKnown =
+    unitsState.symbols.includes(String(productWeightUnit || '').trim()) || isKnownUnit(productWeightUnit || '');
+  const pricingWeightUnit = productWeightUnitKnown ? effectiveProductWeightUnit : UNIT_G;
   const [productPcs, setProductPcs] = useState('');
   const [autoPieces, setAutoPieces] = useState(true);
   const [operatingTotals, setOperatingTotals] = useState<OperatingTotals | null>(null);
@@ -201,6 +216,17 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [searchFormula, setSearchFormula] = useState('');
   const [importedFormula, setImportedFormula] = useState<Formula | null>(null); const isImported = !!importedFormula; const toast = useToast();
+  const warnedUnknownUnit = useRef<string | null>(null);
+  useEffect(() => {
+    if (productWeightUnitKnown) return;
+    const raw = String(productWeightUnit || '').trim();
+    if (!raw || warnedUnknownUnit.current === raw) return;
+    warnedUnknownUnit.current = raw;
+    toast.warning(
+      'وحدة وزن غير معروفة',
+      `الوحدة «${raw}» غير مسجّلة في إعدادات الوحدات — عُرض الوزن بالجرام مؤقتًا. البيانات المحفوظة لم تتغير.`,
+    );
+  }, [productWeightUnitKnown, productWeightUnit, toast]);
 
   /* ══ الحفظ التلقائي + سجل المسودات ══════════════════════════════════
    *  كل خانة في صفحة التسعير كانت `useState` عادية، فلما المستخدم يطلع
@@ -211,11 +237,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
    */
   const hydrated = useRef(false);
   /** أرقام التسعير المحسوبة جوه كارت التسعير — بتتخزّن مع كل لقطة عشان السجل يوريها */
-  const [metrics, setMetrics] = useState({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0 });
-  const onMetrics = useCallback((m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number }) => {
+  /* `available=false` يعني: عدد القطع غير متاح (وحدة مجهولة) — الأرقام أدناه
+     ليست قيمًا مالية بل حاملات شكل، واللقطة تحفظ العلم نفسه لا الصفر. */
+  const [metrics, setMetrics] = useState({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0, available: true });
+  const onMetrics = useCallback((m: { costPiece: number; totalCost: number; netProfit: number; netPct: number; roe: number; available: boolean }) => {
     setMetrics((prev) =>
       prev.costPiece === m.costPiece && prev.totalCost === m.totalCost && prev.netProfit === m.netProfit &&
-      prev.netPct === m.netPct && prev.roe === m.roe
+      prev.netPct === m.netPct && prev.roe === m.roe && prev.available === m.available
         ? prev
         : m
     );
@@ -251,6 +279,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       netProfit: metrics.netProfit,
       netPct: metrics.netPct,
       roe: metrics.roe,
+      metricsAvailable: metrics.available,
     }),
     [
       formulaName, formulaDescription, formulaCategory, formulaStatus, formulaCode, formulaQuality, formulaImage, formulaEmoji,
@@ -288,12 +317,23 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     setPendingOpRows(rows);
     setCostsSkipped(!!s.costsSkipped);
     setCurrentStep(resolveSnapshotStep(s));
+    /* أرقام مخزنة قديمة: تُعرض فقط لو كانت كل سطور المسودة بوحدات معروفة —
+       أي سطر غير صالح يجعل التكلفة المخزنة غير معتمدة (available=false) */
+    const restoredInvalid = ((s.ingredients || []) as unknown as Ingredient[]).some((ing) => {
+      const res = resolveUnit(ing.materialUnit ?? '');
+      return !resolveMaterialLine({
+        quantity: ing.quantity,
+        price: ing.materialPrice,
+        factor: res.known ? res.factor : null,
+      }).valid;
+    });
     setMetrics({
       costPiece: Number(s.costPiece) || 0,
       totalCost: Number(s.totalCost) || 0,
       netProfit: Number(s.netProfit) || 0,
       netPct: Number(s.netPct) || 0,
       roe: Number(s.roe) || 0,
+      available: s.metricsAvailable !== false && !restoredInvalid,
     });
   }, [primaryUnitSymbol]);
 
@@ -361,26 +401,27 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
 
   /* (2) حفظ تلقائي بعد توقف الكتابة — آخر حالة لكل تركيبة */
   useEffect(() => {
-    if (!formulaName.trim()) return;
+    if (!active || !formulaName.trim()) return;
     const t = setTimeout(() => saveLive(snapshotOf()), 1200);
     return () => clearTimeout(t);
-  }, [formulaName, snapshotOf]);
+  }, [active, formulaName, snapshotOf]);
 
   /* (3) snapshot into that formula's log every 45 seconds */
   useEffect(() => {
+    if (!active) return;
     const t = setInterval(() => saveDraft(snapshotOf()), 45000);
     return () => clearInterval(t);
-  }, [snapshotOf]);
+  }, [active, snapshotOf]);
 
   /* (3b) ??? ?? ???? ??? ???? ??????? ? ??? ???? ?? ????? ?????
    *  ?? ??? ?? ????? ??? 45 ?????. */
   const prevName = useRef('');
   useEffect(() => {
     const name = (formulaName || '').trim();
-    if (!name || name === prevName.current) return;
+    if (!active || !name || name === prevName.current) return;
     prevName.current = name;
     saveDraft(snapshotOf());
-  }, [formulaName, snapshotOf]);
+  }, [active, formulaName, snapshotOf]);
 
   // بنود تكلفة التصنيع انتقلت إلى جدول التكاليف التشغيلية الموحد
   // حتى لا تُعاد كتابة حالتها ولا يُعاد عرض القسم كله مع كل حرف.
@@ -389,30 +430,38 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const totalPercentage = ingredients.reduce((sum, ing) => sum + ing.percentage, 0);
   const percentageValidation = validatePercentageSum(ingredients.map((i) => i.percentage));
 
-  // حساب تكلفة المواد الخام
-  const rawMaterialsCost = ingredients.reduce((sum, ing) => sum + ing.cost, 0);
+  /* ── سطور الخامات: الكمية + الوحدة + السعر الحالي هي المصدر ──
+     التكلفة تُشتق من الوحدة الحالية (`resolveUnit`) لا من `ing.cost` المخزّنة،
+     وسطر بوحدة مجهولة/تالفة يصبح **غير صالح** ولا يحمل أرقامًا. */
+  const ingredientLines = ingredients.map((ing) => {
+    const unitRes = resolveUnit(ing.materialUnit);
+    const line = resolveMaterialLine({
+      quantity: ing.quantity,
+      price: ing.materialPrice,
+      factor: unitRes.known ? unitRes.factor : null,
+    });
+    return { id: ing.id, name: ing.materialName || 'مادة', unit: ing.materialUnit, unitRes, line };
+  });
+  const invalidIngredientLines = ingredientLines.filter((l) => !l.line.valid);
+  const materialsValid = invalidIngredientLines.length === 0;
+  /** سبب تعطّل تكلفة الخامات — يُعرض في شاشة التسعير باسم الخامة ووحدتها */
+  const materialsIssue = materialsValid
+    ? null
+    : invalidIngredientLines.map((l) => `${l.name} (${l.unit || 'بدون وحدة'})`);
 
-  // حساب تكلفة الفاقد
-  const wastageCost = rawMaterialsCost * (costs.wastagePercent / 100);
+  // تكلفة المواد الخام (تُحسب فقط عندما تكون كل السطور صالحة)
+  const rawMaterialsCost = materialsValid
+    ? ingredients.reduce((sum, ing, i) => sum + (ingredientLines[i].line.cost ?? 0), 0)
+    : 0;
 
   // عدد القطع/العبوات المنتجة من الطلبية
   const N = Math.max(0, packages) || 0;
 
-  // إجمالي تكلفة الطلبية (الخامات + الفاقد + بنود التشغيل)
-  const totalProductionCost = calculateTotalProductionCost({
-    rawMaterials: rawMaterialsCost + wastageCost,
-    packaging: 0,
-    labor: costs.labor,
-    electricity: costs.electricity,
-    water: costs.water,
-    transport: costs.transport,
-    overhead: costs.overhead,
-    other: costs.other,
-  });
-
   // تكلفة المنتج الواحد = إجمالي الطلبية ÷ عدد القطع
   // حسابات الطلبية والنتائج النهائية (منقولة من التركيبة)
-  const batchKg = ingredients.reduce((s, ing) => s + ((ing.quantity || 0) * toBaseFactor(ing.materialUnit || UNIT_KG)), 0);
+  const batchKg = materialsValid
+    ? ingredients.reduce((s, ing, i) => s + (ingredientLines[i].line.kg ?? 0), 0)
+    : 0;
   const costPerKg = batchKg > 0 ? rawMaterialsCost / batchKg : 0;
   const productKg = (parseFloat(productWeight) || 0) / 1000;
   const materialCostUnit = round2(costPerKg * productKg);
@@ -469,79 +518,133 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }, []);
   const orderProductKg = round2(productKg * pcsOrder);
-  const orderRows = ingredients.map((ing) => {
-    const qKg = (ing.quantity || 0) * toBaseFactor(ing.materialUnit || UNIT_KG);
-    const price = qKg > 0 ? ing.cost / qKg : ing.materialPrice;
-    const kg = batchKg > 0 ? round2((qKg / batchKg) * orderProductKg) : 0;
-    const cost = round2(kg * price);
-    const pct = batchKg > 0 ? (qKg / batchKg) * 100 : (ing.percentage || 0);
-    return { id: ing.id, name: ing.materialName, price: round2(price), pct, kg, cost };
-  });
-  const orderRowsTotalKg = round2(orderRows.reduce((s, r) => s + r.kg, 0));
-  const orderRowsTotalCost = round2(orderRows.reduce((s, r) => s + r.cost, 0));
   const orderCost = round2(productUnitCost * pcsOrder);
   const salesValue = round2(sellPriceNum * pcsOrder);
   const profitOrder = round2(salesValue - orderCost);
   const profitUnit = round2(profitOrder / pcsOrder);
-  const marginPct = salesValue > 0 ? round2((profitOrder / salesValue) * 100) : 0;
-  const costReturnPct = orderCost > 0 ? round2((profitOrder / orderCost) * 100) : 0;
+  /* هامش على المبيعات من المصدر المركزي (نفس معادلة round2 التاريخية) */
+  const marginPctValue = roundMoney(marginPct(profitOrder, salesValue));
   /* سعر البيع وهدف الربح مرتبطين: الهامش بيتحسب من السعر داخل
    *  ProductPricingSection من المحرك الواحد (T.netPct)، وأي رقم يُكتب
    *  في خانة الهامش بيتحوّل هناك لسعر بيع. فمفيش state مكرر هنا. */
-  const breakEven = round2(productUnitCost);
-  const breakEven20 = round2(productUnitCost * 1.2);
-  const breakEven30 = round2(productUnitCost * 1.3);
-
   // ===== قسم تسعير المنتج: مواد مرتبطة بالطلبية + حفظ/مسح =====
   // عدد القطع بيشتغل في وضعين: تلقائي من حجم الطلبية ÷ وزن القطعة،
   // أو يدوي — والزر جنب الخانة بيبدّل بينهم. سعر البيع مابيتحسبش لوحده.
 
-  // الوزن بالجرام للتحويل بين الوحدات (الأساس في البرنامج هو الكيلوجرام)
-  const productWeightGrams = Math.max(0, (parseFloat(productWeight) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-  // وزن الطلبية بالجرام — منه بيحسب العدد تلقائياً، وبيتوزّع على الخامات حسب نسبها
-  const orderWeightGrams = Math.max(0, (Number(batchSize) || 0) * (toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1) * 1000);
+  /* ── مسار عدد القطع (وحدة autoPiecesCount): **بلا أي معامل مخمَّن** ──
+     resolveUnit ترجع known=false لأي وحدة مجهولة أو معاملها غير منتهٍ/≤0.
+     عندها لا يُحسب العدد تلقائيًا (null)، ويُطلب إدخال يدوي صريح.
+     الحالات الصحيحة تُنتج نفس الأرقام السابقة حرفيًا. */
+  const productWeightUnitRes = resolveUnit(effectiveProductWeightUnit);
+  const batchUnitRes = resolveUnit(effectiveBatchUnit);
+  const pcsUnitsValid = productWeightUnitRes.known && batchUnitRes.known;
 
-  // عدد القطع تلقائياً = وزن الطلبية ÷ وزن القطعة
-  const autoPiecesCount = productWeightGrams > 0 ? Math.max(1, Math.round(orderWeightGrams / productWeightGrams)) : 1;
+  const productWeightGrams = pcsUnitsValid
+    ? Math.max(0, (parseFloat(productWeight) || 0) * (productWeightUnitRes.factor as number) * 1000)
+    : 0;
+  const orderWeightGrams = pcsUnitsValid
+    ? Math.max(0, (Number(batchSize) || 0) * (batchUnitRes.factor as number) * 1000)
+    : 0;
+
+  // عدد القطع تلقائياً = وزن الطلبية ÷ وزن القطعة — null يعني «غير متاح»
+  const autoPiecesCount =
+    pcsUnitsValid && productWeightGrams > 0 && orderWeightGrams > 0
+      ? Math.max(1, Math.round(orderWeightGrams / productWeightGrams))
+      : null;
+
+  /* الإدخال اليدوي لا يُعتمد إلا بعد التحقق: رقم منتهٍ وأكبر من صفر.
+     الفارغ/الصفر/السالب/غير الرقمي ⇒ **لا 1 صامتة** ولا نتائج مبنية عليه. */
+  const manualPcsNumber = parseFloat(productPcs);
+  const manualPcsValid = Number.isFinite(manualPcsNumber) && manualPcsNumber > 0;
+  const autoPcsReady = pcsUnitsValid && autoPiecesCount !== null;
+  const pcsAvailable = autoPieces ? autoPcsReady : manualPcsValid;
+
+  /** سبب عدم توفّر عدد القطع — يحدد الرسالة وحدها، والتقنيع يتبع `pcsAvailable` */
+  const pcsIssue: PcsIssue = pcsAvailable ? null : !pcsUnitsValid ? 'units' : autoPieces ? 'auto' : 'value';
+
+  const warnedPcsUnits = useRef<string | null>(null);
+  useEffect(() => {
+    if (pcsIssue !== 'units') return;
+    const offenders = [
+      !productWeightUnitRes.known ? `وزن المنتج «${effectiveProductWeightUnit}»` : '',
+      !batchUnitRes.known ? `الطلبية «${effectiveBatchUnit}»` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const key = offenders;
+    if (!key || warnedPcsUnits.current === key) return;
+    warnedPcsUnits.current = key;
+    toast.warning(
+      'عدد القطع غير متاح — إدخال يدوي مطلوب',
+      `وحدة ${offenders} غير معروفة أو معاملها غير صالح. اكتب عدد القطع يدويًا، ولن تُحسب النتائج المالية قبل ذلك.`,
+    );
+  }, [pcsIssue, productWeightUnitRes, batchUnitRes, effectiveProductWeightUnit, effectiveBatchUnit, toast]);
+
+  /* وزن الطلبية لأغراض نسبة الخامات — بوحدة طلبية معروفة فقط:
+     وحدة مجهولة/تالفة ⇒ 0، فتبقى النسبة المخزنة بدل رقم مخترع بمعامل 1. */
+  const orderWeightGramsForMaterialPct = (() => {
+    const res = resolveUnit(effectiveBatchUnit ?? '');
+    if (!res.known) return 0;
+    return Math.max(0, (Number(batchSize) || 0) * (res.factor as number) * 1000);
+  })();
 
   // تغيير وزن القطعة: لو العدد تلقائي بيتحسب تاني على طول
   const handleProductWeightChange = useCallback(
     (v: string) => {
       setProductWeight(v);
-      if (!autoPieces) return;
-      const g = Math.max(0, (parseFloat(v) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-      setProductPcs(String(g > 0 ? Math.max(1, Math.round(orderWeightGrams / g)) : 1));
+      if (!autoPieces || !pcsUnitsValid) return;
+      const g = Math.max(0, (parseFloat(v) || 0) * (productWeightUnitRes.factor as number) * 1000);
+      if (!(g > 0) || !(orderWeightGrams > 0)) return;
+      setProductPcs(String(Math.max(1, Math.round(orderWeightGrams / g))));
     },
-    [autoPieces, orderWeightGrams, productWeightUnit],
+    [autoPieces, pcsUnitsValid, orderWeightGrams, productWeightUnitRes],
   );
+
+  /* معامل الوحدة الحالي، أو `null` لو كانت مجهولة/تالفة — بلا أي افتراضي */
+  const unitFactorOf = useCallback((unit: string): number | null => {
+    const res = resolveUnit(unit);
+    return res.known ? res.factor : null;
+  }, []);
 
   // تغيير حجم الطلبية وإعادة حساب الكميات
   const applyBatchSize = useCallback((newSize: number) => {
     if (!(newSize > 0)) { setBatchSize(0); return; }
-    setIngredients((prev) =>
-      prev.map((ing) => {
-        const quantity = calculateQuantityFromPercentage(newSize, ing.percentage);
-        const cost = calculateMaterialCost(quantity, ing.materialPrice);
-        return { ...ing, quantity, cost };
-      })
-    );
+    setIngredients((prev) => {
+      const invalid = prev.some((ing) => (ing.percentage || 0) < 0 || (ing.materialPrice || 0) < 0);
+      if (invalid) {
+        toast.error('قيم غير صالحة', 'النسبة أو سعر المادة لا يقبل قيمة سالبة — صحّحها أولًا.');
+        return prev;
+      }
+      return prev.map((ing) => {
+        /* الكمية ووحدتها يتزامنان: نكتب الكمية بوحدة المادة لا بالكيلوجرام */
+        const factor = unitFactorOf(ing.materialUnit);
+        if (factor === null) return ing; // سطر بوحدة غير صالحة: لا كتابة ولا تصفير
+        const kg = calculateQuantityFromPercentage(newSize, ing.percentage);
+        const line = resolveMaterialLine({ quantity: kg / factor, price: ing.materialPrice, factor });
+        if (!line.valid) return ing;
+        return { ...ing, quantity: kg / factor, cost: round2(line.cost ?? 0) };
+      });
+    });
     setBatchSize(newSize);
-  }, []);
+  }, [toast, unitFactorOf]);
 
   // كتابة عدد القطع يدوياً: تتحول للوضع اليدوي وتحدّث حجم الطلبية
   const handlePcsChange = useCallback(
     (v: string) => {
+      /* ① النص يُحفظ كما كتبه المستخدم — لا يُفقد ولا يُستبدل */
       setProductPcs(v);
-      const pcs = Math.max(1, parseFloat(v) || 1);
-      const g = Math.max(0, (parseFloat(productWeight) || 0) * (toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000);
-      if (g > 0) {
-        const totalGrams = g * pcs;
-        const f = toBaseFactor(effectiveBatchUnit || UNIT_KG) || 1;
-        applyBatchSize(Math.round((totalGrams / 1000 / f) * 1000) / 1000);
-      }
       if (autoPieces) setAutoPieces(false);
+      /* ② لا اعتماد على قيمة غير صالحة: لا 1 صامتة ولا حجم طلبية مُعاد حسابه */
+      const pcs = parseFloat(v);
+      if (!(Number.isFinite(pcs) && pcs > 0)) return;
+      if (!pcsUnitsValid) return;
+      const g = Math.max(0, (parseFloat(productWeight) || 0) * (productWeightUnitRes.factor as number) * 1000);
+      if (!(g > 0)) return;
+      const totalGrams = g * pcs;
+      const f = batchUnitRes.factor as number;
+      applyBatchSize(Math.round((totalGrams / 1000 / f) * 1000) / 1000);
     },
-    [autoPieces, applyBatchSize, batchUnit, productWeight, productWeightUnit],
+    [autoPieces, pcsUnitsValid, applyBatchSize, batchUnitRes, productWeight, productWeightUnitRes],
   );
 
   // تغيير حجم الطلبية أو وحدة القياس: لو العدد تلقائي بيتحسب من جديد على طول
@@ -550,23 +653,24 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // لو العدد فاضي أو صفر والوضع تلقائي — نعيده على طول، حتى لو syncedAutoCount
   // ما اتغيرش (ده اللي كان بيخلي الحقل يبقى 0)
   const pcsValueNow = parseFloat(productPcs) || 0;
-  if (autoPieces && (syncedAutoCount !== autoPiecesCount || (pcsValueNow <= 0 && productPcs !== String(autoPiecesCount)))) {
+  if (autoPieces && autoPiecesCount !== null && (syncedAutoCount !== autoPiecesCount || (pcsValueNow <= 0 && productPcs !== String(autoPiecesCount)))) {
     setSyncedAutoCount(autoPiecesCount);
     setProductPcs(String(autoPiecesCount));
   }
 
-  const pricingMaterials: PricingMaterial[] = ingredients.map((ing) => {
-    const qKg = (ing.quantity || 0) * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-    const price = qKg > 0 ? (ing.cost || 0) / qKg : ing.materialPrice || 0;
-    const grams = qKg * 1000;
-    const pct = orderWeightGrams > 0 ? (grams / orderWeightGrams) * 100 : ing.percentage || 0;
+  const pricingMaterials: PricingMaterial[] = ingredientLines.map(({ id, name, line }, i) => {
+    const grams = line.grams ?? 0;
+    const pct = materialsValid && orderWeightGramsForMaterialPct > 0
+      ? (grams / orderWeightGramsForMaterialPct) * 100
+      : ingredients[i].percentage || 0;
     return {
-      id: ing.id,
-      name: ing.materialName || 'مادة',
+      id,
+      name,
       grams: round2(grams),
       pct,
-      pricePerKg: round2(price),
-      cost: round2(ing.cost || qKg * price),
+      pricePerKg: round2(line.pricePerKg ?? 0),
+      cost: round2(line.cost ?? 0),
+      valid: line.valid,
     };
   });
   // تأكيد إضافة الخامات المحددة من القالب المشترك بكمياتها ووحداتها دفعة واحدة
@@ -579,18 +683,21 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (!material) continue;
       const unit = s.unit || material.unit;
       const qty = parseFloat(s.qty) || 0;
-      const factor = toBaseFactor(unit) || 1;
-      const kg = qty * factor;
-      const percentage = batchSize > 0 ? (kg / batchSize) * 100 : 0;
+      const factor = unitFactorOf(unit);
+      const line = resolveMaterialLine({ quantity: qty, price: material.price, factor });
+      const percentage = line.valid && batchSize > 0 ? ((line.kg ?? 0) / batchSize) * 100 : 0;
+      if (!line.valid) {
+        toast.warning('وحدة غير معروفة', `الوحدة «${unit || 'بدون وحدة'}» غير مسجّلة — السطر «${material.name}» لن يُحسب في التكلفة حتى تصحّحها.`);
+      }
       fresh.push({
         id: `ing-${++ingredientSeq}`,
         materialId: material.id,
         materialName: material.name,
         materialUnit: unit,
         materialPrice: material.price,
-        percentage: round4r(percentage),
-        quantity: round4r(qty),
-        cost: round2(kg * material.price),
+        percentage: round4(percentage),
+        quantity: round4(qty),
+        cost: line.valid ? round2(line.cost ?? 0) : 0,
         available: material.available,
         notes: '',
       });
@@ -613,13 +720,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
     setOperatingRows([]);
     setPendingOpRows([]);
     setCostsSkipped(false);
-    setMetrics({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0 });
+    setMetrics({ costPiece: 0, totalCost: 0, netProfit: 0, netPct: 0, roe: 0, available: true });
   }, []);
 
   // تطبيق تركيبة جاهزة (من قسم التركيبات) — تعبئة كل النسب والبيانات تلقائياً
   const applyFormula = useCallback(
     (f: Formula) => {
-      const size = parseFloat(f.baseBatchSize) || 100;
+      const size = 0;
       setFormulaName(f.name || '');
       setFormulaDescription(f.description || '');
       setBatchSize(size);
@@ -644,14 +751,15 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             const price = ing.price && ing.price > 0 ? ing.price : material?.price || 0;
             return {
               id: `ing-${++ingredientSeq}`,
-              materialId: ing.materialId || `src-${idx}`,
+              materialId: material?.id || ing.materialId || `src-${idx}`,
               materialName: ing.materialName,
-              materialUnit: ing.materialUnit || primaryUnitSymbol || UNIT_KG,
+              /* لا وحدة افتراضية لسطر بلا وحدة: السطر يُعلَّم غير صالح بدل حساب رقم مخترع */
+              materialUnit: ing.materialUnit || '',
               materialPrice: price,
               percentage: ing.percentage || 0,
-              quantity: ing.quantity || 0,
-              cost: ing.cost || 0,
-              available: material ? material.available : Math.max(ing.quantity || 0, 10000),
+              quantity: 0,
+              cost: 0,
+              available: material ? material.available : 0,
               notes: ing.notes || '',
             };
           })
@@ -669,9 +777,9 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           other: Number(saved.other) || 0,
           wastagePercent: Number(saved.wastagePercent ?? f.wastagePercent ?? initialCosts.wastagePercent) || 0,
         });
-        setProductWeight(saved.productWeight ?? f.productWeight?.replace(/\D/g, '') ?? '');
+        setProductWeight(saved.productWeight ?? f.productWeight ?? '');
         setProductWeightUnit(saved.productWeightUnit || UNIT_G);
-        setProductPcs(saved.productPcs ?? '');
+        setProductPcs('');
         setAutoPieces(saved.autoPieces ?? true);
         setSellPrice(saved.sellPrice ?? '');
         setTargetProfitAmount(Number(saved.targetProfitAmount) || 0);
@@ -687,7 +795,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           overhead: Number(f.overhead) || 0,
           wastagePercent: Number(f.wastagePercent ?? initialCosts.wastagePercent) || 0,
         });
-        let weight = f.productWeight ? f.productWeight.replace(/\D/g, '') : '';
+        let weight = f.productWeight || '';
         if (!weight && f.products?.[0]) {
           const weightMatch = f.products[0].match(/(\d+)\s*مل/);
           if (weightMatch) weight = weightMatch[1];
@@ -698,9 +806,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       const savedRows = saved?.operatingRows || [];
       const savedHasCosts = savedRows.some((row) => Number(row.value) > 0);
       setCostsSkipped(saved ? (saved.costsSkipped ?? !savedHasCosts) : false);
-      const importedHasIngredients = (f.ingredients || []).some((ing) => ing.materialName);
-      const importedHasPricing = !!saved && (Number(saved.productWeight) > 0 || !!saved.sellPrice);
-      const nextStep: LabStepId = importedHasPricing ? 4 : importedHasIngredients ? 2 : 1;
+      const nextStep: LabStepId = 1;
       setCurrentStep(nextStep);
       setShowFormulaPicker(false);
       setSearchFormula('');
@@ -737,7 +843,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       if (ing.id !== ingId) return ing;
       const unit = m ? m.unit : ing.materialUnit;
       const price = m ? m.price : ing.materialPrice;
-      const kg = (ing.quantity || 0) * (toBaseFactor(unit) || 1);
+      const line = resolveMaterialLine({ quantity: ing.quantity, price, factor: unitFactorOf(unit) });
       return {
         ...ing,
         materialId: m ? m.id : ing.materialId,
@@ -745,56 +851,66 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         materialUnit: unit,
         materialPrice: price,
         available: m ? m.available : ing.available,
-        cost: round2(kg * price),
+        cost: line.valid ? round2(line.cost ?? 0) : ing.cost,
       };
     }));
-  }, [rawMaterials]);
+  }, [rawMaterials, unitFactorOf]);
 
   // تعديل الوزن (بوحدة المادة) → إعادة حساب النسبة والتكلفة
   const setLabWeight = useCallback((id: string, value: string) => {
     const qty = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const kg = qty * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-      const percentage = batchSize > 0 ? (kg / batchSize) * 100 : 0;
-      return { ...ing, quantity: round4r(qty), percentage: round4r(percentage), cost: round2(kg * ing.materialPrice) };
+      const factor = unitFactorOf(ing.materialUnit);
+      const line = resolveMaterialLine({ quantity: qty, price: ing.materialPrice, factor });
+      /* وحدة غير صالحة: نحفظ الكمية كما كتبها المستخدم فقط ولا نخترع نسبة أو تكلفة */
+      if (!line.valid) return { ...ing, quantity: round4(qty) };
+      const percentage = batchSize > 0 ? ((line.kg ?? 0) / batchSize) * 100 : 0;
+      return { ...ing, quantity: round4(qty), percentage: round4(percentage), cost: round2(line.cost ?? 0) };
     }));
-  }, [batchSize]);
+  }, [batchSize, unitFactorOf]);
 
   // تعديل النسبة % → إعادة حساب الوزن والتكلفة
   const setLabPct = useCallback((id: string, value: string) => {
     const p = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
+      const factor = unitFactorOf(ing.materialUnit);
+      /* وحدة غير صالحة: تُحفظ النسبة وحدها، ولا تُشتق كمية ولا تكلفة */
+      if (factor === null) return { ...ing, percentage: round4(p) };
       const kg = (batchSize * p) / 100;
-      const factor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
-      const quantity = factor > 0 ? kg / factor : kg;
-      return { ...ing, percentage: round4r(p), quantity: round4r(quantity), cost: round2(kg * ing.materialPrice) };
+      const line = resolveMaterialLine({ quantity: kg / factor, price: ing.materialPrice, factor });
+      if (!line.valid) return { ...ing, percentage: round4(p) };
+      return { ...ing, percentage: round4(p), quantity: round4(kg / factor), cost: round2(line.cost ?? 0) };
     }));
-  }, [batchSize]);
+  }, [batchSize, unitFactorOf]);
 
   // تعديل السعر → إعادة حساب التكلفة
   const setLabPrice = useCallback((id: string, value: string) => {
     const price = value === '' ? 0 : parseFloat(value) || 0;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const kg = (ing.quantity || 0) * (toBaseFactor(ing.materialUnit || UNIT_KG) || 1);
-      return { ...ing, materialPrice: price, cost: round2(kg * price) };
+      const line = resolveMaterialLine({ quantity: ing.quantity, price, factor: unitFactorOf(ing.materialUnit) });
+      if (!line.valid) return { ...ing, materialPrice: price };
+      return { ...ing, materialPrice: price, cost: round2(line.cost ?? 0) };
     }));
-  }, []);
+  }, [unitFactorOf]);
 
   // تغيير وحدة المادة مع الحفاظ على نفس الوزن الفعلي
   const setLabUnit = useCallback((id: string, unit: string) => {
     if (!unit) return;
     setIngredients((prev) => prev.map((ing) => {
       if (ing.id !== id) return ing;
-      const oldFactor = toBaseFactor(ing.materialUnit || UNIT_KG) || 1;
-      const newFactor = toBaseFactor(unit) || 1;
-      const quantity = oldFactor > 0 ? round4r(((ing.quantity || 0) * oldFactor) / newFactor) : ing.quantity;
-      const kg = (quantity || 0) * newFactor;
-      return { ...ing, materialUnit: unit, quantity, cost: round2(kg * ing.materialPrice) };
+      const oldFactor = unitFactorOf(ing.materialUnit);
+      const newFactor = unitFactorOf(unit);
+      /* أي طرف غير صالح: تُغيَّر الوحدة فقط، ولا تُخترع كمية ولا تكلفة */
+      if (oldFactor === null || newFactor === null) return { ...ing, materialUnit: unit };
+      const quantity = ((ing.quantity || 0) * oldFactor) / newFactor;
+      const line = resolveMaterialLine({ quantity, price: ing.materialPrice, factor: newFactor });
+      if (!line.valid) return { ...ing, materialUnit: unit };
+      return { ...ing, materialUnit: unit, quantity: round4(quantity), cost: round2(line.cost ?? 0) };
     }));
-  }, []);
+  }, [unitFactorOf]);
 
   // تكرار الصف
   const copyLabIngredient = useCallback((id: string) => {
@@ -806,11 +922,15 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   // حقل «حجم الطلبية» في تسعير المنتج — نص بيتحول لرقم، والوحدة بتتمشي مع الوزن
   const handleBatchSizeInput = useCallback((v: string) => {
     applyBatchSize(parseFloat(v) || 0);
-    if (!batchUnit) { /* الاشتقاق عند الحاجة */ }
-  }, [applyBatchSize, batchUnit, primaryUnitSymbol]);
+  }, [applyBatchSize]);
 
   // حفظ/تحديث التركيبة مع بيانات التسعير كاملة
-  const handleSaveNewFormula = () => {
+  const openedFormulaRef=useRef<Formula|null>(null);
+  useEffect(()=>{if(!openFormula || openedFormulaRef.current===openFormula)return;const timer=window.setTimeout(()=>{openedFormulaRef.current=openFormula;applyFormula(openFormula);},0);return()=>window.clearTimeout(timer);},[openFormula,applyFormula]);
+
+  const saveFormulaBusy=useRef(false);
+  const handleSaveNewFormula = async () => {
+    if(saveFormulaBusy.current)return;
     const missing: string[] = [];
     if (!formulaName.trim()) missing.push('اسم التركيبة');
     if (!formulaDescription.trim()) missing.push('الوصف');
@@ -841,7 +961,8 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       quality: formulaQuality,
       qualityColor,
       ingredientsCount: ingredients.length,
-      estimatedCost: String(round2(rawMaterialsCost)),
+      /* لا تُخزَّن تكلفة تقديرية ما دام سطر خامة غير صالح */
+      estimatedCost: materialsValid ? String(round2(rawMaterialsCost)) : '',
       expectedPrice: sellPrice || undefined,
       productWeight: productWeight || undefined,
       orderQuantity: productPcs || undefined,
@@ -893,11 +1014,20 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           notes: ing.notes,
         })),
     };
-    const saved = importedFormula
-      ? updateFormula(importedFormula.id, payload) ?? createFormula(payload)
-      : createFormula(payload);
-    setImportedFormula(saved);
-    toast.success('تم الحفظ في قسم التركيبات', `التركيبة "${saved.name}" أصبحت جاهزة ومحفوظة (${saved.code})`);
+    saveFormulaBusy.current=true;
+    try {
+      const csrf=await getCsrfToken();
+      if(!csrf)throw new Error('سجّل الدخول لحفظ التركيبة في قاعدة البيانات');
+      const response=await fetch('/api/formula-pricing',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify({...payload,id:importedFormula?.id})});
+      const json=await response.json();
+      if(!response.ok||!json.success)throw new Error(json.error || 'تعذر الحفظ');
+      const saved=json.data as Formula;
+      saveFormulas([saved,...loadFormulas().filter(f=>f.id!==saved.id&&f.id!==importedFormula?.id)]);
+      setImportedFormula(saved);
+      window.dispatchEvent(new Event('bravo:formulas-changed'));
+      toast.success('تم حفظ التركيبة بالتشغيل في قاعدة البيانات',`تم حفظ النسب والخامات والتشغيل والتسعير (${saved.code})`);
+    }catch(error) {toast.error('لم يتم حفظ التركيبة',error instanceof Error?error.message:'تعذر الاتصال');}
+    finally {saveFormulaBusy.current=false;}
   };
 
   const goToStep = (id: LabStepId) => {
@@ -963,38 +1093,6 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
   const stockStatus = checkStockAvailability();
   const stockShortages = stockStatus.filter((s) => !s.isAvailable);
   const hasStockIssues = stockShortages.length > 0;
-
-  const copyFormulaSummary = async () => {
-    const lines = [
-      `التركيبة: ${formulaName.trim() || '—'}`,
-      `الكود: ${formulaCode.trim() || '—'}`,
-      `حجم الطلبية: ${formatNumber(batchSize)} ${batchUnit || primaryUnitSymbol || UNIT_KG}`,
-      `وزن القطعة: ${productWeight || '—'} ${productWeightUnit}`,
-      `عدد القطع: ${productPcs || '—'}`,
-      `تكلفة القطعة: ${formatCurrency(productUnitCost)}`,
-      `سعر البيع: ${sellPrice ? formatCurrency(sellPriceNum) : '—'}`,
-      `إجمالي المبيعات: ${formatCurrency(salesValue)}`,
-      `صافي الربح: ${formatCurrency(profitOrder)} (${formatNumber(marginPct, 2)}%)`,
-    ];
-    const text = lines.join('\n');
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        area.remove();
-      }
-      toast.success('تم نسخ التركيبة', 'ملخص التركيبة والتسعير في الحافظة');
-    } catch {
-      toast.warning('تعذر النسخ', 'المتصفح منع الوصول إلى الحافظة');
-    }
-  };
 
   const cancelImportedFormula = useCallback(() => {
     if (importedFormula) clearLive(groupKey(formulaName, formulaCode));
@@ -1069,25 +1167,20 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
       ['--sl-22' as string]: shade(ingredientsLight, 84),
       ['--sl-26' as string]: shade(ingredientsLight, 81),
     }}>
-      {/* الهيدر */}
-      <div className="page-header">
-        <div className="flex items-center gap-4">
-          <div className="si-formula-lab-1 w-14 h-14 shrink-0 dsr-control flex items-center justify-center shadow-lg" >
-            <FlaskConical className="text-[color:var(--sys-surface)]" size={28} />
-          </div>
-          <div>
-            <h1 className="page-title">{t('formula_lab.title')}</h1>
-            <p className="page-subtitle text-sm mt-1">
-              إنشاء وحساب تكلفة وتسعير الطلبيات
-            </p>
-          </div>
-        </div>
-        <div className="page-header-actions">
-          <HeaderActionButton label="نسخ التركيبة" icon={<Copy size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={0} onClick={() => { void copyFormulaSummary(); }} />
-          <HeaderActionButton label="تصدير PDF" icon={<Download size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={1} onClick={handleExportPricingPdf} />
-          <HeaderActionButton label="حفظ التركيبة" icon={<Save size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={2} onClick={handleSaveNewFormula} />
-        </div>
-      </div>
+      <PageHeader
+        title={t('formula_lab.title')}
+        subtitle="إنشاء وحساب تكلفة وتسعير الطلبيات"
+        icon={<FlaskConical />}
+        color={FORMULA_LAB_COLORS.amber600}
+        colorLight={FORMULA_LAB_COLORS.amber400}
+        actions={<>
+          <FormulaRevisionHistory id={importedFormula?.id} pricing/>
+          <HeaderActionButton label="تصدير PDF" icon={<Download size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={0} onClick={handleExportPricingPdf} />
+          <HeaderActionButton label="حفظ التركيبة بالتشغيل" icon={<Save size={18} />} color={FORMULA_LAB_COLORS.amber600} colorLight={FORMULA_LAB_COLORS.amber400} gradient index={1} onClick={handleSaveNewFormula} />
+        </>}
+      />
+
+      {navigation}
 
       <LabStepper
         steps={LAB_STEPS}
@@ -1192,7 +1285,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                   <div className="si-formula-lab-7">
                     <p className="si-formula-lab-8">استيراد تركيبة جاهزة</p>
                     <p className="si-formula-lab-9">
-                      اختر تركيبة من قسم التركيبات لتعبئة اسم المنتج ونسب المواد وحجم الطلبية تلقائياً
+                      اختر تركيبة من قسم التركيبات لتعبئة اسم المنتج ونسب المواد فقط؛ حدّد حجم الطلبية بنفسك
                     </p>
                     <div className="si-formula-lab-10">
                       <Button
@@ -1288,6 +1381,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                                   plain
                                   type="text"
                                   className="flv-field-wide"
+                                  ariaLabel="اسم التركيبة"
                                   placeholder="اسم التركيبة"
                                   value={formulaName}
                                   onChange={setFormulaName}
@@ -1302,6 +1396,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                                   plain
                                   type="text"
                                   className="flv-field-wide"
+                                  ariaLabel="وصف التركيبة"
                                   placeholder="وصف مختصر للتركيبة"
                                   value={formulaDescription}
                                   onChange={setFormulaDescription}
@@ -1318,6 +1413,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                                   type="text"
                                   inputMode="decimal"
                                   dir="ltr"
+                                  ariaLabel="حجم الطلبية"
                                   className="flv-qty-field"
                                   placeholder="0"
                                   value={batchSize ? String(batchSize) : ''}
@@ -1337,6 +1433,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                               <label className="si-formula-lab-25 input-label block mb-2 text-center" >القسم</label>
                               <div className="si-formula-lab-30 lab-box" >
                                 <Select
+                                  ariaLabel="قسم التركيبة"
                                   options={categoryOptions.map((c) => ({ value: c, label: c }))}
                                   value={formulaCategory}
                                   valueLabel={formulaCategory || 'اختر القسم'}
@@ -1354,6 +1451,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                                   plain
                                   type="text"
                                   className="flv-field-sm"
+                                  ariaLabel="كود التركيبة"
                                   placeholder="FRM-000"
                                   value={formulaCode}
                                   onChange={setFormulaCode}
@@ -1371,6 +1469,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                                     { value: 'draft', label: 'مسودة' },
                                     { value: 'archived', label: 'مؤرشفة' },
                                   ]}
+                                  ariaLabel="حالة التركيبة"
                                   valueLabel={formulaStatus ? statusLabel(formulaStatus) : 'اختر الحالة'}
                                   value={formulaStatus}
                                   popupClassName="lab-amber-popup"
@@ -1470,23 +1569,23 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                 </div>
               )}
               {ingredients.length === 0 ? (
-                <div className="empty-state py-12">
-                  <div className="empty-state-icon">
-                    <FlaskConical />
-                  </div>
-                  <p className="empty-state-title">لا توجد مكونات</p>
-                  <p className="empty-state-description">
-                    ابدأ بإضافة المواد الخام للتركيبة
-                  </p>
-                  <Button
-                    bare
-                    onClick={() => setShowMaterialSelector(true)}
-                    className="form-card-action"
-                  >
-                    <Plus size={18} />
-                    إضافة مكون
-                  </Button>
-                </div>
+                <EmptyState
+                  className="py-12"
+                  icon={<FlaskConical />}
+                  title="لا توجد مكونات"
+                  description="ابدأ بإضافة المواد الخام للتركيبة"
+                  descriptionVariant="spaced"
+                  action={
+                    <Button
+                      bare
+                      onClick={() => setShowMaterialSelector(true)}
+                      className="form-card-action"
+                    >
+                      <Plus size={18} />
+                      إضافة مكون
+                    </Button>
+                  }
+                />
               ) : (
                 <>
                   <IngTableHeader variant="edit" />
@@ -1494,7 +1593,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                     const rowMatId = ing.materialId || (ing.materialName ? `custom-${ing.id}` : '');
                     const rowMaterialOptions = !ing.materialId || rawMaterials.some((m) => m.id === ing.materialId)
                       ? rawMaterials
-                      : [...rawMaterials, { id: ing.materialId, name: ing.materialName || 'مادة مخصصة', unit: ing.materialUnit || primaryUnitSymbol || UNIT_KG, price: ing.materialPrice ?? 0, available: Math.max(ing.available, ing.quantity || 0, 1000), category: 'إضافات' } as RawMaterial];
+                      : [...rawMaterials, { id: ing.materialId, name: ing.materialName || 'مادة مخصصة', unit: ing.materialUnit || primaryUnitSymbol || UNIT_KG, price: ing.materialPrice ?? 0, available: 0, category: 'إضافات' } as RawMaterial];
                     return (
                       <MoneyIngEditRow
                         key={ing.id}
@@ -1503,12 +1602,16 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                         materialValue={rowMatId}
                         unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
                         unitValue={ing.materialUnit || batchUnit}
-                        qtyText={String(round4r(ing.quantity || 0))}
-                        pctText={String(round4r(ing.percentage || 0))}
+                        qtyText={String(round4(ing.quantity || 0))}
+                        pctText={String(round4(ing.percentage || 0))}
                         pctDisplay={`${formatNumber(ing.percentage || 0, 2)}%`}
                         pctEditable
                         priceText={String(ing.materialPrice ?? 0)}
-                        costText={<MoneyAmount plain value={round2(ing.cost || 0)} />}
+                        costText={
+                          ingredientLines[i].line.valid
+                            ? <MoneyAmount plain value={round2(ingredientLines[i].line.cost ?? 0)} />
+                            : <span title={`الوحدة «${ing.materialUnit || 'بدون وحدة'}» غير معروفة — التكلفة غير متاحة`}>—</span>
+                        }
                         stockIssue={ing.available < (ing.quantity || 0)}
                         onPick={(v) => pickLabMaterial(ing.id, v)}
                         onUnit={(v) => setLabUnit(ing.id, v)}
@@ -1528,7 +1631,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
                       <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.violet600} cl={FORMULA_LAB_COLORS.violet400} />
                       <IngSummaryCard label="الكمية الكلية" value={batchSize ? formatQty(batchSize, batchUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.blue600} cl={FORMULA_LAB_COLORS.blue400} />
                       <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald600 : FORMULA_LAB_COLORS.red600} cl={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald400 : FORMULA_LAB_COLORS.red400} />
-                      <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={<MoneyAmount plain value={rawMaterialsCost} />} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
+                      <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={materialsValid ? <MoneyAmount plain value={rawMaterialsCost} /> : '—'} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
                     </div>
                     {!percentageValidation.valid && ingredients.length > 0 && (
                       <>
@@ -1589,6 +1692,7 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
           {({ actions: stepActions, guide: stepGuide }) => (
           <CostIntelligenceSection
             raw={rawMaterialsCost}
+            baseUnavailable={!materialsValid}
             batchSize={Number(batchSize) || 0}
             batchUnit={batchUnit}
             ingCount={ingredients.length}
@@ -1622,11 +1726,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onName={setFormulaName}
             weight={productWeight}
             onWeight={handleProductWeightChange}
-            weightUnit={productWeightUnit}
+            weightUnit={pricingWeightUnit}
             onWeightUnit={setProductWeightUnit}
-            unitGrams={(toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000}
+            unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
-            pieces={productPcs}
+            pieces={autoPieces && !pcsAvailable ? '' : productPcs}
+            pcsIssue={pcsIssue}
+            materialsIssue={materialsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
@@ -1691,11 +1797,13 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
             onName={setFormulaName}
             weight={productWeight}
             onWeight={handleProductWeightChange}
-            weightUnit={productWeightUnit}
+            weightUnit={pricingWeightUnit}
             onWeightUnit={setProductWeightUnit}
-            unitGrams={(toBaseFactor(effectiveProductWeightUnit || UNIT_G) || 1) * 1000}
+            unitGrams={(toBaseFactor(pricingWeightUnit) || 1) * 1000}
             unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
-            pieces={productPcs}
+            pieces={autoPieces && !pcsAvailable ? '' : productPcs}
+            pcsIssue={pcsIssue}
+            materialsIssue={materialsIssue}
             onPieces={handlePcsChange}
             batchSize={batchSize ? String(batchSize) : ''}
             onBatchSize={handleBatchSizeInput}
@@ -1761,126 +1869,39 @@ export default function FormulaLabView({ sectionId }: { sectionId?: SectionId })
         accent={{ main: FORMULA_LAB_COLORS.amber600, light: FORMULA_LAB_COLORS.amber400, soft: FORMULA_LAB_COLORS.amber50 }}
         headerVariant="card"
         size="xl"
-        className="form-tinted form-picker-wide formula-lab-info-card"
+        className="formula-ready-picker"
       >
-        <div className="space-y-4">
-          <BlockRenderer
-            id="filter-bar"
-            variant="search"
-            tone="accent"
-            search={searchFormula}
-            onSearch={setSearchFormula}
-            searchPlaceholder="ابحث عن تركيبة جاهزة بالاسم أو التصنيف..."
-          />
-
-          <div className="si-formula-lab-43 lab-formula-list space-y-2" >
+        <div className="frp-workspace">
+          <div className="frp-search">
+            <Search size={20} aria-hidden="true" />
+            <TextField bare ariaLabel="البحث في التركيبات الجاهزة" value={searchFormula} onChange={setSearchFormula} placeholder="ابحث بالاسم أو التصنيف…" />
+          </div>
+          <div className="frp-list">
             {filteredFormulas.length === 0 ? (
-              <div className="py-10 text-center text-sm font-bold text-[color:var(--c-slate-600)]">
-                لا توجد تركيبات مطابقة للبحث
-              </div>
-            ) : (
-              filteredFormulas.map((f) => {
-                return (
-                  <div
-                    key={f.id}
-                    className="si-formula-lab-44 lab-pick w-full bravo-fl-pick"
-                  >
-                    <span className="si-formula-lab-45 grid place-items-center w-12 h-12 dsr-control shrink-0" >
-                      {f.image ? (
-                        <Img src={f.image} alt={f.name} className="si-formula-lab-46" />
-                      ) : (
-                        f.emoji || '🧪'
-                      )}
-                    </span>
-                    <span className="si-formula-lab-47">
-                      <h4 className="si-formula-lab-48">{f.name}</h4>
-                      <span className="si-formula-lab-49">
-                        <span className="si-formula-lab-50">{f.category || 'غير مصنّف'}</span>
-                        <QualityBadge id={f.quality} />
-                      </span>
-                    </span>
-                    <Button
-                      bare
-                      onClick={(e) => { e.stopPropagation(); applyFormula(f); }}
-                      className="lab-pick-add flv-summary-pill"
-                    >
-                      <Download size={16} /> استيراد
-                    </Button>
-<span className="si-formula-lab-51 text-[var(--p-px-13)] font-extrabold" >
-                          <span className="si-formula-lab-52">محتويات التركيبة الجاهزة:</span>
-                          <div className="si-formula-lab-53">
-                          <div
-                            className="si-formula-lab-54 bravo-fl-pick-stat"
-                          >
-                            <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                              <Boxes size={15} />
-                            </div>
-                            <div className="si-formula-lab-56">
-                              <p className="si-formula-lab-57">القسم</p>
-                              <p className="si-formula-lab-58">{f.category || '—'}</p>
-                            </div>
-                          </div>
-                          <div
-                            className="si-formula-lab-54 bravo-fl-pick-stat"
-                          >
-                            <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                              <Barcode size={15} />
-                            </div>
-                            <div className="si-formula-lab-56">
-                              <p className="si-formula-lab-57">الكود</p>
-                              <p className="si-formula-lab-58">{f.code || '—'}</p>
-                            </div>
-                          </div>
-<span className="si-formula-lab-59 dsr-control px-3 py-1.5 text-center bravo-fl-pick-stat" 
-                        >
-                          <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                            <Package size={16} />
-                          </div>
-                          <div className="si-formula-lab-56">
-                            <p className="si-formula-lab-57">المكونات</p>
-                            <p className="si-formula-lab-58">{(f.ingredients || []).filter((x) => x.materialName).length || 0}</p>
-                          </div>
-                        </span>
-                          </div>
-                          <div className="si-formula-lab-53">
-
-                          <span className="si-formula-lab-59 dsr-control px-3 py-1.5 text-center bravo-fl-pick-stat" 
-                        >
-                          <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                            <FlaskConical size={16} />
-                          </div>
-                          <div className="si-formula-lab-56">
-                            <p className="si-formula-lab-57">حجم الطلبية</p>
-                            <p className="si-formula-lab-58">{formatNumber(parseFloat(f.baseBatchSize) || 0)} {f.batchUnit || ''}</p>
-                          </div>
-                        </span>
-                      <span className="si-formula-lab-59 dsr-control px-3 py-2 text-center text-[color:var(--sys-surface)] whitespace-nowrap bravo-fl-pick-stat" 
-                        >
-                          <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                            <Wallet size={16} />
-                          </div>
-                          <div className="si-formula-lab-56">
-                            <p className="si-formula-lab-57">التكلفة التقديرية</p>
-                            <p className="si-formula-lab-58">≈ <MoneyAmount plain value={previewLiveCost(f, rawMaterials)} /></p>
-                          </div>
-                        </span>
-                          <div
-                            className="si-formula-lab-54 bravo-fl-pick-stat"
-                          >
-                            <div className="si-formula-lab-55 w-8 h-8 dsr-control flex items-center justify-center flex-shrink-0" >
-                              <Clock size={15} />
-                            </div>
-                            <div className="si-formula-lab-56">
-                              <p className="si-formula-lab-57">الحالة</p>
-                              <StatusBadge status={f.status} />
-                            </div>
-                          </div>
-                        </div>
-                    </span>
+              <div className="frp-empty">لا توجد تركيبات مطابقة للبحث</div>
+            ) : filteredFormulas.map((f) => {
+              const cost = liveCostOf(f, rawMaterials);
+              return (
+                <article key={f.id} className="frp-card">
+                  <div className="frp-card-head">
+                    <div className="frp-image">{f.image ? <Img src={f.image} alt={f.name} loading="lazy" /> : <FlaskConical size={27} strokeWidth={1.8} aria-hidden="true" />}</div>
+                    <div className="frp-identity">
+                      <h3>{f.name}</h3>
+                      <div className="frp-badges"><RMStatusPill bg="var(--ds-flat-amber-action)" border="var(--ds-flat-amber)">{f.category || 'غير مصنّف'}</RMStatusPill><QualityBadge id={f.quality} /></div>
+                    </div>
                   </div>
-                );
-              })
-            )}
+                  <dl className="frp-details">
+                    <div><dt>القسم</dt><dd>{f.category || '—'}</dd></div>
+                    <div><dt>الكود</dt><dd><span dir="ltr" className="frp-code">{f.code || '—'}</span></dd></div>
+                    <div><dt>المكونات</dt><dd>{(f.ingredients || []).filter((item) => item.materialName).length || 0}</dd></div>
+                    <div><dt>حجم الطلبية</dt><dd>{formatNumber(parseFloat(f.baseBatchSize) || 0)} {f.batchUnit || ''}</dd></div>
+                    <div className="frp-cost"><dt>التكلفة التقديرية</dt><dd>{cost === null ? <span title="تكلفة غير متاحة — سطر خامة بوحدة غير معروفة">—</span> : <MoneyAmount plain value={cost} />}</dd></div>
+                    <div><dt>الحالة</dt><dd><StatusBadge status={f.status} /></dd></div>
+                  </dl>
+                  <div className="frp-card-footer"><Button bare variant="primary" ariaLabel={`استيراد ${f.name}`} onClick={() => applyFormula(f)}><Download size={17} />استيراد التركيبة</Button></div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </Modal>

@@ -15,7 +15,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Factory, Package, Trash2, Building2, PlusCircle, Copy, Wallet, Tags, X, Pencil, Check, Info, Zap, PercentCircle, Coins, ClipboardList } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
-import { KindTotals, emptyKindTotals, mergeKinds, clampPct } from '../costEngine';
+import { type KindTotals, emptyKindTotals, mergeKinds, clampPct } from './totals';
 import { formatNumber } from '@/lib/utils';
 import type {
   OperatingCategory,
@@ -49,7 +49,7 @@ import { CurrencyBadge as CurrencyBadge } from '@/design/primitives/Badge';
 import { FormCard as FormCard } from '@/design/primitives/Card';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { TextField } from '@/design/primitives/Field';
-import { CE_COLORS, CE_PALETTE_HEXES, makeCePalette } from '@/design/cost-entry-palette';
+import { CE_COLORS, CE_PALETTE_HEXES, makeCePalette } from '@/design/palette/screens/formulas';
 
 /* ============================================================
    الأنواع والمنطق النقي → CostEntryTables.types.ts / CostEntryTables.logic.ts
@@ -140,6 +140,7 @@ const OperatingBox = memo(function OperatingBox({
   row,
   share,
   base,
+  baseUnavailable = false,
   pieces,
   total,
   meta,
@@ -160,6 +161,8 @@ const OperatingBox = memo(function OperatingBox({
   row: OperatingCostRow;
   share: number;
   base: number;
+  /** الأساس (تكلفة الخامات) غير متاح — بنود النسبة تُعرض «—» لا صفرًا */
+  baseUnavailable?: boolean;
   pieces: number;
   total: number;
   meta: OperCatMeta;
@@ -204,7 +207,7 @@ const OperatingBox = memo(function OperatingBox({
       }}
       onDragEnd={onDragEndRow}
       
-     style={{ ['--ce-dyn-9' as string]: 'grab', ['--ce-dyn-10' as string]: dragging ? 0.45 : 1, ['--ce-dyn-11' as string]: dropTarget ? 'var(--px-3) solid var(--ce-amber-400)' : 'var(--px-3) solid transparent', ['--ce-dyn-12' as string]: 'opacity var(--ds-t-0p2) ease, outline-color var(--ds-t-0p2) ease, transform var(--ds-t-0p2) ease' }}>
+     style={{ ['--ce-dyn-9' as string]: 'grab', ['--ce-dyn-10' as string]: dragging ? 0.45 : 1, ['--ce-dyn-11' as string]: dropTarget ? 'var(--px-3) solid var(--ce-amber-400)' : 'var(--px-3) solid transparent', ['--ce-dyn-12' as string]: 'opacity var(--ds-t-0p2) var(--ds-ease-default), outline-color var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default)' }}>
       {/* اسم البند + أزرار الإجراءات في المنتصف */}
       <div className="si-cost-entry-3">
         <div className="si-cost-entry-4">
@@ -328,7 +331,7 @@ const OperatingBox = memo(function OperatingBox({
           </span>
         </div>
         {row.mode === 'percent' && (
-          <span className="op-label-note" suppressHydrationWarning>الأساس <MoneyAmount plain value={base} /></span>
+          <span className="op-label-note" suppressHydrationWarning>الأساس {baseUnavailable ? '—' : <MoneyAmount plain value={base} />}</span>
         )}
         {row.mode === 'perPiece' && (
           <span className="op-label-note" suppressHydrationWarning>عدد القطع {formatNumber(pieces, 0)}</span>
@@ -359,7 +362,9 @@ const OperatingBox = memo(function OperatingBox({
           )}
         </div>
         <p className="si-cost-entry-17 op-share" suppressHydrationWarning >
-          {row.mode === 'percent'
+          {baseUnavailable && row.mode === 'percent'
+            ? <>—</>
+            : row.mode === 'percent'
             ? <>تُعادل <MoneyAmount plain value={share} /> — {formatNumber(clampPct(toNum(row.value)), 1)}% من الأساس</>
             : row.mode === 'perPiece'
               ? <>للطلبية <MoneyAmount plain value={share} /> (<MoneyAmount plain value={share / pieces} /> للقطعة × {formatNumber(pieces, 0)})</>
@@ -733,6 +738,7 @@ const CategoryForm = memo(function CategoryForm({
 
 export const OperatingCostsTable = memo(function OperatingCostsTable({
   base,
+  baseUnavailable = false,
   pieces,
   onTotals,
   onDetails,
@@ -741,6 +747,8 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
   guide,
 }: {
   base: number;
+  /** تكلفة الخامات غير متاحة ⇒ الأساس مجهول: بنود النسبة تُعرض «—» */
+  baseUnavailable?: boolean;
   pieces: number;
   onTotals: (t: OperatingTotals) => void;
   onDetails?: (d: OperatingDetail[]) => void;
@@ -818,17 +826,23 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
     saveRows(rows);
   }, [rows, saveRows]);
   const [categories, setCategories] = useState<OperCatMeta[]>(DEFAULT_CATEGORIES);
-  const { success, warning } = useToast();
+  const { success, error, warning } = useToast();
 
   const metaMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.value, c])), [categories]);
 
   const onField = useCallback((id: string, field: 'name' | 'value', value: string) => {
+    /* قرار المالك: القيمة السالبة تُرفض برسالة تحقق صريحة — لا تُصفَّر بصمت.
+       الصفر وما فوقه يمرّان كما هما (البند الصفري لا يدخل الإجمالي). */
+    if (field === 'value' && toNum(value) < 0) {
+      error('قيمة مرفوضة', 'المبلغ لا يمكن أن يكون سالبًا — اكتب صفرًا أو قيمة موجبة.');
+      return;
+    }
     setRows((prev) => {
       const current = prev.find((r) => r.id === id);
       if (!current || current[field] === value) return prev;
       return prev.map((r) => (r.id === id ? { ...r, [field]: value } : r));
     });
-  }, []);
+  }, [error]);
 
   /* تغيير الفئة — التغيير ظاهر في الصف نفسه، مفيش داعي إشعار */
   const onCategory = useCallback((id: string, category: OperatingCategory) => {
@@ -1080,6 +1094,7 @@ export const OperatingCostsTable = memo(function OperatingCostsTable({
             row={row}
             share={share}
             base={base}
+            baseUnavailable={baseUnavailable}
             pieces={pieces}
             total={totals.total}
             meta={metaMap[row.category] ?? DEFAULT_CATEGORIES[0]}

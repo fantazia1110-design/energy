@@ -18,9 +18,10 @@ import PageHeader from '@/components/shell/PageHeader';
 import Modal from '@/design/primitives/overlay/Modal';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { BKV_COLORS } from '@/design/bkv-palette';
+import { BKV_COLORS } from '@/design/palette/screens/settings';
 import { createTopic, sendJson, useApiRows, useTopics, type LocalizedText } from '@/lib/use-academy-data';
 import { CardShell, StatCard } from '@/design/primitives/Card';
+import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 export interface AcademyLesson {
   id: string;
@@ -187,7 +188,7 @@ export default function AcademyView() {
             { c: BKV_COLORS.violet600, l: BKV_COLORS.violet400, icon: <BookOpen size={20} /> },
             { c: BKV_COLORS.amber600, l: BKV_COLORS.amber400, icon: <GraduationCap size={20} /> },
           ][i];
-          return <StatCard key={s.label} label={s.label} value={fmt.number(s.value, 0)} icon={tone.icon} color={tone.c} colorLight={tone.l} index={i} />;
+          return <StatCard key={s.label} label={s.label} value={fmt.number(s.value, 0)} icon={tone.icon} index={i} />;
         })}
       </StatRow>
 
@@ -274,21 +275,26 @@ export default function AcademyView() {
       </div>
 
       {error && (
-        <div className="empty-state py-12">
-          <p className="empty-state-title">تعذّر تحميل الدروس</p>
-          <p className="empty-state-description">تأكد من اتصال قاعدة البيانات ثم أعد المحاولة</p>
-        </div>
+        <EmptyState
+          className="py-12"
+          icon={null}
+          title="تعذّر تحميل الدروس"
+          description="تأكد من اتصال قاعدة البيانات ثم أعد المحاولة"
+          descriptionVariant="spaced"
+        />
       )}
       {!error && !loading && filtered.length === 0 && (
-        <div className="empty-state py-12">
-          <div className="empty-state-icon"><BookOpen /></div>
-          <p className="empty-state-title">{lessons.length === 0 ? 'لا توجد دروس بعد' : 'لا توجد دروس مطابقة'}</p>
-          <p className="empty-state-description">
-            {lessons.length === 0
+        <EmptyState
+          className="py-12"
+          icon={<BookOpen />}
+          title={lessons.length === 0 ? 'لا توجد دروس بعد' : 'لا توجد دروس مطابقة'}
+          description={
+            lessons.length === 0
               ? canCreate ? 'اضغط «إضافة درس» لإضافة أول درس' : 'لم تُضف دروس حتى الآن'
-              : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'}
-          </p>
-        </div>
+              : 'جرب البحث بكلمات مختلفة أو اختر تصنيف آخر'
+          }
+          descriptionVariant="spaced"
+        />
       )}
 
       <Modal

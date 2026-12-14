@@ -1,19 +1,28 @@
 {
   "files": [
     "src/components/sections/views/AcademyLessonView.tsx",
+    "src/components/sections/views/AccountsTreeView.tsx",
+    "src/components/sections/views/AgingView.tsx",
+    "src/components/sections/views/BalanceSheetView.tsx",
     "src/components/sections/views/CustomerFormView.tsx",
     "src/components/sections/views/ExpenseForm.tsx",
     "src/components/sections/views/FormulaCalculatorView.tsx",
     "src/components/sections/views/FormulaLabView.parts.tsx",
+    "src/components/sections/views/IncomeStatementView.tsx",
     "src/components/sections/views/InventoryAddView.tsx",
     "src/components/sections/views/InvoiceFormView.tsx",
+    "src/components/sections/views/JournalView.tsx",
+    "src/components/sections/views/LedgerView.tsx",
     "src/components/sections/views/PosView.tsx",
     "src/components/sections/views/PricingDraftsView.tsx",
     "src/components/sections/views/ProductDetailView.tsx",
     "src/components/sections/views/ProductFormView.tsx",
     "src/components/sections/views/ProductionDetailView.tsx",
     "src/components/sections/views/ProductionFormView.tsx",
-    "src/components/sections/views/RawMaterialForm.tsx",
-    "src/components/sections/views/SuppliersForm.tsx"
+    "src/components/sections/views/RawMaterialForm/view.tsx",
+    "src/components/sections/views/SuppliersForm.tsx",
+    "src/components/sections/views/TrialBalanceView.tsx",
+    "src/components/sections/views/warehouse-select.tsx",
+    "src/sections/formulas/pages/formula-store-gate.tsx"
   ]
 }

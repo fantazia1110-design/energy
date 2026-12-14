@@ -1,5 +1,6 @@
 ﻿'use client';
 import { ButtonLink } from '@/design/primitives/Button';
+import PageHeader from '@/components/shell/PageHeader';
 import StatRow from '@/design/primitives/StatRow';
 import { Img } from '@/design/primitives/Image';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
@@ -38,7 +39,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { Button } from '@/design/primitives/Button';
 
-import { SD_COLORS } from '@/design/sd-palette';
+import { SD_COLORS } from '@/design/palette/screens/purchases';
 import { CardShell } from '@/design/primitives/Card';
 
 const SUPPLIER_ICONS = ['🏭', '🧪', '🧴', '📦', '⚗️', '🔬', '🧫', '💊'];
@@ -56,7 +57,7 @@ function ContactBox({ icon, label, value, c, cl, valueStyle }: { icon: React.Rea
   const rgb = hexToRgb(c);
   return (
     <div
- className="relative flex items-center gap-3 dsr-control overflow-hidden transition-all duration-300 bravo-contact-box sd-auto-24"
+ className="relative flex items-center gap-3 dsr-control overflow-hidden transition-all duration-[var(--ds-t-0p3)] bravo-contact-box sd-auto-24"
  
      style={{ ['--bravo-contact-c' as string]: c, ['--bravo-contact-rgb' as string]: `${rgb.r}, ${rgb.g}, ${rgb.b}`, ['--bravo-contact-icon-bg' as string]: `${c}15` }}>
       <div className="bravo-contact-shine sd-auto-1" aria-hidden="true"   />
@@ -165,11 +166,8 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
   if (!supplier) {
     return (
       <div data-section="suppliers" style={moduleCssVars('suppliers')}>
-        <div className="page-header">
-          <ButtonLink variant="back" href={`${base}/suppliers`} >
-            <ArrowRight size={18} /> رجوع
-          </ButtonLink>
-        </div>
+        <PageHeader title="تفاصيل المورد" icon={<Truck/>} actions={<ButtonLink variant="back" href={`${base}/suppliers`}><ArrowRight size={18}/>رجوع</ButtonLink>}/>
+
         <CardShell className="sd-auto-7">
           <Truck size={48} className="mx-auto mb-4 text-[var(--text-muted)]" />
           <p className="sd-auto-8" style={{ ['--sd-dyn-2' as string]: 'var(--text-secondary)' }}>المورد غير موجود</p>
@@ -224,7 +222,7 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
         <div className="sd-auto-11" style={{ ['--sd-dyn-4' as string]: 'var(--sdt-white-10)' }} />
         <div className="sd-auto-12" style={{ ['--sd-dyn-5' as string]: 'var(--sdt-white-07)' }} />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-500 group-hover:scale-110">
+          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
             {supplier.images && supplier.images[0] ? (
               <Img src={supplier.images[0]} alt={name}
  className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
@@ -250,8 +248,8 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
                 {supplier.isActive ? '✓' : '✕'} {supplier.isActive ? 'نشط' : 'غير نشط'}
               </span>
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-300 origin-right hover:-translate-y-1 hover:scale-[1.04] sd-av-2">{name}</h2>
-            {supplier.notes && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-300 hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{supplier.notes}</p>}
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] sd-av-2">{name}</h2>
+            {supplier.notes && <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)]">{supplier.notes}</p>}
           </div>
         </div>
       </div>
@@ -259,10 +257,10 @@ export default function SupplierDetailsView({ sectionId }: { sectionId?: Section
       {/* STATS — شريط أفقي منظم */}
       {showStats && (
         <StatRow>
-          <StatCard label="مادة خام موردة" value={formatNumber(supplier.materialsCount, 0)} icon={<Package size={26} />} color={SD_COLORS.blue600} colorLight={SD_COLORS.blue400} />
-          <StatCard label="قيمة المواد الموردة" value={<MoneyAmount plain value={supplier.totalMaterialsValue || 0} />} icon={<DollarSign size={26} />} color={SD_COLORS.amber600} colorLight={SD_COLORS.amber400} />
-          <StatCard label="المستحقات" value={<MoneyAmount plain value={supplier.balance || 0} />} icon={<AlertTriangle size={26} />} color={SD_COLORS.red600} colorLight={SD_COLORS.red400} />
-          <StatCard label="الحالة" value={supplier.isActive ? 'نشط' : 'غير نشط'} icon={supplier.isActive ? <CheckCircle size={26} /> : <XCircle size={26} />} color={supplier.isActive ? SD_COLORS.green600 : SD_COLORS.red600} colorLight={supplier.isActive ? SD_COLORS.green400 : SD_COLORS.red400} />
+          <StatCard label="مادة خام موردة" value={formatNumber(supplier.materialsCount, 0)} icon={<Package size={26} />} />
+          <StatCard label="قيمة المواد الموردة" value={<MoneyAmount plain value={supplier.totalMaterialsValue || 0} />} icon={<DollarSign size={26} />} />
+          <StatCard label="المستحقات" value={<MoneyAmount plain value={supplier.balance || 0} />} icon={<AlertTriangle size={26} />} />
+          <StatCard label="الحالة" value={supplier.isActive ? 'نشط' : 'غير نشط'} icon={supplier.isActive ? <CheckCircle size={26} /> : <XCircle size={26} />} />
         </StatRow>
       )}
 

@@ -5,13 +5,14 @@ import React, { useEffect, useState } from 'react';
 import { RefreshCw, Hourglass, CalendarClock, Calendar, AlertTriangle } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import ExportButtons from '../ExportButtons';
-import PageHeader from '@/components/shell/PageHeader';
+import PageRenderer from '@/components/shell/PageRenderer';
 import DataTable from '@/design/primitives/table/DataTable';
 import StatRow from '@/design/primitives/StatRow';
 import { StatCard } from '@/design/primitives/Card';
 import { StatusBadge } from '@/design/primitives/Badge';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
+import { LoadingState, PanelMessage } from '@/design/primitives/feedback/Feedback';
 
 interface Row { id: string; name: { ar?: string } | string | null; b0_30: string; b31_60: string; b61_90: string; b90p: string; total: string }
 /** الاسم ممكن يوصل كائن {ar} أو نص حسب مصدر البيانات — نعرضه في الحالتين */
@@ -20,11 +21,13 @@ const money = (v: string | number) => formatMoney(v as string | number);
 
 export default function AgingView() {
   const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
   const [party, setParty] = useState<'customer' | 'supplier'>('customer');
+  /* التحميل مشتق: أي مفتاح طلب لم يكتمل بعد = جاري التحميل (مفيش setState متزامن داخل effect) */
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = party;
+  const loading = loadedKey !== requestKey;
 
   const load = async () => {
-    setLoading(true);
     try {
       const res = await fetch(`/api/accounting/aging?party=${party}`, { cache: 'no-store' });
       const json = (await res.json()) as { success?: boolean; data?: { rows: Row[] } };
@@ -32,11 +35,19 @@ export default function AgingView() {
     } catch {
       setRows([]);
     }
-    setLoading(false);
+    setLoadedKey(requestKey);
   };
 
   useEffect(() => {
-    void load();
+    /* نبدأ الطلب في الميكروتاسك التالي: التحميل عملية خارجية، والكتابة في الحالة بتحصل بعد await
+       فمفيش setState متزامن جوه الـeffect (ولا رندر متسلسل). */
+    let alive = true;
+    Promise.resolve().then(() => {
+      if (alive) void load();
+    });
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [party]);
 
@@ -58,15 +69,9 @@ export default function AgingView() {
   ];
 
   return (
-    <div className="p-4 md:p-6" dir="rtl">
-      <PageHeader
-        icon={<Hourglass />}
-        title="أعمار الديون"
-        subtitle={
-          party === 'customer'
-            ? 'أرصدة العملاء المتبقية موزعة على شرائح عمر الفاتورة'
-            : 'أرصدة الموردين — تقديري: الرصيد موزّع على إيصالات الاستلام الآجلة من الأحدث للأقدم'
-        }
+    <PageRenderer
+        page="aging"
+        subtitle={party === 'customer' ? undefined : 'أرصدة الموردين — تقديري: الرصيد موزّع على إيصالات الاستلام الآجلة من الأحدث للأقدم'}
         actions={
           <>
             <Button bare type="button" className={`rounded-[var(--r-chip)] border px-3 py-1 text-[var(--p-px-11)] ${party === 'customer' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('customer')}>
@@ -90,26 +95,26 @@ export default function AgingView() {
               ]}
               rows={rows.map((r) => ({ name: partyName(r.name), b0_30: r.b0_30, b31_60: r.b31_60, b61_90: r.b61_90, b90p: r.b90p, total: r.total }))}
             />
-            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => void load()}>
+            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>
           </>
         }
-      />
+      >
 
         <StatRow>
-          <StatCard label="إجمالي المستحق" value={money(totals.t)} icon={<Hourglass size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-          <StatCard label="حتى 30 يوم" value={money(totals.a)} icon={<CalendarClock size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-          <StatCard label="من 31 إلى 90 يوم" value={money(totals.b + totals.c)} icon={<Calendar size={20} />} color="var(--sp-amber-600)" colorLight="var(--sp-amber-400)" index={2} />
-          <StatCard label="أكثر من 90 يوم" value={money(totals.d)} icon={<AlertTriangle size={20} />} color="var(--sp-red-600)" colorLight="var(--sp-red-400)" index={3} />
+          <StatCard label="إجمالي المستحق" value={money(totals.t)} icon={<Hourglass size={20} />} index={0} />
+          <StatCard label="حتى 30 يوم" value={money(totals.a)} icon={<CalendarClock size={20} />} index={1} />
+          <StatCard label="من 31 إلى 90 يوم" value={money(totals.b + totals.c)} icon={<Calendar size={20} />} index={2} />
+          <StatCard label="أكثر من 90 يوم" value={money(totals.d)} icon={<AlertTriangle size={20} />} index={3} />
         </StatRow>
       {loading ? (
-        <div className="text-sm text-[color:var(--sys-text-3)]">جاري التحميل…</div>
+        <LoadingState variant="inline" />
       ) : rows.length === 0 ? (
-        <div className="rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-8 text-center text-sm text-[color:var(--sys-text-2)]">
+        <PanelMessage>
           {party === 'customer' ? 'مفيش أرصدة مستحقة على العملاء' : 'مفيش أرصدة مستحقة للموردين'}
-        </div>
+        </PanelMessage>
       ) : (
         <>
         <div className="overflow-hidden rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] md:hidden">
@@ -156,6 +161,6 @@ export default function AgingView() {
         </div>
         </>
       )}
-    </div>
+    </PageRenderer>
   );
 }

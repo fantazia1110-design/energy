@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { refresh as refreshCurrencies } from '@/lib/currencies';
 import { moduleCssVars } from '@/config/sections';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Database, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
+import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
 import { t } from '@/lib/localization';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { formatNumber } from '@/lib/number-format';
@@ -21,11 +21,9 @@ import {
 import UnitsManagerView from '@/components/settings/UnitsManagerView';
 import CurrenciesManagerView from '@/components/settings/CurrenciesManagerView';
 import AuditLogsView from '@/components/settings/AuditLogsView';
-import BackupHistoryView from '@/components/settings/BackupHistoryView';
 import CategoriesManagerView from '@/components/settings/CategoriesManagerView';
 import { TaxSettingsSection, InvoiceSettingsSection } from '@/components/settings/TaxInvoiceSettingsSections';
 import { NotificationSettingsSection } from '@/components/settings/NotificationSettingsSection';
-import DesignSection from '@/components/settings/DesignSection';
 import AccountingModeSection from '@/components/settings/AccountingModeSection';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import Select from '@/design/primitives/field/Select';
@@ -120,28 +118,10 @@ const settingsSections: SettingsSection[] = [
     icon: <Bell size={24} />,
   },
   {
-    id: 'design',
-    title: 'التصميم',
-    description: 'أحجام الأزرار ومظهر الواجهة',
-    icon: <Palette size={24} />,
-  },
-  {
-    id: 'design-system',
-    title: 'نظام التصميم',
-    description: 'المكوّنات والألوان والمقاسات المستخدمة في البرنامج',
-    icon: <Palette size={24} />,
-  },
-  {
     id: 'language',
     title: 'اللغة',
     description: 'إعدادات اللغة والمنطقة',
     icon: <Globe size={24} />,
-  },
-  {
-    id: 'backup',
-    title: 'سجل التعديلات والنسخ الاحتياطية',
-    description: 'عرض التعديلات ونقاط الاستعادة، واسترجاع أي إصدار بأمان',
-    icon: <Database size={24} />,
   },
   {
     id: 'audit',
@@ -633,11 +613,24 @@ export default function SettingsView() {
     <div data-section="settings" className="form-tinted" style={moduleCssVars('settings')}>
       <PageHeader icon={<Settings />} title={t('settings.title')} subtitle="إدارة إعدادات النظام" />
       <div className="space-y-6">
+        {/* مدخل محرك التحكم المركزي — 10 محركات / 46 إعدادًا / 17 قسمًا بلون كامل */}
+        <div className="cc-entry-banner">
+          <div className="cc-entry-copy">
+            <strong>محرك التحكم المركزي (10 محركات)</strong>
+            <span>
+              الثيمات الستة، ألوان الأقسام الـ 17، استوديو الخطوط، الحركة والمؤثرات، الجداول، والعملات —
+              في شاشة واحدة.
+            </span>
+          </div>
+          <Button href="/settings/control" variant="primary" size="sm" icon={<Palette size={15} />}>
+            افتح محرك التحكم
+          </Button>
+        </div>
       <StatRow>
-        <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} color="var(--sp-blue-600)" colorLight="var(--sp-blue-400)" index={0} />
-        <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} color="var(--sp-green-600)" colorLight="var(--sp-green-400)" index={1} />
-        <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} color="var(--sp-violet-600)" colorLight="var(--sp-violet-400)" index={2} />
-        <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} color="var(--sp-slate-600)" colorLight="var(--sp-slate-400)" index={3} />
+        <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} index={0} />
+        <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} index={1} />
+        <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} index={2} />
+        <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} index={3} />
       </StatRow>
 
         {/* أقسام الإعدادات — صف أفقي كامل العرض فوق المحتوى */}
@@ -649,13 +642,7 @@ export default function SettingsView() {
               ariaLabel="أقسام الإعدادات"
               active={activeSection}
               tabs={settingsSections.map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
-              onChange={(id) => {
-                if (id === 'design-system') {
-                  window.location.href = '/design-system';
-                  return;
-                }
-                setActiveSection(id as typeof activeSection);
-              }}
+              onChange={(id) => setActiveSection(id as typeof activeSection)}
             />
           </div>
         </CardShell>
@@ -772,7 +759,6 @@ export default function SettingsView() {
           {activeSection === 'accounting-mode' && <AccountingModeSection />}
           {activeSection === 'notifications' && <NotificationSettingsSection />}
 
-          {activeSection === 'design' && <DesignSection />}
 
           {activeSection === 'users' && <UsersSection />}
 
@@ -844,9 +830,8 @@ export default function SettingsView() {
           {activeSection === 'raw-materials' && <MaterialNamesSection />}
 
           {activeSection === 'audit' && <AuditLogsView />}
-      {activeSection === 'backup' && <BackupHistoryView />}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'backup', 'categories', 'tax', 'invoice', 'design'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />

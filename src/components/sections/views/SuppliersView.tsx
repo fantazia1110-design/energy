@@ -47,8 +47,10 @@ import EmptyState from '@/design/primitives/feedback/EmptyState';
 import ViewModeToggle from '@/design/primitives/ViewModeToggle';
 import { imageColumn, actionsColumn } from '@/design/primitives/table/viewColumns';
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
-import { SUPV_COLORS } from '@/design/supv-palette';
+import { SUPV_COLORS } from '@/design/palette/screens/purchases';
 import { CardShell } from '@/design/primitives/Card';
+import { usePolicyViewMode } from '@/design/control/usePolicyViewMode';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 function splitCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -237,7 +239,11 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
 
   const [localSuppliers, setLocalSuppliers] = useState<Supplier[] | null>(null);
   const suppliers = localSuppliers ?? fetchedSuppliers.map(mapApiSupplier);
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
+  const policyViewMode = usePolicyViewMode('grid');
+  const [viewOverride, setViewOverride] = useState<'grid' | 'table' | null>(null);
+  const viewMode = viewOverride ?? policyViewMode;
+  const setViewMode = setViewOverride;
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -684,7 +690,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
       ),
     },
     actionsColumn<Supplier>((s) => [
-      { onClick: () => setDetailsId(s.id), label: 'عرض', icon: <Eye size={14} />, kind: 'view' },
+
       { href: `${base}/suppliers/${s.id}/edit`, label: 'تعديل', icon: <Edit size={14} />, kind: 'edit' },
     ]),
   ];
@@ -701,50 +707,20 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         searchPlaceholder="ابحث عن مورد بالاسم أو الكود أو جهة الاتصال..."
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
-        selectAction={
-          <BlockRenderer
-            id="list-selection-actions"
-            slot="select"
-            variant="with-select-all"
-            selectionMode={selectionMode}
-            selectedCount={selectedIds.length}
-            color={sc}
-            colorLight={scl}
-            onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
-            onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
-            onExport={handleExport}
-            selectAll={{ label: selectedIds.length === filteredSuppliers.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', icon: 'check-circle', onClick: selectAllVisible }}
-          />
-        }
-        importExport={
-          <BlockRenderer
-            id="list-selection-actions"
-            slot="importExport"
-            variant="with-select-all"
-            selectionMode={selectionMode}
-            selectedCount={selectedIds.length}
-            color={sc}
-            colorLight={scl}
-            onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
-            onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
-            onExport={handleExport}
-            selectAll={{ label: selectedIds.length === filteredSuppliers.length ? 'إلغاء تحديد الكل' : 'تحديد الكل', icon: 'check-circle', onClick: selectAllVisible }}
-          />
-        }
+        hideSelect
+        hideImportExport
         showStats={showStats}
         stats={
           <>
             {statCards.map((card, index) => (
-              <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} color={card.color} colorLight={card.colorLight} index={index} />
+              <StatCard key={card.label} label={card.label} value={card.value} icon={card.icon} index={index} />
             ))}
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <FilterRow center>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -805,12 +781,13 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
             <div className="flex items-center">
               <Button variant="primary" bare className="supv-auto-1" onClick={() => { setSearchQuery(''); setStatusFilter(''); setBalanceFilter(''); setTypeFilter(''); setSortBy('name-asc'); }} style={{ ['--supv-dyn-1' as string]: sc, ['--supv-dyn-1' as string]: sc, ['--supv-dyn-2' as string]: '0 var(--px-4) var(--px-12) -2px var(--sup-slate-600-35)' }}>إعادة تعيين</Button>
             </div>
-          </div>
+          </FilterRow>
         }
         primary="إضافة مورد"
         primaryHref={`${base}/suppliers/new`}
         titleActions={<ViewModeToggle mode={viewMode} onChange={setViewMode} />}
         columns={supplierColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
         data={filteredSuppliers}
         keyExtractor={(item) => item.id}
         isLoading={loading}
@@ -820,6 +797,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
           <CardShell>
             <DataTable
               columns={supplierColumns}
+            onRowClick={(item) => setDetailsId(item.id)}
               data={filteredSuppliers}
               keyExtractor={(item) => item.id}
               isLoading={loading}
@@ -831,12 +809,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         ) : loading ? (
           <SupplierSkeletonGrid />
         ) : filteredSuppliers.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon">
-              <Truck />
-            </div>
-            <p className="empty-state-title">لا يوجد موردين</p>
-          </div>
+          <EmptyState icon={<Truck />} title="لا يوجد موردين" />
         ) : (
           <div className={SUPPLIER_GRID}>
             {filteredSuppliers.map((supplier, index) => (

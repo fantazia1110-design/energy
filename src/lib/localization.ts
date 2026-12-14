@@ -528,9 +528,6 @@ export const translations = {
     role_user: 'مستخدم',
   },
 } as const;
-
-export type TranslationKey = keyof typeof translations;
-
 export function t(key: string): string {
   const keys = key.split('.');
   let value: any = translations;

@@ -8,7 +8,7 @@ import PageHeader from '@/components/shell/PageHeader';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { FormFooter } from '@/design/primitives/Card';
 import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
-import { FinancialTable } from '@/components/templates/TablePresets';
+import { FinancialTable } from '@/design/table/TablePresets';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
@@ -25,7 +25,7 @@ import { formatDate, formatNumber, parseLocalizedNumber } from '@/lib/utils';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { CPV_COLORS } from '@/design/cpv-palette';
+import { CPV_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
 
@@ -227,10 +227,10 @@ export default function CustomerPaymentView({
         <>
           {header}
           <StatRow>
-            <StatCard label="الرصيد المستحق" value={<Stable><MoneyAmount plain value={balance} /></Stable>} icon={<Wallet size={22} />} color={CPV_COLORS.red600} colorLight={CPV_COLORS.red400} />
-            <StatCard label="إجمالي المدفوعات" value={<Stable><MoneyAmount plain value={Number(customer.totalPayments || 0)} /></Stable>} icon={<CreditCard size={22} />} color={CPV_COLORS.green600} colorLight={CPV_COLORS.green400} />
-            <StatCard label="فواتير مفتوحة" value={<Stable>{formatNumber(openInvoices.length, 0)}</Stable>} icon={<Wallet size={22} />} color={CPV_COLORS.amber600} colorLight={CPV_COLORS.amber400} />
-            <StatCard label="عدد الفواتير" value={<Stable>{formatNumber((customer.invoices || []).length, 0)}</Stable>} icon={<Hash size={22} />} color={CPV_COLORS.green600} colorLight={CPV_COLORS.green400} />
+            <StatCard label="الرصيد المستحق" value={<Stable><MoneyAmount plain value={balance} /></Stable>} icon={<Wallet size={22} />} />
+            <StatCard label="إجمالي المدفوعات" value={<Stable><MoneyAmount plain value={Number(customer.totalPayments || 0)} /></Stable>} icon={<CreditCard size={22} />} />
+            <StatCard label="فواتير مفتوحة" value={<Stable>{formatNumber(openInvoices.length, 0)}</Stable>} icon={<Wallet size={22} />} />
+            <StatCard label="عدد الفواتير" value={<Stable>{formatNumber((customer.invoices || []).length, 0)}</Stable>} icon={<Hash size={22} />} />
           </StatRow>
 
           <FormPage

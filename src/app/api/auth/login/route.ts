@@ -4,6 +4,7 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import { verifyPassword, SemaphoreFullError } from '@/lib/password';
 import { createSession, SESSION_REMEMBER_TTL_MS } from '@/lib/session';
+import { sessionTtlHoursOnServer } from '@/lib/control-policy-server';
 import { checkLoginAllowed, recordLoginAttempt } from '@/lib/rate-limit';
 import { checkLoginOrigin, serializeSessionCookie } from '@/lib/auth';
 
@@ -62,7 +63,13 @@ export async function POST(req: NextRequest) {
     userAgent: req.headers.get('user-agent') || undefined,
     remember: body.remember === true,
   });
-  const cookie = serializeSessionCookie(rawToken, req.headers, body.remember === true ? SESSION_REMEMBER_TTL_MS / 1000 : undefined);
+  /* مدة الجلسة من محرك الأمان (security_backup.sessionTtlHours) — الافتراضي 8 ساعات. */
+  const ttlHours = await sessionTtlHoursOnServer();
+  const cookie = serializeSessionCookie(
+    rawToken,
+    req.headers,
+    body.remember === true ? SESSION_REMEMBER_TTL_MS / 1000 : Math.round(ttlHours * 3600),
+  );
   const res = NextResponse.json({
     success: true,
     data: { userId: user.id, organizationId: user.organizationId, role: user.role },

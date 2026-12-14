@@ -1,5 +1,9 @@
 'use client';
-import { ButtonLink } from '@/design/primitives/Button';
+import {getCsrfToken} from '@/lib/client-csrf';
+import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
+import TableAction from '@/design/primitives/table/TableAction';
+import { detailSurface } from '@/lib/detail-surface';
+import { useRouter } from 'next/navigation';
 import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
@@ -12,7 +16,6 @@ import { TR } from '@/design/primitives/Table';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import Modal from '@/design/primitives/overlay/Modal';
 import { useToast } from '@/design/primitives/feedback/Toast';
-import { useConfirm } from '@/design/primitives/Overlay';
 import { useAllUnits } from '@/lib/units';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import ListPageTemplate from '@/components/templates/ListPageTemplate';
@@ -22,13 +25,15 @@ import {
   CheckCircle,
   Eye,
   Edit,
+  Trash2,
+  Ban,
   CheckSquare,
   X,
   AlertTriangle,
 } from 'lucide-react';
-import { t } from '@/lib/localization';
+import { t, getLocalizedName } from '@/lib/localization';
 import { downloadJson } from '@/lib/download-file';
-import { formatCurrency, formatNumber, formatDigits, formatDate } from '@/lib/utils';
+import { formatCurrency, formatNumber, formatDigits } from '@/lib/utils';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import { CurrencyBadge as CurrencyBadge } from '@/design/primitives/Badge';
@@ -36,16 +41,20 @@ import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import { useSectionList } from '@/lib/use-section-list';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
-import { PRODUCTION_COLORS } from '@/design/production-palette';
+import { PRODUCTION_COLORS } from '@/design/palette/screens/production';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
+import { FilterRow } from '@/design/primitives/FilterBar';
 
 interface ProductionBatch {
   id: string;
   batchNumber: string;
   product: { ar: string };
   formulaVersion: string;
+  productCode?: string;
+  requestedProduction?:{quantity:string;symbol:string};
+  pieceSpec?:{size:string;symbol:string};
   plannedQuantity: string;
   actualQuantity?: string;
   unit: string;
@@ -72,14 +81,18 @@ interface ProductionBatch {
 
 /** يحول صف قاعدة البيانات إلى شكل عرض الصفحة */
 function mapApiBatch(b: Record<string, unknown>): ProductionBatch {
+  const snapshot=b.formulaSnapshot as {requestedProduction?:ProductionBatch['requestedProduction'];pieceSpec?:ProductionBatch['pieceSpec']}|null;
   return {
+    requestedProduction:snapshot?.requestedProduction,
+    pieceSpec:snapshot?.pieceSpec,
     id: String(b.id),
     batchNumber: (b.batchNumber as string) || '',
-    product: (b.productName as ProductionBatch['product']) || { ar: 'منتج بدون اسم' },
-    formulaVersion: '',
+    product: { ar: (typeof b.productName === 'string' ? b.productName : getLocalizedName(b.productName as {ar:string})) || 'منتج بدون اسم' },
+    productCode: String(b.productCode || ''),
+    formulaVersion: b.formulaVersion == null ? '' : String(b.formulaVersion),
     plannedQuantity: (b.plannedQuantity as string) || '0',
-    actualQuantity: (b.actualQuantity as string) || undefined,
-    unit: 'وحدة',
+    actualQuantity: b.actualQuantity == null || b.actualQuantity === '' ? undefined : String(b.actualQuantity),
+    unit: String(b.unitSymbol || b.unit || 'وحدة'),
     wastage: (b.wastage as string) || undefined,
     status: (b.status as ProductionBatch['status']) || 'draft',
     plannedStartDate: (b.plannedStartDate as string) || undefined,
@@ -120,6 +133,7 @@ function ProductionStatusBadge({ status }: { status: ProductionBatch['status'] |
  * عند توفر sectionId تجلب البيانات الخاصة بذلك القسم من قاعدة البيانات
  */
 export default function ProductionView({ sectionId }: { sectionId?: SectionId }) {
+  const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const { data: fetchedBatches, loading, usingFallback, refresh } = useSectionList<Record<string, unknown>>(
     '/api/production-batches',
@@ -134,6 +148,7 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
     return localBatches.length > 0 ? [...localBatches, ...base] : base;
   }, [fetchedBatches, localBatches]);
 
+  const [formulaPickerOpen,setFormulaPickerOpen]=useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const { symbols: unitSymbols } = useAllUnits();
@@ -146,16 +161,17 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [rowAction,setRowAction]=useState<ProductionBatch|null>(null);
+  const [rowActionBusy,setRowActionBusy]=useState(false);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
   const { success, error } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
 
   // إحصائيات
   const activeBatches = batches.filter((b) => !deletedIds.has(b.id));
   const totalBatches = activeBatches.length;
   const inProgress = activeBatches.filter((b) => b.status === 'in_progress').length;
   const paused = activeBatches.filter((b) => b.status === 'paused').length;
-  const shortages = activeBatches.filter((b) => b.status === 'shortage').length;
+  const shortages = activeBatches.filter((b) => ['shortage','awaiting_stock'].includes(b.status)).length;
   const readyCount = activeBatches.filter((b) => b.status === 'ready' || b.status === 'approved').length;
   const completed = activeBatches.filter((b) => b.status === 'completed').length;
   const totalProduced = activeBatches
@@ -164,47 +180,6 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
   const totalCostSum = activeBatches.reduce((sum, b) => sum + (parseFloat(b.totalCost || '0') || 0), 0);
   const totalWastage = activeBatches.reduce((sum, b) => sum + (parseFloat(b.wastage || '0') || 0), 0);
   const completionRate = totalBatches > 0 ? (completed / totalBatches) * 100 : 0;
-
-  /** بدء التصنيع من القائمة (حجز المواد) */
-  const handleStart = async (id: string) => {
-    try {
-      const res = await fetch(`/api/production-batches/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'start' }),
-      });
-      const json = await res.json();
-      if (json?.success) {
-        success('تم البدء', json.message || 'تم بدء التصنيع وحجز المواد');
-        refresh();
-      } else {
-        error('فشل البدء', json?.error || 'تعذر بدء التصنيع');
-      }
-    } catch {
-      error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    }
-  };
-
-  /** إنهاء التصنيع من القائمة (استهلاك مرة واحدة + إضافة المنتج) */
-  const handleComplete = async (id: string) => {
-    if (!(await confirm({ title: 'إتمام التصنيع', message: 'إتمام التصنيع واستهلاك المواد؟ لا يمكن التراجع.', confirmLabel: 'إتمام التصنيع', tone: 'warning' }))) return;
-    try {
-      const res = await fetch(`/api/production-batches/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'complete' }),
-      });
-      const json = await res.json();
-      if (json?.success) {
-        success('تم الإكمال', json.message || 'تم إكمال الدفعة واستهلاك المواد');
-        refresh();
-      } else {
-        error('فشل الإكمال', json?.error || 'تعذر إكمال التصنيع');
-      }
-    } catch {
-      error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    }
-  };
 
   // فلترة الطلبيات
   const filteredBatches = activeBatches.filter((batch) => {
@@ -268,6 +243,18 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
     setSelectionMode(false);
     setBulkDeleteModal(false);
     success('تم الحذف بنجاح', `تم حذف ${selectedIds.size} طلبية`);
+  };
+
+  const handleRowAction=async()=>{
+    if(!rowAction||rowActionBusy)return;
+    setRowActionBusy(true);
+    try {
+      const token=await getCsrfToken();
+      if(!token)throw new Error('سجّل الدخول لتنفيذ الإجراء');
+      const response=await fetch(`/api/production-batches/${rowAction.id}${rowAction.status==='draft'?'?mode=delete':''}`,{method:'DELETE',headers:{'x-csrf-token':token}});
+      const json=await response.json();if(!response.ok||!json.success)throw new Error(json.error||'تعذر تنفيذ الإجراء');
+      success(rowAction.status==='draft'?'تم حذف المسودة':'تم إلغاء الطلبية',json.message);setRowAction(null);refresh();
+    }catch(e){error('لم يتم تنفيذ الإجراء',e instanceof Error?e.message:'حاول مرة أخرى');}finally{setRowActionBusy(false);}
   };
 
   const selectedCount = selectedIds.size;
@@ -381,143 +368,46 @@ render: (item: ProductionBatch) => (
       : []),
 
     {
-      key: 'batchNumber',
-      header: 'رقم الطلبية',
-      align: 'start',
-      render: (item: ProductionBatch) => (
-        <Link href={`${base}/production/${item.id}`} className="font-mono rm-code text-sm text-[var(--sc)] hover:underline pv-font-black">
-          {formatDigits(item.batchNumber)}
-        </Link>
-      ),
-    },
-    {
-      key: 'product',
-      header: 'المنتج',
-      align: 'start',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium">{item.product.ar}</p>
-          <p className="text-xs text-[var(--text-muted)]">إصدار التركيبة: {item.formulaVersion}</p>
+      key:'batchNumber', header:'رقم الطلبية', className:'prod-col-batch',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-identity">
+          <Link href={`${base}/production/${item.id}`} className="prod-batch-code" dir="ltr">{formatDigits(item.batchNumber) || 'غير مسجل'}</Link>
         </div>
       ),
     },
     {
-      key: 'quantity',
-      header: 'الكمية',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium pv-inline-wrap">
-            <span className="num-text">
-              {item.actualQuantity ? (
-                <>
-                  {formatNumber(parseFloat(item.actualQuantity))} / {formatNumber(parseFloat(item.plannedQuantity))}
-                </>
-              ) : (
-                <>
-                  {formatNumber(parseFloat(item.plannedQuantity))}
-                </>
-              )}
-            </span>
-            <UnitBadge symbol={item.unit} size="xs" />
-          </p>
-          {item.wastage && (
-            <p className="text-xs text-[color:var(--c-orange-600)] pv-inline-wrap-sm">
-              <span>
-                فاقد: {formatNumber(parseFloat(item.wastage))} (
-                {formatNumber((parseFloat(item.wastage) / parseFloat(item.plannedQuantity)) * 100, 1)}%)
-              </span>
-              <UnitBadge symbol={item.unit} size="xs" />
-            </p>
-          )}
+      key:'product', header:'المنتج', className:'prod-col-product',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-cell prod-product">
+          <strong>{item.product.ar}</strong>
+
         </div>
       ),
     },
     {
-      key: 'dates',
-      header: 'التواريخ',
-      render: (item: ProductionBatch) => (
-        <div className="text-sm">
-          {item.actualStartDate ? (
-            <>
-              <p>البدء: {formatDate(item.actualStartDate)}</p>
-              {item.actualEndDate && (
-                <p className="text-[var(--text-muted)]">الانتهاء: {formatDate(item.actualEndDate)}</p>
-              )}
-            </>
-          ) : item.plannedStartDate ? (
-            <p className="text-[var(--text-muted)]">مخطط: {formatDate(item.plannedStartDate)}</p>
-          ) : (
-            <span className="text-[var(--text-muted)]">-</span>
-          )}
+      key:'quantity',header:'الكمية المخططة',className:'prod-col-quantity',
+      render:(item:ProductionBatch)=>(
+        <div className="prod-measure">
+          <strong dir="ltr">{formatNumber(Number(item.plannedQuantity))}</strong>
+          <UnitBadge symbol={item.unit} size="xs"/>
+          {item.requestedProduction && <small>حجم الخلطة: {formatNumber(Number(item.requestedProduction.quantity))} {item.requestedProduction.symbol}</small>}
+          {item.pieceSpec && <small>وزن / حجم القطعة: {formatNumber(Number(item.pieceSpec.size))} {item.pieceSpec.symbol}</small>}
+
         </div>
       ),
     },
     {
-      key: 'cost',
-      header: 'التكلفة',
-      render: (item: ProductionBatch) => (
-        <div>
-          <p className="font-medium">
-            <RMMoney value={item.totalCost} />
-          </p>
-          <p className="text-xs text-[var(--text-muted)] pv-inline-wrap-sm">
-            <Stable className="num-text">{formatNumber(item.costPerUnit)}</Stable>
-            <CurrencyBadge variant="text" size="xs" />
-            <span>/</span>
-            <UnitBadge symbol={item.unit} size="xs" />
-          </p>
-        </div>
-      ),
+      key:'status',header:'حالة الطلبية',className:'prod-col-status',
+      render:(item:ProductionBatch)=><ProductionStatusBadge status={item.status} />,
     },
     {
-      key: 'status',
-      header: 'الحالة',
-      render: (item: ProductionBatch) => <ProductionStatusBadge status={item.status} />,
-    },
-    {
-      key: 'actions',
-      header: 'الإجراءات',
-      className: 'rm-col-actions',
-      render: (item: ProductionBatch) => (
-        <div className="flex items-center justify-center gap-2">
-          <ButtonLink variant="row"
-            href={`${base}/production/${item.id}`}
-            className="pv-action-view"
-            title="عرض"
-          >
-            <Eye size={17} />
-            <span>عرض</span>
-          </ButtonLink>
-          {['draft', 'planned', 'awaiting_stock', 'shortage', 'ready', 'approved'].includes(item.status) && (
-            <Button variant="row" bare
-              type="button"
-              onClick={() => handleStart(item.id)}
-              className="pv-action-start"
-              title="بدء التصنيع"
-            >
-              <Play size={17} />
-              <span>بدء</span>
-            </Button>
-          )}
-          {(item.status === 'in_progress' || item.status === 'paused') && (
-            <Button variant="row" bare
-              type="button"
-              onClick={() => handleComplete(item.id)}
-              className="pv-action-complete"
-              title="إنهاء"
-            >
-              <CheckCircle size={17} />
-              <span>إنهاء</span>
-            </Button>
-          )}
-          <ButtonLink variant="row"
-            href={`${base}/production/${item.id}/edit`}
-            className="pv-action-edit"
-            title="تعديل"
-          >
-            <Edit size={17} />
-            <span>تعديل</span>
-          </ButtonLink>
+      key:'actions',header:'الإجراءات',className:'rm-col-actions prod-col-actions',
+      render:(item:ProductionBatch)=>(
+        <div className="table-actions">
+          {['completed','cancelled'].includes(item.status)?<TableAction label="تفاصيل" icon={<Eye size={17}/>} kind="info" href={`${base}/production/${item.id}`}/>:<>
+          <TableAction label="تعديل" icon={<Edit size={17} />} kind="edit" href={`${base}/production/${item.id}/edit`} />
+          <TableAction label={item.status==='draft'?'حذف':'إلغاء'} icon={item.status==='draft'?<Trash2 size={17}/>:<Ban size={17}/>} kind="danger" onClick={()=>setRowAction(item)}/>
+          </>}
         </div>
       ),
     },
@@ -528,11 +418,10 @@ render: (item: ProductionBatch) => (
   const sectionColorLight = PRODUCTION_COLORS.teal50;
 
   return (
-    <div data-section="production" style={moduleCssVars('production')}>
-      {confirmDialog}
+    <div data-section="production" className="production-workspace production-order-list" style={moduleCssVars('production')}>
       <ListPageTemplate
         title={t('production.title')}
-        subtitle="إدارة دفعات التصنيع والإنتاج"
+        subtitle="من نسب التركيبة إلى طلبية محسوبة ومخزون منتج نهائي"
         icon={Factory}
         color={sectionColor}
         colorLight={sectionColorLight}
@@ -574,19 +463,19 @@ render: (item: ProductionBatch) => (
         stats={
           <>
             {[
-              { label: 'إجمالي الطلبيات', value: formatNumber(totalBatches), icon: <Factory size={20} />, color: PRODUCTION_COLORS.teal600, colorLight: PRODUCTION_COLORS.teal400 },
-              { label: 'جاري التصنيع', value: formatNumber(inProgress), icon: <Play size={20} />, color: PRODUCTION_COLORS.orange600, colorLight: PRODUCTION_COLORS.orange400 },
-              { label: 'ناقص مواد', value: formatNumber(shortages), icon: <AlertTriangle size={20} />, color: PRODUCTION_COLORS.red600, colorLight: PRODUCTION_COLORS.red400 },
-              { label: 'مكتملة', value: formatNumber(completed), icon: <CheckCircle size={20} />, color: PRODUCTION_COLORS.green600, colorLight: PRODUCTION_COLORS.green400 },
+              { label: 'إجمالي الطلبيات', value: formatNumber(totalBatches), icon: <Factory size={20} /> },
+              { label: 'جاري التصنيع', value: formatNumber(inProgress), icon: <Play size={20} /> },
+              { label: 'ناقص مواد', value: formatNumber(shortages), icon: <AlertTriangle size={20} /> },
+              { label: 'مكتملة', value: formatNumber(completed), icon: <CheckCircle size={20} /> },
             ].map((s, i) => (
-              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} color={s.color} colorLight={s.colorLight} index={i} />
+              <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} index={i} />
             ))}
           </>
         }
         onToggleStats={() => setShowStats(!showStats)}
         filtersCardClassName="card mb-6"
         filters={
-          <div className="flex flex-wrap items-center gap-4">
+          <FilterRow>
             <Select
               label="الحالة"
               placeholder="الكل"
@@ -649,11 +538,13 @@ render: (item: ProductionBatch) => (
             >
               إعادة تعيين
             </Button>
-          </div>
+          </FilterRow>
         }
-        primary={t('production.add_batch')}
-        primaryHref={`${base}/production/new`}
+        primary="بدء التصنيع"
+        primaryOnClick={()=>setFormulaPickerOpen(true)}
+        beforeTable={<div className="production-history-heading"><h2>سجل طلبيات التصنيع</h2></div>}
         cardClassName="card rm-table-card"
+        tableClassName="production-table"
         columns={columns}
         data={filteredBatches}
         keyExtractor={(item) => item.id}
@@ -662,15 +553,22 @@ render: (item: ProductionBatch) => (
         emptyIcon={<Factory />}
         rowWrapper={({ children, item }) => (
           <TR
-            className={`transition-all duration-200 ease-out bravo-prod-row ${selectedIds.has(item.id) ? 'bg-[var(--sc)]/5 pv-row-selected' : ''}`}
+              {...detailSurface(() => router.push(`${base}/production/${item.id}`))}
+            className={`transition-all duration-[var(--ds-t-0p2)] ease-out bravo-prod-row ${selectedIds.has(item.id) ? 'bg-[var(--sc)]/5 pv-row-selected' : ''}`}
             data-selected={selectedIds.has(item.id) ? 'true' : 'false'}
           >
             {children}
           </TR>
         )}
       />
+      <ProductionFormulaPicker open={formulaPickerOpen} onClose={()=>setFormulaPickerOpen(false)} sectionId={sectionId} onSelect={formula=>{setFormulaPickerOpen(false);router.push(`${base}/production/new?formulaId=${encodeURIComponent(formula.id)}&source=${formula.source}`);}}/>
       <FileInput accept="application/json" inputRef={fileInputRef} onChange={handleImport} />
 
+      <DeleteConfirm isOpen={!!rowAction} onCancel={()=>{if(!rowActionBusy)setRowAction(null);}} onConfirm={()=>void handleRowAction()} deleting={rowActionBusy}
+        title={rowAction?.status==='draft'?'حذف مسودة التصنيع':'إلغاء طلبية التصنيع'} headline={rowAction?.batchNumber||''}
+        confirmLabel={rowAction?.status==='draft'?'حذف المسودة نهائيًا':'تأكيد إلغاء الطلبية'}
+        effect={rowAction?.status==='draft'?'تُحذف المسودة فقط إذا لم يبدأ تنفيذها ولم ترتبط بحجز أو حركة مخزون.':'تُلغى الطلبية وتُحرر الحجوزات، ويظل السجل محفوظًا للمراجعة.'}
+        warning={rowAction?.status==='draft'?'الحذف نهائي؛ أي ارتباط مخزني يمنع الحذف.':'لا يمكن إلغاء طلبية مكتملة أو إعادة هذا الإجراء من هنا.'}/>
       {/* نافذة تأكيد الحذف الجماعي */}
             <DeleteConfirm
         isOpen={bulkDeleteModal}
