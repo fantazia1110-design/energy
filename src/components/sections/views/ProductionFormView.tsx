@@ -861,19 +861,13 @@ export default function ProductionFormView({
                     </ProdBlock>
                   )}
 
-                  <div className="production-packaging-review">
-                    <strong>اختيار عبوات الطلبية</strong>
-                    <p>العبوة المختارة من بيانات الأمر هي المستخدمة في حساب الاحتياجات والتكلفة، بواقع عبوة لكل قطعة منتج.</p>
-                    <p>المختارة: {formatNumber(activePackaging.length,0)} · المستبعدة: {formatNumber(allPackaging.length-activePackaging.length,0)}</p>
-                  </div>
                   {allPackaging.length > 0 && (
                     <ProdBlock
-                      title="العبوات"
-                      count={allPackaging.length}
+                      title={selectedPackagingId?'العبوة المختارة':'العبوات'}
                       icon={<Package size={15} />}
                       note={
                         packShortageCount > 0
-                          ? `${packShortageCount} عبوة ناقصة`
+                          ? 'توجد نواقص في رصيد العبوات' 
                           : 'العبوة المختارة في بيانات الأمر'
                       }
                     >
@@ -885,7 +879,7 @@ export default function ProductionFormView({
                             <TH>المتاح</TH>
                             <TH>الناقص</TH>
                             <TH>تغطية المطلوب</TH>
-                            <TH>الحالة في الدفعة</TH>
+                            <TH>الحالة</TH>
                           </TR>
                         </THead>
                         <TBody>
@@ -919,16 +913,14 @@ export default function ProductionFormView({
                                   />
                                 </TD>
                                 <TD>
-                                  <span className="prod-num">{formatNumber(required)}</span>
+                                  <PlanQuantity value={required} unit="عبوة"/>
                                 </TD>
                                 <TD>
-                                  <span className="prod-num">{formatNumber(available)}</span>
+                                  <PlanQuantity value={available} unit="عبوة"/>
                                 </TD>
                                 <TD>
                                   {shortageQty > 0 ? (
-                                    <span className="prod-num text-[color:var(--c-red-600)]">
-                                      {formatNumber(shortageQty)}
-                                    </span>
+                                    <PlanQuantity value={shortageQty} unit="عبوة" tone="shortage"/>
                                   ) : (
                                     <span className="prod-empty-cell">—</span>
                                   )}
@@ -937,7 +929,7 @@ export default function ProductionFormView({
                                   <ProdCoverage required={required} available={available} />
                                 </TD>
                                 <TD>
-                                  {selectedPackagingId ? <span>{line.sufficient===false?'ناقص':'متوفر'}</span> : <PackStateControl value={state} onChange={next=>setPackagingState(line.id,next)}/>}
+                                  {selectedPackagingId ? <RMStatusPill bg={line.sufficient===false?PFV_COLORS.red600:PFV_COLORS.green600} border={line.sufficient===false?PFV_COLORS.red700:PFV_COLORS.green700}>{line.sufficient===false?'ناقص':'متوفر'}</RMStatusPill> : <PackStateControl value={state} onChange={next=>setPackagingState(line.id,next)}/>}
                                 </TD>
                               </TR>
                             );
