@@ -413,7 +413,7 @@ export function ProdPricing({
         <div className="lab-box pps-lab-box production-pricing-input"><MeasureField id={sellPriceId} badge="currency" value={sellPrice} onChange={onSellPriceChange}/></div>
       </Field>
     </FormCard>
-    <FormCard accent={isDown?'var(--c-red-600)':hasSell?'var(--c-emerald-700)':'var(--sc)'} title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
+    <FormCard accent={isDown?'var(--c-red-600)':hasSell?'var(--c-emerald-700)':undefined} title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
       <div className="production-pricing-output-grid">
         <PricingOutput label={isDown?'صافي الخسارة على الطلبية':'صافي الربح على الطلبية'} value={hasSell?<MoneyAmount plain value={Math.abs(net)}/>:'—'} icon={isDown?<TrendingDown size={20}/>:<TrendingUp size={20}/>} tone={tone} big/>
         <PricingOutput label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={hasSell?`${format(Math.abs(netPct),1)}٪`:'—'} icon={<Percent size={20}/>} tone={tone} big/>
