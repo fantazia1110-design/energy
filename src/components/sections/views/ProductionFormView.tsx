@@ -1,4 +1,5 @@
 ﻿'use client';
+import {fetchProductionPreview} from '@/lib/production-preview-client';
 
 import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
 import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
@@ -174,6 +175,7 @@ export default function ProductionFormView({
   const [outputWarehouseId, setOutputWarehouseId] = useState('');
   const [previewResult, setPreview] = useState<PlanPreview | null>(null);
   const [previewKey,setPreviewKey]=useState('');
+  const [previewRetry,setPreviewRetry]=useState(0);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   /** عبوات حذفها المستخدم من هذه الدفعة (لا تُستهلك ولا تُحجز) */
@@ -313,6 +315,7 @@ export default function ProductionFormView({
   // نؤجل الطلب قليلاً (debounce) ونحدّث الحالة داخل ردود النداء فقط لتفادي setState المتزامن.
   useEffect(() => {
     let cancelled = false;
+    const controller=new AbortController();
     const handle = window.setTimeout(() => {
       const qty = parseLocalizedNumber(plannedQuantity) || 0;
       if (!productId || qty <= 0 || (!isEdit && (!quantityUnitId || !pieceUnitId || !(Number(pieceSize)>0)))) {
@@ -322,22 +325,7 @@ export default function ProductionFormView({
         return;
       }
       setPreviewLoading(true);
-      fetch('/api/production-batches/preview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId,
-          plannedQuantity,
-          quantityUnitId,
-          pieceSize:pieceSize || undefined,
-          pieceUnitId:pieceUnitId || undefined,
-          formulaVersionId,
-          section: activeSection,
-          excludedPackagingIds,
-          reservedPackagingIds,
-        }),
-      })
-        .then((r) => r.json())
+      fetchProductionPreview({productId,plannedQuantity,quantityUnitId,pieceSize:pieceSize||undefined,pieceUnitId:pieceUnitId||undefined,formulaVersionId,section:activeSection,excludedPackagingIds,reservedPackagingIds},controller.signal)
         .then((json) => {
           if (cancelled) return;
           if (json?.success) {
@@ -351,18 +339,19 @@ export default function ProductionFormView({
           }
           setPreviewLoading(false);
         })
-        .catch(() => {
+        .catch((error) => {
           if (cancelled) return;
           setPreview(null);
-          setPreviewError('تعذر الاتصال بالخادم لحساب الخطة');
+          setPreviewError(error instanceof Error?error.message:'تعذر حساب الخطة. أعد المحاولة.');
           setPreviewLoading(false);
         });
     }, 300);
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(handle);
     };
-  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey]);
+  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey,previewRetry]);
 
   /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
   type PackState = 'used' | 'reserved' | 'excluded';
@@ -698,6 +687,7 @@ export default function ProductionFormView({
                 <div className="flex items-center gap-2 dsr-control border border-[color:var(--c-amber-200)] bg-[color:var(--c-amber-50)] px-4 py-3 font-bold text-[color:var(--c-amber-800)]">
                   <AlertTriangle size={18} />
                   {previewError}
+                  <Button type="button" variant="outline" onClick={()=>setPreviewRetry(value=>value+1)}>إعادة حساب الخطة</Button>
                 </div>
               ) : preview ? (
                 <>
