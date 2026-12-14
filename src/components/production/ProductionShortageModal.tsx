@@ -7,6 +7,7 @@ import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { ProdTable } from './production-ui';
 import type { ProdLine } from './production-ui';
 import {createShortagePdf} from '@/lib/shortage-pdf';
+import {Img} from '@/design/primitives/Image';
 import {useFormat} from '@/lib/use-format';
 
 export default function ProductionShortageModal({open,onClose,lines,title,quantity}:{open:boolean;onClose:()=>void;lines:ProdLine[];title:string;quantity:string}) {
@@ -14,6 +15,7 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
   const [printError,setPrintError]=useState('');
   const [exporting,setExporting]=useState(false);
   const [previewUrl,setPreviewUrl]=useState('');
+  const [previewPages,setPreviewPages]=useState<string[]>([]);
   useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);},[previewUrl]);
   const compactQuantity=(value:string|number|undefined)=>{const n=Number(value??0);const places=Math.min(format.numberFormat.decimals,Math.max(0,(String(Math.round(n*1e6)/1e6).split('.')[1]||'').length));return format.number(n,places);};
   const rows=lines.filter(line=>Number(line.requiredQty)>Number(line.available));
@@ -24,8 +26,8 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     setPrintError('');setPreviewUrl('');setExporting(true);
     try{
       const source=document.querySelector('.production-shortage-modal');
-      const blob=await createShortagePdf({title,subtitle:`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${format.date(new Date())}`,headings,rows:rows.map(values),fontStack:getComputedStyle(source||document.body).fontFamily});
-      setPreviewUrl(URL.createObjectURL(blob));
+      const result=await createShortagePdf({title,subtitle:`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${format.date(new Date())}`,headings,rows:rows.map(values),fontStack:getComputedStyle(source||document.body).fontFamily});
+      setPreviewPages(result.previews);setPreviewUrl(URL.createObjectURL(result.blob));
     }catch(error){setPrintError(error instanceof Error?error.message:'تعذر تجهيز البيان. أعد المحاولة.');}
     finally{setExporting(false);}
   };
@@ -35,8 +37,8 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     {printError&&<p role="alert">{printError}</p>}
     <Button type="button" variant="primary" className="production-shortage-print" disabled={exporting} onClick={()=>void print()}><Printer size={16}/>{exporting?'جارٍ تجهيز المعاينة…':'معاينة بيان النواقص والطباعة'}</Button>
     {previewUrl&&<section className="production-shortage-pdf-review" aria-label="معاينة بيان النواقص قبل الطباعة">
-      <p>راجع البيان، ثم اختر رمز الطابعة من شريط أدوات ملف PDF للطباعة.</p>
-      <iframe title="معاينة PDF لبيان نواقص التصنيع" src={`${previewUrl}#toolbar=1&navpanes=0&view=FitH`} />
+      <p>راجع صفحات البيان أولًا. بعد المراجعة يمكنك حفظ نسخة PDF وطباعتها.</p>
+      {previewPages.map((src,index)=><Img key={index} src={src} alt={`معاينة بيان النواقص — صفحة ${index+1}`} className="production-shortage-page-preview"/>)}
       <Button type="button" variant="outline" onClick={()=>{const link=document.createElement('a');link.href=previewUrl;link.download='production-shortages.pdf';link.click();}}>تحميل نسخة PDF</Button>
     </section>}
 
