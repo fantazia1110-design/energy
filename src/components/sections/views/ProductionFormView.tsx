@@ -409,7 +409,6 @@ export default function ProductionFormView({
     (Number(preview?.totalCost ?? 0) || materialCost + packagingCost) + OPERATING_COST_FIELDS.reduce((sum,[key])=>sum+(Number(operatingCosts[key])||0),0);
   const currency = getProgramCurrencySymbol();
   /** كميات النواقص: بدون كسور لو صحيحة */
-  const fmtShortage = (n: number) => formatNumber(n, Number.isInteger(n) ? 0 : 3);
 
   /** المنتج المختار — منه وزن القطعة (حجم العبوة) وسعر البيع المسجّل */
   const selectedProduct = useMemo(
@@ -532,28 +531,10 @@ export default function ProductionFormView({
               <FormTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={(id) => {setShortageOpen(false);setActiveTab(id as 'order' | 'plan' | 'pricing');}}
+                onChange={(id) => {setShortageOpen(id==='plan' && !!preview?.shortages.length);setActiveTab(id as 'order' | 'plan' | 'pricing');}}
               />
 
-              {activeTab === 'plan' && preview && preview.shortages.length > 0 ? (
-            <ProdAlert tone="warn" icon={<AlertTriangle size={18} />}>
-              <b>نواقص لازم توفيرها قبل بدء التصنيع ({preview.shortages.length} صنف)</b>
-              <div className="prod-short-list">
-                {preview.shortages.map((line) => {
-                  const shortageQty = Math.max(
-                    0,
-                    (Number(line.requiredQty) || 0) - (Number(line.available) || 0)
-                  );
-                  return (
-                    <span className="prod-short-item" key={`short-${line.kind}-${line.id}`}>
-                      <span className="prod-short-identity"><strong>{line.name}</strong><small>{line.kind==='packaging'?'تغليف':'خامة'}</small></span>
-                      <span className="prod-short-amount"><small>الكمية الناقصة</small><b>{fmtShortage(shortageQty)}</b>{line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}</span>
-                    </span>
-                  );
-                })}
-              </div>
-                </ProdAlert>
-              ) : null}
+
             </>
           }
           title={currentTab?.label ?? 'بيانات الأمر'}
@@ -572,7 +553,7 @@ export default function ProductionFormView({
                   label={activeTab==='order'?'التالي: الخامات والتغليف':'التالي: التسعير والربح'}
                   icon={<ArrowRight size={20}/>}
                   color={SC} colorLight={SC_LIGHT} index={0} type="button"
-                  onClick={()=>{setShortageOpen(false);setActiveTab(activeTab==='order'?'plan':'pricing');}}
+                  onClick={()=>{setShortageOpen(activeTab==='order' && !!preview?.shortages.length);setActiveTab(activeTab==='order'?'plan':'pricing');}}
                 />}
                 {activeTab === 'pricing' && <HeaderActionButton
                   label={saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إنشاء أمر التصنيع'}
