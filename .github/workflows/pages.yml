@@ -28,8 +28,12 @@ jobs:
           node-version: 22
       - name: Install
         run: npm ci --no-audit --no-fund --ignore-scripts
-      - name: Design guard
-        run: node scripts/design-guard.mjs
+      # The legacy design guard assumes the retired src/app/styles layout.
+      # Validate source before the static demo removes server-only routes.
+      - name: Typography regression guard
+        run: npm run typography:check
+      - name: Typecheck application
+        run: npm run typecheck
       - name: Inject demo mock (preview only, not committed)
         run: |
           python3 - <<'PY'
