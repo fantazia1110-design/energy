@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import {fetchProductionPreview} from '@/lib/production-preview-client';
 
 import ProductionFormulaPicker from '@/components/production/ProductionFormulaPicker';
@@ -19,7 +19,7 @@ import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Bu
 import Select from '@/design/primitives/field/Select';
 import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import NumberField from '@/design/primitives/field/NumberField';
-import { Textarea } from '@/design/primitives/Field';
+import { Checkbox, Textarea } from '@/design/primitives/Field';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import { RMMoney } from '@/design/primitives/Text';
@@ -49,6 +49,14 @@ import { PFV_COLORS } from '@/design/palette/screens/production';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
+
+const compactPlanNumber = (value: number) => {
+  const rounded = Math.round(value * 1000) / 1000;
+  return formatNumber(rounded, Math.min(3, (String(rounded).split('.')[1] || '').length));
+};
+function PlanQuantity({value,unit,tone}:{value:number;unit?:string|null;tone?:'shortage'|'surplus'}) {
+  return <span className={`production-plan-quantity${tone?` is-${tone}`:''}`}><strong dir="ltr">{compactPlanNumber(value)}</strong>{unit&&<small>{unit}</small>}</span>;
+}
 
 const SC = MODULE_COLORS.production.main;
 const SC_LIGHT = MODULE_COLORS.production.light;
@@ -717,7 +725,7 @@ export default function ProductionFormView({
                             <TH>المتاح</TH>
                             <TH>الفائض</TH>
                             <TH>الناقص</TH>
-                            <TH>التغطية</TH>
+                            <TH>تغطية المطلوب</TH>
                             <TH>الحالة</TH>
                             <TH>التكلفة</TH>
                           </TR>
@@ -733,34 +741,27 @@ export default function ProductionFormView({
                                 <TD className="rm-col-text">
                                   <ProdItem name={line.name} code={line.code} image={line.image} />
                                 </TD>
-                                <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage),3)}٪`}</TD>
+                                <TD>{line.percentage == null ? '—' : `${compactPlanNumber(Number(line.percentage))}٪`}</TD>
                                 <TD>
-                                  <span className="inline-flex items-center gap-1">
-                                    <span className="prod-num">{formatNumber(required)}</span>
-                                    {line.unit ? <UnitBadge symbol={line.unit} size="xs" /> : null}
-                                  </span>
+                                  <PlanQuantity value={required} unit={line.unit}/>
                                 </TD>
                                 <TD>
-                                  <span className="prod-num">{formatNumber(available)}</span>
-                                  <ProdWarehouseChips
+                                  <PlanQuantity value={available} unit={line.unit}/>
+                                  <details className="production-stock-details"><summary>توزيع المستودعات</summary><ProdWarehouseChips
                                     stocks={line.warehouseStocks}
-                                    format={(value)=>formatNumber(Number(value),Math.min(3,(String(Number(value)).split('.')[1]||'').length))}
-                                  />
+                                    format={(value)=>compactPlanNumber(Number(value))}
+                                  /></details>
                                 </TD>
                                 <TD>
                                   {surplusQty > 0 ? (
-                                    <span className="prod-num text-[color:var(--c-emerald-700)]">
-                                      {formatNumber(surplusQty)}
-                                    </span>
+                                    <PlanQuantity value={surplusQty} unit={line.unit} tone="surplus"/>
                                   ) : (
                                     <span className="prod-empty-cell">—</span>
                                   )}
                                 </TD>
                                 <TD>
                                   {shortageQty > 0 ? (
-                                    <span className="prod-num text-[color:var(--c-red-600)]">
-                                      {formatNumber(shortageQty)}
-                                    </span>
+                                    <PlanQuantity value={shortageQty} unit={line.unit} tone="shortage"/>
                                   ) : (
                                     <span className="prod-empty-cell">—</span>
                                   )}
@@ -801,18 +802,19 @@ export default function ProductionFormView({
                       icon={<Package size={15} />}
                       note={
                         packShortageCount > 0
-                          ? `${packShortageCount} عبوة ناقصة · حدّد حالة كل عبوة`
-                          : 'حدّد حالة كل عبوة: مستخدمة · محجوزة · مستبعدة'
+                          ? `${packShortageCount} عبوة ناقصة · اختر العبوات المطلوبة من عمود الاختيار`
+                          : 'اختر العبوات المطلوبة؛ إلغاء الاختيار يستبعد العبوة من الطلبية'
                       }
                     >
                       <ProdTable minWidth={880} label="بيان العبوات">
                         <THead>
                           <TR>
+                            <TH>اختيار</TH>
                             <TH className="rm-col-text">العبوة</TH>
                             <TH>المطلوب</TH>
                             <TH>المتاح</TH>
                             <TH>الناقص</TH>
-                            <TH>التغطية</TH>
+                            <TH>تغطية المطلوب</TH>
                             <TH>الحالة في الدفعة</TH>
                           </TR>
                         </THead>
@@ -838,6 +840,7 @@ export default function ProductionFormView({
                                 key={`pkg-${line.id}`}
                                 
                                className="pfv-auto-2" style={{ ['--pfv-dyn-2' as string]: state === 'excluded' ? 0.72 : 1 }}>
+                                <TD><Checkbox bare checked={state!=='excluded'} ariaLabel={`استخدام ${line.name}`} onChange={checked=>setPackagingState(line.id,checked?'used':'excluded')}/></TD>
                                 <TD className="rm-col-text">
                                   <ProdItem
                                     name={line.name}
