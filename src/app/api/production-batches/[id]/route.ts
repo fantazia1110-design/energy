@@ -286,14 +286,15 @@ export async function PUT(
       let planPatch: Record<string, unknown> = {};
       const hasExcluded = Array.isArray(body.excludedPackagingIds);
       const hasReserved = Array.isArray(body.reservedPackagingIds);
-      if ((body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.quantityUnitId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
+      if ((body.packagingWarehouseId !== undefined || body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.quantityUnitId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined) && (existing.reservationStatus === 'reserved' || ['in_progress','paused','quality_check','completed','cancelled'].includes(existing.status))) {
         throw new ProductionError('لا يمكن تغيير العبوات بعد بدء التنفيذ أو إغلاق الأمر');
       }
-      if (body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.quantityUnitId !== undefined) {
+      if (body.packagingWarehouseId !== undefined || body.selectedPackagingId !== undefined || hasExcluded || hasReserved || body.plannedQuantity !== undefined || body.formulaVersionId !== undefined || body.pieceSize !== undefined || body.pieceUnitId !== undefined || body.quantityUnitId !== undefined) {
         const plannedQty =
           body.plannedQuantity !== undefined ? String(body.plannedQuantity) : existing.plannedQuantity;
         const snap = (existing.formulaSnapshot ?? null) as {
           selectedPackagingId?: string | null;
+          packagingWarehouseId?: string | null;
           excludedPackagingIds?: unknown;
           reservedPackagingIds?: unknown;
           pieceSpec?:{size:string;unitId:string};
@@ -320,6 +321,7 @@ export async function PUT(
           pieceSize:body.pieceSize ?? snap?.pieceSpec?.size,
           pieceUnitId:body.pieceUnitId ?? snap?.pieceSpec?.unitId,
           formulaVersionId: body.formulaVersionId || existing.formulaVersionId,
+          packagingWarehouseId:body.packagingWarehouseId !== undefined ? body.packagingWarehouseId || null : snap?.packagingWarehouseId,
           selectedPackagingId:body.selectedPackagingId !== undefined ? body.selectedPackagingId : snap?.selectedPackagingId,
           excludedPackagingIds: nextExcluded,
           reservedPackagingIds: nextReserved,

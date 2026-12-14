@@ -118,6 +118,7 @@ export interface ComputedPlan {
   unit: string;
   /** أصناف التعبئة المستثناة من هذه الدفعة (أزالها المستخدم) */
   selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
   excludedPackagingIds: string[];
   /** تفاصيل العبوات المستثناة — لعرضها وإعادة إرجاعها */
   excludedPackaging: RequirementLine[];
@@ -197,11 +198,16 @@ export async function computeProductionPlan(
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
     selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز عند البدء ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
 ): Promise<ComputedPlan> {
+  if(params.packagingWarehouseId){
+    const [warehouse]=await (tx as DbExecutor).select({id:warehouses.id,isActive:warehouses.isActive}).from(warehouses).where(eq(warehouses.id,params.packagingWarehouseId)).limit(1);
+    if(!warehouse?.isActive)throw new ProductionError('مستودع استهلاك العبوات غير موجود أو غير مفعّل');
+  }
   const excludedPackagingIds = Array.from(
     new Set((params.excludedPackagingIds ?? []).map((v) => String(v)).filter(Boolean))
   );
@@ -454,6 +460,12 @@ export async function computeProductionPlan(
       line.warehouseStocks = (byItem.get(line.id) || []).sort((a, b) =>
         b.quantity > a.quantity ? 1 : b.quantity < a.quantity ? -1 : 0
       );
+      if(line.kind==='packaging'&&params.packagingWarehouseId){
+        const stock=line.warehouseStocks.find(row=>row.warehouseId===params.packagingWarehouseId)?.quantity ?? 0n;
+        line.available=stock<line.available?stock:line.available;
+        line.sufficient=gte(line.available,line.requiredQty);
+        line.surplusQty=gt(line.available,line.requiredQty)?sub(line.available,line.requiredQty):0n;
+      }
     }
   }
 
@@ -489,6 +501,7 @@ export async function computeProductionPlan(
     totalCost: add(rawMaterialsCost, packagingCost),
     unit: unitSymbol,
     selectedPackagingId:params.selectedPackagingId || null,
+    packagingWarehouseId:params.packagingWarehouseId || null,
     excludedPackagingIds,
     excludedPackaging,
     reservedPackagingIds,
@@ -511,6 +524,7 @@ export async function buildBatchPlan(
   /* العبوات المستثناة والمحجوزة محفوظة مع الأمر — تُطبَّق في كل إعادة حساب للخطة */
   const snapshot = (batch.formulaSnapshot ?? null) as {
     selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: unknown;
     reservedPackagingIds?: unknown;
     pieceSpec?: ComputedPlan['pieceSpec'];
@@ -529,6 +543,7 @@ export async function buildBatchPlan(
     pieceUnitId:snapshot?.pieceSpec?.unitId,
     formulaVersionId: batch.formulaVersionId,
     selectedPackagingId:snapshot?.selectedPackagingId,
+    packagingWarehouseId:snapshot?.packagingWarehouseId,
     excludedPackagingIds,
     reservedPackagingIds,
   });
@@ -547,6 +562,7 @@ export async function previewBatchPlan(
     pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
@@ -571,6 +587,7 @@ export function serializePlan(plan: ComputedPlan) {
     unit: plan.unit,
     /** العبوات المستثناة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
     selectedPackagingId:plan.selectedPackagingId,
+    packagingWarehouseId:plan.packagingWarehouseId,
     excludedPackagingIds: plan.excludedPackagingIds,
     /** العبوات المحجوزة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
     reservedPackagingIds: plan.reservedPackagingIds,
@@ -624,6 +641,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
     packagingCost: toFixed(plan.packagingCost, 4),
     totalCost: toFixed(plan.totalCost, 4),
     selectedPackagingId:plan.selectedPackagingId,
+    packagingWarehouseId:plan.packagingWarehouseId,
     excludedPackagingIds: plan.excludedPackagingIds,
     reservedPackagingIds: plan.reservedPackagingIds,
     /** العبوات المستبعدة — تظهر في الواجهة بخيار الإرجاع */
@@ -760,6 +778,7 @@ export interface CreateBatchParams {
   formulaVersionId?: string | null;
   /** أصناف التعبئة المستثناة من هذه الدفعة — يحذفها المستخدم من الخطة */
   selectedPackagingId?: string | null;
+    packagingWarehouseId?: string | null;
   excludedPackagingIds?: string[] | null;
   /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
   reservedPackagingIds?: string[] | null;
@@ -791,6 +810,7 @@ export async function createBatch(tx: DbExecutor, params: CreateBatchParams) {
     pieceUnitId:params.pieceUnitId,
     formulaVersionId: params.formulaVersionId ?? null,
     selectedPackagingId:params.selectedPackagingId,
+    packagingWarehouseId:params.packagingWarehouseId,
     excludedPackagingIds: params.excludedPackagingIds ?? null,
     reservedPackagingIds: params.reservedPackagingIds ?? null,
   });
@@ -873,7 +893,7 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
   if(!batch.consumptionWarehouseId || !batch.outputWarehouseId)throw new ProductionError('حدد مخزن استهلاك الخامات ومخزن استلام المنتج قبل بدء التصنيع');
   for(const line of plan.requirements) {
     if(line.optional && !line.sufficient)continue;
-    const [stock]=await tx.select().from(warehouseStocks).where(and(eq(warehouseStocks.warehouseId,batch.consumptionWarehouseId),eq(warehouseStocks.itemType,line.kind),eq(warehouseStocks.itemId,line.id))).for('update').limit(1);
+    const [stock]=await tx.select().from(warehouseStocks).where(and(eq(warehouseStocks.warehouseId,line.kind==='packaging'?(plan.packagingWarehouseId||batch.consumptionWarehouseId):batch.consumptionWarehouseId),eq(warehouseStocks.itemType,line.kind),eq(warehouseStocks.itemId,line.id))).for('update').limit(1);
     if(dec(stock?.quantity)<line.requiredQty)throw new ProductionError(`رصيد «${line.name}» في مخزن التصنيع المختار غير كافٍ؛ سجّل التوريد أو التحويل المخزني أولًا`);
   }
   const packagingShortages = plan.shortages.filter(line => line.kind === 'packaging');
@@ -1018,7 +1038,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       movementType: 'production_consumption',
       referenceType: 'production_batch',
       referenceId: batchId,
-      warehouseId: batch.consumptionWarehouseId || null,
+      warehouseId: line.kind==='packaging'?(plan.packagingWarehouseId||batch.consumptionWarehouseId||null):(batch.consumptionWarehouseId||null),
       organizationId: batch.organizationId,
       notes: `استهلاك أمر تصنيع ${batch.batchNumber}`,
     });

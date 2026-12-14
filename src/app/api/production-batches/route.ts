@@ -167,6 +167,7 @@ export async function POST(request: NextRequest) {
             plannedQuantity,
             quantityUnitId:body.quantityUnitId || null,
           selectedPackagingId:body.selectedPackagingId || null,
+          packagingWarehouseId:body.packagingWarehouseId || null,
           pieceSize:body.pieceSize,
           pieceUnitId:body.pieceUnitId,
             operatingCosts:body.operatingCosts,

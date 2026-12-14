@@ -162,6 +162,7 @@ export default function ProductionFormView({
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPackagingId,setSelectedPackagingId]=useState('');
+  const [packagingWarehouseId,setPackagingWarehouseId]=useState('');
   const [packagingOptions,setPackagingOptions]=useState<{loading:boolean;error:string;items:{id:string;name:{ar:string;en?:string};code:string}[]}>({loading:true,error:'',items:[]});
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -190,7 +191,7 @@ export default function ProductionFormView({
   const [excludedPackagingIds, setExcludedPackagingIds] = useState<string[]>([]);
   /** عبوات محجوزة لهذه الدفعة فقط (تُحجز ولا تُستهلك) */
   const [reservedPackagingIds, setReservedPackagingIds] = useState<string[]>([]);
-  const currentPreviewKey=JSON.stringify([productId,plannedQuantity,quantityUnitId,pieceSize,pieceUnitId,formulaVersionId,activeSection,selectedPackagingId,excludedPackagingIds,reservedPackagingIds]);
+  const currentPreviewKey=JSON.stringify([productId,plannedQuantity,quantityUnitId,pieceSize,pieceUnitId,formulaVersionId,activeSection,selectedPackagingId,packagingWarehouseId,excludedPackagingIds,reservedPackagingIds]);
   const preview=previewKey===currentPreviewKey ? previewResult : null;
   /** رموز الوحدات (id → رمز) لحساب وزن القطعة */
   const [unitSymbols, setUnitSymbols] = useState<Record<string, string>>({});
@@ -255,8 +256,9 @@ export default function ProductionFormView({
             setConsumptionWarehouseId(String(b.consumptionWarehouseId || ''));
             setOutputWarehouseId(String(b.outputWarehouseId || ''));
             /* العبوات المحذوفة محفوظة في لقطة الخطة */
-            const snap = b.formulaSnapshot as { selectedPackagingId?:string; excludedPackagingIds?: unknown } | null;
+            const snap = b.formulaSnapshot as { selectedPackagingId?:string; packagingWarehouseId?:string; excludedPackagingIds?: unknown } | null;
             setSelectedPackagingId(snap?.selectedPackagingId||'');
+            setPackagingWarehouseId(snap?.packagingWarehouseId||'');
             setExcludedPackagingIds(
               Array.isArray(snap?.excludedPackagingIds)
                 ? (snap.excludedPackagingIds as unknown[]).map((v) => String(v)).filter(Boolean)
@@ -353,7 +355,7 @@ export default function ProductionFormView({
         return;
       }
       setPreviewLoading(true);
-      fetchProductionPreview({productId,plannedQuantity,quantityUnitId,pieceSize:pieceSize||undefined,pieceUnitId:pieceUnitId||undefined,formulaVersionId,section:activeSection,selectedPackagingId:selectedPackagingId||undefined,excludedPackagingIds,reservedPackagingIds},controller.signal)
+      fetchProductionPreview({productId,plannedQuantity,quantityUnitId,pieceSize:pieceSize||undefined,pieceUnitId:pieceUnitId||undefined,formulaVersionId,section:activeSection,selectedPackagingId:selectedPackagingId||undefined,packagingWarehouseId:packagingWarehouseId||null,excludedPackagingIds,reservedPackagingIds},controller.signal)
         .then((json) => {
           if (cancelled) return;
           if (json?.success) {
@@ -379,7 +381,7 @@ export default function ProductionFormView({
       controller.abort();
       window.clearTimeout(handle);
     };
-  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, selectedPackagingId, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey,previewRetry]);
+  }, [productId, plannedQuantity, quantityUnitId, pieceSize,pieceUnitId,formulaVersionId, activeSection, selectedPackagingId, packagingWarehouseId, excludedPackagingIds, reservedPackagingIds,isEdit,currentPreviewKey,previewRetry]);
 
   /** حالة العبوة في الدفعة: مستخدمة · محجوزة · مستبعدة */
   type PackState = 'used' | 'reserved' | 'excluded';
@@ -498,6 +500,7 @@ export default function ProductionFormView({
           operatingCosts,
           formulaVersionId: formulaVersionId || undefined,
           selectedPackagingId:selectedPackagingId||undefined,
+          packagingWarehouseId:packagingWarehouseId||null,
           excludedPackagingIds,
           reservedPackagingIds,
           plannedStartDate: plannedStartDate || undefined,
@@ -633,10 +636,13 @@ export default function ProductionFormView({
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
                 </Field>
+                <div className="production-packaging-fields">
                 <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
                   <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
                   {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
                 </Field>
+                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="نفس مستودع استهلاك الخامات" hint="تُخصم منه العبوات عند إكمال التصنيع. عند تركه فارغًا يُستخدم مستودع الخامات."/>
+                </div>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 {productId && formulaVersions.length > 0 && (
                   <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId">

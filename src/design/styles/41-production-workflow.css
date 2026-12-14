@@ -757,3 +757,14 @@ html body .prod-table .rm-status-pill:not(#_):not(#__):not(#___):not(#____):not(
 .production-order-packaging p {margin:0;text-align:center;}
 .production-order-packaging-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;}
 .production-order-packaging-option {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid color-mix(in srgb,var(--sc) 20%,transparent);border-radius:10px;background:white;}
+
+.production-packaging-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+@media (max-width: 640px) {
+  .production-packaging-fields { grid-template-columns: minmax(0, 1fr); }
+}

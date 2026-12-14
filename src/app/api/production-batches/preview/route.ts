@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
         plannedQuantity: qty,
         quantityUnitId:body.quantityUnitId || null,
           selectedPackagingId:body.selectedPackagingId || null,
+          packagingWarehouseId:body.packagingWarehouseId || null,
           pieceSize:body.pieceSize,
           pieceUnitId:body.pieceUnitId,
         formulaVersionId: formulaVersionId || null,
