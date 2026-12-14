@@ -452,9 +452,35 @@ export default function ProductionFormView({
 
   /* التبويبات — نفس نظام الموردين والمواد الخام */
   const qtyOk = (parseLocalizedNumber(plannedQuantity) || 0) > 0 && (isEdit || (!!quantityUnitId && !!pieceUnitId && Number(pieceSize)>0));
-  const orderRequired = sectionId
-    ? [!!productId, qtyOk]
-    : [!!section, !!productId, qtyOk];
+  const validWarehouse=(value:string)=>!!value&&warehouseOptions.some(option=>option.value===value);
+  const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(`${value}T00:00:00`).getTime());
+  const orderChecks = [
+    {ok:!!activeSection,message:'اختر قسم التصنيع'},
+    {ok:products.some(product=>product.id===productId),message:'اختر المنتج المراد تصنيعه'},
+    {ok:!!formulaVersionId&&formulaVersions.some(version=>version.id===formulaVersionId),message:'اختر نسخة صالحة من تركيبة المنتج'},
+    {ok:!!selectedPackagingId&&packagingOptions.items.some(item=>item.id===selectedPackagingId),message:'اختر عبوة من قائمة العبوات'},
+    {ok:Number.isFinite(parseLocalizedNumber(plannedQuantity))&&parseLocalizedNumber(plannedQuantity)>0,message:'أدخل حجم طلبية أكبر من صفر'},
+    {ok:!!quantityUnitId,message:'اختر وحدة كمية التصنيع'},
+    {ok:Number.isFinite(Number(pieceSize))&&Number(pieceSize)>0,message:'أدخل وزن أو حجم القطعة أكبر من صفر'},
+    {ok:!!pieceUnitId,message:'اختر وحدة وزن أو حجم القطعة'},
+    {ok:validWarehouse(consumptionWarehouseId),message:'اختر مستودع استهلاك الخامات'},
+    {ok:validWarehouse(packagingWarehouseId),message:'اختر مستودع استهلاك العبوات'},
+    {ok:validWarehouse(outputWarehouseId),message:'اختر مستودع استلام المنتج النهائي'},
+    {ok:validDate(plannedStartDate),message:'حدد تاريخ البدء المخطط'},
+    {ok:validDate(plannedEndDate),message:'حدد تاريخ الانتهاء المخطط'},
+    {ok:!plannedStartDate||!plannedEndDate||plannedEndDate>=plannedStartDate,message:'تاريخ الانتهاء لا يمكن أن يسبق تاريخ البدء'},
+  ];
+  const orderRequired=orderChecks.map(check=>check.ok);
+  const validateOrder=()=>{
+    const missing=orderChecks.find(check=>!check.ok);
+    const message=missing?.message || (previewError?`تعذر التحقق من الخطة: ${previewError}`:previewLoading||!preview?'انتظر اكتمال حساب الكميات والتحقق من الوحدات قبل المتابعة':'');
+    if(message){setActiveTab('order');toast.warning('راجع بيانات الأمر',message);return false;}
+    return true;
+  };
+  const navigateTo=(next:'order'|'plan'|'pricing')=>{
+    if(next!=='order'&&!validateOrder())return;
+    setShortageOpen(false);setActiveTab(next);
+  };
   const tabs: FormTab[] = [
     { id: 'order', label: 'بيانات الأمر والمواعيد', icon: Factory, required: orderRequired },
     { id: 'plan', label: 'الخامات والتغليف', icon: Layers, required: [] },
@@ -471,6 +497,7 @@ export default function ProductionFormView({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if(!validateOrder())return;
     if (!productId) {
       setActiveTab('order');
       toast.warning('بيانات ناقصة', 'اختر المنتج المراد تصنيعه');
@@ -553,7 +580,7 @@ export default function ProductionFormView({
               <FormTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={(id) => {setShortageOpen(false);setActiveTab(id as 'order' | 'plan' | 'pricing');}}
+                onChange={(id) => navigateTo(id as 'order' | 'plan' | 'pricing')}
               />
 
 
@@ -575,7 +602,7 @@ export default function ProductionFormView({
                   label={activeTab==='order'?'التالي: الخامات والعبوات':'التالي: التسعير والربح'}
                   icon={<ArrowRight size={20}/>}
                   color={SC} colorLight={SC_LIGHT} index={0} type="button"
-                  onClick={()=>{setShortageOpen(false);setActiveTab(activeTab==='order'?'plan':'pricing');}}
+                  onClick={()=>navigateTo(activeTab==='order'?'plan':'pricing')}
                 />}
                 {activeTab === 'pricing' && <HeaderActionButton
                   label={saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إنشاء أمر التصنيع'}
@@ -653,7 +680,7 @@ export default function ProductionFormView({
                   <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
                   {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
                 </Field>
-                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="نفس مستودع استهلاك الخامات" hint="تُخصم منه العبوات عند إكمال التصنيع. عند تركه فارغًا يُستخدم مستودع الخامات."/>
+                  <WarehouseSelect label="مستودع استهلاك العبوات" value={packagingWarehouseId} onChange={setPackagingWarehouseId} options={warehouseOptions} placeholder="اختر مستودع استهلاك العبوات" hint="مطلوب — تُخصم منه العبوات عند إكمال التصنيع."/>
                 </div>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 <div className="production-order-measures">
@@ -675,33 +702,36 @@ export default function ProductionFormView({
                 <div className="production-order-warehouses">
                 <WarehouseSelect
                   label="مستودع استهلاك الخامات"
-                  placeholder="أكبر مستودع يحمل الصنف (تلقائي)"
+                  placeholder="اختر مستودع استهلاك الخامات"
                   value={consumptionWarehouseId}
                   onChange={setConsumptionWarehouseId}
                   options={warehouseOptions}
-                  hint="تُخصم منه خامات التصنيع عند الإكمال."
+                  hint="مطلوب — تُخصم منه خامات التصنيع عند الإكمال."
                 />
                 <WarehouseSelect
                   label="مستودع المنتج النهائي"
-                  placeholder="الافتراضي (المستودع الرئيسي)"
+                  placeholder="اختر مستودع استلام المنتج النهائي"
                   value={outputWarehouseId}
                   onChange={setOutputWarehouseId}
                   options={warehouseOptions}
-                  hint="يُضاف إليه المنتج بعد اكتمال التصنيع."
+                  hint="مطلوب — يُضاف إليه المنتج بعد اكتمال التصنيع."
                 />
                 </div>
 
-                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} htmlFor="plannedStartDate">
+                <Field label={<><FieldIcon><Calendar size={15} /></FieldIcon>تاريخ البدء المخطط</>} required htmlFor="plannedStartDate">
                   <DateTimePicker
                     id="plannedStartDate"
+                    required
                     value={plannedStartDate}
                     onChange={setPlannedStartDate}
                     ariaLabel="تاريخ البدء المخطط"
                   />
                 </Field>
-                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} htmlFor="plannedEndDate">
+                <Field label={<><FieldIcon><CalendarCheck size={15} /></FieldIcon>تاريخ الانتهاء المخطط</>} required htmlFor="plannedEndDate">
                   <DateTimePicker
                     id="plannedEndDate"
+                    required
+                    min={plannedStartDate||undefined}
                     value={plannedEndDate}
                     onChange={setPlannedEndDate}
                     ariaLabel="تاريخ الانتهاء المخطط"
