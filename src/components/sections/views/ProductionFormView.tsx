@@ -161,6 +161,7 @@ export default function ProductionFormView({
   const warehouseOptions = useWarehouseOptions(activeSection);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [packagingOptions,setPackagingOptions]=useState<{productId:string;loading:boolean;error:string;items:{packagingItemId:string;name:{ar:string;en?:string};code:string}[]}>({productId:'',loading:false,error:'',items:[]});
   const [shortageOpen, setShortageOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [productId, setProductId] = useState('');
@@ -316,6 +317,19 @@ export default function ProductionFormView({
       cancelled = true;
     };
   }, [productId, products]);
+
+  useEffect(()=>{
+    if(!productId)return;
+    const controller=new AbortController();
+    const timer=window.setTimeout(()=>{
+      setPackagingOptions({productId,loading:true,error:'',items:[]});
+      fetch(`/api/products/${encodeURIComponent(productId)}/packaging`,{signal:controller.signal,cache:'no-store'})
+        .then(async response=>{const json=await response.json();if(!response.ok||!json.success)throw new Error('تعذر تحميل عبوات المنتج');return json.data;})
+        .then(items=>{if(!controller.signal.aborted)setPackagingOptions({productId,loading:false,error:'',items});})
+        .catch(error=>{if(!controller.signal.aborted)setPackagingOptions({productId,loading:false,error:error instanceof Error?error.message:'تعذر تحميل العبوات',items:[]});});
+    },0);
+    return ()=>{window.clearTimeout(timer);controller.abort();};
+  },[productId]);
 
   // معاينة فورية لخطة الإنتاج (BOM + التوفر + التكلفة) عند اختيار المنتج/تغيير الكمية.
   // نؤجل الطلب قليلاً (debounce) ونحدّث الحالة داخل ردود النداء فقط لتفادي setState المتزامن.
@@ -609,6 +623,16 @@ export default function ProductionFormView({
                     searchPlaceholder="ابحث باسم المنتج..."
                   />
                 </Field>
+                {productId&&<section className="production-order-packaging" aria-label="اختيار العبوات">
+                  <strong><Package size={18}/> اختيار العبوات</strong>
+                  <p>حدّد العبوات التي ستستخدمها لهذه الطلبية.</p>
+                  {packagingOptions.productId!==productId||packagingOptions.loading?<p role="status">جارٍ تحميل العبوات…</p>:packagingOptions.error?<p role="alert">{packagingOptions.error}</p>:packagingOptions.items.length===0?<p>لا توجد عبوات مرتبطة بهذا المنتج.</p>:<div className="production-order-packaging-options">
+                    {packagingOptions.items.map(item=><div key={item.packagingItemId} className="production-order-packaging-option">
+                      <Checkbox label={getLocalizedName(item.name)} checked={packState(item.packagingItemId)!=='excluded'} onChange={checked=>setPackagingState(item.packagingItemId,checked?'used':'excluded')}/>
+                      <span dir="ltr">{item.code}</span>
+                    </div>)}
+                  </div>}
+                </section>}
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}
                 {productId && formulaVersions.length > 0 && (
                   <Field label={<><FieldIcon><Layers size={15}/></FieldIcon>نسخة التركيبة</>} htmlFor="formulaVersionId">

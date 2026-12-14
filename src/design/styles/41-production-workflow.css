@@ -743,3 +743,17 @@ html body .prod-table .rm-status-pill:not(#_):not(#__):not(#___):not(#____):not(
   background: color-mix(in srgb, var(--sc) 6%, white);
 }
 .production-packaging-review p { margin: 0; }
+
+.production-order-packaging {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb,var(--sc) 25%,transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb,var(--sc) 5%,white);
+}
+.production-order-packaging > strong {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--sc);}
+.production-order-packaging p {margin:0;text-align:center;}
+.production-order-packaging-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;}
+.production-order-packaging-option {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid color-mix(in srgb,var(--sc) 20%,transparent);border-radius:10px;background:white;}
