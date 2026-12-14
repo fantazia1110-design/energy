@@ -1,7 +1,8 @@
+import { CONTAINER_PACKAGING_TYPES, isContainerPackagingType } from '@/lib/packaging-types';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { packagingItems, units, warehouses } from '@/db/schema';
-import { eq, desc, sql, and, ilike, or, type SQL } from 'drizzle-orm';
+import { eq, desc, sql, and, ilike, or, inArray, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { dec, gt, toFixed } from '@/lib/decimal';
 import { moveStock, InventoryError } from '@/lib/inventory-service';
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(500, Math.max(1, parseInt(searchParams.get('limit') || '100')));
     const offset = (page - 1) * limit;
 
-    const conditions: SQL[] = [eq(packagingItems.isActive, true)];
+    const conditions: SQL[] = [eq(packagingItems.isActive, true), inArray(packagingItems.type,[...CONTAINER_PACKAGING_TYPES])];
     if (category) conditions.push(eq(packagingItems.category, category));
     if (search) {
       const searchCondition = or(
@@ -112,6 +113,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    if(!isContainerPackagingType(body.type))return NextResponse.json({success:false,error:'اختر نوع عبوة مثل زجاجة أو كيس أو برميل؛ الأغطية والملصقات ليست عبوات.'},{status:400});
     const name = localized(body.name);
     if (!name) {
       return NextResponse.json({ success: false, error: 'اسم صنف التعبئة مطلوب' }, { status: 400 });

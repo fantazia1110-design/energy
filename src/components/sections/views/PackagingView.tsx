@@ -41,7 +41,6 @@ import {
   Package,
   Plus,
   ShoppingBag,
-  Tag,
   Trash2,
   Wallet,
   X,
@@ -115,9 +114,12 @@ const TYPE_META: Record<string, { label: string; icon: typeof Package }> = {
   bag: { label: 'كيس', icon: ShoppingBag },
   jar: { label: 'برطمان', icon: Beaker },
   bottle: { label: 'زجاجة', icon: FlaskConical },
-  cap: { label: 'غطاء', icon: CircleDot },
   box: { label: 'علبة', icon: Box },
-  label: { label: 'ملصق', icon: Tag },
+  drum: { label: 'برميل', icon: Package },
+  bucket: { label: 'جردل', icon: Package },
+  jerrycan: { label: 'جركن', icon: Package },
+  container: { label: 'عبوة', icon: Package },
+  pouch: { label: 'كيس تعبئة', icon: ShoppingBag },
 };
 
 const typeMeta = (type: string | null) =>

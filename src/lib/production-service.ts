@@ -1,3 +1,4 @@
+import { isContainerPackagingType } from '@/lib/packaging-types';
 /**
  * خدمة التصنيع — تفكيك التركيبة، فحص النواقص، الحجز، الاستهلاك، وإخراج المنتج.
  * كل العمليات داخل معاملة واحدة (transaction) ولا تُنفَّذ مرتين.
@@ -372,7 +373,7 @@ export async function computeProductionPlan(
 
   if(params.selectedPackagingId){
     const [selectedPackage]=await (tx as DbExecutor).select().from(packagingItems).where(eq(packagingItems.id,params.selectedPackagingId));
-    if(!selectedPackage || !selectedPackage.isActive)throw new ProductionError('العبوة المختارة غير موجودة أو غير نشطة');
+    if(!selectedPackage || !selectedPackage.isActive || !isContainerPackagingType(selectedPackage.type))throw new ProductionError('العبوة المختارة غير موجودة أو غير نشطة');
     packagingRows=[{packagingItemId:selectedPackage.id,quantity:'1'}];
   }
 
