@@ -634,7 +634,7 @@ export default function ProductionFormView({
                   />
                 </Field>
                 <Field label={<><FieldIcon><Package size={15}/></FieldIcon>العبوة</>} required={!isEdit} htmlFor="selectedPackagingId">
-                  <Select id="selectedPackagingId" value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
+                  <Select value={selectedPackagingId} onChange={id=>{setSelectedPackagingId(id);setExcludedPackagingIds([]);setReservedPackagingIds([]);}} options={packagingOptions.items.map(item=>({value:item.id,label:`${getLocalizedName(item.name)} — ${item.code}`}))} placeholder={packagingOptions.loading?'جارٍ تحميل العبوات…':'اختر عبوة واحدة'} disabled={packagingOptions.loading} searchable searchPlaceholder="ابحث باسم العبوة أو الكود…"/>
                   {packagingOptions.error&&<p role="alert">{packagingOptions.error}</p>}
                 </Field>
                 {sourceFormulaId && !products.some(p=>p.formulaId===sourceFormulaId) && <div className="factory-notice is-warning"><p>التركيبة ليس لها صنف منتج نهائي مسجل بعد. سجّل بطاقة المنتج ووزن القطعة والتغليف بدون رصيد افتتاحي، ثم ارجع لتحديد حجم الطلبية. المخزون يُضاف بعد التصنيع الفعلي فقط.</p><ButtonLink variant="primary" href={`${base}/products/new?formulaId=${encodeURIComponent(sourceFormulaId)}`}>تجهيز بطاقة المنتج النهائي</ButtonLink></div>}

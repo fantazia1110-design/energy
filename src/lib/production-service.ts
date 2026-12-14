@@ -196,7 +196,7 @@ export async function computeProductionPlan(
     formulaVersionId?: string | null;
     /** أصناف التعبئة المستثناة من هذه الدفعة — يختارها المستخدم ليحذف عبوة */
     selectedPackagingId?: string | null;
-  excludedPackagingIds?: string[] | null;
+    excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز عند البدء ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
@@ -546,7 +546,7 @@ export async function previewBatchPlan(
     pieceUnitId?: string | null;
     formulaVersionId?: string | null;
     selectedPackagingId?: string | null;
-  excludedPackagingIds?: string[] | null;
+    excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
   }
