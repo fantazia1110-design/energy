@@ -1,12 +1,12 @@
 /** Browser-side PDF export: no popups, print frames or server/database writes.
  * Canvas preserves the browser's Arabic shaping and the active program font. */
-export async function downloadShortagePdf({title,subtitle,headings,rows,fontFamily}:{title:string;subtitle:string;headings:string[];rows:string[][];fontFamily:string}){
+export async function downloadShortagePdf({title,subtitle,headings,rows,fontStack}:{title:string;subtitle:string;headings:string[];rows:string[][];fontStack:string}){
  const {jsPDF}=await import('jspdf');
  await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2000))]);
  const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
  const width=1500,height=1060,pad=50,widths=[400,150,200,200,200,250];
  let canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,y=0,pages=0;
- const setFont=(size:number)=>{ctx.font=`800 ${size}px ${fontFamily}`;};
+ const setFont=(size:number)=>{ctx.font=`800 ${size}px ${fontStack}`;};
  const drawText=(value:string,x:number,top:number,size:number,color:string)=>{setFont(size);ctx.fillStyle=color;ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText(value,x,top);};
  const wrap=(value:string,max:number)=>{const lines:string[]=[];let line='';for(const word of value.split(/\s+/)){const candidate=line?`${line} ${word}`:word;if(ctx.measureText(candidate).width>max&&line){lines.push(line);line=word;}else line=candidate;}lines.push(line);return lines;};
  const addPage=()=>{if(pages)pdf.addPage();pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,297,210);pages++;};

@@ -23,7 +23,7 @@ export default function ProductionShortageModal({open,onClose,lines,title,quanti
     setPrintError('');setExported(false);setExporting(true);
     try{
       const source=document.querySelector('.production-shortage-modal');
-      await downloadShortagePdf({title,subtitle:`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${format.date(new Date())}`,headings,rows:rows.map(values),fontFamily:getComputedStyle(source||document.body).fontFamily});
+      await downloadShortagePdf({title,subtitle:`الكمية المطلوبة للطلبية: ${compactQuantity(quantity)} — ${format.date(new Date())}`,headings,rows:rows.map(values),fontStack:getComputedStyle(source||document.body).fontFamily});
       setExported(true);
     }catch(error){setPrintError(error instanceof Error?error.message:'تعذر تجهيز البيان. أعد المحاولة.');}
     finally{setExporting(false);}
