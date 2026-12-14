@@ -139,7 +139,8 @@ export default function DateTimePicker({
   const { open, setOpen, coords, wrapRef, triggerRef, popupRef } = usePortalPopup({
     estimatedHeight: resolvedMode === 'datetime' ? 500 : resolvedMode === 'date' ? 440 : 300,
     margin: 8,
-    align: 'right',
+    align: 'center',
+    fitViewport: true,
     edgePadding: 8,
     inset: 16,
     hasMaxWidth: true,
@@ -173,8 +174,14 @@ export default function DateTimePicker({
   useEffect(() => {
     if (!open) return;
     const t = window.setTimeout(() => {
-      hourColRef.current?.querySelector('.dtp-time-item.selected')?.scrollIntoView({ block: 'center' });
-      minuteColRef.current?.querySelector('.dtp-time-item.selected')?.scrollIntoView({ block: 'center' });
+      // Scroll only the time lists, never the form/page behind the portal.
+      for (const column of [hourColRef.current, minuteColRef.current]) {
+        const item = column?.querySelector<HTMLElement>('.dtp-time-item.selected');
+        if (column && item) {
+          column.scrollTop += item.getBoundingClientRect().top - column.getBoundingClientRect().top
+            - (column.clientHeight - item.offsetHeight) / 2;
+        }
+      }
     }, 0);
     return () => window.clearTimeout(t);
   }, [open]);
@@ -334,6 +341,7 @@ export default function DateTimePicker({
       ? createPortal(
           <div
             className="dtp-popup"
+            dir="rtl"
             ref={popupRef}
             role="dialog"
             aria-modal="true"

@@ -13081,6 +13081,9 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 
 /* النافذة المنبثقة — نفس لغة tinted-popup: تدرّج بلون الفورم مع نص أبيض */
 .dtp-popup {
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   z-index: var(--z-popup);
   background: var(--sc, var(--pnt-c-2563eb));
   border: 2px solid color-mix(in srgb, var(--sc, var(--pnt-c-2563eb)) 60%, var(--pnt-c-ffffff));
@@ -13325,6 +13328,11 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 
 /* تذييل النافذة — أزرار الإجراء */
 .dtp-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--sc, var(--pnt-c-2563eb));
+  padding-bottom: calc(0.25rem * var(--density));
   display: flex;
   align-items: center;
   justify-content: space-between;
