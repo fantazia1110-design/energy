@@ -21,7 +21,6 @@ import DateTimePicker from '@/design/primitives/field/DateTimePicker';
 import NumberField from '@/design/primitives/field/NumberField';
 import { Checkbox, Textarea } from '@/design/primitives/Field';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
-import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import { RMMoney } from '@/design/primitives/Text';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import {
