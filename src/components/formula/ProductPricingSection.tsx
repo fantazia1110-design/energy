@@ -1419,7 +1419,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         <Card
           title="ملخص الطلبية"
           subtitle={
-            pending
+            consolidatedSummary ? 'التكلفة والبيع والربح في ملخص واحد' : pending
               ? 'التكلفة والوزن جاهزين — حدّد سعر البيع عشان يظهر الربح أو الخسارة'
               : isDown
                 ? 'فيها خسارة — كل الألوان بقت أحمر للتحذير'
