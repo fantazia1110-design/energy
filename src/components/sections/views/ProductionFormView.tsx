@@ -465,7 +465,7 @@ export default function ProductionFormView({
     }
     if(!qtyOk) {toast.warning('بيانات ناقصة','حدد حجم الطلبية ووحدتها ووزن/حجم القطعة ووحدتها');setActiveTab('order');return;}
     if(previewLoading || !preview) {toast.warning('راجع الخطة','انتظر حساب الاحتياجات قبل الحفظ');return;}
-    if(preview.shortages.length>0) {setShortageOpen(true);setActiveTab('plan');return;}
+    if(preview.shortages.length>0) {toast.warning('لا يمكن بدء التصنيع','راجع النواقص في تبويب الخامات والتعبئة والتغليف');return;}
     setSaving(true);
     try {
       const res = await fetch(isEdit ? `/api/production-batches/${id}` : '/api/production-batches', {
@@ -532,10 +532,10 @@ export default function ProductionFormView({
               <FormTabs
                 tabs={tabs}
                 active={activeTab}
-                onChange={(id) => setActiveTab(id as 'order' | 'plan' | 'pricing')}
+                onChange={(id) => {setShortageOpen(false);setActiveTab(id as 'order' | 'plan' | 'pricing');}}
               />
 
-              {preview && preview.shortages.length > 0 ? (
+              {activeTab === 'plan' && preview && preview.shortages.length > 0 ? (
             <ProdAlert tone="warn" icon={<AlertTriangle size={18} />}>
               <b>نواقص لازم توفيرها قبل بدء التصنيع ({preview.shortages.length} صنف)</b>
               <div className="prod-short-list">
@@ -719,7 +719,7 @@ export default function ProductionFormView({
                     <Button type="button" role="tab" aria-selected={materialStep === 'packaging'} variant={materialStep === 'packaging' ? 'primary' : 'outline'} onClick={()=>setMaterialStep('packaging')}>٢ · التعبئة والتغليف</Button>
                     <Button type="button" variant="outline" onClick={()=>setShortageOpen(true)}>بيان النواقص ({preview.requirements.filter(line=>line.kind === materialStep && Number(line.requiredQty)>Number(line.available)).length})</Button>
                   </div>
-                  <ProductionShortageModal open={shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements} title="بيان نواقص طلبية التصنيع" quantity={plannedQuantity}/>
+                  <ProductionShortageModal open={activeTab === 'plan' && shortageOpen} onClose={()=>setShortageOpen(false)} lines={preview.requirements} title="بيان نواقص طلبية التصنيع" quantity={plannedQuantity}/>
                   {materialStep === 'raw_material' && rawLines.length > 0 && (
                     <ProdBlock
                       title="الخامات"
