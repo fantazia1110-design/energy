@@ -352,6 +352,7 @@ export function ProdEmpty({
      نسبة الربح        = الربح ÷ قيمة المبيعات      (هامش على البيع، مش زيادة على التكلفة)
    ------------------------------------------------------------ */
 export interface ProdPricingProps {
+  showCostDetails?: boolean;
   /** حجم الطلبية (الكمية المخططة) */
   batchSize: number;
   batchUnit: string;
@@ -397,6 +398,7 @@ function PricingTile({
 }
 
 export function ProdPricing({
+  showCostDetails=true,
   batchSize,
   batchUnit,
   pieceCount,
@@ -468,8 +470,8 @@ export function ProdPricing({
         </div>
       </div>
 
-      <div className="prod-pricing-groups">
-        <section className="prod-pricing-group is-cost" aria-label="التكلفة">
+      <div className={`prod-pricing-groups${showCostDetails?'':' is-summary-only'}`}>
+        {showCostDetails&&<section className="prod-pricing-group is-cost" aria-label="التكلفة">
           <header className="prod-pricing-group-head">
             <Calculator size={22} aria-hidden="true"/><b>تفاصيل تكلفة القطعة</b>
             <span>إجمالي المصروف على الطلبية</span>
@@ -480,7 +482,7 @@ export function ProdPricing({
             <PricingTile label="تكلفة التعبئة" sub="للطلبية" value={<MoneyAmount plain value={packagingCost} />} />
             <PricingTile label="إجمالي التكلفة" sub="للطلبية" value={<MoneyAmount plain value={totalCost} />} />
           </div>
-        </section>
+        </section>}
 
         <section className="prod-pricing-group is-sell" aria-label="البيع والربح">
           <header className="prod-pricing-group-head">

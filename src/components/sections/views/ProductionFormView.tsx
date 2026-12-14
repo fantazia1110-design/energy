@@ -969,6 +969,7 @@ export default function ProductionFormView({
                 </div>
               ) : preview ? (
                 <><ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={materialCost} packagingCost={packagingCost} outputQuantity={orderSize} batchQuantity={Number(preview.batchQuantity)} batchUnit={preview.unit}/><ProdPricing
+                  showCostDetails={false}
                   batchSize={Number(preview.batchQuantity)}
                   batchUnit={preview.unit}
                   pieceCount={orderSize}
