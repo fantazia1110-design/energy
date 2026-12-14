@@ -64,6 +64,7 @@ export type { FormulaPricingMeta, PricingMaterial } from './ProductPricingSectio
  * كارت موحّد الشكل مع باقي البرنامج (نفس FormCard بتاع «معلومات التركيبة»).
  * المكوّن ده بيحوّل التشكيلة القديمة (tone) للون accent في FormCard.
  */
+const PricingSectionAccent=React.createContext<string|undefined>(undefined);
 const Card = memo(function Card({
   title,
   subtitle,
@@ -80,6 +81,7 @@ const Card = memo(function Card({
   children: React.ReactNode;
   tone?: 'gold' | 'violet' | 'green' | 'red';
 }) {
+  const sectionAccent=React.useContext(PricingSectionAccent);
   const accent =
     tone === 'gold' ? PPS_COLORS.amber600 : tone === 'green' ? PPS_COLORS.green700 : tone === 'red' ? PPS_COLORS.red600 : PPS_COLORS.violet600;
 
@@ -88,7 +90,7 @@ const Card = memo(function Card({
       title={title}
       subtitle={subtitle}
       icon={Icon}
-      accent={accent}
+      accent={sectionAccent && (tone==='gold'||tone==='violet') ? sectionAccent : accent}
       actions={action}
     >
       <div className="pps-auto-1" >{children}</div>
@@ -725,7 +727,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   guide,
   className,
   qualitySlot,
+  sectionAccent,
 }: {
+  sectionAccent?: string;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -985,7 +989,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
    *  أو يضغط على واحد من أزرار «اقتراحات البيع». */
 
   return (
-    <div className={`${className ?? 'mt-8'} pps-auto-22`} >
+    <PricingSectionAccent.Provider value={sectionAccent}><div className={`${className ?? 'mt-8'} pps-auto-22`} >
       {qualitySlot}
       {/* الترتيب: مدخل ← نتيجة ← تفاصيل
           ① نموذج التسعير (الإدخال)
@@ -1576,7 +1580,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
       )}
       </>
       )}
-    </div>
+    </div></PricingSectionAccent.Provider>
   );
 });
 

@@ -68,6 +68,7 @@ export interface RequirementLine {
   percentage?: string;
   id: string;
   name: string;
+  pricingGrams?: Dec;
   requiredQty: Dec;
   stockUnitId: string | null;
   /** رمز وحدة المخزون (كجم/لتر/...) لعرضها في الواجهة */
@@ -344,8 +345,16 @@ export async function computeProductionPlan(
     const avgCost = dec((material as { avgCost?: string | null }).avgCost ?? '0');
     const unitPrice = gt(avgCost, 0n) ? avgCost : dec(material.currentPrice);
     const cost = mul(requiredQty, unitPrice);
+    // Pricing summary needs true mass, never assume a litre weighs a kilogram.
+    let pricingGrams:Dec|undefined;
+    const weightUnit=Array.from(unitMap.values()).find(unit=>unit.type==='weight');
+    if(stockUnitId&&weightUnit){
+      try{pricingGrams=mul(mul(convertQuantity(requiredQty,stockUnitId,weightUnit.id,unitMap,material.density,{requireDensity:true}),dec(weightUnit.conversionFactor||'1')),dec(1000));}
+      catch(error){if(!(error instanceof UnitConversionError))throw error;}
+    }
 
     requirements.push({
+      pricingGrams,
       kind: 'raw_material',
       id: material.id,
       name: localized(material.name),
@@ -596,6 +605,7 @@ export function serializePlan(plan: ComputedPlan) {
       kind: r.kind,
       id: r.id,
       name: r.name,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -652,6 +662,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       code: r.code,
       image: r.image,
       percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -678,6 +689,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       code: r.code,
       image: r.image,
       percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -703,6 +715,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
       code: r.code,
       image: r.image,
       percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
       available: toFixed(r.available, 6),
       surplusQty: toFixed(r.surplusQty, 6),
@@ -749,6 +762,7 @@ export function serializePlanResponse(plan: ComputedPlan) {
         name: r.name,
         code: r.code,
         percentage: r.percentage,
+      pricingGrams:r.pricingGrams===undefined?null:toFixed(r.pricingGrams,6),
       requiredQty: toFixed(r.requiredQty, 6),
         available: toFixed(r.available, 6),
         surplusQty: toFixed(r.surplusQty, 6),
