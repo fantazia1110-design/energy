@@ -459,13 +459,13 @@ export function ProdPricing({
 
         <div className="prod-pricing-chips">
           <span className="prod-pricing-chip">
-            <Package size={18} aria-hidden="true"/>عدد القطع <b dir="ltr">{format(count, 0)}</b>
+            <Package size={18} aria-hidden="true"/><span>عدد القطع</span><b dir="ltr">{format(count, 0)}</b>
           </span>
           <span className="prod-pricing-chip">
-            <Scale size={18} aria-hidden="true"/>وزن القطعة <b dir="ltr">{weightText}</b>
+            <Scale size={18} aria-hidden="true"/><span>وزن القطعة</span><b dir="ltr">{weightText}</b>
           </span>
           <span className="prod-pricing-chip">
-            <Layers size={18} aria-hidden="true"/>حجم الطلبية <b dir="ltr">{`${qty(batchSize)}${batchUnit ? ` ${batchUnit}` : ''}`}</b>
+            <Layers size={18} aria-hidden="true"/><span>حجم الطلبية</span><b dir="ltr">{`${qty(batchSize)}${batchUnit ? ` ${batchUnit}` : ''}`}</b>
           </span>
         </div>
       </div>
