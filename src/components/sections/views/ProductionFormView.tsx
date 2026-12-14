@@ -451,7 +451,7 @@ export default function ProductionFormView({
     sellPriceOverride && sellPriceOverride.productId === productId
       ? sellPriceOverride.value
       : defaultSellPrice;
-  const setSellPrice = (value: string) => setSellPriceOverride({ productId, value });
+  const setSellPrice = React.useCallback((value:string)=>setSellPriceOverride(previous=>previous?.productId===productId&&previous.value===value?previous:{productId,value}),[productId]);
 
   /* التبويبات — نفس نظام الموردين والمواد الخام */
   const qtyOk = (parseLocalizedNumber(plannedQuantity) || 0) > 0 && (isEdit || (!!quantityUnitId && !!pieceUnitId && Number(pieceSize)>0));
