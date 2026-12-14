@@ -3,7 +3,7 @@ import { Img } from '@/design/primitives/Image';
 
 import React from 'react';
 import { Package, Coins, TrendingUp, TrendingDown, Calculator, ShoppingBag, Banknote, Percent, Scale, Layers } from 'lucide-react';
-import { TextField } from '@/design/primitives/Field';
+import MeasureField from '@/design/primitives/field/MeasureField';
 import { Button } from '@/design/primitives/Button';
 import { Table } from '@/design/primitives/Table';
 import { parseLocalizedNumber } from '@/lib/number-format';
@@ -412,6 +412,7 @@ export function ProdPricing({
   format,
   currency,
 }: ProdPricingProps) {
+  const sellPriceId=React.useId();
   const count = Math.max(0, Math.floor(pieceCount) || 0);
   const hasPieces = count > 0;
   const sell = Math.max(0, parseLocalizedNumber(sellPrice) || 0);
@@ -492,17 +493,8 @@ export function ProdPricing({
           <div className="prod-pricing-tiles">
             <div className="prod-price-tile" data-tone="sell">
               <span className="prod-price-tile-icon" aria-hidden="true"><Banknote size={20}/></span>
-              <span className="prod-price-tile-lb">سعر بيع القطعة</span>
-              <TextField
-                plain
-                className="prod-price-input"
-                inputMode="decimal"
-                dir="ltr"
-                value={sellPrice}
-                onChange={onSellPriceChange}
-                ariaLabel="سعر البيع للقطعة"
-                title="سعر بيع القطعة — عدّله لمحاكاة الربح، لا يُحفظ مع أمر التصنيع"
-              />
+              <label className="prod-price-tile-lb" htmlFor={sellPriceId}>سعر بيع القطعة</label>
+              <MeasureField id={sellPriceId} badge="currency" className="production-sell-price-field" value={sellPrice} onChange={onSellPriceChange}/>
               <span className="prod-price-tile-sub">للقطعة</span>
             </div>
             <PricingTile
