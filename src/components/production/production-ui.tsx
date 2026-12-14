@@ -408,12 +408,12 @@ export function ProdPricing({
 
   const tone=!hasSell?'key':isDown?'deepRed':'deep';
   return <section className="production-pricing-unified" aria-label="تسعير الطلبية">
-    <FormCard title="البيع والتسعير" subtitle="سعر بيع القطعة لمحاكاة الإيراد والربح" icon={Banknote}>
+    <FormCard accent="var(--c-amber-600)" title="البيع والتسعير" subtitle="سعر بيع القطعة لمحاكاة الإيراد والربح" icon={Banknote}>
       <Field label="سعر بيع القطعة" htmlFor={sellPriceId}>
         <div className="lab-box pps-lab-box production-pricing-input"><MeasureField id={sellPriceId} badge="currency" value={sellPrice} onChange={onSellPriceChange}/></div>
       </Field>
     </FormCard>
-    <FormCard title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
+    <FormCard accent={isDown?'var(--c-red-600)':hasSell?'var(--c-emerald-700)':'var(--c-amber-600)'} title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
       <div className="production-pricing-output-grid">
         <PricingOutput label={isDown?'صافي الخسارة على الطلبية':'صافي الربح على الطلبية'} value={hasSell?<MoneyAmount plain value={Math.abs(net)}/>:'—'} icon={isDown?<TrendingDown size={20}/>:<TrendingUp size={20}/>} tone={tone} big/>
         <PricingOutput label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={hasSell?`${format(Math.abs(netPct),1)}٪`:'—'} icon={<Percent size={20}/>} tone={tone} big/>
@@ -421,7 +421,7 @@ export function ProdPricing({
         <PricingOutput label="قيمة المبيعات للطلبية" value={hasSell?<MoneyAmount plain value={sales}/>:'—'} icon={<ShoppingBag size={20}/>} tone={tone}/>
       </div>
     </FormCard>
-    <FormCard title="بيانات الإنتاج" subtitle="عدد القطع ووزنها وحجم الخلطة" icon={Package}>
+    <FormCard accent="var(--c-amber-600)" title="بيانات الإنتاج" subtitle="عدد القطع ووزنها وحجم الخلطة" icon={Package}>
       <div className="production-pricing-output-grid">
         <PricingOutput label="عدد القطع" value={format(count,0)} icon={<Package size={20}/>} tone="key"/>
         <PricingOutput label="وزن / حجم القطعة" value={weightText} icon={<Scale size={20}/>} tone="key"/>

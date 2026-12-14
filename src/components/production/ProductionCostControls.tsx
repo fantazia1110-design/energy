@@ -18,11 +18,11 @@ export default function ProductionCostControls({costs,onChange,rawCost,packaging
  const operating=OPERATING_COST_FIELDS.reduce((sum,[key])=>sum+(Number(costs[key])||0),0),total=rawCost+packagingCost+operating;
  const icons={laborCost:Users,electricityCost:Zap,waterCost:Droplets,transportCost:Truck,overheadCost:Building2,otherCosts:Ellipsis};
  return <div className="production-pricing-unified">
- <FormCard title="مصاريف تشغيل الطلبية" subtitle="إجمالي كل مصروف لهذه الطلبية" icon={Coins}>
+ <FormCard accent="var(--c-amber-600)" title="مصاريف تشغيل الطلبية" subtitle="إجمالي كل مصروف لهذه الطلبية" icon={Coins}>
  <div className="production-pricing-fields">{OPERATING_COST_FIELDS.map(([key,label])=><Field label={label} icon={icons[key]} htmlFor={`production-${key}`} key={key}><div className="lab-box pps-lab-box production-pricing-input"><MeasureField id={`production-${key}`} badge="currency" value={costs[key]} onChange={value=>onChange({...costs,[key]:value})} readOnly={readOnly}/></div></Field>)}</div>
  <p className="execution-field-hint">مصاريف التشغيل تُضاف مرة واحدة للطلبية، وتُوزّع على عدد القطع.</p>
  </FormCard>
- <FormCard title="ملخص تكلفة الإنتاج" subtitle="الخامات والعبوات والتشغيل" icon={Calculator}>
+ <FormCard accent="var(--c-amber-600)" title="ملخص تكلفة الإنتاج" subtitle="الخامات والعبوات والتشغيل" icon={Calculator}>
  <div className="production-pricing-output-grid">{[['الخامات',rawCost],['التعبئة والتغليف',packagingCost],['إجمالي التشغيل',operating],['إجمالي تكلفة الطلبية',total],['تكلفة القطعة',outputQuantity>0?total/outputQuantity:0],...(batchQuantity && batchQuantity>0 && batchUnit ? [[`تكلفة ${batchUnit} من الخلطة`,total/batchQuantity]] : [])].map(([label,value],index)=><PricingOutput key={String(label)} label={String(label)} value={<MoneyAmount plain value={Number(value)}/>} icon={index===3?<Calculator size={20}/>:<Coins size={20}/>} tone={index===3?'deepAmber':'key'} big={index===3}/>)}</div>
  </FormCard></div>;
 }
