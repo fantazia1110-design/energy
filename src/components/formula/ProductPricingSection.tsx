@@ -730,11 +730,15 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   sectionAccent,
   readOnlyIdentity=false,
   consolidatedSummary=false,
+  streamlinedSummary=false,
+  showPresentation=true,
 }: {
   sectionAccent?: string;
   readOnlyIdentity?:boolean;
   /** Manufacturing: one results summary instead of repeating hero, tiles and distribution. */
   consolidatedSummary?:boolean;
+  streamlinedSummary?:boolean;
+  showPresentation?:boolean;
   name: string;
   onName: (v: string) => void;
   weight: string;
@@ -801,9 +805,9 @@ export const ProductPricingSection = memo(function ProductPricingSection({
   const showOutputs = view !== 'pricing';
   const compactIdentity = hideIdentityFields || view === 'pricing';
   useEffect(() => {
-    if (!exportToken || view === 'pricing') return;
+    if (!showPresentation || !exportToken || view === 'pricing') return;
     queueMicrotask(() => setPresOpen(true));
-  }, [exportToken, view]);
+  }, [exportToken, view, showPresentation]);
   /** ترتيب عرض الفئات: الترتيب المنطقي الثابت، وأي فئات مخصّصة بتتحط في الآخر */
   const categoryOrder = useMemo(() => {
     const used = new Set(operatingDetails.map((d) => d.category));
@@ -1326,7 +1330,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         {T.hasSell && <ResBar T={T} unitLabel={unitLabel} pcsInvalid={pcsInvalid} materialsInvalid={materialsInvalid} />}
 
         {/* ③ المخرجات — ربح القطعة + النسب + التعادل + جدول التكلفة */}
-        <Card
+        {!streamlinedSummary&&(<Card
           title="المخرجات الناتجة عن التشغيل"
           subtitle={
             pending
@@ -1411,7 +1415,8 @@ export const ProductPricingSection = memo(function ProductPricingSection({
             <Out label="تكاليف التشغيل — للطلبية" value={<MoneyAmount plain value={T.opTotal} />} tone={isDown ? 'deepRed' : 'deep'} tip="مجموع كل فئات تكاليف التشغيل من قسم تكاليف التشغيل" />
             {/* الإجمالي الكلي مش هنا — رقم «التكلفة الإجمالية» في آخر جدول الملخص تحت */}
           </Group>
-        </Card>
+        </Card>)}
+
 
         </>}
 
@@ -1419,7 +1424,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
         <Card
           title="ملخص الطلبية"
           subtitle={
-            consolidatedSummary ? 'التكلفة والبيع والربح في ملخص واحد' : pending
+            consolidatedSummary || streamlinedSummary ? 'تفاصيل الخامات والعبوات والتشغيل — للقطعة وللطلبية' : pending
               ? 'التكلفة والوزن جاهزين — حدّد سعر البيع عشان يظهر الربح أو الخسارة'
               : isDown
                 ? 'فيها خسارة — كل الألوان بقت أحمر للتحذير'
@@ -1441,7 +1446,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               className="pps-auto-29" 
             >
               <AlertTriangle size={19} strokeWidth={2.6} />
-              {consolidatedSummary?'سعر البيع أقل من تكلفة القطعة الموضحة في جدول التكلفة.':<>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>}
+              {consolidatedSummary||streamlinedSummary?'سعر البيع أقل من تكلفة القطعة الموضحة في جدول التكلفة.':<>تحذير: سعر البيع <MoneyAmount plain value={T.sell} /> أقل من سعر التعادل <MoneyAmount plain value={T.breakEven} /> — خسارة <MoneyAmount plain value={Math.max(0, T.breakEven - T.sell)} /> للقطعة</>}
             </div>
           )}
 
@@ -1471,7 +1476,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
               الشريط فوق للحصة البصرية، وتحته جدول بالأعمدة المحاذية
               (الخامة | التكلفة | النسبة) مقسوم لمجموعتين: خامات + تشغيل.
               وقوف الماوس على أي سطر بيبّيقط القطعة المطابقة في الشريط. */}
-          {!consolidatedSummary&&(<div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
+          {!consolidatedSummary&&!streamlinedSummary&&(<div className={`pp-dist-bar ${T.isDown ? 'is-loss' : 'is-profit'}`}>
             <div className="pp-dist-head">
               <span className="pp-dist-title">
                 <Layers size={15} />
@@ -1572,7 +1577,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
       </div>
 
 
-      {showOutputs && (
+      {showOutputs && showPresentation && (
       <>
       {/* ═══ زر + بريزنتيشن خطوات التسعير (قسم مستقل) ═══ */}
       <Button
