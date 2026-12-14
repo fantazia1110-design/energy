@@ -1,9 +1,9 @@
 /** Browser-side PDF export: no popups, print frames or server/database writes.
  * Canvas preserves the browser's Arabic shaping and the active program font. */
-export async function downloadShortagePdf({title,subtitle,headings,rows,fontStack}:{title:string;subtitle:string;headings:string[];rows:string[][];fontStack:string}){
+export async function createShortagePdf({title,subtitle,headings,rows,fontStack}:{title:string;subtitle:string;headings:string[];rows:string[][];fontStack:string}){
  const {jsPDF}=await import('jspdf');
  await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2000))]);
- const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
  const width=1500,height=1060,pad=50,widths=[400,150,200,200,200,250];
  let canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,y=0,pages=0;
  const setFont=(size:number)=>{ctx.font=`800 ${size}px ${fontStack}`;};
@@ -24,5 +24,5 @@ export async function downloadShortagePdf({title,subtitle,headings,rows,fontStac
   wrapped.forEach((lines,i)=>{const w=widths[i];ctx.fillStyle=i===4?'mistyrose':index%2?'whitesmoke':'white';ctx.fillRect(right-w,y,w,h);ctx.strokeStyle='silver';ctx.lineWidth=1;ctx.strokeRect(right-w,y,w,h);lines.forEach((line,n)=>drawText(line,right-18,y+13+n*37,24,i===4?'firebrick':'black'));right-=w;});y+=h;
  }
  if(!rows.length)drawText('لا توجد نواقص في هذه الطلبية',width-pad,y+25,24,'black');
- addPage();pdf.setProperties({title,subject:'بيان نواقص طلبية التصنيع'});pdf.save('production-shortages.pdf');
+ addPage();pdf.setProperties({title,subject:'بيان نواقص طلبية التصنيع'});return pdf.output('blob');
 }
