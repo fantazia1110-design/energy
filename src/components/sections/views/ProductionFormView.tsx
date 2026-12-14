@@ -867,7 +867,7 @@ export default function ProductionFormView({
                       icon={<Package size={15} />}
                       note={
                         packShortageCount > 0
-                          ? 'توجد نواقص في رصيد العبوات' 
+                          ? 'توجد نواقص في رصيد العبوات'
                           : 'العبوة المختارة في بيانات الأمر'
                       }
                     >
