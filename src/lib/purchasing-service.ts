@@ -2,7 +2,7 @@
  * خدمة المشتريات والاستلام — أوامر الشراء، الاستلام (GRN)، تحديث المخزون
  * وسجل الأسعار ومتوسط التكلفة، حساب المورد ومدفوعاته. كل الحركات في معاملة واحدة.
  */
-import { eq, and, desc, sql, inArray } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, or, isNull } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   purchaseOrders,
@@ -22,7 +22,7 @@ import {
 } from '@/db/schema';
 import { add, dec, div, mul, sub, toFixed, gt, gte, isZero, type Dec } from './decimal';
 import { maxFromNumbers, seqNumberFor } from './seq-number';
-import { moveStock } from './inventory-service';
+import { lockStockItem, moveStock } from './inventory-service';
 import { methodAccountKey, postEntry } from './accounting-service';
 import type { DbClient, DbExecutor } from './server-db';
 import { DEFAULT_CURRENCY_CODE } from './currencies';
@@ -145,6 +145,35 @@ export async function loadPinnedCurrency(tx: DbExecutor, requested?: string | nu
   const rate = String((row as { rate?: unknown }).rate ?? '1');
   if (!Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new PurchaseError(`سعر صرف غير صالح: ${code}`, { status: 400 });
   return { currency_code: code, base_currency_code: base, exchange_rate: code === base ? '1' : rate };
+}
+
+/** Validate tenant-owned references before allowing experimental tenant writes. */
+export async function validateTenantPurchaseOrder(tx: DbExecutor, params: CreatePurchaseOrderParams, organizationId: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const allowed = (owner: string | null, section?: string | null) =>
+    (!owner || owner === organizationId) && (!section || section === params.section);
+  if (!params.section || !params.supplierId || !uuid.test(params.supplierId)) throw new PurchaseError('القسم والمورد مطلوبان');
+  const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, params.supplierId)).limit(1);
+  if (!supplier || !supplier.isActive || !allowed(supplier.organizationId, supplier.section)) throw new PurchaseError('المورد غير موجود', { status: 404 });
+  if (!Array.isArray(params.lines) || params.lines.length < 1 || params.lines.length > 500) throw new PurchaseError('عدد البنود غير صالح');
+  const validAmount = (value: unknown, required = false) => {
+    if (value == null || value === '') return !required;
+    const text = String(value).trim();
+    return /^\d{1,10}(?:\.\d{1,4})?$/.test(text);
+  };
+  if (!validAmount(params.discountAmount) || !validAmount(params.taxAmount)) throw new PurchaseError('الخصم أو الضريبة غير صالحين');
+  for (const line of params.lines) {
+    if (!line || typeof line !== 'object' || !validAmount(line.quantity, true) || !validAmount(line.unitPrice, true) || !validAmount(line.discountAmount)) throw new PurchaseError('قيم البند غير صالحة');
+    const type = normalizeItemType(line.itemType);
+    if (!line.itemId || !uuid.test(line.itemId)) throw new PurchaseError('معرف الصنف غير صالح');
+    const item = await loadItem(tx, type, line.itemId);
+    if (!item || !item.isActive || !allowed(item.organizationId, 'section' in item ? item.section : null)) throw new PurchaseError('الصنف غير موجود', { status: 404 });
+    if (line.unitId) {
+      if (!uuid.test(line.unitId)) throw new PurchaseError('معرف الوحدة غير صالح');
+      const [unit] = await tx.select().from(units).where(eq(units.id, line.unitId)).limit(1);
+      if (!unit || !allowed(unit.organizationId)) throw new PurchaseError('الوحدة غير موجودة', { status: 404 });
+    }
+  }
 }
 
 export async function createPurchaseOrder(tx: DbExecutor, params: CreatePurchaseOrderParams) {
@@ -281,6 +310,22 @@ export async function createPurchaseOrder(tx: DbExecutor, params: CreatePurchase
   return po;
 }
 
+/** Tenant-mode state transition: lock first and never move a received order backwards. */
+export async function transitionTenantPurchaseOrder(tx: DbExecutor, poId: string, organizationId: string, action: 'approve' | 'cancel') {
+  const [po] = await tx.select().from(purchaseOrders)
+    .where(and(eq(purchaseOrders.id, poId), or(eq(purchaseOrders.organizationId, organizationId), isNull(purchaseOrders.organizationId))))
+    .for('update').limit(1);
+  if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+  const target = action === 'approve' ? 'approved' : 'cancelled';
+  if (po.status === target) return po;
+  if (action === 'approve' ? po.status !== 'draft' : !['draft', 'approved'].includes(po.status)) {
+    throw new PurchaseError('لا يمكن تنفيذ العملية في حالة أمر الشراء الحالية', { status: 409 });
+  }
+  const [updated] = await tx.update(purchaseOrders).set({ status: target, updatedAt: new Date() })
+    .where(eq(purchaseOrders.id, po.id)).returning();
+  return updated;
+}
+
 export async function approvePurchaseOrder(tx: DbExecutor, poId: string) {
   const [po] = await (tx as DbExecutor)
     .select()
@@ -351,7 +396,40 @@ export interface ReceiveGoodsParams {
   lines: ReceiptLineInput[];
 }
 
-export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams) {
+/** Restricted tenant pilot: one PO raw-material line in the stock unit and an explicit warehouse. */
+export async function validateTenantReceipt(tx: DbExecutor, params: ReceiveGoodsParams, organizationId: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const validId = (v: unknown): v is string => typeof v === 'string' && uuid.test(v);
+  const owned = (v: string | null) => !v || v === organizationId;
+  const inSection = (v: string | null) => !v || v === params.section;
+  if (!params.section || !validId(params.poId) || !validId(params.warehouseId)) throw new PurchaseError('أمر شراء ومستودع وقسم مطلوبة');
+  if (!Array.isArray(params.lines) || params.lines.length !== 1) throw new PurchaseError('الاستلام التجريبي يقبل بندًا واحدًا فقط');
+  const line = params.lines[0];
+  if (!line || line.itemType !== 'raw_material' || !validId(line.itemId) || !validId(line.poLineId) || !validId(line.unitId)) throw new PurchaseError('يلزم بند خامة مرتبط بأمر شراء ووحدة تخزينه');
+  if (!/^\d{1,10}(?:\.\d{1,4})?$/.test(String(line.quantity)) || !/^\d{1,10}(?:\.\d{1,4})?$/.test(String(line.unitPrice))) throw new PurchaseError('قيم الاستلام غير صالحة');
+  if (params.receiptDate && Number.isNaN(Date.parse(params.receiptDate))) throw new PurchaseError('تاريخ الاستلام غير صالح');
+  if (line.expiryDate && Number.isNaN(Date.parse(line.expiryDate))) throw new PurchaseError('تاريخ الصلاحية غير صالح');
+  const [po] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, params.poId)).for('update').limit(1);
+  if (!po || !owned(po.organizationId) || !inSection(po.section)) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
+  if (!['approved', 'partial'].includes(po.status)) throw new PurchaseError('أمر الشراء غير جاهز للاستلام', { status: 409 });
+  if (params.supplierId && params.supplierId !== po.supplierId) throw new PurchaseError('المورد لا يطابق أمر الشراء');
+  const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, po.supplierId)).for('update').limit(1);
+  if (!supplier || !supplier.isActive || !owned(supplier.organizationId) || !inSection(supplier.section)) throw new PurchaseError('المورد غير موجود', { status: 404 });
+  const [warehouse] = await tx.select().from(warehouses).where(eq(warehouses.id, params.warehouseId)).limit(1);
+  if (!warehouse || !warehouse.isActive || !owned(warehouse.organizationId) || !inSection(warehouse.section)) throw new PurchaseError('المستودع غير موجود', { status: 404 });
+  const [poLine] = await tx.select().from(purchaseOrderLines).where(eq(purchaseOrderLines.id, line.poLineId)).limit(1);
+  if (!poLine || poLine.poId !== po.id || poLine.itemType !== line.itemType || poLine.itemId !== line.itemId || poLine.unitId !== line.unitId) throw new PurchaseError('البند لا يطابق أمر الشراء');
+  // Lock before reading weighted average: concurrent receipts must see committed prior cost.
+  await lockStockItem(tx, 'raw_material', line.itemId);
+  const [material] = await tx.select().from(rawMaterials).where(eq(rawMaterials.id, line.itemId)).limit(1);
+  if (!material || !material.isActive || !owned(material.organizationId) || !inSection(material.section) || material.unitId !== line.unitId) throw new PurchaseError('الخامة أو وحدة التخزين غير صالحة');
+  const [unit] = await tx.select().from(units).where(eq(units.id, line.unitId)).limit(1);
+  if (!unit || !owned(unit.organizationId)) throw new PurchaseError('الوحدة غير موجودة', { status: 404 });
+  // Global sequence generation is otherwise a read-max race between distinct POs.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('doc-number:grn'))`);
+}
+
+export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, options: { strictWarehouse?: boolean } = {}) {
   const lines = Array.isArray(params.lines) ? params.lines : [];
   if (lines.length === 0) throw new PurchaseError('يجب إضافة بند استلام واحد على الأقل');
 
@@ -543,6 +621,7 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams) {
       referenceId: receiptId,
       unitId: line.unitId,
       warehouseId,
+      strictWarehouse: options.strictWarehouse,
       organizationId: params.organizationId || po?.organizationId || null,
       createdBy: params.createdBy || null,
       notes: `استلام مشتريات ${grnNumber}`,
@@ -863,10 +942,11 @@ export async function createPurchaseOrdersFromShortages(
 
 export async function listPurchaseOrders(
   dbClient: DbClient,
-  filters: { supplierId?: string | null; status?: string | null; section?: string | null; limit?: number } = {}
+  filters: { supplierId?: string | null; status?: string | null; section?: string | null; limit?: number; organizationId?: string } = {}
 ) {
   const conditions = [];
-  if (filters.supplierId) conditions.push(eq(purchaseOrders.supplierId, filters.supplierId));
+  if (filters.organizationId) conditions.push(or(eq(purchaseOrders.organizationId, filters.organizationId), isNull(purchaseOrders.organizationId))!);
+  if (filters.supplierId) conditions.push(eq(filters.organizationId ? suppliers.id : purchaseOrders.supplierId, filters.supplierId));
   if (filters.status) conditions.push(eq(purchaseOrders.status, filters.status));
   if (filters.section) conditions.push(eq(purchaseOrders.section, filters.section));
 
@@ -875,7 +955,7 @@ export async function listPurchaseOrders(
       id: purchaseOrders.id,
       poNumber: purchaseOrders.poNumber,
       section: purchaseOrders.section,
-      supplierId: purchaseOrders.supplierId,
+      supplierId: filters.organizationId ? suppliers.id : purchaseOrders.supplierId,
       supplierName: suppliers.name,
       orderDate: purchaseOrders.orderDate,
       expectedDate: purchaseOrders.expectedDate,
@@ -889,7 +969,7 @@ export async function listPurchaseOrders(
       createdAt: purchaseOrders.createdAt,
     })
     .from(purchaseOrders)
-    .leftJoin(suppliers, eq(purchaseOrders.supplierId, suppliers.id))
+    .leftJoin(suppliers, filters.organizationId ? and(eq(purchaseOrders.supplierId, suppliers.id), or(eq(suppliers.organizationId, filters.organizationId), isNull(suppliers.organizationId))) : eq(purchaseOrders.supplierId, suppliers.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(purchaseOrders.createdAt))
     .limit(Math.min(500, filters.limit || 100));
@@ -897,11 +977,28 @@ export async function listPurchaseOrders(
   return rows.map((r) => ({ ...r, supplierName: localizedName(r.supplierName) }));
 }
 
-export async function getPurchaseOrder(dbClient: DbClient, poId: string) {
+async function scopedPurchaseLines<T extends { itemType: string; itemId: string; unitId: string | null }>(dbClient: DbClient, lines: T[], organizationId: string) {
+  const ids = [...new Set(lines.map(line => line.itemId))];
+  const unitIds = [...new Set(lines.flatMap(line => line.unitId ? [line.unitId] : []))];
+  const [raw, pack, product, allowedUnits] = await Promise.all([
+    ids.length ? dbClient.select({ id: rawMaterials.id, name: rawMaterials.name }).from(rawMaterials).where(and(inArray(rawMaterials.id, ids), or(eq(rawMaterials.organizationId, organizationId), isNull(rawMaterials.organizationId)))) : [],
+    ids.length ? dbClient.select({ id: packagingItems.id, name: packagingItems.name }).from(packagingItems).where(and(inArray(packagingItems.id, ids), or(eq(packagingItems.organizationId, organizationId), isNull(packagingItems.organizationId)))) : [],
+    ids.length ? dbClient.select({ id: products.id, name: products.name }).from(products).where(and(inArray(products.id, ids), or(eq(products.organizationId, organizationId), isNull(products.organizationId)))) : [],
+    unitIds.length ? dbClient.select({ id: units.id }).from(units).where(and(inArray(units.id, unitIds), or(eq(units.organizationId, organizationId), isNull(units.organizationId)))) : [],
+  ]);
+  const names = new Map<string, string>();
+  for (const [type, rows] of [['raw_material', raw], ['packaging', pack], ['product', product]] as const) {
+    for (const row of rows) names.set(`${type}:${row.id}`, localizedName(row.name));
+  }
+  const validUnits = new Set(allowedUnits.map(row => row.id));
+  return { names, lines: lines.filter(line => names.has(`${line.itemType}:${line.itemId}`) && (!line.unitId || validUnits.has(line.unitId))) };
+}
+
+export async function getPurchaseOrder(dbClient: DbClient, poId: string, organizationId?: string) {
   const [po] = await dbClient
     .select()
     .from(purchaseOrders)
-    .where(eq(purchaseOrders.id, poId))
+    .where(and(eq(purchaseOrders.id, poId), organizationId ? or(eq(purchaseOrders.organizationId, organizationId), isNull(purchaseOrders.organizationId)) : undefined))
     .limit(1);
   if (!po) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
 
@@ -923,6 +1020,14 @@ export async function getPurchaseOrder(dbClient: DbClient, poId: string) {
     .leftJoin(units, eq(purchaseOrderLines.unitId, units.id))
     .where(eq(purchaseOrderLines.poId, poId));
 
+  if (organizationId) {
+    const scoped = await scopedPurchaseLines(dbClient, lines, organizationId);
+    const [supplier] = await dbClient.select({ id: suppliers.id, name: suppliers.name }).from(suppliers)
+      .where(and(eq(suppliers.id, po.supplierId), or(eq(suppliers.organizationId, organizationId), isNull(suppliers.organizationId)))).limit(1);
+    return { ...po, supplierId: supplier?.id ?? null, createdBy: null,
+      supplierName: supplier ? localizedName(supplier.name) : null,
+      lines: scoped.lines.map(line => ({ ...line, itemName: scoped.names.get(`${line.itemType}:${line.itemId}`) })) };
+  }
   const itemIds = lines.map((l) => l.itemId);
   const names = new Map<string, string>();
   if (itemIds.length) {
@@ -952,11 +1057,12 @@ export async function getPurchaseOrder(dbClient: DbClient, poId: string) {
 
 export async function listGoodsReceipts(
   dbClient: DbClient,
-  filters: { supplierId?: string | null; poId?: string | null; section?: string | null; limit?: number } = {}
+  filters: { supplierId?: string | null; poId?: string | null; section?: string | null; limit?: number; organizationId?: string } = {}
 ) {
   const conditions = [];
-  if (filters.supplierId) conditions.push(eq(goodsReceipts.supplierId, filters.supplierId));
-  if (filters.poId) conditions.push(eq(goodsReceipts.poId, filters.poId));
+  if (filters.organizationId) conditions.push(or(eq(goodsReceipts.organizationId, filters.organizationId), isNull(goodsReceipts.organizationId))!);
+  if (filters.supplierId) conditions.push(eq(filters.organizationId ? suppliers.id : goodsReceipts.supplierId, filters.supplierId));
+  if (filters.poId) conditions.push(eq(filters.organizationId ? purchaseOrders.id : goodsReceipts.poId, filters.poId));
   if (filters.section) conditions.push(eq(goodsReceipts.section, filters.section));
 
   const rows = await dbClient
@@ -964,21 +1070,22 @@ export async function listGoodsReceipts(
       id: goodsReceipts.id,
       grnNumber: goodsReceipts.grnNumber,
       section: goodsReceipts.section,
-      poId: goodsReceipts.poId,
-      supplierId: goodsReceipts.supplierId,
+      poId: filters.organizationId ? purchaseOrders.id : goodsReceipts.poId,
+      supplierId: filters.organizationId ? suppliers.id : goodsReceipts.supplierId,
       supplierName: suppliers.name,
       receiptDate: goodsReceipts.receiptDate,
       status: goodsReceipts.status,
       isCredit: goodsReceipts.isCredit,
       total: goodsReceipts.total,
       notes: goodsReceipts.notes,
-      warehouseId: goodsReceipts.warehouseId,
+      warehouseId: filters.organizationId ? warehouses.id : goodsReceipts.warehouseId,
       warehouseName: warehouses.name,
       createdAt: goodsReceipts.createdAt,
     })
     .from(goodsReceipts)
-    .leftJoin(suppliers, eq(goodsReceipts.supplierId, suppliers.id))
-    .leftJoin(warehouses, eq(goodsReceipts.warehouseId, warehouses.id))
+    .leftJoin(suppliers, filters.organizationId ? and(eq(goodsReceipts.supplierId, suppliers.id), or(eq(suppliers.organizationId, filters.organizationId), isNull(suppliers.organizationId))) : eq(goodsReceipts.supplierId, suppliers.id))
+    .leftJoin(warehouses, filters.organizationId ? and(eq(goodsReceipts.warehouseId, warehouses.id), or(eq(warehouses.organizationId, filters.organizationId), isNull(warehouses.organizationId))) : eq(goodsReceipts.warehouseId, warehouses.id))
+    .leftJoin(purchaseOrders, filters.organizationId ? and(eq(goodsReceipts.poId, purchaseOrders.id), or(eq(purchaseOrders.organizationId, filters.organizationId), isNull(purchaseOrders.organizationId))) : eq(goodsReceipts.poId, purchaseOrders.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(goodsReceipts.createdAt))
     .limit(Math.min(500, filters.limit || 100));
@@ -990,11 +1097,11 @@ export async function listGoodsReceipts(
   }));
 }
 
-export async function getGoodsReceipt(dbClient: DbClient, receiptId: string) {
+export async function getGoodsReceipt(dbClient: DbClient, receiptId: string, organizationId?: string) {
   const [receipt] = await dbClient
     .select()
     .from(goodsReceipts)
-    .where(eq(goodsReceipts.id, receiptId))
+    .where(and(eq(goodsReceipts.id, receiptId), organizationId ? or(eq(goodsReceipts.organizationId, organizationId), isNull(goodsReceipts.organizationId)) : undefined))
     .limit(1);
   if (!receipt) throw new PurchaseError('إذن الاستلام غير موجود', { status: 404 });
 
@@ -1017,6 +1124,19 @@ export async function getGoodsReceipt(dbClient: DbClient, receiptId: string) {
     .leftJoin(units, eq(goodsReceiptLines.unitId, units.id))
     .where(eq(goodsReceiptLines.receiptId, receiptId));
 
+  if (organizationId) {
+    const scoped = await scopedPurchaseLines(dbClient, lines, organizationId);
+    const [supplier, warehouse, po] = await Promise.all([
+      dbClient.select({ id: suppliers.id }).from(suppliers).where(and(eq(suppliers.id, receipt.supplierId), or(eq(suppliers.organizationId, organizationId), isNull(suppliers.organizationId)))).limit(1),
+      receipt.warehouseId ? dbClient.select({ id: warehouses.id }).from(warehouses).where(and(eq(warehouses.id, receipt.warehouseId), or(eq(warehouses.organizationId, organizationId), isNull(warehouses.organizationId)))).limit(1) : [],
+      receipt.poId ? dbClient.select({ id: purchaseOrders.id }).from(purchaseOrders).where(and(eq(purchaseOrders.id, receipt.poId), or(eq(purchaseOrders.organizationId, organizationId), isNull(purchaseOrders.organizationId)))).limit(1) : [],
+    ]);
+    const orderLines = po[0] ? await dbClient.select({ id: purchaseOrderLines.id, itemId: purchaseOrderLines.itemId, itemType: purchaseOrderLines.itemType })
+      .from(purchaseOrderLines).where(eq(purchaseOrderLines.poId, po[0].id)) : [];
+    const safePoLines = new Set(orderLines.map(line => `${line.id}:${line.itemType}:${line.itemId}`));
+    return { ...receipt, supplierId: supplier[0]?.id ?? null, warehouseId: warehouse[0]?.id ?? null, poId: po[0]?.id ?? null, createdBy: null,
+      lines: scoped.lines.map(line => ({ ...line, poLineId: line.poLineId && safePoLines.has(`${line.poLineId}:${line.itemType}:${line.itemId}`) ? line.poLineId : null })) };
+  }
   return { ...receipt, lines };
 }
 

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { categories } from '@/db/schema';
 import { and, eq, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
@@ -12,15 +15,21 @@ const VALID_TYPES = ['raw_material', 'product', 'formula', 'lesson', 'expense'];
 
 // GET /api/categories?type=raw_material&section=perfumes
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/categories', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const type = request.nextUrl.searchParams.get('type');
     const section = parseSectionValue(request.nextUrl.searchParams.get('section'));
-    if (type === 'expense') await ensureDefaultExpenseCategories();
+    // Never mutate tenant data in an authenticated reference-data GET.
+    if (type === 'expense' && !identity) await ensureDefaultExpenseCategories();
     const conditions: SQL[] = [eq(categories.isActive, true)];
+    if (identity) conditions.push(or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))!);
     if (type && VALID_TYPES.includes(type)) conditions.push(eq(categories.type, type));
     if (section) conditions.push(or(eq(categories.section, section), isNull(categories.section))!);
 
-    const rows = await db
+    const rows = await database
       .select()
       .from(categories)
       .where(and(...conditions));

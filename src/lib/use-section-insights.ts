@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { getLocalizedName } from '@/lib/localization';
+import { loadSectionInsightsSources } from '@/lib/section-insights-loader.mjs';
+import { estimateStockValue, countLowStock } from '@/lib/section-inventory-estimate.mjs';
+import type { SectionId } from '@/config/sections';
 
 /** مؤشرات لوحة التحكم — تُحسب من واجهات البرنامج الموجودة، لا من أرقام تجريبية. */
 export interface SectionInsights {
@@ -23,7 +26,7 @@ export interface SectionInsights {
   };
   expenses: number;
   debts: { total: number; overdue: number; customers: number };
-  inventory: { value: number; rawValue: number; productValue: number; lowStock: number; items: number };
+  inventory: { value: number | null; rawValue: number | null; productValue: number | null; lowStock: number | null; items: number };
   production: { running: number; completed: number; total: number };
 }
 
@@ -33,22 +36,7 @@ const sum = (rows: unknown[], key: string) =>
 const rowsOf = (value: unknown): Record<string, unknown>[] =>
   Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
 
-/** قيمة المخزون بالتكلفة: كمية × سعر التكلفة/الشراء. */
-const stockValue = (rows: unknown[], priceKeys: string[]) =>
-  rows.reduce<number>((total, row) => {
-    const quantity = Number((row as Record<string, unknown>).currentQuantity) || 0;
-    const price = priceKeys.reduce((found, key) => found || Number((row as Record<string, unknown>)[key]) || 0, 0);
-    return total + quantity * price;
-  }, 0);
-
-const lowStockCount = (rows: unknown[]) =>
-  rows.filter((row) => {
-    const current = Number((row as Record<string, unknown>).currentQuantity) || 0;
-    const min = Number((row as Record<string, unknown>).minStock) || 0;
-    return min > 0 && current <= min;
-  }).length;
-
-export function useSectionInsights(sectionId: string) {
+export function useSectionInsights(sectionId: SectionId) {
   const [insights, setInsights] = useState<SectionInsights | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -57,38 +45,20 @@ export function useSectionInsights(sectionId: string) {
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    const query = `section=${encodeURIComponent(sectionId)}`;
-
-    const get = async (url: string) => {
-      const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const json = (await response.json()) as Record<string, unknown>;
-      if (json?.success === false) throw new Error(String(json.error || 'API error'));
-      return json;
-    };
-
     (async () => {
       setLoading(true);
       setError(false);
-      const [report, purchases, expenses, debts, rawMaterials, products, batches] = await Promise.allSettled([
-        get(`/api/reports/summary?${query}`),
-        get(`/api/purchases/summary?${query}`),
-        get(`/api/expenses?${query}&limit=1`),
-        get(`/api/debts?${query}`),
-        get(`/api/raw-materials?${query}&limit=100`),
-        get(`/api/products?${query}&limit=100`),
-        get(`/api/production-batches?${query}&limit=100`),
-      ]);
-
-      const settled = [report, purchases, expenses, debts, rawMaterials, products, batches];
-      const reportData = (report.status === 'fulfilled' ? report.value?.data ?? {} : {}) as Record<string, unknown>;
-      const reportStats = (reportData.stats ?? {}) as Record<string, unknown>;
-      const purchaseRows = purchases.status === 'fulfilled' ? rowsOf(purchases.value?.data) : [];
-      const debtRows = debts.status === 'fulfilled' ? rowsOf(debts.value?.data) : [];
-      const rawRows = rawMaterials.status === 'fulfilled' ? rowsOf(rawMaterials.value?.data) : [];
-      const productRows = products.status === 'fulfilled' ? rowsOf(products.value?.data) : [];
-      const batchRows = batches.status === 'fulfilled' ? rowsOf(batches.value?.data) : [];
-      const expenseSummary = (expenses.status === 'fulfilled' ? expenses.value?.summary ?? {} : {}) as Record<string, unknown>;
+      setInsights(null);
+      try {
+      const { report, purchases, expenses, debts, rawMaterials, products, batches } = await loadSectionInsightsSources(sectionId, {signal: controller.signal});
+      const reportData = report.data as Record<string, unknown>;
+      const reportStats = reportData.stats as Record<string, unknown>;
+      const purchaseRows = rowsOf(purchases.data);
+      const debtRows = rowsOf(debts.data);
+      const rawRows = rowsOf(rawMaterials.data);
+      const productRows = rowsOf(products.data);
+      const batchRows = rowsOf(batches.data);
+      const expenseSummary = expenses.summary as Record<string, unknown>;
       const monthly = rowsOf(reportData.salesData).slice(-6).map((row) => ({
         month: String(row.month ?? ''),
         sales: Number(row.sales) || 0,
@@ -100,6 +70,9 @@ export function useSectionInsights(sectionId: string) {
         revenue: Number(product.revenue) || 0,
       }));
 
+      const rawValue = estimateStockValue(rawRows, ['currentPrice']);
+      const productValue = estimateStockValue(productRows, ['productionCost', 'purchasePrice']);
+      const rawLow = countLowStock(rawRows), productLow = countLowStock(productRows);
       const next: SectionInsights = {
         sales: {
           net: Number(reportStats.netSales) || 0,
@@ -124,10 +97,9 @@ export function useSectionInsights(sectionId: string) {
           customers: debtRows.length,
         },
         inventory: {
-          rawValue: stockValue(rawRows, ['currentPrice']),
-          productValue: stockValue(productRows, ['productionCost', 'purchasePrice']),
-          value: stockValue(rawRows, ['currentPrice']) + stockValue(productRows, ['productionCost', 'purchasePrice']),
-          lowStock: lowStockCount(rawRows) + lowStockCount(productRows),
+          rawValue, productValue,
+          value: rawValue === null || productValue === null ? null : rawValue + productValue,
+          lowStock: rawLow === null || productLow === null ? null : rawLow + productLow,
           items: rawRows.length + productRows.length,
         },
         production: {
@@ -139,8 +111,15 @@ export function useSectionInsights(sectionId: string) {
 
       if (active) {
         setInsights(next);
-        setError(settled.every((result) => result.status === 'rejected'));
+        setError(false);
         setLoading(false);
+      }
+      } catch {
+        if (active && !controller.signal.aborted) {
+          setInsights(null);
+          setError(true);
+          setLoading(false);
+        }
       }
     })();
 

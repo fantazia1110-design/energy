@@ -15,6 +15,13 @@ const RUNTIME_CACHE_MS = 60_000;
 const RUNTIME_PATH = '/api/v1/control/runtime';
 const RATE_EXEMPT = new Set(['/api/health', RUNTIME_PATH, '/api/auth/can']);
 
+/** Server-side self-requests must not depend on the public preview host or Host header. */
+function internalOrigin(): string {
+  const port = Number(process.env.PORT || '3000');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid internal server port');
+  return `http://127.0.0.1:${port}`;
+}
+
 const apiBuckets = new Map<string, { count: number; start: number }>();
 /** فشل القراءة يُخزَّن لفترة قصيرة (بدل ما كل طلب ينتظر من جديد) */
 const RUNTIME_FAILURE_CACHE_MS = 10_000;
@@ -93,11 +100,11 @@ function consumeApiQuota(key: string, limit: number, now: number) {
 }
 
 async function checkApiRate(request: NextRequest): Promise<NextResponse | null> {
-  const { pathname, origin } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   if (!pathname.startsWith('/api/')) return null;
   if (RATE_EXEMPT.has(pathname)) return null;
   if (process.env.BRAVO_API_RATE_LIMIT_OFF === '1') return null;
-  const limit = await apiLimitPerMin(origin);
+  const limit = await apiLimitPerMin(internalOrigin());
   const result = consumeApiQuota(clientKey(request), limit, Date.now());
   if (result.allowed) return null;
   return NextResponse.json(
@@ -159,18 +166,31 @@ function cookieFingerprint(request: NextRequest): string {
 async function checkPermission(request: NextRequest): Promise<NextResponse | null> {
   /* وضع المعاينة المحلي فقط: يسمح بفتح الشاشات بدون قاعدة بيانات أثناء التطوير.
      لا يعمل في الإنتاج إطلاقًا (NODE_ENV=production). */
-  if (process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW === '1') return null;
-  const { pathname, origin } = request.nextUrl;
+  if (process.env.BRAVO_SAAS_MODE !== '1' && process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW === '1') return null;
+  // Explicit demo-only mode, scoped to the sandbox and never to tenant routing.
+  if (process.env.BRAVO_DEMO_NO_LOGIN === '1' && process.env.E2B_SANDBOX && process.env.BRAVO_SAAS_MODE !== '1' && process.env.BRAVO_TENANT_ROUTING_REQUIRED !== '1') return null;
+  const { pathname } = request.nextUrl;
   const isApi = pathname.startsWith('/api/');
-  if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname === RUNTIME_PATH)) return null;
-  if (!isApi && (pathname === '/login' || pathname === '/forbidden' || /\.[a-zA-Z0-9]+$/.test(pathname))) return null;
+  // These two experimental GET handlers perform their own tenant session and
+  // permission checks. Nothing else in this namespace bypasses legacy checks.
+  if (process.env.BRAVO_SAAS_MODE === '1' && process.env.BRAVO_TENANT_PILOT_API === '1' &&
+      request.method === 'GET' && /^\/api\/tenant-pilot\/(raw-materials|products)$/.test(pathname)) return null;
+  // Platform endpoints have independent platform-session checks in their handlers.
+  const platformPublic = new Set(['/api/platform/login', '/api/platform/session', '/api/platform/logout', '/api/platform/tenants', '/api/platform/plans', '/api/platform/database-targets']);
+  if (isApi && (pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname === RUNTIME_PATH || platformPublic.has(pathname))) return null;
+  if (!isApi && (pathname === '/login' || pathname === '/forbidden' || pathname === '/platform' || pathname === '/platform/login' || /\.[a-zA-Z0-9]+$/.test(pathname))) return null;
   if (!isApi && request.method !== 'GET') return null;
   const cacheKey = `${request.method} ${pathname} ${cookieFingerprint(request)}`;
   const hit = permissionCache.get(cacheKey);
   if (hit && Date.now() - hit.at < PERMISSION_CACHE_MS && hit.allowed) return null;
   try {
-    const res = await fetch(`${origin}/api/auth/can?path=${encodeURIComponent(pathname)}&method=${request.method}`, {
-      headers: { cookie: request.headers.get('cookie') ?? '' },
+    const res = await fetch(`${internalOrigin()}/api/auth/can?path=${encodeURIComponent(pathname)}&method=${request.method}`, {
+      headers: {
+        cookie: request.headers.get('cookie') ?? '',
+        origin: request.headers.get('origin') ?? '',
+        referer: request.headers.get('referer') ?? '',
+        'x-csrf-token': request.headers.get('x-csrf-token') ?? '',
+      },
       cache: 'no-store',
     });
     const j = (await res.json()) as { allowed?: boolean; status?: number; enforced?: boolean };
@@ -204,6 +224,28 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Explicit demo-only opt-out: leave production and SaaS authentication unchanged.
+  if (pathname === '/login' && process.env.E2B_SANDBOX && process.env.BRAVO_SAAS_MODE !== '1' && process.env.BRAVO_TENANT_ROUTING_REQUIRED !== '1' && (process.env.BRAVO_DEMO_NO_LOGIN === '1' || (process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW_RUNTIME === '1' && process.env.BRAVO_PREVIEW === '1'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+
+  // In isolated-routing development mode only explicitly migrated, self-authorizing
+  // handlers are reachable. Everything else fails closed, including auth,
+  // unmigrated writes, server-rendered pages and the shared database routes.
+  if (process.env.BRAVO_TENANT_ROUTING_REQUIRED === '1') {
+    const read = request.method === 'GET' &&
+      (['/api/raw-materials', '/api/products', '/api/customers', '/api/suppliers', '/api/formulas', '/api/invoices', '/api/expenses', '/api/production-batches', '/api/packaging', '/api/warehouses', '/api/categories', '/api/units', '/api/currencies', '/api/purchase-orders', '/api/goods-receipts', '/api/audit-logs', '/api/inventory/movements', '/api/raw-material-form-options', '/api/users', '/api/notifications', '/api/tenant-pilot/raw-materials', '/api/tenant-pilot/products'].includes(pathname) ||
+       /^\/api\/(raw-materials|products|customers|suppliers|formulas|invoices|expenses|packaging|production-batches|warehouses|purchase-orders|goods-receipts)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pathname));
+    const write = (request.method === 'POST' && ['/api/customers', '/api/suppliers', '/api/raw-materials', '/api/products', '/api/formulas', '/api/invoices', '/api/expenses', '/api/warehouses', '/api/purchase-orders', '/api/goods-receipts'].includes(pathname)) ||
+      (request.method === 'PUT' && /^\/api\/purchase-orders\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pathname)) ||
+      (['PUT', 'DELETE'].includes(request.method) && /^\/api\/(customers|suppliers|raw-materials|products|formulas)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pathname));
+    const allowed = process.env.BRAVO_SAAS_MODE === '1' && process.env.BRAVO_TENANT_PILOT_API === '1' && (read || write);
+    if (!allowed) return NextResponse.json({ success: false, error: 'المسار غير متاح في وضع العزل التجريبي' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    return (await checkApiRate(request)) ?? NextResponse.next();
+  }
 
   // حد الطلبات (security_backup.apiRateLimitPerMin) — قبل أي عمل آخر على /api/*
   const throttled = await checkApiRate(request);
@@ -217,13 +259,16 @@ export async function proxy(request: NextRequest) {
   if (process.env.BRAVO_REQUIRE_LOGIN === '1') {
     const open =
       pathname === '/login' ||
+      pathname === '/platform' ||
+      pathname === '/platform/login' ||
       pathname === '/api' ||
       pathname.startsWith('/api/') ||
       pathname.startsWith('/_next/') ||
       pathname.startsWith('/icons/') ||
       pathname.startsWith('/fonts/') ||
       /\.[a-zA-Z0-9]+$/.test(pathname);
-    if (!open && !request.cookies.get('bravo_session')) {
+    const previewSession = process.env.BRAVO_PREVIEW_RUNTIME === '1' && process.env.E2B_SANDBOX && request.cookies.get('bravo_preview_session');
+    if (!open && !request.cookies.get('bravo_session') && !previewSession) {
       const login = request.nextUrl.clone();
       login.pathname = '/login';
       login.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;

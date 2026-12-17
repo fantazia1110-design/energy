@@ -15,6 +15,7 @@ import Select from '@/design/primitives/field/Select';
 import MeasureField from '@/design/primitives/field/MeasureField';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { toApiNumber } from '@/lib/display-format';
+import { customerCreatePayload } from '@/lib/customer-create.mjs';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
@@ -51,17 +52,20 @@ export default function CustomerFormView({
   id,
 }: {
   sectionId?: SectionId;
-  id: string;
+  id?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const [form, setForm] = useState<CustomerForm>(emptyForm);
-  const [loading, setLoading] = useState(true);
+  const creating = !id;
+  const [selectedSection, setSelectedSection] = useState<SectionId | ''>(sectionId ?? '');
+  const [loading, setLoading] = useState(!creating);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!id) return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -104,12 +108,17 @@ export default function CustomerFormView({
       toast.warning('بيانات ناقصة', 'اسم العميل مطلوب');
       return;
     }
+    let createPayload;
+    if (creating) {
+      try { createPayload = customerCreatePayload(form, sectionId ?? selectedSection); }
+      catch (error) { toast.warning('بيانات غير صالحة', error instanceof Error ? error.message : 'راجع البيانات'); return; }
+    }
     setSaving(true);
     try {
-      const res = await fetch(`/api/customers/${id}`, {
-        method: 'PUT',
+      const res = await fetch(creating ? '/api/customers' : `/api/customers/${encodeURIComponent(id!)}`, {
+        method: creating ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(creating ? createPayload : {
           code: form.code || undefined,
           name: { ar: form.nameAr.trim() },
           phone: form.phone || undefined,
@@ -121,14 +130,16 @@ export default function CustomerFormView({
         }),
       });
       const json = await res.json();
-      if (json?.success) {
-        toast.success('تم الحفظ', 'تم تحديث بيانات العميل بنجاح');
-        router.push(`${base}/customers/${id}`);
+      if (res.ok && json?.success && (!creating || typeof json.data?.id === 'string')) {
+        toast.success('تم الحفظ', creating ? 'تم إضافة العميل بنجاح' : 'تم تحديث بيانات العميل بنجاح');
+        const savedId = creating ? json.data.id : id;
+        const savedBase = creating ? sectionHref(sectionId || selectedSection || undefined, '') : base;
+        router.push(`${savedBase}/customers/${encodeURIComponent(savedId)}`);
       } else {
         toast.error('فشل الحفظ', json?.error || 'حدث خطأ أثناء الحفظ');
       }
     } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
+      toast.error('خطأ في الاتصال', creating ? 'تعذر تأكيد الحفظ؛ راجع قائمة العملاء قبل إعادة المحاولة لتجنب التكرار' : 'تعذر الاتصال بالخادم');
     } finally {
       setSaving(false);
     }
@@ -138,12 +149,12 @@ export default function CustomerFormView({
     <div data-section="customers" className="form-tinted" style={moduleCssVars('customers')}>
       <PageHeader
         icon={<User />}
-        title="تعديل بيانات العميل"
-        subtitle="تحديث بيانات التواصل وحد الائتمان"
+        title={creating ? 'إضافة عميل جديد' : 'تعديل بيانات العميل'}
+        subtitle={creating ? 'إضافة بيانات العميل للقسم' : 'تحديث بيانات التواصل وحد الائتمان'}
         actions={
-          <ButtonLink variant="back" href={`${base}/customers/${id}`} >
+          <ButtonLink variant="back" href={creating ? `${base}/customers` : `${base}/customers/${id}`} >
             <ArrowRight size={18} />
-            رجوع لملف العميل
+            {creating ? 'رجوع للعملاء' : 'رجوع لملف العميل'}
           </ButtonLink>
         }
       />
@@ -166,7 +177,7 @@ export default function CustomerFormView({
             footer={
               <FormFooter align="start">
                 <HeaderActionButton
-                  label={saving ? 'جاري الحفظ...' : 'حفظ التعديلات'}
+                  label={saving ? 'جاري الحفظ...' : creating ? 'إضافة العميل' : 'حفظ التعديلات'}
                   icon={saving ? <span className="loading-spinner w-4 h-4" /> : <Save size={20} />}
                   color={SC}
                   colorLight={SC_LIGHT}
@@ -180,11 +191,15 @@ export default function CustomerFormView({
                   color={CUSF_COLORS.red600}
                   colorLight={CUSF_COLORS.red100}
                   index={1}
-                  href={`${base}/customers/${id}`}
+                  href={creating ? `${base}/customers` : `${base}/customers/${id}`}
                 />
               </FormFooter>
             }
           >
+              {creating && !sectionId && <Field label="القسم" required>
+                <Select ariaLabel="القسم" placeholder="اختر القسم" value={selectedSection} onChange={(v) => setSelectedSection(v as SectionId | '')}
+                  options={[{value:'detergents',label:'المنظفات'},{value:'cosmetics',label:'مستحضرات التجميل'},{value:'perfumes',label:'العطور'}]} />
+              </Field>}
               <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>كود العميل</>} htmlFor="code">
                 <TextField bare id="code" value={form.code} onChange={(v) => set('code', v)} />
               </Field>
@@ -209,7 +224,7 @@ export default function CustomerFormView({
                   accent={SC}
                 />
               </Field>
-              <Field label={<><FieldIcon><ToggleLeft size={15} /></FieldIcon>الحالة</>} htmlFor="isActive">
+              {!creating && <Field label={<><FieldIcon><ToggleLeft size={15} /></FieldIcon>الحالة</>} htmlFor="isActive">
                 <Select
                   options={[
                     { value: '1', label: 'نشط' },
@@ -218,7 +233,7 @@ export default function CustomerFormView({
                   value={form.isActive ? '1' : '0'}
                   onChange={(v) => set('isActive', v === '1')}
                 />
-              </Field>
+              </Field>}
               <Field label={<><FieldIcon><StickyNote size={15} /></FieldIcon>ملاحظات</>} htmlFor="notes" className="sm:col-span-2">
                 <Textarea bare id="notes" rows={3} value={form.notes} onChange={(v) => set('notes', v)} />
               </Field>

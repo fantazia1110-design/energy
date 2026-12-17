@@ -8,6 +8,7 @@ import {
 import { FormCard, StatCard } from '@/design/primitives/Card';
 import { Button } from '@/design/primitives/Button';
 import { CountText, MoneyAmount, PercentText } from '@/design/primitives/Text';
+import { Table, THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import { SectionLink } from './SectionPage.parts';
 import type { SectionInsights } from '@/lib/use-section-insights';
 
@@ -44,9 +45,9 @@ export default function SectionDashboardInsights({
   const purchases = insights?.purchases;
 
   const headline = [
-    { title: 'صافي المبيعات', value: sales ? <MoneyAmount plain value={sales.net} /> : '…', subtitle: <><CountText value={sales?.invoices ?? 0} /> فاتورة خلال {month}</>, icon: <TrendingUp size={20} />, color, colorLight },
-    { title: 'الربح الإجمالي', value: sales ? <MoneyAmount plain value={sales.profit} /> : '…', subtitle: 'بعد المصروفات والتكلفة', icon: <Banknote size={20} />, color: 'var(--sp-violet-600)', colorLight: 'var(--sp-violet-400)' },
-    { title: 'هامش الربح', value: sales ? <PercentText value={sales.margin} /> : '…', subtitle: 'من صافي المبيعات', icon: <BarChart3 size={20} />, color: 'var(--sp-cyan-600)', colorLight: 'var(--sp-cyan-400)' },
+    { title: 'صافي المبيعات', value: sales ? <MoneyAmount plain value={sales.net} /> : '…', subtitle: sales ? <><CountText value={sales.invoices} /> فاتورة خلال {month}</> : 'البيانات غير متاحة', icon: <TrendingUp size={20} />, color, colorLight },
+    { title: 'بعد التكلفة والمصروفات', value: sales ? <MoneyAmount plain value={sales.profit} /> : '…', subtitle: 'بعد المصروفات والتكلفة', icon: <Banknote size={20} />, color: 'var(--sp-violet-600)', colorLight: 'var(--sp-violet-400)' },
+    { title: 'النسبة بعد التكلفة والمصروفات', value: sales ? (sales.net > 0 ? <PercentText value={sales.margin} /> : 'غير متاحة') : '…', subtitle: 'عند وجود صافي مبيعات موجب', icon: <BarChart3 size={20} />, color: 'var(--sp-cyan-600)', colorLight: 'var(--sp-cyan-400)' },
     { title: 'المشتريات المستلمة', value: purchases ? <MoneyAmount plain value={purchases.received} /> : '…', subtitle: <>المدفوع {purchases ? <MoneyAmount plain value={purchases.paid} /> : '—'}</>, icon: <Truck size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
   ];
 
@@ -54,7 +55,7 @@ export default function SectionDashboardInsights({
     { label: 'إجمالي المصروفات', value: <MoneyAmount plain value={insights?.expenses ?? 0} />, hint: 'مصروفات القسم', icon: <Wallet size={20} /> },
     { label: 'الديون المستحقة', value: <MoneyAmount plain value={insights?.debts.total ?? 0} />, hint: <><CountText value={insights?.debts.overdue ?? 0} /> متأخرة من <CountText value={insights?.debts.customers ?? 0} /> عميل</>, icon: <Users size={20} /> },
     { label: 'أرصدة الموردين', value: <MoneyAmount plain value={purchases?.balances ?? 0} />, hint: <><CountText value={purchases?.suppliers ?? 0} /> مورد • <CountText value={purchases?.orders ?? 0} /> أمر شراء</>, icon: <Truck size={20} /> },
-    { label: 'قيمة المخزون', value: <MoneyAmount plain value={insights?.inventory.value ?? 0} />, hint: <><CountText value={insights?.inventory.items ?? 0} /> صنف بالتكلفة</>, icon: <Boxes size={20} /> },
+    { label: 'قيمة المخزون التقديرية', value: insights?.inventory.value == null ? 'غير متاحة' : <MoneyAmount plain value={insights.inventory.value} />, hint: <><CountText value={insights?.inventory.items ?? 0} /> صنف بأسعار التكلفة المسجلة</>, icon: <Boxes size={20} /> },
   ];
 
   const inventoryStats = [
@@ -67,7 +68,6 @@ export default function SectionDashboardInsights({
   /** مستوى العمود 1..10 — بلا أنماط inline، القيم من بيانات حقيقية. */
   const levelOf = (value: number, max: number) => Math.max(1, Math.min(10, Math.round((value / Math.max(1, max)) * 10)));
   const monthly = sales?.monthly ?? [];
-  const chartMax = Math.max(1, ...monthly.flatMap((m) => [m.sales, m.cost]));
   const topProducts = sales?.topProducts ?? [];
   const productMax = Math.max(1, ...topProducts.map((p) => p.revenue));
 
@@ -94,26 +94,13 @@ export default function SectionDashboardInsights({
           icon={BarChart3}
           accent={color}
         >
-          <div className="bravo-analytics-legend" aria-hidden="true">
-            <span className="is-sales"><i />المبيعات</span>
-            <span className="is-cost"><i />التكلفة</span>
-          </div>
           {ready && monthly.length > 0 ? (
-            <div className="bravo-analytics-chart" role="img" aria-label={`مبيعات وتكلفة آخر ${monthly.length} أشهر`}>
-              {monthly.map((row) => (
-                <div className="bravo-analytics-bar-group" key={row.month}>
-                  <div className="bravo-analytics-bars" aria-hidden="true">
-                    <span className="bravo-analytics-bar" data-level={levelOf(row.sales, chartMax)} />
-                    <span className="bravo-analytics-bar is-cost" data-level={levelOf(row.cost, chartMax)} />
-                  </div>
-                  <span className="bravo-analytics-month">{row.month}</span>
-                </div>
-              ))}
-            </div>
+            <Table className="table"><THead><TR><TH>الشهر</TH><TH>صافي المبيعات</TH><TH>المصروفات</TH></TR></THead>
+              <TBody>{monthly.map(row => <TR key={row.month}><TD>{row.month}</TD><TD><MoneyAmount plain value={row.sales} /></TD><TD><MoneyAmount plain value={row.cost} /></TD></TR>)}</TBody></Table>
           ) : (
-            <p className="bravo-analytics-empty">{loading ? 'جاري تحميل أداء المبيعات…' : 'لا توجد بيانات مبيعات كافية لرسم الأداء.'}</p>
+            <p className="bravo-analytics-empty">{loading ? 'جاري تحميل أداء المبيعات…' : error ? 'تعذّر تحميل أداء المبيعات.' : 'لا توجد بيانات مبيعات كافية للعرض.'}</p>
           )}
-          <p className="bravo-analytics-note">خلال {month}: <b><CountText value={sales?.invoices ?? 0} /> فاتورة</b> • <b><CountText value={sales?.units ?? 0} /> وحدة مباعة</b></p>
+          {sales && <p className="bravo-analytics-note">خلال {month}: <b><CountText value={sales.invoices} /> فاتورة</b> • <b><CountText value={sales.units} /> وحدة مباعة</b></p>}
         </FormCard>
 
         <FormCard
@@ -136,7 +123,7 @@ export default function SectionDashboardInsights({
               ))}
             </ol>
           ) : (
-            <p className="bravo-analytics-empty">{loading ? 'جاري تحميل المنتجات…' : `لا توجد مبيعات مسجلة خلال ${month}.`}</p>
+            <p className="bravo-analytics-empty">{loading ? 'جاري تحميل المنتجات…' : error ? 'تعذّر تحميل المنتجات الأكثر مبيعًا.' : `لا توجد مبيعات مسجلة خلال ${month}.`}</p>
           )}
         </FormCard>
       </div>
@@ -150,7 +137,7 @@ export default function SectionDashboardInsights({
       >
         {error && !insights ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[var(--text-secondary)] m-0">تعذّر حساب المؤشرات. تحقق من تشغيل قاعدة البيانات ثم أعد المحاولة.</p>
+            <p className="text-sm font-semibold text-[var(--text-secondary)] m-0">تعذّر حساب المؤشرات كاملة. قد تكون البيانات تغيّرت أثناء التحميل أو تجاوزت حد ٥٠٠٠ سجل لكل قائمة؛ أعد المحاولة أو افتح التقارير التفصيلية.</p>
             <Button variant="secondary" size="sm" onClick={onRetry} icon={<RefreshCw size={16} />}>إعادة المحاولة</Button>
           </div>
         ) : (
@@ -161,7 +148,7 @@ export default function SectionDashboardInsights({
                   key={metric.label}
                   title={metric.label}
                   value={ready ? metric.value : '—'}
-                  subtitle={metric.hint}
+                  subtitle={ready ? metric.hint : 'البيانات غير متاحة'}
                   icon={metric.icon}
                   delay={index + 5}
                  

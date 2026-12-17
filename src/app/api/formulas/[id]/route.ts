@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { parseSectionValue } from '@/lib/api-section';
 import {
   archiveFormula,
@@ -14,8 +18,8 @@ import { db as _db } from '@/db';
 import { formulas } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
-async function assertOrgOwnsFormula(id: string, organizationId: string): Promise<boolean> {
-  const [row] = await _db.select({ organizationId: formulas.organizationId }).from(formulas).where(eq(formulas.id, id)).limit(1);
+async function assertOrgOwnsFormula(id: string, organizationId: string, database: NodePgDatabase = _db): Promise<boolean> {
+  const [row] = await database.select({ organizationId: formulas.organizationId }).from(formulas).where(eq(formulas.id, id)).limit(1);
   if (!row) return false;
   return row.organizationId == null || row.organizationId === organizationId;
 }
@@ -26,16 +30,25 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(_request, '/api/formulas', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   /* تفاصيل التركيبة قراءة عامة كمان (زي باقي واجهات الأقسام). لو فيه جلسة
      نتأكد من ملكية المؤسسة؛ لو مفيش جلسة نعرض التفاصيل كما هو معتاد في
      النظام بلا دخول. التعديل والحذف محميان أدناه. */
-  const session = await getSessionFromRequest(_request.headers);
+  const session = identity ?? await getSessionFromRequest(_request.headers);
   try {
     const { id } = await params;
-    if (session && !(await assertOrgOwnsFormula(id, session.organizationId))) {
+    if (session && !(await assertOrgOwnsFormula(id, session.organizationId, database))) {
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
-    const formula = await getFormulaDetails(db, id);
+    const formula = await getFormulaDetails(database, id, identity?.organizationId);
     return NextResponse.json({ success: true, data: formula });
   } catch (error) {
     if (error instanceof FormulaError) {
@@ -53,16 +66,26 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSessionFromRequest(request.headers);
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/formulas', id, (req, database, identity) => updateOne(req, { params }, database, identity), db);
+}
+
+async function updateOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
+  const session = identity ?? await getSessionFromRequest(request.headers);
   if (!session) {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 });
   }
-  if (!checkMutationOriginAndCsrf(request.headers, session)) {
+  if (!identity && (!('csrfToken' in session) || !checkMutationOriginAndCsrf(request.headers, session))) {
     return NextResponse.json({ success: false, error: 'CSRF أو مصدر غير موثوق' }, { status: 403 });
   }
   try {
     const { id } = await params;
-    if (!(await assertOrgOwnsFormula(id, session.organizationId))) {
+    if (!(await assertOrgOwnsFormula(id, session.organizationId, database))) {
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
     const body = await request.json();
@@ -76,13 +99,14 @@ export async function PUT(
 
     const input: FormulaInput = {
       ...body,
+      ...(identity && { organizationId: identity.organizationId, createdBy: identity.userId }),
       section,
       ingredients: body.ingredients || [],
     };
 
-    const result = await db.transaction(async (tx) => {
+    const result = await database.transaction(async (tx) => {
       const updated = await updateFormula(tx, id, input);
-      await recordAudit(tx, {
+      if (!identity) await recordAudit(tx, {
         userId: input.createdBy ?? null,
         organizationId: input.organizationId ?? null,
         action: 'update',
@@ -119,21 +143,31 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSessionFromRequest(request.headers);
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/formulas', id, (req, database, identity) => deleteOne(req, { params }, database, identity), db);
+}
+
+async function deleteOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
+  const session = identity ?? await getSessionFromRequest(request.headers);
   if (!session) {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 });
   }
-  if (!checkMutationOriginAndCsrf(request.headers, session)) {
+  if (!identity && (!('csrfToken' in session) || !checkMutationOriginAndCsrf(request.headers, session))) {
     return NextResponse.json({ success: false, error: 'CSRF أو مصدر غير موثوق' }, { status: 403 });
   }
   try {
     const { id } = await params;
-    if (!(await assertOrgOwnsFormula(id, session.organizationId))) {
+    if (!(await assertOrgOwnsFormula(id, session.organizationId, database))) {
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
-    const result = await db.transaction(async (tx) => {
+    const result = await database.transaction(async (tx) => {
       const archived = await archiveFormula(tx, id);
-      await recordAudit(tx, {
+      if (!identity) await recordAudit(tx, {
         action: 'archive',
         entityType: 'formula',
         entityId: id,

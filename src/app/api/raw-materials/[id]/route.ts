@@ -1,7 +1,12 @@
+import { hasDirectRawStockUpdate } from '@/lib/raw-material-update-policy.mjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { rawMaterials, rawMaterialPrices, formulaIngredients, formulaVersions, formulas, categories, suppliers, units, warehouses } from '@/db/schema';
-import { eq, desc, and, ilike, sql, type SQL } from 'drizzle-orm';
+import { eq, desc, and, ilike, sql, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 
@@ -13,18 +18,27 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(request, '/api/raw-materials', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
 
-    const [material] = await db.select({
+    const [material] = await database.select({
       id: rawMaterials.id,
       code: rawMaterials.code,
       name: rawMaterials.name,
       scientificName: rawMaterials.scientificName,
       inciName: rawMaterials.inciName,
-      categoryId: rawMaterials.categoryId,
-      supplierId: rawMaterials.supplierId,
-      unitId: rawMaterials.unitId,
+      categoryId: identity ? categories.id : rawMaterials.categoryId,
+      supplierId: identity ? suppliers.id : rawMaterials.supplierId,
+      unitId: identity ? units.id : rawMaterials.unitId,
       function: rawMaterials.function,
       description: rawMaterials.description,
       usages: rawMaterials.usages,
@@ -33,15 +47,15 @@ export async function GET(
       reservedQuantity: rawMaterials.reservedQuantity,
       minStock: rawMaterials.minStock,
       maxStock: rawMaterials.maxStock,
-      warehouseId: rawMaterials.warehouseId,
+      warehouseId: identity ? warehouses.id : rawMaterials.warehouseId,
       warehouseName: warehouses.name,
       storageConditions: rawMaterials.storageConditions,
       safetyInstructions: rawMaterials.safetyInstructions,
       warnings: rawMaterials.warnings,
       emoji: rawMaterials.emoji,
-      images: rawMaterials.images,
-      documents: rawMaterials.documents,
-      substitutes: rawMaterials.substitutes,
+      images: identity ? sql<null>`null::jsonb` : rawMaterials.images,
+      documents: identity ? sql<null>`null::jsonb` : rawMaterials.documents,
+      substitutes: identity ? sql<null>`null::jsonb` : rawMaterials.substitutes,
       isActive: rawMaterials.isActive,
       createdAt: rawMaterials.createdAt,
       updatedAt: rawMaterials.updatedAt,
@@ -53,11 +67,11 @@ export async function GET(
       unitType: units.type,
     })
     .from(rawMaterials)
-    .leftJoin(categories, eq(rawMaterials.categoryId, categories.id))
-    .leftJoin(suppliers, eq(rawMaterials.supplierId, suppliers.id))
-    .leftJoin(units, eq(rawMaterials.unitId, units.id))
-    .leftJoin(warehouses, eq(rawMaterials.warehouseId, warehouses.id))
-    .where(eq(rawMaterials.id, id));
+    .leftJoin(categories, identity ? and(eq(rawMaterials.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(rawMaterials.categoryId, categories.id))
+    .leftJoin(suppliers, identity ? and(eq(rawMaterials.supplierId, suppliers.id), or(eq(suppliers.organizationId, identity.organizationId), isNull(suppliers.organizationId))) : eq(rawMaterials.supplierId, suppliers.id))
+    .leftJoin(units, identity ? and(eq(rawMaterials.unitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(rawMaterials.unitId, units.id))
+    .leftJoin(warehouses, identity ? and(eq(rawMaterials.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(rawMaterials.warehouseId, warehouses.id))
+    .where(and(eq(rawMaterials.id, id), identity ? or(eq(rawMaterials.organizationId, identity.organizationId), isNull(rawMaterials.organizationId)) : undefined));
 
     if (!material) {
       return NextResponse.json(
@@ -67,7 +81,7 @@ export async function GET(
     }
 
     // جلب سجل الأسعار
-    const priceHistory = await db.select({
+    const priceHistory = await database.select({
       id: rawMaterialPrices.id,
       price: rawMaterialPrices.price,
       effectiveDate: rawMaterialPrices.effectiveDate,
@@ -77,12 +91,12 @@ export async function GET(
       createdAt: rawMaterialPrices.createdAt,
     })
     .from(rawMaterialPrices)
-    .leftJoin(suppliers, eq(rawMaterialPrices.supplierId, suppliers.id))
-    .where(eq(rawMaterialPrices.rawMaterialId, id))
+    .leftJoin(suppliers, identity ? and(eq(rawMaterialPrices.supplierId, suppliers.id), or(eq(suppliers.organizationId, identity.organizationId), isNull(suppliers.organizationId))) : eq(rawMaterialPrices.supplierId, suppliers.id))
+    .where(and(eq(rawMaterialPrices.rawMaterialId, id), identity ? or(isNull(rawMaterialPrices.supplierId), sql`${suppliers.id} is not null`) : undefined))
     .orderBy(desc(rawMaterialPrices.effectiveDate));
 
     // جلب التركيبات المرتبطة
-    const relatedFormulas = await db.select({
+    const relatedFormulas = await database.select({
       formulaId: formulas.id,
       formulaName: formulas.name,
       formulaCode: formulas.code,
@@ -92,7 +106,7 @@ export async function GET(
     .from(formulaIngredients)
     .innerJoin(formulaVersions, eq(formulaIngredients.formulaVersionId, formulaVersions.id))
     .innerJoin(formulas, eq(formulaVersions.formulaId, formulas.id))
-    .where(eq(formulaIngredients.rawMaterialId, id));
+    .where(and(eq(formulaIngredients.rawMaterialId, id), identity ? or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId)) : undefined));
 
     return NextResponse.json({
       success: true,
@@ -116,9 +130,23 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/raw-materials', id, (req, database, identity) => updateOne(req, { params }, database, identity), db);
+}
+
+async function updateOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
     const body = await request.json();
+    // Stock changes require a dedicated inventory flow, not direct field edits.
+    if (hasDirectRawStockUpdate(body)) {
+      return NextResponse.json({ success: false, error: 'تعديل المخزون أو المستودع مباشرة غير متاح؛ استخدم حركة مخزون مناسبة' }, { status: 409 });
+    }
     
     const {
       code,
@@ -148,7 +176,7 @@ export async function PUT(
     } = body;
 
     // الحصول على المادة الحالية للتحقق من تغيير السعر
-    const [existingMaterial] = await db.select()
+    const [existingMaterial] = await database.select()
       .from(rawMaterials)
       .where(eq(rawMaterials.id, id));
 
@@ -162,7 +190,7 @@ export async function PUT(
     // التحقق من عدم تكرار الكود أو الاسم في نفس القسم (باستثناء المادة نفسها)
     const section = existingMaterial.section;
     if (code) {
-      const dupCode = await db.select({ id: rawMaterials.id })
+      const dupCode = await database.select({ id: rawMaterials.id })
         .from(rawMaterials)
         .where(and(eq(rawMaterials.isActive, true), eq(rawMaterials.section, section!), eq(rawMaterials.code, code), sql`${rawMaterials.id} != ${id}`))
         .limit(1);
@@ -174,7 +202,7 @@ export async function PUT(
       }
     }
     if (name?.ar) {
-      const dupName = await db.select({ id: rawMaterials.id, name: rawMaterials.name })
+      const dupName = await database.select({ id: rawMaterials.id, name: rawMaterials.name })
         .from(rawMaterials)
         .where(and(eq(rawMaterials.isActive, true), eq(rawMaterials.section, section!), ilike(sql`${rawMaterials.name}->>'ar'`, name.ar.trim()), sql`${rawMaterials.id} != ${id}`))
         .limit(1);
@@ -190,7 +218,7 @@ export async function PUT(
     const now = new Date();
 
     // تحديث المادة الخام
-    const [updatedMaterial] = await db.transaction(async (tx) => {
+    const [updatedMaterial] = await database.transaction(async (tx) => {
       const [row] = await tx.update(rawMaterials)
         .set({
           code,
@@ -211,7 +239,7 @@ export async function PUT(
           storageConditions,
           safetyInstructions,
           warnings,
-          emoji: emoji || null,
+          ...(emoji !== undefined ? { emoji: emoji || null } : {}),
           images,
           documents,
           substitutes,
@@ -237,7 +265,7 @@ export async function PUT(
         });
       }
 
-      await recordAudit(tx, {
+      if (!identity) await recordAudit(tx, {
         action: 'update',
         entityType: 'raw_material',
         entityId: id,
@@ -267,11 +295,26 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/raw-materials', id, (req, database, identity) => deleteOne(req, { params }, database, identity), db);
+}
+
+async function deleteOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
 
+    if (identity) {
+      const [existing] = await database.select({ id: rawMaterials.id }).from(rawMaterials).where(eq(rawMaterials.id, id)).limit(1);
+      if (!existing) return NextResponse.json({ success: false, error: 'المادة الخام غير موجودة' }, { status: 404 });
+    }
+
     // التحقق من وجود المادة في تركيبات
-    const usedInFormulas = await db.select()
+    const usedInFormulas = await database.select()
       .from(formulaIngredients)
       .where(eq(formulaIngredients.rawMaterialId, id))
       .limit(1);
@@ -284,14 +327,14 @@ export async function DELETE(
     }
 
     // Soft delete
-    await db.transaction(async (tx) => {
+    await database.transaction(async (tx) => {
       await tx.update(rawMaterials)
         .set({
           isActive: false,
           updatedAt: new Date(),
         })
         .where(eq(rawMaterials.id, id));
-      await recordAudit(tx, {
+      if (!identity) await recordAudit(tx, {
         action: 'delete',
         entityType: 'raw_material',
         entityId: id,

@@ -1,8 +1,11 @@
 import { CONTAINER_PACKAGING_TYPES, isContainerPackagingType } from '@/lib/packaging-types';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { packagingItems, units, warehouses } from '@/db/schema';
-import { eq, desc, sql, and, ilike, or, inArray, type SQL } from 'drizzle-orm';
+import { eq, desc, sql, and, ilike, or, inArray, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { dec, gt, toFixed } from '@/lib/decimal';
 import { moveStock, InventoryError } from '@/lib/inventory-service';
@@ -31,6 +34,10 @@ function localized(value: unknown): { ar: string; en?: string } | null {
 }
 
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/packaging', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get('search');
@@ -41,6 +48,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [eq(packagingItems.isActive, true), inArray(packagingItems.type,[...CONTAINER_PACKAGING_TYPES])];
+    if (identity) conditions.push(or(eq(packagingItems.organizationId, identity.organizationId), isNull(packagingItems.organizationId))!);
     if (category) conditions.push(eq(packagingItems.category, category));
     if (search) {
       const searchCondition = or(
@@ -56,7 +64,7 @@ export async function GET(request: NextRequest) {
     }
     const whereClause = and(...conditions);
 
-    const list = await db
+    const list = await database
       .select({
         id: packagingItems.id,
         code: packagingItems.code,
@@ -66,7 +74,7 @@ export async function GET(request: NextRequest) {
         material: packagingItems.material,
         dimensions: packagingItems.dimensions,
         capacity: packagingItems.capacity,
-        capacityUnitId: packagingItems.capacityUnitId,
+        capacityUnitId: identity ? units.id : packagingItems.capacityUnitId,
         capacityUnitSymbol: units.symbol,
         currentPrice: packagingItems.currentPrice,
         currentQuantity: packagingItems.currentQuantity,
@@ -77,20 +85,21 @@ export async function GET(request: NextRequest) {
         isPrintable: packagingItems.isPrintable,
         printStatus: packagingItems.printStatus,
         notes: packagingItems.notes,
-        images: packagingItems.images,
+        // File ownership has not been migrated to tenant-scoped storage yet.
+        images: identity ? sql<null>`null::jsonb` : packagingItems.images,
         createdAt: packagingItems.createdAt,
-        warehouseId: packagingItems.warehouseId,
+        warehouseId: identity ? warehouses.id : packagingItems.warehouseId,
         warehouseName: warehouses.name,
       })
       .from(packagingItems)
-      .leftJoin(units, eq(packagingItems.capacityUnitId, units.id))
-      .leftJoin(warehouses, eq(packagingItems.warehouseId, warehouses.id))
+      .leftJoin(units, identity ? and(eq(packagingItems.capacityUnitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(packagingItems.capacityUnitId, units.id))
+      .leftJoin(warehouses, identity ? and(eq(packagingItems.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(packagingItems.warehouseId, warehouses.id))
       .where(whereClause)
       .orderBy(desc(packagingItems.createdAt))
       .limit(limit)
       .offset(offset);
 
-    const countResult = await db
+    const countResult = await database
       .select({ count: sql<number>`count(*)` })
       .from(packagingItems)
       .where(whereClause);

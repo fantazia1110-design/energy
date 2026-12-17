@@ -7,15 +7,13 @@ import { InventoryPageTemplate } from '@/components/templates/DomainTemplates';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { currencySymbol, toApiNumber } from '@/lib/display-format';
-import Modal from '@/design/primitives/overlay/Modal';
 import Select from '@/design/primitives/field/Select';
 import { StatCard as StatCard } from '@/design/primitives/Card';
-import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { getLocalizedName, t } from '@/lib/localization';
 import { formatCurrency, formatNumber, formatDigits } from '@/lib/utils';
 import { downloadBlob } from '@/lib/download-file';
-import { useSectionList } from '@/lib/use-section-list';
+import { useRawMaterialList } from '@/lib/use-raw-material-list';
 import { CurrencyBadge as CurrencyBadge } from '@/design/primitives/Badge';
 import { RawMaterial, mapApiMaterial } from '@/lib/raw-materials-sample';
 import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
@@ -31,18 +29,14 @@ import type { SectionId } from '@/config/sections';
 import {
   AlertTriangle,
   BarChart3,
-  Download,
   Edit,
   Eye,
   Filter,
   Hash,
   FlaskConical,
   History,
-  Plus,
-  RotateCcw,
   Search,
   Trash2,
-  Upload,
   X,
   XCircle
 } from 'lucide-react';
@@ -50,7 +44,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
-import { Textarea, Checkbox, FileInput } from '@/design/primitives/Field';
+import { Checkbox } from '@/design/primitives/Field';
 import EntityDetailsModal, { toDetailsData } from '@/design/primitives/overlay/EntityDetailsModal';
 import {
   compareMaterialCodes,
@@ -98,56 +92,6 @@ function CategoryBadge({ name, color }: { name: string | undefined; color?: stri
 
 function TableRowWithHover({ children, status, onClick }: { children: React.ReactNode; status: string; onClick?: () => void }) {
   return <TR data-status={status} className="rm-row rmv-auto-1" {...(onClick ? detailSurface(onClick) : {})} >{children}</TR>;
-}
-
-// أدوات CSV
-function csvCell(value: unknown): string {
-  const s = String(value ?? '');
-  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-  return s;
-}
-
-function splitCsvLine(line: string): string[] {
-  const result: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (line[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else inQuotes = false;
-      } else cur += ch;
-    } else if (ch === '"') inQuotes = true;
-    else if (ch === ',') {
-      result.push(cur);
-      cur = '';
-    } else cur += ch;
-  }
-  result.push(cur);
-  return result;
-}
-
-function parseCsv(text: string): Record<string, string>[] {
-  const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim() !== '');
-  if (!lines.length) return [];
-  const header = splitCsvLine(lines[0]).map((h) => h.trim());
-  const rows: Record<string, string>[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cells = splitCsvLine(lines[i]);
-    const obj: Record<string, string> = {};
-    header.forEach((h, idx) => {
-      obj[h] = (cells[idx] ?? '').trim();
-    });
-    rows.push(obj);
-  }
-  return rows;
-}
-
-function downloadFile(content: string, filename: string, mime: string) {
-  downloadBlob(['\uFEFF' + content], filename, mime);
 }
 
 function cleanExcelText(s: unknown): string | undefined {
@@ -200,49 +144,6 @@ function autofitColumns(ws: { getRow: (n: number) => { eachCell: (cb: (cell: any
   });
 }
 
-/** تحويل قيمة رقمية قد تحمل نص الوحدة أو فواصل آلاف مثل "1,150.00 كجم" إلى رقم نصي نظيف */
-function toNumStr(v: unknown): string | undefined {
-  if (v === undefined || v === null || v === '') return undefined;
-  const n = parseFloat(String(v).replace(/,/g, '').replace(/[^0-9.\-]/g, ''));
-  return isNaN(n) ? undefined : String(n);
-}
-
-/**
- * توحيد صف مستورد بغض النظر عن المصدر:
- * نموذج CSV الإنجليزي أو ملف التصدير العربي (xlsx / csv)
- */
-function normalizeImportRow(row: Record<string, string>) {
-  const pick = (...keys: string[]) => {
-    for (const k of keys) {
-      const v = row[k];
-      if (v !== undefined && v !== '') return v;
-    }
-    return undefined;
-  };
-  const nameCell = pick('nameAr', 'اسم المادة', 'الاسم (عربي)') || '';
-  const nameLines = nameCell.split('\n').map((s) => s.trim()).filter(Boolean);
-  const reserved = toNumStr(pick('reservedQuantity', 'المحجوز', 'الكمية المحجوزة')) ?? '0';
-  const available = toNumStr(pick('available', 'المتاح'));
-  let total = toNumStr(pick('currentQuantity', 'الكمية الإجمالية', 'الكمية الحالية'));
-  if (total === undefined && available !== undefined) {
-    total = String(parseFloat(available) + parseFloat(reserved));
-  }
-  return {
-    code: (pick('code', 'الكود') || '').trim(),
-    nameAr: nameLines[0],
-    scientificName: pick('scientificName') || nameLines[1],
-    inciName: pick('inciName'),
-    nameEn: pick('nameEn', 'الاسم بالإنجليزية', 'الاسم (إنجليزي)'),
-    category: pick('category', 'التصنيف'),
-    supplier: pick('supplier', 'المورد'),
-    unit: pick('unit', 'وحدة القياس'),
-    currentPrice: toNumStr(pick('currentPrice', 'السعر')),
-    currentQuantity: total,
-    reservedQuantity: reserved,
-    minStock: toNumStr(pick('minStock', 'الحد الأدنى')),
-  };
-}
-
 /**
  * صفحة المواد الخام - تعمل داخل نطاق أي قسم
  * عند توفر sectionId تجلب البيانات الخاصة بذلك القسم من قاعدة البيانات
@@ -252,16 +153,12 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
   const toast = useToast();
   // أسماء المواد الظاهرة — يُختار من قسم «أسماء المواد الخام» في الإعدادات
   const { materialNameFields } = useSettings();
-  const { data: fetchedMaterials, loading, usingFallback, refresh } = useSectionList<Record<string, unknown>>(
-    '/api/raw-materials',
-    sectionId
-  );
+  const { data: fetchedMaterials, loading, error, refresh } = useRawMaterialList(sectionId);
 
-  const [localItems, setLocalItems] = useState<RawMaterial[] | null>(null);
   const baseMaterials = useMemo<RawMaterial[]>(() => {
     return fetchedMaterials.map(mapApiMaterial);
   }, [fetchedMaterials]);
-  const materials = localItems ?? baseMaterials;
+  const materials = baseMaterials;
 
   /* تعارض حدود المخزون دون إنترنت (permissions_workflow.flagOfflineThresholdConflicts):
      لو الجهاز فاصل، أي صنف عند/تحت الحد بيتسجل «محتاج مراجعة» ويظهر في سجل التدقيق.
@@ -292,11 +189,6 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
      فكانت بتوقف التحقق/البناء — أضفنا حالة الاختيار الأساسية فقط. */
   const [tableDesign, setTableDesign] = useState('1');
   const chooseDesign = (n: string) => setTableDesign(n);
-  const [importModal, setImportModal] = useState(false);
-  const [importCsv, setImportCsv] = useState('');
-  const [importXlsxRows, setImportXlsxRows] = useState<Record<string, string>[]>([]);
-  // وضع الاسترداد: دمج (إضافة/تحديث فقط) أو استبدال (رجوع لنقطة الملف بالضبط مع حذف الزيادة)
-  const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; material?: RawMaterial }>({
     open: false,
   });
@@ -566,212 +458,7 @@ export default function RawMaterialsView({ sectionId }: { sectionId?: SectionId 
     downloadBlob([buffer], 'raw-materials.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
 
-  // تنزيل نموذج CSV جاهز للتعبئة
-  const handleDownloadTemplate = () => {
-    const template =
-      'code,nameAr,scientificName,inciName,category,supplier,unit,currentPrice,currentQuantity,reservedQuantity,minStock\r\n' +
-      'RM-010,مادة تجريبية,Scientific Name,INCI,مرطبات,شركة الكيماويات المصرية,كجم,50,100,0,20';
-    downloadFile(template, 'raw-materials-template.csv', 'text/csv;charset=utf-8');
-  };
-
-  // استيراد المواد من نص CSV أو ملف (csv / xlsx) — يحفظ في قاعدة البيانات فعلياً
-  // الموجود (بنفس الكود) يتحدّث في مكانه، والجديد يُضاف، ويبقى كل شيء محفوظاً بعد التنقل
-  const handleImport = async () => {
-    let rawRows: Record<string, string>[] = [];
-    if (importCsv.trim()) {
-      rawRows = parseCsv(importCsv);
-    } else if (importXlsxRows.length) {
-      rawRows = importXlsxRows;
-    }
-    const normalized = rawRows.map(normalizeImportRow).filter((r) => r.code || r.nameAr);
-    if (!normalized.length) {
-      toast.warning('لا توجد بيانات للاستيراد', 'تأكد من صيغة CSV أو اختر ملف التصدير (xlsx).');
-      return;
-    }
-
-    // وضع العرض التجريبي: لا توجد قاعدة بيانات — عرض محلي مؤقت فقط
-    if (usingFallback) {
-      const stamp = Date.now();
-      const imported: RawMaterial[] = normalized.map((r, i) => ({
-        id: `imp-${stamp}-${i}`,
-        code: r.code || `RM-${stamp}-${i}`,
-        name: { ar: r.nameAr || 'مادة مستوردة' },
-        scientificName: r.scientificName || undefined,
-        inciName: r.inciName || undefined,
-        categoryName: r.category ? { ar: r.category } : undefined,
-        supplierName: r.supplier ? { ar: r.supplier } : undefined,
-        unitSymbol: r.unit || 'وحدة',
-        currentPrice: r.currentPrice || '0',
-        currentQuantity: r.currentQuantity || '0',
-        reservedQuantity: r.reservedQuantity || '0',
-        minStock: r.minStock || '0',
-        isActive: true,
-      }));
-      setLocalItems([...(localItems ?? baseMaterials), ...imported]);
-      toast.info(
-        'وضع العرض التجريبي',
-        'قاعدة البيانات غير متصلة — البيانات معروضة مؤقتاً ولن تُحفظ بعد تحديث الصفحة.'
-      );
-      setImportModal(false);
-      setImportCsv('');
-      setImportXlsxRows([]);
-      return;
-    }
-
-    try {
-      const q = sectionId ? `?section=${sectionId}` : '';
-      const [optsRes, listRes] = await Promise.all([
-        fetch(`/api/raw-material-form-options${q}`),
-        fetch('/api/raw-materials'),
-      ]);
-      const optsJson = await optsRes.json().catch(() => null);
-      const listJson = await listRes.json().catch(() => null);
-
-      const catMap = new Map<string, string>();
-      const supMap = new Map<string, string>();
-      const unitMap = new Map<string, string>();
-      (optsJson?.data?.categories || []).forEach((c: { id: string; name: string }) => catMap.set(c.name, c.id));
-      (optsJson?.data?.suppliers || []).forEach((s: { id: string; name: string }) => supMap.set(s.name, s.id));
-      (optsJson?.data?.units || []).forEach((u: { id: string; symbol: string }) => unitMap.set(u.symbol, u.id));
-
-      // ضمان وجود التصنيفات والموردين الواردين في الملف — ينشأ ما هو غير موجود حتى يرجع كل شيء بالظبط
-      let catsCreated = 0;
-      let supsCreated = 0;
-      const missingCategories = [...new Set(normalized.map((r) => r.category).filter((c): c is string => !!c && !catMap.has(c)))];
-      for (const catName of missingCategories) {
-        try {
-          const res = await fetch('/api/categories', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: { ar: catName }, type: 'raw_material', section: sectionId || null }),
-          });
-          const json = await res.json().catch(() => null);
-          if (res.ok && json?.success && json?.data?.id) {
-            catMap.set(catName, json.data.id);
-            catsCreated++;
-          }
-        } catch {
-          /* التصنيف سيُتخطى لو فشل الإنشاء */
-        }
-      }
-      const missingSuppliers = [...new Set(normalized.map((r) => r.supplier).filter((s): s is string => !!s && !supMap.has(s)))];
-      for (const supName of missingSuppliers) {
-        try {
-          const res = await fetch('/api/suppliers', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: { ar: supName }, section: sectionId || 'perfumes' }),
-          });
-          const json = await res.json().catch(() => null);
-          if (res.ok && json?.success && json?.data?.id) {
-            supMap.set(supName, json.data.id);
-            supsCreated++;
-          }
-        } catch {
-          /* المورد سيُتخطى لو فشل الإنشاء */
-        }
-      }
-      const createdEntitiesInfo =
-        catsCreated + supsCreated > 0
-          ? ` — وأنشأت تلقائياً ${[catsCreated > 0 ? `${catsCreated} تصنيف` : '', supsCreated > 0 ? `${supsCreated} مورد` : ''].filter(Boolean).join(' و')}`
-          : '';
-
-      const existingRows = (listJson?.data || []) as { id: string; code: string; sortOrder?: number | null }[];
-      const existingByCode = new Map<string, { id: string }>(
-        existingRows.map((m) => [m.code, m])
-      );
-      // الترتيب: في وضع الاسترجاع كل صف يأخذ رقمه حسب موضعه في الملف؛
-      // وفي الدمج الجديد فقط يتسلسل بعد آخر رقم موجود حتى لا تتقدم القديمة
-      let nextOrder = existingRows.reduce((mx, m) => Math.max(mx, m.sortOrder || 0), 0);
-
-      let added = 0;
-      let updated = 0;
-      let failed = 0;
-      const importedCodes = new Set<string>();
-
-      for (const [fileIndex, r] of normalized.entries()) {
-        const existing = r.code ? existingByCode.get(r.code) : undefined;
-        const sortOrder =
-          importMode === 'replace'
-            ? fileIndex + 1
-            : !existing
-              ? ++nextOrder
-              : undefined;
-        const payload = {
-          section: sectionId || 'perfumes',
-          code: r.code || undefined,
-          name: { ar: r.nameAr || 'مادة مستوردة', en: r.nameEn || undefined },
-          scientificName: r.scientificName || undefined,
-          inciName: r.inciName || undefined,
-          categoryId: (r.category && catMap.get(r.category)) || undefined,
-          supplierId: (r.supplier && supMap.get(r.supplier)) || undefined,
-          unitId: (r.unit && unitMap.get(r.unit)) || undefined,
-          currentPrice: r.currentPrice || '0',
-          currentQuantity: r.currentQuantity || '0',
-          reservedQuantity: r.reservedQuantity || '0',
-          minStock: r.minStock || '0',
-          sortOrder,
-        };
-        try {
-          const res = await fetch(existing ? `/api/raw-materials/${existing.id}` : '/api/raw-materials', {
-            method: existing ? 'PUT' : 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          const json = await res.json().catch(() => null);
-          if (res.ok && json?.success) {
-            if (existing) updated++;
-            else added++;
-            if (payload.code) importedCodes.add(payload.code);
-          } else {
-            failed++;
-          }
-        } catch {
-          failed++;
-        }
-      }
-
-      // وضع الاسترداد الكامل: حذف أي مادة خام غير موجودة في الملف (رجوع لنقطة النسخة بالضبط)
-      let deleted = 0;
-      if (importMode === 'replace') {
-        const freshListRes = await fetch(`/api/raw-materials?section=${encodeURIComponent(sectionId || 'perfumes')}`);
-        const freshListJson = await freshListRes.json().catch(() => null);
-        const toDelete = ((freshListJson?.data || []) as { id: string; code: string }[]).filter(
-          (m) => !importedCodes.has(m.code)
-        );
-        for (const m of toDelete) {
-          try {
-            const res = await fetch(`/api/raw-materials/${m.id}`, { method: 'DELETE' });
-            if (res.ok) deleted++;
-          } catch {
-            /* تجاهل */
-          }
-        }
-      }
-
-      setLocalItems(null);
-      refresh();
-      setImportModal(false);
-      setImportCsv('');
-      setImportXlsxRows([]);
-
-      if (failed > 0) {
-        toast.warning(
-          'اكتمل الاسترداد مع أخطاء',
-          `أُضيفت ${added} مادة، وتحدّثت ${updated}${importMode === 'replace' ? `، وحُذفت ${deleted} غير موجودة في الملف` : ''}، وفشل ${failed} صف — تأكد من بياناته وأعد المحاولة.${createdEntitiesInfo}`
-        );
-      } else {
-        toast.success(
-          importMode === 'replace' ? 'تم الاسترجاع من نقطة النسخة بنجاح' : 'تم الاستيراد والحفظ بنجاح',
-          importMode === 'replace'
-            ? `القائمة الآن مطابقة للملف تماماً: ${added} مضافة، ${updated} محدثة، ${deleted} محذوفة — بالتصنيفات${createdEntitiesInfo}.`
-            : `أُضيفت ${added} مادة جديدة، وتحدّثت ${updated} مادة موجودة — كل شيء محفوظ في قاعدة البيانات${createdEntitiesInfo}.`
-        );
-      }
-    } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالسيرفر أثناء الاستيراد. حاول مجدداً.');
-    }
-  };
+  const unavailableImport = () => toast.warning('استيراد الخامات غير متاح', 'أوقفناه مؤقتًا حتى تُراجع مطابقة الأقسام وسلامة الاستيراد والاسترجاع؛ لم تتغير أي بيانات.');
 
 const columns = [
     {
@@ -885,15 +572,6 @@ render: (item: RawMaterial) => {
             className="rmv-auto-3"
             
             title="تعديل"
-            onClick={(e) => {
-              if (usingFallback) {
-                e.preventDefault();
-                toast.warning(
-                  'وضع العرض التجريبي',
-                  'قاعدة البيانات غير متصلة حالياً — التعديل متاح فقط على البيانات الحقيقية. حدّث الصفحة وحاول مجدداً.'
-                );
-              }
-            }}
            style={{ ['--btn-c' as string]: 'var(--rmv-amber-600)' }}>
             <Edit size={15} />
             <span>تعديل</span>
@@ -1001,28 +679,13 @@ render: (item: RawMaterial) => {
     const id = deleteModal.material.id;
     const name = getLocalizedName(deleteModal.material.name);
 
-    // حذف حقيقي عبر API عند توفر قاعدة البيانات، وإلا حذف محلي من العرض التجريبي
-    if (!usingFallback) {
-      try {
-        const res = await fetch(`/api/raw-materials/${id}`, { method: 'DELETE' });
-        const json = await res.json().catch(() => null);
-        if (res.ok && json?.success) {
-          toast.success('تم الحذف', `تم حذف المادة «${name}» بنجاح.`);
-        } else {
-          toast.error('فشل الحذف', json?.error || 'تعذر حذف المادة. قد تكون مستخدمة في تركيبات.');
-          setDeleteModal({ open: false });
-          return;
-        }
-        refresh();
-      } catch {
-        toast.error('خطأ في الاتصال', 'تعذر الاتصال بالسيرفر أثناء الحذف.');
-        setDeleteModal({ open: false });
-        return;
-      }
-    } else {
-      setLocalItems(materials.filter((m) => m.id !== id));
-      toast.success('تم الحذف', `تم حذف المادة «${name}» من القائمة.`);
-    }
+    try {
+      const res = await fetch(`/api/raw-materials/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) { toast.error('فشل الحذف', json?.error || 'تعذر حذف المادة.'); return; }
+      toast.success('تم الحذف', `تم حذف المادة «${name}» بنجاح.`);
+      refresh();
+    } catch { toast.error('خطأ في الاتصال', 'تعذر الاتصال بالسيرفر أثناء الحذف.'); }
     setDeleteModal({ open: false });
   };
 
@@ -1035,34 +698,27 @@ render: (item: RawMaterial) => {
     const ids = [...selectedIds];
     setBulkDeleteModal(false);
 
-    if (!usingFallback) {
-      let deleted = 0;
-      let failed = 0;
-      for (const id of ids) {
-        try {
-          const res = await fetch(`/api/raw-materials/${id}`, { method: 'DELETE' });
-          if (res.ok) deleted++;
-          else failed++;
-        } catch {
-          failed++;
-        }
-      }
-      if (deleted > 0) toast.success('تم الحذف', `تم حذف ${deleted} مادة بنجاح.`);
-      if (failed > 0) toast.error('بعض العناصر لم تُحذف', `تعذر حذف ${failed} عنصر (ربما مستخدمة في تركيبات).`);
-      refresh();
-    } else {
-      const idSet = new Set(ids);
-      setLocalItems(materials.filter((m) => !idSet.has(m.id)));
-      toast.success('تم الحذف', `تم حذف ${ids.length} مادة من القائمة.`);
+    let deleted = 0, failed = 0;
+    for (const id of ids) {
+      try {
+        const res = await fetch(`/api/raw-materials/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success) deleted++; else failed++;
+      } catch { failed++; }
     }
+    if (deleted) toast.success('تم الحذف', `تم حذف ${deleted} مادة بنجاح.`);
+    if (failed) toast.error('بعض العناصر لم تُحذف', `تعذر حذف ${failed} عنصر.`);
+    refresh();
     setSelectedIds([]);
   };
+
+  if (error) return <div role="alert"><p>تعذّر تحميل كل الخامات أو نقصت بياناتها أو تجاوز عددها ٥٠٠٠. لم تُعرض قائمة ناقصة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <InventoryPageTemplate
         title={t('raw_materials.title')}
-        subtitle="إدارة المواد الخام والمكونات"
+        subtitle="إدارة المواد الخام والمكونات؛ المعروض حتى ٥٠٠٠ خامة حسب القسم"
         icon={FlaskConical}
         color={sectionColor}
         colorLight={sectionColorLight}
@@ -1082,7 +738,7 @@ render: (item: RawMaterial) => {
             indexBase={0}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
+            onImport={unavailableImport}
             onExport={handleExport}
           />
         }
@@ -1098,7 +754,7 @@ render: (item: RawMaterial) => {
             indexBase={0}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => setImportModal(true)}
+            onImport={unavailableImport}
             onExport={handleExport}
           />
         }
@@ -1272,8 +928,8 @@ render: (item: RawMaterial) => {
         onConfirm={handleDelete}
         title={"تأكيد حذف المادة"}
         headline={`«${getLocalizedName(deleteModal.material?.name ?? '')}»`}
-        effect={"هيختفي نهائيًا مع كل بياناته وأسعاره من النظام."}
-        warning={"الإجراء نهائي ولا يمكن التراجع عنه!"}
+        effect={"سيُلغى تفعيل المادة وتختفي من قائمة المواد النشطة، وتبقى سجلاتها التاريخية."}
+        warning={"لا يمكن إلغاء تفعيل مادة مستخدمة في تركيبة."}
       >
         {deleteModal.material && (
           <div
@@ -1308,8 +964,8 @@ render: (item: RawMaterial) => {
         onConfirm={handleBulkDelete}
         title={`حذف ${selectedIds.length} مادة`}
         headline={`${selectedIds.length} مادة خام`}
-        effect={"هذه المواد المحددة سيتم حذفها نهائيًا."}
-        warning={"الإجراء ده ما بيتترجعش."}
+        effect={"سيُلغى تفعيل المواد المحددة التي يسمح النظام بإلغائها؛ تبقى السجلات التاريخية."}
+        warning={"قد تفشل بعض العمليات إذا كانت المادة مستخدمة في تركيبة."}
       >
         <div className="rm-delete-card rmv-auto-13" >
             {selectedMaterials.map((m) => (
@@ -1326,136 +982,6 @@ render: (item: RawMaterial) => {
         
         </div>
       </DeleteConfirm>
-
-      {/* مودال الاستيراد */}
-      <Modal
-        isOpen={importModal}
-        onClose={() => setImportModal(false)}
-        title="استيراد / استرداد المواد الخام"
-  subtitle="اختيار الملف وتأكيد الاستيراد"
-        icon={Upload}
-        className="form-tinted"
-        footer={
-          <>
-            <HeaderActionButton
-              label={importMode === 'replace' ? 'استرجاع من النسخة' : 'استيراد من الملف'}
-              icon={<Upload size={20} />}
-              color={sectionColor}
-              colorLight={sectionColorLight}
-              index={0}
-              onClick={handleImport}
-            />
-            <HeaderActionButton
-              label="إلغاء"
-              icon={<X size={20} />}
-              color={RMV_COLORS.red600}
-              colorLight={RMV_COLORS.red100}
-              index={1}
-              onClick={() => setImportModal(false)}
-            />
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--text-muted)]">
-            الصق بيانات CSV، أو اختر ملفاً من جهازك (CSV أو ملف التصدير xlsx). المواد الموجودة
-            تُحدَّث في أماكنها بنفس الترتيب بالظبط، والجديد يُضاف في الآخر.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="outline" bare onClick={handleDownloadTemplate}>
-              <Download size={16} />
-              تنزيل نموذج CSV
-            </Button>
-            <label className="btn btn-outline cursor-pointer">
-              <Upload size={16} />
-              اختيار ملف
-              <FileInput
-                accept=".csv,.xlsx,text/csv"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  if (/\.xlsx$/i.test(file.name)) {
-                    try {
-                      const { Workbook } = await import('exceljs');
-                      const wb = new Workbook();
-                      await wb.xlsx.load(await file.arrayBuffer());
-                      // نفضّل ورقة النسخة الاحتياطية الكاملة لأنها تحمل كل الحقول (التصنيفات)
-                      const ws =
-                        wb.worksheets.find((s) => s.name === 'نسخة احتياطية كاملة') || wb.worksheets[0];
-                      const headers: string[] = [];
-                      ws.getRow(1).eachCell((cell, col) => {
-                        headers[col] = String(cell.value ?? '').trim();
-                      });
-                      const rows: Record<string, string>[] = [];
-                      ws.eachRow((row, rn) => {
-                        if (rn === 1) return;
-                        const obj: Record<string, string> = {};
-                        headers.forEach((h, col) => {
-                          if (h) obj[h] = String(row.getCell(col).value ?? '').trim();
-                        });
-                        if (Object.values(obj).some((v) => v !== '')) rows.push(obj);
-                      });
-                      setImportXlsxRows(rows);
-                      setImportCsv('');
-                    } catch {
-                      toast.error('تعذر قراءة الملف', 'تأكد أنه ملف xlsx صالح وحاول مجدداً.');
-                    }
-                  } else {
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      setImportCsv(String(reader.result || ''));
-                      setImportXlsxRows([]);
-                    };
-                    reader.readAsText(file, 'utf-8');
-                  }
-                  e.target.value = '';
-                }}
-              />
-            </label>
-          </div>
-          {!importCsv && importXlsxRows.length > 0 && (
-            <p className="text-sm font-bold text-[color:var(--c-green-600)]">
-              تم قراءة {importXlsxRows.length} صف من ملف الإكسل — اضغط «استيراد من الملف» لإتمام العملية.
-            </p>
-          )}
-          {/* اختيار طريقة الاسترداد — كتلة مرجعية واحدة (المواد الخام والموردون) */}
-          <BlockRenderer
-            id="restore-choice"
-            options={[
-              {
-                id: 'merge',
-                icon: <Plus size={20} />,
-                title: 'إضافة على الموجود',
-                desc: 'يضيف ما هو غير موجود فقط — لا يلمس المواد الحالية.',
-              },
-              {
-                id: 'replace',
-                icon: <RotateCcw size={20} />,
-                title: 'استرجاع من نقطة النسخة',
-                desc: 'يعيد القائمة بنفس ترتيب الملف وأرقامه بالضبط ويحذف أي زيادة عنه.',
-              },
-            ]}
-            value={importMode}
-            onChange={(id) => setImportMode(id as 'merge' | 'replace')}
-            warning="⚠ تحذير: سيتم حذف كل المواد الخام غير الموجودة في الملف نهائياً."
-            accent={{
-              main: 'var(--rmv-blue-500)',
-              selectedBg: 'var(--rmv-blue-500-08)',
-              selectedShadow: '0 var(--p-px-4) var(--p-px-16) var(--rmv-blue-500-18)',
-              iconColor: 'var(--rmv-white)',
-              warning: 'var(--rmv-red-600)',
-            }}
-          />
-          <Textarea
-            bare
-            rows={10}
-            dir="ltr"
-            placeholder="code,nameAr,scientificName,inciName,category,supplier,unit,currentPrice,currentQuantity,reservedQuantity,minStock"
-            value={importCsv}
-            onChange={setImportCsv}
-          />
-        </div>
-      </Modal>
 
       {/* نافذة تفاصيل المادة الخام — كل البيانات بدون صفحة جديدة */}
       <EntityDetailsModal

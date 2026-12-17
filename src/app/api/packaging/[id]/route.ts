@@ -1,8 +1,11 @@
 import { isContainerPackagingType } from '@/lib/packaging-types';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { packagingItems, units } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and, or, isNull, sql } from 'drizzle-orm';
 import { dec, sub, toFixed } from '@/lib/decimal';
 import { moveStock, InventoryError } from '@/lib/inventory-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -30,12 +33,21 @@ function localized(value: unknown): { ar: string; en?: string } | null {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
+) {
+  return isolatedTenantRead(request, '/api/packaging', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null,
 ) {
   try {
     const { id } = await params;
-    const [row] = await db
+    const [row] = await database
       .select({
         id: packagingItems.id,
         code: packagingItems.code,
@@ -44,7 +56,7 @@ export async function GET(
         category: packagingItems.category,
         material: packagingItems.material,
         capacity: packagingItems.capacity,
-        capacityUnitId: packagingItems.capacityUnitId,
+        capacityUnitId: identity ? units.id : packagingItems.capacityUnitId,
         capacityUnitSymbol: units.symbol,
         currentPrice: packagingItems.currentPrice,
         currentQuantity: packagingItems.currentQuantity,
@@ -54,17 +66,17 @@ export async function GET(
         barcode: packagingItems.barcode,
         isSterile: packagingItems.isSterile,
         isPrintable: packagingItems.isPrintable,
-        artworkFile: packagingItems.artworkFile,
+        artworkFile: identity ? sql<null>`null::text` : packagingItems.artworkFile,
         printStatus: packagingItems.printStatus,
         notes: packagingItems.notes,
-        images: packagingItems.images,
+        images: identity ? sql<null>`null::jsonb` : packagingItems.images,
         isActive: packagingItems.isActive,
         createdAt: packagingItems.createdAt,
         updatedAt: packagingItems.updatedAt,
       })
       .from(packagingItems)
-      .leftJoin(units, eq(packagingItems.capacityUnitId, units.id))
-      .where(eq(packagingItems.id, id));
+      .leftJoin(units, identity ? and(eq(packagingItems.capacityUnitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(packagingItems.capacityUnitId, units.id))
+      .where(and(eq(packagingItems.id, id), identity ? or(eq(packagingItems.organizationId, identity.organizationId), isNull(packagingItems.organizationId)) : undefined));
 
     if (!row) {
       return NextResponse.json(

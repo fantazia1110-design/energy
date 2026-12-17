@@ -16,7 +16,8 @@ import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import { RMCode } from '@/design/primitives/Table';
 import { getLocalizedName } from '@/lib/localization';
 import { formatNumber } from '@/lib/utils';
-import { useSectionList } from '@/lib/use-section-list';
+import { useRawMaterialList } from '@/lib/use-raw-material-list';
+import { Button } from '@/design/primitives/Button';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
@@ -27,10 +28,7 @@ import { FormCard } from '@/design/primitives/Card';
 export default function RawMaterialPricesListView({ sectionId }: { sectionId?: SectionId }) {
   const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
-  const { data: fetched, loading } = useSectionList<Record<string, unknown>>(
-    '/api/raw-materials',
-    sectionId
-  );
+  const { data: fetched, loading, error, refresh } = useRawMaterialList(sectionId);
 
   const [search, setSearch] = useState('');
 
@@ -48,56 +46,19 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
     );
   }, [fetched, search]);
 
-  const stats = useMemo(() => {
-    const prices = materials.map((m) => parseFloat(m.currentPrice || '0')).filter((n) => n > 0);
-    const total = prices.reduce((s, n) => s + n, 0);
-    return {
-      count: materials.length,
-      average: prices.length ? total / prices.length : 0,
-      highest: prices.length ? Math.max(...prices) : 0,
-      lowest: prices.length ? Math.min(...prices) : 0,
-    };
-  }, [materials]);
+  if (error) return <div role="alert"><p>تعذّر تحميل قائمة الخامات كاملة أو نقصت بياناتها أو تجاوزت ٥٠٠٠ خامة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <PageHeader
         title="أسعار المواد الخام"
-        subtitle="الأسعار الحالية — اضغط على أي مادة لفتح سجل أسعارها"
+        subtitle="الأسعار الحالية للخامات المحمّلة — اضغط على المادة لفتح سجل أسعارها"
         icon={<History />}
         search={{ value:search, onChange:setSearch, placeholder:'ابحث بالاسم أو الكود...' }}
       />
 
-      <StatRow>
-        <StatCard
-          label="عدد المواد"
-          value={<Stable>{formatNumber(stats.count, 0)}</Stable>}
-          icon={<Package size={22} />}
-         
-         
-        />
-        <StatCard
-          label="متوسط السعر"
-          value={<Stable><MoneyAmount plain value={stats.average} /></Stable>}
-          icon={<TrendingUp size={22} />}
-         
-         
-        />
-        <StatCard
-          label="أعلى سعر"
-          value={<Stable><MoneyAmount plain value={stats.highest} /></Stable>}
-          icon={<Layers size={22} />}
-         
-         
-        />
-        <StatCard
-          label="أقل سعر"
-          value={<Stable><MoneyAmount plain value={stats.lowest} /></Stable>}
-          icon={<History size={22} />}
-         
-         
-        />
-      </StatRow>
+      {!loading && <StatRow><StatCard label="عدد المواد المعروضة" value={<Stable>{formatNumber(materials.length, 0)}</Stable>} icon={<Package size={22} />} /></StatRow>}
+      <p>الأسعار لكل وحدة مخزون مسجلة؛ لا تُقارن أسعار الوحدات المختلفة مباشرة.</p>
 
       <FormCard title="قائمة الأسعار" subtitle="اختر مادة لعرض سجل أسعارها" icon={History}>
           <FinancialTable

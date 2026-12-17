@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { randomBytes, createHash } from 'node:crypto';
+import { mkdtemp, mkdir, writeFile, readFile, rm, readdir, chmod, symlink, unlink } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { sealSnapshot, openSealedSnapshot } from '../backup-seal.mjs';
+
+const root=await mkdtemp(join(tmpdir(),'bravo-seal-test-'));
+try {
+  const snapshot=join(root,'snapshot'); await mkdir(snapshot,{mode:0o700});
+  await writeFile(join(snapshot,'company.sql'),'confidential company data'); await writeFile(join(snapshot,'central.sql'),'central demo');
+  assert.equal(spawnSync('tar',['-czf',join(snapshot,'project-files.tar.gz'),'-C',snapshot,'company.sql']).status,0);
+  const names=['company.sql','central.sql','project-files.tar.gz'];
+  const hashes={}; for(const name of names) hashes[name]=createHash('sha256').update(await readFile(join(snapshot,name))).digest('hex');
+  await writeFile(join(snapshot,'manifest.json'),JSON.stringify({files:hashes}));
+  const key=randomBytes(32), sealed=join(root,'backup.sealed'), archive=join(root,'restored.tar.gz');
+  await sealSnapshot(snapshot,sealed,key);
+  const cipher=await readFile(sealed); assert(!cipher.includes(Buffer.from('confidential company data')));
+  await openSealedSnapshot(sealed,archive,key);
+  const result=spawnSync('tar',['-xOzf',archive,'company.sql'],{encoding:'utf8'});
+  assert.equal(result.status,0); assert.equal(result.stdout,'confidential company data');
+  await assert.rejects(sealSnapshot(snapshot,sealed,key));
+  await assert.rejects(openSealedSnapshot(sealed,archive,key));
+  await assert.rejects(openSealedSnapshot(sealed,join(root,'wrong-key.tar.gz'),randomBytes(32)));
+  const corrupt=Buffer.from(cipher); corrupt[corrupt.length-1]^=1; await writeFile(join(root,'corrupt'),corrupt);
+  await assert.rejects(openSealedSnapshot(join(root,'corrupt'),join(root,'bad.tar.gz'),key));
+  await writeFile(join(root,'truncated'),cipher.subarray(0,25));
+  await assert.rejects(openSealedSnapshot(join(root,'truncated'),join(root,'short.tar.gz'),key));
+  await assert.rejects(sealSnapshot(snapshot,join(root,'no-key'),Buffer.alloc(3)),/INVALID_KEY/);
+  await symlink(sealed,join(root,'linked-backup'));
+  await assert.rejects(openSealedSnapshot(join(root,'linked-backup'),join(root,'linked-result'),key));
+  await writeFile(join(snapshot,'INCOMPLETE'),'failed');
+  await assert.rejects(sealSnapshot(snapshot,join(root,'incomplete.sealed'),key),/INVALID_SNAPSHOT/);
+  await unlink(join(snapshot,'INCOMPLETE'));
+  await writeFile(join(snapshot,'company.sql'),'changed');
+  await assert.rejects(sealSnapshot(snapshot,join(root,'invalid.sealed'),key),/INVALID_SNAPSHOT/);
+  assert(!(await readdir(root)).some(x=>x.endsWith('.partial') || ['wrong-key.tar.gz','bad.tar.gz','short.tar.gz','invalid.sealed'].includes(x)));
+  const mode=(await import('node:fs/promises')).stat;
+  assert.equal((await mode(archive)).mode & 0o077,0);
+  console.log('Encrypted backup round-trip, tamper, key and safety tests passed');
+} finally { await chmod(root,0o700); await rm(root,{recursive:true,force:true}); }

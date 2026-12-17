@@ -336,7 +336,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
   const listHref = `${base}/formulas`;
   const editHref = `${base}/formulas/${formula.id}/edit`;
 
-  const doDelete = () => { removeFormula(formula.id); setDeleteModal(false); toast.success('تم الحذف', `تم حذف التركيبة «${formula.name}» نهائياً`); router.push(listHref); };
+  const doDelete = () => { setDeleteModal(false); toast.warning('الحذف غير متاح', 'هذه الشاشة لا تحذف من قاعدة البيانات؛ لم تُحذف التركيبة.'); };
 
   return (
     <div
@@ -350,8 +350,8 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
         onConfirm={doDelete}
         title={"تأكيد حذف التركيبة"}
         headline={`«{formula.name}»`}
-        effect={"هيختفي نهائيًا من قائمة التركيبات."}
-        warning={"الإجراء ده ما بيتترجعش."}
+        effect={"الحذف من قاعدة البيانات غير مفعّل من هذه الشاشة."}
+        warning={"لن تُحذف التركيبة عند التأكيد."}
       />
       <DetailPageTemplate
         icon={<FlaskConical />}

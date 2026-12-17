@@ -92,8 +92,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const staticDemo = process.env.STATIC_EXPORT === 'true';
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
+      {staticDemo && <head>
+        {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
+        <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>
+        <script src={`${basePath}/demo-mock.js`} />
+      </head>}
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
           بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
 
@@ -104,20 +111,21 @@ export default function RootLayout({
           نفس الطلب ولا يُحمَّل الملف مرتين. الأوزان 400/500/800 بلا preload: تُحمَّل عند الحاجة. */}
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-900-normal.woff2"
+        href={`${basePath}/fonts/tajawal/tajawal-arabic-900-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+        href={`${basePath}/fonts/tajawal/tajawal-arabic-700-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
 
       <body className="antialiased">
+        {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-white px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

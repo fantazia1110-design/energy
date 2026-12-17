@@ -260,7 +260,7 @@ export async function computeProductionPlan(
   const unitMap = await loadUnits(tx);
   /* currency_units.requireDensityForConversion: افتراضي المحرك إلزام الكثافة
      (لو المستخدم قفله ⇒ التحويل بين الوزن والحجم يكمل بكثافة الماء بدل الرفض) */
-  const requireDensity = (await policyBoolIfSet('currency_units', 'requireDensityForConversion')) !== false;
+  const requireDensity = (await policyBoolIfSet('currency_units', 'requireDensityForConversion', tx)) !== false;
   /* عبوات التعبئة تُحسب بالقطعة — السعة (مل/جم) سِمة للعبوة لا وحدة قياس الرصيد */
   const pieceUnit =
     unitMap.values().find((u) => u.type === 'piece' && u.isBase) ||
@@ -1011,7 +1011,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
 
   /* permissions_workflow.requireQcBeforeFgReceipt: لا استلام للمنتج النهائي بدون اعتماد جودة.
      المستخدم يقدر يقفل الإعداد من التحكم المركزي فيمرّ الاستلام عادي. */
-  const requireQc = (await policyBoolIfSet('permissions_workflow', 'requireQcBeforeFgReceipt')) !== false;
+  const requireQc = (await policyBoolIfSet('permissions_workflow', 'requireQcBeforeFgReceipt', tx)) !== false;
   const qualityNotes = String(params.qualityNotes ?? batch.qualityNotes ?? '').trim();
   if (requireQc && !qualityNotes) {
     throw new ProductionError('اعتماد الجودة مطلوب قبل استلام المنتج النهائي — سجّل ملاحظات/اعتماد الجودة أولًا', {

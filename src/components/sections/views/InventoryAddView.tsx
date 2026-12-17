@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useState } from 'react';
@@ -23,6 +23,7 @@ import type { SectionId } from '@/config/sections';
 import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { INVA_COLORS } from '@/design/palette/screens/inventory';
 import { FormProgress } from '@/design/system/FormPage';
+import { loadRawMaterialList, loadProductList } from '@/lib/section-insights-loader.mjs';
 
 const SC = MODULE_COLORS.inventory.main;
 const SC_LIGHT = MODULE_COLORS.inventory.light;
@@ -36,11 +37,11 @@ interface ItemOption {
 
 const movementOptions = [
   { value: 'manual_add', label: 'إضافة يدوية', direction: 'add' },
-  { value: 'purchase', label: 'شراء / توريد', direction: 'add' },
-  { value: 'return', label: 'مرتجع', direction: 'add' },
+  { value: 'purchase', label: 'توريد يدوي (بدون فاتورة)', direction: 'add' },
+  { value: 'return', label: 'إضافة مرتجع يدوي (بدون مستند)', direction: 'add' },
   { value: 'damaged', label: 'تالف', direction: 'subtract' },
   { value: 'expired', label: 'منتهي الصلاحية', direction: 'subtract' },
-  { value: 'transfer', label: 'تحويل / صرف', direction: 'subtract' },
+  { value: 'transfer', label: 'صرف يدوي (ليس تحويلًا بين مستودعين)', direction: 'subtract' },
   { value: 'adjustment', label: 'تسوية (موجب يضيف، سالب يخصم)', direction: 'both' },
 ];
 
@@ -64,17 +65,10 @@ export default function InventoryAddView({ sectionId }: { sectionId?: SectionId 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      setLoading(true);
-      const endpoint = itemType === 'product' ? '/api/products' : '/api/raw-materials';
+      setLoading(true); setItems([]); setItemId('');
       try {
-        const res = await fetch(`${endpoint}?section=${activeSection}&limit=500`, {
-          cache: 'no-store',
-        });
-        const json = await res.json();
-        if (!cancelled) {
-          setItems(json?.success ? json.data || [] : []);
-          setItemId('');
-        }
+        const rows = await (itemType === 'product' ? loadProductList(activeSection) : loadRawMaterialList(activeSection));
+        if (!cancelled) { setItems(rows as unknown as ItemOption[]); setItemId(''); }
       } catch {
         if (!cancelled) {
           setItems([]);
@@ -96,14 +90,16 @@ export default function InventoryAddView({ sectionId }: { sectionId?: SectionId 
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!itemId) {
+    if (!itemId || !selectedItem) {
       toast.warning('بيانات ناقصة', 'اختر العنصر');
       return;
     }
-    if (!parseLocalizedNumber(quantity)) {
+    const parsedQuantity = parseLocalizedNumber(quantity);
+    if (!Number.isFinite(parsedQuantity) || !parsedQuantity || (movementType !== 'adjustment' && parsedQuantity < 0)) {
       toast.warning('بيانات ناقصة', 'الكمية مطلوبة');
       return;
     }
+    if (!warehouseId || !warehouseOptions.some(option => option.value === warehouseId)) { toast.warning('بيانات ناقصة', 'اختر مستودعًا صالحًا'); return; }
     setSaving(true);
     try {
       const res = await fetch('/api/inventory/movements', {
@@ -113,8 +109,9 @@ export default function InventoryAddView({ sectionId }: { sectionId?: SectionId 
           itemType,
           itemId,
           movementType,
-          quantity,
-          warehouseId: warehouseId || undefined,
+          quantity: parsedQuantity,
+          section: activeSection,
+          warehouseId,
           notes: notes || undefined,
         }),
       });
@@ -137,7 +134,7 @@ export default function InventoryAddView({ sectionId }: { sectionId?: SectionId 
       <PageHeader
         icon={<Boxes />}
         title="إضافة حركة مخزون"
-        subtitle="إضافة أو خصم كمية من منتج أو مادة خام"
+        subtitle="إضافة أو خصم مخزني يدوي فقط؛ لا ينشئ فاتورة أو قيدًا محاسبيًا أو تحويلًا بين مستودعين. لا تكرر الحفظ عند انقطاع الاتصال قبل مراجعة سجل الحركات."
         actions={
           <ButtonLink variant="back" href={`${base}/inventory`} >
             <ArrowRight size={18} />
@@ -219,7 +216,8 @@ export default function InventoryAddView({ sectionId }: { sectionId?: SectionId 
               value={warehouseId}
               onChange={setWarehouseId}
               options={warehouseOptions}
-              hint="تُنسب الحركة لهذا المستودع — الافتراضي يُحدَّد تلقائيًا."
+              placeholder="اختر المستودع"
+              hint="اختيار المستودع مطلوب، وتُرفض الحركة إذا كان رصيده المتاح لا يكفي."
             />
             <Field label={<><FieldIcon><ArrowLeftRight size={15} /></FieldIcon>نوع الحركة</>} required htmlFor="movementType">
               <Select

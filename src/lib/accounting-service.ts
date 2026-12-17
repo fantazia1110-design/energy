@@ -69,6 +69,9 @@ export async function getExpenseAccountRef(
   categoryName?: string
 ): Promise<string> {
   if (!categoryId) return 'expense_misc';
+  // Serialize account allocation and recheck after acquiring the lock. The
+  // pre-seeded 5290 account must not make every new category collide at 5289.
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('bravo-expense-account-codes'))`);
   const [ex] = await tx
     .select({ id: accounts.id })
     .from(accounts)
@@ -77,11 +80,11 @@ export async function getExpenseAccountRef(
   if (ex) return `id:${ex.id}`;
   const [parent] = await tx.select({ id: accounts.id }).from(accounts).where(eq(accounts.code, '5200')).limit(1);
   if (!parent) return 'expense_misc';
-  const [mx] = await tx
-    .select({ m: sql<string>`max(code)` })
-    .from(accounts)
-    .where(eq(accounts.parentId, parent.id));
-  const next = String(Math.min(5289, Math.max(5200, Number(mx?.m || 5200)) + 1));
+  const used = await tx.select({ code: accounts.code }).from(accounts)
+    .where(sql`${accounts.code} >= '5201' AND ${accounts.code} <= '5289'`);
+  const occupied = new Set(used.map((row) => row.code));
+  const next = Array.from({ length: 89 }, (_, index) => String(5201 + index)).find((code) => !occupied.has(code));
+  if (!next) throw new AccountingError('لا توجد أكواد متاحة لحسابات تصنيفات المصروفات');
   const [created] = await tx
     .insert(accounts)
     .values({
@@ -101,7 +104,7 @@ export async function getExpenseAccountRef(
 export async function getAccountingMode(tx: DbExecutor): Promise<AccountingMode> {
   /* التحكم المركزي (permissions_workflow.accountingMode) له الأولوية لو المستخدم خزّنه فعلًا:
      'simplified' ⇒ simple، و'full' ⇒ full. غير كده نقرأ إعداد البرنامج المحلي كما هو. */
-  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full']);
+  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full'], tx);
   if (engineMode) return engineMode === 'full' ? 'full' : 'simple';
   const [row] = await tx
     .select({ v: settings.value })
@@ -282,11 +285,11 @@ export async function postEntry(tx: DbExecutor, p: PostEntryParams) {
 
   /* الوضع المحاسبي من التحكم المركزي: 'simplified' ⇒ لا قيود تلقائية من العمليات
      (القيود اليدوية فقط). غير كده — بما فيهم الافتراضي 'full' — السلوك الحالي زي ما هو. */
-  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full']);
+  const engineMode = await policyChoiceIfSet('permissions_workflow', 'accountingMode', ['simplified', 'full'], tx);
   if (engineMode === 'simplified' && p.sourceType !== 'manual') return null;
 
   /* الترحيل التلقائي: لو المستخدم قفله ⇒ القيد يُسجَّل كمسودة بدل مرحَّل */
-  const autoPost = await policyBoolIfSet('permissions_workflow', 'autoPostJournals');
+  const autoPost = await policyBoolIfSet('permissions_workflow', 'autoPostJournals', tx);
   const entryStatus = autoPost === false ? 'draft' : 'posted';
 
   if (p.sourceId) {

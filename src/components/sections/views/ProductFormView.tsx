@@ -147,6 +147,8 @@ export default function ProductFormView({
   const warehouseOptions = useWarehouseOptions(sectionId);
   const [formulas, setFormulas] = useState<{ id: string; name: { ar: string } | string }[]>([]);
   const [loading, setLoading] = useState(isEdit);
+  const [loadError, setLoadError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [pkgLinks, setPkgLinks] = useState<PkgLink[]>([]);
   const [pkgOptions, setPkgOptions] = useState<PkgOption[]>([]);
@@ -176,11 +178,12 @@ export default function ProductFormView({
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
+    setLoading(true); setLoadError('');
     const load = async () => {
       try {
         const res = await fetch(`/api/products/${id}`, { cache: 'no-store' });
         const json = await res.json();
-        if (!cancelled && json?.success && json.data) {
+        if (!cancelled && res.ok && json?.success && json.data && (!sectionId || json.data.section === sectionId)) {
           const d = json.data;
           setForm({
             section: String(d.section ?? sectionId ?? 'perfumes'),
@@ -206,10 +209,10 @@ export default function ProductFormView({
             images: Array.isArray(d.images) ? (d.images as string[]) : [],
           });
         } else if (!cancelled) {
-          toast.error('تعذر التحميل', json?.error || 'المنتج غير موجود');
+          setLoadError(json?.error || 'المنتج غير موجود في هذا القسم');
         }
       } catch {
-        if (!cancelled) toast.error('خطأ في الاتصال', 'تعذر تحميل بيانات المنتج');
+        if (!cancelled) setLoadError('تعذر تحميل بيانات المنتج');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -369,7 +372,7 @@ export default function ProductFormView({
         productType: form.productType,
         barcode: form.barcode.trim() || undefined,
         formulaId: form.formulaId || undefined,
-        unitId: form.unitId || undefined,
+        unitId: isEdit ? undefined : form.unitId || undefined,
         packageUnitId: form.packageUnitId || undefined,
         density: form.density ? toApiNumber(form.density, 6) : undefined,
         description: form.description ? { ar: form.description } : undefined,
@@ -377,8 +380,8 @@ export default function ProductFormView({
         productionCost: toApiNumber(form.productionCost, 4),
         wholesalePrice: toApiNumber(form.wholesalePrice, 4),
         retailPrice: toApiNumber(form.retailPrice, 4),
-        currentQuantity: toApiNumber(form.currentQuantity, 4),
-        warehouseId: form.warehouseId || undefined,
+        currentQuantity: isEdit ? undefined : toApiNumber(form.currentQuantity, 4),
+        warehouseId: isEdit ? undefined : form.warehouseId || undefined,
         minStock: toApiNumber(form.minStock, 4),
         isActive: form.isActive,
         images: form.images?.length ? form.images : undefined,
@@ -419,6 +422,8 @@ export default function ProductFormView({
 
       {loading ? (
         <CardShell className="card-body text-center py-16 font-bold text-[color:var(--c-slate-500)]">جاري التحميل...</CardShell>
+      ) : loadError ? (
+        <CardShell><p role="alert">{loadError}</p><Button type="button" onClick={() => setLoadAttempt(n => n + 1)}>إعادة المحاولة</Button></CardShell>
       ) : (
         <>
         <FormPage
@@ -527,6 +532,7 @@ export default function ProductFormView({
                   placeholder="بدون وحدة"
                   options={units.map((u) => ({ value: u.id, label: u.symbol }))}
                   value={form.unitId}
+                  disabled={isEdit}
                   onChange={(v) => set('unitId', v)}
                 />
               </Field>
@@ -572,14 +578,14 @@ export default function ProductFormView({
                 />
               </Field>
               <Field label={<><FieldIcon><Boxes size={15} /></FieldIcon>الكمية الحالية</>} htmlFor="currentQuantity">
-                <NumberField id="currentQuantity" value={form.currentQuantity} onChange={(v) => set('currentQuantity', v)} />
+                <NumberField id="currentQuantity" readOnly={isEdit} value={form.currentQuantity} onChange={(v) => set('currentQuantity', v)} />
               </Field>
-              <WarehouseSelect
+              {isEdit ? <p>تعديل الرصيد والوحدة والمستودع يتم عبر إجراءات المخزون المخصصة وليس من هذا النموذج.</p> : <WarehouseSelect
                 value={form.warehouseId}
                 onChange={(v) => set('warehouseId', v)}
                 options={warehouseOptions}
                 hint="الرصيد الافتتاحي يُسجَّل في هذا المستودع."
-              />
+              />}
               <Field label={<><FieldIcon><AlertTriangle size={15} /></FieldIcon>حد الطلب</>} htmlFor="minStock">
                 <NumberField id="minStock" value={form.minStock} onChange={(v) => set('minStock', v)} />
               </Field>

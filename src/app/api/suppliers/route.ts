@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { suppliers, rawMaterials, categories } from '@/db/schema';
-import { eq, desc, sql, and, ilike, or, type SQL } from 'drizzle-orm';
+import { eq, desc, sql, and, ilike, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
 
@@ -9,6 +13,10 @@ export const dynamic = 'force-dynamic';
 
 // الحصول على قائمة الموردين مع دعم الفلترة حسب القسم
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/suppliers', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get('search');
@@ -18,6 +26,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [];
+    if (identity) conditions.push(or(eq(suppliers.organizationId, identity.organizationId), isNull(suppliers.organizationId))!);
     if (section) conditions.push(eq(suppliers.section, section));
     if (search) {
       const searchCondition = or(
@@ -29,7 +38,7 @@ export async function GET(request: NextRequest) {
     }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const suppliersList = await db.select()
+    const suppliersList = await database.select()
       .from(suppliers)
       .where(whereClause)
       .orderBy(desc(suppliers.createdAt))
@@ -41,7 +50,7 @@ export async function GET(request: NextRequest) {
     let materialsCounts: { supplierId: string | null; cnt: number; totalValue: number }[] = [];
 
     if (supplierIds.length > 0) {
-      materialsCounts = await db.select({
+      materialsCounts = await database.select({
         supplierId: rawMaterials.supplierId,
         cnt: sql<number>`count(*)`,
         totalValue: sql<number>`coalesce(sum(${rawMaterials.currentPrice} * ${rawMaterials.currentQuantity}), 0)`,
@@ -49,6 +58,7 @@ export async function GET(request: NextRequest) {
         .from(rawMaterials)
         .where(and(
           eq(rawMaterials.isActive, true),
+          identity ? or(eq(rawMaterials.organizationId, identity.organizationId), isNull(rawMaterials.organizationId)) : undefined,
           sql`${rawMaterials.supplierId} IN ${supplierIds}`
         ))
         .groupBy(rawMaterials.supplierId);
@@ -63,7 +73,7 @@ export async function GET(request: NextRequest) {
       totalMaterialsValue: matsCountBySupplier[s.id]?.totalValue || 0,
     }));
 
-    const countResult = await db.select({ count: sql<number>`count(*)` })
+    const countResult = await database.select({ count: sql<number>`count(*)` })
       .from(suppliers)
       .where(whereClause);
 
@@ -85,6 +95,10 @@ export async function GET(request: NextRequest) {
 
 // إضافة مورد جديد
 export async function POST(request: NextRequest) {
+  return isolatedTenantMutation(request, '/api/suppliers', null, createOne, db);
+}
+
+async function createOne(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const body = await request.json();
     const { code, name, contactPerson, phone, email, address, notes, emoji, image, supplierType } = body;
@@ -106,7 +120,7 @@ export async function POST(request: NextRequest) {
 
     // التحقق من عدم تكرار الكود أو الاسم داخل نفس القسم
     if (code) {
-      const dupCode = await db.select({ id: suppliers.id })
+      const dupCode = await database.select({ id: suppliers.id })
         .from(suppliers)
         .where(and(eq(suppliers.isActive, true), eq(suppliers.section, section), eq(suppliers.code, code)))
         .limit(1);
@@ -118,7 +132,7 @@ export async function POST(request: NextRequest) {
       }
     }
     if (name?.ar) {
-      const dupName = await db.select({ id: suppliers.id, name: suppliers.name })
+      const dupName = await database.select({ id: suppliers.id, name: suppliers.name })
         .from(suppliers)
         .where(and(eq(suppliers.isActive, true), eq(suppliers.section, section), ilike(sql`${suppliers.name}->>'ar'`, name.ar.trim())))
         .limit(1);
@@ -132,7 +146,8 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
-    const [newSupplier] = await db.insert(suppliers).values({
+    const [newSupplier] = await database.insert(suppliers).values({
+      ...(identity && { organizationId: identity.organizationId }),
       id: uuidv4(),
       section,
       code: code || `SUP-${Date.now()}`,

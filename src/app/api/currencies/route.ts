@@ -1,17 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { currencies } from '@/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { eq, isNull, or, sql } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
 // GET /api/currencies — كل العملات مرتبة (الافتراضية أولاً)
-export async function GET() {
+export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/currencies', (_req, database, identity) => readList(database, identity), db);
+}
+
+async function readList(database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
-    const rows = await db
+    const rows = await database
       .select()
       .from(currencies)
+      .where(identity ? or(eq(currencies.organizationId, identity.organizationId), isNull(currencies.organizationId)) : undefined)
       .orderBy(sql`${currencies.isDefault} desc, ${currencies.sortOrder} asc, ${currencies.code} asc`);
     return NextResponse.json({ success: true, data: rows });
   } catch (error) {

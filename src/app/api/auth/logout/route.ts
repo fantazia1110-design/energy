@@ -14,6 +14,6 @@ export async function POST(req: NextRequest) {
   }
   await revokeSession(session.id);
   const res = NextResponse.json({ success: true });
-  res.headers.set('Set-Cookie', serializeClearCookie());
+  res.headers.set('Set-Cookie', serializeClearCookie(req.headers));
   return res;
 }

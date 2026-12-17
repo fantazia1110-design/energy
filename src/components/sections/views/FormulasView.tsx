@@ -7,11 +7,10 @@ import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 import { formatNumber } from '@/lib/utils';
 import { downloadJson } from '@/lib/download-file';
 import { sectionHref } from '@/lib/section-api';
-import { loadFormulas, importFormulas, removeFormula, type Formula as StoredFormula } from '@/lib/formula-store';
+import { loadFormulas, type Formula as StoredFormula } from '@/lib/formula-store';
 import { hydrateFromDb } from '@/lib/formula-store';
 import { loadCategories, categoriesForSection, getCategory, useCategoriesVersion } from '@/lib/category-store';
 import Select from '@/design/primitives/field/Select';
-import { FileInput } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import Modal from '@/design/primitives/overlay/Modal';
@@ -48,7 +47,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import NextImage from 'next/image';
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Stable from '@/design/primitives/StableSpan';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
 import DataTable from '@/design/primitives/table/DataTable';
@@ -216,30 +215,12 @@ export default function FormulasView({ sectionId, statusView }: FormulasViewProp
     return sectionId ? all.filter((f) => !f.section || f.section === sectionId) : all;
   }, [storeFormulas, sectionId]);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const handleExport = () => {
-    const all = loadFormulas();
-    const list = sectionId ? all.filter((f) => !f.section || f.section === sectionId) : all;
-    downloadJson(list, `formulas-${sectionId || 'all'}.json`);
-    toast.success('قسم التركيبات', `تم تصدير ${list.length} تركيبة إلى ملف JSON`);
+    const list = sectionId ? loadFormulas().filter(f => !f.section || f.section === sectionId) : loadFormulas();
+    downloadJson(list, `formulas-local-${sectionId || 'all'}.json`);
+    toast.success('تم التصدير', `تم تصدير ${list.length} تركيبة من نسخة المتصفح، وقد لا تطابق قاعدة البيانات.`);
   };
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result));
-        const added = importFormulas(Array.isArray(data) ? data : []);
-        notifyFormulasChanged();
-        toast.success('قسم التركيبات', `تم استيراد ${added} تركيبة بنجاح`);
-      } catch {
-        toast.error('فشل الاستيراد', 'تأكد أنه ملف JSON صالح');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
+  const unavailableImport = () => toast.warning('الاستيراد غير متاح', 'استيراد التركيبات إلى قاعدة البيانات لم يُفعّل؛ لم تتغير أي بيانات.');
 
 /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
   const policyViewMode = usePolicyViewMode('grid');
@@ -273,14 +254,8 @@ const [showFilters, setShowFilters] = useState(false);
   };
 
   const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
-    const ids = [...selectedIds];
     setBulkDeleteModal(false);
-    ids.forEach((id) => removeFormula(id));
-    notifyFormulasChanged();
-    setSelectedIds([]);
-    setSelectionMode(false);
-    toast.success('تم الحذف', `تم حذف ${ids.length} تركيبة بنجاح.`);
+    toast.warning('الحذف غير متاح', 'حذف التركيبات من قاعدة البيانات غير مربوط بهذه القائمة؛ لم تُحذف أي بيانات.');
   };
 
   // إحصائيات
@@ -405,6 +380,7 @@ const [showFilters, setShowFilters] = useState(false);
 
   return (
     <div data-section="formulas" style={moduleCssVars('formulas')}>
+      <p role="note">هذه القائمة تمزج نسخ المتصفح مع سجلات قاعدة البيانات، وقد تكون غير مكتملة أو قديمة. الإحصاءات والتكاليف فيها ليست تدقيقًا معتمدًا. للحفظ الفعلي استخدم المعمل داخل القسم.</p>
       <ListPageTemplate
         title={statusView ? STATUS_VIEW_META[statusView].title : 'التركيبات'}
         subtitle={statusView ? STATUS_VIEW_META[statusView].sub : 'إدارة تركيبات ووصفات المنتجات'}
@@ -426,7 +402,7 @@ const [showFilters, setShowFilters] = useState(false);
             colorLight={sectionColorLight}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
             selectAll={{ label: 'تحديد الكل', icon: 'check-square', iconOnly: true, onClick: selectAllVisible }}
           />
@@ -442,7 +418,7 @@ const [showFilters, setShowFilters] = useState(false);
             colorLight={sectionColorLight}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
             selectAll={{ label: 'تحديد الكل', icon: 'check-square', iconOnly: true, onClick: selectAllVisible }}
           />
@@ -617,13 +593,6 @@ const [showFilters, setShowFilters] = useState(false);
         </>
       )}
       </ListPageTemplate>
-      <FileInput
-        inputRef={fileInputRef}
-        ariaLabel="استيراد ملف تركيبات JSON"
-        accept="application/json,.json"
-        onChange={handleImport}
-      />
-
       {/* مودال تأكيد الحذف الجماعي */}
             <DeleteConfirm
         isOpen={bulkDeleteModal}
@@ -631,8 +600,8 @@ const [showFilters, setShowFilters] = useState(false);
         onConfirm={handleBulkDelete}
         title={`حذف ${selectedIds.length} تركيبة`}
         headline={`${selectedIds.length} تركيبة`}
-        effect={"هذه التركيبات سيتم حذفها نهائيًا."}
-        warning={"الإجراء ده ما بيتترجعش."}
+        effect={"الحذف من قاعدة البيانات غير مفعّل في هذه الشاشة."}
+        warning={"لن تُحذف أي تركيبة عند التأكيد."}
       >
         <div className="rm-delete-card fmv-delete-card">
             {formulas.filter((f) => selectedIds.includes(f.id)).map((f) => (

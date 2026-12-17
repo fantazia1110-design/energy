@@ -1,6 +1,7 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client, Pool, type PoolClient } from "pg";
 import { toDbSafe } from "@/lib/encoding";
+import { assertLegacyDatabaseAllowed } from "@/saas/legacy-db-guard.mjs";
 
 const globalForDb = globalThis as typeof globalThis & {
   __arenaNextJsPostgresqlPool?: Pool;
@@ -14,6 +15,8 @@ const globalForDb = globalThis as typeof globalThis & {
  * الوحدات التي لا تحتاج قاعدة بيانات فعليًا.
  */
 export function getPool(): Pool {
+  // Isolation mode must fail closed even if a legacy pool was already cached.
+  assertLegacyDatabaseAllowed();
   if (globalForDb.__arenaNextJsPostgresqlPool) {
     return globalForDb.__arenaNextJsPostgresqlPool;
   }
@@ -137,6 +140,8 @@ function installEncodingGuard(pool: Pool): void {
 }
 
 export function getDb(): NodePgDatabase {
+  // Check on every access, not just when the singleton is first created.
+  assertLegacyDatabaseAllowed();
   if (!globalForDb.__arenaNextJsPostgresqlDb) {
     globalForDb.__arenaNextJsPostgresqlDb = drizzle(getPool());
   }

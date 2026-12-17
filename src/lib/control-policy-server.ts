@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { settings } from '@/db/schema';
+import type { DbExecutor } from '@/lib/server-db';
 
 /**
  * BRAVO — قراءة سياسة التحكم المركزي من الخادم (settings['ui.policy']).
@@ -13,16 +14,18 @@ const POLICY_SETTING_KEY = 'ui.policy';
 
 type PolicyShape = Record<string, Record<string, { value?: unknown; enabled?: boolean }> | undefined>;
 
-export async function readServerPolicy(): Promise<PolicyShape | null> {
+export async function readServerPolicy(database: DbExecutor = db): Promise<PolicyShape | null> {
   try {
-    const [row] = await db
+    const [row] = await database
       .select({ value: settings.value })
       .from(settings)
       .where(eq(settings.key, POLICY_SETTING_KEY))
       .limit(1);
     const value = row?.value;
     return value && typeof value === 'object' ? (value as PolicyShape) : null;
-  } catch {
+  } catch (error) {
+    // Tenant mode must not silently substitute default policy on DB errors.
+    if (process.env.BRAVO_TENANT_ROUTING_REQUIRED === '1') throw error;
     return null;
   }
 }
@@ -48,8 +51,9 @@ export async function policyBoolOnServer(engine: string, key: string, fallback: 
 export async function readServerCell(
   engine: string,
   key: string,
+  database?: DbExecutor,
 ): Promise<{ value?: unknown; enabled?: boolean } | undefined> {
-  const policy = await readServerPolicy();
+  const policy = await readServerPolicy(database);
   return policy?.[engine]?.[key];
 }
 
@@ -57,8 +61,8 @@ export async function readServerCell(
  * قيمة منطقية **فقط لو المستخدم خزّنها فعلًا**؛ غير كده `undefined`
  * (يُترك السلوك الحالي كما هو — نفس فلسفة `isOverridden` في الواجهة).
  */
-export async function policyBoolIfSet(engine: string, key: string): Promise<boolean | undefined> {
-  const cell = await readServerCell(engine, key);
+export async function policyBoolIfSet(engine: string, key: string, database?: DbExecutor): Promise<boolean | undefined> {
+  const cell = await readServerCell(engine, key, database);
   if (!cell || cell.enabled === false) return undefined;
   return typeof cell.value === 'boolean' ? cell.value : undefined;
 }
@@ -68,8 +72,9 @@ export async function policyChoiceIfSet(
   engine: string,
   key: string,
   allowed: readonly string[],
+  database?: DbExecutor,
 ): Promise<string | undefined> {
-  const cell = await readServerCell(engine, key);
+  const cell = await readServerCell(engine, key, database);
   if (!cell || cell.enabled === false) return undefined;
   return typeof cell.value === 'string' && allowed.includes(cell.value) ? cell.value : undefined;
 }

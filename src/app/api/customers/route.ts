@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { customers } from '@/db/schema';
-import { eq, desc, sql, and, type SQL } from 'drizzle-orm';
+import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
 
@@ -10,6 +14,10 @@ export const dynamic = 'force-dynamic';
 
 // الحصول على جميع العملاء مع دعم الفلترة حسب القسم
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/customers', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const section = parseSectionValue(searchParams.get('section'));
@@ -18,18 +26,19 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [eq(customers.isActive, true)];
+    if (identity) conditions.push(or(eq(customers.organizationId, identity.organizationId), isNull(customers.organizationId))!);
     if (section) conditions.push(eq(customers.section, section));
     const whereClause = and(...conditions);
 
-    const customersList = await db.select()
+    const customersList = await database.select()
       .from(customers)
       .where(whereClause)
-      .orderBy(desc(customers.createdAt))
+      .orderBy(desc(customers.createdAt), desc(customers.id))
       .limit(limit)
       .offset(offset);
 
     // حساب العدد الإجمالي بنفس شروط الفلترة
-    const countResult = await db.select({ count: sql<number>`count(*)` })
+    const countResult = await database.select({ count: sql<number>`count(*)` })
       .from(customers)
       .where(whereClause);
 
@@ -56,6 +65,10 @@ export async function GET(request: NextRequest) {
 
 // إضافة عميل جديد
 export async function POST(request: NextRequest) {
+  return isolatedTenantMutation(request, '/api/customers', null, createOne, db);
+}
+
+async function createOne(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const body = await request.json();
     
@@ -90,7 +103,8 @@ export async function POST(request: NextRequest) {
     const now = new Date();
 
     // إنشاء العميل
-    const [newCustomer] = await db.insert(customers).values({
+    const [newCustomer] = await database.insert(customers).values({
+      ...(identity && { organizationId: identity.organizationId }),
       id: customerId,
       section,
       code: code || `CUS-${Date.now()}`,

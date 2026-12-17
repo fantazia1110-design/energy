@@ -6,7 +6,7 @@ import { Img } from '@/design/primitives/Image';
 import { PRODUCTS_COLORS } from '@/design/palette/screens/production';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Edit,
   Eye,
@@ -17,15 +17,13 @@ import { downloadJson } from '@/lib/download-file';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
 import Select from '@/design/primitives/field/Select';
-import { FileInput } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { getProducts } from './ProductDetailView';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
-import { useSectionList } from '@/lib/use-section-list';
+import { loadProductList } from '@/lib/section-insights-loader.mjs';
 import { ProductCard } from '@/design/primitives/card/ProductCard';
 import { PRODUCT_GRID, type ProductData } from '@/design/primitives/card/ProductCard.parts';
 import { SECTION_STATS, StatIcon } from '@/config/section-stats';
@@ -73,33 +71,6 @@ function mapApiProduct(p: Record<string, unknown>): Product {
   };
 }
 
-/** يحول منتجاً مشتقاً من تركيبة إلى شكل عرض الصفحة */
-function mapDerivedProduct(ref: ReturnType<typeof getProducts>[number]): Product {
-  const f = ref.formula;
-  const index = ref.productIndex + 1;
-  const code = `${f.code || 'PRD'}${String(index).padStart(2, '0')}`;
-  const cost = f.estimatedCost || '0';
-  return {
-    id: ref.id,
-    code,
-    sku: code,
-    name: ref.name,
-    category: f.category || 'غير مصنف',
-    emoji: f.emoji || '📦',
-    image: f.image,
-    formula: f.name,
-    packageSize: f.baseBatchSize,
-    packageUnit: f.batchUnit,
-    productionCost: cost,
-    wholesalePrice: cost,
-    retailPrice: cost,
-    currentQuantity: '500',
-    minStock: '200',
-    isActive: true,
-    productType: 'manufactured',
-  };
-}
-
 /** يبني أقسام المنتجات ديناميكياً من البيانات المعروضة */
 function buildCategories(list: Product[]) {
   const counts = new Map<string, number>();
@@ -134,18 +105,19 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const sc = MODULE_COLORS['products'].main;
   const scl = MODULE_COLORS['products'].light;
-  const [derivedProducts, setDerivedProducts] = useState<Product[]>([]);
-  const [localProducts, setLocalProducts] = useState<Product[] | null>(null);
-  const { data: apiProducts } = useSectionList<Record<string, unknown>>('/api/products', sectionId, []);
-
-  const mergedProducts = useMemo(() => {
-    const derived = derivedProducts;
-    const fromApi = apiProducts.map(mapApiProduct);
-    const derivedIds = new Set(derived.map((p) => p.id));
-    return [...fromApi.filter((p) => !derivedIds.has(p.id)), ...derived];
-  }, [apiProducts, derivedProducts]);
-
-  const products = localProducts ?? mergedProducts;
+  const [apiProducts, setApiProducts] = useState<Record<string, unknown>[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setLoadError(false); setApiProducts([]);
+    void loadProductList(sectionId, {signal: controller.signal}).then(rows => {
+      if (!controller.signal.aborted) { setApiProducts(rows); setLoading(false); }
+    }).catch(() => { if (!controller.signal.aborted) { setLoadError(true); setLoading(false); } });
+    return () => controller.abort();
+  }, [sectionId, loadAttempt]);
+  const products = useMemo(() => apiProducts.map(mapApiProduct), [apiProducts]);
 
   /* فلتر نوع المنتج: كل / مشتري / مُنتج تصنيع */
   const [typeFilter, setTypeFilter] = useState<'all' | 'purchased' | 'manufactured'>('all');
@@ -154,11 +126,6 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     [products, typeFilter]
   );
 
-  useEffect(() => {
-    Promise.resolve().then(() => {
-      setDerivedProducts(getProducts(sectionId).map(mapDerivedProduct));
-    });
-  }, [sectionId]);
   const categories = buildCategories(visibleProducts);
   /* الافتراضي من التحكم المركزي (table_grid.defaultViewMode)، واختيار المستخدم يتفوّق عليه. */
   const policyViewMode = usePolicyViewMode('grid');
@@ -192,65 +159,26 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
         : filteredProducts.map((p) => p.id)
     );
   };
-  const handleBulkDelete = () => {
-    if (selectedIds.length === 0) return;
-    const ids = [...selectedIds];
-    setBulkDeleteModal(false);
-    const idSet = new Set(ids);
-    setLocalProducts((products ?? []).filter((p) => !idSet.has(p.id)));
-    setSelectedIds([]);
-    setSelectionMode(false);
-    toast.success('تم الحذف', `تم حذف ${ids.length} منتج بنجاح.`);
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length) return;
+    const ids = [...selectedIds]; setBulkDeleteModal(false);
+    let deleted = 0, failed = 0;
+    for (const id of ids) {
+      try {
+        const response = await fetch(`/api/products/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const body = await response.json();
+        if (response.ok && body?.success) deleted++; else failed++;
+      } catch { failed++; }
+    }
+    if (deleted) toast.success('تم إلغاء التفعيل', `تم إلغاء تفعيل ${deleted} منتج.`);
+    if (failed) toast.error('بعض العمليات لم تنجح', `تعذر إلغاء تفعيل ${failed} منتج.`);
+    setSelectedIds([]); setSelectionMode(false); setLoadAttempt(n => n + 1);
   };
-
-  // استيراد / تصدير المنتجات (JSON)
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const handleExport = () => {
     downloadJson(filteredProducts, 'products.json');
-    toast.success('المنتجات', `تم تصدير ${filteredProducts.length} منتج إلى ملف JSON`);
+    toast.success('المنتجات', `تم تصدير ${filteredProducts.length} منتج معروض`);
   };
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result));
-        const items: Partial<Product>[] = Array.isArray(data) ? data : [data];
-        const existing = new Set(products.map((p) => p.id));
-        const incoming: Product[] = items
-          .filter((p) => p && (p.name || p.code) && !existing.has(String(p.id ?? '')))
-          .map((p, i) => ({
-            id: p.id ? String(p.id) : `imp-${Date.now()}-${i}`,
-            code: p.code || `PRD-IMP-${i + 1}`,
-            sku: p.sku || '',
-            name: p.name || 'منتج مستورد',
-            category: p.category || 'غير مصنف',
-            emoji: p.emoji || '📦',
-            image: p.image,
-            formula: p.formula || '',
-            packageSize: p.packageSize || '1',
-            packageUnit: p.packageUnit || 'وحدة',
-            productionCost: p.productionCost || '0',
-            wholesalePrice: p.wholesalePrice || '0',
-            retailPrice: p.retailPrice || '0',
-            currentQuantity: p.currentQuantity || '0',
-            minStock: p.minStock || '0',
-            isActive: p.isActive ?? true,
-          }));
-        if (incoming.length === 0) {
-          toast.error('فشل الاستيراد', 'لا توجد منتجات جديدة أو ملف غير صالح');
-          return;
-        }
-        setLocalProducts([...products, ...incoming]);
-        toast.success('المنتجات', `تم استيراد ${incoming.length} منتج بنجاح`);
-      } catch {
-        toast.error('فشل الاستيراد', 'تأكد أنه ملف JSON صالح');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
+  const unavailableImport = () => toast.warning('الاستيراد غير متاح', 'لم يُفعّل استيراد المنتجات إلى قاعدة البيانات؛ لم تتغير أي بيانات.');
 
   // إحصائيات
   const totalProducts = visibleProducts.length;
@@ -327,12 +255,15 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
     ]),
   ];
 
+  if (loading) return <div role="status">جاري تحميل قائمة المنتجات كاملة...</div>;
+  if (loadError) return <div role="alert"><p>تعذّر تحميل قائمة المنتجات كاملة أو نقصت بياناتها أو تجاوزت ٥٠٠٠ منتج.</p><Button type="button" onClick={() => setLoadAttempt(n => n + 1)}>إعادة المحاولة</Button></div>;
+
   return (
     <div data-section="products" style={moduleCssVars('products')}>
       {/* الهيدر الموحّد */}
       <SectionHeaderBar
         title="المنتجات"
-        subtitle="إدارة المنتجات النهائية"
+        subtitle="إدارة المنتجات المسجلة؛ تُعرض حتى ٥٠٠٠ نتيجة حسب القسم"
         icon={Package}
         color={sc}
         colorLight={scl}
@@ -351,7 +282,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
             colorLight={scl}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
             selectAll={{ label: 'تحديد الكل', icon: filteredProducts.length > 0 && filteredProducts.every((p) => selectedIds.includes(p.id)) ? 'check-square' : 'square', iconOnly: true, onClick: selectAllVisible }}
           />
@@ -367,7 +298,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
             colorLight={scl}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
             selectAll={{ label: 'تحديد الكل', icon: filteredProducts.length > 0 && filteredProducts.every((p) => selectedIds.includes(p.id)) ? 'check-square' : 'square', iconOnly: true, onClick: selectAllVisible }}
           />
@@ -378,7 +309,6 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
         primary="إضافة منتج جديد"
         primaryHref={`${base}/products/new`}
       />
-      <FileInput accept="application/json" inputRef={fileInputRef} onChange={handleImport} />
 
       {/* لوحة الفلترة (تظهر عند الضغط) */}
       {showFilters && (
@@ -482,7 +412,7 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
             onRowClick={(item) => setDetailsId(item.id)}
             data={filteredProducts}
             keyExtractor={(item) => item.id}
-            isLoading={false}
+            isLoading={loading}
             emptyMessage="لا توجد منتجات"
             emptyIcon={<Package size={34} />}
             tableClassName="p-4"
@@ -525,8 +455,8 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
         onConfirm={handleBulkDelete}
         title={`حذف ${selectedIds.length} منتج`}
         headline={`${selectedIds.length} منتج`}
-        effect={"هذه المنتجات سيتم حذفها نهائيًا."}
-        warning={"الإجراء ده ما بيتترجعش."}
+        effect={"سيُلغى تفعيل المنتجات المحددة وتبقى سجلاتها التاريخية."}
+        warning={"قد يفشل إلغاء تفعيل بعض المنتجات؛ ستظهر نتيجة كل عملية."}
 >
         <div className="rm-delete-card pdt-delete-list">
           {products.filter((p) => selectedIds.includes(p.id)).map((p) => (

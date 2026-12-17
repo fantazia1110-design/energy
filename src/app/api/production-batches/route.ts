@@ -1,8 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { productionBatches, products, formulaVersions, units } from '@/db/schema';
-import { eq, desc, sql, and, type SQL } from 'drizzle-orm';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import { productionBatches, products, formulaVersions, formulas, units } from '@/db/schema';
+import { eq, desc, sql, and, or, isNull, isNotNull, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { createBatch, ProductionError, serializePlanResponse } from '@/lib/production-service';
@@ -37,6 +40,10 @@ function productionErrorResponse(error: unknown) {
 
 // الحصول على قائمة دفعات التصنيع مع دعم الفلترة حسب القسم
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/production-batches', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status');
@@ -46,16 +53,22 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [];
+    if (identity) {
+      conditions.push(or(eq(productionBatches.organizationId, identity.organizationId), isNull(productionBatches.organizationId))!);
+      conditions.push(isNotNull(products.id));
+      conditions.push(or(isNull(productionBatches.formulaVersionId), isNotNull(formulas.id))!);
+    }
     if (section) conditions.push(eq(productionBatches.section, section));
     if (status) conditions.push(sql`${productionBatches.status}::text = ${status}`);
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const batchesList = await db.select({
+    const batchesList = await database.select({
       id: productionBatches.id,
       batchNumber: productionBatches.batchNumber,
       section: productionBatches.section,
-      productId: productionBatches.productId,
-      formulaSnapshot: productionBatches.formulaSnapshot,
+      productId: identity ? products.id : productionBatches.productId,
+      // Historical snapshots can embed unverified material data; do not expose them in the pilot.
+      formulaSnapshot: identity ? sql<null>`null::jsonb` : productionBatches.formulaSnapshot,
       plannedQuantity: productionBatches.plannedQuantity,
       actualQuantity: productionBatches.actualQuantity,
       wastage: productionBatches.wastage,
@@ -74,16 +87,20 @@ export async function GET(request: NextRequest) {
       unitSymbol: units.symbol,
     })
     .from(productionBatches)
-    .leftJoin(products, eq(productionBatches.productId, products.id))
+    .leftJoin(products, identity ? and(eq(productionBatches.productId, products.id), or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))) : eq(productionBatches.productId, products.id))
     .leftJoin(formulaVersions, eq(productionBatches.formulaVersionId, formulaVersions.id))
-    .leftJoin(units, eq(productionBatches.unitId, units.id))
+    .leftJoin(formulas, identity ? and(eq(formulaVersions.formulaId, formulas.id), or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId))) : eq(formulaVersions.formulaId, formulas.id))
+    .leftJoin(units, identity ? and(eq(productionBatches.unitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(productionBatches.unitId, units.id))
     .where(whereClause)
-    .orderBy(desc(productionBatches.createdAt))
+    .orderBy(desc(productionBatches.createdAt), desc(productionBatches.id))
     .limit(limit)
     .offset(offset);
 
-    const countResult = await db.select({ count: sql<number>`count(*)` })
+    const countResult = await database.select({ count: sql<number>`count(*)` })
       .from(productionBatches)
+      .leftJoin(products, identity ? and(eq(productionBatches.productId, products.id), or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))) : eq(productionBatches.productId, products.id))
+      .leftJoin(formulaVersions, eq(productionBatches.formulaVersionId, formulaVersions.id))
+      .leftJoin(formulas, identity ? and(eq(formulaVersions.formulaId, formulas.id), or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId))) : eq(formulaVersions.formulaId, formulas.id))
       .where(whereClause);
 
     const total = Number(countResult[0]?.count || 0);

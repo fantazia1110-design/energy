@@ -117,7 +117,16 @@
     "pricing:material-units": "node scripts/tests/pricing-material-units.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "start:preview": "node scripts/preview-server.mjs --stable",
-    "typography:check": "node scripts/typography-guard.mjs"
+    "typography:check": "node scripts/typography-guard.mjs",
+    "db:migrate:central": "node scripts/migrate-central.mjs",
+    "db:bootstrap:tenant": "node scripts/bootstrap-tenant.mjs",
+    "platform:bootstrap-admin": "node scripts/bootstrap-platform-admin.mjs",
+    "backup:local": "node scripts/backup-local.mjs",
+    "backup:verify": "node scripts/verify-local-backup.mjs",
+    "backup:seal": "node scripts/backup-seal.mjs",
+    "test:saas:offline": "node scripts/tests/saas-offline-suite.mjs",
+    "tenant:audit-data": "node scripts/audit-tenant-data.mjs",
+    "seed:realistic-demo": "node scripts/seed-realistic-demo.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

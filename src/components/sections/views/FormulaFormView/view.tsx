@@ -577,10 +577,11 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
       saved = createFormula(payload);
     }
     router.push(`${base}/formulas/${saved.id}`);
-    toast.success(existing ? 'تم حفظ التعديلات' : 'تمت إضافة التركيبة', `التركيبة «${saved.name}» محفوظة في قسم التركيبات`);
+    toast.warning('حفظ محلي فقط', `التركيبة «${saved.name}» محفوظة في هذا المتصفح فقط وليست في قاعدة البيانات.`);
   };
 
   const handleSave = () => {
+    if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing.id)) { toast.warning('تعديل قاعدة البيانات غير متاح هنا', 'لم تُحفظ التعديلات؛ استخدم المعمل لإنشاء مسودة جديدة حتى يكتمل ربط التعديل.'); return; }
     const missing: string[] = [];
     if (!name.trim()) missing.push('اسم التركيبة');
     if (!description.trim()) missing.push('الوصف');

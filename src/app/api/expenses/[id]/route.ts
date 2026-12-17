@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { categories, expenses, paymentMethodEnum } from '@/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { journalEntries } from '@/db/schema';
 import { getExpenseAccountRef, methodAccountKey, postEntry, reverseEntryBySource } from '@/lib/accounting-service';
 
@@ -73,13 +76,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // قراءة مصروف واحد (لشاشة التعديل)
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  return isolatedTenantRead(_request, '/api/expenses', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(_request: NextRequest, { params }: { params: Promise<{ id: string }> }, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ success: false, error: 'معرّف المصروف غير صالح' }, { status: 400 });
-  const [row] = await db
+  const [row] = await database
     .select({
       id: expenses.id,
       section: expenses.section,
-      categoryId: expenses.categoryId,
+      categoryId: identity ? categories.id : expenses.categoryId,
       amount: expenses.amount,
       expenseDate: expenses.expenseDate,
       description: expenses.description,
@@ -87,7 +94,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       paymentMethod: expenses.paymentMethod,
     })
     .from(expenses)
-    .where(eq(expenses.id, id));
+    .leftJoin(categories, identity ? and(eq(expenses.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(expenses.categoryId, categories.id))
+    .where(and(eq(expenses.id, id), identity ? or(eq(expenses.organizationId, identity.organizationId), isNull(expenses.organizationId)) : undefined));
   if (!row) return NextResponse.json({ success: false, error: 'المصروف غير موجود' }, { status: 404 });
   return NextResponse.json({ success: true, data: row });
 }

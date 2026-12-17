@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { invoices, invoiceItems, invoicePayments, customers, products } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and, or, isNull, isNotNull } from 'drizzle-orm';
 import { cancelInvoice, SalesError } from '@/lib/sales-service';
 import { InventoryError } from '@/lib/inventory-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -30,15 +33,24 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(_request, '/api/invoices', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
 
-    const [invoice] = await db
+    const [invoice] = await database
       .select({
         id: invoices.id,
         invoiceNumber: invoices.invoiceNumber,
         section: invoices.section,
-        customerId: invoices.customerId,
+        customerId: identity ? customers.id : invoices.customerId,
         invoiceDate: invoices.invoiceDate,
         dueDate: invoices.dueDate,
         subtotal: invoices.subtotal,
@@ -61,8 +73,8 @@ export async function GET(
         customerAddress: customers.address,
       })
       .from(invoices)
-      .leftJoin(customers, eq(invoices.customerId, customers.id))
-      .where(eq(invoices.id, id));
+      .leftJoin(customers, identity ? and(eq(invoices.customerId, customers.id), or(eq(customers.organizationId, identity.organizationId), isNull(customers.organizationId))) : eq(invoices.customerId, customers.id))
+      .where(and(eq(invoices.id, id), identity ? or(eq(invoices.organizationId, identity.organizationId), isNull(invoices.organizationId)) : undefined));
 
     if (!invoice) {
       return NextResponse.json(
@@ -71,7 +83,7 @@ export async function GET(
       );
     }
 
-    const items = await db
+    const items = await database
       .select({
         id: invoiceItems.id,
         productId: invoiceItems.productId,
@@ -86,13 +98,13 @@ export async function GET(
         barcode: products.barcode,
       })
       .from(invoiceItems)
-      .leftJoin(products, eq(invoiceItems.productId, products.id))
-      .where(eq(invoiceItems.invoiceId, id));
+      .leftJoin(products, identity ? and(eq(invoiceItems.productId, products.id), or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))) : eq(invoiceItems.productId, products.id))
+      .where(and(eq(invoiceItems.invoiceId, id), identity ? isNotNull(products.id) : undefined));
 
-    const paymentRows = await db
+    const paymentRows = await database
       .select()
       .from(invoicePayments)
-      .where(eq(invoicePayments.invoiceId, id));
+      .where(and(eq(invoicePayments.invoiceId, id), identity ? or(eq(invoicePayments.organizationId, identity.organizationId), isNull(invoicePayments.organizationId)) : undefined));
 
     return NextResponse.json({
       success: true,

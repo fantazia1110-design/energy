@@ -25,6 +25,7 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [sessionError, setSessionError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -43,6 +44,7 @@ function LoginForm() {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
+    setSessionError('');
     try {
       const res = await fetch(needsSetup ? '/api/auth/setup' : '/api/auth/login', {
         method: 'POST',
@@ -54,6 +56,12 @@ function LoginForm() {
       const json = (await res.json().catch(() => null)) as { success?: boolean; error?: string } | null;
       if (!res.ok || !json?.success) {
         toast.error(needsSetup ? 'تعذر إنشاء المدير' : 'تعذر تسجيل الدخول', json?.error || 'حدث خطأ، حاول مرة أخرى.');
+        return;
+      }
+      // Detect blocked embedded cookies before navigating into a login loop.
+      const session = await fetch('/api/auth/session', { cache: 'no-store', credentials: 'same-origin' });
+      if (!session.ok) {
+        setSessionError('تم قبول بيانات الدخول، لكن المتصفح لم يحفظ جلسة المعاينة. تحقق من سماح المتصفح بملفات تعريف الارتباط للمعاينة، ثم حاول مجددًا.');
         return;
       }
       window.location.assign(next);
@@ -74,6 +82,7 @@ function LoginForm() {
           </h1>
         </div>
         <div className="card-body space-y-4">
+          {sessionError && <p role="alert" className="text-sm">{sessionError}</p>}
           {needsSetup === null ? null : (
             <>
               {needsSetup && (

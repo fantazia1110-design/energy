@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
   getWarehouseById,
   getWarehouseStock,
@@ -11,13 +14,22 @@ import { parseSectionValue } from '@/lib/api-section';
 export const dynamic = 'force-dynamic';
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
+) {
+  return isolatedTenantRead(request, '/api/warehouses', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null,
 ) {
   try {
     const { id } = await params;
-    const warehouse = await getWarehouseById(db, id);
-    const stock = await getWarehouseStock(db, id);
+    const warehouse = await getWarehouseById(database, id, identity?.organizationId);
+    const stock = await getWarehouseStock(database, id, identity?.organizationId);
     return NextResponse.json({ success: true, data: { warehouse, stock } });
   } catch (error) {
     if (error instanceof WarehouseError) {

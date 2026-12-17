@@ -12,7 +12,9 @@ const DIST_DIR = process.env.NEXT_DIST_DIR || '.next';
 const baseConfig: NextConfig = {
   distDir: DIST_DIR,
   ...(process.env.BRAVO_STABLE_BUILD === '1' ? { typescript: { tsconfigPath: 'tsconfig.preview.json' } } : {}),
-  ...(process.env.BRAVO_PREVIEW_RUNTIME === '1' ? { onDemandEntries: { maxInactiveAge: 30_000, pagesBufferLength: 2 } } : {}),
+  // Keep recently visited routes compiled in the demo instead of rebuilding
+  // them after 30 seconds or after only two pages have been visited.
+  ...(process.env.BRAVO_PREVIEW_RUNTIME === '1' ? { onDemandEntries: { maxInactiveAge: 10 * 60_000, pagesBufferLength: 16 } } : {}),
   /** يفضح بادئة البناء للمتصفح — كل مسار صورة محلي ياخدها من مكان واحد */
   env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
   /**
@@ -29,7 +31,14 @@ const baseConfig: NextConfig = {
    */
   experimental: { optimizePackageImports: ['lucide-react'], ...(process.env.BRAVO_STABLE_BUILD === '1' ? { cpus: 1, webpackMemoryOptimizations: true, webpackBuildWorker: true } : {}) },
   outputFileTracingExcludes: {
-    '*': ['image-search/**', '.reorder-backup-v2/**', '**/*.zip', 'desktop-resources/**'],
+    // Do not use a bare `storage/**` exclusion here: Next matches it as a
+    // substring and strips its own server/async-storage runtime from standalone.
+    '*': ['image-search/**', '.reorder-backup-v2/**', '**/*.zip', 'desktop-resources/pg/**', 'desktop-resources/node/**', 'desktop-resources/db.backup-*/**', 'desktop-resources/db/*.dump'],
+  },
+  // Staged company creation needs only the schema and SQL migrations at runtime,
+  // not embedded binaries, backup files, or live data.
+  outputFileTracingIncludes: {
+    '/api/platform/tenants': ['./desktop-resources/db/schema.sql', './scripts/migrations/*.sql'],
   },
   output: 'standalone',
   turbopack: {},
@@ -54,6 +63,8 @@ const baseConfig: NextConfig = {
           '**/.next/**',
           '**/.agents/**',
           '**/.cache/**',
+          '**/storage/**',
+          '**/backups/**',
           '**/.git/**',
           '**/docs/**',
           '**/test-results/**',
