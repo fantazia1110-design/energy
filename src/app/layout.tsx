@@ -73,6 +73,11 @@ import ClientVersionSync from '@/components/providers/ClientVersionSync';
 export const metadata: Metadata = {
   title: 'BRAVO FORMULA & FACTORY | نظام إدارة التركيبات والتصنيع',
   description: 'نظام إدارة التركيبات والتصنيع — وصفات، مواد خام، وتكاليف دقيقة',
+  // Do not present the read-only GitHub Pages mock as an installed company app.
+  ...(process.env.STATIC_EXPORT === 'true' ? {} : {
+    manifest: '/bravo.webmanifest',
+    icons: { apple: '/pwa-icons/bravo-180.png' },
+  }),
   appleWebApp: {
     capable: true,
     title: 'BRAVO',
