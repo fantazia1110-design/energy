@@ -133,11 +133,13 @@ check(
 // ============================================================
 for (const id of ['detergents', 'cosmetics', 'perfumes']) {
   const page = read(`src/app/${id}/page.tsx`);
-  const imports = /from\s+['"]@\/config\/sections['"]/.test(page);
+  /* الصفحات تفوّض إلى SectionDashboard (الذي يقرأ SECTIONS من sections.ts) —
+     فالفحص يتأكد من تمرير sectionId الصحيح بدل تكرار القيم في الصفحة. */
+  const usesDashboard = /SectionDashboard/.test(page) && new RegExp(`sectionId=['"]${id}['"]`).test(page);
   const dupHex = /#(2563eb|3b82f6|7c3aed|8b5cf6|d97706|fbbf24)/i.test(page);
   check(
     `صفحة ${id}/page.tsx تقرأ من sections.ts`,
-    imports,
+    usesDashboard,
     dupHex ? 'تحذير: ما زالت تحتوي لوناً مكتوباً' : '',
   );
 }

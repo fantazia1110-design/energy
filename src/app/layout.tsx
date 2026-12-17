@@ -100,7 +100,7 @@ export default function RootLayout({
   const staticDemo = process.env.STATIC_EXPORT === 'true';
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
-    <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-section-theming="on" data-scroll-behavior="smooth" suppressHydrationWarning>
       {staticDemo && <head>
         <script src={`${basePath}/demo-mock.js`} />
       </head>}

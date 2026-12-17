@@ -49,7 +49,9 @@ function launch(targetPort, candidate = false) {
     stdio: 'inherit',
     env: {
       ...globalThis.process.env, PORT: String(targetPort), HOSTNAME: '127.0.0.1',
-      BRAVO_PREVIEW_RUNTIME: stable ? '0' : '1', NEXT_TELEMETRY_DISABLED: '1',
+      // BRAVO_PREVIEW_RUNTIME=1 يجعل كوكي الجلسة المقسّمة (Partitioned) تعمل داخل
+      // معاينة Arena المضمّنة عبر موقع آخر؛ في الإنتاج لا يفعّل أي تجاوز مصادقة.
+      BRAVO_PREVIEW_RUNTIME: globalThis.process.env.BRAVO_PREVIEW_RUNTIME || (stable ? '0' : '1'), NEXT_TELEMETRY_DISABLED: '1',
       NODE_OPTIONS: stable ? '--max-old-space-size=768' : '--max-old-space-size=1280',
       ...(stable ? { NODE_ENV: 'production', BRAVO_APP_BUILD_ID: version } : {}),
     },

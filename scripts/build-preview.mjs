@@ -13,7 +13,7 @@ try {
   const current = existsSync(pointer) ? readFileSync(pointer, 'utf8').trim() : '.cache/production-next';
   const target = current === '.cache/preview-blue' ? '.cache/preview-green' : '.cache/preview-blue';
   console.log(`[preview-build] Building ${target}; current application stays online`);
-  const heap = Number(process.env.PREVIEW_BUILD_HEAP_MB || 1280);
+  const heap = Number(process.env.PREVIEW_BUILD_HEAP_MB || 2200);
   if(!Number.isInteger(heap) || heap<512 || heap>4096) throw new Error('Invalid preview build heap');
   const build = spawn(process.execPath, [`--max-old-space-size=${heap}`, 'node_modules/next/dist/bin/next', 'build', '--webpack'], {
     stdio: 'inherit',

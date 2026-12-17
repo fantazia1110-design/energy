@@ -17,6 +17,7 @@ import { requireUserPermission } from '@/lib/user-admin-guard';
 import { isPermission, type Permission } from '@/lib/permissions';
 import { buildDefaultPolicy } from '@/design/system/control/policy';
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currency-code';
+import { fetchExchangeRates } from '@/lib/exchange-rates';
 import { sanitizeCurrencySymbol } from '@/lib/currency-symbol';
 
 export const dynamic = 'force-dynamic';
@@ -186,7 +187,6 @@ const ACTION_PERMISSIONS: Record<ActionName, Permission> = {
 const SEAT_CAP_KEY = 'ui.seats.cap';
 const DEFAULT_SEAT_CAP = 25;
 const VIEW_PREFS_KEY = 'ui.view_prefs';
-const RATES_TIMEOUT_MS = 9000;
 
 function clientIp(request: NextRequest): string | null {
   return request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
@@ -231,25 +231,7 @@ async function writeSetting(key: string, value: unknown): Promise<void> {
 
 /** يجلب أسعار USD من نفس مزوّدي /api/rates (بلا اعتماد على الشبكة الداخلية). */
 async function fetchUsdQuotes(): Promise<Record<string, number> | null> {
-  const providers = [
-    'https://open.er-api.com/v6/latest/USD',
-    'https://api.exchange-api.com/v4/latest/USD',
-  ];
-  for (const url of providers) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), RATES_TIMEOUT_MS);
-    try {
-      const res = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      const data = (await res.json()) as { rates?: Record<string, number> };
-      if (data?.rates && typeof data.rates === 'object') return data.rates;
-    } catch {
-      /* المزوّد التالي */
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  return null;
+  return fetchExchangeRates('USD');
 }
 
 async function programCurrencyCode(): Promise<string> {
