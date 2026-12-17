@@ -6,7 +6,7 @@ name: pages
 
 on:
   push:
-    branches: [main, arena/088a0f68-energy]
+    branches: [main, arena/088a0f68-energy, arena/4da9d7cf-energy]
   workflow_dispatch:
 
 permissions:

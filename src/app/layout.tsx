@@ -102,8 +102,6 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
       {staticDemo && <head>
-        {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
-        <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>
         <script src={`${basePath}/demo-mock.js`} />
       </head>}
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import

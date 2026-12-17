@@ -20,3 +20,9 @@ for(const section of ['detergents','cosmetics','perfumes']) {
   const response=await fetcher('/api/products',{method:'POST',body:'{}'});assert.equal(response.status,503);assert.equal((await response.json()).success,false);
   console.log(`${section}: demo dashboard, totals, products, inventory and write rejection passed`);
 }
+
+// Static and server views must share the responsive scale; never ship a static-only override.
+const layout=await readFile('src/app/layout.tsx','utf8');
+assert(!layout.includes('--rs-zoom:'),'Static layout must not override the common responsive zoom');
+assert(layout.includes('demo-mock.js'),'Static build must still be identified as the mock');
+console.log('Static preview uses the shared responsive zoom definition');
