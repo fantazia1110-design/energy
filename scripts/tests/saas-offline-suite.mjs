@@ -16,6 +16,7 @@ const tests = [
   'raw-material-update-policy-test.mjs',
   'product-list-test.mjs',
   'inventory-list-test.mjs',
+  'static-demo-test.mjs',
   'central-migrations-test.mjs',
   'tenant-boundary-guard-test.mjs',
   'tenant-object-store-test.mjs',

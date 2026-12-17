@@ -92,8 +92,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const staticDemo = process.env.STATIC_EXPORT === 'true';
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
+      {staticDemo && <head><script src={`${basePath}/demo-mock.js`} /></head>}
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
           بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
 
@@ -104,20 +107,21 @@ export default function RootLayout({
           نفس الطلب ولا يُحمَّل الملف مرتين. الأوزان 400/500/800 بلا preload: تُحمَّل عند الحاجة. */}
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-900-normal.woff2"
+        href={`${basePath}/fonts/tajawal/tajawal-arabic-900-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
       <link
         rel="preload"
-        href="/fonts/tajawal/tajawal-arabic-700-normal.woff2"
+        href={`${basePath}/fonts/tajawal/tajawal-arabic-700-normal.woff2`}
         as="font"
         type="font/woff2"
         crossOrigin="anonymous"
       />
 
       <body className="antialiased">
+        {staticDemo && <div role="status" className="px-4 py-2 text-center font-bold">معاينة ثابتة ببيانات تجريبية فقط — لا يوجد حفظ على قاعدة بيانات، وإجراءات الكتابة معطلة.</div>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

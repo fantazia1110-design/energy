@@ -6,7 +6,7 @@ name: pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, arena/088a0f68-energy]
   workflow_dispatch:
 
 permissions:
@@ -34,13 +34,6 @@ jobs:
         run: npm run typography:check
       - name: Typecheck application
         run: npm run typecheck
-      - name: Inject demo mock (preview only, not committed)
-        run: |
-          python3 - <<'PY'
-          p='src/app/layout.tsx'; s=open(p,encoding='utf-8').read()
-          s=s.replace('        <meta charSet="utf-8" />','        <meta charSet="utf-8" />\n        <script src="/energy/demo-mock.js" />',1)
-          open(p,'w',encoding='utf-8').write(s)
-          PY
       - name: Drop server-only parts (not valid in a static export)
         run: |
           rm -rf src/app/api
@@ -56,6 +49,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=5000
         run: |
           npx next build --webpack
+          node scripts/static-export-fix-fonts.mjs
           cp public/demo-mock.js out/demo-mock.js
           touch out/.nojekyll
       - uses: actions/configure-pages@v5
