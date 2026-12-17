@@ -1,4 +1,5 @@
-// Inventory values are changed only by dedicated inventory flows, not metadata updates.
+// Stock and its storage unit must not be changed through metadata updates.
+// Changing the unit without converting stock and history corrupts inventory.
 export function hasDirectRawStockUpdate(body) {
-  return !!body && typeof body === 'object' && ['currentQuantity', 'reservedQuantity', 'warehouseId'].some(key => body[key] !== undefined);
+  return !!body && typeof body === 'object' && ['currentQuantity', 'reservedQuantity', 'warehouseId', 'unitId'].some(key => body[key] !== undefined);
 }
