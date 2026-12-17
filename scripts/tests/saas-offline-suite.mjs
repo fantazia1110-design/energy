@@ -18,6 +18,7 @@ const tests = [
   'inventory-list-test.mjs',
   'static-demo-test.mjs',
   'local-license-test.mjs',
+  'local-client-policy-test.mjs',
   'install-manifest-test.mjs',
   'central-migrations-test.mjs',
   'tenant-boundary-guard-test.mjs',

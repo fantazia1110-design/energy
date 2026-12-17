@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { DEFAULT_POLICY_VALUES } from '@/design/system/control/runtime-defaults';
+import { localClientMode, localClientConflict, localClientBlockedPath } from '@/saas/local-client-policy.mjs';
 
 const SECTION_PREFIXES = ['/detergents', '/cosmetics', '/perfumes'];
 
@@ -224,6 +225,11 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (localClientMode()) {
+    // Block the owner and pilot namespaces before any preview or SaaS bypass.
+    if (localClientBlockedPath(pathname)) return NextResponse.json({ success: false }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (localClientConflict()) return NextResponse.json({ success: false, error: 'إعداد النمط المحلي متعارض' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   // Explicit demo-only opt-out: leave production and SaaS authentication unchanged.
   if (pathname === '/login' && process.env.E2B_SANDBOX && process.env.BRAVO_SAAS_MODE !== '1' && process.env.BRAVO_TENANT_ROUTING_REQUIRED !== '1' && (process.env.BRAVO_DEMO_NO_LOGIN === '1' || (process.env.NODE_ENV !== 'production' && process.env.BRAVO_PREVIEW_RUNTIME === '1' && process.env.BRAVO_PREVIEW === '1'))) {
     const url = request.nextUrl.clone();
