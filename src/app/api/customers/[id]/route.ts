@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { customers, invoices, payments, customerAccountMovements } from '@/db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and, or, isNull, sql } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,13 +14,22 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(_request, '/api/customers', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
 
-    const [customer] = await db
+    const [customer] = await database
       .select()
       .from(customers)
-      .where(eq(customers.id, id));
+      .where(and(eq(customers.id, id), identity ? or(eq(customers.organizationId, identity.organizationId), isNull(customers.organizationId)) : undefined));
 
     if (!customer) {
       return NextResponse.json(
@@ -26,12 +39,15 @@ export async function GET(
     }
 
     const [customerInvoices, customerPayments, movements] = await Promise.all([
-      db.select().from(invoices).where(eq(invoices.customerId, id)).orderBy(desc(invoices.invoiceDate)),
-      db.select().from(payments).where(eq(payments.customerId, id)).orderBy(desc(payments.paymentDate)),
-      db
+      database.select().from(invoices).where(and(eq(invoices.customerId, id), identity ? or(eq(invoices.organizationId, identity.organizationId), isNull(invoices.organizationId)) : undefined)).orderBy(desc(invoices.invoiceDate)),
+      database.select().from(payments).where(and(eq(payments.customerId, id), identity ? or(eq(payments.organizationId, identity.organizationId), isNull(payments.organizationId)) : undefined)).orderBy(desc(payments.paymentDate)),
+      database
         .select()
         .from(customerAccountMovements)
-        .where(eq(customerAccountMovements.customerId, id))
+        .where(and(eq(customerAccountMovements.customerId, id), identity ? or(
+          and(eq(customerAccountMovements.referenceType, 'invoice'), sql`exists (select 1 from ${invoices} where ${invoices.id} = ${customerAccountMovements.referenceId} and ${invoices.customerId} = ${id} and (${invoices.organizationId} = ${identity.organizationId} or ${invoices.organizationId} is null))`),
+          and(eq(customerAccountMovements.referenceType, 'payment'), sql`exists (select 1 from ${payments} where ${payments.id} = ${customerAccountMovements.referenceId} and ${payments.customerId} = ${id} and (${payments.organizationId} = ${identity.organizationId} or ${payments.organizationId} is null))`),
+        ) : undefined))
         .orderBy(desc(customerAccountMovements.createdAt)),
     ]);
 
@@ -58,11 +74,20 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/customers', id, (req, database) => updateOne(req, { params }, database), db);
+}
+
+async function updateOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase
+) {
   try {
     const { id } = await params;
     const body = await request.json();
 
-    const [existing] = await db
+    const [existing] = await database
       .select({ id: customers.id })
       .from(customers)
       .where(eq(customers.id, id));
@@ -83,7 +108,7 @@ export async function PUT(
       );
     }
 
-    const [updated] = await db
+    const [updated] = await database
       .update(customers)
       .set({
         ...(code !== undefined && { code }),
@@ -118,10 +143,19 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(_request, '/api/customers', id, (req, database) => deleteOne(req, { params }, database), db);
+}
+
+async function deleteOne(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase
+) {
   try {
     const { id } = await params;
 
-    const [updated] = await db
+    const [updated] = await database
       .update(customers)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(customers.id, id))

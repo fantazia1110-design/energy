@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {estimateStockValue,countLowStock} from '../../src/lib/section-inventory-estimate.mjs';
+assert.equal(estimateStockValue([{currentQuantity:'2.5',currentPrice:'10'}],['currentPrice']),25);
+assert.equal(estimateStockValue([],['currentPrice']),0);
+assert.equal(estimateStockValue([{currentQuantity:3,productionCost:'0',purchasePrice:'4'}],['productionCost','purchasePrice']),12);
+assert.equal(estimateStockValue([{currentQuantity:3,productionCost:'0'}],['productionCost']),0);
+for(const row of [{currentQuantity:null,currentPrice:5},{currentQuantity:4,currentPrice:null},{currentQuantity:'',currentPrice:1},{currentQuantity:true,currentPrice:1},{currentQuantity:'nan',currentPrice:1}]) assert.equal(estimateStockValue([row],['currentPrice']),null);
+assert.equal(countLowStock([{currentQuantity:'1',minStock:'2'},{currentQuantity:'0',minStock:'0'}]),1);
+assert.equal(countLowStock([{currentQuantity:null,minStock:'2'}]),null);
+assert.equal(countLowStock([{currentQuantity:'0',minStock:null}]),null);
+console.log('Stock estimates preserve missing values and do not present incomplete totals as zero');

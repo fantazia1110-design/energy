@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { organizations } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   approvePurchaseOrder,
   cancelPurchaseOrder,
   getPurchaseOrder,
+  transitionTenantPurchaseOrder,
   PurchaseError,
 } from '@/lib/purchasing-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
@@ -16,13 +21,18 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(_request, '/api/purchase-orders', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(_request: NextRequest, { params }: { params: Promise<{ id: string }> }, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const { id } = await params;
-    const data = await getPurchaseOrder(db, id);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ success: false }, { status: 400 });
+    const data = await getPurchaseOrder(database, id, identity?.organizationId);
     /* بيانات الشركة — للمستند المشترك (يعرضها نفس شكل صفحة الطباعة) */
     const [org] = data.organizationId
-      ? await db.select().from(organizations).where(eq(organizations.id, data.organizationId)).limit(1)
-      : await db.select().from(organizations).limit(1);
+      ? await database.select().from(organizations).where(eq(organizations.id, data.organizationId)).limit(1)
+      : await database.select().from(organizations).where(identity ? eq(organizations.id, identity.organizationId) : undefined).limit(1);
     return NextResponse.json({
       success: true,
       data: {
@@ -48,10 +58,20 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ success: false }, { status: 400 });
+  return isolatedTenantMutation(request, '/api/purchase-orders', id, (req, database, identity) => updateOne(req, id, database, identity), db);
+}
+
+async function updateOne(request: NextRequest, id: string, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
-    const { id } = await params;
     const body = await request.json();
     const action = body.action || (body.status === 'approved' ? 'approve' : body.status === 'cancelled' ? 'cancel' : null);
+    if (identity) {
+      if (action !== 'approve' && action !== 'cancel') return NextResponse.json({ success: false, error: 'عملية غير معروفة' }, { status: 400 });
+      const result = await transitionTenantPurchaseOrder(database, id, identity.organizationId, action);
+      return NextResponse.json({ success: true, data: result });
+    }
 
     if (action === 'approve') {
       const result = await db.transaction(async (tx) => {

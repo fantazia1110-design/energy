@@ -1,0 +1,53 @@
+/** Test against a disposable local preview and disposable central PostgreSQL only. */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+const base = new URL(process.env.PLATFORM_TEST_BASE_URL || 'http://localhost:5000');
+if (!['127.0.0.1','localhost'].includes(base.hostname) || base.protocol !== 'http:' || process.env.ALLOW_PLATFORM_TEST_WRITES !== '1' || !process.env.CENTRAL_TEST_DATABASE_URL) throw new Error('Disposable local preview, central database and explicit write consent required');
+const email = process.env.PLATFORM_TEST_EMAIL, password = process.env.PLATFORM_TEST_PASSWORD;
+if (!email || !password) throw new Error('Provide disposable platform test credentials');
+const pool = new pg.Pool({ connectionString: process.env.CENTRAL_TEST_DATABASE_URL });
+const request = (path, opts = {}) => fetch(new URL(path, base), { redirect: 'manual', ...opts });
+const tenantId = randomUUID(), subscriptionId = randomUUID();
+const code = `test_${randomUUID().replaceAll('-', '')}`;
+let planId;
+try {
+  const payload = { code, name:'Test plan', billingInterval:'monthly', seatLimit:3, price:'12.3400', currency:'USD' };
+  const body = JSON.stringify(payload);
+  assert.equal((await request('/api/platform/plans', { method:'POST', headers:{ origin:base.origin,'x-bravo-platform-request':'1','content-type':'application/json' }, body })).status, 401);
+  const login = await request('/api/platform/login', { method:'POST', headers:{ origin:base.origin,'x-real-ip':'127.0.0.1','content-type':'application/json' }, body:JSON.stringify({ email,password }) });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie);
+  const headers = { cookie, origin:base.origin, 'x-bravo-platform-request':'1', 'content-type':'application/json' };
+  assert.equal((await request('/api/platform/plans', { method:'POST', headers:{ ...headers, origin:'http://evil.invalid' }, body })).status, 403);
+  assert.equal((await request('/api/platform/plans', { method:'POST', headers:{ cookie,origin:base.origin,'content-type':'application/json' }, body })).status, 403);
+  assert.equal((await request('/api/platform/plans', { method:'POST', headers, body:JSON.stringify({ ...payload, price:'1e3' }) })).status, 400);
+  const created = await request('/api/platform/plans', { method:'POST', headers, body });
+  assert.equal(created.status, 201);
+  const plan = (await created.json()).data; planId = plan.id;
+  assert.equal(plan.price, '12.3400');
+  assert.equal((await request('/api/platform/plans', { method:'POST', headers, body })).status, 409);
+  assert((await (await request('/api/platform/plans', { headers:{cookie} })).json()).data.some((item) => item.id === planId));
+  await pool.query("INSERT INTO central_tenants(id,slug,name,status,database_secret_ref) VALUES($1,$2,'Test','active',$3)", [tenantId,`test-${tenantId}`,`test/${tenantId}`]);
+  await pool.query("INSERT INTO central_subscriptions(id,tenant_id,plan_id,status,seat_limit,starts_at) VALUES($1,$2,$3,'active',3,now()-interval '1 minute')", [subscriptionId,tenantId,planId]);
+  await pool.query('INSERT INTO central_licensed_seats(tenant_id,user_id) VALUES($1,$2),($1,$3)', [tenantId,randomUUID(),randomUUID()]);
+  const patch = (seatLimit, extra = headers) => request('/api/platform/tenants', { method:'PATCH',headers:extra,body:JSON.stringify({tenantId,seatLimit}) });
+  assert.equal((await patch(1)).status, 409);
+  assert.equal((await patch(4,{ ...headers,origin:'http://evil.invalid' })).status, 403);
+  assert.equal((await patch(4)).status, 200);
+  assert.equal((await pool.query('SELECT seat_limit FROM central_subscriptions WHERE id=$1',[subscriptionId])).rows[0].seat_limit,4);
+  assert.equal((await pool.query("SELECT count(*)::int n FROM central_audit_events WHERE tenant_id=$1 AND action='SEAT_LIMIT_CHANGED'",[tenantId])).rows[0].n,1);
+  await pool.query("UPDATE central_subscriptions SET ends_at=now()-interval '1 second',starts_at=now()-interval '1 day' WHERE id=$1", [subscriptionId]);
+  assert.equal((await patch(5)).status, 409);
+  assert.equal((await request('/api/platform/logout',{method:'POST',headers})).status,200);
+  assert.equal((await request('/api/platform/plans',{headers:{cookie}})).status,401);
+  console.log('Platform plan and seat HTTP management tests passed');
+} finally {
+  await pool.query('DELETE FROM central_audit_events WHERE tenant_id=$1',[tenantId]);
+  if (planId) await pool.query("DELETE FROM central_audit_events WHERE action='PLAN_CREATED' AND details->>'planId'=$1",[planId]);
+  await pool.query('DELETE FROM central_licensed_seats WHERE tenant_id=$1',[tenantId]);
+  await pool.query('DELETE FROM central_subscriptions WHERE tenant_id=$1',[tenantId]);
+  await pool.query('DELETE FROM central_tenants WHERE id=$1',[tenantId]);
+  if (planId) await pool.query('DELETE FROM central_plans WHERE id=$1',[planId]);
+  await pool.end();
+}

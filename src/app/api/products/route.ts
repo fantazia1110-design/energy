@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { moveStock } from '@/lib/inventory-service';
-import { products, categories, warehouses } from '@/db/schema';
-import { eq, desc, sql, and, ilike, or, type SQL } from 'drizzle-orm';
+import { products, categories, warehouses, formulas, units } from '@/db/schema';
+import { alias } from 'drizzle-orm/pg-core';
+import { eq, desc, sql, and, ilike, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
 import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/barcode-service';
@@ -18,6 +23,10 @@ function isUniqueViolation(error: unknown): boolean {
 
 // الحصول على قائمة المنتجات مع دعم الفلترة حسب القسم
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/products', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get('search');
@@ -28,6 +37,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [eq(products.isActive, true)];
+    if (identity) conditions.push(or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))!);
     if (section) conditions.push(eq(products.section, section));
     if (search) {
       const searchCondition = or(
@@ -41,20 +51,21 @@ export async function GET(request: NextRequest) {
     if (lowStock === 'true') conditions.push(sql`${products.currentQuantity} <= ${products.minStock}`);
     const whereClause = and(...conditions);
 
-    const productsList = await db.select({
+    const packageUnits = alias(units, 'package_units');
+    const productsList = await database.select({
       id: products.id,
       code: products.code,
       sku: products.sku,
       section: products.section,
       name: products.name,
-      categoryId: products.categoryId,
+      categoryId: identity ? categories.id : products.categoryId,
       description: products.description,
       packageSize: products.packageSize,
-      packageUnitId: products.packageUnitId,
-      formulaId: products.formulaId,
+      packageUnitId: identity ? packageUnits.id : products.packageUnitId,
+      formulaId: identity ? formulas.id : products.formulaId,
       productType: products.productType,
       barcode: products.barcode,
-      unitId: products.unitId,
+      unitId: identity ? units.id : products.unitId,
       purchasePrice: products.purchasePrice,
       productionCost: products.productionCost,
       wholesalePrice: products.wholesalePrice,
@@ -63,22 +74,25 @@ export async function GET(request: NextRequest) {
       reservedQuantity: products.reservedQuantity,
       minStock: products.minStock,
       emoji: products.emoji,
-      images: products.images,
+      images: identity ? sql<null>`null::jsonb` : products.images,
       isActive: products.isActive,
       createdAt: products.createdAt,
       categoryName: categories.name,
-      warehouseId: products.warehouseId,
+      warehouseId: identity ? warehouses.id : products.warehouseId,
       warehouseName: warehouses.name,
     })
     .from(products)
-    .leftJoin(categories, eq(products.categoryId, categories.id))
-    .leftJoin(warehouses, eq(products.warehouseId, warehouses.id))
+    .leftJoin(categories, identity ? and(eq(products.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(products.categoryId, categories.id))
+    .leftJoin(warehouses, identity ? and(eq(products.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(products.warehouseId, warehouses.id))
+    .leftJoin(formulas, identity ? and(eq(products.formulaId, formulas.id), or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId))) : eq(products.formulaId, formulas.id))
+    .leftJoin(units, identity ? and(eq(products.unitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(products.unitId, units.id))
+    .leftJoin(packageUnits, identity ? and(eq(products.packageUnitId, packageUnits.id), or(eq(packageUnits.organizationId, identity.organizationId), isNull(packageUnits.organizationId))) : eq(products.packageUnitId, packageUnits.id))
     .where(whereClause)
-    .orderBy(desc(products.createdAt))
+    .orderBy(desc(products.createdAt), desc(products.id))
     .limit(limit)
     .offset(offset);
 
-    const countResult = await db.select({ count: sql<number>`count(*)` })
+    const countResult = await database.select({ count: sql<number>`count(*)` })
       .from(products)
       .where(whereClause);
 
@@ -100,6 +114,10 @@ export async function GET(request: NextRequest) {
 
 // إضافة منتج جديد
 export async function POST(request: NextRequest) {
+  return isolatedTenantMutation(request, '/api/products', null, createOne, db);
+}
+
+async function createOne(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const body = await request.json();
     const {
@@ -144,8 +162,9 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
-    const newProduct = await db.transaction(async (tx) => {
+    const newProduct = await database.transaction(async (tx) => {
       const [created] = await tx.insert(products).values({
+        ...(identity && { organizationId: identity.organizationId }),
         id: uuidv4(),
         section,
         code: code || `PRD-${Date.now()}`,
@@ -189,7 +208,8 @@ export async function POST(request: NextRequest) {
           referenceType: 'product',
           referenceId: created.id,
           warehouseId: created.warehouseId || null,
-          organizationId: body.organizationId || null,
+          strictWarehouse: Boolean(identity),
+          organizationId: identity?.organizationId ?? body.organizationId ?? null,
           notes: 'رصيد افتتاحي للمنتج',
         });
       }

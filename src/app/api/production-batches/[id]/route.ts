@@ -2,8 +2,12 @@ import {getSessionFromRequest,checkMutationOriginAndCsrf} from '@/lib/auth';
 import {OPERATING_COST_FIELDS} from '@/lib/production-costs';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { productionBatches, products } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { productionBatches, products, formulaVersions, formulas, warehouses } from '@/db/schema';
+import { eq, and, or, isNull, isNotNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import {
   cancelBatch,
   deleteUntouchedDraft,
@@ -49,13 +53,24 @@ function errorResponse(error: unknown) {
 
 // جلب دفعة تصنيع واحدة
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
+) {
+  return isolatedTenantRead(request, '/api/production-batches', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null,
 ) {
   try {
     const { id } = await params;
+    const consumptionWarehouse = alias(warehouses, 'consumption_warehouse');
+    const outputWarehouse = alias(warehouses, 'output_warehouse');
 
-    const [batch] = await db
+    const [batch] = await database
       .select({
         id: productionBatches.id,
         batchNumber: productionBatches.batchNumber,
@@ -68,11 +83,12 @@ export async function GET(
         wastageReason: productionBatches.wastageReason,
         status: productionBatches.status,
         reservationStatus: productionBatches.reservationStatus,
-        formulaSnapshot: productionBatches.formulaSnapshot,
+        // Historical snapshots may contain unverified cross-tenant material data.
+        formulaSnapshot: identity ? sql<null>`null::jsonb` : productionBatches.formulaSnapshot,
         plannedStartDate: productionBatches.plannedStartDate,
         plannedEndDate: productionBatches.plannedEndDate,
-        consumptionWarehouseId: productionBatches.consumptionWarehouseId,
-        outputWarehouseId: productionBatches.outputWarehouseId,
+        consumptionWarehouseId: identity ? consumptionWarehouse.id : productionBatches.consumptionWarehouseId,
+        outputWarehouseId: identity ? outputWarehouse.id : productionBatches.outputWarehouseId,
         actualStartDate: productionBatches.actualStartDate,
         actualEndDate: productionBatches.actualEndDate,
         rawMaterialsCost: productionBatches.rawMaterialsCost,
@@ -93,8 +109,14 @@ export async function GET(
         productStock: products.currentQuantity,
       })
       .from(productionBatches)
-      .leftJoin(products, eq(productionBatches.productId, products.id))
-      .where(eq(productionBatches.id, id));
+      .leftJoin(products, identity ? and(eq(productionBatches.productId, products.id), or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))) : eq(productionBatches.productId, products.id))
+      .leftJoin(formulaVersions, eq(productionBatches.formulaVersionId, formulaVersions.id))
+      .leftJoin(formulas, identity ? and(eq(formulaVersions.formulaId, formulas.id), or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId))) : eq(formulaVersions.formulaId, formulas.id))
+      .leftJoin(consumptionWarehouse, identity ? and(eq(productionBatches.consumptionWarehouseId, consumptionWarehouse.id), or(eq(consumptionWarehouse.organizationId, identity.organizationId), isNull(consumptionWarehouse.organizationId))) : eq(productionBatches.consumptionWarehouseId, consumptionWarehouse.id))
+      .leftJoin(outputWarehouse, identity ? and(eq(productionBatches.outputWarehouseId, outputWarehouse.id), or(eq(outputWarehouse.organizationId, identity.organizationId), isNull(outputWarehouse.organizationId))) : eq(productionBatches.outputWarehouseId, outputWarehouse.id))
+      .where(and(eq(productionBatches.id, id), identity ? or(eq(productionBatches.organizationId, identity.organizationId), isNull(productionBatches.organizationId)) : undefined,
+        identity ? isNotNull(products.id) : undefined,
+        identity ? or(isNull(productionBatches.formulaVersionId), isNotNull(formulas.id)) : undefined));
 
     if (!batch) {
       return NextResponse.json(

@@ -5,7 +5,7 @@
  * - التحويل بين المستودعات (stock_transfers) دون تغيير الإجمالي العام
  * - الجرد وترحيله مع مواءمة الرصيد العام عبر moveStock (stocktakes)
  */
-import { and, eq, desc, asc, sql, inArray } from 'drizzle-orm';
+import { and, eq, desc, asc, sql, inArray, or, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -145,11 +145,13 @@ export interface WarehouseInput {
   isDefault?: boolean;
 }
 
-export async function createWarehouse(dbClient: DbClient, input: WarehouseInput) {
+export async function createWarehouse(dbClient: DbClient, input: WarehouseInput, options: { tenantOrganizationId?: string } = {}) {
   if (!input.name?.ar?.trim()) throw new WarehouseError('اسم المستودع مطلوب');
   return dbClient.transaction(async (tx) => {
     if (input.isDefault) {
-      await tx.update(warehouses).set({ isDefault: false }).where(eq(warehouses.isDefault, true));
+      if (options.tenantOrganizationId) await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`warehouse-default:${options.tenantOrganizationId}`}, 0))`);
+      await tx.update(warehouses).set({ isDefault: false }).where(and(eq(warehouses.isDefault, true),
+        options.tenantOrganizationId ? eq(warehouses.organizationId, options.tenantOrganizationId) : undefined));
     }
     const [row] = await tx
       .insert(warehouses)
@@ -168,7 +170,7 @@ export async function createWarehouse(dbClient: DbClient, input: WarehouseInput)
         isActive: true,
       })
       .returning();
-    await recordAudit(tx, {
+    if (!options.tenantOrganizationId) await recordAudit(tx, {
       organizationId: input.organizationId || null,
       action: 'create',
       entityType: 'warehouse',
@@ -214,9 +216,10 @@ export async function updateWarehouse(
 
 export async function listWarehouses(
   dbClient: DbClient,
-  filters: { section?: string | null; search?: string | null; includeInactive?: boolean } = {}
+  filters: { section?: string | null; search?: string | null; includeInactive?: boolean; organizationId?: string } = {}
 ) {
   const conditions = [];
+  if (filters.organizationId) conditions.push(or(eq(warehouses.organizationId, filters.organizationId), isNull(warehouses.organizationId))!);
   if (!filters.includeInactive) conditions.push(eq(warehouses.isActive, true));
   // مستودعات القسم + المستودعات العامة (بلا قسم: الرئيسي والخامات) — حتى لا تختفي من قوائم الاختيار داخل الأقسام.
   if (filters.section) conditions.push(sql`(${warehouses.section} = ${filters.section} or ${warehouses.section} is null)`);
@@ -229,7 +232,7 @@ export async function listWarehouses(
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(warehouses.isDefault), asc(warehouses.createdAt));
 
-  const stats = await warehouseStatsMap(dbClient);
+  const stats = await warehouseStatsMap(dbClient, filters.organizationId);
   return rows.map((w) => ({
     ...w,
     name: localizedName(w.name),
@@ -238,7 +241,7 @@ export async function listWarehouses(
 }
 
 /** يحسب لكل مستودع: عدد الأصناف، إجمالي الكميات، وإجمالي القيمة */
-async function warehouseStatsMap(dbClient: DbClient) {
+async function warehouseStatsMap(dbClient: DbClient, organizationId?: string) {
   const [stocks, rms, prs, pkgs] = await Promise.all([
     dbClient
       .select({
@@ -248,11 +251,13 @@ async function warehouseStatsMap(dbClient: DbClient) {
         quantity: warehouseStocks.quantity,
       })
       .from(warehouseStocks),
-    dbClient.select({ id: rawMaterials.id, price: rawMaterials.currentPrice }).from(rawMaterials),
+    dbClient.select({ id: rawMaterials.id, price: rawMaterials.currentPrice }).from(rawMaterials)
+      .where(organizationId ? or(eq(rawMaterials.organizationId, organizationId), isNull(rawMaterials.organizationId)) : undefined),
     dbClient
       .select({ id: products.id, cost: products.productionCost, purchase: products.purchasePrice })
-      .from(products),
-    dbClient.select({ id: packagingItems.id, price: packagingItems.currentPrice }).from(packagingItems),
+      .from(products).where(organizationId ? or(eq(products.organizationId, organizationId), isNull(products.organizationId)) : undefined),
+    dbClient.select({ id: packagingItems.id, price: packagingItems.currentPrice }).from(packagingItems)
+      .where(organizationId ? or(eq(packagingItems.organizationId, organizationId), isNull(packagingItems.organizationId)) : undefined),
   ]);
 
   const rmPrice = new Map(rms.map((r) => [r.id, dec(r.price)]));
@@ -264,6 +269,7 @@ async function warehouseStatsMap(dbClient: DbClient) {
   const result = new Map<string, { itemsCount: number; totalQuantity: Dec; totalValue: Dec }>();
   for (const s of stocks) {
     const itemType = s.itemType as WarehouseItemType;
+    if (organizationId && !(itemType === 'raw_material' ? rmPrice.has(s.itemId) : itemType === 'product' ? prPrice.has(s.itemId) : itemType === 'packaging' && pkgPrice.has(s.itemId))) continue;
     const qty = dec(s.quantity);
     let price: Dec = 0n;
     if (itemType === 'raw_material') price = rmPrice.get(s.itemId) ?? 0n;
@@ -315,7 +321,8 @@ export interface WarehouseStockLine {
 
 export async function getWarehouseStock(
   dbClient: DbClient,
-  warehouseId: string
+  warehouseId: string,
+  organizationId?: string,
 ): Promise<WarehouseStockLine[]> {
   const baseWhere = eq(warehouseStocks.warehouseId, warehouseId);
 
@@ -333,8 +340,8 @@ export async function getWarehouseStock(
       unit: units.symbol,
     })
     .from(warehouseStocks)
-    .innerJoin(rawMaterials, eq(warehouseStocks.itemId, rawMaterials.id))
-    .leftJoin(units, eq(rawMaterials.unitId, units.id))
+    .innerJoin(rawMaterials, and(eq(warehouseStocks.itemId, rawMaterials.id), organizationId ? or(eq(rawMaterials.organizationId, organizationId), isNull(rawMaterials.organizationId)) : undefined))
+    .leftJoin(units, and(eq(rawMaterials.unitId, units.id), organizationId ? or(eq(units.organizationId, organizationId), isNull(units.organizationId)) : undefined))
     .where(and(baseWhere, eq(warehouseStocks.itemType, 'raw_material')));
 
   const productRows = await dbClient
@@ -351,8 +358,8 @@ export async function getWarehouseStock(
       unit: units.symbol,
     })
     .from(warehouseStocks)
-    .innerJoin(products, eq(warehouseStocks.itemId, products.id))
-    .leftJoin(units, eq(products.unitId, units.id))
+    .innerJoin(products, and(eq(warehouseStocks.itemId, products.id), organizationId ? or(eq(products.organizationId, organizationId), isNull(products.organizationId)) : undefined))
+    .leftJoin(units, and(eq(products.unitId, units.id), organizationId ? or(eq(units.organizationId, organizationId), isNull(units.organizationId)) : undefined))
     .where(and(baseWhere, eq(warehouseStocks.itemType, 'product')));
 
   const packagingRows = await dbClient
@@ -369,8 +376,8 @@ export async function getWarehouseStock(
       unit: units.symbol,
     })
     .from(warehouseStocks)
-    .innerJoin(packagingItems, eq(warehouseStocks.itemId, packagingItems.id))
-    .leftJoin(units, eq(packagingItems.capacityUnitId, units.id))
+    .innerJoin(packagingItems, and(eq(warehouseStocks.itemId, packagingItems.id), organizationId ? or(eq(packagingItems.organizationId, organizationId), isNull(packagingItems.organizationId)) : undefined))
+    .leftJoin(units, and(eq(packagingItems.capacityUnitId, units.id), organizationId ? or(eq(units.organizationId, organizationId), isNull(units.organizationId)) : undefined))
     .where(and(baseWhere, eq(warehouseStocks.itemType, 'packaging')));
 
   const map = (rows: typeof rawRows): WarehouseStockLine[] =>
@@ -832,8 +839,9 @@ export async function getStocktakeLines(dbClient: DbClient, stocktakeId: string)
   return dbClient.select().from(stocktakeLines).where(eq(stocktakeLines.stocktakeId, stocktakeId));
 }
 
-export async function getWarehouseById(dbClient: DbClient, id: string) {
-  const rows = await dbClient.select().from(warehouses).where(eq(warehouses.id, id)).limit(1);
+export async function getWarehouseById(dbClient: DbClient, id: string, organizationId?: string) {
+  const rows = await dbClient.select().from(warehouses).where(and(eq(warehouses.id, id),
+    organizationId ? or(eq(warehouses.organizationId, organizationId), isNull(warehouses.organizationId)) : undefined)).limit(1);
   if (!rows[0]) throw new WarehouseError('المستودع غير موجود');
   return { ...rows[0], name: localizedName(rows[0].name) };
 }

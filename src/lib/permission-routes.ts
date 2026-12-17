@@ -23,6 +23,9 @@ const SEGMENT_MODULE: Record<string, PermissionModule> = {
   'production-batches': 'production',
   expenses: 'expenses',
   reports: 'reports',
+  accounting: 'reports',
+  'formula-pricing': 'formulas',
+  audit: 'settings',
   academy: 'academy',
   books: 'academy',
   settings: 'settings',
@@ -53,10 +56,19 @@ const ACTION_BY_METHOD: Record<string, PermissionAction> = {
   DELETE: 'delete',
 };
 
+/** Fail closed for unknown API families in SaaS mode. Public endpoints are exempted by the proxy. */
+export function isKnownApiFamily(pathname: string): boolean {
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts[0] !== 'api') return false;
+  const segment = parts[parts[1] === 'v1' ? 2 : 1];
+  if (parts[1] === 'v1') return segment === 'settings' || segment === 'audit';
+  return !!segment && (Object.prototype.hasOwnProperty.call(SEGMENT_MODULE, segment) || AUTH_ONLY_API.has(segment));
+}
+
 export function requirementFor(pathname: string, method: string): RouteRequirement | null {
   const parts = pathname.split('/').filter(Boolean);
   const isApi = parts[0] === 'api';
-  let seg = parts[isApi ? 1 : SECTIONS.has(parts[0] ?? '') ? 1 : 0];
+  let seg = parts[isApi ? (parts[1] === 'v1' ? 2 : 1) : SECTIONS.has(parts[0] ?? '') ? 1 : 0];
   if (!seg) return null;
   if (isApi && AUTH_ONLY_API.has(seg)) return null;
   // لوحة القسم نفسها وصفحات الطباعة: دخول فقط

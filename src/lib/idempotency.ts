@@ -96,6 +96,7 @@ export async function claim(
     .select({
       resultId: idempotencyKeys.resultId,
       status: idempotencyKeys.status,
+      requestHash: idempotencyKeys.requestHash,
     })
     .from(idempotencyKeys)
     .where(and(eq(idempotencyKeys.scope, scope), eq(idempotencyKeys.key, key)))
@@ -104,6 +105,12 @@ export async function claim(
   if (!existing) {
     // حالة نادرة: حُذف بين الإدراج والقراءة. نعتبرها تعارضًا آمنًا.
     throw new IdempotencyConflictError(scope, key, null, 'unknown');
+  }
+
+  // Callers opting into payload binding must never replay a key for a different
+  // request, including an older key that was stored without a hash.
+  if (params.requestHash != null && existing.requestHash !== params.requestHash) {
+    throw new IdempotencyConflictError(scope, key, existing.resultId ?? null, 'payload_mismatch');
   }
 
   if (existing.status === 'done') {

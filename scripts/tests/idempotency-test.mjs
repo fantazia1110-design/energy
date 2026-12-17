@@ -52,7 +52,7 @@ for (const rel of ['lib/idempotency.ts']) {
   fs.writeFileSync(dst, stub, 'utf8');
   fs.writeFileSync(
     path.join(OUT, 'lib', '_schema-stub.js'),
-    'export const idempotencyKeys = { scope: {}, key: {}, resultId: {}, status: {}, expiresAt: {} };\n',
+    'export const idempotencyKeys = { scope: {}, key: {}, resultId: {}, status: {}, requestHash: {}, expiresAt: {} };\n',
     'utf8'
   );
 }
@@ -92,7 +92,7 @@ function drizzleShim(client, s) {
       from: () => ({
         where: () => ({
           limit: () =>
-            one('SELECT result_id AS "resultId", status FROM idempotency_keys WHERE scope=$1 AND key=$2 LIMIT 1', [s.scope, s.key]),
+            one('SELECT result_id AS "resultId", status, request_hash AS "requestHash" FROM idempotency_keys WHERE scope=$1 AND key=$2 LIMIT 1', [s.scope, s.key]),
         }),
       }),
     }),
@@ -182,6 +182,22 @@ await check('completed key returns the same result id', async () => {
     assert(r.resultId === resultId, 'expected ' + resultId + ', got ' + r.resultId);
     assert(r.status === 'done', 'expected done, got ' + r.status);
   });
+});
+
+await check('payload-bound key rejects a changed payload', async () => {
+  const scope='invoice.create', key='payload-bound';
+  await inTx(async (c) => {
+    await IDEM.claim(drizzleShim(c,{scope,key}),{scope,key,requestHash:'original'});
+    await IDEM.complete(drizzleShim(c,{scope,key}),{scope,key,resultId:'11111111-1111-1111-1111-111111111111'});
+  });
+  await inTx(async (c) => {
+    const same=await IDEM.claim(drizzleShim(c,{scope,key}),{scope,key,requestHash:'original'});
+    assert(same.claimed===false && same.status==='done','same payload must replay');
+  });
+  let rejected=false;
+  try { await inTx(async (c) => IDEM.claim(drizzleShim(c,{scope,key}),{scope,key,requestHash:'changed'})); }
+  catch (e) { rejected=e instanceof IDEM.IdempotencyConflictError && e.existingStatus==='payload_mismatch'; }
+  assert(rejected,'different payload must fail closed');
 });
 
 await check('release allows retry with the same key', async () => {

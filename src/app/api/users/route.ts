@@ -5,6 +5,7 @@ import { users } from '@/db/schema';
 import { hashPassword } from '@/lib/password';
 import { isPermission, ROLE_PRESETS } from '@/lib/permissions';
 import { requireUserPermission } from '@/lib/user-admin-guard';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,10 +22,17 @@ const PUBLIC_COLUMNS = {
 };
 
 export async function GET(request: NextRequest) {
-  const auth = await requireUserPermission(request, 'users:view');
-  if (!auth.ok) return auth.response;
-  const rows = await db.select(PUBLIC_COLUMNS).from(users).where(eq(users.organizationId, auth.user.organizationId));
-  return NextResponse.json({ success: true, data: rows });
+  return isolatedTenantRead(request, '/api/users', async (req, database, identity) => {
+    if (identity) {
+      // Strict organization scope; never include unowned users or password hashes.
+      const rows = await database.select(PUBLIC_COLUMNS).from(users).where(eq(users.organizationId, identity.organizationId));
+      return NextResponse.json({ success: true, data: rows });
+    }
+    const auth = await requireUserPermission(req, 'users:view');
+    if (!auth.ok) return auth.response;
+    const rows = await database.select(PUBLIC_COLUMNS).from(users).where(eq(users.organizationId, auth.user.organizationId));
+    return NextResponse.json({ success: true, data: rows });
+  }, db);
 }
 
 export async function POST(request: NextRequest) {

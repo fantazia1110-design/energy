@@ -2,7 +2,7 @@
  * خدمة المبيعات — إنشاء الفاتورة، خصم المخزون، حساب التكلفة والربح،
  * تحديث حساب العميل، الإلغاء، والمرتجعات. كل شيء داخل معاملة واحدة.
  */
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and, or, isNull, desc, sql } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   invoices,
@@ -16,6 +16,8 @@ import {
   salesReturns,
   salesReturnItems,
   currencies,
+  warehouses,
+  warehouseStocks,
 } from '@/db/schema';
 import { add, dec, div, mul, neg, percentOf, sub, toFixed, gt, gte, lt, minDec, isZero, type Dec } from './decimal';
 import { moveStock, InventoryError } from './inventory-service';
@@ -85,8 +87,9 @@ function statusFor(total: Dec, paid: Dec): 'paid' | 'partially_paid' | 'confirme
 }
 
 /** Phase 1d: تثبيت عملة الفاتورة وقت إنشائها (لا إعادة تقييم لاحقًا). */
-async function loadPinnedCurrency(tx: DbExecutor, requested?: string | null) {
-  const rows = await (tx as DbExecutor).select().from(currencies);
+async function loadPinnedCurrency(tx: DbExecutor, requested?: string | null, tenantId?: string) {
+  const rows = await (tx as DbExecutor).select().from(currencies)
+    .where(tenantId ? or(eq(currencies.organizationId, tenantId), isNull(currencies.organizationId)) : undefined);
   const norm = (c?: string | null) => String(c || '').trim().toUpperCase();
   const baseRow = rows.find((r) => r.isDefault) || rows.find((r) => norm(r.code) === DEFAULT_CURRENCY_CODE);
   const base = baseRow ? norm(baseRow.code) : DEFAULT_CURRENCY_CODE;
@@ -99,7 +102,26 @@ async function loadPinnedCurrency(tx: DbExecutor, requested?: string | null) {
   return { currencyCode: code, baseCurrencyCode: base, exchangeRate: code === base ? '1' : rate };
 }
 
-export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
+export async function createSale(tx: DbExecutor, params: CreateSaleParams, options: { tenantOrganizationId?: string } = {}) {
+  const tenantId = options.tenantOrganizationId;
+  const owned = (owner: string | null) => !owner || owner === tenantId;
+  const sectionMatches = (section: string | null) => !section || section === params.section;
+  const amount = (value: unknown, required = false) => value == null || value === '' ? !required : /^\d{1,10}(?:\.\d{1,4})?$/.test(String(value));
+  if (tenantId) {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(params.customerId || '') || !Array.isArray(params.items) || params.items.length !== 1 || !uuid.test(params.items[0]?.productId || '')) throw new SalesError('البيع التجريبي يتطلب عميلًا وبند منتج واحد');
+    if (params.shiftId) throw new SalesError('البيع في وردية غير متاح في تجربة العزل');
+    const item = params.items[0];
+    if (!amount(item.quantity, true) || !amount(item.unitPrice) || !amount(item.discountAmount) ||
+        !amount(params.discountAmount) || !amount(params.discountPercentage) || !amount(params.taxAmount) || !amount(params.taxPercentage) || !amount(params.paidAmount) ||
+        Number(params.discountPercentage || 0) > 100 || Number(params.taxPercentage || 0) > 100 ||
+        (params.dueDate && Number.isNaN(Date.parse(params.dueDate))) ||
+        (params.payments && (!Array.isArray(params.payments) || params.payments.length > 10 || params.payments.some(p => !p || !amount(p.amount, true))))) throw new SalesError('قيم البيع غير صالحة');
+    if (params.currencyCode) {
+      const [currency] = await tx.select().from(currencies).where(eq(currencies.code, params.currencyCode.trim().toUpperCase())).limit(1);
+      if (!currency || !currency.isActive || !owned(currency.organizationId)) throw new SalesError('العملة غير متاحة');
+    }
+  }
   if (!params.customerId) throw new SalesError('العميل مطلوب');
   if (!params.items || params.items.length === 0) throw new SalesError('يجب إضافة منتج واحد على الأقل');
 
@@ -109,7 +131,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
     .where(eq(customers.id, params.customerId))
     .for('update')
     .limit(1);
-  if (!customer) throw new SalesError('العميل غير موجود', { status: 404 });
+  if (!customer || (tenantId && (!customer.isActive || !owned(customer.organizationId) || !sectionMatches(customer.section)))) throw new SalesError('العميل غير موجود', { status: 404 });
 
   const now = new Date();
   const invoiceId = uuidv4();
@@ -121,6 +143,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
     total: Dec;
     cost: Dec;
     costTotal: Dec;
+    warehouseId?: string;
     notes?: string;
   }> = [];
 
@@ -134,7 +157,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
       .where(eq(products.id, item.productId))
       .for('update')
       .limit(1);
-    if (!product) throw new SalesError('أحد المنتجات غير موجود', { productId: item.productId });
+    if (!product || (tenantId && (!owned(product.organizationId) || !sectionMatches(product.section)))) throw new SalesError('أحد المنتجات غير موجود', { status: 404 });
     if (!product.isActive) throw new SalesError(`المنتج «${localizedName(product.name)}» غير نشط`);
 
     const unitPrice = dec(item.unitPrice ?? product.retailPrice ?? product.wholesalePrice ?? '0');
@@ -151,6 +174,20 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
       );
     }
 
+    let warehouseId: string | undefined;
+    if (tenantId) {
+      // A sale may draw from one authorized warehouse with enough unreserved stock.
+      // The product lock is held until commit; warehouse stock is rechecked by moveStock.
+      const [stock] = await tx.select({ warehouseId: warehouseStocks.warehouseId }).from(warehouseStocks)
+        .innerJoin(warehouses, eq(warehouses.id, warehouseStocks.warehouseId))
+        .where(and(eq(warehouseStocks.itemType, 'product'), eq(warehouseStocks.itemId, product.id),
+          eq(warehouses.isActive, true), or(eq(warehouses.organizationId, tenantId), isNull(warehouses.organizationId)),
+          or(eq(warehouses.section, params.section), isNull(warehouses.section)),
+          sql`${warehouseStocks.quantity} - ${warehouseStocks.reservedQuantity} >= ${toFixed(quantity, 4)}`))
+        .orderBy(desc(warehouseStocks.quantity), warehouses.id).limit(1);
+      if (!stock) throw new SalesError('لا يوجد مستودع مسموح به يملك رصيدًا كافيًا', { status: 409 });
+      warehouseId = stock.warehouseId;
+    }
     const unitCost = dec(product.productionCost) > 0n ? dec(product.productionCost) : dec(product.purchasePrice);
     prepared.push({
       productId: product.id,
@@ -160,6 +197,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
       total: lineTotal,
       cost: unitCost,
       costTotal: mul(quantity, unitCost),
+      warehouseId,
       notes: item.notes,
     });
   }
@@ -169,6 +207,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
     ? dec(params.discountAmount ?? '0')
     : percentOf(subtotal, dec(params.discountPercentage ?? '0'));
   const taxable = sub(subtotal, discount);
+  if (tenantId && lt(taxable, 0)) throw new SalesError('الخصم يتجاوز إجمالي الفاتورة');
   const tax = gt(dec(params.taxAmount ?? '0'), 0)
     ? dec(params.taxAmount ?? '0')
     : percentOf(taxable, dec(params.taxPercentage ?? '0'));
@@ -266,6 +305,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
   const maxSeq = maxFromNumbers(numberRows.map((r) => r.invoiceNumber), 'INV', year);
   const invoiceNumber = invoiceNumberFor(now, maxSeq);
 
+  const currencyPin = await loadPinnedCurrency(tx, params.currencyCode, tenantId);
   const [invoice] = await (tx as DbExecutor)
     .insert(invoices)
     .values({
@@ -290,9 +330,9 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
       profit: toFixed(profit, 2),
       paymentMethod: effectivePaymentMethod,
       // Phase 1d: تثبيت عملة الفاتورة وقت إنشائها (NULL للسجلات القديمة — لا تخمين EGP).
-      currencyCode: (await loadPinnedCurrency(tx, params.currencyCode)).currencyCode,
-      baseCurrencyCode: (await loadPinnedCurrency(tx, params.currencyCode)).baseCurrencyCode,
-      exchangeRate: (await loadPinnedCurrency(tx, params.currencyCode)).exchangeRate,
+      currencyCode: currencyPin.currencyCode,
+      baseCurrencyCode: currencyPin.baseCurrencyCode,
+      exchangeRate: currencyPin.exchangeRate,
       notes: params.notes || null,
       createdBy: params.createdBy || null,
       createdAt: now,
@@ -322,6 +362,8 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams) {
       movementType: 'sale',
       referenceType: 'invoice',
       referenceId: invoiceId,
+      warehouseId: item.warehouseId,
+      strictWarehouse: Boolean(tenantId),
       organizationId: params.organizationId,
       notes: `فاتورة ${invoiceNumber}`,
     });

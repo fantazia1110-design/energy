@@ -2,7 +2,7 @@
  * خدمة التركيبات — تحقق صارم من النسب (100% بالضبط)، حساب الكميات على الخادم،
  * وحفظ التركيبة وإصدارها ومكوناتها وخطواتها داخل معاملة واحدة.
  */
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, or, isNull, isNotNull } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   formulas,
@@ -402,11 +402,11 @@ export async function updateFormula(tx: DbExecutor, formulaId: string, input: Fo
   return { formula: updated, versionId };
 }
 
-export async function getFormulaDetails(tx: DbExecutor, formulaId: string) {
+export async function getFormulaDetails(tx: DbExecutor, formulaId: string, organizationId?: string) {
   const [formula] = await (tx as DbExecutor)
     .select()
     .from(formulas)
-    .where(eq(formulas.id, formulaId))
+    .where(and(eq(formulas.id, formulaId), organizationId ? or(eq(formulas.organizationId, organizationId), isNull(formulas.organizationId)) : undefined))
     .limit(1);
   if (!formula) throw new FormulaError('التركيبة غير موجودة', { status: 404 });
 
@@ -436,9 +436,10 @@ export async function getFormulaDetails(tx: DbExecutor, formulaId: string) {
           materialPrice: rawMaterials.currentPrice,
         })
         .from(formulaIngredients)
-        .leftJoin(rawMaterials, eq(formulaIngredients.rawMaterialId, rawMaterials.id))
-        .leftJoin(units, eq(formulaIngredients.unitId, units.id))
-        .where(eq(formulaIngredients.formulaVersionId, version.id))
+        .leftJoin(rawMaterials, organizationId ? and(eq(formulaIngredients.rawMaterialId, rawMaterials.id), or(eq(rawMaterials.organizationId, organizationId), isNull(rawMaterials.organizationId))) : eq(formulaIngredients.rawMaterialId, rawMaterials.id))
+        .leftJoin(units, organizationId ? and(eq(formulaIngredients.unitId, units.id), or(eq(units.organizationId, organizationId), isNull(units.organizationId))) : eq(formulaIngredients.unitId, units.id))
+        .where(and(eq(formulaIngredients.formulaVersionId, version.id), organizationId ? isNotNull(rawMaterials.id) : undefined,
+          organizationId ? or(isNull(formulaIngredients.unitId), isNotNull(units.id)) : undefined))
         .orderBy(formulaIngredients.sortOrder)
     : [];
 
@@ -450,26 +451,26 @@ export async function getFormulaDetails(tx: DbExecutor, formulaId: string) {
         .orderBy(formulaSteps.stepNumber)
     : [];
 
-  const [{ batchUnitSymbol }] = formula.batchUnitId
+  const unitRows = formula.batchUnitId
     ? await (tx as DbExecutor)
-        .select({ batchUnitSymbol: units.symbol })
+        .select({ batchUnitSymbol: units.symbol, id: units.id })
         .from(units)
-        .where(eq(units.id, formula.batchUnitId))
+        .where(and(eq(units.id, formula.batchUnitId), organizationId ? or(eq(units.organizationId, organizationId), isNull(units.organizationId)) : undefined))
         .limit(1)
-        .catch(() => [{ batchUnitSymbol: '' }])
-    : [{ batchUnitSymbol: '' }];
+        .catch(() => [{ batchUnitSymbol: '', id: null }])
+    : [{ batchUnitSymbol: '', id: null }];
   const categoryRows =
     formula.categoryId
       ? await (tx as DbExecutor)
-          .select({ name: categories.name })
+          .select({ name: categories.name, id: categories.id })
           .from(categories)
-          .where(eq(categories.id, formula.categoryId))
+          .where(and(eq(categories.id, formula.categoryId), organizationId ? or(eq(categories.organizationId, organizationId), isNull(categories.organizationId)) : undefined))
           .limit(1)
       : [];
   const productRows = await (tx as DbExecutor)
     .select({ name: products.name, formulaId: products.formulaId })
     .from(products)
-    .where(eq(products.formulaId, formulaId))
+    .where(and(eq(products.formulaId, formulaId), organizationId ? or(eq(products.organizationId, organizationId), isNull(products.organizationId)) : undefined))
     .limit(100)
     .catch(() => []);
   const productNames = productRows.map((p) => {
@@ -478,7 +479,13 @@ export async function getFormulaDetails(tx: DbExecutor, formulaId: string) {
     if (n && typeof n === 'object') return (n.ar && n.ar.trim()) || (n.en && n.en.trim()) || '';
     return '';
   }).filter(Boolean);
-  return { ...formula, batchUnitSymbol: batchUnitSymbol ?? '', categoryName: categoryRows[0]?.name ?? null, products: productNames, version, versions, ingredients, steps };
+  const allowedUnits = organizationId ? new Set((await tx.select({ id: units.id }).from(units)
+    .where(or(eq(units.organizationId, organizationId), isNull(units.organizationId)))).map(u => u.id)) : null;
+  const safeVersions = allowedUnits ? versions.map(v => ({ ...v, batchUnitId: v.batchUnitId && allowedUnits.has(v.batchUnitId) ? v.batchUnitId : null })) : versions;
+  return { ...formula, ...(organizationId && { categoryId: categoryRows[0]?.id ?? null, batchUnitId: unitRows[0]?.id ?? null, images: null }),
+    batchUnitSymbol: unitRows[0]?.batchUnitSymbol ?? '', categoryName: categoryRows[0]?.name ?? null, products: productNames,
+    version: safeVersions[0], versions: safeVersions, ingredients,
+    steps: organizationId ? steps.map(step => ({ ...step, images: null })) : steps };
 }
 
 export async function archiveFormula(tx: DbExecutor, formulaId: string) {

@@ -1,0 +1,24 @@
+/** Test only against a disposable local preview with a test platform admin. Login writes session/rate-limit rows. */
+import assert from 'node:assert/strict';
+const base = new URL(process.env.PLATFORM_TEST_BASE_URL || 'http://localhost:5000');
+if (!['127.0.0.1', 'localhost'].includes(base.hostname) || base.protocol !== 'http:' || process.env.ALLOW_PLATFORM_TEST_WRITES !== '1') throw new Error('Disposable local server and explicit write consent required');
+const email = process.env.PLATFORM_TEST_EMAIL, password = process.env.PLATFORM_TEST_PASSWORD;
+if (!email || !password) throw new Error('Provide disposable platform test credentials');
+const request = (path, opts = {}) => fetch(new URL(path, base), { redirect: 'manual', ...opts });
+assert.equal((await request('/api/platform/tenants')).status, 401);
+const data = JSON.stringify({ email, password });
+assert.equal((await request('/api/platform/login', { method: 'POST', headers: { origin: 'http://evil.invalid', 'x-real-ip': '127.0.0.1', 'content-type': 'application/json' }, body: data })).status, 403);
+const login = await request('/api/platform/login', { method: 'POST', headers: { origin: base.origin, 'x-real-ip': '127.0.0.1', 'content-type': 'application/json' }, body: data });
+assert.equal(login.status, 200);
+const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie);
+assert.equal((await request('/api/platform/session', { headers: { cookie } })).status, 200);
+const tenants = await request('/api/platform/tenants', { headers: { cookie } });
+assert.equal(tenants.status, 200);
+const json = await tenants.json();
+assert(Array.isArray(json.data));
+assert(!JSON.stringify(json).includes('database_secret_ref'));
+assert.equal((await request('/api/platform/logout', { method: 'POST', headers: { cookie, origin: base.origin } })).status, 403);
+assert.equal((await request('/api/platform/logout', { method: 'POST', headers: { cookie, origin: 'http://evil.invalid', 'x-bravo-platform-request': '1' } })).status, 403);
+assert.equal((await request('/api/platform/logout', { method: 'POST', headers: { cookie, origin: base.origin, 'x-bravo-platform-request': '1' } })).status, 200);
+assert.equal((await request('/api/platform/tenants', { headers: { cookie } })).status, 401);
+console.log('Platform login, session, authorization and logout smoke tests passed');

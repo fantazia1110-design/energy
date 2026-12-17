@@ -173,3 +173,6 @@ playwright/.cache/
 
 # Local preview database binaries and runtime data
 /.cache/
+
+# Local runtime data and private backups (never commit)
+/storage/

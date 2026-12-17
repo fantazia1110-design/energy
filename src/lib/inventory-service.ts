@@ -59,6 +59,7 @@ async function syncWarehouseStockForMovement(
     delta: Dec;
     warehouseId?: string | null;
     organizationId?: string | null;
+    strict?: boolean;
   }
 ): Promise<void> {
   try {
@@ -109,7 +110,10 @@ async function syncWarehouseStockForMovement(
         .limit(1);
       if (mains.length === 1) targetWhId = mains[0].id;
     }
-    if (!targetWhId) return;
+    if (!targetWhId) {
+      if (params.strict) throw new InventoryError('المستودع مطلوب لحركة المخزون');
+      return;
+    }
 
     const lockRows = await (tx as DbExecutor)
       .select()
@@ -119,6 +123,7 @@ async function syncWarehouseStockForMovement(
       .limit(1);
     const row = lockRows[0];
     if (!row) {
+      if (params.strict && params.delta < 0n) throw new InventoryError('رصيد المستودع غير كافٍ');
       // نُنشئ سطرًا فقط إذا كانت الحركة إيجابية (استلام/شراء/إنتاج) — لتجنب إنشاء سطر بكمية سالبة صامتة
       if (params.delta > 0n) {
         await (tx as DbExecutor).insert(warehouseStocks).values({
@@ -135,12 +140,14 @@ async function syncWarehouseStockForMovement(
     }
     const before = dec(row.quantity);
     const afterWh = add(before, params.delta);
+    if (params.strict && params.delta < 0n && afterWh < dec(row.reservedQuantity)) throw new InventoryError('رصيد المستودع المتاح غير كافٍ');
     const next = afterWh < 0n ? 0n : afterWh;
     await (tx as DbExecutor)
       .update(warehouseStocks)
       .set({ quantity: toFixed(next, 4), updatedAt: new Date() })
       .where(eqFn(warehouseStocks.id, row.id));
-  } catch {
+  } catch (error) {
+    if (params.strict) throw error;
     // لا نريد أن تسقط حركة المخزون بسبب مزامنة المستودعات — الإجمالي العام هو المرجع.
     // أي فشل هنا يُسجَّل في التدقيق لاحقًا عبر الاستدعاء الخارجي.
   }
@@ -239,6 +246,8 @@ export interface MoveStockParams {
   unitId?: string | null;
   /** المستودع الذي حدثت فيه الحركة (اختياري) */
   warehouseId?: string | null;
+  /** Fail the transaction if warehouse synchronization fails. */
+  strictWarehouse?: boolean;
   notes?: string;
   organizationId?: string | null;
   createdBy?: string | null;
@@ -267,6 +276,7 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
     delta,
     warehouseId: params.warehouseId,
     organizationId: params.organizationId,
+    strict: params.strictWarehouse,
   });
 
   await (tx as DbExecutor).insert(inventoryMovements).values({

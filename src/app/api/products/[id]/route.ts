@@ -1,7 +1,13 @@
+import { hasDirectRawStockUpdate } from '@/lib/raw-material-update-policy.mjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { products, categories, formulas } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { products, categories, formulas, units, warehouses, packaging } from '@/db/schema';
+import { eq, and, or, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/barcode-service';
 
 export const dynamic = 'force-dynamic';
@@ -18,34 +24,44 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  return isolatedTenantRead(_request, '/api/products', (req, database, identity) => readDetail(req, { params }, database, identity), db);
+}
+
+async function readDetail(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
+    const packageUnits = alias(units, 'package_units');
 
-    const [product] = await db
+    const [product] = await database
       .select({
         id: products.id,
         code: products.code,
         sku: products.sku,
         section: products.section,
         name: products.name,
-        categoryId: products.categoryId,
-        formulaId: products.formulaId,
+        categoryId: identity ? categories.id : products.categoryId,
+        formulaId: identity ? formulas.id : products.formulaId,
         description: products.description,
         packageSize: products.packageSize,
-        packageUnitId: products.packageUnitId,
-        packagingId: products.packagingId,
+        packageUnitId: identity ? packageUnits.id : products.packageUnitId,
+        packagingId: identity ? packaging.id : products.packagingId,
         productType: products.productType,
         barcode: products.barcode,
-        unitId: products.unitId,
+        unitId: identity ? units.id : products.unitId,
         purchasePrice: products.purchasePrice,
         productionCost: products.productionCost,
         wholesalePrice: products.wholesalePrice,
         retailPrice: products.retailPrice,
         currentQuantity: products.currentQuantity,
         reservedQuantity: products.reservedQuantity,
-        warehouseId: products.warehouseId,
+        warehouseId: identity ? warehouses.id : products.warehouseId,
         minStock: products.minStock,
-        images: products.images,
+        images: identity ? sql<null>`null::jsonb` : products.images,
         isActive: products.isActive,
         createdAt: products.createdAt,
         updatedAt: products.updatedAt,
@@ -53,9 +69,13 @@ export async function GET(
         formulaName: formulas.name,
       })
       .from(products)
-      .leftJoin(categories, eq(products.categoryId, categories.id))
-      .leftJoin(formulas, eq(products.formulaId, formulas.id))
-      .where(eq(products.id, id));
+      .leftJoin(categories, identity ? and(eq(products.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(products.categoryId, categories.id))
+      .leftJoin(formulas, identity ? and(eq(products.formulaId, formulas.id), or(eq(formulas.organizationId, identity.organizationId), isNull(formulas.organizationId))) : eq(products.formulaId, formulas.id))
+      .leftJoin(units, identity ? and(eq(products.unitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(products.unitId, units.id))
+      .leftJoin(packageUnits, identity ? and(eq(products.packageUnitId, packageUnits.id), or(eq(packageUnits.organizationId, identity.organizationId), isNull(packageUnits.organizationId))) : eq(products.packageUnitId, packageUnits.id))
+      .leftJoin(packaging, identity ? and(eq(products.packagingId, packaging.id), or(eq(packaging.organizationId, identity.organizationId), isNull(packaging.organizationId))) : eq(products.packagingId, packaging.id))
+      .leftJoin(warehouses, identity ? and(eq(products.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(products.warehouseId, warehouses.id))
+      .where(and(eq(products.id, id), identity ? or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId)) : undefined));
 
     if (!product) {
       return NextResponse.json(
@@ -79,11 +99,25 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(request, '/api/products', id, (req, database, identity) => updateOne(req, { params }, database, identity), db);
+}
+
+async function updateOne(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
     const body = await request.json();
+    // Stock changes require a dedicated inventory flow, not direct field edits.
+    if (hasDirectRawStockUpdate(body)) {
+      return NextResponse.json({ success: false, error: 'تعديل المخزون أو المستودع مباشرة غير متاح؛ استخدم حركة مخزون مناسبة' }, { status: 409 });
+    }
 
-    const [existing] = await db
+    const [existing] = await database
       .select({ id: products.id })
       .from(products)
       .where(eq(products.id, id));
@@ -130,7 +164,7 @@ export async function PUT(
       );
     }
 
-    const updated = await db.transaction(async (tx) => {
+    const updated = await database.transaction(async (tx) => {
       const [row] = await tx
         .update(products)
         .set({
@@ -208,10 +242,20 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  return isolatedTenantMutation(_request, '/api/products', id, (req, database, identity) => deleteOne(req, { params }, database, identity), db);
+}
+
+async function deleteOne(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+  database: NodePgDatabase,
+  identity: Readonly<TenantIdentity> | null
+) {
   try {
     const { id } = await params;
 
-    const [updated] = await db
+    const [updated] = await database
       .update(products)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(products.id, id))

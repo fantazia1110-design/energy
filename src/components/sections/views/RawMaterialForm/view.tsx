@@ -185,6 +185,9 @@ export default function RawMaterialForm({
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const isEdit = !!id;
   const [originalPrice, setOriginalPrice] = useState('');
+  const [materialLoading, setMaterialLoading] = useState(!!id);
+  const [materialError, setMaterialError] = useState('');
+  const [materialAttempt, setMaterialAttempt] = useState(0);
   const [formData, setFormData] = useState<FormData>({
     ...initialFormData,
     section: sectionId ?? '',
@@ -229,6 +232,7 @@ export default function RawMaterialForm({
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
+    setMaterialLoading(true); setMaterialError('');
     const loadMaterial = async () => {
       const mapToForm = (m: Record<string, unknown>): FormData => ({
         code: String(m.code ?? ''),
@@ -243,8 +247,8 @@ export default function RawMaterialForm({
         functionAr: normOrEmpty(m.function),
         descriptionAr: normOrEmpty(m.description),
         usagesAr: normOrEmpty(m.usages),
-        currentPrice: String(m.currentPrice ?? '0'),
-        currentQuantity: String(m.currentQuantity ?? '0'),
+        currentPrice: String(m.currentPrice ?? ''),
+        currentQuantity: String(m.currentQuantity ?? ''),
         warehouseId: (m.warehouseId as string) || '',
         minStock: String(m.minStock ?? '0'),
         storageConditions: normOrEmpty(m.storageConditions),
@@ -263,20 +267,19 @@ export default function RawMaterialForm({
       try {
         const res = await fetch(`/api/raw-materials/${id}`);
         const json = await res.json();
-        if (!cancelled && json?.success && json.data) {
+        if (!cancelled && res.ok && json?.success && json.data && (!sectionId || json.data.section === sectionId)) {
           setFormData(mapToForm(json.data));
           setOriginalPrice(String(json.data.currentPrice ?? ''));
-          return;
-        }
+        } else if (!cancelled) { setMaterialError('تعذّر تحميل المادة أو أنها ليست في هذا القسم.'); }
       } catch {
-        /* تجاهل */
-      }
+        if (!cancelled) setMaterialError('تعذّر الاتصال لتحميل المادة.');
+      } finally { if (!cancelled) setMaterialLoading(false); }
     };
     loadMaterial();
     return () => {
       cancelled = true;
     };
-  }, [id, sectionId]);
+  }, [id, sectionId, materialAttempt]);
 
   /** محوّل موحّد للتحكم المركزي: قيمة → نفس سلوك handleChange (تحديث + مسح الخطأ). */
   const setField = (key: keyof FormData) => (value: string) => {
@@ -667,7 +670,7 @@ export default function RawMaterialForm({
     if (!sectionId && !formData.section) {
       newErrors.section = 'القسم مطلوب';
     }
-    if (formData.currentPrice && isNaN(parseFloat(formData.currentPrice))) {
+    if ((isEdit && !formData.currentPrice.trim()) || (formData.currentPrice && !/^\d{1,10}(?:\.\d{1,4})?$/.test(formData.currentPrice))) {
       newErrors.currentPrice = 'السعر غير صالح';
     }
 
@@ -711,13 +714,13 @@ export default function RawMaterialForm({
       inciName: formData.inciName || undefined,
       categoryId: formData.categoryId || undefined,
       supplierId: formData.supplierId || undefined,
-      unitId: formData.unitId || undefined,
+      unitId: isEdit ? undefined : formData.unitId || undefined,
       function: formData.functionAr ? { ar: formData.functionAr } : undefined,
       description: formData.descriptionAr ? { ar: formData.descriptionAr } : undefined,
       usages: formData.usagesAr ? { ar: formData.usagesAr } : undefined,
       currentPrice: formData.currentPrice || '0',
-      currentQuantity: formData.currentQuantity || '0',
-      warehouseId: formData.warehouseId || undefined,
+      currentQuantity: isEdit ? undefined : formData.currentQuantity || '0',
+      warehouseId: isEdit ? undefined : formData.warehouseId || undefined,
       minStock: formData.minStock || '0',
       storageConditions: formData.storageConditions || undefined,
       safetyInstructions: formData.safetyInstructions || undefined,
@@ -816,6 +819,9 @@ export default function RawMaterialForm({
     (n, t) => n + (t.required?.filter(Boolean).length ?? 0),
     0
   );
+
+  if (isEdit && materialLoading) return <p role="status">جاري تحميل المادة الخام…</p>;
+  if (isEdit && materialError) return <div role="alert"><p>{materialError}</p><Button type="button" onClick={() => setMaterialAttempt(n => n + 1)}>إعادة المحاولة</Button><ButtonLink href={`${base}/raw-materials`}>العودة للخامات</ButtonLink></div>;
 
   return (
     <div data-section="raw-materials" className="form-tinted" style={moduleCssVars('raw-materials')}>
@@ -1062,6 +1068,7 @@ return (
                                   popupClassName="tinted-popup"
                                   options={orderedUnits.map((u) => ({ value: u.id, label: `${unitNameOf(u)} (${u.symbol})` }))}
                                   value={formData.unitId}
+                                  disabled={isEdit}
                                   onChange={(v) => setFormData((prev) => ({ ...prev, unitId: v }))}
                                 />
                               </div>
@@ -1161,6 +1168,7 @@ return (
                               }))}
                               popupClassName="tinted-popup"
                               value={formData.unitId}
+                              disabled={isEdit}
                               onChange={(v) =>
                                 setFormData((prev) => ({
                                   ...prev,
@@ -1183,6 +1191,7 @@ return (
         >
           <MeasureField
                               value={formData.currentQuantity}
+                              readOnly={isEdit}
                               onChange={(v) => setFormData((prev) => ({ ...prev, currentQuantity: v }))}
                               badge="unit"
                               unitId={formData.unitId}
@@ -1192,12 +1201,14 @@ return (
                             />
         </Field>
 
+                {isEdit ? <p>تعديل الكمية أو وحدة المخزون أو المستودع غير متاح من هذا النموذج؛ استخدم حركات المخزون المناسبة.</p> : (
                 <WarehouseSelect
                   value={formData.warehouseId}
                   onChange={(v) => setFormData((prev) => ({ ...prev, warehouseId: v }))}
                   options={warehouseOptions}
                   hint="الرصيد الافتتاحي يُسجَّل في هذا المستودع، ويُقترح عند استلام المشتريات."
                 />
+                )}
 
                 <Field
           label={<>

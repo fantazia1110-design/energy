@@ -126,11 +126,12 @@ export interface BookItem { id: string; title: string; author: string; category:
 
 export interface SectionPageProps {
   section: { id: string; name: string; description: string; image: string; color: string; colorLight: string; icon: React.ReactNode; };
-  rawMaterials: { name: string; code?: string; scientificName?: string; stock: number; unit: string; min: number; status: string; price?: number }[];
-  formulas: { name: string; status: string; ingredients: number; category: string }[];
-  products: { name: string; price: number; stock: number; category: string }[];
-  suppliers: { name: string; material: string; phone: string }[];
-  recentProduction: { batch: string; product: string; qty: string; status: string; progress: number }[];
+  rawMaterials: { id?: string; name: string; code?: string; scientificName?: string; stock: number | null; unit: string; min: number | null; status: string; price?: number | null; reserved?: number | null; available?: number | null }[];
+  formulas: { id?: string; name: string; status: string; ingredients: number | null; category: string }[];
+  products: { id?: string; name: string; price: number | null; stock: number | null; category: string; isLow?: boolean | null; minStock?: number | null }[];
+  suppliers: { id?: string; name: string; material: string; phone: string; materialsCount?: number | null; balance?: number | null }[];
+  recentProduction: { id?: string; batch: string; product: string; qty: string | null; status: string; progress: number | null }[];
+  totals: { rawMaterials: number; formulas: number; products: number; suppliers: number; production: number };
   sales?: SaleItem[]; invoices?: InvoiceItem[]; customers?: CustomerItem[];
   debts?: DebtItem[]; expenses?: ExpenseItem[]; labExperiments?: LabItem[]; academyCourses?: AcademyCourse[]; books?: BookItem[];
   formulaEmojis?: Record<string, string>;

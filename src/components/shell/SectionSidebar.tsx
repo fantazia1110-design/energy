@@ -150,7 +150,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
               type="button"
               className={`nav-item nav-flat w-full dsr-chip ${pathname === '/' ? 'active' : ''} ssb-auto-3`}
               onClick={() => { setIsOpen(false); router.push('/'); }}
-              
+              {...navigationIntent('/')}
               title={collapsed ? 'الصفحة الرئيسية' : undefined}
              style={{ ['--ssb-dyn-4' as string]: collapsed ? 'center' : 'flex-start', ['--ssb-dyn-5' as string]: collapsed ? 'var(--rem-0-85)' : 'var(--rem-0-8) var(--rem-1)', ['--ssb-dyn-6' as string]: collapsed ? '0' : 'var(--rem-0-9)', ['--ssb-dyn-7' as string]: collapsed ? undefined : 'var(--rem-0-92)' }}>
               <span className={`nav-item-icon text-[color:var(--c-slate-600)] ssb-auto-4`}  style={{ ['--ssb-dyn-8' as string]: collapsed ? '0' : undefined }}><Home size={18} /></span>
@@ -163,7 +163,7 @@ export default function SectionSidebar({ sectionId }: { sectionId: SectionId }) 
               type="button"
               className={`nav-item nav-flat w-full dsr-chip ${isActive(section.basePath) ? 'active' : ''} ssb-auto-3`}
               onClick={() => { setIsOpen(false); router.push(section.basePath); }}
-              
+              {...navigationIntent(section.basePath)}
               title={collapsed ? `لوحة تحكم ${section.name}` : undefined}
              style={{ ['--ssb-dyn-4' as string]: collapsed ? 'center' : 'flex-start', ['--ssb-dyn-5' as string]: collapsed ? 'var(--rem-0-85)' : 'var(--rem-0-8) var(--rem-1)', ['--ssb-dyn-6' as string]: collapsed ? '0' : 'var(--rem-0-9)', ['--ssb-dyn-7' as string]: collapsed ? undefined : 'var(--rem-0-92)' }}>
               <span className={`nav-item-icon ssb-auto-5`}  style={{ ['--ssb-dyn-9' as string]: section.color, ['--ssb-dyn-8' as string]: collapsed ? '0' : undefined }}><LayoutDashboard size={18} /></span>

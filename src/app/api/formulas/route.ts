@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { formulas, categories, units } from '@/db/schema';
 import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
@@ -12,10 +16,14 @@ export const dynamic = 'force-dynamic';
 
 // الحصول على جميع التركيبات
 export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/formulas', readList, db);
+}
+
+async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   /* القراءة عامة زي باقي واجهات الأقسام (raw-materials/products/...) في نظام
      العمل بلا دخول. الجلسة اختيارية: لو موجودة نقيد النتائج على المؤسسة،
      ولو غائبة نعرض كل التركيبات النشطة. التعديلات لسه محمية أدناه. */
-  const session = await getSessionFromRequest(request.headers);
+  const session = identity ?? await getSessionFromRequest(request.headers);
   try {
     const searchParams = request.nextUrl.searchParams;
     const categoryId = searchParams.get('category');
@@ -30,21 +38,24 @@ export async function GET(request: NextRequest) {
       conditions.push(or(eq(formulas.organizationId, session.organizationId), isNull(formulas.organizationId))!);
     }
     if (section) conditions.push(eq(formulas.section, section));
-    if (categoryId) conditions.push(eq(formulas.categoryId, categoryId));
+    if (categoryId) {
+      conditions.push(eq(formulas.categoryId, categoryId));
+      if (identity) conditions.push(sql`exists (select 1 from ${categories} where ${categories.id} = ${formulas.categoryId} and (${categories.organizationId} = ${identity.organizationId} or ${categories.organizationId} is null))`);
+    }
     if (status) conditions.push(sql`${formulas.status}::text = ${status}`);
     const whereClause = and(...conditions);
 
-    const formulasList = await db.select({
+    const formulasList = await database.select({
       id: formulas.id,
       code: formulas.code,
       section: formulas.section,
       name: formulas.name,
-      categoryId: formulas.categoryId,
+      categoryId: identity ? categories.id : formulas.categoryId,
       description: formulas.description,
-      images: formulas.images,
+      images: identity ? sql<null>`null::jsonb` : formulas.images,
       emoji: formulas.emoji,
       baseBatchSize: formulas.baseBatchSize,
-      batchUnitId: formulas.batchUnitId,
+      batchUnitId: identity ? units.id : formulas.batchUnitId,
       targetPh: formulas.targetPh,
       status: formulas.status,
       currentVersion: formulas.currentVersion,
@@ -54,15 +65,15 @@ export async function GET(request: NextRequest) {
       unitSymbol: units.symbol,
     })
     .from(formulas)
-    .leftJoin(categories, eq(formulas.categoryId, categories.id))
-    .leftJoin(units, eq(formulas.batchUnitId, units.id))
+    .leftJoin(categories, identity ? and(eq(formulas.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(formulas.categoryId, categories.id))
+    .leftJoin(units, identity ? and(eq(formulas.batchUnitId, units.id), or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId))) : eq(formulas.batchUnitId, units.id))
     .where(whereClause)
     .orderBy(desc(formulas.createdAt))
     .limit(limit)
     .offset(offset);
 
     // حساب العدد الإجمالي بنفس شروط الفلترة
-    const countResult = await db.select({ count: sql<number>`count(*)` })
+    const countResult = await database.select({ count: sql<number>`count(*)` })
       .from(formulas)
       .where(whereClause);
 
@@ -89,11 +100,15 @@ export async function GET(request: NextRequest) {
 
 // إنشاء تركيبة جديدة — مع تحقق صارم من أن مجموع النسب 100%
 export async function POST(request: NextRequest) {
-  const session = await getSessionFromRequest(request.headers);
+  return isolatedTenantMutation(request, '/api/formulas', null, createOne, db);
+}
+
+async function createOne(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
+  const session = identity ?? await getSessionFromRequest(request.headers);
   if (!session) {
     return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 });
   }
-  if (!checkMutationOriginAndCsrf(request.headers, session)) {
+  if (!identity && (!('csrfToken' in session) || !checkMutationOriginAndCsrf(request.headers, session))) {
     return NextResponse.json({ success: false, error: 'CSRF أو مصدر غير موثوق' }, { status: 403 });
   }
   try {
@@ -114,9 +129,9 @@ export async function POST(request: NextRequest) {
       ingredients: body.ingredients || [],
     };
 
-    const result = await db.transaction(async (tx) => {
+    const result = await database.transaction(async (tx) => {
       const created = await createFormula(tx, input);
-      await recordAudit(tx, {
+      if (!identity) await recordAudit(tx, {
         userId: input.createdBy ?? null,
         organizationId: input.organizationId ?? null,
         action: 'create',

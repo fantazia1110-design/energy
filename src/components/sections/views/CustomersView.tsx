@@ -6,14 +6,9 @@ import { BlockRenderer } from '@/design/blocks';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
 import ListPageTemplate from '@/components/templates/ListPageTemplate';
-import NumberField from '@/design/primitives/field/NumberField';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
-import Modal from '@/design/primitives/overlay/Modal';
-import { Field as Field } from '@/design/primitives/field/Field';
-import FieldIcon from '@/design/primitives/field/FieldIcon';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { StatCard as StatCard } from '@/design/primitives/Card';
-import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
 import { t, getLocalizedName } from '@/lib/localization';
 import { formatCurrency, formatNumber, formatDigits } from '@/lib/utils';
 import { useSectionList } from '@/lib/use-section-list';
@@ -27,19 +22,14 @@ import {
   Edit,
   Eye,
   FileText,
-  Mail,
-  MapPin,
   Phone,
-  Save,
-  User,
   Users,
   Trash2,
-  X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Select from '@/design/primitives/field/Select';
-import { TextField, Checkbox, FileInput } from '@/design/primitives/Field';
+import { Checkbox } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { CurrencyBadge as CurrencyBadge } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
@@ -82,7 +72,7 @@ function mapApiCustomer(c: Record<string, unknown>): Customer {
 export default function CustomersView({ sectionId }: { sectionId?: SectionId }) {
   const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
-  const { data: fetchedCustomers, loading } = useSectionList<Record<string, unknown>>(
+  const { data: fetchedCustomers, loading, usingFallback, refresh } = useSectionList<Record<string, unknown>>(
     '/api/customers',
     sectionId
   );
@@ -93,12 +83,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     return fetchedCustomers.map(mapApiCustomer);
   }, [fetchedCustomers]);
 
-  const [addedCustomers, setAddedCustomers] = useState<Customer[]>([]);
-
-  const customers = useMemo<Customer[]>(
-    () => [...apiCustomers, ...addedCustomers],
-    [apiCustomers, addedCustomers]
-  );
+  const customers = apiCustomers;
 
   const [localDeletable, setLocalDeletable] = useState<Set<string> | null>(null);
 
@@ -108,21 +93,10 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
   );
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState('');
   const [debtFilter, setDebtFilter] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
   const [showFilters, setShowFilters] = useState(false);
   const [showStats, setShowStats] = useState(false);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [formData, setFormData] = useState({
-    nameAr: '',
-    phone: '',
-    email: '',
-    address: '',
-    creditLimit: '',
-    notes: '',
-  });
-
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteModal, setBulkDeleteModal] = useState(false);
@@ -132,8 +106,8 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
   /* ربط القائمة الجانبية: /customers?new=1 يفتح نافذة إضافة عميل مباشرة. */
   const params = useSearchParams();
   useEffect(() => {
-    if (params.get('new') === '1') queueMicrotask(() => setShowAddModal(true));
-  }, [params]);
+    if (params.get('new') === '1') router.replace(`${base}/customers/new`);
+  }, [params, router, base]);
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -175,56 +149,17 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
 
 
   // استيراد / تصدير العملاء (JSON)
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const handleExport = () => {
     downloadJson(filteredCustomers, 'customers.json');
-    toast.success('العملاء', `تم تصدير ${filteredCustomers.length} عميل إلى ملف JSON`);
+    toast.success('العملاء', `تم تصدير ${filteredCustomers.length} عميل من المعروض إلى ملف JSON`);
   };
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(String(reader.result));
-        const items: Partial<Customer>[] = Array.isArray(data) ? data : [data];
-        const existing = new Set(customers.map((c) => c.id));
-        const incoming: Customer[] = items
-          .filter((c) => c && c.name && !existing.has(String(c.id ?? '')))
-          .map((c, i) => ({
-            id: c.id ? String(c.id) : `imp-${Date.now()}-${i}`,
-            code: c.code || `CUS-IMP-${i + 1}`,
-            name: typeof c.name === 'object' && c.name ? c.name : { ar: String(c.name || 'عميل مستورد') },
-            phone: c.phone || '',
-            email: c.email || undefined,
-            address: c.address || undefined,
-            creditLimit: c.creditLimit || '0',
-            balance: c.balance || '0',
-            totalPurchases: c.totalPurchases || '0',
-            totalPayments: c.totalPayments || '0',
-            isActive: c.isActive ?? true,
-          }));
-        if (incoming.length === 0) {
-          toast.error('فشل الاستيراد', 'لا توجد عملاء جدد أو ملف غير صالح');
-          return;
-        }
-        setAddedCustomers((prev) => [...prev, ...incoming]);
-        toast.success('العملاء', `تم استيراد ${incoming.length} عميل بنجاح`);
-      } catch {
-        toast.error('فشل الاستيراد', 'تأكد أنه ملف JSON صالح');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
+  const unavailableImport = () => toast.warning('الاستيراد غير متاح', 'الاستيراد إلى قاعدة البيانات لم يُفعّل بعد؛ لم تُضف أي بيانات.');
 
   const totalCustomers = displayCustomers.length;
   const totalDebt = displayCustomers.reduce((sum, c) => sum + parseFloat(c.balance), 0);
   const totalPurchases = displayCustomers.reduce((sum, c) => sum + parseFloat(c.totalPurchases), 0);
 
   const filteredCustomers = displayCustomers.filter((customer) => {
-    if (activeFilter === 'active' && !customer.isActive) return false;
-    if (activeFilter === 'inactive' && customer.isActive) return false;
     const hasDebt = parseFloat(customer.balance) > 0;
     if (debtFilter === 'debt' && !hasDebt) return false;
     if (debtFilter === 'clean' && hasDebt) return false;
@@ -396,24 +331,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     (tableColumns as unknown[]).unshift(selectColumn);
   }
 
-  const handleAddCustomer = () => {
-    const newCustomer: Customer = {
-      id: `${Date.now()}`,
-      code: `CUS-${String(customers.length + 1).padStart(3, '0')}`,
-      name: { ar: formData.nameAr },
-      phone: formData.phone,
-      email: formData.email || undefined,
-      address: formData.address || undefined,
-      creditLimit: formData.creditLimit || '0',
-      balance: '0',
-      totalPurchases: '0',
-      totalPayments: '0',
-      isActive: true,
-    };
-    setAddedCustomers([...addedCustomers, newCustomer]);
-    setShowAddModal(false);
-    setFormData({ nameAr: '', phone: '', email: '', address: '', creditLimit: '', notes: '' });
-  };
+  if (!loading && usingFallback) return <div role="alert"><p>تعذّر تحميل العملاء. لم يتم استبدال البيانات بسجلات فارغة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
 
   // ألوان القسم - موحد مع نمط المواد الخام
   const sectionColor = CUS_COLORS.sky500;
@@ -423,7 +341,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     <div data-section="customers" style={moduleCssVars('customers')}>
       <ListPageTemplate
         title={t('customers.title')}
-        subtitle="إدارة بيانات العملاء والمديونيات"
+        subtitle="إدارة العملاء المعروضين؛ تعرض هذه القائمة حتى ١٠٠ عميل نشط. لعرض الصفحات استخدم تبويب العملاء في لوحة القسم."
         icon={Users}
         color={sectionColor}
         colorLight={sectionColorLight}
@@ -443,7 +361,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             indexBase={0}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
           />
         }
@@ -459,7 +377,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
             indexBase={0}
             onToggleSelection={() => { setSelectionMode(!selectionMode); setSelectedIds([]); }}
             onBulkDelete={() => setBulkDeleteModal(true)}
-            onImport={() => fileInputRef.current?.click()}
+            onImport={unavailableImport}
             onExport={handleExport}
           />
         }
@@ -480,18 +398,6 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         filtersCardClassName="card mb-6"
         filters={
           <FilterRow>
-            <Select
-              label="الحالة"
-              placeholder="الكل"
-              className="flex-1 min-w-[var(--p-px-160)]"
-              value={activeFilter}
-              onChange={(v) => setActiveFilter(v || '')}
-              options={[
-                { value: '', label: 'الكل' },
-                { value: 'active', label: 'نشط' },
-                { value: 'inactive', label: 'غير نشط' },
-              ]}
-            />
             <Select
               label="المديونية"
               placeholder="الكل"
@@ -523,7 +429,6 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
               bare
               className="cus-auto-6"
               onClick={() => {
-                setActiveFilter('');
                 setDebtFilter('');
                 setSortBy('name-asc');
               }}
@@ -533,7 +438,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
           </FilterRow>
         }
         primary={t('customers.add_new')}
-        primaryOnClick={() => setShowAddModal(true)}
+        primaryOnClick={() => router.push(`${base}/customers/new`)}
         cardClassName="card rm-table-card"
         columns={tableColumns}
         onRowClick={(item) => router.push(`${base}/customers/${item.id}`)}
@@ -543,94 +448,6 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         emptyMessage="لا يوجد عملاء"
         emptyIcon={<Users />}
       />
-      <FileInput
-        accept="application/json,.json"
-        inputRef={fileInputRef}
-        onChange={handleImport}
-      />
-
-      {/* مودال إضافة عميل */}
-      <Modal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        title={t('customers.add_new')}
-        subtitle="بيانات العميل الأساسية"
-        icon={Users}
-        size="lg"
-        className="form-tinted"
-        footer={
-          <>
-            <HeaderActionButton
-              label="حفظ"
-              icon={<Save size={20} />}
-              color={sectionColor}
-              colorLight={sectionColorLight}
-              index={0}
-              onClick={handleAddCustomer}
-            />
-            <HeaderActionButton
-              label="إلغاء"
-              icon={<X size={20} />}
-              color={CUS_COLORS.red600}
-              colorLight={CUS_COLORS.red100}
-              index={1}
-              onClick={() => setShowAddModal(false)}
-            />
-          </>
-        }
-      >
-        <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-          <Field label={<><FieldIcon><User size={15} /></FieldIcon>اسم العميل</>} required htmlFor="fld-customersview-1" className="col-span-2">
-            <TextField bare id="fld-customersview-1"
-              type="text"
-              placeholder="اسم العميل أو الشركة"
-              value={formData.nameAr}
-              onChange={(v) => setFormData({ ...formData, nameAr: v })}
-            />
-          </Field>
-          <Field label={<><FieldIcon><Phone size={15} /></FieldIcon>رقم الهاتف</>} required htmlFor="fld-customersview-2">
-            <TextField bare id="fld-customersview-2"
-              type="tel"
-              placeholder="01xxxxxxxxx"
-              value={formData.phone}
-              onChange={(v) => setFormData({ ...formData, phone: v })}
-            />
-          </Field>
-          <Field label={<><FieldIcon><Mail size={15} /></FieldIcon>البريد الإلكتروني</>} htmlFor="fld-customersview-3">
-            <TextField bare id="fld-customersview-3"
-              type="email"
-              placeholder="example@email.com"
-              value={formData.email}
-              onChange={(v) => setFormData({ ...formData, email: v })}
-            />
-          </Field>
-          <Field label={<><FieldIcon><MapPin size={15} /></FieldIcon>العنوان</>} htmlFor="fld-customersview-4" className="col-span-2">
-            <TextField bare id="fld-customersview-4"
-              type="text"
-              placeholder="المدينة - المنطقة"
-              value={formData.address}
-              onChange={(v) => setFormData({ ...formData, address: v })}
-            />
-          </Field>
-          <Field label={<><FieldIcon><CreditCard size={15} /></FieldIcon>الحد الائتماني</>} htmlFor="fld-customersview-5">
-            <NumberField
-              id="fld-customersview-5"
-              placeholder="0"
-              value={formData.creditLimit}
-              onChange={(v) => setFormData({ ...formData, creditLimit: v })}
-            />
-          </Field>
-          <Field label={<><FieldIcon><FileText size={15} /></FieldIcon>ملاحظات</>} htmlFor="fld-customersview-6">
-            <TextField bare id="fld-customersview-6"
-              type="text"
-              placeholder="ملاحظات إضافية"
-              value={formData.notes}
-              onChange={(v) => setFormData({ ...formData, notes: v })}
-            />
-          </Field>
-        </div>
-      </Modal>
-
       <DeleteConfirm
         isOpen={!!deleteTarget}
         title="حذف العميل"

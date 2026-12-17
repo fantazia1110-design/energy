@@ -1,16 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
+import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { units } from '@/db/schema';
-import { and, eq, sql, type SQL } from 'drizzle-orm';
+import { and, eq, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { orderUnitsBySettings } from '@/lib/unit-order';
 
 export const dynamic = 'force-dynamic';
 
 // GET /api/units
-export async function GET() {
+export async function GET(request: NextRequest) {
+  return isolatedTenantRead(request, '/api/units', (_req, database, identity) => readList(database, identity), db);
+}
+
+async function readList(database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
-    const rows = await db.select().from(units).orderBy(units.name);
+    const rows = await database.select().from(units)
+      .where(identity ? or(eq(units.organizationId, identity.organizationId), isNull(units.organizationId)) : undefined).orderBy(units.name);
     /* ترتيب العرض = ترتيب وحدات القياس الافتراضي في الإعدادات،
        وأي وحدات إضافية قديمة تفضل في الآخر بدل ما تختفي. */
     return NextResponse.json({ success: true, data: orderUnitsBySettings(rows) });

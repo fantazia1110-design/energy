@@ -12,6 +12,7 @@ import { verifySession, type SessionRecord } from '@/lib/session';
  */
 
 export const SESSION_COOKIE_NAME = 'bravo_session';
+const PREVIEW_SESSION_COOKIE_NAME = 'bravo_preview_session';
 
 export function parseCookies(cookieHeader: string | null): Record<string, string> {
   const out: Record<string, string> = {};
@@ -69,21 +70,44 @@ function isSecureByEnvDesign(): boolean {
   return process.env.ALLOW_SECURE_COOKIE === 'true';
 }
 
+// The Arena development preview is embedded cross-site. Scope this exception to
+// that explicit sandbox runtime and an allowed HTTPS origin; production and
+// ordinary local deployments keep their existing Strict cookie policy.
+function embeddedPreviewCookie(headers?: Headers): boolean {
+  if (process.env.BRAVO_PREVIEW_RUNTIME !== '1' || !process.env.E2B_SANDBOX || !headers) return false;
+  // The preview gateway may rewrite or omit X-Forwarded-Proto. The cookie is
+  // always Secure; HTTPS is guaranteed by the explicitly allowed origin below.
+  const origin = getOrigin(headers);
+  if (origin && getAllowedOrigins().includes(origin)) {
+    try {
+      const url = new URL(origin);
+      if (url.protocol === 'https:' && /^[a-z0-9-]+\.e2b\.app$/i.test(url.hostname) && !url.port) return true;
+    } catch { /* Fall through to the host check. */ }
+  }
+  const host = headers.get('host')?.toLowerCase();
+  if (!host || !/^[a-z0-9-]+\.e2b\.app$/.test(host)) return false;
+  return getAllowedOrigins().includes(`https://${host}`);
+}
+
 export function serializeSessionCookie(rawToken: string, headers?: Headers, maxAgeSeconds: number = 8 * 60 * 60): string {
-  const secure = headers ? isSecureRequest(headers) : isSecureByEnvDesign();
+  const embedded = embeddedPreviewCookie(headers);
+  const secure = embedded || (headers ? isSecureRequest(headers) : isSecureByEnvDesign());
   const parts = [
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
+    `${embedded ? PREVIEW_SESSION_COOKIE_NAME : SESSION_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
     'HttpOnly',
-    'SameSite=Strict',
+    embedded ? 'SameSite=None' : 'SameSite=Strict',
     'Path=/',
     `Max-Age=${Math.round(maxAgeSeconds)}`,
   ];
   if (secure) parts.push('Secure');
+  if (embedded) parts.push('Partitioned');
   return parts.join('; ');
 }
 
-export function serializeClearCookie(): string {
-  return `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`;
+export function serializeClearCookie(headers?: Headers): string {
+  return embeddedPreviewCookie(headers)
+    ? `${PREVIEW_SESSION_COOKIE_NAME}=; HttpOnly; SameSite=None; Secure; Partitioned; Path=/; Max-Age=0`
+    : `${SESSION_COOKIE_NAME}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`;
 }
 
 /**
@@ -103,9 +127,21 @@ export function sessionTokenFromHeaders(headers: Headers): string | null {
 }
 
 export async function getSessionFromRequest(headers: Headers): Promise<SessionRecord | null> {
-  const raw = sessionTokenFromHeaders(headers) ?? parseCookies(headers.get('cookie'))[SESSION_COOKIE_NAME];
-  if (!raw) return null;
-  return verifySession(raw);
+  const cookies = parseCookies(headers.get('cookie'));
+  // The embedded session has its own name so stale Strict cookies cannot win
+  // over a fresh partitioned session. Never accept it outside the sandbox.
+  const explicit = sessionTokenFromHeaders(headers);
+  if (explicit) return verifySession(explicit);
+  const preview = process.env.BRAVO_PREVIEW_RUNTIME === '1' && process.env.E2B_SANDBOX;
+  const candidates = preview
+    ? [cookies[PREVIEW_SESSION_COOKIE_NAME], cookies[SESSION_COOKIE_NAME]]
+    : [cookies[SESSION_COOKIE_NAME]];
+  for (const raw of new Set(candidates)) {
+    if (!raw) continue;
+    const session = await verifySession(raw);
+    if (session) return session;
+  }
+  return null;
 }
 
 export function checkLoginOrigin(headers: Headers): boolean {

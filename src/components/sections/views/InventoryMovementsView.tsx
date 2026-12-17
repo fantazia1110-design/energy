@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 
-import { ButtonLink } from '@/design/primitives/Button';
+import { Button, ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Boxes, Search, ArrowUpRight, ArrowDownRight, Scale } from 'lucide-react';
 import StandardTemplate from '@/components/templates/FormTemplates';
@@ -61,19 +61,22 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const [movements, setMovements] = useState<Movement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      setLoading(true);
+      setLoading(true); setError(false); setMovements([]);
       try {
-        const res = await fetch('/api/inventory/movements?limit=500', { cache: 'no-store' });
+        const res = await fetch(`/api/inventory/movements?limit=500${sectionId ? `&section=${sectionId}` : ''}`, { cache: 'no-store' });
         const json = await res.json();
-        if (!cancelled) setMovements(json?.success ? json.data || [] : []);
+        if (!res.ok || !json?.success || !Array.isArray(json.data)) throw new Error('unavailable');
+        if (!cancelled) setMovements(json.data);
       } catch {
-        if (!cancelled) setMovements([]);
+        if (!cancelled) setError(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -82,7 +85,7 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [sectionId, attempt]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -103,16 +106,15 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
     });
   }, [movements, search, filterType]);
 
-  const inboundTypes = ['purchase', 'manual_add', 'return'];
-  const inboundTotal = movements.filter((m) => inboundTypes.includes(m.movementType)).reduce((s, m) => s + (Number(m.quantity) || 0), 0);
-  const outboundTotal = movements.filter((m) => !inboundTypes.includes(m.movementType)).reduce((s, m) => s + (Number(m.quantity) || 0), 0);
+  if (loading) return <div role="status">جاري تحميل الحركات...</div>;
+  if (error) return <div role="alert"><p>تعذر تحميل حركات المخزون.</p><Button type="button" onClick={() => setAttempt(n => n + 1)}>إعادة المحاولة</Button></div>;
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>
       <StandardTemplate
         icon={<Boxes />}
         title="حركات المخزون"
-        subtitle="سجل كل الإضافات والخصومات على المنتجات والمواد الخام"
+        subtitle="آخر ٥٠٠ حركة كحد أقصى في هذا القسم؛ لا تمثل كامل السجل عند تجاوز الحد."
         actions={
           <>
             <div className="page-header-search">
@@ -137,13 +139,6 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
           </>
         }
       />
-
-      <StatRow>
-        <StatCard label="عدد الحركات" value={formatNumber(movements.length, 0)} icon={<Boxes size={20} />} index={0} />
-        <StatCard label="إجمالي الوارد" value={formatNumber(inboundTotal, 2)} icon={<ArrowUpRight size={20} />} index={1} />
-        <StatCard label="إجمالي الصادر" value={formatNumber(outboundTotal, 2)} icon={<ArrowDownRight size={20} />} index={2} />
-        <StatCard label="صافي التغير" value={formatNumber(inboundTotal - outboundTotal, 2)} icon={<Scale size={20} />} index={3} />
-      </StatRow>
 
       <CardShell className="card-body mb-4">
         <div className="flex items-center gap-3 flex-wrap">
