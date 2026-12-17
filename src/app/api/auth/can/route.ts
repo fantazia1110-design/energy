@@ -6,6 +6,7 @@ import { checkMutationOriginAndCsrf, getSessionFromRequest } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
 import { isKnownApiFamily, requirementFor } from '@/lib/permission-routes';
 import { isEnforcementOn } from '@/lib/security-settings';
+import { localClientMode } from '@/saas/local-client-policy.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   if (!(await isEnforcementOn())) return NextResponse.json({ allowed: true, enforced: false });
   const session = await getSessionFromRequest(request.headers);
   if (!session) return NextResponse.json({ allowed: false, status: 401, enforced: true });
-  if (process.env.BRAVO_SAAS_MODE === '1' && path.startsWith('/api/')) {
+  if ((localClientMode() || process.env.BRAVO_SAAS_MODE === '1') && path.startsWith('/api/')) {
     if (!isKnownApiFamily(path)) return NextResponse.json({ allowed: false, status: 403, enforced: true });
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) && !checkMutationOriginAndCsrf(request.headers, session)) {
       return NextResponse.json({ allowed: false, status: 403, enforced: true });
