@@ -26,7 +26,7 @@ export function prepareExpenseImport(data, section, categories, labels, createKe
     if (row.paymentMethod != null && typeof row.paymentMethod !== 'string') fail('طريقة الدفع غير صالحة');
     const raw = row.paymentMethod || '';
     const paymentMethod = !raw || raw === 'غير محدد' ? null : Object.hasOwn(labels, raw) ? raw : Object.keys(labels).find(key => labels[key] === raw);
-    if (paymentMethod === undefined) fail('طريقة الدفع غير معروفة');
+    if (!paymentMethod || paymentMethod === 'other') fail('اختر طريقة دفع محددة وليست غير محددة أو أخرى');
     const cat = categories.find(c => c.name === row.category || c.id === row.category);
     const category = cat?.name || (!row.category || row.category === 'غير مصنف' ? '' : row.category);
     return { section, category, amount: row.amount, expenseDate: row.date, description: row.description,

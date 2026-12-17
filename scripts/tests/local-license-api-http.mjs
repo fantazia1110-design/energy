@@ -43,6 +43,7 @@ const expenseDb=new pg.Pool({connectionString:url});
 try {
   for(const section of ['detergents','cosmetics','perfumes']) {
     const body={section,amount:42,description:'unchanged',paymentMethod:'cash',expenseDate:'2026-12-14T15:30'};
+    for (const paymentMethod of [null,'other']) { const invalid=await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{...body,paymentMethod}}); assert.equal(invalid.status,400,`${section} missing or ambiguous payment`); }
     assert.equal((await call('/api/expenses',{method:'POST',cookie,csrf,body})).status,400);
     const key=randomUUID();
     const pair=await Promise.all([call('/api/expenses',{method:'POST',cookie,csrf,key,body}),call('/api/expenses',{method:'POST',cookie,csrf,key,body})]);
@@ -55,6 +56,13 @@ try {
     const id=JSON.parse(created.body).data.id;
     const ledger=await expenseDb.query("SELECT total_debit,total_credit FROM journal_entries WHERE source_type='expense' AND source_id=$1",[id]);
     assert.equal(ledger.rowCount,1);assert.equal(ledger.rows[0].total_debit,'42.00');assert.equal(ledger.rows[0].total_credit,'42.00');
+    const cash=await expenseDb.query("SELECT a.system_key,l.credit FROM journal_lines l JOIN accounts a ON a.id=l.account_id JOIN journal_entries e ON e.id=l.entry_id WHERE e.source_type='expense' AND e.source_id=$1 AND l.credit > 0",[id]);assert.equal(cash.rowCount,1);assert.equal(cash.rows[0].system_key,'cash');assert.equal(cash.rows[0].credit,'42.00');
+    for(const [paymentMethod,account] of [['bank_transfer','bank'],['instapay','bank'],['vodafone_cash','wallet']]) {
+      const response=await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{...body,paymentMethod}});
+      assert.equal(response.status,200,`${section} ${paymentMethod}`);
+      const entry=await expenseDb.query("SELECT a.system_key,l.credit FROM journal_lines l JOIN accounts a ON a.id=l.account_id JOIN journal_entries e ON e.id=l.entry_id WHERE e.source_type='expense' AND e.source_id=$1 AND l.credit > 0",[JSON.parse(response.body).data.id]);
+      assert.equal(entry.rowCount,1);assert.equal(entry.rows[0].system_key,account);assert.equal(entry.rows[0].credit,'42.00');
+    }
     const before=await expenseDb.query('SELECT row_to_json(e) AS value FROM expenses e WHERE id=$1',[id]);
     for(const method of ['PUT','DELETE']) {
       const result=await call('/api/expenses/'+id,{method,cookie,csrf,body:method==='PUT'?{amount:90}:undefined});
@@ -69,9 +77,9 @@ try {
   assert.deepEqual(creations.map(r=>r.status),[200,200]);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE type='expense' AND section='cosmetics' AND name->>'ar'=$1",[category])).rows[0].n,1);
   const failedKey=randomUUID();
-  const invalidDate=await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{section:'perfumes',amount:11,expenseDate:'2026-02-30'}});
+  const invalidDate=await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{section:'perfumes',amount:11,expenseDate:'2026-02-30',paymentMethod:'cash'}});
   assert.equal(invalidDate.status,400);
-  const failed=await call('/api/expenses',{method:'POST',cookie,csrf,key:failedKey,body:{section:'perfumes',amount:11,category:'rollback-only-category',description:'bad\u0000data'}});
+  const failed=await call('/api/expenses',{method:'POST',cookie,csrf,key:failedKey,body:{section:'perfumes',amount:11,category:'rollback-only-category',description:'bad\u0000data',paymentMethod:'cash'}});
   assert.equal(failed.status,500);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE name->>'ar'='rollback-only-category'")).rows[0].n,0);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM idempotency_keys WHERE scope='local.expense.create' AND key=$1",[failedKey])).rows[0].n,0);

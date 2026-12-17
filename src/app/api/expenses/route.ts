@@ -111,6 +111,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
 
     const allowedPaymentMethods: readonly string[] = paymentMethodEnum.enumValues;
     const normalizedPaymentMethod = paymentMethod == null || paymentMethod === '' ? null : String(paymentMethod);
+    if (local && (!normalizedPaymentMethod || normalizedPaymentMethod === 'other')) return NextResponse.json({ success: false, error: 'اختر طريقة دفع محددة: نقدي أو تحويل بنكي أو محفظة أو إنستا باي' }, { status: 400 });
     if (normalizedPaymentMethod !== null && !allowedPaymentMethods.includes(normalizedPaymentMethod)) {
       return NextResponse.json(
         { success: false, error: 'طريقة الدفع غير صالحة' },
