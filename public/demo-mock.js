@@ -26,7 +26,7 @@ SEC.forEach(function(s){['خامات أساسية','عبوات','منتجات ن
 D.formulas=[];
 SEC.forEach(function(section){
   D.products.filter(function(p){return p.section===section}).forEach(function(p,i){
-    D.formulas.push({id:uid(),section:section,code:'DEMO-F-'+(i+1),name:{ar:'تركيبة تجريبية - '+p.name.ar},categoryName:p.categoryName,status:'draft',baseBatchSize:'100',unitSymbol:'kg',currentVersion:1,ingredientsCount:0,createdAt:iso(i),isActive:true});
+    D.formulas.push({section:section,code:'DEMO-F-'+(i+1),name:{ar:'تركيبة تجريبية - '+p.name.ar},categoryName:p.categoryName,status:'draft',baseBatchSize:'100',unitSymbol:'kg',currentVersion:1,ingredientsCount:0,createdAt:iso(i),isActive:true});
   });
 });
 [['EGP','جنيه مصري','ج.م',1],['USD','دولار أمريكي','$',50],['SAR','ريال سعودي','ر.س',13.3],['EUR','يورو','€',54]].forEach(function(c,i){D.currencies.push({id:uid(),code:c[0],name:c[1],symbol:c[2],rate:String(c[3]),isBase:i===0,isActive:true,sortOrder:i})});
@@ -93,7 +93,7 @@ if(D[res]&&parts.length<=2){
  if(m==='PUT'||m==='PATCH'){var b2={};try{b2=JSON.parse(o.body)}catch(e){}var ix=D[res].findIndex(function(r){return r.id===parts[1]});if(ix>-1)Object.assign(D[res][ix],b2);return Promise.resolve(J({success:true,data:D[res][ix]||b2}))}
  if(m==='DELETE'){D[res]=D[res].filter(function(r){return r.id!==parts[1]});return Promise.resolve(J({success:true}))}
 }
-if(path==='reports/summary')return Promise.resolve(J({success:true,data:{stats:{netSales:184500,totalSales:184500,totalCost:112300,grossProfit:72200,profitMargin:39.1,totalInvoices:42,totalCustomers:12,totalExpenses:9800,totalUnitsSold:1260},salesData:['يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map(function(mn,i){return {month:mn,sales:20000+i*6500,cost:12000+i*3800}}),topProducts:NAMES_P.slice(0,5).map(function(n,i){return {name:{ar:n},quantity:300-i*40,revenue:42000-i*6500}}),recentExpenses:D.expenses.slice(0,6).map(function(x){return {id:x.id,amount:x.amount,description:x.description,date:x.expenseDate}})}}));
+if(path==='reports/summary')return Promise.resolve(J({success:true,data:{stats:{netSales:184500,totalSales:184500,totalCost:112300,grossProfit:72200,profitMargin:39.1,totalInvoices:42,totalCustomers:12,totalExpenses:9800,totalUnitsSold:1260},salesData:['يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map(function(mn,i){return {month:mn,sales:20000+i*6500,cost:12000+i*3800}}),topProducts:(PN[url.searchParams.get('section')]||NAMES_P).slice(0,5).map(function(n,i){return {name:{ar:n},quantity:300-i*40,revenue:42000-i*6500}}),recentExpenses:D.expenses.slice(0,6).map(function(x){return {id:x.id,amount:x.amount,description:x.description,date:x.expenseDate}})}}));
 if(path.indexOf('pos/shifts')===0&&m==='GET')return Promise.resolve(J({success:true,data:{shift:null,stats:null,history:[]}}));
 if(path.indexOf('pos/system-customer')===0)return Promise.resolve(J({success:true,data:{id:'cash-1',code:'CASH',name:{ar:'عميل نقدي'},phone:null}}));
 if(path.indexOf('pos/held')===0&&m==='GET')return Promise.resolve(J({success:true,data:[]}));
