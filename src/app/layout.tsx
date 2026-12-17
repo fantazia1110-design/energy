@@ -121,7 +121,7 @@ export default function RootLayout({
       />
 
       <body className="antialiased">
-        {staticDemo && <div role="status" className="px-4 py-2 text-center font-bold">معاينة ثابتة ببيانات تجريبية فقط — لا يوجد حفظ على قاعدة بيانات، وإجراءات الكتابة معطلة.</div>}
+        {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-white px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

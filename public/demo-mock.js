@@ -60,6 +60,8 @@ window.fetch=function(i,o){var u=typeof i==='string'?i:(i&&i.url)||'';var p=u.re
 if(p.indexOf('/api/')>-1){var m=((o&&o.method)||(i&&i.method)||'GET').toUpperCase();var url=new URL(p,location.origin);var path=url.pathname.replace(/^.*\/api\//,'').replace(/\/$/,'');var parts=path.split('/');var res=parts[0];
 // Static preview is read-only: never claim that a write has been persisted.
 if(m!=='GET' && m!=='HEAD')return Promise.resolve(J({success:false,error:'المعاينة الثابتة للعرض فقط ولا تحفظ البيانات'},503));
+// Match the no-session preview: avoid showing a live notification control.
+if(path==='auth/session'||path==='notifications')return Promise.resolve(J({success:false,error:'لا توجد جلسة'},401));
 if(path==='auth/csrf')return Promise.resolve(J({success:true,data:{csrfToken:'demo-csrf-token'}}));
 if(path.indexOf('auth/can')===0)return Promise.resolve(J({allowed:true,status:200}));
 if(path.indexOf('auth/')===0)return Promise.resolve(J({user:{id:1,name:'معاينة',role:(function(){try{return new URLSearchParams(location.search).get('demoRole')||sessionStorage.getItem('bravo_demo_role')||'admin'}catch(e){return 'admin'}})()},authenticated:true,allowed:true}));
