@@ -36,6 +36,7 @@ import { useToast } from '@/design/primitives/feedback/Toast';
 import { useSectionList } from '@/lib/use-section-list';
 import { sectionHref } from '@/lib/section-api';
 import { getCsrfToken } from '@/lib/client-csrf';
+import { createExpenseImportBatch } from '@/lib/expense-import-batch.mjs';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
@@ -196,65 +197,62 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
     URL.revokeObjectURL(url);
     toast.success('المصروفات', `تم تصدير ${data.length} مصروف إلى ملف JSON`);
   };
+  const importBatch = useRef(createExpenseImportBatch<{ key: string; body: string }>());
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    if (file.size > 1_000_000) { toast.error('فشل الاستيراد', 'حجم الملف أكبر من المسموح'); return; }
     const reader = new FileReader();
+    reader.onerror = () => toast.error('فشل الاستيراد', 'تعذر قراءة الملف');
     reader.onload = async () => {
+      let started = false;
       try {
-        const data = JSON.parse(String(reader.result));
-        const items: Partial<Expense>[] = Array.isArray(data) ? data : [data];
-        const rows = items.filter((x) => x && x.description);
-        if (rows.length === 0) {
-          toast.error('فشل الاستيراد', 'لا توجد مصروفات صالحة أو ملف غير صالح');
-          return;
-        }
+        const source = String(reader.result);
+        const entries = importBatch.current.begin(source, sectionId || 'detergents', () => {
+          const data: unknown = JSON.parse(source);
+          const items: Partial<Expense>[] = Array.isArray(data) ? data : [data as Partial<Expense>];
+          if (items.length > 200) throw new Error('الحد الأقصى 200 مصروف في الملف');
+          if (items.some(x => !x || typeof x !== 'object' || !x.description)) throw new Error('الملف يحتوي مصروفًا بلا وصف');
+          return items.map(x => {
+            const cat = expenseCategories.find(c => c.name === x.category || c.id === x.category);
+            const rawPm = String(x.paymentMethod || '');
+            const pmEntry = Object.entries(paymentMethodLabels).find(([, label]) => label === rawPm);
+            const key = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `expense-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+            return { key, body: JSON.stringify({
+              section: sectionId || 'detergents', category: cat?.name || String(x.category || 'أخرى'),
+              amount: Number(x.amount) || 0, expenseDate: x.date || new Date().toISOString(),
+              description: String(x.description), referenceNumber: x.reference ? String(x.reference) : undefined,
+              paymentMethod: pmEntry?.[0] || (paymentMethodLabels[rawPm] ? rawPm : 'cash'),
+            }) };
+          });
+        });
+        started = true;
         const csrf = await getCsrfToken();
-        if (!csrf) { toast.error('فشل الاستيراد', 'تعذر التحقق من الجلسة'); return; }
-        const results = await Promise.all(rows.map(async (x) => {
-          const cat = expenseCategories.find((c) => c.name === x.category || c.id === x.category);
-          const rawPm = String(x.paymentMethod || '');
-          const pmEntry = Object.entries(paymentMethodLabels).find(([, label]) => label === rawPm);
-          const paymentMethod = pmEntry?.[0] || (paymentMethodLabels[rawPm] ? rawPm : 'cash');
+        if (!csrf) throw new Error('تعذر التحقق من الجلسة');
+        // Sequential requests avoid flooding the local server. Uncertain outcomes
+        // reuse the exact same keys and bodies when this file is retried.
+        const results = [];
+        for (const entry of entries) {
           try {
-            const res = await fetch('/api/expenses', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf, 'idempotency-key': typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `expense-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}` },
-              body: JSON.stringify({
-                section: sectionId || 'detergents',
-                category: cat?.name || String(x.category || 'أخرى'),
-                amount: Number(x.amount) || 0,
-                expenseDate: x.date || new Date().toISOString(),
-                description: String(x.description),
-                referenceNumber: x.reference ? String(x.reference) : undefined,
-                paymentMethod,
-              }),
-            });
-            const json = await res.json();
-            return { ok: !!json?.success, error: json?.error as string | undefined };
-          } catch {
-            return { ok: false, error: 'تعذر الاتصال بالخادم' };
-          }
-        }));
-        const importedCount = results.filter((r) => r.ok).length;
-        const failedCount = results.length - importedCount;
-        if (importedCount > 0) {
-          refresh();
+            const res = await fetch('/api/expenses', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf, 'idempotency-key': entry.key }, body: entry.body });
+            const json = await res.json() as { success?: boolean; duplicated?: boolean; error?: string };
+            results.push({ ok: res.ok && json.success === true, duplicated: json.duplicated === true, error: json.error });
+          } catch { results.push({ ok: false, duplicated: false, error: 'تعذر الاتصال بالخادم' }); }
         }
-        if (failedCount === 0) {
-          toast.success('تم الاستيراد', `تم استيراد ${importedCount} مصروف بنجاح`);
-        } else if (importedCount > 0) {
-          toast.warning('استيراد جزئي', `تم استيراد ${importedCount} وفشل ${failedCount} مصروف`);
-        } else {
-          const firstError = results.find((r) => !r.ok)?.error;
-          toast.error('فشل الاستيراد', firstError || 'تعذر استيراد المصروفات');
-        }
-      } catch {
-        toast.error('فشل الاستيراد', 'تأكد أنه ملف JSON صالح');
+        const failedCount = results.filter(r => !r.ok).length;
+        const created = results.filter(r => r.ok && !r.duplicated).length;
+        const repeated = results.filter(r => r.ok && r.duplicated).length;
+        importBatch.current.finish(failedCount === 0); started = false;
+        if (created > 0) refresh();
+        if (!failedCount) toast.success('تم الاستيراد', `أضيف ${created}، واستُعيدت نتيجة ${repeated} عملية سابقة.`);
+        else toast.warning('استيراد غير مكتمل', `أضيف ${created}، واستُعيد ${repeated}، وفشل ${failedCount}. أعد اختيار نفس الملف دون إغلاق الصفحة.`);
+      } catch (error) {
+        if (started) importBatch.current.finish(false);
+        toast.error('فشل الاستيراد', error instanceof SyntaxError ? 'تأكد أنه ملف JSON صالح' : error instanceof Error ? error.message : 'تعذر الاستيراد');
       }
     };
     reader.readAsText(file);
-    e.target.value = '';
   };
 
   const visibleExpenses = expenses.filter((e) => !deletedIds.has(e.id));

@@ -94,8 +94,9 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
 
     const local = localClientMode();
     const key = request.headers.get('idempotency-key');
-    if (local && !isValidKey(key)) return NextResponse.json({ success: false, error: 'مفتاح منع التكرار مطلوب' }, { status: 400 });
-    const requestHash = local ? createHash('sha256').update(JSON.stringify(body, (_k, value: unknown) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a],[b]) => a.localeCompare(b))) : value)).digest('hex') : '';
+    const keyed = local || (!identity && key !== null);
+    if (keyed && !isValidKey(key)) return NextResponse.json({ success: false, error: 'مفتاح منع التكرار مطلوب' }, { status: 400 });
+    const requestHash = keyed ? createHash('sha256').update(JSON.stringify(body, (_k, value: unknown) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a],[b]) => a.localeCompare(b))) : value)).digest('hex') : '';
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount) || numericAmount <= 0 || (local && (!/^\d{1,12}(?:\.\d{1,2})?$/.test(String(amount)) || numericAmount < 0.01))) {
       return NextResponse.json(
@@ -122,7 +123,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
 
     // Claim, category, expense and journal are committed or rolled back together.
     const result = await database.transaction(async (tx) => {
-      if (local && isValidKey(key)) {
+      if (keyed && isValidKey(key)) {
         const previous = await claim(tx, { scope: 'local.expense.create', key, requestHash });
         if (!previous.claimed) {
           if (previous.status !== 'done' || !previous.resultId) throw new ExpenseInputError('العملية قيد التنفيذ؛ حاول بنفس المفتاح');
@@ -209,7 +210,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
           { account: methodAccountKey(normalizedPaymentMethod), credit: numericAmount },
         ],
       });
-      if (local && isValidKey(key)) await complete(tx, { scope: 'local.expense.create', key, resultId: created.id });
+      if (keyed && isValidKey(key)) await complete(tx, { scope: 'local.expense.create', key, resultId: created.id });
       return { row: created, duplicated: false };
     });
 
