@@ -3,12 +3,9 @@
 import { CONTROL_EVENT, policyBool } from '@/design/system/control/policy';
 
 /**
- * BRAVO — «مزامنة الصور للعمل دون إنترنت» (`media.syncImagesOffline`).
- *
- * · يسجّل `public/sw.js` مرة واحدة لكل جلسة، ويبثّ له حالة المحرك.
- * · عند التفعيل: كل صورة تُعرض تُخزَّن على الجهاز، والصورة الظاهرة تُسخَّن مسبقًا.
- * · عند الإيقاف: الـService Worker يتوقف عن الاعتراض فورًا (بقية التطبيق لا يتأثر).
- * · أي فشل (متصفح قديم / سياق غير آمن) يُتجاهل بهدوء — لا يكسر البرنامج.
+ * Cache only the fixed public application icons via the service worker.
+ * Customer images, attachments and API responses are not cached for offline use.
+ * Old bravo-images-* caches remain untouched and require an operator-led review.
  */
 
 const IMAGE_MESSAGE = 'bravo-images-offline';
@@ -34,7 +31,7 @@ function pushConfig(): void {
   worker.postMessage({ type: IMAGE_MESSAGE, enabled: enabled() });
 }
 
-/** تسخين الصور الظاهرة حاليًا حتى تعمل بلا إنترنت في الزيارة القادمة. */
+/** العامل نفسه يقبل أيقونات البرنامج العامة فقط ويرفض أي مسار آخر. */
 function warmVisibleImages(): void {
   const worker = activeWorker();
   if (!worker || !enabled() || typeof document === 'undefined') return;

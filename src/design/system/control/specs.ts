@@ -53,7 +53,7 @@ export const ENGINES: EngineSpec[] = [
     id: 'media',
     labelAr: 'محرك الصور والوسائط',
     labelEn: 'Media Engine',
-    descriptionAr: 'حد الرفع، جودة الضغط، ومزامنة الصور للعمل دون إنترنت.',
+    descriptionAr: 'حد الرفع، جودة الضغط، وتخزين أيقونات البرنامج العامة فقط.',
     icon: 'Image',
     accent: 'engine-media',
   },
@@ -181,7 +181,7 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   /* ── 6) الصور والوسائط (3) ── */
   num('media', 'maxUploadMb', 'الحد الأقصى لحجم الصورة', 'Max upload size', 5, 1, 25, 'MB'),
   num('media', 'compressionQuality', 'جودة ضغط الصور', 'Compression quality', 82, 40, 100, '%'),
-  bool('media', 'syncImagesOffline', 'مزامنة الصور للعمل دون إنترنت', 'Sync images offline', true),
+  bool('media', 'syncImagesOffline', 'تخزين أيقونات البرنامج العامة فقط', 'Cache public app icons only', true),
 
   /* ── 7) اللغات والتوطين (3) ── */
   select('localization', 'language', 'اللغة واتجاه الصفحة', 'Language & direction', 'ar', [

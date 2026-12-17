@@ -20,6 +20,7 @@ const tests = [
   'local-license-test.mjs',
   'local-client-policy-test.mjs',
   'install-manifest-test.mjs',
+  'public-icon-cache-test.mjs',
   'central-migrations-test.mjs',
   'tenant-boundary-guard-test.mjs',
   'tenant-object-store-test.mjs',

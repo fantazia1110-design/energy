@@ -97,7 +97,7 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
   /* مزامنة الخادم: مصدر الحقيقة عند توفره، وإلا نكمل محليًا بهدوء. */
   useEffect(() => {
     initControlSync();
-    /* الصور بلا إنترنت (media.syncImagesOffline) — يقرأ الحالة من المحرك ويبثّها للـSW */
+    /* أيقونات البرنامج العامة فقط — يقرأ الحالة من المحرك ويبثّها للـSW */
     initOfflineImages();
     let cancelled = false;
     const id = window.setTimeout(() => {
