@@ -35,6 +35,7 @@ import { StatCard as StatCard } from '@/design/primitives/Card';
 import { useToast } from '@/design/primitives/feedback/Toast';
 import { useSectionList } from '@/lib/use-section-list';
 import { sectionHref } from '@/lib/section-api';
+import { getCsrfToken } from '@/lib/client-csrf';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
@@ -146,10 +147,12 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
     if (selectedIds.length === 0) return;
     const ids = [...selectedIds];
     setBulkDeleteModal(false);
+    const csrf = await getCsrfToken();
+    if (!csrf) { toast.error('فشل الحذف', 'تعذر التحقق من الجلسة'); return; }
     const results = await Promise.all(
       ids.map(async (id) => {
         try {
-          const res = await fetch(`/api/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          const res = await fetch(`/api/expenses/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'x-csrf-token': csrf } });
           const json = await res.json();
           return { ok: res.ok && !!json?.success, error: json?.error as string | undefined };
         } catch {
@@ -206,6 +209,8 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
           toast.error('فشل الاستيراد', 'لا توجد مصروفات صالحة أو ملف غير صالح');
           return;
         }
+        const csrf = await getCsrfToken();
+        if (!csrf) { toast.error('فشل الاستيراد', 'تعذر التحقق من الجلسة'); return; }
         const results = await Promise.all(rows.map(async (x) => {
           const cat = expenseCategories.find((c) => c.name === x.category || c.id === x.category);
           const rawPm = String(x.paymentMethod || '');
@@ -214,7 +219,7 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
           try {
             const res = await fetch('/api/expenses', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
               body: JSON.stringify({
                 section: sectionId || 'detergents',
                 category: cat?.name || String(x.category || 'أخرى'),

@@ -7,6 +7,13 @@ import { categories, expenses, paymentMethodEnum } from '@/db/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { journalEntries } from '@/db/schema';
 import { getExpenseAccountRef, methodAccountKey, postEntry, reverseEntryBySource } from '@/lib/accounting-service';
+import { localClientMode } from '@/saas/local-client-policy.mjs';
+
+// Existing reversal logic is not safe for repeated edits. Block it until a
+// transactional correction design and ledger reconciliation are verified.
+function unsafeExpenseMutationBlocked() {
+  return NextResponse.json({ success: false, error: 'تعديل وحذف المصروفات متوقفان مؤقتًا لحماية القيود المحاسبية' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +22,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (localClientMode()) return unsafeExpenseMutationBlocked();
   try {
     const { id } = await params;
     const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -102,6 +110,7 @@ async function readDetail(_request: NextRequest, { params }: { params: Promise<{
 
 // تعديل مصروف
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  if (localClientMode()) return unsafeExpenseMutationBlocked();
   try {
     const { id } = await params;
     if (!UUID.test(id)) return NextResponse.json({ success: false, error: 'معرّف المصروف غير صالح' }, { status: 400 });

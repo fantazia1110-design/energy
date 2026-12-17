@@ -33,6 +33,7 @@ import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { sectionHref } from '@/lib/section-api';
+import { getCsrfToken } from '@/lib/client-csrf';
 import { moduleCssVars, SECTION_IDS, SECTIONS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { EXF_COLORS } from '@/design/palette/screens/expenses';
@@ -158,9 +159,11 @@ export default function ExpenseForm({
     try {
       const notes = formData.notes.trim();
       const description = formData.description.trim();
+      const csrf = await getCsrfToken();
+      if (!csrf) { toast.error('فشل الحفظ', 'تعذر التحقق من الجلسة'); return; }
       const res = await fetch(expenseId ? `/api/expenses/${expenseId}` : '/api/expenses', {
         method: expenseId ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
         body: JSON.stringify({
           section: section || 'detergents',
           category: selectedCategoryName,

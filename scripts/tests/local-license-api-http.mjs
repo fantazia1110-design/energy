@@ -38,6 +38,24 @@ const renewal=issueForActivation(activation,{...terms,issuedAt:day(0),subscripti
 const race=await Promise.all([call(base+'/import',{method:'POST',cookie,csrf,body:renewal}),call(base+'/import',{method:'POST',cookie,csrf,body:renewal})]);assert.deepEqual(race.map(x=>x.status).sort(),[200,400]);
 status=await call(base,{cookie});assert.equal(status.status,200);assert.equal(JSON.parse(status.body).data.license.payload.licenseId,renewal.payload.licenseId);
 const pool=new pg.Pool({connectionString:url});try {const org=(await pool.query('SELECT organization_id FROM users WHERE email=$1',['admin@local-test.invalid'])).rows[0].organization_id;await pool.query('INSERT INTO users (organization_id,email,password_hash,name,role,permissions,is_active) VALUES($1,$2,$3,$4,$5,$6,true)',[org,'manager@local-test.invalid',await hashPassword('another-integration-test-password'),{ar:'Test manager'},'manager',JSON.stringify([])]);assert.equal((await pool.query('SELECT count(*)::int n FROM bravo_local_licenses')).rows[0].n,2)}finally{await pool.end()}
+// Known expense edit/delete accounting bug must never touch records in local mode.
+const expenseDb=new pg.Pool({connectionString:url});
+try {
+  for(const section of ['detergents','cosmetics','perfumes']) {
+    const created=await call('/api/expenses',{method:'POST',cookie,csrf,body:{section,amount:42,description:'unchanged',paymentMethod:'cash'}});
+    assert.equal(created.status,200,`${section} create expense`);
+    const id=JSON.parse(created.body).data.id;
+    const ledger=await expenseDb.query("SELECT total_debit,total_credit FROM journal_entries WHERE source_type='expense' AND source_id=$1",[id]);
+    assert.equal(ledger.rowCount,1);assert.equal(ledger.rows[0].total_debit,'42.00');assert.equal(ledger.rows[0].total_credit,'42.00');
+    const before=await expenseDb.query('SELECT row_to_json(e) AS value FROM expenses e WHERE id=$1',[id]);
+    for(const method of ['PUT','DELETE']) {
+      const result=await call('/api/expenses/'+id,{method,cookie,csrf,body:method==='PUT'?{amount:90}:undefined});
+      assert.equal(result.status,503,`${section} ${method}`);
+      assert.match(JSON.parse(result.body).error,/القيود المحاسبية/);
+    }
+    assert.deepEqual((await expenseDb.query('SELECT row_to_json(e) AS value FROM expenses e WHERE id=$1',[id])).rows,before.rows);
+  }
+} finally {await expenseDb.end()}
 const manager=await call('/api/auth/login',{method:'POST',body:{email:'manager@local-test.invalid',password:'another-integration-test-password'}});assert.equal(manager.status,200);const managerCookie=manager.headers['set-cookie'].map(x=>x.split(';')[0]).join('; ');assert.equal((await call(base,{cookie:managerCookie})).status,403);
 const check=new pg.Pool({connectionString:url});try { await check.query('UPDATE users SET is_active=false WHERE email=$1',['admin@local-test.invalid']); assert.equal((await call(base,{cookie})).status,401); for (const path of ['/api/notifications','/api/settings','/detergents','/cosmetics','/perfumes']) { const r=await call('/api/auth/can?path='+encodeURIComponent(path)+'&method=GET',{cookie}); assert.equal(JSON.parse(r.body).status,401, path); } } finally {await check.end()}
 console.log('Disposable HTTP: auth, admin-only, CSRF, body limits, key validation, tamper rejection and concurrent renewal passed');
