@@ -9,6 +9,11 @@ import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
 import { getExpenseAccountRef, methodAccountKey, postEntry } from '@/lib/accounting-service';
+import { localClientMode } from '@/saas/local-client-policy.mjs';
+import { claim, complete, isValidKey, IdempotencyConflictError } from '@/lib/idempotency';
+import { createHash } from 'node:crypto';
+
+class ExpenseInputError extends Error {}
 
 export const dynamic = 'force-dynamic';
 
@@ -87,8 +92,12 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
     const { category, categoryId, amount, expenseDate, description, referenceNumber, paymentMethod, attachments } = body;
     const section = parseSectionValue(body.section);
 
+    const local = localClientMode();
+    const key = request.headers.get('idempotency-key');
+    if (local && !isValidKey(key)) return NextResponse.json({ success: false, error: 'مفتاح منع التكرار مطلوب' }, { status: 400 });
+    const requestHash = local ? createHash('sha256').update(JSON.stringify(body, (_k, value: unknown) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a],[b]) => a.localeCompare(b))) : value)).digest('hex') : '';
     const numericAmount = Number(amount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || (local && (!/^\d{1,12}(?:\.\d{1,2})?$/.test(String(amount)) || numericAmount < 0.01))) {
       return NextResponse.json(
         { success: false, error: 'قيمة المصروف مطلوبة ويجب أن تكون أكبر من صفر' },
         { status: 400 }
@@ -111,57 +120,65 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       );
     }
 
-    // التصنيف في قاعدة البيانات uuid FK؛ الواجهة ترسل الاسم العربي.
-    // نحلّه إلى معرف حقيقي، وننشئ التصنيف أول مرة لو مش موجود (نفس نمط upsert في /api/categories).
-    let resolvedCategoryId: string | null = null;
-    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (identity && categoryId && (typeof categoryId !== 'string' || !uuidPattern.test(categoryId))) {
-      return NextResponse.json({ success: false, error: 'تصنيف المصروف غير صالح' }, { status: 400 });
-    }
-    if (typeof categoryId === 'string' && uuidPattern.test(categoryId)) {
-      if (identity) {
-        const [found] = await database.select({ id: categories.id }).from(categories)
-          .where(and(eq(categories.id, categoryId), eq(categories.type, 'expense'), eq(categories.isActive, true),
-            or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId)),
-            or(eq(categories.section, section), isNull(categories.section)))).for('share').limit(1);
-        if (!found) return NextResponse.json({ success: false, error: 'تصنيف المصروف غير موجود' }, { status: 400 });
-      }
-      resolvedCategoryId = categoryId;
-    } else {
-      const categoryName = String(category || '').trim();
-      if (categoryName) {
-        const [existing] = await database
-          .select({ id: categories.id })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.type, 'expense'),
-              identity ? and(eq(categories.isActive, true), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId)), or(eq(categories.section, section), isNull(categories.section))) : undefined,
-              eq(sql`lower(${categories.name}->>'ar')`, categoryName.toLowerCase())
-            )
-          )
-          .limit(1);
-        if (existing) {
-          resolvedCategoryId = existing.id;
-        } else {
-          const [created] = await database
-            .insert(categories)
-            .values({
-              ...(identity && { organizationId: identity.organizationId }),
-              id: uuidv4(),
-              name: { ar: categoryName },
-              type: 'expense',
-              section,
-              isActive: true,
-            })
-            .returning();
-          resolvedCategoryId = created.id;
+    // Claim, category, expense and journal are committed or rolled back together.
+    const result = await database.transaction(async (tx) => {
+      if (local && isValidKey(key)) {
+        const previous = await claim(tx, { scope: 'local.expense.create', key, requestHash });
+        if (!previous.claimed) {
+          if (previous.status !== 'done' || !previous.resultId) throw new ExpenseInputError('العملية قيد التنفيذ؛ حاول بنفس المفتاح');
+          const [existing] = await tx.select().from(expenses).where(eq(expenses.id, previous.resultId)).limit(1);
+          if (!existing) throw new Error('Previously recorded expense unavailable');
+          return { row: existing, duplicated: true };
         }
       }
-    }
+      let resolvedCategoryId: string | null = null;
+      const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if ((identity || local) && categoryId && (typeof categoryId !== 'string' || !uuidPattern.test(categoryId))) {
+        throw new ExpenseInputError('تصنيف المصروف غير صالح');
+      }
+      if (typeof categoryId === 'string' && uuidPattern.test(categoryId)) {
+        if (identity || local) {
+          const [found] = await tx.select({ id: categories.id }).from(categories)
+            .where(and(eq(categories.id, categoryId), eq(categories.type, 'expense'), eq(categories.isActive, true),
+              identity ? or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId)) : undefined,
+              or(eq(categories.section, section), isNull(categories.section)))).for('share').limit(1);
+          if (!found) throw new ExpenseInputError('تصنيف المصروف غير موجود');
+        }
+        resolvedCategoryId = categoryId;
+      } else {
+        const categoryName = String(category || '').trim();
+        if (categoryName) {
+          if (local) await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`expense-category:${section}:${categoryName.toLowerCase()}`}))`);
+          const [existing] = await tx
+            .select({ id: categories.id })
+            .from(categories)
+            .where(
+              and(
+                eq(categories.type, 'expense'),
+                identity ? and(eq(categories.isActive, true), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId)), or(eq(categories.section, section), isNull(categories.section))) : local ? and(eq(categories.isActive, true), or(eq(categories.section, section), isNull(categories.section))) : undefined,
+                eq(sql`lower(${categories.name}->>'ar')`, categoryName.toLowerCase())
+              )
+            )
+            .limit(1);
+          if (existing) {
+            resolvedCategoryId = existing.id;
+          } else {
+            const [created] = await tx
+              .insert(categories)
+              .values({
+                ...(identity && { organizationId: identity.organizationId }),
+                id: uuidv4(),
+                name: { ar: categoryName },
+                type: 'expense',
+                section,
+                isActive: true,
+              })
+              .returning();
+            resolvedCategoryId = created.id;
+          }
+        }
+      }
 
-    // المصروف + قيده في نفس المعاملة: إما الاتنين ينجحوا أو يفشلوا
-    const newExpense = await database.transaction(async (tx) => {
       const [created] = await tx
         .insert(expenses)
         .values({
@@ -192,15 +209,19 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
           { account: methodAccountKey(normalizedPaymentMethod), credit: numericAmount },
         ],
       });
-      return created;
+      if (local && isValidKey(key)) await complete(tx, { scope: 'local.expense.create', key, resultId: created.id });
+      return { row: created, duplicated: false };
     });
 
     return NextResponse.json({
       success: true,
-      data: newExpense,
+      duplicated: result.duplicated,
+      data: result.row,
       message: 'تم إضافة المصروف بنجاح',
     });
   } catch (error) {
+    if (error instanceof IdempotencyConflictError) return NextResponse.json({ success: false, error: 'مفتاح العملية مستخدم لبيانات مختلفة' }, { status: 409 });
+    if (error instanceof ExpenseInputError) return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     console.error('Error creating expense:', error);
     return NextResponse.json(
       { success: false, error: 'حدث خطأ أثناء إضافة المصروف' },

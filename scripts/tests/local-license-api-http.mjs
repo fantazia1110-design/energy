@@ -7,7 +7,7 @@ import { hashPassword } from '../../src/lib/password-core.mjs';
 import { issueForActivation } from '../../tools/owner/issue-for-request.mjs';
 const url=process.env.LOCAL_LICENSE_API_TEST_DATABASE_URL;
 if(process.env.ALLOW_LOCAL_LICENSE_API_TEST_WRITES!=='1'||!/^postgresql:\/\/user@127\.0\.0\.1:55449\/bravo_license_api_test(?:_[a-z0-9]+)?$/.test(url || ''))throw Error('Explicit disposable test database required');
-function call(path,{method='GET',body,cookie,csrf,origin='http://localhost:5117',contentType='application/json'}={}){return new Promise((resolve,reject)=>{const data=body===undefined?null:typeof body==='string'?body:JSON.stringify(body);const req=http.request({host:'127.0.0.1',port:5117,path,method,headers:{host:'localhost:5117',origin,...(cookie?{cookie}:{}),...(csrf?{'x-csrf-token':csrf}:{}),...(data!==null?{'content-type':contentType,'content-length':Buffer.byteLength(data)}:{})}},res=>{let text='';res.on('data',x=>text+=x);res.on('end',()=>resolve({status:res.statusCode,body:text,headers:res.headers}));});req.on('error',reject);if(data!==null)req.write(data);req.end()})}
+function call(path,{method='GET',body,cookie,csrf,origin='http://localhost:5117',contentType='application/json',key}={}){return new Promise((resolve,reject)=>{const data=body===undefined?null:typeof body==='string'?body:JSON.stringify(body);const req=http.request({host:'127.0.0.1',port:5117,path,method,headers:{host:'localhost:5117',origin,...(cookie?{cookie}:{}),...(csrf?{'x-csrf-token':csrf}:{}),...(key?{'idempotency-key':key}:{}),...(data!==null?{'content-type':contentType,'content-length':Buffer.byteLength(data)}:{})}},res=>{let text='';res.on('data',x=>text+=x);res.on('end',()=>resolve({status:res.statusCode,body:text,headers:res.headers}));});req.on('error',reject);if(data!==null)req.write(data);req.end()})}
 const base='/api/local-license';
 assert.equal((await call(base)).status,401);
 assert.equal((await call(base+'/request',{method:'POST'})).status,401);
@@ -42,7 +42,15 @@ const pool=new pg.Pool({connectionString:url});try {const org=(await pool.query(
 const expenseDb=new pg.Pool({connectionString:url});
 try {
   for(const section of ['detergents','cosmetics','perfumes']) {
-    const created=await call('/api/expenses',{method:'POST',cookie,csrf,body:{section,amount:42,description:'unchanged',paymentMethod:'cash'}});
+    const body={section,amount:42,description:'unchanged',paymentMethod:'cash'};
+    assert.equal((await call('/api/expenses',{method:'POST',cookie,csrf,body})).status,400);
+    const key=randomUUID();
+    const pair=await Promise.all([call('/api/expenses',{method:'POST',cookie,csrf,key,body}),call('/api/expenses',{method:'POST',cookie,csrf,key,body})]);
+    assert.deepEqual(pair.map(x=>x.status),[200,200]);
+    assert.equal(JSON.parse(pair[0].body).data.id,JSON.parse(pair[1].body).data.id);
+    assert.deepEqual(pair.map(x=>JSON.parse(x.body).duplicated).sort(),[false,true]);
+    assert.equal((await call('/api/expenses',{method:'POST',cookie,csrf,key,body:{...body,amount:43}})).status,409);
+    const created=pair[0];
     assert.equal(created.status,200,`${section} create expense`);
     const id=JSON.parse(created.body).data.id;
     const ledger=await expenseDb.query("SELECT total_debit,total_credit FROM journal_entries WHERE source_type='expense' AND source_id=$1",[id]);
@@ -55,7 +63,18 @@ try {
     }
     assert.deepEqual((await expenseDb.query('SELECT row_to_json(e) AS value FROM expenses e WHERE id=$1',[id])).rows,before.rows);
   }
+  // Two different logical operations using a new category in one section must not create two categories.
+  const category='local category concurrency';
+  const creations=await Promise.all([1,2].map(i=>call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{section:'cosmetics',amount:13,category,description:'category '+i,paymentMethod:'cash'}})));
+  assert.deepEqual(creations.map(r=>r.status),[200,200]);
+  assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE type='expense' AND section='cosmetics' AND name->>'ar'=$1",[category])).rows[0].n,1);
+  const failedKey=randomUUID();
+  const failed=await call('/api/expenses',{method:'POST',cookie,csrf,key:failedKey,body:{section:'perfumes',amount:11,category:'rollback-only-category',description:'bad date',expenseDate:'not-a-date'}});
+  assert.equal(failed.status,500);
+  assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE name->>'ar'='rollback-only-category'")).rows[0].n,0);
+  assert.equal((await expenseDb.query("SELECT count(*)::int n FROM idempotency_keys WHERE scope='local.expense.create' AND key=$1",[failedKey])).rows[0].n,0);
+  assert.equal((await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{section:'perfumes',amount:'0.001'}})).status,400);
 } finally {await expenseDb.end()}
 const manager=await call('/api/auth/login',{method:'POST',body:{email:'manager@local-test.invalid',password:'another-integration-test-password'}});assert.equal(manager.status,200);const managerCookie=manager.headers['set-cookie'].map(x=>x.split(';')[0]).join('; ');assert.equal((await call(base,{cookie:managerCookie})).status,403);
 const check=new pg.Pool({connectionString:url});try { await check.query('UPDATE users SET is_active=false WHERE email=$1',['admin@local-test.invalid']); assert.equal((await call(base,{cookie})).status,401); for (const path of ['/api/notifications','/api/settings','/detergents','/cosmetics','/perfumes']) { const r=await call('/api/auth/can?path='+encodeURIComponent(path)+'&method=GET',{cookie}); assert.equal(JSON.parse(r.body).status,401, path); } } finally {await check.end()}
-console.log('Disposable HTTP: auth, admin-only, CSRF, body limits, key validation, tamper rejection and concurrent renewal passed');
+console.log('Disposable HTTP: license, session guards, expense concurrency, category rollback and three sections passed');

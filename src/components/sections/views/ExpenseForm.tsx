@@ -34,6 +34,7 @@ import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { sectionHref } from '@/lib/section-api';
 import { getCsrfToken } from '@/lib/client-csrf';
+import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { moduleCssVars, SECTION_IDS, SECTIONS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { EXF_COLORS } from '@/design/palette/screens/expenses';
@@ -147,6 +148,8 @@ export default function ExpenseForm({
     return newErrors;
   };
 
+  const { getKey, resetKey } = useIdempotencyKey();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors = validateForm(formData);
@@ -163,7 +166,7 @@ export default function ExpenseForm({
       if (!csrf) { toast.error('فشل الحفظ', 'تعذر التحقق من الجلسة'); return; }
       const res = await fetch(expenseId ? `/api/expenses/${expenseId}` : '/api/expenses', {
         method: expenseId ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf, 'idempotency-key': getKey() },
         body: JSON.stringify({
           section: section || 'detergents',
           category: selectedCategoryName,
@@ -177,6 +180,7 @@ export default function ExpenseForm({
       });
       const json = await res.json();
       if (json?.success) {
+        resetKey();
         toast.success('تم بنجاح', json.message || 'تم إضافة المصروف بنجاح');
         if (onSuccess) {
           onSuccess();

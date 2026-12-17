@@ -219,7 +219,7 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
           try {
             const res = await fetch('/api/expenses', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
+              headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf, 'idempotency-key': typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `expense-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}` },
               body: JSON.stringify({
                 section: sectionId || 'detergents',
                 category: cat?.name || String(x.category || 'أخرى'),
