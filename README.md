@@ -52,6 +52,8 @@
   - خادم PostgreSQL خارجي عبر `DATABASE_URL`.
 - نظام Windows مطلوب فقط لبناء نسخة سطح المكتب.
 
+للتشغيل المحلي بدون رسوم استضافة، راجع [دليل التشغيل المحلي](docs/architecture/LOCAL-FREE-SETUP-AR.md).
+
 ## التشغيل السريع
 
 ```bash

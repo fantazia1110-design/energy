@@ -126,7 +126,10 @@
     "backup:seal": "node scripts/backup-seal.mjs",
     "test:saas:offline": "node scripts/tests/saas-offline-suite.mjs",
     "tenant:audit-data": "node scripts/audit-tenant-data.mjs",
-    "seed:realistic-demo": "node scripts/seed-realistic-demo.mjs"
+    "seed:realistic-demo": "node scripts/seed-realistic-demo.mjs",
+    "local:init": "node scripts/local-init.mjs",
+    "local:start": "next dev --webpack --hostname 127.0.0.1",
+    "test:local-init": "node scripts/tests/local-init-test.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
