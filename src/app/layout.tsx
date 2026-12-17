@@ -96,7 +96,11 @@ export default function RootLayout({
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
-      {staticDemo && <head><script src={`${basePath}/demo-mock.js`} /></head>}
+      {staticDemo && <head>
+        {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
+        <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>
+        <script src={`${basePath}/demo-mock.js`} />
+      </head>}
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
           بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
 
