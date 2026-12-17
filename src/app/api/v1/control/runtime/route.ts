@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * · `apiRateLimitPerMin` → محدِّد معدل الطلبات في `src/proxy.ts`.
  * · `autoBackupFrequency` + `encryptBackupsAes256` → `scripts/backup-watch.mjs`
  *   و`scripts/backup-core.mjs` (عبر `scripts/control-policy.mjs`).
- * · `syncImagesOffline` → يُبَثّ للـService Worker من `src/lib/offline-images.ts`.
+ * · `syncImagesOffline` → خيار تاريخي يخص أيقونات البرنامج العامة فقط، لا صور العملاء.
  *
  * القراءة من `settings['ui.policy']` وأي فشل ⇒ القيم الافتراضية المطابقة للمواصفة.
  */
