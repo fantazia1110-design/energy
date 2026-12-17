@@ -33,6 +33,7 @@ export async function requireUserPermission(
   }
   const [row] = await db
     .select({
+      isActive: users.isActive,
       role: users.role,
       roleKey: users.roleKey,
       permissions: users.permissions,
@@ -40,7 +41,7 @@ export async function requireUserPermission(
     })
     .from(users)
     .where(eq(users.id, session.userId));
-  if (!row || !row.organizationId) {
+  if (!row || !row.isActive || !row.organizationId) {
     return { ok: false, response: NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 }) };
   }
   /* دور مُنشأ من جدول roles (users.role_key) ⇒ صلاحياته تُضاف لصلاحيات المستخدم */

@@ -36,6 +36,7 @@ import { CardShell, StatCard } from '@/design/primitives/Card';
 import StatRow from '@/design/primitives/StatRow';
 
 import SettingsCardHead from './SettingsCardHead';
+import LocalLicenseCard from './LocalLicenseCard';
 import PageHeader from '@/components/shell/PageHeader';
 interface SettingsSection {
   id: string;
@@ -444,6 +445,8 @@ export default function SettingsView() {
   // تهيئة آمنة للسيرفر: نبدأ بالقيمة الافتراضية دائمًا (منع Hydration mismatch)،
   // ثم نقرأ الاستعلام/الجلسة بعد التحميل في useEffect.
   const [activeSection, setActiveSection] = useState('organization');
+  const [localLicenseAvailable, setLocalLicenseAvailable] = useState(false);
+  useEffect(() => { let alive = true; void fetch('/api/local-license', { cache: 'no-store' }).then(r => { if (alive && r.ok) setLocalLicenseAvailable(true); }).catch(() => {}); return () => { alive = false; }; }, []);
   useEffect(() => {
     const fromQuery = new URLSearchParams(window.location.search).get('section');
     let target: string | null = null;
@@ -641,7 +644,7 @@ export default function SettingsView() {
               wrap
               ariaLabel="أقسام الإعدادات"
               active={activeSection}
-              tabs={settingsSections.map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
+              tabs={[...settingsSections, ...(localLicenseAvailable ? [{ id: 'local-license', title: 'ترخيص الشركة', description: '', icon: <Shield size={24} /> }] : [])].map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
               onChange={(id) => setActiveSection(id as typeof activeSection)}
             />
           </div>
@@ -754,6 +757,8 @@ export default function SettingsView() {
             </CardShell>
           )}
 
+          {activeSection === 'local-license' && localLicenseAvailable && <LocalLicenseCard />}
+
           {activeSection === 'categories' && <CategoriesManagerView />}
 
           {activeSection === 'accounting-mode' && <AccountingModeSection />}
@@ -831,7 +836,7 @@ export default function SettingsView() {
 
           {activeSection === 'audit' && <AuditLogsView />}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications', 'local-license'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />

@@ -1,4 +1,4 @@
-// Server-side primitives only; no route, authorization or license enforcement is wired here.
+// Server-side primitives; callers must enforce authorization and license policy.
 import { randomUUID } from 'node:crypto';
 import { activationRequest } from './request.mjs';
 import { verifyLicense } from './verify.mjs';
@@ -25,6 +25,13 @@ export async function ensureLocalInstallation(pool) {
     if (row.rowCount !== 1) throw new Error('Local installation identity unavailable');
     return activationRequest(row.rows[0].installation_id);
   });
+}
+
+// Read without creating an installation or changing stored state.
+export async function readLocalInstallation(pool) {
+  const result = await pool.query('SELECT installation_id FROM public.bravo_local_installation WHERE singleton=true');
+  if (!result.rowCount) return null;
+  return activationRequest(result.rows[0].installation_id);
 }
 
 // Caller must authenticate/authorize import and supply trusted public keys and server UTC date.

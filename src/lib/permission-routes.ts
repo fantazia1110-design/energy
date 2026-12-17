@@ -31,6 +31,7 @@ const SEGMENT_MODULE: Record<string, PermissionModule> = {
   settings: 'settings',
   backups: 'settings',
   'audit-logs': 'settings',
+  'local-license': 'settings',
   categories: 'settings',
   currencies: 'settings',
   units: 'settings',
