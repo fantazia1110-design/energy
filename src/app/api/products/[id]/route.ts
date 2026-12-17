@@ -114,7 +114,7 @@ async function updateOne(
     const body = await request.json();
     // Stock changes require a dedicated inventory flow, not direct field edits.
     if (hasDirectRawStockUpdate(body)) {
-      return NextResponse.json({ success: false, error: 'تعديل المخزون أو المستودع مباشرة غير متاح؛ استخدم حركة مخزون مناسبة' }, { status: 409 });
+      return NextResponse.json({ success: false, error: 'تعديل المخزون أو المستودع أو وحدة التخزين مباشرة غير متاح؛ استخدم إجراءً مخصصًا' }, { status: 409 });
     }
 
     const [existing] = await database
