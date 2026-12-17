@@ -26,10 +26,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ allowed: false, status: 403, enforced: true });
     }
   }
-  const need = requirementFor(path, method);
-  if (!need) return NextResponse.json({ allowed: true, enforced: true });
+  // Authentication-only routes still require a currently active account.
   const [row] = await db.select({ role: users.role, permissions: users.permissions, isActive: users.isActive }).from(users).where(eq(users.id, session.userId));
   if (!row || !row.isActive) return NextResponse.json({ allowed: false, status: 401, enforced: true });
+  const need = requirementFor(path, method);
+  if (!need) return NextResponse.json({ allowed: true, enforced: true });
   const ok = need.anyOf.some((p) => hasPermission(row.role, row.permissions, p));
   return NextResponse.json({ allowed: ok, status: ok ? 200 : 403, enforced: true });
 }
