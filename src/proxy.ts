@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { DEFAULT_POLICY_VALUES } from '@/design/system/control/runtime-defaults';
 import { localClientMode, localClientConflict, localClientBlockedPath } from '@/saas/local-client-policy.mjs';
+import { previewAutoLoginAllowed } from '@/saas/preview-autologin.mjs';
 
 const SECTION_PREFIXES = ['/detergents', '/cosmetics', '/perfumes'];
 
@@ -223,6 +224,19 @@ async function checkPermission(request: NextRequest): Promise<NextResponse | nul
   }
 }
 
+// Only for an explicitly opted-in disposable sandbox. The shared session grants
+// admin access to everyone who can open this preview, never to production data.
+function withPreviewSession(response: NextResponse, request: NextRequest): NextResponse {
+  if (previewAutoLoginAllowed() && request.method === 'GET' && !request.nextUrl.pathname.startsWith('/api/') &&
+      (request.headers.get('accept') || '').includes('text/html')) {
+    response.cookies.set('bravo_preview_session', process.env.BRAVO_PREVIEW_SESSION_TOKEN!, {
+      httpOnly: true, secure: true, sameSite: 'none', partitioned: true, path: '/', maxAge: 28800,
+    });
+    response.headers.set('Cache-Control', 'private, no-store');
+  }
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (localClientMode()) {
@@ -235,7 +249,7 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     url.search = '';
-    return NextResponse.redirect(url);
+    return withPreviewSession(NextResponse.redirect(url), request);
   }
 
   // In isolated-routing development mode only explicitly migrated, self-authorizing
@@ -282,19 +296,19 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  if (!pathname || pathname === '/') return NextResponse.next();
+  if (!pathname || pathname === '/') return withPreviewSession(NextResponse.next(), request);
   if (pathname === '/api' || pathname.startsWith('/api/')) return NextResponse.next();
   if (pathname.startsWith('/_next/') || pathname.startsWith('/icons/') || pathname.startsWith('/fonts/')) return NextResponse.next();
   if (SECTION_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
-    return NextResponse.next();
+    return withPreviewSession(NextResponse.next(), request);
   }
 
   const firstSegment = pathname.split('/').filter(Boolean)[0] ?? '';
-  if (!SECTION_SCOPED_SEGMENTS.has(firstSegment)) return NextResponse.next();
+  if (!SECTION_SCOPED_SEGMENTS.has(firstSegment)) return withPreviewSession(NextResponse.next(), request);
 
   const url = request.nextUrl.clone();
   url.pathname = `/detergents${pathname}`;
-  return NextResponse.redirect(url);
+  return withPreviewSession(NextResponse.redirect(url), request);
 }
 
 export const config = {

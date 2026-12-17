@@ -22,6 +22,7 @@ const tests = [
   'local-license-test.mjs',
   'local-license-api-unit-test.mjs',
   'local-client-policy-test.mjs',
+  'preview-autologin-test.mjs',
   'install-manifest-test.mjs',
   'public-icon-cache-test.mjs',
   'central-migrations-test.mjs',
