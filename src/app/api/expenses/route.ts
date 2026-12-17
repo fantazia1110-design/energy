@@ -12,6 +12,7 @@ import { getExpenseAccountRef, methodAccountKey, postEntry } from '@/lib/account
 import { localClientMode } from '@/saas/local-client-policy.mjs';
 import { claim, complete, isValidKey, IdempotencyConflictError } from '@/lib/idempotency';
 import { createHash } from 'node:crypto';
+import { validExpenseAmount, validExpenseDate } from '@/lib/expense-import-validate.mjs';
 
 class ExpenseInputError extends Error {}
 
@@ -98,12 +99,15 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
     if (keyed && !isValidKey(key)) return NextResponse.json({ success: false, error: 'مفتاح منع التكرار مطلوب' }, { status: 400 });
     const requestHash = keyed ? createHash('sha256').update(JSON.stringify(body, (_k, value: unknown) => value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a],[b]) => a.localeCompare(b))) : value)).digest('hex') : '';
     const numericAmount = Number(amount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || (local && (!/^\d{1,12}(?:\.\d{1,2})?$/.test(String(amount)) || numericAmount < 0.01))) {
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || (local && !validExpenseAmount(amount))) {
       return NextResponse.json(
         { success: false, error: 'قيمة المصروف مطلوبة ويجب أن تكون أكبر من صفر' },
         { status: 400 }
       );
     }
+
+    if (local && expenseDate != null && expenseDate !== '' && !validExpenseDate(expenseDate)) return NextResponse.json({ success: false, error: 'تاريخ المصروف غير صالح' }, { status: 400 });
+    if (local && referenceNumber != null && (typeof referenceNumber !== 'string' || referenceNumber.length > 100)) return NextResponse.json({ success: false, error: 'المرجع غير صالح' }, { status: 400 });
 
     const allowedPaymentMethods: readonly string[] = paymentMethodEnum.enumValues;
     const normalizedPaymentMethod = paymentMethod == null || paymentMethod === '' ? null : String(paymentMethod);
@@ -223,7 +227,8 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
   } catch (error) {
     if (error instanceof IdempotencyConflictError) return NextResponse.json({ success: false, error: 'مفتاح العملية مستخدم لبيانات مختلفة' }, { status: 409 });
     if (error instanceof ExpenseInputError) return NextResponse.json({ success: false, error: error.message }, { status: 400 });
-    console.error('Error creating expense:', error);
+    // Database errors can contain entire SQL parameters, including private descriptions.
+    console.error('Error creating expense');
     return NextResponse.json(
       { success: false, error: 'حدث خطأ أثناء إضافة المصروف' },
       { status: 500 }

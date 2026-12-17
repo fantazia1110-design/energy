@@ -42,7 +42,7 @@ const pool=new pg.Pool({connectionString:url});try {const org=(await pool.query(
 const expenseDb=new pg.Pool({connectionString:url});
 try {
   for(const section of ['detergents','cosmetics','perfumes']) {
-    const body={section,amount:42,description:'unchanged',paymentMethod:'cash'};
+    const body={section,amount:42,description:'unchanged',paymentMethod:'cash',expenseDate:'2026-12-14T15:30'};
     assert.equal((await call('/api/expenses',{method:'POST',cookie,csrf,body})).status,400);
     const key=randomUUID();
     const pair=await Promise.all([call('/api/expenses',{method:'POST',cookie,csrf,key,body}),call('/api/expenses',{method:'POST',cookie,csrf,key,body})]);
@@ -69,7 +69,9 @@ try {
   assert.deepEqual(creations.map(r=>r.status),[200,200]);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE type='expense' AND section='cosmetics' AND name->>'ar'=$1",[category])).rows[0].n,1);
   const failedKey=randomUUID();
-  const failed=await call('/api/expenses',{method:'POST',cookie,csrf,key:failedKey,body:{section:'perfumes',amount:11,category:'rollback-only-category',description:'bad date',expenseDate:'not-a-date'}});
+  const invalidDate=await call('/api/expenses',{method:'POST',cookie,csrf,key:randomUUID(),body:{section:'perfumes',amount:11,expenseDate:'2026-02-30'}});
+  assert.equal(invalidDate.status,400);
+  const failed=await call('/api/expenses',{method:'POST',cookie,csrf,key:failedKey,body:{section:'perfumes',amount:11,category:'rollback-only-category',description:'bad\u0000data'}});
   assert.equal(failed.status,500);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM categories WHERE name->>'ar'='rollback-only-category'")).rows[0].n,0);
   assert.equal((await expenseDb.query("SELECT count(*)::int n FROM idempotency_keys WHERE scope='local.expense.create' AND key=$1",[failedKey])).rows[0].n,0);

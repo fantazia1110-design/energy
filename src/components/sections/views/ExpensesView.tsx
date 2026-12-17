@@ -37,6 +37,7 @@ import { useSectionList } from '@/lib/use-section-list';
 import { sectionHref } from '@/lib/section-api';
 import { getCsrfToken } from '@/lib/client-csrf';
 import { createExpenseImportBatch } from '@/lib/expense-import-batch.mjs';
+import { prepareExpenseImport } from '@/lib/expense-import-validate.mjs';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import Stable from '@/design/primitives/StableSpan';
@@ -210,22 +211,8 @@ export default function ExpensesView({ sectionId }: { sectionId?: SectionId }) {
       try {
         const source = String(reader.result);
         const entries = importBatch.current.begin(source, sectionId || 'detergents', () => {
-          const data: unknown = JSON.parse(source);
-          const items: Partial<Expense>[] = Array.isArray(data) ? data : [data as Partial<Expense>];
-          if (items.length > 200) throw new Error('الحد الأقصى 200 مصروف في الملف');
-          if (items.some(x => !x || typeof x !== 'object' || !x.description)) throw new Error('الملف يحتوي مصروفًا بلا وصف');
-          return items.map(x => {
-            const cat = expenseCategories.find(c => c.name === x.category || c.id === x.category);
-            const rawPm = String(x.paymentMethod || '');
-            const pmEntry = Object.entries(paymentMethodLabels).find(([, label]) => label === rawPm);
-            const key = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `expense-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
-            return { key, body: JSON.stringify({
-              section: sectionId || 'detergents', category: cat?.name || String(x.category || 'أخرى'),
-              amount: Number(x.amount) || 0, expenseDate: x.date || new Date().toISOString(),
-              description: String(x.description), referenceNumber: x.reference ? String(x.reference) : undefined,
-              paymentMethod: pmEntry?.[0] || (paymentMethodLabels[rawPm] ? rawPm : 'cash'),
-            }) };
-          });
+          return prepareExpenseImport(JSON.parse(source) as unknown, sectionId || 'detergents', expenseCategories, paymentMethodLabels,
+            () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `expense-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
         });
         started = true;
         const csrf = await getCsrfToken();
