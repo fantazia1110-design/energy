@@ -1,9 +1,9 @@
 {
-  "routes": 294,
-  "routeHash": "4b0c8da99d22",
+  "routes": 300,
+  "routeHash": "e122c515f5fb",
   "counts": {
-    "rawControls": 87,
-    "inlineStyles": 416,
+    "rawControls": 80,
+    "inlineStyles": 409,
     "hexLiterals": 14,
     "importantDeclarations": 47
   }

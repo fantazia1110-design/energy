@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-07T02:23:16.104Z",
+  "generatedAt": "2026-12-19T13:50:50.749Z",
   "totals": {
-    "radius-percent": 3,
-    "radius-px": 11,
-    "font-literal": 54,
-    "safe-area": 0,
-    "color-white": 7,
-    "color-transparent": 98,
-    "shadow-literal": 2,
-    "color-literal": 43,
+    "radius-percent": 10,
+    "radius-px": 123,
+    "font-literal": 135,
+    "safe-area": 4,
+    "color-white": 19,
+    "color-transparent": 265,
+    "shadow-literal": 0,
+    "color-literal": 0,
     "tsx-inline-style": 0
   },
   "counts": {
@@ -22,17 +22,127 @@
     },
     "src/design/styles/11-final-unification.css": {
       "radius-px": 4,
-      "font-literal": 12,
+      "font-literal": 11,
       "color-transparent": 5
+    },
+    "src/design/styles/12-phone.css": {
+      "radius-px": 1,
+      "safe-area": 2,
+      "color-transparent": 1
     },
     "src/design/styles/13-control-system.css": {
       "radius-percent": 2,
       "radius-px": 6,
-      "font-literal": 41,
-      "color-white": 7,
-      "color-transparent": 91,
-      "shadow-literal": 2,
-      "color-literal": 43
+      "font-literal": 40,
+      "color-transparent": 83
+    },
+    "src/design/styles/16-unified-badges.css": {
+      "color-transparent": 9
+    },
+    "src/design/styles/17-mobile-workspace.css": {
+      "font-literal": 1,
+      "safe-area": 2
+    },
+    "src/design/styles/18-point-of-sale.css": {
+      "font-literal": 37,
+      "color-transparent": 1
+    },
+    "src/design/styles/19-form-layout.css": {
+      "font-literal": 9,
+      "color-transparent": 3
+    },
+    "src/design/styles/20-formula-picker.css": {
+      "radius-px": 1,
+      "font-literal": 7,
+      "color-transparent": 4
+    },
+    "src/design/styles/22-amber-actions.css": {
+      "font-literal": 4,
+      "color-transparent": 4
+    },
+    "src/design/styles/23-search-controls.css": {
+      "radius-px": 3,
+      "font-literal": 1,
+      "color-white": 2,
+      "color-transparent": 4
+    },
+    "src/design/styles/24-unified-surfaces.css": {
+      "color-white": 5,
+      "color-transparent": 2
+    },
+    "src/design/styles/25-table-balance.css": {
+      "radius-px": 1,
+      "font-literal": 1
+    },
+    "src/design/styles/27-professional-tabs.css": {
+      "radius-px": 3,
+      "font-literal": 4,
+      "color-white": 2,
+      "color-transparent": 6
+    },
+    "src/design/styles/28-icon-depth.css": {
+      "radius-px": 1,
+      "font-literal": 1,
+      "color-white": 1,
+      "color-transparent": 9
+    },
+    "src/design/styles/30-lab-requirements.css": {
+      "font-literal": 1,
+      "color-transparent": 1
+    },
+    "src/design/styles/31-lab-readiness.css": {
+      "radius-px": 8,
+      "font-literal": 6,
+      "color-white": 3,
+      "color-transparent": 2
+    },
+    "src/design/styles/32-standard-headers.css": {
+      "radius-px": 3,
+      "color-transparent": 1
+    },
+    "src/design/styles/33-category-strip.css": {
+      "radius-px": 6,
+      "font-literal": 5,
+      "color-white": 3,
+      "color-transparent": 2
+    },
+    "src/design/styles/34-modal-close.css": {
+      "radius-px": 1,
+      "color-white": 1
+    },
+    "src/design/styles/35-header-icon-contract.css": {
+      "radius-px": 1,
+      "color-white": 1
+    },
+    "src/design/styles/36-semantic-actions.css": {
+      "color-white": 1
+    },
+    "src/design/styles/37-table-actions.css": {
+      "radius-px": 1,
+      "font-literal": 1
+    },
+    "src/design/styles/38-reference-buttons.css": {
+      "radius-percent": 2,
+      "radius-px": 1,
+      "font-literal": 1,
+      "color-transparent": 8
+    },
+    "src/design/styles/39-colored-tab-edges.css": {
+      "color-transparent": 2
+    },
+    "src/design/styles/40-production-table.css": {
+      "radius-px": 1,
+      "font-literal": 2,
+      "color-transparent": 1
+    },
+    "src/design/styles/41-production-workflow.css": {
+      "radius-percent": 5,
+      "radius-px": 80,
+      "font-literal": 2,
+      "color-transparent": 113
+    },
+    "src/design/styles/42-form-motion.css": {
+      "color-transparent": 2
     }
   }
 }

@@ -245,6 +245,14 @@ html[data-reduce='on'] .bravo-stat-card:hover::after {
     border-color var(--ds-transition-fast), background-color var(--ds-transition-fast);
 }
 
+/* صف التفاصيل الممتد تحت صف الجدول (TableDetailRow.tsx): نفس سطح صف البيانات
+   وبلا توهّج/حدود الحالة، عشان يفضل امتدادًا للصف مش صفًا مستقلًا. */
+.bravo-dt-detail {
+  background-color: var(--ds-color-transparent);
+  box-shadow: none;
+  border-left: 4px solid var(--ds-color-transparent);
+}
+
 /* ——— HeaderImportExport (HeaderImportExport.tsx) ———
    القاعدة العامة `[data-section] button:not(:disabled)` (خصوصية 0,2,1) تفرض
    will-change:transform؛ نرفع الخصوصية محليًا فقط لاستعادة بصمة الزر الأصلية. */
