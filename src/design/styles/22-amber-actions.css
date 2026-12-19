@@ -71,7 +71,6 @@ html body [data-section='formula-lab'].pd-page .page-header:not(#_):not(#__):not
 }
 html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
   display: grid !important;
-  grid-template-columns: 44px minmax(0,1fr) auto !important;
   align-items: center !important;
   gap: .65rem !important;
   min-width: 0 !important;
@@ -139,9 +138,6 @@ html body .pd-page .page-header-search input:not(#_):not(#__):not(#___):not(#___
   background: transparent !important;
 }
 @media(max-width:767px) {
-  html body .pd-page .page-header-identity:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
-    grid-template-columns: 44px minmax(0,1fr) !important;
-  }
   html body .pd-page .page-header .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
@@ -186,9 +182,6 @@ html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab:not(#_)
   row-gap: .3rem !important;
 }
 html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true']::after {
-  content: '✓ أنت هنا';
-  display: block;
-  flex: 0 0 100%;
   color: var(--ds-color-white);
   font-size: .75rem;
   font-weight: 700;

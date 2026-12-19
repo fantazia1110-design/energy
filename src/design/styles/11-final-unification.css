@@ -300,14 +300,6 @@ html body #bravo-workspace.app-shell .main-content .table-container:has(> .bravo
   overflow-x: hidden !important;
   overflow-y: visible !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___) {
-  --rs-fit-zoom: var(--table-unified-zoom, 0.9) !important;
-  zoom: var(--rs-fit-zoom) !important;
-  width: calc(100cqw / var(--rs-fit-zoom)) !important;
-  min-width: 0 !important;
-  max-width: calc(100cqw / var(--rs-fit-zoom)) !important;
-  table-layout: auto !important;
-}
 
 /* ارتفاع صف واحد + أزرار صفوف بحجم واحد */
 html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__):not(#___) {

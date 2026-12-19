@@ -111,10 +111,11 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
   const [loadAttempt, setLoadAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setLoadError(false); setApiProducts([]);
-    void loadProductList(sectionId, {signal: controller.signal}).then(rows => {
+    (async () => {
+      setLoading(true); setLoadError(false); setApiProducts([]);
+      const rows = await loadProductList(sectionId, {signal: controller.signal});
       if (!controller.signal.aborted) { setApiProducts(rows); setLoading(false); }
-    }).catch(() => { if (!controller.signal.aborted) { setLoadError(true); setLoading(false); } });
+    })().catch(() => { if (!controller.signal.aborted) { setLoadError(true); setLoading(false); } });
     return () => controller.abort();
   }, [sectionId, loadAttempt]);
   const products = useMemo(() => apiProducts.map(mapApiProduct), [apiProducts]);

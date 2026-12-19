@@ -8,12 +8,12 @@ html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not
   min-width:36px !important;
   padding:6px !important;
   flex:0 0 36px !important;
-  border:1px solid rgb(0 0 0 / 14%) !important;
+  border:1px solid color-mix(in srgb, var(--ds-color-black) 14%, var(--ds-color-transparent)) !important;
   border-radius:10px !important;
   background:white !important;
   color:var(--sc,var(--primary)) !important;
   -webkit-text-fill-color:currentColor !important;
-  box-shadow:0 2px 5px rgb(0 0 0 / 12%) !important;
+  box-shadow:0 2px 5px color-mix(in srgb, var(--ds-color-black) 12%, var(--ds-color-transparent)) !important;
   opacity:1 !important;
   filter:none !important;
   transform:none !important;

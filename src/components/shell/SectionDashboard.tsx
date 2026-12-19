@@ -15,13 +15,14 @@ export default function SectionDashboard({ sectionId }: { sectionId: SectionId }
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setData(null);
-    setFailed([]);
-    void loadSectionDashboard(sectionId, { signal: controller.signal }).then((result) => {
+    (async () => {
+      setData(null);
+      setFailed([]);
+      const result = await loadSectionDashboard(sectionId, { signal: controller.signal });
       if (controller.signal.aborted) return;
       if (result.ok) setData(result);
       else setFailed(result.failures);
-    }).catch(() => {
+    })().catch(() => {
       if (!controller.signal.aborted) setFailed(['بيانات القسم']);
     });
     return () => controller.abort();

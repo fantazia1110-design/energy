@@ -198,6 +198,8 @@ export default defineConfig([
     ".next-verify/**",
     ".next-runtime-verify-*/**",
     ".next-verify-*/**",
+    // مخرجات بناء المعاينة الحية (preview-blue/green) — مكررات مولّدة من المصدر
+    ".cache/**",
     // مولّدة ومصادر خارجية (لا تُلَنَت)
     "desktop-resources/**",
     ".playwright-mcp/**",

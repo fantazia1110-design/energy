@@ -20,6 +20,18 @@ interface SelectProps {
   value?: string;
   valueLabel?: string;
   onChange?: (value: string) => void;
+  /**
+   * اسم الحقل داخل النموذج — يجعل القائمة تتسلّل في `FormData` مثل `<select>` الأصلي.
+   * في الوضع المخصّص يُعرض كـ hidden input بنفس القيمة المختارة.
+   */
+  name?: string;
+  /**
+   * قيمة ابتدائية لقائمة غير مُتحكَّم بها (مثل `defaultValue` في `<select>` الأصلي).
+   * تُعرض في الوضع المخصّص حتى أول تغيير، وبعدها يدير المكوّن قيمته داخليًا.
+   */
+  defaultValue?: string;
+  /** إلزامي — يُمرَّر لـ`<select>` الأصلي و`aria-required` في الوضع المخصّص */
+  required?: boolean;
   className?: string;
   disabled?: boolean;
   minPopupWidth?: number;
@@ -60,16 +72,19 @@ export const normalizeAr = (s: string) =>
     .trim();
 
 export default function Select(props: SelectProps) {
-  const { native, options, value, onChange, className, disabled, ariaLabel, style, placeholder } = props;
+  const { native, options, value, onChange, className, disabled, ariaLabel, style, placeholder, name, defaultValue, required } = props;
   if (native) {
     return (
       <select
         className={`input${className ? ` ${className}` : ''}`}
         value={value ?? ''}
+        defaultValue={value === undefined ? defaultValue : undefined}
         onChange={(e) => onChange?.(e.target.value)}
         disabled={disabled}
         aria-label={ariaLabel}
         style={style}
+        name={name}
+        required={required}
       >
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options.map((o) => (
@@ -97,7 +112,17 @@ function CustomSelect({
   searchPlaceholder = 'ابحث...',
   estimatedHeight = 280,
   ariaLabel,
+  name,
+  defaultValue,
+  required,
 }: SelectProps) {
+  /* الوضع غير المُتحكَّم به: القيمة الابتدائية تُمسكها حالة داخلية حتى أول تغيير */
+  const [inner, setInner] = useState(defaultValue);
+  const current = value ?? inner;
+  const handleChange = (next: string) => {
+    setInner(next);
+    onChange?.(next);
+  };
   const { open, setOpen, coords, wrapRef, triggerRef, popupRef, reposition } = usePortalPopup({
     estimatedHeight,
     margin: MARGIN,
@@ -116,7 +141,7 @@ function CustomSelect({
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const selected = options.find((o) => o.value === value);
+  const selected = options.find((o) => o.value === current);
   const shown = searchable && q.trim()
     ? options.filter((o) => normalizeAr(o.label).includes(normalizeAr(q)))
     : options;
@@ -209,7 +234,7 @@ function CustomSelect({
                       e.preventDefault();
                       const firstEnabled = shown.find((option) => !option.disabled);
                       if (firstEnabled) {
-                        onChange?.(firstEnabled.value);
+                        handleChange(firstEnabled.value);
                         closeAndRestoreFocus();
                       }
                     }
@@ -225,18 +250,18 @@ function CustomSelect({
                 type="button"
                 key={o.value}
                 role="option"
-                aria-selected={o.value === value}
+                aria-selected={o.value === current}
                 disabled={o.disabled}
-                className={`select-option${o.value === value ? ' selected' : ''}`}
+                className={`select-option${o.value === current ? ' selected' : ''}`}
                 onClick={() => {
                   if (o.disabled) return;
-                  onChange?.(o.value);
+                  handleChange(o.value);
                   closeAndRestoreFocus();
                 }}
               >
                 <span className="select-option-label">{o.label}</span>
                 {o.color && <span style={{ display: 'inline-block', width: 'var(--px-12)', height: 'var(--px-12)', borderRadius: '50%', background: o.color, border: 'var(--px-2) solid var(--ds-color-white)', boxShadow: '0 0 0 var(--px-1) var(--ds-color-white-45), 0 var(--px-1) var(--px-4) var(--ds-color-black-45)', flexShrink: 0, marginRight: 'var(--rem-0-4)' }} />}
-                {o.value === value && <Check size={16} />}
+                {o.value === current && <Check size={16} />}
               </button>
             ))}
           </div>,
@@ -246,7 +271,9 @@ function CustomSelect({
 
   return (
     <div className={`select-wrapper${className ? ' ' + className : ''}`} ref={wrapRef}>
-      {label && <FieldLabel plain label={label} />}
+      {label && <FieldLabel plain label={label} required={required} />}
+      {/* نفس اسم الحقل في الوضع المخصّص — عشان الـFormData يلتقط القيمة المختارة */}
+      {name && <input type="hidden" name={name} value={current ?? ''} readOnly />}
       <button
         ref={triggerRef}
         type="button"

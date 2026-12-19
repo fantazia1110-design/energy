@@ -30,6 +30,7 @@ export interface TextFieldProps {
   min?: number | string;
   max?: number | string;
   step?: number | string;
+  minLength?: number;
   maxLength?: number;
   pattern?: string;
   /** ربط عنصر <datalist> للاقتراحات */
@@ -92,6 +93,7 @@ export default function TextField({
   autoComplete,
   min,
   max,
+  minLength,
   step,
   maxLength,
   pattern,
@@ -141,6 +143,7 @@ export default function TextField({
       autoComplete={autoComplete}
       min={min}
       max={max}
+      minLength={minLength}
       step={step}
       maxLength={maxLength}
       pattern={pattern}

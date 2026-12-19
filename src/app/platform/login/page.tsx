@@ -2,6 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { ShieldCheck } from 'lucide-react';
+import { Button } from '@/design/primitives/Button';
+import { Card } from '@/design/primitives/Card';
+import { TextField } from '@/design/primitives/Field';
 
 export default function PlatformLoginPage() {
   const router = useRouter();
@@ -19,14 +23,22 @@ export default function PlatformLoginPage() {
     } catch { setError('تعذر الاتصال بالمنصة.'); }
     finally { setBusy(false); }
   }
-  return <main dir="rtl" style={{ maxWidth: 460, margin: '8vh auto', padding: 24 }}>
-    <h1>دخول إدارة المنصة</h1>
-    <p>حساب إدارة المنصة مستقل عن حسابات الشركات.</p>
-    <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-      <label>البريد الإلكتروني<input type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} style={{ display: 'block', width: '100%', padding: 10 }} /></label>
-      <label>كلمة المرور<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} style={{ display: 'block', width: '100%', padding: 10 }} /></label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={busy} style={{ padding: 12 }}>{busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'}</button>
-    </form>
-  </main>;
+  return (
+    <main dir="rtl" className="mx-auto w-full max-w-[460px] px-6 py-16">
+      <Card
+        title="دخول إدارة المنصة"
+        subtitle="حساب إدارة المنصة مستقل عن حسابات الشركات."
+        icon={ShieldCheck}
+      >
+        <form onSubmit={submit} className="grid gap-3.5">
+          <TextField label="البريد الإلكتروني" type="email" required autoComplete="username" value={email} onChange={setEmail} disabled={busy} autoFocus />
+          <TextField label="كلمة المرور" type="password" required autoComplete="current-password" value={password} onChange={setPassword} disabled={busy} />
+          {error && <p role="alert" className="input-error text-sm mt-1">{error}</p>}
+          <Button type="submit" fullWidth disabled={busy} loading={busy}>
+            {busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'}
+          </Button>
+        </form>
+      </Card>
+    </main>
+  );
 }

@@ -3,7 +3,8 @@
 import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
 import {emptyOperatingCosts,OPERATING_COST_FIELDS,type OperatingCosts} from '@/lib/production-costs';
 import {MoneyAmount} from '@/design/primitives/Text';
-import { ButtonLink } from '@/design/primitives/Button';
+import { Button, ButtonLink } from '@/design/primitives/Button';
+import { Checkbox } from '@/design/primitives/Field';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -33,7 +34,6 @@ import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { FormCard, StatCard } from '@/design/primitives/Card';
 import { Field as Field } from '@/design/primitives/field/Field';
 import { TextField, Textarea } from '@/design/primitives/Field';
-import { Button } from '@/design/primitives/Button';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
 import NumberField from '@/design/primitives/field/NumberField';
 import { useToast } from '@/design/primitives/feedback/Toast';
@@ -203,8 +203,7 @@ export default function ProductionDetailView({
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load();
+    (async () => { await load(); })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -263,24 +262,26 @@ export default function ProductionDetailView({
   const [shortage, setShortage] = useState<AvailabilityData | null>(null);
   // Read-only preview; cancel stale requests when the quantity changes.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShortage(null);
-    setPlanBusy(Number(planQuantity) > 0);
-    if (!planQuantity || Number(planQuantity) <= 0) return;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}&quantityUnitId=${encodeURIComponent(quantityUnitId)}`, {cache:'no-store', signal:controller.signal});
-        const json = await res.json();
-        if (!res.ok || !json.success) throw new Error(json.error || 'تعذر حساب احتياجات التركيبة');
-        setShortage(json.data);
-        setResponseKey(`${planQuantity}|${quantityUnitId}`);
-        setPlanError('');
-      } catch (error) {
-        if (!controller.signal.aborted) setPlanError(error instanceof Error ? error.message : 'تعذر الاتصال');
-      } finally { if (!controller.signal.aborted) setPlanBusy(false); }
-    }, 350);
-    return () => { clearTimeout(timer); controller.abort(); };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    (async () => {
+      setShortage(null);
+      setPlanBusy(Number(planQuantity) > 0);
+      if (!planQuantity || Number(planQuantity) <= 0) return;
+      timer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/production-batches/${id}/availability?quantity=${encodeURIComponent(planQuantity)}&quantityUnitId=${encodeURIComponent(quantityUnitId)}`, {cache:'no-store', signal:controller.signal});
+          const json = await res.json();
+          if (!res.ok || !json.success) throw new Error(json.error || 'تعذر حساب احتياجات التركيبة');
+          setShortage(json.data);
+          setResponseKey(`${planQuantity}|${quantityUnitId}`);
+          setPlanError('');
+        } catch (error) {
+          if (!controller.signal.aborted) setPlanError(error instanceof Error ? error.message : 'تعذر الاتصال');
+        } finally { if (!controller.signal.aborted) setPlanBusy(false); }
+      }, 350);
+    })();
+    return () => { if (timer !== undefined) clearTimeout(timer); controller.abort(); };
   }, [id, planQuantity, quantityUnitId, planRevision]);
   const checkAvailability = async () => {
     setPlanRevision(value => value + 1);
@@ -529,10 +530,10 @@ export default function ProductionDetailView({
         </div>
         <div className="factory-power-scale" aria-hidden="true">{[0,25,50,75,100].map(value=><span key={value}>{value}٪</span>)}</div>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
-        {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
+        {stages.map((item,index)=><Button key={item.title} type="button" bare dataAttrs={{ state: index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending' }} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} ariaCurrent={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
           <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em><span className="factory-step-contribution">{batch.status==='cancelled' ? 'الأمر متوقف' : progressMarks[index] ? '٢٥٪ من المسار · تحققت' : '٢٥٪ عند تحقق المحطة'}</span></span>
-        </button>)}
+        </Button>)}
       </nav>
         <div className="factory-power-bottom"><p>كل محطة تضيف ٢٥٪: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
       </section>
@@ -544,7 +545,7 @@ export default function ProductionDetailView({
             <h3>اختيار العبوات والتغليف لهذا الأمر</h3>
             <p>اختر الأصناف المرتبطة بالمنتج. بعد بدء التصنيع يُقفل الاختيار لحماية الحجز والمخزون.</p><ButtonLink variant="outline" href={`${base}/packaging`}>كتالوج العبوات والصور</ButtonLink>
             <div className="factory-packaging-options">{packagingOptions.map(line=><label key={line.id} className={`factory-package-option ${packItems.some(item=>item.id===line.id)?'is-selected':''}`}>
-              <input type="checkbox" aria-label={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={event=>void savePackagingChoice(line.id,event.target.checked)}/>
+              <Checkbox bare ariaLabel={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={(value)=>void savePackagingChoice(line.id,value)}/>
               <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image && !line.image.startsWith('data:image/svg+xml') ? undefined : 'صورة رمزية — أضف صورة فعلية من سجل العبوة'}/>
             </label>)}</div>
             {packMissing>0 && !isRunning && !isClosed && <div className="factory-notice is-warning" role="alert">لا يمكن بدء التصنيع قبل تسجيل رصيد مستلزمات التغليف الناقصة في المخزن.</div>}

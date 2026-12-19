@@ -29,9 +29,9 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
  const accent=MODULE_COLORS.production;
  return <Modal isOpen={open} onClose={onClose} title="اختيار تركيبة لبدء التصنيع" subtitle="اختر التركيبة الجاهزة، ثم حدد حجم الطلبية ووزن القطعة." icon={Factory} size="full" className="production-picker-modal" accent={{main:accent.main,light:accent.light,soft:accent.soft}}>
   <div className="production-formula-picker">
-   <div className="production-source-tabs" role="tablist" aria-label="مصدر تركيبة التصنيع">
-    <Button bare type="button" role="tab" ariaSelected={source==='formulas'} aria-controls="production-picker-results" onClick={()=>setSource('formulas')}><span className="production-picker-icon"><FlaskConical aria-hidden="true"/></span><span>من قسم التركيبات<small>النسب والخامات المحفوظة</small></span></Button>
-    <Button bare type="button" role="tab" ariaSelected={source==='pricing'} aria-controls="production-picker-results" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير<small>التركيبات المحفوظة بالتكلفة والتسعير</small></span></Button>
+   <div className="production-source-tabs" role="group" aria-label="مصدر تركيبة التصنيع">
+    <Button bare type="button" ariaPressed={source==='formulas'} aria-controls="production-picker-results" onClick={()=>setSource('formulas')}><span className="production-picker-icon"><FlaskConical aria-hidden="true"/></span><span>من قسم التركيبات<small>النسب والخامات المحفوظة</small></span></Button>
+    <Button bare type="button" ariaPressed={source==='pricing'} aria-controls="production-picker-results" onClick={()=>setSource('pricing')}><span className="production-picker-icon"><Calculator aria-hidden="true"/></span><span>من التكلفة والتسعير<small>التركيبات المحفوظة بالتكلفة والتسعير</small></span></Button>
    </div>
    <div className="production-picker-search" role="search">
     <span className="production-picker-icon"><Search aria-hidden="true" size={21}/></span>
@@ -39,7 +39,7 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
     {query&&<Button bare type="button" ariaLabel="مسح البحث" onClick={()=>setQuery('')}><X size={18}/></Button>}
    </div>
    <div className="production-picker-summary"><strong>اختر تركيبة التصنيع</strong><span aria-live="polite">{busy?'جارٍ التحميل…':`${visible.length} تركيبة`}</span></div>
-   <div id="production-picker-results" role="tabpanel" aria-label={source==='formulas'?'تركيبات محفوظة':'تركيبات التكلفة والتسعير'} aria-busy={busy}>
+   <div id="production-picker-results" aria-label={source==='formulas'?'تركيبات محفوظة':'تركيبات التكلفة والتسعير'} aria-busy={busy}>
    {busy?<div className="production-picker-state" role="status"><span className="production-picker-icon"><LoaderCircle className="animate-spin"/></span><p>جارٍ تحميل التركيبات المسجلة…</p></div>:error?<div className="production-picker-state" role="alert"><span className="production-picker-icon"><RefreshCw/></span><p>{error}</p><Button onClick={()=>setRevision(v=>v+1)}>إعادة المحاولة</Button></div>:!visible.length?<div className="production-picker-state"><span className="production-picker-icon"><PackageSearch/></span><p>لا توجد تركيبات محفوظة مطابقة في هذا المصدر.</p></div>:<div className="production-formula-options">{visible.map(f=><div className="production-choice-card" key={f.id}><Button bare type="button" onClick={()=>onSelect(f)}><span className="production-choice-icon production-picker-icon">{f.image?<Img src={f.image} alt={f.name} loading="lazy" onError={e=>{e.currentTarget.style.display='none';e.currentTarget.parentElement?.setAttribute('data-image-error','true');}}/>:<span className="production-choice-emoji" role="img" aria-label={`رمز ${f.name}`}>{f.emoji||'🧪'}</span>}</span><span className="production-choice-copy"><strong>{f.name}</strong><small><b dir="ltr">{f.code || '—'}</b> · {source==='pricing'?'محفوظة بالتكلفة والتسعير':'نسب وخامات التركيبة'}</small></span><span className="production-choice-select">اختيار <ArrowLeft aria-hidden="true" size={17}/></span></Button><ProductionFormulaDetails formula={f}/></div>)}</div>}
    </div>
   </div>

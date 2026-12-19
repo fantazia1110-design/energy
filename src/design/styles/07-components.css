@@ -4211,6 +4211,10 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --pdt-black-28: var(--p-rgba-0-0-0-0-28);
   --pdt-black-35: var(--p-rgba-0-0-0-0-35);
   --pdt-cyan-400: var(--p-22d3ee);
+  /* لافتات لون القسم القديمة في كتلة .pdt-cat-* — كانت مستخدمة بلا تعريف. */
+  --pdt-sc: var(--pdt-cyan-400);
+  --pdt-accent: var(--pdt-cyan-400);
+  --pdt-accent-light: var(--c-cyan-100);
   --pdt-cyan-600-35: var(--p-rgba-8-145-178-0-35);
   --pdt-red-100: var(--p-fee2e2);
   --pdt-red-200: var(--p-fecaca);

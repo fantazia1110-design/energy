@@ -123,7 +123,6 @@ html body .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#__
   box-sizing: border-box !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  gap: 1rem !important;
 }
 html body .page-header > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
   min-width: 0 !important;

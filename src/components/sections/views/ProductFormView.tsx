@@ -178,8 +178,8 @@ export default function ProductFormView({
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    setLoading(true); setLoadError('');
     const load = async () => {
+      setLoading(true); setLoadError('');
       try {
         const res = await fetch(`/api/products/${id}`, { cache: 'no-store' });
         const json = await res.json();

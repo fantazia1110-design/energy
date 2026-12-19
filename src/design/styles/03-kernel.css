@@ -5286,7 +5286,7 @@ input[type="number"] {
   gap: var(--gap-r50);
 }
 /* شارة «اقتراحات البيع» وزر الإظهار/الإخفاء — قاعدة واحدة للاثنين عشياط والشكل يفصلوا متطابقين مهما عدّلنا في واحدة فيهم. */
-.pp-sugg-chip,
+.pp-sugg-mark,
 .pp-sugg-toggle {
   display: inline-flex;
   align-items: center;
@@ -5309,11 +5309,11 @@ input[type="number"] {
   margin-inline-start: auto;
   cursor: pointer;
 }
-[data-section="formula-lab"] :is(.pp-sugg-chip, .pp-sugg-toggle):hover {
+[data-section="formula-lab"] :is(.pp-sugg-mark, .pp-sugg-toggle):hover {
   transform: translateY(calc(-2px * var(--ds-hover-lift-scale, 1)));
   filter: brightness(1.07);
 }
-[data-section="formula-lab"] :is(.pp-sugg-chip, .pp-sugg-toggle):active {
+[data-section="formula-lab"] :is(.pp-sugg-mark, .pp-sugg-toggle):active {
   transform: translateY(0);
 }
 .pp-sugg-toggle:focus-visible {

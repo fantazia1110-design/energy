@@ -1275,7 +1275,7 @@ export const ProductPricingSection = memo(function ProductPricingSection({
           <div className="pp-sugg-panel">
             <div className="pp-sugg-head">
               <div className="pp-sugg-top">
-                <span className="pp-sugg-chip">
+                <span className="pp-sugg-mark">
                   <Lightbulb size={16} />
                   اقتراحات البيع
                 </span>

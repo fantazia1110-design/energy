@@ -7,6 +7,7 @@
 export { default as Field } from './field/Field';
 export { default as TextField } from './field/TextField';
 export type { TextFieldProps } from './field/TextField';
+export { default as FileField } from './field/FileField';
 export { default as NumberField } from './field/NumberField';
 export { default as MeasureField } from './field/MeasureField';
 export { default as Select } from './field/Select';

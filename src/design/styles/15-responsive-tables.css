@@ -25,20 +25,15 @@ html body #bravo-workspace.app-shell .main-content .dt-scroll-region > table:not
 html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___) {
   --rs-fit-zoom: 1 !important;
   zoom: 1 !important;
-  display: table !important;
   width: 100% !important;
-  min-width: 100% !important;
   max-width: none !important;
   table-layout: auto !important;
-  border-collapse: collapse;
   font-size: var(--fs-r90) !important;
 }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td):not(#_):not(#__):not(#___):not(#____) {
   height: auto !important;
   max-height: none !important;
-  min-height: 0 !important;
   overflow: visible !important;
-  padding: 0.75rem 0.85rem !important;
   line-height: 1.6 !important;
   vertical-align: middle !important;
   white-space: normal !important;
@@ -98,7 +93,6 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
 }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___) {
   flex-wrap: wrap !important;
-  justify-content: center !important;
 }
 .dt-scroll-region:focus-visible {
   outline: 2px solid var(--sc, var(--primary));
@@ -376,8 +370,6 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____)::before { display: none !important; }
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 0.35rem !important;
   }
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____) { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 0.5rem !important; }
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }

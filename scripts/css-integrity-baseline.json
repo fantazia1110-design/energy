@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T14:23:25.263Z",
+ "generatedAt": "2026-12-19T13:38:54.204Z",
  "brokenVars": [],
  "conflicts": [],
  "duplicateSelectors": [
@@ -12,7 +12,6 @@
   ".toast-item",
   ".table-container",
   ".table th",
-  ".stat-card",
   ".sidebar",
   ".nav-item",
   ".nav-item:hover",
@@ -92,11 +91,13 @@
   ".bravo-list-item-value",
   "@@media (max-width: 767px) >> .modal-footer",
   "@@media (max-width: 767px) >> .modal-footer > *",
+  "html, body",
   "html body .btn:not(#_):not(#__)",
-  "html body :is(.btn-sm, .table td .btn):not(#_):not(#__)"
+  "html body :is(.btn-sm, .table td .btn):not(#_):not(#__)",
+  "html body [data-section='formula-lab'] .formula-workspace-tabs .form-tab[aria-selected='true']::after"
  ],
- "importantTotal": 5076,
- "specificityTotal": 444,
+ "importantTotal": 8192,
+ "specificityTotal": 14828,
  "duplicateRootDefs": [],
  "conflictingSelectorProps": [],
  "emptyRules": 0

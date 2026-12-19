@@ -8,10 +8,10 @@ html body table :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#__
   width:48px !important; min-width:48px !important; max-width:48px !important;
   height:48px !important; min-height:48px !important; max-height:48px !important;
   flex:0 0 48px !important; padding:4px !important; gap:3px !important;
-  border:1px solid rgb(255 255 255 / 35%) !important; border-radius:6px !important;
+  border:1px solid color-mix(in srgb, var(--ds-color-white) 35%, var(--ds-color-transparent)) !important; border-radius:6px !important;
   background:linear-gradient(145deg,var(--table-action-light),var(--table-action-main)) !important;
-  color:white !important; -webkit-text-fill-color:currentColor !important;
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / 22%),0 2px 4px rgb(0 0 0 / 12%) !important;
+  color:var(--ds-color-white) !important; -webkit-text-fill-color:currentColor !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 22%, var(--ds-color-transparent)),0 2px 4px color-mix(in srgb, var(--ds-color-black) 12%, var(--ds-color-transparent)) !important;
   font-size:11px !important; font-weight:700 !important; line-height:1.25 !important;
   text-align:center !important; text-decoration:none !important; white-space:nowrap !important;
   transform:none !important; filter:none !important; text-shadow:none !important;

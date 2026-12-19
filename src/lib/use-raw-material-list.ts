@@ -11,10 +11,11 @@ export function useRawMaterialList(sectionId?: SectionId) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError(false); setData([]);
-    void loadRawMaterialList(sectionId, { signal: controller.signal }).then(rows => {
+    (async () => {
+      setLoading(true); setError(false); setData([]);
+      const rows = await loadRawMaterialList(sectionId, { signal: controller.signal });
       if (!controller.signal.aborted) { setData(rows); setLoading(false); }
-    }).catch(() => { if (!controller.signal.aborted) { setError(true); setLoading(false); } });
+    })().catch(() => { if (!controller.signal.aborted) { setError(true); setLoading(false); } });
     return () => controller.abort();
   }, [sectionId, attempt]);
   return { data, loading, error, refresh: () => setAttempt(n => n + 1) };

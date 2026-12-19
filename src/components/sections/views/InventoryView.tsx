@@ -74,10 +74,11 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const toast = useToast();
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setLoadError(false); setInventory([]);
-    void loadInventoryList(sectionId, {signal: controller.signal}).then(items => {
+    (async () => {
+      setLoading(true); setLoadError(false); setInventory([]);
+      const items = await loadInventoryList(sectionId, {signal: controller.signal});
       if (!controller.signal.aborted) { setInventory(items); setLoading(false); }
-    }).catch(() => { if (!controller.signal.aborted) { setLoadError(true); setLoading(false); } });
+    })().catch(() => { if (!controller.signal.aborted) { setLoadError(true); setLoading(false); } });
     return () => controller.abort();
   }, [sectionId, loadAttempt]);
   const handleExport = () => {

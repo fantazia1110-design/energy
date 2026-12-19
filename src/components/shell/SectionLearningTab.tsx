@@ -22,10 +22,11 @@ export default function SectionLearningTab({ sectionId, color, colorLight, tab }
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setRows(null); setError(false);
-    void loadSectionLearning(tab, {signal: controller.signal}).then(data => {
+    (async () => {
+      setRows(null); setError(false);
+      const data = await loadSectionLearning(tab, {signal: controller.signal});
       if (!controller.signal.aborted) setRows(data);
-    }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    })().catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
   }, [tab, attempt]);
   const academy = tab === 'academy', path = `/${sectionId}/${tab}`;

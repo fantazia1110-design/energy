@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Shield } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
+import { FileField } from '@/design/primitives/Field';
 import { getCsrfToken } from '@/lib/client-csrf';
 import SettingsCardHead from './SettingsCardHead';
 
@@ -49,7 +50,7 @@ export default function LocalLicenseCard() {
       {state?.license && <div><p>الحالة: {state.license.status === 'active' ? 'سارٍ' : state.license.status === 'expired' ? 'منتهي' : 'لم يبدأ'}</p><p>النوع: {state.license.payload.plan === 'perpetual' ? 'دائم' : state.license.payload.plan === 'annual' ? 'سنوي' : 'شهري'} — المقاعد: {state.license.payload.seats}</p><p>انتهاء الاشتراك: {state.license.payload.subscriptionEndsAt ?? 'لا ينتهي'} — الدعم حتى: {state.license.payload.supportEndsAt}</p></div>}
       {state?.installationReady && state.verificationReady && !state.license && <p>لم يُستورد ترخيص بعد.</p>}
       <Button type="button" variant="secondary" onClick={()=>void createRequest()} disabled={busy}>تنزيل طلب التفعيل</Button>
-      <div><label htmlFor="bravo-license-file">ملف الترخيص الموقّع</label><input id="bravo-license-file" type="file" accept="application/json,.json" onChange={e=>setFile(e.target.files?.[0] ?? null)} disabled={busy} /></div>
+      <FileField label="ملف الترخيص الموقّع" id="bravo-license-file" accept="application/json,.json" onChange={setFile} disabled={busy} />
       <Button type="button" variant="save" onClick={()=>void importFile()} disabled={busy||!file||!state?.verificationReady}>استيراد الترخيص</Button>
       {message && <p role="status">{message}</p>}
     </div>

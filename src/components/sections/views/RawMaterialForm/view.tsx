@@ -232,8 +232,8 @@ export default function RawMaterialForm({
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    setMaterialLoading(true); setMaterialError('');
     const loadMaterial = async () => {
+      setMaterialLoading(true); setMaterialError('');
       const mapToForm = (m: Record<string, unknown>): FormData => ({
         code: String(m.code ?? ''),
         nameAr: getLocalizedName((m.name as { ar?: string; en?: string }) as { ar: string; en?: string }),

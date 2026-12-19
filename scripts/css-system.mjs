@@ -89,10 +89,13 @@ function checkLayers() {
       continue;
     }
     const css = readFileSync(abs, 'utf8');
-    if (!css.startsWith('/* ============') || !css.includes('BRAVO CSS SYSTEM')) {
+    /* الطبقات المباشرة (كُتبت يدويًا داخل النظام) هي المصدر نفسه، فبدون بانر المولّد.
+       باقي الطبقات مُولّدة من مصادر قديمة ولازم تحمل البانر. */
+    const direct = layer.sources.length === 1 && layer.sources[0].startsWith('(طبقة مصدر مباشر');
+    if (!direct && (!css.startsWith('/* ============') || !css.includes('BRAVO CSS SYSTEM'))) {
       problems.push(`${layer.file}: بلا بانر النظام (تحرير خارج البنية؟)`);
     }
-    if (!css.includes('BRAVO CSS SYSTEM') || css.length < 200) problems.push(`${layer.file}: محتوى غير مكتمل`);
+    if (css.length < 200) problems.push(`${layer.file}: محتوى غير مكتمل`);
   }
   /* الترتيب في layout.tsx لازم يطابق المانيفست بالحرف */
   const layout = readFileSync(join(ROOT, manifest.entry), 'utf8');

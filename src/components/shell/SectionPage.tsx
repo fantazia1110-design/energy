@@ -94,20 +94,21 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
   useEffect(() => {
     if (activeTab !== 'formula-lab') return;
     const controller = new AbortController();
-    setLabMaterials(null); setLabMaterialsError(false); setLabUnits([]); setOrderUnit(''); setSavedLabId(''); labSaveKey.current = null;
-    setLabIngredients([]); setIngredientPercents({}); setSelectedIngredient('');
-    void Promise.all([
-      loadSectionLabMaterials(section.id as SectionId, { signal: controller.signal }),
-      fetch('/api/units', {signal: controller.signal, cache:'no-store'}).then(async response => {
-        const body = await response.json();
-        if (!response.ok || !body?.success || !Array.isArray(body.data)) throw new Error('units unavailable');
-        const units = body.data as LabUnit[];
-        if (!units.length || units.some(u => !u || typeof u.id !== 'string' || typeof u.symbol !== 'string') || new Set(units.map(u => u.id)).size !== units.length) throw new Error('invalid units');
-        return units;
-      }),
-    ]).then(([rows, units]) => {
+    (async () => {
+      setLabMaterials(null); setLabMaterialsError(false); setLabUnits([]); setOrderUnit(''); setSavedLabId(''); labSaveKey.current = null;
+      setLabIngredients([]); setIngredientPercents({}); setSelectedIngredient('');
+      const [rows, units] = await Promise.all([
+        loadSectionLabMaterials(section.id as SectionId, { signal: controller.signal }),
+        fetch('/api/units', {signal: controller.signal, cache:'no-store'}).then(async response => {
+          const body = await response.json();
+          if (!response.ok || !body?.success || !Array.isArray(body.data)) throw new Error('units unavailable');
+          const nextUnits = body.data as LabUnit[];
+          if (!nextUnits.length || nextUnits.some(u => !u || typeof u.id !== 'string' || typeof u.symbol !== 'string') || new Set(nextUnits.map(u => u.id)).size !== nextUnits.length) throw new Error('invalid units');
+          return nextUnits;
+        }),
+      ]);
       if (!controller.signal.aborted) { setLabUnits(units); setOrderUnit(units.find(u => u.symbol === 'كجم')?.id || units[0].id); setLabMaterials(rows.map(r => ({...mapSectionMaterial(r), unitId: typeof r.unitId === 'string' ? r.unitId : ''}))); }
-    }).catch(() => { if (!controller.signal.aborted) setLabMaterialsError(true); });
+    })().catch(() => { if (!controller.signal.aborted) setLabMaterialsError(true); });
     return () => controller.abort();
   }, [activeTab, section.id, labLoadAttempt]);
 

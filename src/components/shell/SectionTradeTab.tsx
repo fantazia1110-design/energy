@@ -33,10 +33,11 @@ export default function SectionTradeTab({ sectionId, sectionName, color, colorLi
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setResult(null); setError(false);
-    void loadSectionTrade(sectionId, tab, { signal: controller.signal, page }).then((data) => {
+    (async () => {
+      setResult(null); setError(false);
+      const data = await loadSectionTrade(sectionId, tab, { signal: controller.signal, page });
       if (!controller.signal.aborted) setResult(data);
-    }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    })().catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
   }, [sectionId, tab, page, attempt]);
   const isCustomers = tab === 'customers';

@@ -10,7 +10,14 @@ import path from 'path';
 const SRC = 'src';
 const SYSTEM = path.join('src', 'design', 'system');
 /**
- * نظام الستايل الجديد: التوكنات تُعرَّف داخل طبقات `src/app/styles/` المولَّدة من
+ * طبقات النظام في `src/design/styles` هي المصدر الرسمي بعد الترحيل (انظر ملاحظة
+ * `checkLayers` في css-system.mjs): القيم الخام (px/rem/hex) تعيش هنا كتعريف
+ * للتوكنات، فالحارس بيمسح اللي *برّه* النظام — كود الشاشات ومكتبات المكوّنات.
+ * أي ملف CSS جديد لازم يدخل المانيفست، وإلا لفّت فحص `css:system:check`.
+ */
+const LAYER_DIR = path.join('src', 'design', 'styles');
+/**
+ * نظام الستايل الجديد: التوكنات تُعرَّف داخل طبقات `src/design/styles` المولَّدة من
  * `scripts/css-system.manifest.json` (الطبقة 01 = palette + scale + tokens + spacing…).
  * الحارس بيقرأ المانيفست نفسه بدل مسارات ثابتة، فأي طبقة جديدة تدخل تلقائيًا.
  */
@@ -29,6 +36,7 @@ const RULES = [
   {
     id: 'مقاس مكتوب يدوي (px/rem)',
     re: /(?<![\w-])[0-9]+(?:\.[0-9]+)?(?:px|rem)(?![a-zA-Z0-9])/,
+    only: /\.css$/,
     skipQuery: true,
   },
   {
@@ -72,6 +80,7 @@ walk(SRC);
 const LEGACY = new Set(JSON.parse(fs.readFileSync(path.join('scripts', 'design-guard-legacy.json'), 'utf8')).map((f) => path.normalize(f)));
 for (const file of files) {
   if (file.startsWith(SYSTEM + path.sep)) continue;
+  if (file.startsWith(LAYER_DIR + path.sep)) continue;
   if (LEGACY.has(path.normalize(file))) continue;
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   lines.forEach((line, i) => {

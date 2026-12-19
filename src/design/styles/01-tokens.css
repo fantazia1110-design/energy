@@ -1302,7 +1302,8 @@
   --sys-info-text: var(--p-0369a1);
 
   /* ——— 6) سلّم الخطوط ——— */
-  --sys-font: var(--font-body, system-ui), 'Segoe UI', Tahoma, sans-serif;
+  /* --sys-font مصدره الوحيد 21-typography.css (يبني على --font-ar من 02-fonts.css)؛
+     أي تعريف مكرَّر هنا كان يتعارض معه ويكسب عليه بالترتيب. */
   --sys-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --sys-fs-11: 11px;
@@ -1510,10 +1511,6 @@
 /* مصدر واحد لارتفاع كل تحكمات الهيدر: غيّر المتغير ده والصفحات كلها تتبعه */
 :root { --hdr-control-h: 40px; }
 @media (max-width: 767px) { :root { --hdr-control-h: 44px; } }
-/* صف الهيدر: كل التحكمات بنفس الارتفاع ومحاذاة رأسية واحدة */
-html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) {
-  align-items: center !important;
-}
 html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-actions {
   align-items: center !important;
   align-self: center !important;
@@ -2268,6 +2265,8 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-theme-surface-hover: var(--p-f8fafc);
   --ds-theme-border: var(--p-e2e8f0);
   --ds-theme-text-primary: var(--p-0f172a);
+  /* اسم مختصر تستخدمه بعض القواعد القديمة بلا fallback — يشير إلى نص الواجهة الأساسي. */
+  --ds-theme-text: var(--ds-theme-text-primary);
   --ds-theme-text-secondary: var(--p-475569);
   /* نص ثانوي: القيمة القديمة كانت تعطي 2.54:1 على الأبيض (أقل من AA).
      القيمة الجديدة تعدّي 4.64:1 على كل خلفيات السطح المستخدمة في النظام. */

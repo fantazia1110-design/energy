@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 /* ═══ نظام التصميم الواحد ═══
    1) palette.css : كل قيمة خام (لون/ظل) في البرنامج — توكنات --p-*
    2) tokens.css  : توكنات النظام الدلالية --sys-* / --ui-*
@@ -39,6 +40,7 @@ import '../design/styles/17-mobile-workspace.css';
 import '../design/styles/18-point-of-sale.css';
 import '../design/styles/19-form-layout.css';
 import '../design/styles/20-formula-picker.css';
+import '../design/styles/21-typography.css';
 import '../design/styles/22-amber-actions.css';
 import '../design/styles/23-search-controls.css';
 import '../design/styles/24-unified-surfaces.css';
@@ -60,7 +62,6 @@ import '../design/styles/39-colored-tab-edges.css';
 import '../design/styles/40-production-table.css';
 import '../design/styles/41-production-workflow.css';
 import '../design/styles/42-form-motion.css';
-import '../design/styles/21-typography.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -102,7 +103,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" data-scroll-behavior="smooth" suppressHydrationWarning>
       {staticDemo && <head>
-        <script src={`${basePath}/demo-mock.js`} />
+        {/* يجب أن يتعلّق `window.fetch` قبل حزمة العميل في نسخة العرض الثابت،
+            لذلك تُحمَّل سكربت العرض قبل التفاعل عبر next/script. */}
+        <Script src={`${basePath}/demo-mock.js`} strategy="beforeInteractive" />
       </head>}
       {/* خط الواجهة الأساسي (Tajawal) يُحمَّل من src/design/fonts/arabic.css عبر @import
           بدل <link> هنا — نفس التحميل على كل الصفحات وبلا تحذير no-page-custom-font. */}
@@ -128,7 +131,7 @@ export default function RootLayout({
       />
 
       <body className="antialiased">
-        {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-white px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
+        {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-[var(--ds-color-white)] px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
         <ClientVersionSync />
         <SettingsProvider>
           <DesignProvider>

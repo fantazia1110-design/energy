@@ -158,6 +158,202 @@
       "sources": [
         "(طبقة مصدر مباشر — كُتبت يدويًا كنظام واحد، لا تُبنى من ملفات قديمة)"
       ]
+    },
+    {
+      "file": "15-responsive-tables.css",
+      "title": "* Canonical DataTable: readable, unscaled column tables at every size.",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "16-unified-badges.css",
+      "title": "* Components provide --badge-tone (semantic status or section tone), never",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "17-mobile-workspace.css",
+      "title": "* One scroll owner (main) and one non-scrolling navigation row. Landing pages,",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "18-point-of-sale.css",
+      "title": ".posv-redesigned { min-width: 0; }",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "19-form-layout.css",
+      "title": "* but keep formula identity inputs readable at every viewport. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "20-formula-picker.css",
+      "title": "* Badges/buttons retain their program primitives; only layout lives here. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "21-typography.css",
+      "title": "* Number/code/language-specific primitives retain their explicit font tokens. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "22-amber-actions.css",
+      "title": "* destructive action or other module's color is recolored by this contract. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "23-search-controls.css",
+      "title": "* Never position icons over text; keep section color on the border/focus only. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "24-unified-surfaces.css",
+      "title": "* Preserve semantic hues, white page headers, readable inputs and tab states. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "25-table-balance.css",
+      "title": "* and leaving a blank rail. Wide tables scroll; they never shrink text. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "26-table-measures.css",
+      "title": "* Scoped to tables: cards, headers, totals and editable controls are unchanged. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "27-professional-tabs.css",
+      "title": "* calm; section hues only emphasize the current destination and its icons. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "28-icon-depth.css",
+      "title": "* Lucide-only filter does not affect logos, photographs, flags or charts. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "29-standard-tabs.css",
+      "title": "* No screen-specific caption/shine/height; form completion badges remain useful. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "30-lab-requirements.css",
+      "title": "* create a second red/green pill around the already glossy badge. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "31-lab-readiness.css",
+      "title": ".lab-readiness {",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "32-standard-headers.css",
+      "title": "* one set of dimensions. Avoid pricing-only title/subtitle color exceptions. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "33-category-strip.css",
+      "title": ".category-strip { min-width:0; max-width:100%; margin:0 0 1.25rem; padding:1rem; border:1p",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "34-modal-close.css",
+      "title": "html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not(#____):no",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "35-header-icon-contract.css",
+      "title": "html body :is(.page-header-icon,.form-card-head-icon,.modal-head-icon):not(#_):not(#__):no",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "36-semantic-actions.css",
+      "title": ".customer-action--statement { --customer-action:var(--p-2563eb); --customer-action-light:v",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "37-table-actions.css",
+      "title": "* Header/card actions are intentionally excluded. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "38-reference-buttons.css",
+      "title": "* Table actions keep their separate square template. Native selection/navigation",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "39-colored-tab-edges.css",
+      "title": "html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "40-production-table.css",
+      "title": "html body .production-workspace .production-table:not(#_):not(#__):not(#___):not(#____):no",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "41-production-workflow.css",
+      "title": ".production-order-workflow { --factory-line:color-mix(in srgb,var(--sc) 22%,var(--border))",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
+    },
+    {
+      "file": "42-form-motion.css",
+      "title": "Do not target generic tables/cards or move focused input surfaces. */",
+      "sources": [
+        "(طبقة مصدر مباشر — كُتبت يدويًا، لا تُبنى من ملفات قديمة)"
+      ]
     }
   ],
   "componentStyles": [
