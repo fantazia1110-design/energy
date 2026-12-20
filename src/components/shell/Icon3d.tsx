@@ -8,5 +8,5 @@ import { ICON_3D } from '@/design/system/icons3d';
 export default function Icon3d({ name, className }: { name: string; className?: string }) {
   const file = ICON_3D[name];
   if (!file) return null;
-  return <Img src={`/images/3d/${file}.png`} alt="" draggable={false} className={`icon3d${className ? ` ${className}` : ''}`} />;
+  return <Img src={`/images/3d/${file}.png`} alt="" draggable={false} width={320} height={300} loading="eager" className={`icon3d${className ? ` ${className}` : ''}`} />;
 }

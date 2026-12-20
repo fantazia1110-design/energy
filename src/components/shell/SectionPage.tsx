@@ -332,7 +332,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
           <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} />
           {/* صورة القسم — نفس الغلاف الموحّد في components.css (sp-auto-5..10) */}
           <div className="sp-auto-5">
-            <Img src={section.image} alt={section.name} className="sp-auto-6" />
+            <Img src={section.image} alt={section.name} className="sp-auto-6" width={1408} height={768} loading="eager" fetchPriority="high" />
             <div className="sp-auto-7" />
             <div className="sp-auto-8">
               <h2 className="sp-auto-9">{section.name}</h2>

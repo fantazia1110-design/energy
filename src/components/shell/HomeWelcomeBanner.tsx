@@ -20,7 +20,7 @@ export interface HomeWelcomeBannerProps {
  * (الإشعارات والخروج). الإشعارات والخروج بيستخدموا نفس المكوّنات الحالية.
  */
 export default function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelcomeBannerProps) {
-  const [roleLabel, setRoleLabel] = useState('');
+  const [roleLabel, setRoleLabel] = useState(ROLE_LABELS.user);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,13 +37,13 @@ export default function HomeWelcomeBanner({ sectionName, sectionDescription }: H
   return (
     <div className="hw-banner" data-home-welcome="">
       <div className="hw-avatar">
-        <Img src="/images/3d/avatar.png" alt="" draggable={false} />
-        <span className="hw-new">NEW</span>
+        <Img src="/images/3d/avatar.png" alt="" draggable={false} width={270} height={320} loading="eager" fetchPriority="high" />
+        <span className="hw-avatar-fallback" aria-hidden="true"><UserRound size={34} strokeWidth={2.2} /></span>
       </div>
       <div className="hw-welcome">
         <small>أهلا بك في BRAVO</small>
         <strong>{roleLabel}</strong>
-        {sectionName && <span className="hw-section">{sectionName}{sectionDescription ? ` — ${sectionDescription}` : ''}</span>}
+        {sectionName && <span className="hw-section">{sectionName}</span>}
       </div>
       <div className="hw-actions" aria-label="إجراءات الحساب">
         <span

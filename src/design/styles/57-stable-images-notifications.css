@@ -1,0 +1,48 @@
+/* تثبيت صور صفحة القسم + زر الإشعارات: لا قص ولا اختفاء ولا قفزة تخطيط */
+/* زر الإشعارات أوسع من باقي الأزرار عشان كلمته أطول، والنص كامل دائمًا */
+.hw-actions{display:grid;grid-template-columns:1.28fr 1fr 1fr auto;align-items:stretch}
+.hw-action{min-width:0;overflow:visible}
+.hw-action>small{width:100%;text-align:center;white-space:nowrap;overflow:visible;text-overflow:clip}
+.hw-action-bell{min-width:0}
+.hw-action-bell>small{font-size:12.5px;letter-spacing:0}
+@media (max-width:640px){
+  .hw-banner{padding-inline:14px}
+  .hw-actions{grid-template-columns:minmax(82px,1.3fr) minmax(62px,1fr) minmax(62px,1fr) 54px;gap:5px;padding:6px}
+  .hw-action{padding-inline:2px}
+  .hw-action>small{font-size:11.5px}
+  .hw-action-bell>small{font-size:12px}
+  .hw-action-logout{flex:none;width:54px;padding-inline:2px}
+}
+/* الصور ثابتة في أماكنها من أول لحظة: مساحة محجوزة وخلفية ناعمة بدل فراغ/وميض */
+.hw-avatar{position:relative;overflow:visible;background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.16))}
+.hw-avatar img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;opacity:1;animation:none}
+.sp-auto-5{background:linear-gradient(160deg,var(--sp-cl,#93c5fd),var(--sp-c,#2563eb))}
+.sp-auto-5 .sp-auto-6{display:block;width:100%;height:100%;object-fit:cover;opacity:1;animation:none}
+.area-ico{height:92px;display:grid;place-items:center}
+.area-ico img{width:100%;height:100%;max-width:150px;max-height:92px;object-fit:contain;opacity:1;animation:none}
+@media (max-width:640px){.area-ico{height:72px}.area-ico img{max-width:96px;max-height:72px}}
+img.bravo-img-fallback{min-height:1px}
+/* مراجعة البطاقة العلوية كاملة */
+.hw-banner{gap:16px 18px}
+.hw-avatar{display:grid;place-items:center;overflow:hidden}
+.hw-avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.92)}
+.hw-avatar img{z-index:1;padding:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+.hw-avatar img.bravo-img-fallback{opacity:0}
+.hw-welcome strong{min-height:1.25em}
+.hw-section{align-self:flex-start}
+.hw-actions{margin-top:2px}
+/* صورة القسم: المنتجات ظاهرة، التدرج ما يغطيهاش */
+.sp-auto-5{height:280px}
+.sp-auto-5 .sp-auto-6{object-position:center 72%}
+.sp-auto-5 .sp-auto-7{height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--sp-c) 82%,transparent),color-mix(in srgb,var(--sp-c) 28%,transparent),transparent)}
+@media (max-width:640px){
+  .hw-banner{gap:14px;padding:16px 14px}
+  .sp-auto-5{height:224px}
+  .sp-auto-5 .sp-auto-6{object-position:center 78%}
+}
+/* لو الإشعارات مخفية (غير مسجل) الخروج يفضل صغير على الطرف */
+.hw-actions:not(:has(.notification-bell-btn)){grid-template-columns:1fr 1fr 84px}
+@media (max-width:640px){.hw-actions:not(:has(.notification-bell-btn)){grid-template-columns:1fr 1fr 54px}}
+/* نص صورة القسم واضح فوق الصورة من غير ما يغطي المنتجات */
+.sp-auto-5 .sp-auto-8{bottom:14px;inset-inline-start:16px;inset-inline-end:auto;max-width:calc(100% - 32px);padding:8px 16px;border-radius:18px;background:color-mix(in srgb,var(--sp-c) 72%,transparent);backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.sp-auto-5 .sp-auto-9,.sp-auto-5 .sp-auto-10{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
