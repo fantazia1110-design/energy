@@ -17,7 +17,7 @@ export interface BottomNavItem {
 export function buildBottomNavItems(base: string): BottomNavItem[] {
   const shortcuts = [
     { key: 'formulas', label: 'التركيبات' },
-    { key: 'inventory', label: 'المخزون' },
+    { key: 'inventory', label: 'المخزن' },
     { key: 'pos', label: 'الكاشير' },
   ];
   return [

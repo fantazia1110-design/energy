@@ -76,10 +76,6 @@ const add = (p: string, label: string): NavSubItemDef => ({ key: `new${p}`, labe
 /** الصفحات التشغيلية التي تُستنسخ داخل نطاق كل قسم */
 export const SECTION_NAV_ITEMS: NavItemDef[] = [
   {
-    key: 'raw-materials', label: 'المواد الخام', path: '/raw-materials', scope: 'section', icon: FlaskConical, module: 'raw-materials', group: 'المدخلات والمشتريات',
-    children: [all('/raw-materials'), add('/raw-materials', 'إضافة خامة')],
-  },
-  {
     key: 'suppliers', label: 'الموردون', path: '/suppliers', scope: 'section', icon: Truck, module: 'suppliers', group: 'المدخلات والمشتريات',
     children: [all('/suppliers'), add('/suppliers', 'إضافة مورد')],
   },
@@ -110,17 +106,16 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
     children: [all('/products'), add('/products', 'إضافة منتج')],
   },
   {
-    key: 'packaging', label: 'العبوات والتغليف', path: '/packaging', scope: 'section', icon: Tag, module: 'packaging', group: 'التركيبات والمنتجات',
-    children: [all('/packaging'), add('/packaging', 'إضافة صنف تعبئة')],
-  },
-  {
     key: 'production', label: 'التصنيع', path: '/production', scope: 'section', icon: Factory, module: 'production', group: 'التصنيع والمخزون',
     children: [all('/production'), add('/production', 'أمر تصنيع جديد')],
   },
   {
     /* «المخازن» هو القسم الرئيسي؛ المستودعات والتحويلات والجرد وجوه فرعية جوّه. */
-    key: 'inventory', label: 'المخازن والمستودعات', path: '/inventory', scope: 'section', icon: Warehouse, module: 'inventory', group: 'التصنيع والمخازن',
+    key: 'inventory', label: 'المخزن', path: '/inventory', scope: 'section', icon: Warehouse, module: 'inventory', group: 'التصنيع والمخزن',
     children: [
+      { key: 'wh-raw', label: 'مخزن الخامات', path: '/raw-materials', icon: FlaskConical },
+      { key: 'wh-packaging', label: 'العبوات والتغليف', path: '/packaging', icon: Tag },
+      { key: 'wh-products', label: 'مخزن المنتجات', path: '/products', icon: Package },
       { key: 'inv-all', label: 'المخزون', path: '/inventory', icon: Boxes },
       { key: 'inv-mov', label: 'الحركات', path: '/inventory/movements', icon: ArrowLeftRight },
       { key: 'wh-all', label: 'المستودعات', path: '/warehouses', icon: Warehouse },

@@ -101,6 +101,7 @@ import '../design/styles/47-compact-tabs.css';
 import '../design/styles/48-comprehensive-organization.css';
 import '../design/styles/49-action-buttons-wide.css';
 import '../design/styles/50-segmented-toggle.css';
+import '../design/styles/51-warehouse-hub.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

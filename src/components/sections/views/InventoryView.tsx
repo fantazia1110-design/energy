@@ -58,6 +58,33 @@ function StockStatusPill({ available, minStock }: { available: number; minStock:
   );
 }
 
+
+/** أقسام المخزن: الخامات والعبوات والمنتجات جوّه المخزن مش أقسام منفصلة.
+ *  كل بطاقة بصورة معبرة وتفتح شاشتها بنفس رابطها وبياناتها. */
+function WarehouseHub({ base, inventory }: { base: string; inventory: InventoryItem[] }) {
+  const rawCount = inventory.filter((i) => i.type === 'raw_material').length;
+  const productCount = inventory.filter((i) => i.type === 'product').length;
+  const cards = [
+    { key: 'raw', label: 'مخزن الخامات', desc: rawCount ? `${formatNumber(rawCount, 0)} خامة مسجلة` : 'المواد الخام والمكونات', href: `${base}/raw-materials`, img: '/images/3d/raw.png', tone: 'blue' },
+    { key: 'packaging', label: 'العبوات والتغليف', desc: 'أصناف التعبئة', href: `${base}/packaging`, img: '/images/3d/d-stock.png', tone: 'gold' },
+    { key: 'products', label: 'مخزن المنتجات', desc: productCount ? `${formatNumber(productCount, 0)} منتج مسجل` : 'المنتجات الجاهزة', href: `${base}/products`, img: '/images/3d/allprod.png', tone: 'teal' },
+  ];
+  return (
+    <section className="warehouse-hub" aria-label="أقسام المخزن">
+      <h2 className="warehouse-hub-title">أقسام المخزن</h2>
+      <div className="warehouse-hub-grid">
+        {cards.map((c) => (
+          <a key={c.key} href={c.href} className={`warehouse-hub-card tone-${c.tone}`}>
+            <span className="warehouse-hub-img"><img src={c.img} alt="" loading="lazy" /></span>
+            <b>{c.label}</b>
+            <small>{c.desc}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** صفحة المخزون - تعمل داخل نطاق أي قسم */
 export default function InventoryView({ sectionId }: { sectionId?: SectionId }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
@@ -225,14 +252,15 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const sectionColor = IV_COLORS.red600;
   const sectionColorLight = IV_COLORS.red100;
 
-  if (loading) return <div role="status">جاري تحميل المخزون...</div>;
+  if (loading) return (<div data-section="inventory" style={moduleCssVars('inventory')}><WarehouseHub base={base} inventory={[]} /><div role="status">جاري تحميل المخزون...</div></div>);
   if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>
+      <WarehouseHub base={base} inventory={inventory} />
       <InventoryPageTemplate
         title={t('inventory.title')}
-        subtitle="أرصدة الخامات والمنتجات"
+        subtitle="الخامات والعبوات والمنتجات وأرصدتها"
         icon={Warehouse}
         color={sectionColor}
         colorLight={sectionColorLight}
