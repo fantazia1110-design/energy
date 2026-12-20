@@ -29,6 +29,7 @@ import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import { UnitBadge as UnitBadge } from '@/design/primitives/UnitBadge';
 import Select from '@/design/primitives/field/Select';
+import { TabBar, TabItem } from '@/design/primitives/TabBar';
 import { Button } from '@/design/primitives/Button';
 import { TR } from '@/design/primitives/Table';
 import Modal from '@/design/primitives/overlay/Modal';
@@ -205,7 +206,9 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const showBalances = searchParams.get('view') === 'balances' || searchParams.get('view') === 'section';
   const sectionKind = searchParams.get('view') === 'section' ? (searchParams.get('kind') || 'all') : 'all';
   const sectionName = searchParams.get('name') || '';
-  const managePath = searchParams.get('manage') || '';
+  const managePath = searchParams.get('manage')
+    || ({ raw_material: '/raw-materials', packaging: '/packaging', product: '/products' } as Record<string, string>)[sectionKind]
+    || '';
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -384,19 +387,23 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
 
   return (
     <div data-section={sectionModule} style={moduleCssVars(sectionModule)}>
-      {sectionName && (
-        <nav className="warehouse-section-actions" aria-label={`أدوات ${sectionName}`}>
-          <a className="active" href={`${base}/inventory?view=section&kind=${sectionKind}&name=${encodeURIComponent(sectionName)}`}>الأرصدة</a>
-          <a href={`${base}/inventory/movements?kind=${sectionKind}`}>حركات المخزن</a>
-          <a href={`${base}/warehouses`}>المستودعات</a>
-          <a href={`${base}/warehouses?tab=transfers`}>التحويلات</a>
-          <a href={`${base}/warehouses?tab=stocktakes`}>الجرد</a>
-          <a href={`${base}/inventory/add`}>إضافة حركة</a>
-          {managePath && <a href={`${base}${managePath}`}>إدارة الأصناف</a>}
-          <a href={`${base}/inventory`}>كل الأقسام</a>
-        </nav>
-      )}
       <InventoryPageTemplate
+        tabs={sectionName ? (
+          <div className="warehouse-section-tabs" style={{ '--wh-color': sectionColor, '--wh-light': sectionColorLight } as React.CSSProperties}>
+            <TabBar ariaLabel={`تبويبات ${sectionName}`}>
+              <TabItem active icon={<span className="form-tab-icon"><BarChart3 /></span>} label="الأرصدة"
+                href={`${base}/inventory?view=section&kind=${sectionKind}&name=${encodeURIComponent(sectionName)}`} />
+              <TabItem active={false} icon={<span className="form-tab-icon"><History /></span>} label="حركات المخزن"
+                href={`${base}/inventory/movements?kind=${sectionKind}`} />
+              <TabItem active={false} icon={<span className="form-tab-icon"><Plus /></span>} label="إضافة حركة"
+                href={`${base}/inventory/add`} />
+              {managePath && (
+                <TabItem active={false} icon={<span className="form-tab-icon"><SectionIcon /></span>} label="إدارة الأصناف"
+                  href={`${base}${managePath}`} />
+              )}
+            </TabBar>
+          </div>
+        ) : undefined}
         title={sectionName || t('inventory.title')}
         subtitle={sectionName ? 'أصناف القسم وأرصدته وحركاته' : 'الخامات والعبوات والمنتجات وأرصدتها'}
         icon={SectionIcon}
