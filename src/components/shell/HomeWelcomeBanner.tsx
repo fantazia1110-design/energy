@@ -1,24 +1,26 @@
 'use client';
 
-import { Button } from '@/design/primitives/Button';
-import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { LogOut, Settings, UserRound } from 'lucide-react';
 import { Img } from '@/design/primitives/Image';
 import { SidebarLogoutButton } from '@/components/shell/SidebarLogoutButton';
 import { ROLE_LABELS } from '@/lib/permissions';
+import NotificationBell from './NotificationBell';
 
 export interface HomeWelcomeBannerProps {
   /** رابط زر الكتب (من تعريف القائمة) */
   booksHref: string;
+  sectionName?: string;
+  sectionDescription?: string;
 }
 
 /**
  * بانر الترحيب بالصفحة الرئيسية للقسم: خلفية تدرّج بلون القسم الحالي، أفاتار، وثلاثة أزرار زجاجية
- * (الإشعارات، الخروج، الكتب). الإشعارات والخروج بيستخدموا نفس المكوّنات الحالية.
+ * (الإشعارات والخروج). الإشعارات والخروج بيستخدموا نفس المكوّنات الحالية.
  */
-export default function HomeWelcomeBanner({ booksHref }: HomeWelcomeBannerProps) {
+export default function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelcomeBannerProps) {
   const [roleLabel, setRoleLabel] = useState('');
-  const [hasUnread, setHasUnread] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,17 +34,6 @@ export default function HomeWelcomeBanner({ booksHref }: HomeWelcomeBannerProps)
     return () => { cancelled = true; };
   }, []);
 
-  useEffect(() => {
-    const check = () => setHasUnread(Boolean(document.querySelector('[data-section-header-bar] .notification-bell-count')));
-    check();
-    const id = window.setInterval(check, 3000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const openBell = () => {
-    (document.querySelector('[data-section-header-bar] .notification-bell-btn') as HTMLElement | null)?.click();
-  };
-
   return (
     <div className="hw-banner" data-home-welcome="">
       <div className="hw-avatar">
@@ -52,20 +43,39 @@ export default function HomeWelcomeBanner({ booksHref }: HomeWelcomeBannerProps)
       <div className="hw-welcome">
         <small>أهلا بك في BRAVO</small>
         <strong>{roleLabel}</strong>
+        {sectionName && <span className="hw-section">{sectionName}{sectionDescription ? ` — ${sectionDescription}` : ''}</span>}
       </div>
-      <ButtonLink variant="hero" href={booksHref}  aria-label="الكتب">
-        <Img src="/images/3d/infobtn.png" alt="" draggable={false} />
-      </ButtonLink>
-      <SidebarLogoutButton
-        collapsed
-        className="hw-btn"
-        wrappedIcon={false}
-        icon={<Img src="/images/3d/logout.png" alt="" draggable={false} />}
-      />
-      <Button bare variant="hero" type="button"  aria-label="الإشعارات" onClick={openBell}>
-        <Img src="/images/3d/bell.png" alt="" draggable={false} />
-        {hasUnread && <i className="hw-dot" />}
-      </Button>
+      <div className="hw-actions" aria-label="إجراءات الحساب">
+        <span
+          className="hw-action hw-action-bell"
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest('button, a, [role="dialog"]')) {
+              e.currentTarget.querySelector<HTMLButtonElement>('.notification-bell-btn')?.click();
+            }
+          }}
+        >
+          <NotificationBell />
+          <small>الإشعارات</small>
+        </span>
+        <Link className="hw-action" href="/settings?section=users" aria-label="حسابي">
+          <span className="hw-btn" aria-hidden="true"><UserRound size={18} strokeWidth={2.4} /></span>
+          <small>حسابي</small>
+        </Link>
+        <Link className="hw-action" href="/settings" aria-label="الإعدادات">
+          <span className="hw-btn" aria-hidden="true"><Settings size={18} strokeWidth={2.4} /></span>
+          <small>الإعدادات</small>
+        </Link>
+        <span className="hw-action hw-action-logout" title="تسجيل الخروج">
+          <SidebarLogoutButton
+            collapsed
+            className="hw-btn hw-logout-btn"
+            wrappedIcon={false}
+            label=""
+            icon={<LogOut size={17} strokeWidth={2.4} />}
+          />
+          <small>خروج</small>
+        </span>
+      </div>
     </div>
   );
 }

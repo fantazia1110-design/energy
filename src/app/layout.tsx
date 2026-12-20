@@ -104,6 +104,8 @@ import '../design/styles/50-segmented-toggle.css';
 import '../design/styles/51-warehouse-hub.css';
 import '../design/styles/52-horizontal-tables.css';
 import '../design/styles/53-smart-tables.css';
+import '../design/styles/54-section-home.css';
+import '../design/styles/55-table-polish.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

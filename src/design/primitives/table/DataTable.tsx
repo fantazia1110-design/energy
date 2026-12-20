@@ -70,16 +70,17 @@ function isActions<T>(c: Column<T>) { return ACTIONS_RE.test(c.key) || !!c.class
 function headerText<T>(c: Column<T>) { return c.mobileLabel ?? (typeof c.header === 'string' ? c.header : ''); }
 
 export function essentialColumns<T>(columns: Column<T>[]): Column<T>[] {
-  const usable = columns.filter((c) => !isActions(c));
-  if (usable.length <= 4) return usable;
+  /* الحالة مش من الأساسي: مكانها صف التفاصيل (باقي المعلومات) */
+  const isStatus = (c: Column<T>) => STATUS_RE.test(c.key) || !!c.className?.includes('rm-col-status') || headerText(c) === 'الحالة';
+  const usable = columns.filter((c) => !isActions(c) && !isStatus(c));
+  if (usable.length <= 3) return usable;
   const picked = new Set<string>();
-  const pick = (c?: Column<T>) => { if (c && picked.size < 4) picked.add(c.key); };
+  const pick = (c?: Column<T>) => { if (c && picked.size < 3) picked.add(c.key); };
   pick(usable.find((c) => IDENTITY_RE.test(c.key) || c.className?.includes('rm-col-name'))
     ?? usable.find((c) => !/code/i.test(c.key)));
   pick(usable.find((c) => QTY_RE.test(c.key) || /الكمية|المتاح|الرصيد الكمي/.test(headerText(c))));
-  pick(usable.find((c) => VALUE_RE.test(c.key) && !QTY_RE.test(c.key) || /القيمة|الإجمالي|السعر|المبلغ/.test(headerText(c))));
-  pick(usable.find((c) => STATUS_RE.test(c.key) || c.className?.includes('rm-col-status') || headerText(c) === 'الحالة'));
-  for (const c of usable) { if (picked.size >= 4) break; if (!/code/i.test(c.key)) pick(c); }
+  pick(usable.find((c) => (VALUE_RE.test(c.key) && !QTY_RE.test(c.key)) || /القيمة|الإجمالي|السعر|المبلغ/.test(headerText(c))));
+  for (const c of usable) { if (picked.size >= 3) break; if (!/code/i.test(c.key)) pick(c); }
   return usable.filter((c) => picked.has(c.key));
 }
 
@@ -257,15 +258,19 @@ export default function DataTable<T>({
   const cellValue = (col: Column<T>, item: T, idx: number) =>
     col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode;
 
-  const expandCell = (rowKey: string) => hasDetails ? (
-    <td key="__expand" className="dt-expand-cell">
-      <button type="button" className="dt-expand-btn" aria-expanded={expanded.has(rowKey)}
-        aria-label={expanded.has(rowKey) ? 'إخفاء التفاصيل' : 'عرض كل التفاصيل'}
-        onClick={(e) => { e.stopPropagation(); toggleExpanded(rowKey); }}>
-        <span aria-hidden="true">{expanded.has(rowKey) ? '▴' : '▾'}</span>
-      </button>
-    </td>
+  /* مؤشر بسيط داخل أول خلية — من غير عمود/خانة سهم.
+     الضغط على الصف نفسه يفتح التفاصيل، والمؤشر يبدّلها كمان. */
+  const expandIndicator = (rowKey: string) => hasDetails ? (
+    <button type="button" className="dt-row-indicator" aria-expanded={expanded.has(rowKey)}
+      aria-label={expanded.has(rowKey) ? 'إخفاء التفاصيل' : 'عرض كل التفاصيل'}
+      onClick={(e) => { e.stopPropagation(); toggleExpanded(rowKey); }}>
+      <span aria-hidden="true" className={`dt-expand-chevron${expanded.has(rowKey) ? ' is-open' : ''}`} />
+    </button>
   ) : null;
+  const rowOpen = (item: T, rowKey: string) => () => {
+    if (onRowClick) onRowClick(item);
+    else if (hasDetails) toggleExpanded(rowKey);
+  };
 
   const detailRow = (item: T, idx: number, rowKey: string, colSpan: number) =>
     hasDetails && expanded.has(rowKey) ? (
@@ -292,7 +297,6 @@ export default function DataTable<T>({
             {essential.map((col) => (
               <th scope="col" key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
             ))}
-            {hasDetails ? <th scope="col" className="dt-expand-head" aria-label="التفاصيل" /> : null}
           </tr>
         </thead>
         <tbody>
@@ -300,15 +304,17 @@ export default function DataTable<T>({
             const rowKey = keyExtractor(item, idx);
             return (
               <React.Fragment key={rowKey}>
-                <tr {...(onRowClick ? detailSurface(() => onRowClick(item)) : {})}>
-                  {essential.map((col) => (
+                <tr {...((onRowClick || hasDetails) ? detailSurface(rowOpen(item, rowKey)) : {})}
+                  className={hasDetails ? `dt-expandable-row${expanded.has(rowKey) ? ' is-expanded' : ''}` : undefined}
+                  aria-expanded={hasDetails ? expanded.has(rowKey) : undefined}>
+                  {essential.map((col, colIdx) => (
                     <td key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={col.className || undefined}>
+                      {colIdx === 0 ? expandIndicator(rowKey) : null}
                       {cellValue(col, item, idx)}
                     </td>
                   ))}
-                  {expandCell(rowKey)}
                 </tr>
-                {detailRow(item, idx, rowKey, essential.length + 1)}
+                {detailRow(item, idx, rowKey, essential.length)}
               </React.Fragment>
             );
           })}
@@ -335,8 +341,7 @@ export default function DataTable<T>({
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
-              {hasDetails ? <th scope="col" className="dt-expand-head" aria-label="التفاصيل" /> : null}
-            </tr>
+              </tr>
           </thead>
           <tbody>
             {[...Array(5)].map((_, i) => (
@@ -346,7 +351,6 @@ export default function DataTable<T>({
                     <div className="skeleton h-4 w-full max-w-[var(--p-px-200)]" />
                   </td>
                 ))}
-                {hasDetails ? <td className="dt-expand-cell" /> : null}
               </tr>
             ))}
           </tbody>
@@ -371,14 +375,13 @@ export default function DataTable<T>({
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
-              {hasDetails ? <th scope="col" className="dt-expand-head" aria-label="التفاصيل" /> : null}
-            </tr>
+              </tr>
           </thead>
           <tbody>
             {visibleData.map((item, idx) => {
               const rowKey = keyExtractor(item, idx);
               const rowContent = [
-                ...essential.map((col) => (
+                ...essential.map((col, colIdx) => (
                   <td
                     key={col.key}
                     data-column-key={col.key}
@@ -388,18 +391,17 @@ export default function DataTable<T>({
                     data-cell-kind={isActions(col) ? 'actions' : undefined}
                     className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
                   >
-                    <div className="dt-cell-value">{cellValue(col, item, idx)}</div>
+                    <div className="dt-cell-value">{colIdx === 0 ? expandIndicator(rowKey) : null}{cellValue(col, item, idx)}</div>
                   </td>
                 )),
-                expandCell(rowKey),
               ];
               const mainRow = RowWrapper
                 ? <RowWrapper key={rowKey} item={item}>{rowContent}</RowWrapper>
-                : <DefaultTableRow key={rowKey} onRowClick={onRowClick ? () => onRowClick(item) : undefined} className="group default-hover">{rowContent}</DefaultTableRow>;
+                : <DefaultTableRow key={rowKey} onRowClick={(onRowClick || hasDetails) ? rowOpen(item, rowKey) : undefined} className={`group default-hover${hasDetails ? ` dt-expandable-row${expanded.has(rowKey) ? ' is-expanded' : ''}` : ''}`}>{rowContent}</DefaultTableRow>;
               return (
                 <React.Fragment key={rowKey}>
                   {mainRow}
-                  {detailRow(item, idx, rowKey, essential.length + 1)}
+                  {detailRow(item, idx, rowKey, essential.length)}
                 </React.Fragment>
               );
             })}

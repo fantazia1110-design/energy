@@ -310,6 +310,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
   return (
     <div className="space-y-8 sp-page form-tinted" data-section={section.id}
       style={{ ['--sp-c' as string]: c, ['--sp-cl' as string]: cl, ['--sp-tc' as string]: tColor, ['--sp-tcl' as string]: tLight } as React.CSSProperties}>
+      {activeTab !== 'overview' && activeTab !== 'dashboard' && (
       <SectionHeaderBar
         title={section.name}
         subtitle={section.description}
@@ -325,9 +326,10 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
         filtersOpen={false}
         onToggleFilters={() => {}}
       />
+      )}
       {(activeTab === 'overview' || activeTab === 'dashboard') && (
         <>
-          <HomeWelcomeBanner booksHref={booksHref} />
+          <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} />
           {/* صورة القسم — نفس الغلاف الموحّد في components.css (sp-auto-5..10) */}
           <div className="sp-auto-5">
             <Img src={section.image} alt={section.name} className="sp-auto-6" />
