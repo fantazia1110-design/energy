@@ -52,7 +52,7 @@ import { RMMoney } from '@/design/primitives/Text';
 import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMTableCard } from '@/design/primitives/Card';
 import type { SectionTemplate, TemplateBlock } from '@/config/templates';
-import { COMPONENT_REGISTRY } from '@/config/component-registry';
+import { SECTION_COMPONENT_INVENTORY } from '@/design/registry';
 import MethodStepsCard from '@/components/formula/MethodStepsCard';
 import LinesNoteCard from '@/components/formula/LinesNoteCard';
 import { MaterialPickerModal, MaterialCreatorModal } from '@/components/formula/MaterialPickerModal';
@@ -463,7 +463,7 @@ function FormCardBlock({ section }: { section: SectionTemplate }) {
 
 /* ---------------- سجل مكونات القسم (متولّد من الكود) ---------------- */
 function InventoryBlock({ section }: { section: SectionTemplate }) {
-  const inv = COMPONENT_REGISTRY[section.key];
+  const inv = SECTION_COMPONENT_INVENTORY[section.key];
 
   if (!inv) {
     return (
@@ -542,7 +542,7 @@ function InventoryBlock({ section }: { section: SectionTemplate }) {
 }
 /** المكوّنات المستخدمة فعلاً في القسم — من السجل المتولّد */
 function usesIn(sectionKey: string, name: string): boolean {
-  return !!COMPONENT_REGISTRY[sectionKey]?.components.some((c) => c.name === name);
+  return !!SECTION_COMPONENT_INVENTORY[sectionKey]?.components.some((c) => c.name === name);
 }
 
 /* ---------------- هيكل الجدول ---------------- */

@@ -640,11 +640,20 @@ html[data-section-theming='on'] #bravo-workspace::before {
 }
 
 .cc-header-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
-  align-items: center;
-  justify-content: flex-end;
+  align-items: stretch;
+  min-width: min(560px, 100%);
+}
+.cc-header-actions > * { width: 100%; min-height: 2.75rem; justify-content: center; text-align: center; white-space: normal; }
+.cc-header-actions .cc-chip { grid-column: 1 / -1; min-height: 2.4rem; }
+@media (max-width: 767px) {
+  .cc-header { flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; }
+  .cc-title { font-size: 1.45rem; }
+  .cc-subtitle { font-size: 0.85rem; line-height: 1.6; }
+  .cc-header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; min-width: 0; }
+  .cc-header-actions > :last-child { grid-column: 1 / -1; }
 }
 
 /* شيب الثيم يبقى بنفس ارتفاع الأزرار حتى لا يبدو معلّقًا في منتصف الصف */
@@ -1711,4 +1720,23 @@ html[data-sticky-head='off'] body .table thead th {
 /* on = الافتراضي (لا قاعدة). off = تختفي من كل صفحات الهاتف. */
 html[data-mobile-bar='off'] .bottom-nav {
   display: none;
+}
+
+/* إصلاح لقطة: مفاتيح وسلايدرات وكروت مدمجة أنيقة */
+.cc-card { padding: 0.75rem; }
+.cc-row { padding: 0.55rem 0.7rem; }
+button.cc-switch { width: 46px !important; height: 26px !important; min-width: 46px; padding: 0 !important; flex: none; box-shadow: inset 0 2px 5px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.15); }
+button.cc-switch::after { width: 20px; height: 20px; top: 2px; inset-inline-start: 3px; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+html[dir='rtl'] button.cc-switch[aria-checked='true']::after { transform: translateX(-20px); }
+html[dir='ltr'] button.cc-switch[aria-checked='true']::after { transform: translateX(20px); }
+.cc-row input[type='range'] { -webkit-appearance: none; appearance: none; width: min(220px, 42vw); height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--ct-accent), color-mix(in srgb, var(--ct-accent) 35%, transparent)); outline: none; cursor: pointer; }
+.cc-row input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.cc-row input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.cc-font-picker { margin-bottom: 0.6rem; }
+.cc-font-picker .cc-row { border: 0; background: transparent; padding: 0.25rem; }
+.cc-font-preview { font-size: 0.85rem; }
+@media (max-width: 767px) {
+  .cc-row { grid-template-columns: minmax(0,1fr) auto; gap: 0.5rem; }
+  .cc-font-picker .cc-row { grid-template-columns: 1fr; }
+  .cc-row input[type='range'] { width: 130px; }
 }

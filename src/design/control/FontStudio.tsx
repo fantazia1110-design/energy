@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { useControl } from '@/design/control/ControlProvider';
-import { NUM_FONTS, UI_FONTS, studioFontsHref, toArabicIndic } from '@/design/system/control/fonts';
+import { AR_FONTS, EN_FONTS, FR_FONTS, NUM_FONTS, UI_FONTS, studioFontsHref, toArabicIndic } from '@/design/system/control/fonts';
 import { currencySymbol } from '@/lib/display-format';
+import Select from '@/design/primitives/field/Select';
 
 const SAMPLE = 'ماء منزوع الأيونات (RO) · RM-WTR-01 | 72.50% | 72,500.0 جم | 2,534.15';
 
@@ -29,49 +30,10 @@ export default function FontStudio() {
 
   return (
     <div>
-      <div className="cc-section-head">
-        <h3>خطوط النظام والنصوص (6)</h3>
-        <span className="cc-chip">{ui.labelAr}</span>
-      </div>
-      <div className="cc-fonts">
-        {UI_FONTS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="cc-font"
-            aria-pressed={fonts.ui === f.id}
-            style={{ fontFamily: f.stack }}
-            onClick={() => setFont('ui', f.id)}
-          >
-            <div className="cc-font-name">{f.labelAr}</div>
-            <div className="cc-font-sample">التركيبات والمخازن 123</div>
-          </button>
-        ))}
-      </div>
-
-      <div className="cc-section-head">
-        <h3>خطوط الأرقام والجداول المالية (7)</h3>
-        <span className="cc-chip">{num.labelAr}</span>
-      </div>
-      <div className="cc-fonts">
-        {NUM_FONTS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="cc-font"
-            aria-pressed={fonts.num === f.id}
-            onClick={() => setFont('num', f.id)}
-          >
-            <div className="cc-font-name" style={{ fontFamily: f.stack }}>
-              {f.labelAr}
-            </div>
-            <div className="cc-font-sample" style={{ fontFamily: f.stack, letterSpacing: f.tracking }}>
-              72,500.00 · 2,534.15
-            </div>
-          </button>
-        ))}
-      </div>
-
+<div className="cc-card cc-font-picker"><div className="cc-row"><div className="cc-row-label"><div className="cc-row-name">خط الواجهة العربية</div><div className="cc-row-hint cc-font-preview">التركيبات والمخازن 123</div></div><Select value={fonts.ar || fonts.ui} onChange={(v) => setFont('ar', v)} options={UI_FONTS.map((f) => ({ value: f.id, label: f.labelAr || f.labelEn }))} /></div></div>
+<div className="cc-card cc-font-picker"><div className="cc-row"><div className="cc-row-label"><div className="cc-row-name">خط الواجهة الإنجليزية</div><div className="cc-row-hint cc-font-preview">Formulas & Inventory 123</div></div><Select value={fonts.en} onChange={(v) => setFont('en', v)} options={EN_FONTS.map((f) => ({ value: f.id, label: f.labelAr || f.labelEn }))} /></div></div>
+<div className="cc-card cc-font-picker"><div className="cc-row"><div className="cc-row-label"><div className="cc-row-name">خط الواجهة الفرنسية</div><div className="cc-row-hint cc-font-preview">Formules et inventaire 123</div></div><Select value={fonts.fr} onChange={(v) => setFont('fr', v)} options={FR_FONTS.map((f) => ({ value: f.id, label: f.labelAr || f.labelEn }))} /></div></div>
+<div className="cc-card cc-font-picker"><div className="cc-row"><div className="cc-row-label"><div className="cc-row-name">خط الأرقام والجداول</div><div className="cc-row-hint cc-font-preview">72,500.00 · 2,534.15</div></div><Select value={fonts.num} onChange={(v) => setFont('num', v)} options={NUM_FONTS.map((f) => ({ value: f.id, label: f.labelAr || f.labelEn }))} /></div></div>
       <div className="cc-section-head">
         <h3>شكل الأرقام</h3>
       </div>

@@ -1,0 +1,1393 @@
+.sidebar .nav-row-pair > .nav-caret:hover {
+  transform: translateY(-50%) !important;
+}
+.sidebar .nav-row-pair > .nav-caret:active {
+  transform: translateY(-50%) scale(0.92) !important;
+}
+.sidebar .nav-row-pair > .nav-caret:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--section-color) 40%, var(--ds-color-transparent)) !important;
+}
+.sidebar .nav-row-pair > .nav-caret.is-open {
+  transform: translateY(-50%) !important;
+}
+
+.sidebar .nav-row-pair > .nav-caret svg { pointer-events: none; }
+.sidebar .nav-row-pair > .nav-caret .nav-caret-icon,
+.sidebar .nav-row-pair > .nav-caret svg {
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring-soft) !important;
+}
+.sidebar .nav-row-pair > .nav-caret.is-open .nav-caret-icon,
+.sidebar .nav-row-pair > .nav-caret.is-open svg {
+  transform: rotate(180deg) !important;
+}
+
+
+.sidebar .nav-sub-item:active { transform: translateX(-1px) scale(0.99) !important; }
+.sidebar .nav-sub-item:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--section-color) 40%, var(--ds-color-transparent)), 0 1px 3px var(--prs-rgba-15-23-42-0-06) !important;
+}
+
+/* — شيل الشريط الطولي اللي بيظهر برّه الصف جنب العنصر (بشكل نهائي) — */
+.sidebar-nav .nav-item.active::before,
+.sidebar-nav .nav-item.active:hover::before,
+.sidebar .nav-item.active::before,
+.sidebar .nav-flat.active::before { display: none !important; content: none !important; }
+
+/* — شيل أي خط أبيض/لمعة داخلية من مربع الأيقونة نهائيًا — */
+
+/* ── src/app/globals/14-raw-materials-fixes.css ─────────────────────────────────────────────── */
+/* — العملة بلون القسم — */
+[data-section="raw-materials"] .rm-table-card .table .rm-currency,
+[data-section="raw-materials"] .rm-table-card .rm-currency,
+[data-section="raw-materials"] .rm-unit-label {
+  color: var(--section-color) !important;
+  opacity: 1 !important;
+  font-weight: 800;
+}
+
+/* — استكمال التصغير البسيط حتى تظهر كل الأعمدة والقائمة مفتوحة — */
+[data-section="raw-materials"] .rm-table-card .table {
+  font-size: var(--fs-em-78);
+}
+[data-section="raw-materials"] .rm-table-card .table th {
+  font-size: var(--fs-em-80);
+  padding: calc(0.6rem * var(--density)) calc(0.4rem * var(--density));
+}
+[data-section="raw-materials"] .rm-table-card .table td {
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   اسم المادة والتصنيف لا يتداخلان
+   ------------------------------------------------------------
+   خلية الاسم كانت تستقبل min-width ثابت (min-w-[280px] من
+   Tailwind) فيفرض عرضاً أكبر من عموده ويفيض محتوى الاسم
+   فوق عمود التصنيف. نُلغي الحد ونلفّ المحتوى داخله.
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table td .rm-name-cell {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+[data-section="raw-materials"] .rm-table-card .table td .rm-name-cell * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* والخلية نفسها لا تفيض */
+[data-section="raw-materials"] .rm-table-card .table td {
+  overflow: hidden;
+}
+
+/* ============================================================
+   الحل القاطع للتداخل — max-width: 0
+   ------------------------------------------------------------
+   في table-layout: fixed لا يحترم العمود أي حد أدنى من المحتوى.
+   max-width: 0 يجبر المتصفح على احترام عرض العمود، و
+   overflow-wrap ينقّص النص داخله.
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table th,
+[data-section="raw-materials"] .rm-table-card .table td {
+  max-width: 0 !important;
+  overflow: hidden !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal !important;
+}
+[data-section="raw-materials"] .rm-table-card .table td .rm-name-cell,
+[data-section="raw-materials"] .rm-table-card .table td .rm-name-cell *,
+[data-section="raw-materials"] .rm-table-card .table td .rm-class-cell,
+[data-section="raw-materials"] .rm-table-card .table td .rm-class-cell * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   شارات التصنيف داخل عمودها — لا تتجاوز
+   ------------------------------------------------------------
+   الشارات كانت nowrap بعرض يتجاوز عمود التصنيف فيتداخل مع
+   عمود اسم المادة. نلفّها ونحدّها بعرض عمودها.
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table td .rm-class-badge,
+[data-section="raw-materials"] .rm-table-card .table td .rm-class-cell,
+[data-section="raw-materials"] .rm-table-card .table td .rm-cat-badge,
+[data-section="raw-materials"] .rm-table-card .table td .rm-badge-pill {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* حاوية التصنيف كلها */
+[data-section="raw-materials"] .rm-table-card .table td > * {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+
+
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
+  width: 11% !important;   /* السعر والكمية */
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-cell,
+[data-section="raw-materials"] .rm-table-card .rm-name-cell * {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* ============================================================
+   عمود الكمية أوسع قليلاً — لا يفيض
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
+  width: 12% !important;
+}
+
+/* ============================================================
+   ضبط دقيق للكمية والحالة — لا يفيض أي عنصر
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) {
+  width: 13% !important;
+}
+
+
+/* ============================================================
+   شارة العملة داخل عمود السعر — بلا حد أدنى
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table td .currency-badge,
+[data-section="raw-materials"] .rm-table-card .table td .rm-measure-value,
+[data-section="raw-materials"] .rm-table-card .table td .rm-measure-number,
+[data-section="raw-materials"] .rm-table-card .table td .rm-measure-cell {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+[data-section="raw-materials"] .rm-table-card .table td .rm-measure-value {
+  font-size: var(--fs-r85);
+}
+
+/* ============================================================
+   نصوص التصنيف داخل مربعاتها — لا تخرج بره
+
+   ملاحظة: كانت الكواد دي موجودة لكن على .rm-class-badge والـspan نفسه
+   مكانش عليه الكلاس ده — فالقواعد مكانتش بتتطبق خالص والنص كان بيطلع بره.
+   دلوقتي الـspan عليه rm-class-badge + inline style يضمن السلوك.
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table td .rm-class-badge,
+[data-section="raw-materials"] .rm-table-card .rm-class-badge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+/* النص نفسه ينكسر جوّه المربع — والخلفيات ما تتسرّبش */
+[data-section="raw-materials"] .rm-table-card .rm-class-badge > span,
+[data-section="raw-materials"] .rm-table-card .rm-class-badge > strong {
+  min-width: 0 !important;
+  max-width: 100%;
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* النقطة المضيئة اتشالت — بقت النص بس centered */
+[data-section="raw-materials"] .rm-table-card .rm-class-badge > span:first-child {
+  display: none !important;
+}
+/* عمود التصنيف ياخد عرض حقيقي — Badge يتمدد بيه ويقعد جوّه */
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {
+  overflow: visible !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-class-badge {
+  width: 100%;
+  padding-inline: calc(0.8rem * var(--density)) !important;
+  justify-self: stretch;
+}
+
+
+/* الأرقام لا تُقص — نتركها تُقسم على سطرين بدل البتر */
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number,
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) > div,
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) > div {
+  overflow: visible !important;
+  white-space: normal !important;
+  word-break: break-all;
+  min-width: 0 !important;
+}
+
+/* ============================================================
+   الأرقام تبقى سطراً واحداً — لا تُقص ولا تنقسم
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number {
+  word-break: normal !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+  /* كان 0.82rem !important بيصغّر الرقم لـ 13px ويخفي التنسيق —
+     فضلنا الحجم الأصلي 1.4rem من .rm-measure-number وكبرناه */
+  font-size: var(--fs-r150) !important;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
+  overflow: hidden !important;
+  padding-inline: calc(0.3rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
+  width: 15% !important;
+}
+/* التصنيف: 15% + عرض أدنى 170px — النص يقعد جوّه المربع مقطوعش */
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(3),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(3) {
+  width: 15% !important;
+  min-width: 170px !important;
+}
+/* الاسم العلمي (سطر تحت الاسم) ما يتخطّاش بره الخلية */
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {
+  max-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(7),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(7) { width: 10% !important; }
+
+/* ============================================================
+   جدول المواد الخام: أعمدة ثابتة + تمرير أفقي بدل الضغط
+   (كان table بيسحب الأعمدة وبيقص الأرقام والتصنيفات)
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table {
+  table-layout: fixed;
+}
+/* لا تقص الأرقام: خلّيها تخرج بره لو ضاقت بدل ما تختفي */
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(5) {
+  overflow: visible !important;
+}
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) .rm-measure-number,
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) .rm-measure-number {
+  overflow: visible !important;
+}
+
+/* ============================================================
+   عمود الإجراءات 175px — بدل ما يضيق ويتقص الأزرار
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table th:last-child,
+[data-section="raw-materials"] .rm-table-card .table td:last-child {
+  width: 175px !important;
+  min-width: 175px !important;
+  max-width: 175px !important;
+}
+/* السعر والكمية 14% لكل واحد — الرقمي 24px محتاج مساحة كفاية */
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4) { width: 14% !important; min-width: 120px !important; }
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(5),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) { width: 14% !important; min-width: 120px !important; }
+/* أزرار الإجراءات تبقى مقروءة حتى مع الأرقام الكبيرة */
+[data-section="raw-materials"] .rm-table-card .rm-action-btn {
+  padding: calc(0.22rem * var(--density)) calc(0.32rem * var(--density)) !important;
+  font-size: var(--fs-r67) !important;
+  gap: calc(0.125rem * var(--density)) !important;
+}
+
+/* ============================================================
+   آخر ملف الأنماط — بيلغي الطبقات القديمة المتعارضة فوق
+   (أسماء المواد تحت بعض منظّمة + حالة المخزون كاملة + صف أقصر)
+   ============================================================ */
+
+/* --- الأسماء: كل اسم سطر مستقل بمفتاح ثابت على اليمين --- */
+[data-section="raw-materials"] .rm-table-card .rm-name-key {
+  min-width: 3.2rem !important;
+  max-width: 3.2rem !important;
+  flex: 0 0 3.2rem !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-val {
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 1 1 auto;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-main {
+  font-size: var(--fs-r105) !important;
+  font-weight: 900 !important;
+  color: var(--14rawmaterialsfixes-c-0f172a) !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-extra {
+  max-width: none !important;
+  flex: 0 0 auto !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-row,
+[data-section="raw-materials"] .rm-table-card .rm-name-list {
+  max-width: none !important;
+}
+[data-section="raw-materials"] .rm-table-card .table td .rm-name-cell {
+  text-align: right !important;
+  align-items: stretch !important;
+}
+
+/* --- حالة المخزون: كاملة ومقروءة — النص ما يتقصّش أبداً --- */
+[data-section="raw-materials"] .rm-table-card .rm-status-pill,
+[data-section="raw-materials"] .rm-table-card .rm-status-pill * {
+  max-width: none !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-status-pill {
+  width: auto !important;
+  min-width: max-content;
+}
+[data-section="raw-materials"] .rm-table-card .rm-status-text {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* --- صف أقصر: الرقم والشارة والاسم كلهم يبانوا في مع بعض --- */
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(4),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(5) {
+  padding-top: calc(0.35rem * var(--density)) !important;
+  padding-bottom: calc(0.35rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
+  padding-top: calc(0.4rem * var(--density)) !important;
+  padding-bottom: calc(0.4rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-measure-cell {
+  gap: var(--gap-r40) !important;
+  padding: calc(0.15rem * var(--density)) calc(0.4rem * var(--density)) !important;
+}
+[data-section="raw-materials"] .rm-measure-value {
+  min-height: 1.6rem !important;
+}
+[data-section="raw-materials"] .rm-measure-number {
+  line-height: 1.2 !important;
+}
+
+/* ============================================================
+   عمود الكود + عمود حالة المخزون — أوسع
+   (الكود كان متثبّت 88px بـ max-width، والحالة كانت 10% فتصغر)
+   ============================================================ */
+
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(1),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(1) {
+  width: 130px !important;
+  min-width: 130px !important;
+  max-width: none !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-code {
+  font-size: var(--ds-badge-font-size) !important;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(6),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(6) {
+  width: 12% !important;
+  min-width: 128px !important;
+  max-width: none !important;
+}
+/* شارات الاسم الثانوي (EN/علمي/INCI) — نفس شكل بادج الحالة تمامًا بمقاس صغير مثل السابق */
+[data-section="raw-materials"] .rm-table-card .rm-name-row .rm-status-pill {
+  padding: var(--ds-badge-pad);
+  font-size: var(--ds-badge-font-size);
+  line-height: var(--ds-badge-line-height);
+}
+
+/* ============================================================
+   أسماء المواد: كل اسم سطر مستقل تحت بعض
+   الاسم العربي = عنوان بارز، والباقي تفاصيل ملوّنة
+   (EN أزرق / علمي أخضر / INCI بنفسجي)
+   ============================================================ */
+
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .table td .rm-name-cell {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--gap-r35);
+  text-align: right !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding-top: calc(0.45rem * var(--density));
+  padding-bottom: calc(0.45rem * var(--density));
+}
+
+/* ---- الاسم العربي: عنوان بارز فوق التفاصيل ---- */
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-primary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--gap-r35);
+  min-width: 0;
+  padding-bottom: calc(0.28rem * var(--density));
+  border-bottom: 1px dashed var(--14rawmaterialsfixes-c-e2e8f0);
+}
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-main {
+  font-size: var(--fs-r105) !important;
+  font-weight: 900 !important;
+  color: var(--14rawmaterialsfixes-c-0f172a) !important;
+  line-height: 1.3;
+  min-width: 0;
+  max-width: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-extra {
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  font-size: var(--ds-badge-font-size) !important;
+  font-weight: 700;
+  color: var(--14rawmaterialsfixes-c-64748b);
+  background: var(--14rawmaterialsfixes-c-e2e8f0);
+  border-radius: var(--r-base-5);
+  padding: var(--ds-badge-pad);
+  white-space: nowrap;
+}
+
+/* ---- التفاصيل: كل اسم سطر مستقل، مفتاح ثابت + قيمة ---- */
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-r20);
+  min-width: 0;
+  max-width: none !important;
+}
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  min-width: 0;
+  max-width: none !important;
+}
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-key {
+  flex: 0 0 3rem !important;
+  min-width: var(--ds-size-48) !important;
+  max-width: var(--ds-size-48) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-r63);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  border-radius: var(--rad-full);
+  padding: calc(0.18rem * var(--density)) calc(0.3rem * var(--density));
+  white-space: nowrap !important;
+  overflow: hidden;
+  /* لمعة خفيفة من فوق + ظل ناعم — بيدي إحساس تاج مش مستطيل */
+  box-shadow: inset 0 1px 0 var(--14rawmaterialsfixes-rgba-255-255-255-0-75), 0 1px 2px var(--14rawmaterialsfixes-rgba-15-23-42-0-1);
+  transition: transform var(--ds-t-0p15) var(--ds-ease-default), box-shadow var(--ds-t-0p15) var(--ds-ease-default);
+}
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-val {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  max-width: none !important;
+  font-size: var(--fs-r80);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ألوان الأنواع EN/علمي/INCI صارت داخل شارات RMStatusPill الموحّدة في كود الجدول */
+
+/* علامة بدل الخلية الفاضية */
+:is([data-section="raw-materials"] .rm-table-card, [data-section="settings"] .card-body) .rm-name-none {
+  color: var(--14rawmaterialsfixes-c-cbd5e1);
+  font-size: var(--fs-r95);
+  font-weight: 700;
+}
+
+/* الاسم العربي الأول في المقدمة وفي منتصف خلية الاسم */
+[data-section="raw-materials"] .rm-table-card .rm-name-cell {
+  align-items: center !important;
+  text-align: center !important;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-primary,
+[data-section="raw-materials"] .rm-table-card .rm-name-list {
+  align-self: center;
+}
+/* ترتيب الأسماء الثاني: عمودين ثابتين — بادج بعرض واحد ثم القيمة محاذاة يسار */
+[data-section="raw-materials"] .rm-table-card .rm-name-row {
+  display: grid !important;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(0.5rem * var(--density));
+  width: 100%;
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-row .rm-status-pill {
+  width: 100%;
+  justify-content: center;
+  padding-inline: calc(0.3rem * var(--density));
+}
+[data-section="raw-materials"] .rm-table-card .rm-name-row .rm-name-val {
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* عمود الاسم محتاج عرض كافي للاسم العربي + التفاصيل كلها */
+[data-section="raw-materials"] .rm-table-card .table th:nth-child(2),
+[data-section="raw-materials"] .rm-table-card .table td:nth-child(2) {
+  width: 24% !important;
+  min-width: 290px !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+/* ── src/app/globals/15-template-gallery-fields.css ─────────────────────────────────────────────── */
+/* ============================================================
+   معرض القوالب والحقل الموحّد和产品
+   مصدره الأصلي: src/app/globals.css
+   ============================================================ */
+/* ===== الرمز الرئيسية لصفحة معرض القوالب =====
+   كل الرموز (أيقونات الهيدر + أيقونات الكروت + أيقونات الأزرار)
+   تكون سوداء بالكامل على هذه الصفحة. */
+/* الدائرة الرئيسية بتاعة عنوان الصفحة بس (مش دوائر الكروت) */
+[data-page="templates"] > .page-header .dsr-control {
+  background: var(--15templategalleryfields-c-000000) !important;
+  box-shadow: 0 10px 15px -3px var(--15templategalleryfields-rgba-0-0-0-0-35) !important;
+}
+
+[data-page="templates"] > .page-header .dsr-control svg {
+  color: var(--15templategalleryfields-c-ffffff) !important;
+}
+
+/* ===== شبكة الحقول — محاذاة وتوسيط دقيق =====
+  Goal: كل الحقول في نفس الصف تكون بارتفاع واحد ومحاذاة_,
+   والشارات ملزوقة بالرقم جوه الحقل من غير مساحة زايدة. */
+
+/* قواعد .card-body العامة بتضيف margin-top لكل عنصر بعد الأول، و ده
+   كان بيزحّح عناصر الصف الأول عن بعض. هنا بنصفّرها ون rely على gap. */
+
+/* كل عناصر الصف نفس الارتفاع */
+.fm-grid > .input-group > .input,
+.fm-grid > .input-group > .field-addon,
+.fm-grid > .input-group > .select-wrapper,
+.fm-grid > .input-group > .unit-select,
+.fm-grid > .input-group > .select-trigger {
+  height: var(--ds-size-48);
+  width: 100%;
+}
+
+/* القوائم المنسدلة جوه الشبكة: نفس ارتفاع الحقول العادية */
+.fm-grid .select-trigger,
+.fm-grid .unit-select .select-trigger,
+.fm-grid .unit-select {
+  height: var(--ds-size-48);
+  min-height: var(--ds-size-48);
+}
+
+.fm-grid textarea.input {
+  height: auto;
+  min-height: var(--ds-size-88);
+  padding-top: calc(0.75rem * var(--density));
+  line-height: 1.7;
+}
+
+.fm-grid > .input-group > .input-label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r45);
+  min-height: var(--ds-size-24);
+  line-height: 1.4;
+}
+
+/* التلميح والخطأ: نفس السطر عشان الحقول تفضل متساوية */
+.fm-grid .input-error,
+.fm-grid .text-sm.mt-1 {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-height: var(--ds-size-20);
+  line-height: 1.25rem;
+  font-size: var(--fs-r82);
+}
+
+/* نترك مساحة التلميح دايمًا، سواء موجود أو لأ، عشان الصفوف تتظبط */
+
+/* ============================================================
+   الحقل الموحّد — القاعدة الواحدة لكل الحقول في البرنامج
+   ------------------------------------------------------------
+   كل الحقول بتاخد نفس الشكل ونفس تأثيرات الوقوف والضغط
+   والفوكس بالظبط: .input · textarea · .field-addon (رقم+شارة)
+   · .measure-field (رقم+شارة على اليسار) · .select-trigger
+   · .unit-select-trigger
+   ============================================================ */
+
+:root {
+  /* المقاس والشكل المشترك — عدّل هنا وكل حقل في البرنامج هيتغير */
+  --field-radius: var(--radius-xl);
+  --field-bg: var(--15templategalleryfields-rgba-255-255-255-0-9);
+  --field-border: 2px solid var(--border);
+}
+
+/* كل حقل بياخد نفس الأساسيات بالظبط */
+.input,
+textarea.input,
+.field-addon,
+.measure-field,
+.select-trigger,
+.unit-select-trigger {
+  width: 100%;
+  height: var(--field-h);
+  border: var(--field-border);
+  border-radius: calc(var(--field-radius) * var(--ds-popup-radius-scale, 1));
+  background: var(--field-bg);
+  box-shadow: var(--shadow-sm);
+  font-weight: 800;
+  font-size: var(--fs-r100);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), background-color var(--ds-t-0p2) var(--ds-ease-default);
+}
+
+/* الوقوف: حد بلون القسم جوه حافة الخانة فقط */
+.input:hover,
+textarea.input:hover,
+.field-addon:hover,
+.measure-field:hover,
+.select-trigger:hover,
+.unit-select-trigger:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--border));
+  background: var(--tone-11);
+  box-shadow:
+    inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-85);
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1)));
+}
+
+/* الضغط: انضغاط داخلي في حافة الخانة فقط */
+.input:active,
+textarea.input:active,
+.field-addon:active,
+.measure-field:active,
+.select-trigger:active,
+.unit-select-trigger:active {
+  transform: translateY(0) scale(0.995);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--ds-color-transparent));
+}
+
+/* التركيز: حد بلون القسم + لمحة داخلية — جوه حافة الخانة فقط، بلا أي ظل برّاني */
+.input:focus,
+textarea.input:focus,
+.field-addon:focus-within,
+.measure-field:focus-within,
+.select-trigger:focus,
+.select-trigger:focus-visible,
+.unit-select-trigger:focus-visible,
+.unit-select:focus-within .unit-select-trigger {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border)) ;
+  background: var(--tone-8);
+  box-shadow:
+    inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-85),
+    inset 0 -2px 6px color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--ds-color-transparent));
+  transform: translateY(-1px);
+}
+
+/* ===== نص جوه الحقل (input حقيقي) =====
+   الحقل هو اللي بيتلوّن، النص بيفضل على لونه — عشانPlaceholder
+   والرقم يبانوا في كل الحالات. */
+.input,
+.field-addon .fa-input,
+.measure-field-input {
+  color: var(--text-primary);
+}
+.input:hover,
+.field-addon:hover .fa-input,
+.measure-field:hover .measure-field-input,
+.input:focus,
+.field-addon:focus-within .fa-input,
+.measure-field:focus-within .measure-field-input {
+  color: var(--text-primary);
+}
+.input::placeholder,
+.field-addon .fa-input::placeholder,
+.measure-field-input::placeholder {
+  color: var(--text-muted, var(--15templategalleryfields-c-94a3b8));
+}
+
+/* حقل الرقم والشارة: نفس الحقل الموحّد، بس الرقم بيتوسّط جوه
+   والشارة ثابتة على الطرف الأيسر — سواء كانت عملة أو وحدة قياس. */
+.measure-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* وسادة متساوية والاتنين: الرقم يطلع متوسّط والشارة ماتغطّيهوش */
+  padding: 0 calc(3.9rem * var(--density));
+}
+
+/* الشارة على يسار الحقل — الشارة نفسها (.currency-badge / .unit-badge)
+   بتاخد شكلها الموحّد، هنا بس بنثبّتها على الطرف الأيسر. */
+.measure-field > .currency-badge.currency-badge:not(#bravo-badge-a):not(#bravo-badge-b),
+.measure-field > .unit-badge.unit-badge:not(#bravo-badge-a):not(#bravo-badge-b) {
+  position: absolute !important;
+  left: 0.5rem !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+}
+
+/* الرقم متوسّط جوه الحقل */
+.measure-field-input {
+  width: 100%;
+  height: 100%;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: var(--ds-color-transparent) !important;
+  text-align: center;
+  direction: ltr;
+  font-size: var(--fs-r100);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  transition: none;
+}
+.measure-field-input:hover,
+.measure-field-input:focus,
+.measure-field-input:focus-visible {
+  color: var(--text-primary) !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* كل الحقول الرقمية: الرقم في النص */
+input[inputmode="decimal"],
+input[inputmode="numeric"],
+input[type="number"] {
+  text-align: center !important;
+}
+
+/* ===== الحقل اللي فيه شارة: الرقم والشارة ملزوقين، والاتجاه LTR ===== */
+.field-addon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  direction: ltr;
+  gap: var(--gap-r50);
+}
+
+.field-addon .fa-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: var(--ds-color-transparent) !important;
+  direction: ltr;
+  font-size: var(--fs-r100);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* ===== القوائم المنسدلة: نفس شكل الحقل بالظبط ===== */
+.select-trigger,
+.unit-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  padding: 0 calc(1rem * var(--density));
+  min-height: var(--field-h);
+  white-space: nowrap;
+}
+.unit-select-trigger { min-width: 0; }
+
+/* الحقل العريض */
+
+/* كروت العرض التوضيحي */
+
+
+
+.fm-demo-p,
+
+
+/* شكل وتأثيرات شريط التمرير كله في scrollbar-unified.css — المصدر الوحيد. */
+
+/* ===== وحدة القياس: وضعين بس، والقرار بيدخل من المكوّن =====
+   1) جوه .field-addon (رقم + وحدة في نفس المربع): الشكل الأساسي
+      شفاف بلا إطار — زي ما هو، وده اللي القاعدة الأساسية بتعمله.
+   2) قائمة منسدلة واقف لوحدها في فورم: خلية كاملة مستقلة، تاخد
+      شكل الحقل الموحّد زي كل الحقول التانية. */
+.unit-select:not(.field-addon > .unit-select) {
+  display: block;
+  width: 100%;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.unit-select:not(.field-addon > .unit-select) > .unit-select-trigger {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 calc(1rem * var(--density)) !important;
+  border: var(--field-border) !important;
+  border-radius: var(--field-radius) !important;
+  background: var(--field-bg) !important;
+  box-shadow: var(--shadow-sm) !important;
+  color: var(--text-primary) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+  height: var(--field-h);
+  min-height: var(--field-h);
+  transform: none !important;
+  transition:
+    border-color var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), transform var(--ds-t-0p2) var(--ds-ease-default), background-color var(--ds-t-0p2) var(--ds-ease-default);
+}
+
+.unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--15templategalleryfields-c-94a3b8)) 70%, var(--15templategalleryfields-c-000000)) !important;
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--sc, var(--15templategalleryfields-c-94a3b8)) 60%, var(--ds-color-transparent)) !important;
+  transform: translateY(calc(-1px * var(--ds-hover-lift-scale, 1))) !important;
+}
+
+.unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:active {
+  transform: translateY(0) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus,
+.unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus-visible,
+.unit-select:not(.field-addon > .unit-select):focus-within > .unit-select-trigger {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border)) !important;
+  box-shadow: inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-85) !important;
+  transform: translateY(-1px) !important;
+}
+
+.unit-select:not(.field-addon > .unit-select) .unit-select-value {
+  color: var(--text-primary) !important;
+  font-size: var(--fs-r100) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+.unit-select:not(.field-addon > .unit-select) .unit-select-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--sc, var(--text-primary)) !important;
+  opacity: 1 !important;
+  flex-shrink: 0;
+}
+
+/* ===== وحدة القياس جوه مربع رقم+وحدة (.lab-box) — وضع الـaddon القياسي:
+   شفاف + خط فاصل أبيض بين الرقم والوحدة، والوحدة ايعملش ياخد مكان الرقم (زي الخامات). ===== */
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select),
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: auto !important;
+  height: 100% !important;
+  padding-inline-start: calc(0.35rem * var(--density)) !important;
+  border-inline-start: 1.5px solid var(--15templategalleryfields-rgba-255-255-255-0-45) !important;
+}
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger {
+  background: var(--ds-color-transparent) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  padding: 0 calc(.55rem * var(--density)) !important;
+  min-width: 72px !important;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  justify-content: center;
+  gap: var(--gap-r15);
+}
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:hover,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:hover {
+  background: var(--15templategalleryfields-rgba-255-255-255-0-14) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+}
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus,
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus-visible,
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select):focus-within > .unit-select-trigger,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) > .unit-select-trigger:focus-visible,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select):focus-within > .unit-select-trigger {
+  background: var(--ds-color-transparent) !important;
+  border: 0 solid var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) .unit-select-value,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) .unit-select-value {
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  font-size: var(--fs-r120) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px var(--15templategalleryfields-rgba-120-53-15-0-45) !important;
+}
+[data-section="formula-lab"] .lab-box .unit-select:not(.field-addon > .unit-select) .unit-select-chevron,
+[data-section="formulas"] .lab-box .unit-select:not(.field-addon > .unit-select) .unit-select-chevron {
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  opacity: 1 !important;
+}
+
+/* ============================================================
+   الشارة على شمال الرقم — دايمًا، في كل البرنامج
+   ------------------------------------------------------------
+   أي شارة (عملة / وحدة قياس) جنب رقم: الشمال هو مكانها
+   المارعة في كل الصفحات — Forems والجداول والكروت.
+   ============================================================ */
+
+/* حقل رقم+شارة: الشارة على الشمال والرقم متوسّط */
+.field-addon {
+  justify-content: center;
+  padding: 0 calc(3.9rem * var(--density));
+}
+
+/* ترتيب: الشارة قبل الـinput فيعاد التدفق للشمال.
+   left صريح — الـinset لوحده مش كافي لأن justify-content:center
+   بيحط العنصر المطلق في النص. */
+.field-addon > .fa-currency,
+.field-addon > .currency-badge.currency-badge:not(#bravo-badge-a):not(#bravo-badge-b),
+.field-addon > .unit-badge.unit-badge:not(#bravo-badge-a):not(#bravo-badge-b) {
+  order: -1;
+  position: absolute !important;
+  left: 0.5rem !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+}
+
+.field-addon .fa-input {
+  text-align: center;
+}
+
+/* بطاقة السعر في جدول المواد الخام: العملة على شمال الرقم */
+[data-section="raw-materials"] .rm-price-content {
+  flex-direction: row-reverse;
+}
+
+/* أي صف أفقي فيه رقم + شارة: الشارة تروح الشمال */
+.rm-measure-value,
+.rm-qty-content,
+.rm-price-content {
+  direction: ltr;
+}
+.rm-measure-value > *,
+.rm-qty-content > *,
+.rm-price-content > * {
+  direction: rtl;
+}
+
+/* ============================================================
+   أزرار الحفظ والإلغاء — القاعدة الموحّدة لكل البرنامج
+   ------------------------------------------------------------
+   · حفظ  → لون القسم (--sc)
+   · إلغاء → أحمر
+   · الاتنين بنفس الحجم والوزن والمسافات، بس أخدّ شوية أكبر
+   ============================================================ */
+
+.btn-save,
+.btn-cancel,
+.rm-action-btn.btn-save,
+.rm-action-btn.btn-cancel,
+.frm-btn.btn-save,
+.frm-btn.btn-cancel {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-r75);
+  min-height: var(--ds-size-56);
+  height: var(--ds-size-56);
+  min-width: var(--ds-size-152);
+  padding: 0 calc(1.5rem * var(--density));
+  /* نفس حواف والحدود بتاع الزر العادي في البرنامج */
+  border-radius: var(--radius-xl);
+  border: 1.5px solid var(--15templategalleryfields-rgba-255-255-255-0-5);
+  font-size: var(--fs-r105);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--btn-c, var(--btn-primary, var(--15templategalleryfields-c-4f46e5))) 25%, var(--ds-color-transparent));
+  transition:
+    transform var(--ds-t-0p2) var(--ds-ease-default), box-shadow var(--ds-t-0p2) var(--ds-ease-default), filter var(--ds-t-0p2) var(--ds-ease-default), background var(--ds-t-0p2) var(--ds-ease-default), border-color var(--ds-t-0p2) var(--ds-ease-default);
+}
+
+.btn-save svg,
+.btn-cancel svg,
+.btn-save svg:first-child,
+.btn-cancel svg:first-child {
+  width: var(--ds-size-22);
+  height: var(--ds-size-22);
+  padding: 0 !important;
+  flex-shrink: 0;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  filter: none !important;
+}
+
+/* حفظ: لون زر الموقع الموحّد — مش لون الفورم/القسم */
+.btn-save,
+.rm-action-btn.btn-save,
+.frm-btn.btn-save {
+  --btn-c: var(--sc, var(--btn-save-fallback, var(--btn-primary, var(--15templategalleryfields-c-2563eb))));
+  background: var(--btn-c) !important;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  border-color: var(--15templategalleryfields-rgba-255-255-255-0-5) !important;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--btn-c) 55%, var(--ds-color-transparent)) !important;
+}
+
+.btn-save:hover:not(:disabled),
+.rm-action-btn.btn-save:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled),
+.rm-action-btn.btn-cancel:hover:not(:disabled),
+.btn-dark-ghost:hover:not(:disabled) {
+  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
+  filter: none;
+  box-shadow: 0 8px 16px -4px var(--btn-shadow-c, color-mix(in srgb, var(--btn-c, var(--btn-primary)) 40%, var(--ds-color-transparent))) !important;
+}
+.btn-save { --btn-shadow-c: color-mix(in srgb, var(--btn-c, var(--btn-primary)) 45%, var(--ds-color-transparent)); }
+.btn-cancel { --btn-shadow-c: var(--15templategalleryfields-rgba-220-38-38-0-5); }
+.btn-dark-ghost { --btn-shadow-c: var(--15templategalleryfields-rgba-255-255-255-0-5); }
+
+/* زر «الرجوع» — لون موحد ثابت، مش لون القسم */
+.btn.btn-dark-ghost {
+  background: var(--15templategalleryfields-rgba-15-23-42-0-42) !important;
+  background-image: none !important;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  border: 2px solid var(--15templategalleryfields-rgba-255-255-255-0-6) !important;
+  border-radius: var(--radius-xl, 1.5rem);
+  box-shadow: 0 4px 12px -2px var(--15templategalleryfields-rgba-0-0-0-0-45);
+  --btn-shadow-c: var(--15templategalleryfields-rgba-255-255-255-0-45);
+  transition: transform var(--ds-t-0p3) var(--ds-ease-out), box-shadow var(--ds-t-0p3) var(--ds-ease-out), border-color var(--ds-t-0p3) var(--ds-ease-out), filter var(--ds-t-0p3) var(--ds-ease-out);
+}
+
+.btn.btn-dark-ghost:hover:not(:disabled) {
+  border-color: var(--15templategalleryfields-rgba-255-255-255-0-9) !important;
+  box-shadow: 0 8px 16px -4px var(--15templategalleryfields-rgba-255-255-255-0-45) !important;
+  filter: brightness(1.06);
+}
+
+.btn.btn-dark-ghost:active:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+.btn.btn-dark-ghost svg,
+.btn.btn-dark-ghost svg:first-child {
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+}
+
+.btn-save:active:not(:disabled),
+.rm-action-btn.btn-save:active:not(:disabled),
+.btn-cancel:active:not(:disabled),
+.rm-action-btn.btn-cancel:active:not(:disabled),
+.btn-dark-ghost:active:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+/* إلغاء: أحمر — نفس حجم الحفظ بالظبط */
+.btn-cancel,
+.rm-action-btn.btn-cancel,
+.frm-btn.btn-cancel {
+  background: var(--15templategalleryfields-c-dc2626) !important;
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  border-color: var(--15templategalleryfields-rgba-255-255-255-0-5) !important;
+  box-shadow: 0 4px 12px -2px var(--15templategalleryfields-rgba-220-38-38-0-55) !important;
+}
+
+.btn-cancel svg,
+.btn-cancel svg:first-child,
+.rm-action-btn.btn-cancel svg {
+  color: var(--15templategalleryfields-c-ffffff) !important;
+  background: var(--ds-color-transparent) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.btn-save:disabled,
+.btn-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ===== تلميح الحد الأدنى للمخزون =====
+   تنبيه مهم: جرس + حدود وخلفية ونص بالأحمر عشان ما يتجاهلش. */
+.rm-min-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r50);
+  margin-top: calc(0.15rem * var(--density));
+  padding: calc(0.6rem * var(--density)) calc(0.8rem * var(--density));
+  border-radius: calc(0.85rem * var(--ds-radius-scale, 1));
+  border: 1.5px solid color-mix(in srgb, var(--hint-alert, var(--rmf-red-600)) 60%, var(--ds-color-transparent));
+  background: color-mix(in srgb, var(--hint-alert, var(--rmf-red-600)) 12%, var(--sp-red-50));
+  color: var(--sp-red-800);
+  font-size: var(--fs-r88);
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.rm-min-hint svg {
+  flex-shrink: 0;
+  margin-top: calc(0.125rem * var(--density));
+  color: var(--hint-alert, var(--rmf-red-600));
+}
+
+.rm-min-hint b {
+  font-weight: 900;
+  color: var(--sp-red-700);
+}
+
+/* ============================================================
+   الحقول داخل الأقسام — نفس الحقل الموحّد بالظبط
+   ------------------------------------------------------------
+   السبب: فيه قواعد أقدم زي `.form-grid .select-trigger`
+   (min-height 3.625rem) دي محدّدة أعلى، فبنمطّقها هنا بنفس
+   المواصفات عشان كل حقل في كل قسم يطلع بنفس المقاس.
+   ============================================================ */
+[data-section] .select-trigger,
+[data-section] .unit-select-trigger {
+  height: var(--field-h) !important;
+  min-height: var(--field-h) !important;
+  max-height: var(--field-h) !important;
+  padding: 0 calc(1rem * var(--density)) !important;
+  border: var(--field-border) !important;
+  border-radius: calc(var(--field-radius) * var(--ds-popup-radius-scale, 1)) !important;
+  box-shadow: var(--shadow-sm) !important;
+  font-size: var(--fs-r100) !important;
+  font-weight: 800 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-r50);
+}
+
+[data-section] .select-trigger:hover,
+[data-section] .unit-select-trigger:hover {
+  background: var(--tone-11);
+}
+
+[data-section] .select-trigger:active,
+[data-section] .unit-select-trigger:active {
+  transform: translateY(0) scale(0.995);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--ds-color-transparent)) !important;
+}
+
+[data-section] .select-trigger:focus,
+[data-section] .select-trigger:focus-visible,
+[data-section] .unit-select-trigger:focus,
+[data-section] .unit-select-trigger:focus-visible,
+[data-section] .select-wrapper:focus-within .select-trigger,
+[data-section] .unit-select:focus-within .unit-select-trigger {
+  outline: none;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border)) !important;
+  background: var(--tone-8);
+  box-shadow:
+    inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-85),
+    inset 0 -2px 6px color-mix(in srgb, var(--sc, var(--primary)) 12%, var(--ds-color-transparent)) !important;
+  transform: translateY(-1px);
+}
+/* زناد الفورمات ملوّن — ميبيضّش أبدًا عند الضغط/التركيز، يفضل بلون القسم */
+.form-tinted.form-tinted .select-trigger:focus,
+.form-tinted.form-tinted .select-trigger:focus-visible,
+.form-tinted.form-tinted .select-wrapper:focus-within .select-trigger,
+.form-tinted.form-tinted .unit-select-trigger:focus,
+.form-tinted.form-tinted .unit-select-trigger:focus-visible,
+.form-tinted.form-tinted .unit-select:focus-within .unit-select-trigger {
+  background: var(--sc, var(--15templategalleryfields-c-2563eb)) !important;
+}
+
+/* نص القائمة المنسدلة: نفس وزن ولون الحقول */
+[data-section] .select-trigger .select-value,
+[data-section] .select-trigger .select-placeholder,
+[data-section] .unit-select-trigger .unit-select-value {
+  font-size: var(--fs-r100) !important;
+  font-weight: 800 !important;
+  color: var(--text-primary) !important;
+  text-shadow: none !important;
+}
+[data-section] .select-trigger .select-chevron,
+[data-section] .unit-select-trigger .unit-select-chevron {
+  width: var(--ds-size-18);
+  height: var(--ds-size-18);
+  opacity: 1 !important;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   حقول النص الطويل (textarea) — الوصف والاستخدامات والتحذيرات
+   ------------------------------------------------------------
+   · 높이 تلقائي حسب المحتوى (مش 48px زي الحقل العادي)
+   · اسكرول داخلي أنيق من غير أسهم نظام التشغيل
+   ============================================================ */
+textarea.input,
+textarea {
+  height: auto !important;
+  min-height: var(--ds-size-112);
+  max-height: var(--ds-size-352);
+  overflow-y: auto;
+  line-height: 1.75;
+  resize: vertical;
+}
+
+/* الحقل العادي ما بياخدش السطر ده — التأكد إن الـinput القصير 48px */
+input.input,
+.input:not(textarea) {
+  height: var(--field-h);
+}
+
+/* ============================================================
+   نافذة تأكيد حذف التصنيف — خلفية غامقة ونص أبيض واضح
+   ============================================================ */
+.modal .del-warn-card {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r90);
+  padding: calc(1rem * var(--density)) calc(1.1rem * var(--density));
+  border-radius: calc(var(--rad-18) * var(--ds-popup-radius-scale, 1));
+  background: var(--15templategalleryfields-rgba-255-255-255-0-16);
+  border: 1.5px solid var(--15templategalleryfields-rgba-255-255-255-0-45);
+  box-shadow: inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-25);
+  cursor: default;
+  transition:
+    transform var(--ds-t-0p25) var(--ds-ease-spring), background var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
+}
+
+.modal .del-warn-card:hover {
+  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1)));
+  background: var(--15templategalleryfields-rgba-255-255-255-0-24);
+  border-color: var(--15templategalleryfields-rgba-255-255-255-0-75);
+  box-shadow:
+    inset 0 1px 0 var(--15templategalleryfields-rgba-255-255-255-0-35),
+    0 12px 26px -12px var(--15templategalleryfields-rgba-0-0-0-0-6);
+}
+
+.modal .del-warn-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: calc(var(--rad-15) * var(--ds-popup-radius-scale, 1));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--15templategalleryfields-c-dc2626);
+  color: var(--15templategalleryfields-c-ffffff);
+  border: 2px solid var(--15templategalleryfields-rgba-255-255-255-0-35);
+  box-shadow: 0 8px 20px -8px var(--15templategalleryfields-rgba-0-0-0-0-9);
+  transition: transform var(--ds-t-0p3) var(--ds-ease-spring), box-shadow var(--ds-t-0p3) var(--ds-ease-default), filter var(--ds-t-0p3) var(--ds-ease-default);
+}
+
+.modal .del-warn-card:hover .del-warn-icon {
+  transform: scale(1.09) rotate(-6deg);
+  filter: brightness(1.1);
+  box-shadow: 0 12px 24px -8px var(--15templategalleryfields-rgba-0-0-0-0-95);
+}
+
+.modal .del-warn-text { min-width: 0; }
+
+.modal .del-warn-name {
+  margin: 0;
+  font-size: var(--fs-r125);
+  font-weight: 900;
+  color: var(--15templategalleryfields-c-ffffff);
+  line-height: 1.5;
+  text-shadow: 0 2px 4px var(--15templategalleryfields-rgba-0-0-0-0-35);
+}
+
+.modal .del-warn-desc {
+  margin: calc(0.25rem * var(--density)) 0 0;
+  font-size: var(--fs-r98);
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--15templategalleryfields-rgba-255-255-255-0-94);
+  text-shadow: 0 1px 2px var(--15templategalleryfields-rgba-0-0-0-0-25);
+}
+
+.modal .del-warn-desc b { color: var(--15templategalleryfields-c-ffffff); font-weight: 900; }
+
+.modal .del-warn-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-r60);
+  margin: calc(0.9rem * var(--density)) 0 0;
+  padding: calc(0.85rem * var(--density)) calc(1rem * var(--density));
+  border-radius: calc(var(--rad-14) * var(--ds-popup-radius-scale, 1));
+  background: var(--15templategalleryfields-rgba-0-0-0-0-22);
+  border: 1.5px solid var(--15templategalleryfields-rgba-255-255-255-0-5);
+  color: var(--15templategalleryfields-c-ffffff);
+  font-size: var(--fs-r100);
+  font-weight: 700;
+  line-height: 1.8;
+  text-shadow: 0 1px 3px var(--15templategalleryfields-rgba-0-0-0-0-4);
+  cursor: default;
+  transition:
+    transform var(--ds-t-0p25) var(--ds-ease-spring), background var(--ds-t-0p25) var(--ds-ease-default), border-color var(--ds-t-0p25) var(--ds-ease-default), box-shadow var(--ds-t-0p25) var(--ds-ease-default);
+}

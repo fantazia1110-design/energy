@@ -37,6 +37,7 @@ import StatRow from '@/design/primitives/StatRow';
 
 import SettingsCardHead from './SettingsCardHead';
 import PageHeader from '@/components/shell/PageHeader';
+import ControlCenter from '@/design/control/ControlCenter';
 interface SettingsSection {
   id: string;
   title: string;
@@ -45,6 +46,12 @@ interface SettingsSection {
 }
 
 const settingsSections: SettingsSection[] = [
+  {
+    id: 'control',
+    title: 'مركز التحكم',
+    description: 'الثيمات والحركة والخطوط وكل التحكم المركزي',
+    icon: <Palette size={24} />,
+  },
   {
     id: 'organization',
     title: 'بيانات المؤسسة',
@@ -613,19 +620,6 @@ export default function SettingsView() {
     <div data-section="settings" className="form-tinted" style={moduleCssVars('settings')}>
       <PageHeader icon={<Settings />} title={t('settings.title')} subtitle="إدارة إعدادات النظام" />
       <div className="space-y-6">
-        {/* مدخل محرك التحكم المركزي — 10 محركات / 46 إعدادًا / 17 قسمًا بلون كامل */}
-        <div className="cc-entry-banner">
-          <div className="cc-entry-copy">
-            <strong>محرك التحكم المركزي (10 محركات)</strong>
-            <span>
-              الثيمات الستة، ألوان الأقسام الـ 17، استوديو الخطوط، الحركة والمؤثرات، الجداول، والعملات —
-              في شاشة واحدة.
-            </span>
-          </div>
-          <Button href="/settings/control" variant="primary" size="sm" icon={<Palette size={15} />}>
-            افتح محرك التحكم
-          </Button>
-        </div>
       <StatRow>
         <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} index={0} />
         <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} index={1} />
@@ -649,6 +643,8 @@ export default function SettingsView() {
 
         {/* محتوى الإعدادات */}
         <div className="min-w-0">
+          {activeSection === 'control' && <ControlCenter />}
+
           {activeSection === 'organization' && (
             <CardShell>
               <SettingsCardHead icon={Building} title="بيانات المؤسسة" subtitle="اسم المؤسسة وبياناتها وشعارها" />
@@ -831,7 +827,7 @@ export default function SettingsView() {
 
           {activeSection === 'audit' && <AuditLogsView />}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications', 'control'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />

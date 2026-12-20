@@ -59,3 +59,35 @@ html body .production-piece-count-field input:not(#_):not(#__):not(#___):not(#__
 /* The output piece count is the primary result, not supporting copy. */
 :root {--type-output-pieces:clamp(var(--fs-r200),5vw,calc(var(--fs-r200) * 1.5));}
 html body .production-piece-output .bravo-stat-card-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________):not(#____________________________________) {font-size:var(--type-output-pieces)!important;line-height:1.2!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:center!important;}
+/* ═══ عقد المرحلة الثانية: نصوص محايدة + هيدر وأزرار منسقة ═══
+   العنوان بلون هوية الوحدة، والنص العادي/الوصفي محايد دائمًا —
+   لا موف ولا أزرق عشوائي في النصوص، وخط واحد Tajawal من --sys-font. */
+html body .page-header .page-subtitle { color: var(--text-secondary) !important; -webkit-text-fill-color: currentColor !important; }
+html body :is(p,li,dd,td,label) { color: inherit; }
+html body .page-header-actions :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn) { justify-content:center !important; text-align:center !important; }
+@media (min-width:768px){
+  html body .page-header-actions :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn) { min-width:132px !important; }
+}
+@media (max-width:767px){
+  /* آخر زر (الأساسي) ياخد الصف كامل بدل ما يبقى نص صف لوحده */
+  html body [data-header-template='standard'] > .page-header-actions > :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn):last-child { grid-column:1 / -1 !important; }
+  html body .page-header { padding:.85rem !important; gap:.75rem !important; }
+  html body .page-header .page-title { overflow-wrap:normal !important; word-break:normal !important; }
+}
+/* عملات ووحدات وأكواد: سطر واحد، أرقام ثابتة العرض، جنب المبلغ */
+html body :is(.currency-badge,.unit-badge,.rm-code,.pkg-code) { white-space:nowrap !important; overflow-wrap:normal !important; font-variant-numeric:tabular-nums; }
+html body :is(.money-amount,.num-text) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+/* تحكم مركزي: اللمعان وشكل العملة/الوحدة من الإعدادات */
+html[data-shine='off'] body :is(.hdr-shine,.bravo-stat-card::after,.bravo-form-surface > .form-card-head::after) { animation:none !important; opacity:0 !important; }
+html body :is(.hdr-shine,.bravo-stat-card::after) { opacity:var(--ds-shine-opacity,.7); }
+html[data-currency-display='plain'] body .currency-badge,
+html[data-unit-display='plain'] body .unit-badge {
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  color:inherit !important; -webkit-text-fill-color:currentColor !important;
+  padding:0 !important; min-height:0 !important; text-shadow:none !important;
+}
+html[data-currency-display='plain'] body .currency-badge::before,
+html[data-currency-display='plain'] body .currency-badge::after,
+html[data-unit-display='plain'] body .unit-badge::before,
+html[data-unit-display='plain'] body .unit-badge::after { display:none !important; }

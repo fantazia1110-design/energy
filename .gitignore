@@ -176,3 +176,7 @@ playwright/.cache/
 
 # Local runtime data and private backups (never commit)
 /storage/
+
+# Generated at desktop build from scripts/ (single source, do not commit copies)
+/desktop-resources/db/migrations/
+/desktop-resources/db/seed.mjs

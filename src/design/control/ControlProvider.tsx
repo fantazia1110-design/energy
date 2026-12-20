@@ -45,7 +45,7 @@ interface ControlContextValue {
   /** استعادة كل الافتراضيات. */
   resetAll: () => void;
   /** تبديل خط. */
-  setFont: (kind: 'ui' | 'num', id: string) => void;
+  setFont: (kind: 'ui' | 'ar' | 'en' | 'fr' | 'num', id: string) => void;
   /** تشغيل/إيقاف ألوان الأقسام. */
   toggleSectionTheming: (on: boolean) => void;
   /** إعادة قراءة السجل. */
@@ -70,7 +70,7 @@ function migrateIncomingPreset(policy: UiPolicy): UiPolicy {
 
 export function ControlProvider({ children }: { children: React.ReactNode }) {
   const [policy, setPolicy] = useState<UiPolicy>(() => buildDefaultPolicy());
-  const [fonts, setFonts] = useState<FontSelection>({ ui: 'ibm_plex', num: 'inter' });
+  const [fonts, setFonts] = useState<FontSelection>({ ui: 'tajawal', ar: 'tajawal', en: 'inter', fr: 'inter', num: 'inter' });
   const [sectionTheming, setSectionTheming] = useState<boolean>(true);
   const [changelog, setChangelog] = useState<ChangeLogEntry[]>([]);
 
@@ -154,9 +154,9 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const setFont = useCallback((kind: 'ui' | 'num', id: string) => {
+  const setFont = useCallback((kind: 'ui' | 'ar' | 'en' | 'fr' | 'num', id: string) => {
     setFonts((prev) => {
-      const next: FontSelection = { ...prev, [kind]: id };
+      const next: FontSelection = { ...prev, [kind]: id, ...(kind === 'ar' ? { ui: id } : {}) };
       writeFontSelection(next);
       return next;
     });

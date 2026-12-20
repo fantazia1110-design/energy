@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS_SPECS } from './specs';
-import { DEFAULT_NUM_FONT, DEFAULT_UI_FONT, numFontById, uiFontById } from './fonts';
+import { DEFAULT_AR_FONT, DEFAULT_EN_FONT, DEFAULT_FR_FONT, DEFAULT_NUM_FONT, DEFAULT_UI_FONT, fontByLang, numFontById, studioFontsHref, uiFontById } from './fonts';
 import { DEFAULT_THEME_ID, THEME_BY_ID } from './themes';
 import type { EngineId, SettingState, UiLanguage, UiPolicy } from './types';
 import { P } from '@/design/system/palette';
@@ -294,6 +294,10 @@ export function applyPolicy(policy: UiPolicy): void {
   root.dataset.glow = bool(policy, 'animation', 'glowEffects', true) ? 'on' : 'off';
   root.dataset.zoom = bool(policy, 'animation', 'zoomPreview', true) ? 'on' : 'off';
   root.dataset.shimmer = bool(policy, 'animation', 'skeletonShimmer', true) ? 'on' : 'off';
+  root.dataset.shine = bool(policy, 'animation', 'shineEffects', true) ? 'on' : 'off';
+  set('--ds-shine-opacity', String(Math.min(100, Math.max(0, Number(readValue(policy, 'animation', 'shineIntensity', 70)) || 0)) / 100));
+  root.dataset.currencyDisplay = String(readValue(policy, 'currency_units', 'currencyDisplay', 'badge'));
+  root.dataset.unitDisplay = String(readValue(policy, 'currency_units', 'unitDisplay', 'badge'));
   const duration = Number(readValue(policy, 'animation', 'durationMs', 220));
   set('--anim-ms', `${Number.isFinite(duration) ? duration : 220}ms`);
 
@@ -320,6 +324,7 @@ export function applyPolicy(policy: UiPolicy): void {
   root.dir = lang === 'ar' ? 'rtl' : 'ltr';
   root.dataset.numerals = String(readValue(policy, 'localization', 'numeralStyle', 'western'));
   root.dataset.country = String(readValue(policy, 'localization', 'countryCode', 'EG'));
+  applyFontSelection(readFontSelection());
 
   /* الثيم: نُفعّل متغيرات الثيم المختار على مستوى المستند */
   const presetId = String(readValue(policy, 'theme', 'preset', DEFAULT_THEME_ID));
@@ -395,7 +400,7 @@ export function applyPolicy(policy: UiPolicy): void {
      · الثيم    → --ds-theme-* (فقط لو الثيم المختار غير الافتراضي)
      القاعدة: الافتراضي مايلمسش أي توكن ⇒ الشكل الحالي زي ما هو بالحرف. */
   set('--ds-glow-scale', bool(policy, 'animation', 'glowEffects', true) ? '1' : '0');
-  set('--ds-hover-lift-scale', bool(policy, 'animation', 'hoverEffects', true) ? '1' : '0');
+  set('--ds-hover-lift-scale', bool(policy, 'animation', 'hoverEffects', true) ? String(Math.min(150, Math.max(0, Number(readValue(policy, 'animation', 'hoverLift', 100)) || 0)) / 100) : '0');
 
   if (radius !== DEFAULT_RADIUS_PX) {
     set('--ds-radius-scale', String(Math.round((radius / DS_RADIUS_BASE_PX) * 1000) / 1000));
@@ -427,15 +432,12 @@ export function applyPolicy(policy: UiPolicy): void {
 export function applySectionTheming(on: boolean): void {
   if (typeof document === 'undefined') return;
   document.documentElement.dataset.sectionTheming = on ? 'on' : 'off';
-}export const DEFAULT_FONT_SELECTION = { ui: DEFAULT_UI_FONT, num: DEFAULT_NUM_FONT };
+}export const DEFAULT_FONT_SELECTION = { ui: DEFAULT_UI_FONT, ar: DEFAULT_AR_FONT, en: DEFAULT_EN_FONT, fr: DEFAULT_FR_FONT, num: DEFAULT_NUM_FONT };
 
 /* ── استوديو الخطوط: اختيار مستقل عن محركات الإعدادات الـ 54 ── */
 export const FONTS_KEY = 'bravo.control.fonts.v1';
 
-export interface FontSelection {
-  ui: string;
-  num: string;
-}
+export interface FontSelection { ui: string; ar: string; en: string; fr: string; num: string; }
 
 export function readFontSelection(): FontSelection {
   if (typeof window === 'undefined') return { ...DEFAULT_FONT_SELECTION };
@@ -443,7 +445,7 @@ export function readFontSelection(): FontSelection {
     const raw = window.localStorage.getItem(FONTS_KEY);
     if (!raw) return { ...DEFAULT_FONT_SELECTION };
     const parsed = JSON.parse(raw) as Partial<FontSelection>;
-    return { ui: parsed.ui ?? DEFAULT_UI_FONT, num: parsed.num ?? DEFAULT_NUM_FONT };
+    return { ui: parsed.ui ?? parsed.ar ?? DEFAULT_UI_FONT, ar: parsed.ar ?? parsed.ui ?? DEFAULT_AR_FONT, en: parsed.en ?? DEFAULT_EN_FONT, fr: parsed.fr ?? DEFAULT_FR_FONT, num: parsed.num ?? DEFAULT_NUM_FONT };
   } catch {
     return { ...DEFAULT_FONT_SELECTION };
   }
@@ -453,12 +455,21 @@ export function readFontSelection(): FontSelection {
 export function applyFontSelection(selection: FontSelection): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const ui = uiFontById(selection.ui);
+  const lang = root.lang || 'ar';
+  const ar = fontByLang('ar', selection.ar || selection.ui);
+  const en = fontByLang('en', selection.en);
+  const fr = fontByLang('fr', selection.fr);
+  const ui = lang === 'en' ? en : lang === 'fr' ? fr : ar;
   const num = numFontById(selection.num);
+  if (!document.getElementById('bravo-studio-fonts')) { const l=document.createElement('link'); l.id='bravo-studio-fonts'; l.rel='stylesheet'; l.href=studioFontsHref(); document.head.appendChild(l); }
+  root.style.setProperty('--font-ar', ar.stack);
+  root.style.setProperty('--font-en', en.stack);
+  root.style.setProperty('--font-fr', fr.stack);
   root.style.setProperty('--font-ui', ui.stack);
+  root.style.setProperty('--sys-font', ui.stack);
   root.style.setProperty('--font-num', num.stack);
   root.style.setProperty('--font-num-tracking', num.tracking);
-  root.dataset.uiFont = selection.ui;
+  root.dataset.uiFont = ui.id; root.dataset.fontAr = ar.id; root.dataset.fontEn = en.id; root.dataset.fontFr = fr.id;
   root.dataset.numFont = selection.num;
 }
 

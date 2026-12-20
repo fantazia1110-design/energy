@@ -30,6 +30,13 @@ if (existsSync(publicSrc)) {
   console.log('[desktop-build] copied public into standalone');
 }
 
+// Single source: migrations + seed live in scripts/ only; copy into desktop resources at build time.
+const dbDst = join(root, 'desktop-resources', 'db');
+mkdirSync(join(dbDst, 'migrations'), { recursive: true });
+cpSync(join(root, 'scripts', 'migrations'), join(dbDst, 'migrations'), { recursive: true });
+cpSync(join(root, 'scripts', 'seed.mjs'), join(dbDst, 'seed.mjs'));
+console.log('[desktop-build] synced migrations+seed from scripts/ (single source)');
+
 const nodeExe = join(root, 'desktop-resources', 'node', 'node.exe');
 if (!existsSync(nodeExe)) {
   console.error('desktop-resources/node/node.exe missing - cannot package');

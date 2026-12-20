@@ -24,7 +24,7 @@ const path = require('path');
 
 const ROOT = process.cwd();
 const SRC = path.join(ROOT, 'src');
-const RECIPES_FILE = path.join(SRC, 'config', 'page-recipes.ts');
+const RECIPES_FILE = path.join(SRC, 'config', 'templates.ts');
 const SECTIONS_FILE = path.join(SRC, 'config', 'sections.ts');
 const REGISTRY_FILE = path.join(SRC, 'design', 'blocks', 'registry.ts');
 const BASELINE_FILE = path.join(ROOT, 'scripts', 'tests', 'page-coverage-baseline.json');
@@ -74,7 +74,7 @@ const recipeBodies = catalogMatch
   : [];
 const recipes = recipeBodies.map((m) => ({ key: m[1] || m[2], ...parseObject(m[3]) }));
 
-if (!kinds.length) fail('الوصفات: تعرّف PageKind غير موجود في page-recipes.ts');
+if (!kinds.length) fail('الوصفات: تعرّف PageKind غير موجود في templates.ts');
 if (!recipes.length) fail('الوصفات: PAGE_RECIPES فارغ أو تعذّر قراءته');
 for (const kind of kinds) {
   const matches = recipes.filter((r) => r.kind === kind);
@@ -118,9 +118,9 @@ const sectionsSource = fs.existsSync(SECTIONS_FILE) ? stripComments(read(SECTION
 const sectionIdMatch = /export\s+type\s+SectionId\s*=\s*([\s\S]*?);/.exec(sectionsSource);
 const sectionIds = sectionIdMatch ? quotedStrings(sectionIdMatch[1]) : [];
 const hasSharedImport =
-  /import\s*\{[\s\S]*?\bDEFAULT_PAGE_RECIPES\b[\s\S]*?\}\s*from\s*['"]@\/config\/page-recipes['"]/.test(sectionsSource);
+  /import\s*\{[\s\S]*?\bDEFAULT_PAGE_RECIPES\b[\s\S]*?\}\s*from\s*['"]@\/config\/templates['"]/.test(sectionsSource);
 if (!hasSharedImport) {
-  fail('الأقسام: SECTIONS يجب أن يستورد DEFAULT_PAGE_RECIPES من @/config/page-recipes');
+  fail('الأقسام: SECTIONS يجب أن يستورد DEFAULT_PAGE_RECIPES من @/config/templates');
 }
 const sharedRefs = (sectionsSource.match(/\bpageRecipes:\s*DEFAULT_PAGE_RECIPES\s*,/g) || []).length;
 // أي إسناد آخر (مصفوفة inline أو مرجع مختلف) يُعدّ نسخة محظورة؛
@@ -151,7 +151,7 @@ const isCompliant = (file) => {
     && imports.some((p) => /(?:View|Page)$/.test(p) || /\/views\//.test(p));
   return delegates
     || /from\s+['"]@\/components\/templates\//.test(source)
-    || /from\s+['"]@\/config\/page-recipes['"]/.test(source)
+    || /from\s+['"]@\/config\/templates['"]/.test(source)
     || /\bBlockRenderer\b/.test(source);
 };
 

@@ -158,6 +158,9 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   bool('animation', 'zoomPreview', 'التكبير السلس للصور', 'Smooth zoom', true),
   bool('animation', 'skeletonShimmer', 'مؤثرات التحميل', 'Skeleton shimmer', true),
   num('animation', 'durationMs', 'سرعة الحركة', 'Motion duration', 220, 0, 600, 'ms'),
+  bool('animation', 'shineEffects', 'لمعان المرور واللمس', 'Shine effects', true),
+  num('animation', 'shineIntensity', 'شدة اللمعان', 'Shine intensity', 70, 0, 100, '%'),
+  num('animation', 'hoverLift', 'شدة رفع المرور', 'Hover lift', 100, 0, 150, '%'),
 
   /* ── 4) المؤثرات البصرية (4) ── */
   bool('visual_effects', 'glassmorphism', 'البطاقات الزجاجية', 'Glass blur', true),
@@ -218,6 +221,14 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
     { value: 'GBP', labelAr: 'جنيه إسترليني' },
     { value: 'TRY', labelAr: 'ليرة تركية' },
     { value: 'CHF', labelAr: 'فرنك سويسري' },
+  ]),
+  select('currency_units', 'currencyDisplay', 'شكل عرض العملة', 'Currency display', 'badge', [
+    { value: 'badge', labelAr: 'شارة عملة' },
+    { value: 'plain', labelAr: 'نص عادي' },
+  ]),
+  select('currency_units', 'unitDisplay', 'شكل عرض وحدة القياس', 'Unit display', 'badge', [
+    { value: 'badge', labelAr: 'شارة وحدة' },
+    { value: 'plain', labelAr: 'نص عادي' },
   ]),
   bool('currency_units', 'autoSyncFx', 'تحديث أسعار الصرف تلقائيًا', 'Auto-sync FX rates', true, 'الأسعار مربوطة بالدولار الأمريكي كنقطة مرجعية.'),
   bool('currency_units', 'showCurrencyChips', 'شارة العملة بجانب كل سعر', 'Currency chip beside every price', true),

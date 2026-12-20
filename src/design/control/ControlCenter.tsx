@@ -22,6 +22,7 @@ import SectionsDirectory from '@/design/control/SectionsDirectory';
 import { ColorSourceSection } from '@/components/settings/ColorSourceSection';
 import DesignAppearancePanel from '@/design/control/DesignAppearancePanel';
 import FontStudio from '@/design/control/FontStudio';
+import MotionStudio from '@/design/control/MotionStudio';
 import { UsersSection, RolesSection } from '@/components/settings/UsersRolesSections';
 import FxStudio from './FxStudio';
 import BackupVerifyPanel from './BackupVerifyPanel';
@@ -51,10 +52,11 @@ import {
 import { formatDateTime } from '@/lib/display-format';
 import type { EngineId } from '@/design/system/control/types';
 
-type TabKey = 'engines' | 'users' | 'backup' | 'currency' | 'audit';
+type TabKey = 'engines' | 'motion' | 'users' | 'backup' | 'currency' | 'audit';
 
 const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'engines', label: 'محركات الإعدادات (10)', icon: <SlidersHorizontal size={15} aria-hidden /> },
+  { key: 'motion', label: 'الحركة واللمعان والخطوط', icon: <Sparkles size={15} aria-hidden /> },
   { key: 'users', label: 'المستخدمون والمقاعد وRBAC', icon: <Users size={15} aria-hidden /> },
   { key: 'backup', label: 'النسخ الاحتياطي المشفّر', icon: <Layers size={15} aria-hidden /> },
   { key: 'currency', label: 'العملات والدول والوحدات', icon: <Wallet size={15} aria-hidden /> },
@@ -87,13 +89,8 @@ export default function ControlCenter() {
             <span className="cc-eyebrow">
               <Sparkles size={13} aria-hidden /> محرك التحكم المركزي
             </span>
-            <h1 className="cc-title">محرك الإعدادات المركزي (10 محركات) والأمان والمستخدمين</h1>
-            <p className="cc-subtitle">
-              مكان واحد يضبط كل شيء: التخطيط، الثيمات، الحركة، المؤثرات، الجداول، الوسائط، اللغة، العملات،
-              سير العمل، والأمان والنسخ الاحتياطي — مع هوية لونية كاملة لكل قسم من أقسام النظام الـ 17.
-              كل مفتاح هنا مربوط بالنظام الفعلي: الثيم يعيد تلوين الواجهة كاملة وقت اختيار غير الثيم الافتراضي،
-              وحجم الخط والزوايا واللمعان والتحويم والأرقام وحجم صفحة الجداول بتتطبق فورًا على كل الشاشات.
-            </p>
+            <h1 className="cc-title">مركز التحكم</h1>
+            <p className="cc-subtitle">كل إعدادات البرنامج من مكان واحد، وتتطبق فورًا على كل الشاشات.</p>
           </div>
           <div className="cc-header-actions">
             <span className="cc-chip">
@@ -197,6 +194,7 @@ export default function ControlCenter() {
           </div>
         ) : null}
 
+        {tab === 'motion' ? (<div className="cc-grid"><MotionStudio /><FontStudio /></div>) : null}
         {/* ── 2) المستخدمون والمقاعد وRBAC ── */}
         {tab === 'users' ? (
           <div className="cc-grid">

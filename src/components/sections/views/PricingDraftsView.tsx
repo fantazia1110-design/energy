@@ -231,7 +231,7 @@ function SnapshotDetails({ s }: { s: PricingSnapshot }) {
   const ings = s.ingredients || [];
   const ops = s.operatingRows || [];
   if (!ings.length && !ops.length) return null;
-  const line: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.var(--p-rem-6)', fontSize: '.var(--p-rem-78)', fontWeight: 800, color: AMB_TEXT, borderBottom: 'var(--p-px-1) dashed var(--pdv-amber-600-25)', padding: '.var(--p-rem-18) 0' };
+  const line: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--rem-0-6)', fontSize: 'var(--fs-r78)', fontWeight: 800, color: AMB_TEXT, borderBottom: 'var(--p-px-1) dashed var(--pdv-amber-600-25)', padding: 'var(--gap-r18) 0' };
   return (
     <div className="si-pdv-5">
       <Button bare type="button" className={`pd-btn pd-btn-compare${open ? ' is-on' : ''} pdv-auto-6`}  onClick={() => setOpen((v) => !v)}>

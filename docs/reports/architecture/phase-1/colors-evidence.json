@@ -1,0 +1,64 @@
+{
+ "unit": "phase-1-colors",
+ "commits": [
+  "85fb0ef",
+  "9cb20a2",
+  "a523eba"
+ ],
+ "tracked_files": {
+  "before": 1402,
+  "after": 1351
+ },
+ "palettes": {
+  "before": {
+   "files": 64,
+   "loc": 1455
+  },
+  "palette_core": {
+   "files": 1,
+   "loc": 149
+  },
+  "after": {
+   "families": 14,
+   "loc": 1593
+  }
+ },
+ "imports_updated": {
+  "lines": 69,
+  "files": 65
+ },
+ "core_colors_refs_replaced": 678,
+ "palette_exports": {
+  "count": 73,
+  "value_diffs": 0
+ },
+ "duplicates_groups": {
+  "baseline_before": 95,
+  "baseline_after": 54
+ },
+ "routes": {
+  "total": 392,
+  "identical_status": 392,
+  "tallies_identical": true
+ },
+ "html_pages_compared": {
+  "total": 167,
+  "identical_colors_and_attrs": 167
+ },
+ "gates": {
+  "tsc": "pass",
+  "eslint": "pass",
+  "npm_run_lint": "pass",
+  "verify": "29/29",
+  "palette_check": "pass (1057)",
+  "palette_usage_check": "pass (102)",
+  "colors_check": "pass (0 value change · 1060 raw · 5076 !important)",
+  "colors_source": "pass",
+  "design_guard": "pass (909 files)",
+  "css_check": "pass",
+  "motion_tokens_check": "pass",
+  "dupes_guard": "pass",
+  "next_build": "pass (.next-verify)",
+  "static_export": "blocked — pre-existing (force-dynamic on /api/accounting/accounts)"
+ }
+}

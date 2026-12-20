@@ -3,7 +3,7 @@
  * ============================================================
  * BRAVO — تقرير السلوك المكرّرة (مراجعة B2b)
  * ------------------------------------------------------------
- * يُنتج `CSS-DUPLICATES.md`: لكل سلوك ورد في أكثر من ملف، يعرض:
+ * يُنتج `docs/CSS-DUPLICATES.md`: لكل سلوك ورد في أكثر من ملف، يعرض:
  *   · الملفات وعدد النسخ وترتيبها في الشلال
  *   · الخصائص التي تختلف قيمتها بين النسخ (وهي وحدها ما يمنع الدمج الآلي)
  *   · القيمة الفائزة اليوم (الأخيرة) — أي القيمة التي يجب أن تبقى
@@ -160,7 +160,7 @@ if (!ALL && groups_.length > shown.length) {
   lines.push('');
 }
 
-writeFileSync(path.join(root, 'CSS-DUPLICATES.md'), `${lines.join('\n')}\n`);
+writeFileSync(path.join(root, 'docs', 'CSS-DUPLICATES.md'), `${lines.join('\n')}\n`);
 console.log(
-  `css-dupes-report: ${groups_.length} سلوكًا مكرّرًا · ${totalConflicts} خاصية متعارضة → CSS-DUPLICATES.md (${shown.length} معروض)`,
+  `css-dupes-report: ${groups_.length} سلوكًا مكرّرًا · ${totalConflicts} خاصية متعارضة → docs/CSS-DUPLICATES.md (${shown.length} معروض)`,
 );

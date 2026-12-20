@@ -129,7 +129,9 @@
     "seed:realistic-demo": "node scripts/seed-realistic-demo.mjs",
     "local:init": "node scripts/local-init.mjs",
     "local:start": "next dev --webpack --hostname 127.0.0.1",
-    "test:local-init": "node scripts/tests/local-init-test.mjs"
+    "test:local-init": "node scripts/tests/local-init-test.mjs",
+    "central:guard": "node scripts/central-guard.mjs",
+    "new:function": "node scripts/new-function.mjs"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

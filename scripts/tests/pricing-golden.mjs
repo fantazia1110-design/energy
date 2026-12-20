@@ -2,8 +2,8 @@
  * اختبار الجدول الذهبي لشاشة التسعير (المرحلة 5-B).
  *
  * يثبت أن نقل الحساب إلى `src/domain/costing/pricing.ts` لم يغيّر رقمًا واحدًا:
- * نفس المدخلات الثمانية الموثّقة في `reports/architecture/PHASE-1-UNIT-COSTING-5A.md`
- * ⇒ نفس المخرجات المسجّلة في `reports/architecture/phase-1/pricing-golden.json`
+ * نفس المدخلات الثمانية الموثّقة في `docs/reports/architecture/PHASE-1-UNIT-COSTING-5A.md`
+ * ⇒ نفس المخرجات المسجّلة في `docs/reports/architecture/phase-1/pricing-golden.json`
  * (مقارنة حقلًا بحقل، تسامح صفر).
  *
  * التشغيل: npm run pricing:golden
@@ -30,7 +30,7 @@ for (const f of ['amounts.ts', 'rounding.ts', 'pricing.ts']) {
 }
 
 const { computePricingTotals } = await import(pathToFileURL(path.join(OUT, 'pricing.js')).href);
-const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', 'architecture', 'phase-1', 'pricing-golden.json'), 'utf8'));
+const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'reports', 'architecture', 'phase-1', 'pricing-golden.json'), 'utf8'));
 
 const material = (name, grams, cost, pricePerKg = 0) => ({ id: name, name, grams, pct: 0, pricePerKg, cost });
 const op = (name, amount, kind) => ({ id: name, name, category: name, amount, kind });

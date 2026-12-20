@@ -5,7 +5,7 @@ import {
   type PageKind,
   type PageRecipe,
   type PageRecipeSet,
-} from '@/config/page-recipes';
+} from '@/config/templates';
 import { SECTION_PALETTE } from '@/design/palette/screens/core';
 
 /**
@@ -206,6 +206,28 @@ export function moduleCssVars(
    تُكتب على حاوية التطبيق (app-shell) فينتقل بالوراثة إلى كل
    عنصر، ومنها إلى الـportal (Modal و Select) عبر getComputedStyle.
    ============================================================ */
+
+/** ألوان أيقونات التنقل — سجل ألوان واحد هنا، والتنقل يقرأ منه فقط. */
+export const NAV_COLOR_CLASSES: Record<string, string> = {
+  'raw-materials': 'text-blue-500',
+  'suppliers': 'text-slate-500',
+  'purchases': 'text-sky-700',
+  'formulas': 'text-purple-600',
+  'formula-lab': 'text-[var(--nav-amber600)]',
+  'products': 'text-green-500',
+  'packaging': 'text-fuchsia-500',
+  'production': 'text-cyan-500',
+  'inventory': 'text-orange-500',
+  'pos': 'text-emerald-700',
+  'invoices': 'text-red-500',
+  'customers': 'text-blue-400',
+  'debts': 'text-rose-500',
+  'expenses': 'text-yellow-500',
+  'reports': 'text-indigo-500',
+  'academy': 'text-pink-500',
+  'accounting': 'text-slate-600',
+  'settings': 'text-gray-500',
+};
 
 export const FALLBACK_SECTION_COLOR = SECTION_PALETTE.fallback.color;
 export const FALLBACK_SECTION_COLOR_LIGHT = SECTION_PALETTE.fallback.colorLight;

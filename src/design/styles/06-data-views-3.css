@@ -1,0 +1,75 @@
+
+.pkg-detail-shortage {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-r40);
+  padding: calc(0.5rem * var(--density)) calc(0.8rem * var(--density));
+  border-radius: var(--ds-pkg-radius-notice);
+  background: var(--ds-notice-danger-bg);
+  border: 1.5px solid var(--ds-notice-danger-border);
+  color: var(--ds-tone-out-ink);
+  font-size: var(--fs-r80);
+  font-weight: 800;
+}
+
+/* شارات التفاصيل (.pkg-status / .pkg-type / .pkg-code / .pkg-cat)
+   شكلها ولمعتها وحالة مرورها من form-surface.css و badge-unified.css.
+   هنا بس خط الكود الإنجليزي/الفرنسي — مفيش لون أو حد أو ظل أو مقاس محلي. */
+.pkg-code {
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+
+/* مصغّرات الصور — بلا ستايل إنلاين */
+.pkg-detail-thumb {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--ds-pkg-radius-thumb);
+  border: 1.5px solid var(--ds-border-soft);
+  padding: 0;
+  background: var(--ds-color-white);
+  cursor: pointer;
+}
+.pkg-detail-thumb.is-active {
+  border-width: 2.5px;
+  border-color: var(--sc);
+  box-shadow: var(--ds-pkg-thumb-active-shadow);
+}
+
+.pkg-detail-wallet-icon {
+  color: var(--sc);
+  opacity: var(--ds-pkg-wallet-opacity);
+}
+.pkg-print-icon {
+  color: var(--ds-ink-faint);
+}
+.pkg-print-icon.is-on {
+  color: var(--ds-tone-ok-ink);
+}
+
+/* بديل الصورة: حامل بحواف متقطعة + أيقونة العبوة (جوه نافذة التفاصيل) */
+.pkg-media-ph {
+  position: relative;
+  z-index: 2;
+  width: 116px;
+  height: 116px;
+  border-radius: var(--ds-pkg-radius-placeholder);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-pkg-placeholder-ink);
+  background: var(--ds-pkg-placeholder-bg);
+  border: var(--ds-pkg-placeholder-border);
+  box-shadow: var(--ds-pkg-placeholder-shadow);
+}
+
+/* ---------- استجابة الشاشات ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pkg-skel-media,
+  .pkg-skel-line {
+    animation: none !important;
+  }
+}

@@ -167,7 +167,7 @@ export default function NotificationBell({ className, color }: { className?: str
               borderRadius: 9,
               background: colorMode === 'section' ? 'var(--bell-color, var(--section-color, var(--ds-color-blue-600)))' : 'var(--danger, var(--ds-color-red-600))',
               color: 'var(--ds-color-white)',
-              fontSize: 11,
+              fontSize: "var(--type-caption)",
               lineHeight: 'var(--px-18)',
               textAlign: 'center',
             }}
@@ -185,8 +185,8 @@ export default function NotificationBell({ className, color }: { className?: str
             ) : (
               items.map((i) => (
                 <Link key={i.id} href={i.href} onClick={() => setOpen(false)} style={{ display: 'block', padding: 'var(--px-8) var(--px-10)', borderBottom: 'var(--px-1) solid var(--ds-color-black-06)' }}>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{i.title}</div>
-                  <div style={{ fontSize: 12, opacity: 0.75 }}>{i.body}</div>
+                  <div style={{ fontWeight: 600, fontSize: "var(--type-body)" }}>{i.title}</div>
+                  <div style={{ fontSize: "var(--type-caption)", opacity: 0.75 }}>{i.body}</div>
                 </Link>
               ))
             )}

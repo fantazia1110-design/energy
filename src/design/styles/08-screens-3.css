@@ -1,0 +1,67 @@
+.sfg-filter[data-style="9"] .sfg-items {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--gap-r60);
+  padding: calc(0.45rem * var(--density)) calc(0.1rem * var(--density)) calc(0.5rem * var(--density));
+}
+.sfg-filter[data-style="9"] .sfg-item {
+  flex: 0 0 118px;
+  min-width: 118px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--gap-r35);
+  padding: calc(0.55rem * var(--density)) calc(0.45rem * var(--density));
+  border-radius: var(--rad-12);
+  border-right: none;
+  border-top: 4px solid var(--cat-c);
+  background: linear-gradient(180deg, var(--cat-light), var(--cfg-c-fff) 70%);
+}
+.sfg-filter[data-style="9"] .sfg-img {
+  order: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: var(--rad-10);
+  background: var(--cfg-rgba-255-255-255-0-75);
+}
+.sfg-filter[data-style="9"] .sfg-name { justify-content: center; font-size: var(--fs-r84); font-weight: 900; text-align: center; }
+.sfg-filter[data-style="9"] .sfg-count { min-width: 26px; height: 26px; font-size: var(--fs-r78); }
+
+/* ========== 10 — شريط استعراض ========== */
+.sfg-filter[data-style="10"] .sfg-items {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--gap-r45);
+  overflow-x: auto;
+  padding: calc(0.25rem * var(--density)) calc(0.2rem * var(--density)) calc(0.35rem * var(--density));
+}
+.sfg-filter[data-style="10"] .sfg-item {
+  flex: 0 0 56px;
+  min-width: 56px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-r20);
+  padding: calc(0.2rem * var(--density));
+  opacity: 0.55;
+  border: none;
+  background: var(--ds-color-transparent);
+  box-shadow: none;
+  transition: flex-basis var(--ds-t-0p24) var(--ds-ease-default), opacity var(--ds-t-0p24) var(--ds-ease-default);
+}
+.sfg-filter[data-style="10"] .sfg-img {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--rad-12);
+  background: var(--cat-light);
+}
+.sfg-filter[data-style="10"] .sfg-name { font-size: var(--fs-r56); }
+.sfg-filter[data-style="10"] .sfg-item.is-active {
+  flex-basis: 118px;
+  opacity: 1;
+  background: var(--cat-light);
+  box-shadow: 0 0 0 2px var(--cat-c), 0 10px 18px -12px var(--cat-c);
+}
+.sfg-filter[data-style="10"] .sfg-item.is-active .sfg-img { width: 116px; height: 92px; }
+.sfg-filter[data-style="10"] .sfg-item.is-active .sfg-name { font-size: var(--fs-r72); }
