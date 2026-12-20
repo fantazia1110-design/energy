@@ -112,7 +112,7 @@ function subscribeCompactTable(onChange: () => void) {
 /** Phones show every field in a labelled two-column record, without scaling. */
 function TableViewport({ children }: { children: React.ReactNode }) {
   const compact = useSyncExternalStore(subscribeCompactTable, () => window.matchMedia('(max-width: 767px)').matches, () => false);
-  const [horizontal, setHorizontal] = useState(false);
+  const [horizontal, setHorizontal] = useState(true);
   return (
     <>
       {compact && (
