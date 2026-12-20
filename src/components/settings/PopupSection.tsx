@@ -1,5 +1,6 @@
 'use client';
 import { P } from '../../design/system/palette';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 
 import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
@@ -32,17 +33,17 @@ export function PopupSection() {
       <div className="card-body space-y-4">
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">زوايا النوافذ والقوائم</span>
-          <input type="range" min={0} max={200} step={5} value={pct}
-            onChange={(e) => setScale(Number(e.target.value))}
-            aria-label="زوايا النوافذ والقوائم" className="flex-1" />
+          <RangeInput min={0} max={200} step={5} value={pct}
+            onChange={(v) => setScale(Number(v))}
+            ariaLabel="زوايا النوافذ والقوائم" className="flex-1" />
           <code className="w-16 text-xs opacity-70">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">0% = زوايا حادة، 100% = المظهر الحالي، 200% = ضعف الاستدارة. تسري على النوافذ المنبثقة والقوائم المنسدلة والتلميحات فقط.</p>
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">تعتيم خلفية النافذة</span>
-          <input type="color" value={toHex(active.colors.modalOverlay ?? P['rgba-2-6-23-0-5'])}
-            onChange={(e) => setOverlay(e.target.value)} aria-label="تعتيم خلفية النافذة" />
+          <ColorInput value={toHex(active.colors.modalOverlay ?? P['rgba-2-6-23-0-5'])}
+            onChange={(v) => setOverlay(v)} ariaLabel="تعتيم خلفية النافذة" />
           <code className="text-xs opacity-70">{effects.overlayCustom ? 'مخصص' : 'الأصل'}</code>
         </label>
 

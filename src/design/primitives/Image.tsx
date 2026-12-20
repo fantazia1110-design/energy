@@ -26,10 +26,29 @@ function withBasePath(src?: string | Blob): string | Blob | undefined {
   return `${BASE_PATH}${src}`;
 }
 
-export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img({ src, alt = '', ...props }, ref) {
-  /* alt افتراضي = '' (صورة زخرفية) — يمنع تحذير a11y ويسمح بالتمرير الصريح فوقه. */
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={withBasePath(src)} alt={alt} {...props} />;
+export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img(
+  { src, alt = '', className, style, onError, ...props },
+  ref,
+) {
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [src]);
+  /* alt افتراضي = '' (صورة زخرفية) — يمنع تحذير a11y ويسمح بالتمرير الصريح فوقه.
+     صورة مكسورة/مفقودة: خلفية فاتحة وcontain بدل أيقونة مكسورة أو خلفية سوداء. */
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      src={failed ? undefined : withBasePath(src)}
+      alt={alt}
+      className={`${className ?? ''}${failed ? ' bravo-img-fallback' : ''}`.trim() || undefined}
+      style={failed ? { background: 'var(--surface-muted, #f1f5f9)', objectFit: 'contain', ...style } : style}
+      onError={(event) => {
+        if (!failed) setFailed(true);
+        onError?.(event);
+      }}
+      {...props}
+    />
+  );
 });
 
 export default Img;

@@ -94,6 +94,7 @@ import '../design/styles/41-production-workflow-7.css';
 import '../design/styles/42-form-motion.css';
 import '../design/styles/21-typography.css';
 import '../design/styles/43-no-truncation.css';
+import '../design/styles/44-audit-fixes.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

@@ -78,7 +78,7 @@ export function ProdSummary({
   subtitle?: React.ReactNode;
   facts: ProdFact[];
   ariaLabel?: string;
-  /** عدد ثابت لأعمدة الأرقام — يوزّع الصفوف بالتساوي (٤ لعشرية ٨ حقائق) */
+  /** عدد ثابت لأعمدة الأرقام — يوزّع الصفوف بالتساوي (4 لعشرية 8 حقائق) */
   columns?: number;
 }) {
   return (
@@ -416,7 +416,7 @@ export function ProdPricing({
     <FormCard accent={isDown?'var(--c-red-600)':hasSell?'var(--c-emerald-700)':undefined} title="الربح والنتائج" subtitle="بعد خصم الخامات والعبوات وجميع مصاريف التشغيل" icon={isDown?TrendingDown:TrendingUp}>
       <div className="production-pricing-output-grid">
         <PricingOutput label={isDown?'صافي الخسارة على الطلبية':'صافي الربح على الطلبية'} value={hasSell?<MoneyAmount plain value={Math.abs(net)}/>:'—'} icon={isDown?<TrendingDown size={20}/>:<TrendingUp size={20}/>} tone={tone} big/>
-        <PricingOutput label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={hasSell?`${format(Math.abs(netPct),1)}٪`:'—'} icon={<Percent size={20}/>} tone={tone} big/>
+        <PricingOutput label={isDown?'نسبة الخسارة من المبيعات':'نسبة الربح من المبيعات'} value={hasSell?`${format(Math.abs(netPct),1)}%`:'—'} icon={<Percent size={20}/>} tone={tone} big/>
         <PricingOutput label={isDown?'خسارة القطعة':'ربح القطعة'} value={hasSell&&hasPieces?<MoneyAmount plain value={Math.abs(profitPiece)}/>:'—'} icon={<Coins size={20}/>} tone={tone}/>
         <PricingOutput label="قيمة المبيعات للطلبية" value={hasSell?<MoneyAmount plain value={sales}/>:'—'} icon={<ShoppingBag size={20}/>} tone="key"/>
       </div>

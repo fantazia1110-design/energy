@@ -708,7 +708,19 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
     cost: Dec;
   }> = [];
 
+  if (params.refundAmount !== undefined && dec(params.refundAmount) < 0n) {
+    throw new SalesError('مبلغ الاسترداد لا يمكن أن يكون سالبًا');
+  }
+  // تجميع البنود المكررة لنفس بند الفاتورة قبل فحص السقف، وإلا تجاوز
+  // مجموعُها المتاحَ رغم أن كل سطر منفردًا يبدو داخل الحد.
+  const aggregatedItems = new Map<string, (typeof params.items)[number]>();
   for (const input of params.items) {
+    const key = input.invoiceItemId ? `id:${input.invoiceItemId}` : `product:${input.productId}`;
+    const prev = aggregatedItems.get(key);
+    if (prev) prev.quantity = toFixed(add(dec(prev.quantity), dec(input.quantity)), 6);
+    else aggregatedItems.set(key, { ...input });
+  }
+  for (const input of aggregatedItems.values()) {
     const invoiceItem = input.invoiceItemId
       ? items.find((i) => i.id === input.invoiceItemId)
       : items.find((i) => i.productId === input.productId);

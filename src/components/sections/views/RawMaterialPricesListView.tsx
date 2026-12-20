@@ -1,5 +1,6 @@
 'use client';
 import { ButtonLink } from '@/design/primitives/Button';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import PageHeader from '@/components/shell/PageHeader';
 import { useRouter } from 'next/navigation';
 import StatRow from '@/design/primitives/StatRow';
@@ -46,7 +47,7 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
     );
   }, [fetched, search]);
 
-  if (error) return <div role="alert"><p>تعذّر تحميل قائمة الخامات كاملة أو نقصت بياناتها أو تجاوزت ٥٠٠٠ خامة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
+  if (error) return <ErrorState description="تعذّر تحميل قائمة الخامات كاملة أو نقصت بياناتها أو تجاوزت 5000 خامة." onRetry={refresh} />;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>

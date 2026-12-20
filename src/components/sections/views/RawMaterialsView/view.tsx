@@ -1,5 +1,6 @@
 'use client';
 import { detailSurface } from '@/lib/detail-surface';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import { ButtonLink } from '@/design/primitives/Button';
 import DeleteConfirm from '@/design/primitives/overlay/DeleteConfirm';
 
@@ -712,13 +713,13 @@ render: (item: RawMaterial) => {
     setSelectedIds([]);
   };
 
-  if (error) return <div role="alert"><p>تعذّر تحميل كل الخامات أو نقصت بياناتها أو تجاوز عددها ٥٠٠٠. لم تُعرض قائمة ناقصة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
+  if (error) return <ErrorState description="تعذّر تحميل كل الخامات أو نقصت بياناتها أو تجاوز عددها 5000. لم تُعرض قائمة ناقصة." onRetry={refresh} />;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <InventoryPageTemplate
         title={t('raw_materials.title')}
-        subtitle="إدارة المواد الخام والمكونات؛ المعروض حتى ٥٠٠٠ خامة حسب القسم"
+        subtitle="إدارة المواد الخام والمكونات؛ المعروض حتى 5000 خامة حسب القسم"
         icon={FlaskConical}
         color={sectionColor}
         colorLight={sectionColorLight}

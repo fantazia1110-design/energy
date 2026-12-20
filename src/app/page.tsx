@@ -1,7 +1,8 @@
 'use client';
 import { Img } from '@/design/primitives/Image';
 
-import { Beaker, ChevronLeft, FlaskConical, Package, Settings, ShoppingCart, TrendingUp } from 'lucide-react';
+import { Beaker, ChevronLeft, FlaskConical, Package, Settings } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PG_COLORS } from '@/design/palette/screens/core';
 
@@ -13,14 +14,7 @@ const sections = [
     image: '/icons/real-detergents.jpg',
     color: PG_COLORS.blue600,
     colorLight: PG_COLORS.blue500,
-    stats: [
-      { label: 'منتج', value: '8', icon: <Package size={22} /> },
-      { label: 'تركيبة', value: '5', icon: <Beaker size={22} /> },
-      { label: 'مادة خام', value: '12', icon: <FlaskConical size={22} /> },
-    ],
     details: 'منظفات للأسطح، الأطباق، الملابس، الأرضيات والحمامات. تركيبات فعالة بصيغ آمنة للبيئة.',
-    trending: '+12%',
-    orders: '156 طلب',
     route: '/detergents',
   },
   {
@@ -30,14 +24,7 @@ const sections = [
     image: '/icons/real-cosmetics.jpg',
     color: PG_COLORS.violet600,
     colorLight: PG_COLORS.violet500,
-    stats: [
-      { label: 'منتج', value: '8', icon: <Package size={22} /> },
-      { label: 'تركيبة', value: '5', icon: <Beaker size={22} /> },
-      { label: 'مادة خام', value: '12', icon: <FlaskConical size={22} /> },
-    ],
     details: 'كريمات، سيرومات، ماسكات، أحمر شفاه ومستحضرات عناية بالبشرة. تركيبات طبيعية وآمنة.',
-    trending: '+18%',
-    orders: '203 طلب',
     route: '/cosmetics',
   },
   {
@@ -47,19 +34,17 @@ const sections = [
     image: '/icons/real-perfumes.jpg',
     color: PG_COLORS.amber600,
     colorLight: PG_COLORS.amber400,
-    stats: [
-      { label: 'منتج', value: '8', icon: <Package size={22} /> },
-      { label: 'تركيبة', value: '5', icon: <Beaker size={22} /> },
-      { label: 'مادة خام', value: '12', icon: <FlaskConical size={22} /> },
-    ],
     details: 'عطور رجالية ونسائية، بخرات، معطرات جو. تركيبات فرانكو-عربية فريدة ومميزة.',
-    trending: '+25%',
-    orders: '89 طلب',
     route: '/perfumes',
   },
 ];
 
-function SectionCard({ section, index }: { section: typeof sections[number]; index: number }) {
+function SectionCard({ section, index, counts }: { section: typeof sections[number]; index: number; counts?: { products: number; formulas: number; rawMaterials: number } }) {
+  const stats = [
+    { label: 'منتج', value: counts ? String(counts.products) : '…', icon: <Package size={22} /> },
+    { label: 'تركيبة', value: counts ? String(counts.formulas) : '…', icon: <Beaker size={22} /> },
+    { label: 'مادة خام', value: counts ? String(counts.rawMaterials) : '…', icon: <FlaskConical size={22} /> },
+  ];
   return (
     <Link
       href={section.route}
@@ -88,16 +73,6 @@ function SectionCard({ section, index }: { section: typeof sections[number]; ind
           </p>
         </div>
 
-        {/* Badge الطلب */}
-        <div className="si-hpg-7">
-          <ShoppingCart size={16} />
-          {section.orders}
-        </div>
-        {/* Badge النمو */}
-        <div className="si-hpg-8 num-text">
-          <TrendingUp size={16} />
-          {section.trending}
-        </div>
       </div>
 
       {/* المحتوى */}
@@ -109,7 +84,7 @@ function SectionCard({ section, index }: { section: typeof sections[number]; ind
 
         {/* الإحصائيات - كبيرة وواضحة */}
         <div className="si-hpg-11">
-          {section.stats.map((stat, i) => (
+          {stats.map((stat, i) => (
             <div key={i} className="bravo-landing-stat pg-auto-3"  style={{ ['--pg-dyn-5' as string]: `linear-gradient(145deg, ${section.color}08, ${section.color}04)`, ['--pg-dyn-6' as string]: `var(--px-1-5) solid ${section.color}20` }}>
               <div  className="pg-auto-4" style={{ ['--pg-dyn-7' as string]: `linear-gradient(135deg, ${section.colorLight}, ${section.color})`, ['--pg-dyn-2' as string]: 'var(--hp-white)', ['--pg-dyn-8' as string]: `0 var(--px-4) var(--px-14) -2px ${section.color}44` }}>
                 {stat.icon}
@@ -135,6 +110,30 @@ function SectionCard({ section, index }: { section: typeof sections[number]; ind
 }
 
 export default function LandingPage() {
+  const [counts, setCounts] = useState<Record<string, { products: number; formulas: number; rawMaterials: number }>>({});
+  useEffect(() => {
+    let cancelled = false;
+    const total = async (url: string) => {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return 0;
+        const json = await res.json();
+        return Number(json?.pagination?.total ?? json?.stats?.total ?? (Array.isArray(json?.data) ? json.data.length : 0)) || 0;
+      } catch { return 0; }
+    };
+    (async () => {
+      const entries = await Promise.all(sections.map(async (s) => {
+        const [products, formulas, rawMaterials] = await Promise.all([
+          total(`/api/products?section=${s.id}&limit=1`),
+          total(`/api/formulas?section=${s.id}&limit=1`),
+          total(`/api/raw-materials?section=${s.id}&limit=1`),
+        ]);
+        return [s.id, { products, formulas, rawMaterials }] as const;
+      }));
+      if (!cancelled) setCounts(Object.fromEntries(entries));
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <main style={{
@@ -178,7 +177,7 @@ export default function LandingPage() {
         {/* الأقسام الثلاثة */}
         <div className="si-hpg-23 landing-categories" >
           {sections.map((section, index) => (
-            <SectionCard key={section.id} section={section} index={index} />
+            <SectionCard key={section.id} section={section} index={index} counts={counts[section.id]} />
           ))}
         </div>
       </div>

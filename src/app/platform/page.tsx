@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Select from '@/design/primitives/field/Select';
 
 type Tenant = { id: string; slug: string; name: string; status: string; subscription_status: string | null; seats_used: number; seat_limit: number | null };
 type Plan = { id: string; code: string; name: string; billing_interval: string; seat_limit: number; price: string; currency: string; active: boolean };
@@ -16,6 +17,9 @@ export default function PlatformPage() {
   const [status, setStatus] = useState<'loading' | 'ok' | 'login' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [billingInterval, setBillingInterval] = useState('monthly');
+  const [target, setTarget] = useState('');
+  const [planId, setPlanId] = useState('');
   const refresh = useCallback(async () => {
     const [companyResponse, planResponse, targetResponse] = await Promise.all([
       fetch('/api/platform/tenants', { cache: 'no-store' }), fetch('/api/platform/plans', { cache: 'no-store' }),
@@ -100,7 +104,7 @@ export default function PlatformPage() {
       <form onSubmit={(event) => void createPlan(event)} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' }}>
         <label>الاسم <input name="name" maxLength={150} required /></label>
         <label>الرمز الإنجليزي <input name="code" pattern="[a-z0-9]+([_-][a-z0-9]+)*" maxLength={48} required /></label>
-        <label>الدورة <select name="billingInterval"><option value="monthly">شهري</option><option value="annual">سنوي</option><option value="lifetime">دائم</option></select></label>
+        <label>الدورة <input type="hidden" name="billingInterval" value={billingInterval} /><Select value={billingInterval} onChange={setBillingInterval} ariaLabel="الدورة" options={[{ value: 'monthly', label: 'شهري' }, { value: 'annual', label: 'سنوي' }, { value: 'lifetime', label: 'دائم' }]} /></label>
         <label>المقاعد <input name="seatLimit" type="number" min="1" max="1000000" defaultValue="1" required style={{ width: 90 }} /></label>
         <label>السعر <input name="price" inputMode="decimal" pattern="(0|[1-9][0-9]{0,13})([.][0-9]{1,4})?" defaultValue="0" required style={{ width: 100 }} /></label>
         <label>العملة <input name="currency" defaultValue="USD" pattern="[A-Za-z]{3}" maxLength={3} required style={{ width: 65 }} /></label>
@@ -113,8 +117,8 @@ export default function PlatformPage() {
       {targets.length > 0 && plans.some((plan) => plan.active) && <form onSubmit={(event) => void createTenant(event)} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' }}>
         <label>اسم الشركة <input name="companyName" maxLength={200} required /></label>
         <label>المعرّف الإنجليزي <input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={48} required /></label>
-        <label>قاعدة الشركة <select name="target" required defaultValue=""><option value="" disabled>اختر قاعدة</option>{targets.map((target) => <option key={target} value={target}>{target}</option>)}</select></label>
-        <label>الباقة <select name="planId" required defaultValue=""><option value="" disabled>اختر باقة</option>{plans.filter((plan) => plan.active).map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></label>
+        <label>قاعدة الشركة <input type="hidden" name="target" value={target} /><Select value={target} onChange={setTarget} ariaLabel="قاعدة الشركة" placeholder="اختر قاعدة" options={targets.map((value) => ({ value, label: value }))} /></label>
+        <label>الباقة <input type="hidden" name="planId" value={planId} /><Select value={planId} onChange={setPlanId} ariaLabel="الباقة" placeholder="اختر باقة" options={plans.filter((plan) => plan.active).map((plan) => ({ value: plan.id, label: plan.name }))} /></label>
         <label>اسم المدير <input name="adminName" maxLength={200} required /></label>
         <label>بريد المدير <input name="adminEmail" type="email" maxLength={254} autoComplete="off" required /></label>
         <label>كلمة مرور المدير <input name="adminPassword" type="password" minLength={12} maxLength={1024} autoComplete="new-password" required /></label>

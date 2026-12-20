@@ -1,5 +1,6 @@
 'use client';
 import { detailSurface } from '@/lib/detail-surface';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import { useRouter } from 'next/navigation';
 import { ButtonLink } from '@/design/primitives/Button';
 import { BlockRenderer } from '@/design/blocks';
@@ -331,7 +332,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     (tableColumns as unknown[]).unshift(selectColumn);
   }
 
-  if (!loading && usingFallback) return <div role="alert"><p>تعذّر تحميل العملاء. لم يتم استبدال البيانات بسجلات فارغة.</p><Button type="button" onClick={refresh}>إعادة المحاولة</Button></div>;
+  if (!loading && usingFallback) return <ErrorState description="تعذّر تحميل العملاء. لم يتم استبدال البيانات بسجلات فارغة." onRetry={refresh} />;
 
   // ألوان القسم - موحد مع نمط المواد الخام
   const sectionColor = CUS_COLORS.sky500;
@@ -341,7 +342,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     <div data-section="customers" style={moduleCssVars('customers')}>
       <ListPageTemplate
         title={t('customers.title')}
-        subtitle="إدارة العملاء المعروضين؛ تعرض هذه القائمة حتى ١٠٠ عميل نشط. لعرض الصفحات استخدم تبويب العملاء في لوحة القسم."
+        subtitle="إدارة العملاء المعروضين؛ تعرض هذه القائمة حتى 100 عميل نشط. لعرض الصفحات استخدم تبويب العملاء في لوحة القسم."
         icon={Users}
         color={sectionColor}
         colorLight={sectionColorLight}

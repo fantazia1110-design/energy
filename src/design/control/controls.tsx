@@ -37,7 +37,6 @@ export function SelectField({
      بتلبس شكل `.input` المركزي بدل ما الصفحة يكون عندها select خاص بيها. */
   return (
     <Select
-      native
       ariaLabel={label}
       value={value}
       onChange={(next) => onChange(next)}

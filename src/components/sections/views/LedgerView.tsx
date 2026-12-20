@@ -11,6 +11,7 @@ import { StatCard } from '@/design/primitives/Card';
 import { NUM_CELL } from '@/design/primitives/table/numCell';
 import { formatMoney } from '../money';
 import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
+import Select from '@/design/primitives/field/Select';
 
 interface LineRow {
   entryDate: string;
@@ -77,20 +78,21 @@ export default function LedgerView() {
         page="ledger"
         actions={
           <>
-          <select
+          <Select
             value={account}
-            onChange={(e) => setAccount(e.target.value)}
-            className="h-10 rounded-[var(--r-control)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] px-3 text-xs text-[color:var(--sys-text)]"
-          >
-            <option value="ar_customers">العملاء (1200)</option>
-            <option value="ap_suppliers">الموردون (2100)</option>
-            <option value="cash">الصندوق (1110)</option>
-            <option value="bank">البنك (1120)</option>
-            <option value="wallet">المحافظ الإلكترونية (1130)</option>
-            <option value="sales">المبيعات (4100)</option>
-            <option value="cogs">تكلفة البضاعة المباعة (5100)</option>
-            <option value="tax_payable">ضريبة مبيعات مستحقة (2200)</option>
-          </select>
+            onChange={setAccount}
+            ariaLabel="الحساب"
+            options={[
+              { value: 'ar_customers', label: 'العملاء (1200)' },
+              { value: 'ap_suppliers', label: 'الموردون (2100)' },
+              { value: 'cash', label: 'الصندوق (1110)' },
+              { value: 'bank', label: 'البنك (1120)' },
+              { value: 'wallet', label: 'المحافظ الإلكترونية (1130)' },
+              { value: 'sales', label: 'المبيعات (4100)' },
+              { value: 'cogs', label: 'تكلفة البضاعة المباعة (5100)' },
+              { value: 'tax_payable', label: 'ضريبة مبيعات مستحقة (2200)' },
+            ]}
+          />
           <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(account); }}>
             <RefreshCw size={14} />
             تحديث

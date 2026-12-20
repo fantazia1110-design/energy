@@ -11,7 +11,7 @@ import {
   centralAuditLogs,
   roles,
 } from '@/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
 import { requireUserPermission } from '@/lib/user-admin-guard';
 import { isPermission, type Permission } from '@/lib/permissions';
@@ -64,11 +64,19 @@ function diffPolicy(before: unknown, after: unknown): Array<{ key: string; oldVa
 
 export async function GET(request: NextRequest) {
   try {
-    const [row] = await db
-      .select({ value: settings.value })
+    const session = await getSessionFromRequest(request.headers);
+    const rows = await db
+      .select({ value: settings.value, organizationId: settings.organizationId })
       .from(settings)
-      .where(eq(settings.key, POLICY_SETTING_KEY))
-      .limit(1);
+      .where(
+        and(
+          eq(settings.key, POLICY_SETTING_KEY),
+          session?.organizationId
+            ? or(eq(settings.organizationId, session.organizationId), isNull(settings.organizationId))!
+            : isNull(settings.organizationId),
+        ),
+      );
+    const row = rows.find((r) => r.organizationId && r.organizationId === session?.organizationId) ?? rows[0];
     return NextResponse.json({ success: true, policy: row?.value ?? null });
   } catch (error) {
     console.error('Error fetching UiPolicy:', error);
@@ -77,13 +85,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const session = await getSessionFromRequest(request.headers);
-  if (!session) {
-    return NextResponse.json({ success: false, error: 'غير مصرح — جلسة غير صالحة' }, { status: 401 });
-  }
-  if (!checkMutationOriginAndCsrf(request.headers, session)) {
-    return NextResponse.json({ success: false, error: 'طلب مرفوض — Origin/CSRF غير صالح' }, { status: 403 });
-  }
+  const guard = await requireUserPermission(request, 'settings:edit', { mutation: true });
+  if (!guard.ok) return guard.response;
+  const session = guard.user.session;
 
   try {
     const body = (await request.json()) as { policy?: unknown };
@@ -94,7 +98,7 @@ export async function PUT(request: NextRequest) {
     const [existing] = await db
       .select({ id: settings.id, value: settings.value })
       .from(settings)
-      .where(eq(settings.key, POLICY_SETTING_KEY))
+      .where(and(eq(settings.key, POLICY_SETTING_KEY), eq(settings.organizationId, guard.user.organizationId)))
       .limit(1);
 
     const oldValue = existing?.value ?? null;
@@ -106,7 +110,7 @@ export async function PUT(request: NextRequest) {
         .set({ value: body.policy, updatedAt: now })
         .where(eq(settings.id, existing.id));
     } else {
-      await db.insert(settings).values({ key: POLICY_SETTING_KEY, value: body.policy, updatedAt: now });
+      await db.insert(settings).values({ key: POLICY_SETTING_KEY, organizationId: guard.user.organizationId, value: body.policy, updatedAt: now });
     }
 
     /* مرآة التدقيق: سطر لكل مفتاح تغيّر (بحد أقصى 50 في الطلب الواحد). */

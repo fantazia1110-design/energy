@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
 import { useNotificationColorMode } from '@/lib/notification-style';
+import { toEnglishDigits } from './Feedback';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -87,11 +88,18 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const push = useCallback(
-    ({ type = 'info', title, message, duration = 10000 }: ToastOptions) => {
+    ({ type = 'info', title, message, duration = 4000 }: ToastOptions) => {
       counter += 1;
       const id = counter;
-      setItems((prev) => [...prev.slice(-4), { id, type, title, message, duration }]);
-      window.setTimeout(() => dismiss(id), duration);
+      const capped = Math.min(duration, 4000);
+      // إشعاران كحد أقصى على الشاشة، و4 ثوانٍ كحد أقصى، وأرقام إنجليزية.
+      setItems((prev) => [...prev.slice(-1), {
+        id, type,
+        title: toEnglishDigits(title),
+        message: typeof message === 'string' ? toEnglishDigits(message) : message,
+        duration: capped,
+      }]);
+      window.setTimeout(() => dismiss(id), capped);
     },
     [dismiss]
   );

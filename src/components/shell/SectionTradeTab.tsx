@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import { loadSectionTrade, type TradeTab } from '@/lib/section-trade-loader.mjs';
 import type { SectionId } from '@/config/sections';
 import { Button } from '@/design/primitives/Button';
@@ -46,7 +47,7 @@ export default function SectionTradeTab({ sectionId, sectionName, color, colorLi
     icon={isCustomers ? Users : FileText} sectionId={sectionId} color={color}
     actions={<div className="flex flex-wrap items-center gap-3"><Link className="underline font-bold" href={isCustomers ? `${base}/customers` : `${base}/invoices`}>عرض القائمة الكاملة</Link><AddButton label={isCustomers ? 'عميل جديد' : 'فاتورة جديدة'} color={color} colorLight={colorLight}
       href={isCustomers ? `${base}/customers/new` : `${base}/invoices/new`} /></div>}>
-    {error ? <div role="alert"><p>تعذّر تحميل البيانات. حاول مرة أخرى.</p><Button type="button" onClick={() => setAttempt((x) => x + 1)}>إعادة المحاولة</Button></div>
+    {error ? <ErrorState description="تعذّر تحميل البيانات. حاول مرة أخرى." onRetry={() => setAttempt((x) => x + 1)} />
       : rows === null ? <p role="status">جاري تحميل البيانات…</p>
       : rows.length === 0 ? <p>{page > 1 ? 'لا توجد سجلات في هذه الصفحة؛ ربما تغيّرت البيانات. ارجع للصفحة السابقة.' : 'لا توجد سجلات في هذا القسم حتى الآن.'}</p>
       : isCustomers ? <Table className="table"><THead><TR><TH>العميل</TH><TH>الهاتف</TH><TH>البريد</TH><TH>المشتريات المسجلة</TH><TH>الرصيد</TH><TH>الحالة</TH></TR></THead>

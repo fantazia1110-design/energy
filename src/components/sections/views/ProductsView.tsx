@@ -1,5 +1,6 @@
 'use client';
 import CategoryFilterStrip from '@/design/primitives/CategoryFilterStrip';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import StatRow from '@/design/primitives/StatRow';
 import { BlockRenderer } from '@/design/blocks';
 import { Img } from '@/design/primitives/Image';
@@ -256,14 +257,14 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
   ];
 
   if (loading) return <div role="status">جاري تحميل قائمة المنتجات كاملة...</div>;
-  if (loadError) return <div role="alert"><p>تعذّر تحميل قائمة المنتجات كاملة أو نقصت بياناتها أو تجاوزت ٥٠٠٠ منتج.</p><Button type="button" onClick={() => setLoadAttempt(n => n + 1)}>إعادة المحاولة</Button></div>;
+  if (loadError) return <ErrorState description="تعذّر تحميل قائمة المنتجات كاملة أو نقصت بياناتها أو تجاوزت 5000 منتج." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
     <div data-section="products" style={moduleCssVars('products')}>
       {/* الهيدر الموحّد */}
       <SectionHeaderBar
         title="المنتجات"
-        subtitle="إدارة المنتجات المسجلة؛ تُعرض حتى ٥٠٠٠ نتيجة حسب القسم"
+        subtitle="إدارة المنتجات المسجلة؛ تُعرض حتى 5000 نتيجة حسب القسم"
         icon={Package}
         color={sc}
         colorLight={scl}

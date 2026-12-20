@@ -137,7 +137,7 @@ export default function SectionDashboardInsights({
       >
         {error && !insights ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[var(--text-secondary)] m-0">تعذّر حساب المؤشرات كاملة. قد تكون البيانات تغيّرت أثناء التحميل أو تجاوزت حد ٥٠٠٠ سجل لكل قائمة؛ أعد المحاولة أو افتح التقارير التفصيلية.</p>
+            <p className="text-sm font-semibold text-[var(--text-secondary)] m-0">تعذّر حساب المؤشرات كاملة. قد تكون البيانات تغيّرت أثناء التحميل أو تجاوزت حد 5000 سجل لكل قائمة؛ أعد المحاولة أو افتح التقارير التفصيلية.</p>
             <Button variant="secondary" size="sm" onClick={onRetry} icon={<RefreshCw size={16} />}>إعادة المحاولة</Button>
           </div>
         ) : (

@@ -39,7 +39,7 @@ interface LineRow {
 
 /** المبالغ: الفورمات الموحّد للبرنامج (نفس الشكل لكل مبلغ بما فيهم الصفر) */
 const money = (v: string | number | null | undefined) => formatMoney(v);
-/** التاريخ: صيغة عربية طويلة «٠٤ ديسمبر ٢٠٢٦» زي شاشات التقارير */
+/** التاريخ: صيغة عربية طويلة «04 ديسمبر 2026» زي شاشات التقارير */
 const longDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: '2-digit', month: 'long', year: 'numeric' });
 const day = (v: string) => {
   if (!v) return '—';

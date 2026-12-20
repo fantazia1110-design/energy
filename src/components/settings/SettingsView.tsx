@@ -792,7 +792,7 @@ export default function SettingsView() {
                     options={[
                       { value: 'dmy', label: 'يوم/شهر/سنة (DD/MM/YYYY)' },
                       { value: 'ymd', label: 'سنة-شهر-يوم (YYYY-MM-DD)' },
-                      { value: 'long', label: 'شهر عربي طويل (٥ ديسمبر ٢٠٢٦)' },
+                      { value: 'long', label: 'شهر عربي طويل (5 ديسمبر 2026)' },
                     ]}
                     placeholder="تنسيق التاريخ"
                   />
@@ -806,7 +806,7 @@ export default function SettingsView() {
                     }
                     options={[
                       { value: 'en', label: 'أرقام إنجليزية / غربية (0123456789)' },
-                      { value: 'ar', label: 'أرقام عربية (٠١٢٣٤٥٦٧٨٩)' },
+                      { value: 'ar', label: 'أرقام عربية (0123456789)' },
                     ]}
                     placeholder="تنسيق الأرقام"
                   />

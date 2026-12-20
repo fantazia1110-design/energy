@@ -1,5 +1,6 @@
 'use client';
 import { BlockRenderer } from '@/design/blocks';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -225,13 +226,13 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const sectionColorLight = IV_COLORS.red100;
 
   if (loading) return <div role="status">جاري تحميل المخزون...</div>;
-  if (loadError) return <div role="alert"><p>تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة.</p><Button type="button" onClick={() => setLoadAttempt(n => n + 1)}>إعادة المحاولة</Button></div>;
+  if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>
       <InventoryPageTemplate
         title={t('inventory.title')}
-        subtitle="أرصدة الخامات والمنتجات فقط حتى ٥٠٠٠ لكل نوع؛ التعبئة غير مشمولة. القيم تقديرية بالتكلفة وليست تقييمًا محاسبيًا، والبيانات ليست لقطة آنية موحدة."
+        subtitle="أرصدة الخامات والمنتجات فقط حتى 5000 لكل نوع؛ التعبئة غير مشمولة. القيم تقديرية بالتكلفة وليست تقييمًا محاسبيًا، والبيانات ليست لقطة آنية موحدة."
         icon={Warehouse}
         color={sectionColor}
         colorLight={sectionColorLight}

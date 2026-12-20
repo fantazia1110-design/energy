@@ -4,7 +4,7 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { formulas, categories, units } from '@/db/schema';
+import { formulas, categories, units, formulaVersions, formulaIngredients } from '@/db/schema';
 import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
 import { createFormula, FormulaError, type FormulaInput } from '@/lib/formula-service';
@@ -29,8 +29,8 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
     const categoryId = searchParams.get('category');
     const status = searchParams.get('status');
     const section = parseSectionValue(searchParams.get('section'));
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = Math.min(500, parseInt(searchParams.get('limit') || '100'));
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
+    const limit = Math.min(500, Math.max(1, parseInt(searchParams.get('limit') || '100') || 100));
     const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [eq(formulas.isActive, true)];
@@ -61,8 +61,13 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       currentVersion: formulas.currentVersion,
       isActive: formulas.isActive,
       createdAt: formulas.createdAt,
+      updatedAt: formulas.updatedAt,
       categoryName: categories.name,
       unitSymbol: units.symbol,
+      // ملخص الإصدار الحالي من قاعدة البيانات مباشرة — يشمل التركيبات
+      // بلا مكونات (0) وتكلفة غير معرّفة (null) بدل أرقام مخترعة.
+      ingredientsCount: sql<number>`coalesce((select count(*)::int from ${formulaIngredients} fi join ${formulaVersions} fv on fv.id = fi.formula_version_id where fv.formula_id = ${formulas.id} and fv.version = ${formulas.currentVersion}), 0)`,
+      estimatedCost: sql<string | null>`(select fv.total_cost::text from ${formulaVersions} fv where fv.formula_id = ${formulas.id} and fv.version = ${formulas.currentVersion} limit 1)`,
     })
     .from(formulas)
     .leftJoin(categories, identity ? and(eq(formulas.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(formulas.categoryId, categories.id))
@@ -79,9 +84,25 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
 
     const total = Number(countResult[0]?.count || 0);
 
+    // إحصاءات من قاعدة البيانات بنفس نطاق القسم/المؤسسة (بلا فلتر حالة/قسم فرعي)
+    const statConditions: SQL[] = [eq(formulas.isActive, true)];
+    if (session) statConditions.push(or(eq(formulas.organizationId, session.organizationId), isNull(formulas.organizationId))!);
+    if (section) statConditions.push(eq(formulas.section, section));
+    const statRows = await database.select({
+      status: formulas.status,
+      count: sql<number>`count(*)::int`,
+    }).from(formulas).where(and(...statConditions)).groupBy(formulas.status);
+    const stats = { total: 0, approved: 0, testing: 0, draft: 0, archived: 0 };
+    for (const row of statRows) {
+      const n = Number(row.count) || 0;
+      stats.total += n;
+      if (row.status in stats) stats[row.status as keyof typeof stats] += n;
+    }
+
     return NextResponse.json({
       success: true,
-      data: formulasList,
+      data: formulasList.map((f) => ({ ...f, costDefined: f.estimatedCost !== null && f.estimatedCost !== undefined })),
+      stats,
       pagination: {
         page,
         limit,

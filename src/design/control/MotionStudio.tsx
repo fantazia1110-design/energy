@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { useControl } from './ControlProvider';
+import { Switch, RangeInput } from '@/design/primitives/field/ChoiceFields';
 
 const TOGGLES: [string, string, string][] = [
   ['hoverEffects', 'تأثيرات المرور والوقوف', 'رفع وظل عند المرور على الأزرار والكروت'],
@@ -27,16 +28,16 @@ export default function MotionStudio() {
         {TOGGLES.map(([key, label, hint]) => (
           <div className="cc-row" key={key}>
             <div className="cc-row-label"><div className="cc-row-name">{label}</div><div className="cc-row-hint">{hint}</div></div>
-            <button type="button" role="switch" aria-checked={val(key, true) === true} aria-label={label} className="cc-switch"
-              onClick={() => updateSetting('animation', key, { value: val(key, true) !== true })} />
+            <Switch checked={val(key, true) === true} ariaLabel={label}
+              onChange={(next) => updateSetting('animation', key, { value: next })} />
           </div>
         ))}
         {SLIDERS.map(([key, label, min, max, unit]) => (
           <div className="cc-row" key={key}>
             <div className="cc-row-label"><div className="cc-row-name">{label}</div><span className="cc-chip">{String(val(key, key === 'durationMs' ? 220 : key === 'shineIntensity' ? 70 : 100))} {unit}</span></div>
-            <input type="range" min={min} max={max} step={key === 'durationMs' ? 10 : 5} aria-label={label}
+            <RangeInput min={min} max={max} step={key === 'durationMs' ? 10 : 5} ariaLabel={label}
               value={Number(val(key, key === 'durationMs' ? 220 : key === 'shineIntensity' ? 70 : 100))}
-              onChange={(e) => updateSetting('animation', key, { value: Number(e.target.value) })} />
+              onChange={(v) => updateSetting('animation', key, { value: Number(v) })} />
           </div>
         ))}
       </div>

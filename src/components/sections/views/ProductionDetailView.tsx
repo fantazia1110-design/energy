@@ -1,6 +1,7 @@
 'use client';
 
 import ProductionCostControls,{ProductionQuantityUnit} from '@/components/production/ProductionCostControls';
+import { Checkbox } from '@/design/primitives/field/ChoiceFields';
 import {emptyOperatingCosts,OPERATING_COST_FIELDS,type OperatingCosts} from '@/lib/production-costs';
 import {MoneyAmount} from '@/design/primitives/Text';
 import { ButtonLink } from '@/design/primitives/Button';
@@ -488,11 +489,11 @@ export default function ProductionDetailView({
   };
   const renderMaterials = (lines: AvailabilityLine[], shortageOnly = false) => (
     <ProdTable minWidth={shortageOnly?650:950} label={shortageOnly ? 'بيان النواقص' : 'احتياجات أمر التصنيع'}>
-      <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة ٪</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH>{!shortageOnly && <><TH>سعر وحدة الخامة/العبوة</TH><TH>تكلفة الصنف</TH></>}</TR></THead>
+      <THead><TR><TH>الصنف</TH>{step === 'raw_material' && !shortageOnly && <TH>النسبة %</TH>}<TH>المطلوب</TH><TH>المتاح</TH><TH>الناقص</TH><TH>الحالة</TH>{!shortageOnly && <><TH>سعر وحدة الخامة/العبوة</TH><TH>تكلفة الصنف</TH></>}</TR></THead>
       <TBody>{lines.map(line => {
         const missing = Math.max(0, Number(line.requiredQty)-Number(line.available));
         return <TR key={`${line.kind}-${line.id}`}><TD><ProdItem name={line.name} code={line.code} image={line.image} meta={line.kind === 'packaging' && (!line.image || line.image.startsWith('data:image/svg+xml')) ? 'صورة رمزية — أضف صورة فعلية من سجل العبوة' : undefined} /></TD>
-          {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}٪`}</TD>}
+          {step === 'raw_material' && !shortageOnly && <TD>{line.percentage == null ? '—' : `${formatNumber(Number(line.percentage), 3)}%`}</TD>}
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.requiredQty),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><div className="factory-measure"><strong>{formatNumber(Number(line.available),step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
           <TD><div className="factory-measure"><strong>{formatNumber(missing,step === 'raw_material' ? 4 : 0)}</strong><UnitBadge symbol={line.unit || '—'} size="xs" /></div></TD>
@@ -522,29 +523,29 @@ export default function ProductionDetailView({
       <section className="factory-power" aria-label="لوحة تقدم مسار الإنتاج" data-complete={isFinished} style={{'--factory-progress':`${progressPercent}%`} as React.CSSProperties}>
         <div className="factory-power-top">
           <div className="factory-power-copy"><span className="factory-power-eyebrow"><Factory size={18}/> متابعة مسار الإنتاج</span><h2>خطوة بخطوة… حتى المنتج النهائي</h2><p>{progressMessage}</p><span className="factory-power-tag">{previewMatches ? 'حسب الأمر وجاهزية المخزون الحالية' : 'معاينة جاهزية بالكمية المختارة — لم تُحفظ'}</span></div>
-          <div className="factory-power-meter" aria-hidden="true"><div><strong>{formatNumber(progressPercent,0)}<small>٪</small></strong><span>تقدم المسار</span></div></div>
+          <div className="factory-power-meter" aria-hidden="true"><div><strong>{formatNumber(progressPercent,0)}<small>%</small></strong><span>تقدم المسار</span></div></div>
         </div>
         <div className="factory-production-progress factory-power-track" role="progressbar" aria-label="تقدم جاهزية وتنفيذ الإنتاج" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent} aria-valuetext={`${progressPercent} بالمئة من محطات المسار: جاهزية الخامات والتغليف وبدء التصنيع والإتمام`}>
           <span style={{width:`${progressPercent}%`}}/>{[25,50,75].map(value=><i key={value} style={{insetInlineStart:`${value}%`}}/>)}
         </div>
-        <div className="factory-power-scale" aria-hidden="true">{[0,25,50,75,100].map(value=><span key={value}>{value}٪</span>)}</div>
+        <div className="factory-power-scale" aria-hidden="true">{[0,25,50,75,100].map(value=><span key={value}>{value}%</span>)}</div>
       <nav className="factory-steps" aria-label="خطوات التصنيع">
         {stages.map((item,index)=><button type="button" key={item.title} data-state={index===0 ? rawMissing?'shortage':rawReady?'ready':'pending' : index===1 ? packMissing?'shortage':packReady?'ready':'pending' : index===2 ? isFinished?'complete':isRunning?'running':'pending' : isFinished?'complete':'pending'} className={`factory-step ${stage===index?'is-active':''} ${item.done?'is-done':''}`} aria-current={stage===index?'step':undefined} onClick={()=>openStage(index)}>
           <span className="factory-step-icon">{item.done ? <CheckCircle2 size={25}/> : <item.icon size={25}/>}<b>{index+1}</b></span>
-          <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em><span className="factory-step-contribution">{batch.status==='cancelled' ? 'الأمر متوقف' : progressMarks[index] ? '٢٥٪ من المسار · تحققت' : '٢٥٪ عند تحقق المحطة'}</span></span>
+          <span><strong>{item.title}</strong><small>{item.sub}</small><em className="factory-step-state">{index===0 ? rawReady?'✓ جاهزة':rawMissing?'! نواقص':'لم تُفحص' : index===1 ? packReady?'✓ جاهزة':packMissing?'! نواقص':'لم تُفحص' : index===2 ? isFinished?'✓ تمت':isRunning?batch.status==='paused'?'متوقف مؤقتًا':'● جارية':'○ لم تبدأ' : isFinished?'✓ مكتملة':'○ لم تكتمل'}</em><span className="factory-step-contribution">{batch.status==='cancelled' ? 'الأمر متوقف' : progressMarks[index] ? '25% من المسار · تحققت' : '25% عند تحقق المحطة'}</span></span>
         </button>)}
       </nav>
-        <div className="factory-power-bottom"><p>كل محطة تضيف ٢٥٪: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
+        <div className="factory-power-bottom"><p>كل محطة تضيف 25%: جاهزية الخامات، جاهزية التغليف، بدء التصنيع، ثم الإتمام. المؤشر لا يقيس كمية الإنتاج الفعلية.</p><Button variant="outline" onClick={()=>openStage(isFinished?3:nextStage)}>{isFinished?'مراجعة الإتمام':'انتقل للخطوة المطلوبة'}<MoveLeft size={17}/></Button></div>
       </section>
 
       <section className="factory-stage-panel" data-stage={stage} key={stage} aria-label={stages[stage].title}>
-        <div className="factory-stage-heading"><div><span className="factory-kicker">المرحلة {stage+1} من ٤</span><h2>{stages[stage].title}</h2><p>{stage===0 ? 'بيان منظم لمكونات التركيبة ونسبها واحتياجات المخزون' : stage===1 ? 'بيان مستقل للعبوات ومستلزمات التغليف المطلوبة للإنتاج' : stages[stage].sub}</p></div><span className="factory-panel-icon">{stage===0?<Beaker/>:stage===1?<Package/>:stage===2?<Factory/>:<ClipboardCheck/>}</span></div>
+        <div className="factory-stage-heading"><div><span className="factory-kicker">المرحلة {stage+1} من 4</span><h2>{stages[stage].title}</h2><p>{stage===0 ? 'بيان منظم لمكونات التركيبة ونسبها واحتياجات المخزون' : stage===1 ? 'بيان مستقل للعبوات ومستلزمات التغليف المطلوبة للإنتاج' : stages[stage].sub}</p></div><span className="factory-panel-icon">{stage===0?<Beaker/>:stage===1?<Package/>:stage===2?<Factory/>:<ClipboardCheck/>}</span></div>
         {(stage===0 || stage===1) ? <>
           {stage===1 && availability && <div className="factory-packaging-selection">
             <h3>اختيار العبوات والتغليف لهذا الأمر</h3>
             <p>اختر الأصناف المرتبطة بالمنتج. بعد بدء التصنيع يُقفل الاختيار لحماية الحجز والمخزون.</p><ButtonLink variant="outline" href={`${base}/packaging`}>كتالوج العبوات والصور</ButtonLink>
             <div className="factory-packaging-options">{packagingOptions.map(line=><label key={line.id} className={`factory-package-option ${packItems.some(item=>item.id===line.id)?'is-selected':''}`}>
-              <input type="checkbox" aria-label={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={event=>void savePackagingChoice(line.id,event.target.checked)}/>
+              <Checkbox bare ariaLabel={`استخدام ${line.name}`} checked={packItems.some(item=>item.id===line.id)} disabled={packagingSaving || isRunning || isClosed || !previewMatches} onChange={checked=>void savePackagingChoice(line.id,checked)}/>
               <ProdItem name={line.name} code={line.code} image={line.image} meta={line.image && !line.image.startsWith('data:image/svg+xml') ? undefined : 'صورة رمزية — أضف صورة فعلية من سجل العبوة'}/>
             </label>)}</div>
             {packMissing>0 && !isRunning && !isClosed && <div className="factory-notice is-warning" role="alert">لا يمكن بدء التصنيع قبل تسجيل رصيد مستلزمات التغليف الناقصة في المخزن.</div>}
@@ -574,7 +575,7 @@ export default function ProductionDetailView({
           <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات المتوفرة. الإقرار بالعبوات الناقصة لا يضيف مخزونًا؛ يلزم تسجيل التوريد قبل الإتمام.</p>
         </div> : <div className="factory-operation"><div className="factory-machine"><ClipboardCheck size={56}/></div><h3>{isFinished?'اكتمل أمر التصنيع بنجاح':'مراجعة الإنتاج قبل الإتمام'}</h3><p>راجع الكمية الفعلية والهالك والجودة من لوحة التنفيذ أدناه. الإتمام يستهلك المواد ويضيف المنتج للمخزون مرة واحدة.</p><Button variant="outline" onClick={openExecutionReview}>فتح لوحة التنفيذ والجودة</Button></div>}
       </section>
-      <div className="factory-quick-nav" aria-label="البيانات التفصيلية"><Button variant="outline" onClick={()=>openStage(0)}>١ · الخامات والتركيبة</Button><Button variant="outline" onClick={()=>openStage(1)}>٢ · التعبئة والتغليف</Button></div>
+      <div className="factory-quick-nav" aria-label="البيانات التفصيلية"><Button variant="outline" onClick={()=>openStage(0)}>1 · الخامات والتركيبة</Button><Button variant="outline" onClick={()=>openStage(1)}>2 · التعبئة والتغليف</Button></div>
       <Modal isOpen={shortageOpen} onClose={()=>setShortageOpen(false)} title={step === 'raw_material' ? 'بيان نواقص الخامات' : 'بيان نواقص التعبئة والتغليف'} size="full" icon={AlertTriangle}>
         <p>{batch.batchNumber} · الخلطة {quantityCaption}</p>
         {renderMaterials(missingLines,true)}
@@ -587,26 +588,26 @@ export default function ProductionDetailView({
         <form onSubmit={save} aria-label="مراجعة تنفيذ أمر التصنيع">
           <fieldset disabled={saving || isClosed} className="execution-fieldset">
             <div className="execution-sections grid">
-              <FormCard title="١ · الكمية المنتَجة" subtitle="سجّل ناتج التصنيع الفعلي" icon={Factory} className="execution-card">
+              <FormCard title="1 · الكمية المنتَجة" subtitle="سجّل ناتج التصنيع الفعلي" icon={Factory} className="execution-card">
                 <div className="execution-fields grid">
                   <Field label="الكمية المخططة بوحدات المنتج"><div className="execution-reference-value">{formatNumber(Number(batch.plannedQuantity))}</div></Field>
                   <Field label="الكمية الفعلية بوحدات المنتج" htmlFor="actualQuantity" required><NumberField id="actualQuantity" value={actualQuantity} onChange={setActualQuantity}/></Field>
                 </div>
                 <p className="execution-field-hint">الكمية الفعلية هي التي ستُضاف إلى مخزون المنتج عند الإتمام.</p>
               </FormCard>
-              <FormCard title="٢ · الهالك وأسبابه" subtitle="لضبط الفاقد ومراجعة كفاءة الإنتاج" icon={Scale} className="execution-card">
+              <FormCard title="2 · الهالك وأسبابه" subtitle="لضبط الفاقد ومراجعة كفاءة الإنتاج" icon={Scale} className="execution-card">
                 <div className="execution-fields grid">
                   <Field label="كمية الهالك بوحدات المنتج" htmlFor="wastage"><NumberField id="wastage" value={wastage} onChange={setWastage}/></Field>
                   <Field label="سبب الهالك" htmlFor="wastageReason"><TextField bare id="wastageReason" value={wastageReason} onChange={setWastageReason} placeholder="مثال: فاقد أثناء الخلط أو التعبئة"/></Field>
                 </div>
                 <p className="execution-field-hint">إذا لم يوجد هالك، اترك الكمية صفرًا.</p>
               </FormCard>
-              <FormCard title="٣ · الخامات والتشغيل وتكلفة الطلبية" subtitle="حساب إجمالي الطلبية وتكلفة وحدة المنتج" icon={Coins} className="execution-card execution-cost-card">
+              <FormCard title="3 · الخامات والتشغيل وتكلفة الطلبية" subtitle="حساب إجمالي الطلبية وتكلفة وحدة المنتج" icon={Coins} className="execution-card execution-cost-card">
                 {savedPlan ? <ProductionCostControls costs={operatingCosts} onChange={setOperatingCosts} rawCost={Number(savedPlan.rawMaterialsCost)} packagingCost={Number(savedPlan.packagingCost)} outputQuantity={Number(batch.plannedQuantity)} batchQuantity={Number(savedPlan.batchQuantity)} batchUnit={savedPlan.unit} readOnly={isClosed}/> : <p role="status">تعذر عرض تكلفة الكمية المحفوظة أو لا تزال قيد التحميل. أعد فتح الصفحة إذا استمر ذلك؛ لن تُعرض تكلفة المعاينة بدلًا منها.</p>}
                 <p className="execution-field-hint">ملخص التكلفة هنا خاص بكمية الأمر المحفوظة، ولا يتغير عند تجربة كمية أخرى أعلى الصفحة.</p>
                 <p className="execution-field-hint">عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والكمية المنتجة. أسعار كل خامة وتكلفتها معروضة في بيان المكونات.</p>
               </FormCard>
-              <FormCard title="٤ · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
+              <FormCard title="4 · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
                 <Field label="ملاحظات واعتماد الجودة" htmlFor="qualityNotes" required><Textarea bare id="qualityNotes" value={qualityNotes} onChange={setQualityNotes} placeholder="نتيجة الفحص، المطابقة، وأي ملاحظات قبل اعتماد الدفعة"/></Field>
                 <p className="execution-field-hint">مثال: تم فحص اللون والرائحة والتجانس وسلامة التعبئة واعتماد الدفعة.</p>
               </FormCard>

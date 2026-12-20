@@ -118,7 +118,7 @@ export default function AgingView() {
       ) : (
         <>
         <div className="overflow-hidden rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] md:hidden">
-          {/* موبايل: كارت لكل عميل — ٥ أعمدة أرقام مش بتتسع في 390 */}
+          {/* موبايل: كارت لكل عميل — 5 أعمدة أرقام مش بتتسع في 390 */}
           <div>
             {rows.map((r) => (
               <div key={r.id} className="border-b border-[color:var(--sys-surface-3)] px-3 py-3 last:border-0">

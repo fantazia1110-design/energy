@@ -10,8 +10,8 @@ import { ING_COLORS } from '@/design/palette/screens/formulas';
    القالب الواحد لجدول «المكوّنات والكميات» (تفصيل الخامات والنسب
    والكميات وتكلفتها). يُستخدم في: تعديل/إضافة التركيبة، المعمل
    (تكلفة وتسعير الطلبية)، وعرض التركيبة — بنفس الصناديق والتأثيرات
-   والبنفسجي. نسخة التعديل ٦ أعمدة (+ وحدة القياس + أزرار)، ونسخة
-   العرض ٥ أعمدة (بلا حذف/تكرار/قائمة منسدلة).
+   والبنفسجي. نسخة التعديل 6 أعمدة (+ وحدة القياس + أزرار)، ونسخة
+   العرض 5 أعمدة (بلا حذف/تكرار/قائمة منسدلة).
    ============================================================ */
 
 export function hexToRgb(hex: string) {
@@ -163,7 +163,7 @@ export const IngSummaryCard = memo(function IngSummaryCard({ label, value, icon,
 const HEADER_PILL = 'ing-head-pill dsr-chip overflow-hidden text-[color:var(--sys-surface)] text-center py-2.5 shadow-md shadow-[color:color-mix(in_srgb,var(--sys-brand)_60%,transparent)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-[1.03] hover:brightness-110 hover:shadow-lg hover:shadow-[color:color-mix(in_srgb,var(--sys-brand)_80%,transparent)]';
 const HEADER_BG = { background: 'linear-gradient(135deg, var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-dark, var(--ing-violet-700)))' };
 
-// الترويسة الموحّدة: نسخة التعديل ٦ أعمدة ونسخة العرض ٥ أعمدة
+// الترويسة الموحّدة: نسخة التعديل 6 أعمدة ونسخة العرض 5 أعمدة
 export function IngTableHeader({ variant }: { variant: 'edit' | 'view' }) {
   if (variant === 'view') {
     return (
@@ -215,7 +215,7 @@ export interface IngEditRowProps {
   priceCl?: string;
 }
 
-// صف التعديل/الإضافة (٦ أعمدة + أزرار تكرار/حذف) — موحّد للفورم والمعمل
+// صف التعديل/الإضافة (6 أعمدة + أزرار تكرار/حذف) — موحّد للفورم والمعمل
 export const IngEditRow = memo(function IngEditRow({
   idx, materialOptions, materialValue, unitOptions, unitValue, qtyText, pctText, pctDisplay, pctEditable, priceText, costText, stockIssue,
   onPick, onUnit, onWeight, onPct, onPrice, onCopy, onRemove,
@@ -337,7 +337,7 @@ export interface IngViewRowProps {
   costNode: React.ReactNode;
 }
 
-// صف العرض (٥ أعمدة، بلا حذف/تكرار) — نفس شكل صف التعديل
+// صف العرض (5 أعمدة، بلا حذف/تكرار) — نفس شكل صف التعديل
 export function IngViewRow({ idx, name, unitText, qtyText, pctText, priceNode, costNode }: IngViewRowProps) {
   return (
     <div className="group/row relative mb-3 grid grid-cols-12 gap-2 items-center dsr-control border p-3 overflow-hidden transition-all duration-[var(--ds-t-0p3)] hover:border-[color:var(--c-violet-300)] hover:shadow-[0_var(--p-px-16)_var(--p-px-36)_-14px_var(--p-rgba-124-58-237-0-5)] ing-auto-29" >

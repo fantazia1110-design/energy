@@ -8,8 +8,9 @@ import { formatNumber } from '@/lib/utils';
 import { downloadJson } from '@/lib/download-file';
 import { sectionHref } from '@/lib/section-api';
 import { loadFormulas, type Formula as StoredFormula } from '@/lib/formula-store';
-import { hydrateFromDb } from '@/lib/formula-store';
-import { loadCategories, categoriesForSection, getCategory, useCategoriesVersion } from '@/lib/category-store';
+import { ErrorState, LoadingState } from '@/design/primitives/feedback/Feedback';
+import { getCsrfToken } from '@/lib/client-csrf';
+import { getCategory } from '@/lib/category-store';
 import Select from '@/design/primitives/field/Select';
 import { Button } from '@/design/primitives/Button';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
@@ -104,7 +105,39 @@ interface Formula {
   currentVersion: number;
   ingredientsCount: number;
   estimatedCost: string;
+  costDefined?: boolean;
+  section?: string | null;
+  updatedAt?: string;
   products: string[];
+}
+
+interface DbFormulaRow {
+  id: string; code: string | null;
+  name: { ar?: string; en?: string } | string;
+  description?: { ar?: string } | string | null;
+  categoryName?: string | null; emoji?: string | null;
+  images?: string[] | null; baseBatchSize: string;
+  unitSymbol?: string | null; targetPh?: string | null;
+  status: Formula['status']; currentVersion: number;
+  ingredientsCount: number; estimatedCost: string | null;
+  costDefined?: boolean; section?: string | null; updatedAt?: string;
+}
+
+function mapDbFormula(row: DbFormulaRow): Formula {
+  const name = typeof row.name === 'string' ? row.name : row.name?.ar || row.name?.en || 'بدون اسم';
+  const description = typeof row.description === 'string' ? row.description : row.description?.ar || '';
+  return {
+    id: row.id, code: row.code || '', name,
+    category: row.categoryName || 'بدون قسم', categoryColor: '',
+    emoji: row.emoji || '🧪', image: row.images?.[0],
+    description, baseBatchSize: String(row.baseBatchSize ?? ''),
+    batchUnit: row.unitSymbol || '', targetPh: row.targetPh ?? undefined,
+    status: row.status, currentVersion: row.currentVersion,
+    ingredientsCount: Number(row.ingredientsCount) || 0,
+    estimatedCost: row.estimatedCost ?? '',
+    costDefined: Boolean(row.costDefined),
+    section: row.section, updatedAt: row.updatedAt, products: [],
+  };
 }
 
 // أقسام التركيبات
@@ -208,17 +241,47 @@ export default function FormulasView({ sectionId, statusView }: FormulasViewProp
   const router = useRouter();
   const base = sectionId ? sectionHref(sectionId, '') : '';
   const mainSectionColor = sectionId ? SECTIONS[sectionId]?.color : undefined;
-  const storeFormulas = useFormulaStore();
-  useEffect(() => { if (sectionId) hydrateFromDb(sectionId).catch(() => undefined); }, [sectionId]);
-  const formulas = useMemo(() => {
-    const all = storeFormulas ?? [];
-    return sectionId ? all.filter((f) => !f.section || f.section === sectionId) : all;
-  }, [storeFormulas, sectionId]);
+  // القائمة من قاعدة البيانات مباشرة (لا localStorage ولا بذور محلية).
+  // الصفحة العامة بلا sectionId تجلب كل الأقسام.
+  const [formulas, setFormulas] = useState<Formula[]>([]);
+  const [dbStats, setDbStats] = useState<{ total: number; approved: number; testing: number; draft: number; archived: number } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    (async () => {
+      try {
+        const all: Formula[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const params = new URLSearchParams({ page: String(page), limit: '500' });
+          if (sectionId) params.set('section', sectionId);
+          const res = await fetch(`/api/formulas?${params.toString()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (!json?.success || !Array.isArray(json.data)) throw new Error('استجابة غير صالحة');
+          all.push(...(json.data as DbFormulaRow[]).map(mapDbFormula));
+          if (json.stats && !cancelled) setDbStats(json.stats);
+          totalPages = Math.max(1, Number(json.pagination?.totalPages) || 1);
+          page += 1;
+        } while (page <= totalPages);
+        if (!cancelled) setFormulas(all);
+      } catch {
+        if (!cancelled) setLoadError('تعذّر تحميل التركيبات من قاعدة البيانات. لم تُعرض نسخة المتصفح بدلًا منها.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [sectionId, reloadTick]);
 
   const handleExport = () => {
-    const list = sectionId ? loadFormulas().filter(f => !f.section || f.section === sectionId) : loadFormulas();
-    downloadJson(list, `formulas-local-${sectionId || 'all'}.json`);
-    toast.success('تم التصدير', `تم تصدير ${list.length} تركيبة من نسخة المتصفح، وقد لا تطابق قاعدة البيانات.`);
+    downloadJson(formulas, `formulas-${sectionId || 'all'}.json`);
+    toast.success('تم التصدير', `تم تصدير ${formulas.length} تركيبة من قاعدة البيانات.`);
   };
   const unavailableImport = () => toast.warning('الاستيراد غير متاح', 'استيراد التركيبات إلى قاعدة البيانات لم يُفعّل؛ لم تتغير أي بيانات.');
 
@@ -253,16 +316,31 @@ const [showFilters, setShowFilters] = useState(false);
     );
   };
 
-  const handleBulkDelete = () => {
+  const handleBulkDelete = async () => {
     setBulkDeleteModal(false);
-    toast.warning('الحذف غير متاح', 'حذف التركيبات من قاعدة البيانات غير مربوط بهذه القائمة؛ لم تُحذف أي بيانات.');
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    try {
+      const csrf = await getCsrfToken();
+      if (!csrf) throw new Error('سجّل الدخول أولًا لأرشفة التركيبات');
+      for (const id of ids) {
+        const res = await fetch(`/api/formulas/${id}`, { method: 'DELETE', headers: { 'x-csrf-token': csrf } });
+        if (!res.ok) throw new Error(`تعذّرت أرشفة تركيبة (${res.status})`);
+      }
+      toast.success('تمت الأرشفة', `تمت أرشفة ${ids.length} تركيبة في قاعدة البيانات.`);
+      setSelectedIds([]);
+      setSelectionMode(false);
+      setReloadTick((n) => n + 1);
+    } catch (error) {
+      toast.error('تعذّرت الأرشفة', error instanceof Error ? error.message : 'حدث خطأ غير متوقع');
+    }
   };
 
-  // إحصائيات
-  const totalFormulas = formulas.length;
-  const approvedFormulas = formulas.filter((f) => f.status === 'approved').length;
-  const testingFormulas = formulas.filter((f) => f.status === 'testing').length;
-  const draftFormulas = formulas.filter((f) => f.status === 'draft').length;
+  // إحصائيات من قاعدة البيانات (stats في الاستجابة)، والقائمة احتياطي فقط
+  const totalFormulas = dbStats?.total ?? formulas.length;
+  const approvedFormulas = dbStats?.approved ?? formulas.filter((f) => f.status === 'approved').length;
+  const testingFormulas = dbStats?.testing ?? formulas.filter((f) => f.status === 'testing').length;
+  const draftFormulas = dbStats?.draft ?? formulas.filter((f) => f.status === 'draft').length;
 
   // فلترة التركيبات
   const filteredFormulas = formulas.filter((formula) => {
@@ -311,8 +389,8 @@ const [showFilters, setShowFilters] = useState(false);
     }
   });
 
-  useCategoriesVersion();
-  const catList = sectionId ? categoriesForSection(sectionId) : loadCategories();
+  // عدّادات الأقسام من قائمة قاعدة البيانات نفسها
+  const catList = [...new Set(formulas.map((f) => f.category))].map((name) => ({ name }));
   const countedCategories = [
     { id: 'all', name: 'الكل', count: formulas.length },
     ...catList.map((c) => ({
@@ -370,7 +448,7 @@ const [showFilters, setShowFilters] = useState(false);
     { key: 'category', header: 'القسم', align: 'start', render: (f: Formula) => f.category },
     { key: 'version', header: 'الإصدار', render: (f: Formula) => `v${f.currentVersion}` },
     { key: 'ingredients', header: 'المكونات', render: (f: Formula) => formatNumber(f.ingredientsCount, 0) },
-    { key: 'cost', header: 'التكلفة', render: (f: Formula) => formatNumber(Number(f.estimatedCost), 2) },
+    { key: 'cost', header: 'التكلفة', render: (f: Formula) => f.costDefined ? formatNumber(Number(f.estimatedCost), 2) : '—' },
     { key: 'status', header: 'الحالة', render: (f: Formula) => <StatusBadge status={f.status} /> },
     actionsColumn<Formula>((f) => [
 
@@ -380,7 +458,6 @@ const [showFilters, setShowFilters] = useState(false);
 
   return (
     <div data-section="formulas" style={moduleCssVars('formulas')}>
-      <p role="note">هذه القائمة تمزج نسخ المتصفح مع سجلات قاعدة البيانات، وقد تكون غير مكتملة أو قديمة. الإحصاءات والتكاليف فيها ليست تدقيقًا معتمدًا. للحفظ الفعلي استخدم المعمل داخل القسم.</p>
       <ListPageTemplate
         title={statusView ? STATUS_VIEW_META[statusView].title : 'التركيبات'}
         subtitle={statusView ? STATUS_VIEW_META[statusView].sub : 'إدارة تركيبات ووصفات المنتجات'}
@@ -538,6 +615,12 @@ const [showFilters, setShowFilters] = useState(false);
         keyExtractor={(item) => item.id}
         emptyMessage="لا توجد تركيبات"
       >
+      {loading ? (
+        <LoadingState label="جاري تحميل التركيبات من قاعدة البيانات…" onRetry={() => setReloadTick((n) => n + 1)} />
+      ) : loadError ? (
+        <ErrorState description={loadError} onRetry={() => setReloadTick((n) => n + 1)} />
+      ) : (
+      <>
       {/* أقسام التركيبات */}
       {showFilters && (
           <SectionImageFilter
@@ -592,6 +675,8 @@ const [showFilters, setShowFilters] = useState(false);
       )}
         </>
       )}
+      </>
+      )}
       </ListPageTemplate>
       {/* مودال تأكيد الحذف الجماعي */}
             <DeleteConfirm
@@ -600,8 +685,8 @@ const [showFilters, setShowFilters] = useState(false);
         onConfirm={handleBulkDelete}
         title={`حذف ${selectedIds.length} تركيبة`}
         headline={`${selectedIds.length} تركيبة`}
-        effect={"الحذف من قاعدة البيانات غير مفعّل في هذه الشاشة."}
-        warning={"لن تُحذف أي تركيبة عند التأكيد."}
+        effect={"ستُؤرشف التركيبات المحددة في قاعدة البيانات."}
+        warning={"الأرشفة تخفي التركيبة من القوائم النشطة ويمكن مراجعتها من المؤرشفة."}
       >
         <div className="rm-delete-card fmv-delete-card">
             {formulas.filter((f) => selectedIds.includes(f.id)).map((f) => (

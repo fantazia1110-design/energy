@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import { useRouter } from 'next/navigation';
 import { BookOpen, GraduationCap } from 'lucide-react';
 import { Button } from '@/design/primitives/Button';
@@ -33,7 +34,7 @@ export default function SectionLearningTab({ sectionId, color, colorLight, tab }
     subtitle="المحتوى المنشور مشترك بين الأقسام حاليًا، وليس مصنّفًا حسب القسم."
     icon={academy ? GraduationCap : BookOpen} sectionId={sectionId} color={color}
     actions={<AddButton label={academy ? 'فتح الأكاديمية' : 'فتح المكتبة'} href={path} color={color} colorLight={colorLight} />}>
-    {error ? <div role="alert"><p>تعذّر تحميل المحتوى. حاول مرة أخرى.</p><Button type="button" onClick={() => setAttempt(n => n + 1)}>إعادة المحاولة</Button></div>
+    {error ? <ErrorState description="تعذّر تحميل المحتوى. حاول مرة أخرى." onRetry={() => setAttempt(n => n + 1)} />
       : rows === null ? <p role="status">جاري تحميل المحتوى…</p>
       : rows.length === 0 ? <p>لا يوجد محتوى منشور حاليًا.</p>
       : <Table className="table"><THead><TR><TH>العنوان</TH><TH>التصنيف</TH><TH>{academy ? 'الوصول' : 'المؤلف'}</TH>{!academy && <TH>عدد الصفحات</TH>}</TR></THead>

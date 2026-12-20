@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
 import Select from '@/design/primitives/field/Select';
-import { RangeInput } from '@/design/primitives/field/ChoiceFields';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 import { applyButtonScale, saveButtonScale, type ButtonScale } from '@/lib/button-scale';
 import { applyShadowLevel, saveShadowLevel, type ShadowLevel } from '@/lib/shadow-scale';
 import { applyDensity, saveDensity } from '@/lib/density';
@@ -72,7 +72,6 @@ export function StyleControlsSection() {
         <label className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr_var(--p-rem-6)] items-center gap-3 text-sm font-bold">
           <span>عائلة الخط</span>
           <Select
-            native
             className="w-full"
             value={c.fontFamily}
             onChange={(v) => set({ fontFamily: v as StyleControls['fontFamily'] })}
@@ -87,7 +86,6 @@ export function StyleControlsSection() {
         <label className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr_var(--p-rem-6)] items-center gap-3 text-sm font-bold">
           <span>وزن الخط</span>
           <Select
-            native
             className="w-full"
             value={c.fontWeight}
             onChange={(v) => set({ fontWeight: v as StyleControls['fontWeight'] })}
@@ -147,9 +145,9 @@ export function StyleControlsSection() {
         <div className="grid grid-cols-1 sm:grid-cols-[var(--p-rem-14)_1fr] items-center gap-3 text-sm font-bold">
           <span>الألوان</span>
           <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2">الأساسي <input type="color" value={active.colors.primary} onChange={(e) => setColor('primary', e.target.value)} aria-label="اللون الأساسي" /></label>
-          <label className="flex items-center gap-2">المميّز <input type="color" value={active.colors.accent} onChange={(e) => setColor('accent', e.target.value)} aria-label="اللون المميّز" /></label>
-          <label className="flex items-center gap-2">الخطأ <input type="color" value={c.errorColor || P['dc2626']} onChange={(e) => set({ errorColor: e.target.value })} aria-label="لون الخطأ" /></label>
+          <label className="flex items-center gap-2">الأساسي <ColorInput value={active.colors.primary} onChange={(v) => setColor('primary', v)} ariaLabel="اللون الأساسي" /></label>
+          <label className="flex items-center gap-2">المميّز <ColorInput value={active.colors.accent} onChange={(v) => setColor('accent', v)} ariaLabel="اللون المميّز" /></label>
+          <label className="flex items-center gap-2">الخطأ <ColorInput value={c.errorColor || P['dc2626']} onChange={(v) => set({ errorColor: v })} ariaLabel="لون الخطأ" /></label>
           <Button variant="outline" size="sm" onClick={() => set({ errorColor: '' })}>الخطأ للأصل</Button>
           </div>
         </div>

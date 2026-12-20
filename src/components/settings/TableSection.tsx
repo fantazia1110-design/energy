@@ -1,5 +1,6 @@
 'use client';
 import { P } from '../../design/system/palette';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 
 import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
@@ -29,9 +30,9 @@ export function TableSection() {
       <div className="card-body space-y-4">
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">ارتفاع الصف</span>
-          <input type="range" min={70} max={150} step={5} value={pct}
-            onChange={(e) => setRowScale(Number(e.target.value))}
-            aria-label="ارتفاع الصف" className="flex-1" />
+          <RangeInput min={70} max={150} step={5} value={pct}
+            onChange={(v) => setRowScale(Number(v))}
+            ariaLabel="ارتفاع الصف" className="flex-1" />
           <code className="w-16 text-xs opacity-70">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">100% = المظهر الحالي (حشو رأسي var(--p-rem-0-75)).</p>
@@ -39,7 +40,6 @@ export function TableSection() {
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">نمط رأس الجدول</span>
           <Select
-            native
             value={effects.tableHeadWeight ?? '900'}
             onChange={setHeadWeight}
             ariaLabel="نمط رأس الجدول"
@@ -55,7 +55,6 @@ export function TableSection() {
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">حدود الصفوف</span>
           <Select
-            native
             value={effects.tableBorder ?? 'default'}
             onChange={(v) => setBorder(v as 'default' | 'unified' | 'none')}
             ariaLabel="حدود الصفوف"
@@ -69,8 +68,8 @@ export function TableSection() {
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">لون الحدود الموحّد</span>
-          <input type="color" value={effects.tableBorderColor ?? P['d6deea']}
-            onChange={(e) => setBorderColor(e.target.value)} aria-label="لون الحدود الموحّد" />
+          <ColorInput value={effects.tableBorderColor ?? P['d6deea']}
+            onChange={(v) => setBorderColor(v)} ariaLabel="لون الحدود الموحّد" />
           <code className="text-xs opacity-70">{effects.tableBorderColor ?? ''}</code>
         </label>
 
@@ -78,8 +77,8 @@ export function TableSection() {
           <table className="table w-full">
             <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th></tr></thead>
             <tbody>
-              <tr><td>معاينة ١</td><td>12</td><td>150</td></tr>
-              <tr><td>معاينة ٢</td><td>8</td><td>90</td></tr>
+              <tr><td>معاينة 1</td><td>12</td><td>150</td></tr>
+              <tr><td>معاينة 2</td><td>8</td><td>90</td></tr>
             </tbody>
           </table>
         </div>

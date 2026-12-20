@@ -128,7 +128,7 @@ export default function ProductionShortageDocument({
         }
         .psc-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--p-px-6); margin-top: var(--p-px-9); }
         .psc-meta-cell { border: var(--p-px-1-2) solid var(--sc-soft); border-radius: var(--p-rem-0-6); padding: var(--p-px-5) var(--p-px-7); background: var(--sc-light); }
-        /* آخر خلية (قطع التعبئة) تمتد بعرض الصف بدل ما تسيب ٣/٢ فراغ */
+        /* آخر خلية (قطع التعبئة) تمتد بعرض الصف بدل ما تسيب 3/2 فراغ */
         .psc-meta-cell:last-child { grid-column: 1 / -1; }
         .psc-meta-cell span { display: block; font-size: var(--p-rem-0-6); font-weight: 700; color: var(--muted); }
         .psc-meta-cell strong { font-size: var(--p-rem-0-82); font-weight: 900; color: var(--sc-deep); }

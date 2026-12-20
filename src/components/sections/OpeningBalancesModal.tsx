@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import Modal from '@/design/primitives/overlay/Modal';
 import { Button } from '@/design/primitives/Button';
+import { Checkbox } from '@/design/primitives/field/ChoiceFields';
 import { formatMoney } from './money';
 
 interface PartyRow { id: string; name: string; balance: string; inGl: string; opening: string }
@@ -126,7 +127,7 @@ export default function OpeningBalancesModal({
             </div>
 
             <label className="flex items-center gap-2 text-[color:var(--sys-text-2)]">
-              <input type="checkbox" checked={includeInventory} onChange={(e) => setIncludeInventory(e.target.checked)} />
+              <Checkbox bare checked={includeInventory} onChange={setIncludeInventory} />
               ترحيل تقدير المخزون: منتجات {money(preview.inventory.products)} — خامات {money(preview.inventory.raw)} — عبوات {money(preview.inventory.packaging)} (إجمالي {money(preview.inventory.total)})
             </label>
 

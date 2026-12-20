@@ -789,7 +789,7 @@ export default function ProductionFormView({
                         <THead>
                           <TR>
                             <TH className="rm-col-text">المادة الخام</TH>
-                            <TH>النسبة ٪</TH>
+                            <TH>النسبة %</TH>
                             <TH>المطلوب</TH>
                             <TH>المتاح</TH>
                             <TH>الفائض</TH>
@@ -810,7 +810,7 @@ export default function ProductionFormView({
                                 <TD className="rm-col-text">
                                   <ProdItem name={line.name} code={line.code} image={line.image} />
                                 </TD>
-                                <TD>{line.percentage == null ? '—' : `${compactPlanNumber(Number(line.percentage))}٪`}</TD>
+                                <TD>{line.percentage == null ? '—' : `${compactPlanNumber(Number(line.percentage))}%`}</TD>
                                 <TD>
                                   <PlanQuantity value={required} unit={line.unit}/>
                                 </TD>

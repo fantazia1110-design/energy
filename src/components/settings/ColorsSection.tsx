@@ -1,5 +1,6 @@
 'use client';
 import { P } from '../../design/system/palette';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 
 import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
@@ -42,7 +43,6 @@ export function ColorsSection() {
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">الثيم</span>
           <Select
-            native
             value={activeId}
             onChange={setActive}
             ariaLabel="الثيم"
@@ -54,11 +54,10 @@ export function ColorsSection() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FIELDS.map((f) => (
             <label key={f.key} className="flex items-center gap-3 text-sm font-bold">
-              <input
-                type="color"
+              <ColorInput
                 value={String(active.colors[f.key] ?? P['000000'])}
-                onChange={(e) => setColor(String(f.key), e.target.value)}
-                aria-label={f.label}
+                onChange={(v) => setColor(String(f.key), v)}
+                ariaLabel={f.label}
               />
               <span className="flex-1">{f.label}</span>
               <code className="text-xs opacity-70">{String(active.colors[f.key] ?? '')}</code>

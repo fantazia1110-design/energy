@@ -62,9 +62,9 @@ export function Radio({ label, value, checked, onChange, name, disabled }: { lab
     </label>
   );
 }
-export function Switch({ label, checked, onChange, disabled }: { label?: string; checked?: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
+export function Switch({ label, checked, onChange, disabled, ariaLabel }: { label?: string; checked?: boolean; onChange?: (v: boolean) => void; disabled?: boolean; ariaLabel?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={!!checked} disabled={disabled} onClick={() => onChange?.(!checked)} className="inline-flex items-center gap-2">
+    <button type="button" role="switch" aria-checked={!!checked} aria-label={ariaLabel} disabled={disabled} onClick={() => onChange?.(!checked)} className="inline-flex items-center gap-2">
       <span className="relative inline-block w-11 h-6 dsr-pill" style={{ background: checked ? 'var(--sc, var(--ds-color-violet-700))' : 'var(--border, var(--ds-color-slate-300))' }}>
         <span className="absolute top-0.5 w-5 h-5 bg-[color:var(--sys-surface)] dsr-pill shadow" style={{ insetInlineStart: checked ? 'var(--rem-1-375)' : 'var(--rem-0-125)', transition: 'inset-inline-start var(--ds-t-0p2) var(--ds-ease-default)' }} />
       </span>
@@ -90,7 +90,7 @@ export function ColorInput({
       type="color"
       value={value}
       onChange={(e) => onChange?.(e.target.value)}
-      className={className}
+      className={`bravo-color-input ${className ?? ''}`.trim()}
       aria-label={ariaLabel}
       title={title}
     />
@@ -123,7 +123,7 @@ export function RangeInput({
       step={step}
       value={value}
       onChange={(e) => onChange?.(e.target.value)}
-      className={className}
+      className={`bravo-range-input ${className ?? ''}`.trim()}
       aria-label={ariaLabel}
       style={style}
     />

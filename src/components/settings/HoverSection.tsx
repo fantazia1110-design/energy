@@ -1,5 +1,6 @@
 'use client';
 import { P } from '../../design/system/palette';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 
 import React from 'react';
 import { useDesign } from '@/components/providers/DesignProvider';
@@ -44,10 +45,9 @@ export function HoverSection() {
       <div className="card-body space-y-4">
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">قوة حركة الهوفر</span>
-          <input
-            type="range" min={0} max={200} step={5} value={pct}
-            onChange={(e) => setScale(Number(e.target.value))}
-            aria-label="قوة حركة الهوفر"
+          <RangeInput min={0} max={200} step={5} value={pct}
+            onChange={(v) => setScale(Number(v))}
+            ariaLabel="قوة حركة الهوفر"
             className="flex-1"
           />
           <code className="w-16 text-xs opacity-70">{pct}%</code>
@@ -57,7 +57,6 @@ export function HoverSection() {
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">سرعة الاستجابة</span>
           <Select
-            native
             value={currentSpeed}
             onChange={setSpeed}
             ariaLabel="سرعة الاستجابة"
@@ -72,11 +71,10 @@ export function HoverSection() {
 
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">لون خلفية الهوفر</span>
-          <input
-            type="color"
+          <ColorInput
             value={String(active.colors.surfaceHover ?? P['f8fafc'])}
-            onChange={(e) => setHoverBg(e.target.value)}
-            aria-label="لون خلفية الهوفر"
+            onChange={(v) => setHoverBg(v)}
+            ariaLabel="لون خلفية الهوفر"
           />
           <code className="text-xs opacity-70">{String(active.colors.surfaceHover ?? '')}</code>
         </label>

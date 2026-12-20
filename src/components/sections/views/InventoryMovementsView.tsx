@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, ButtonLink } from '@/design/primitives/Button';
+import { ErrorState } from '@/design/primitives/feedback/Feedback';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Boxes, Search, ArrowUpRight, ArrowDownRight, Scale } from 'lucide-react';
 import StandardTemplate from '@/components/templates/FormTemplates';
@@ -107,14 +108,14 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
   }, [movements, search, filterType]);
 
   if (loading) return <div role="status">جاري تحميل الحركات...</div>;
-  if (error) return <div role="alert"><p>تعذر تحميل حركات المخزون.</p><Button type="button" onClick={() => setAttempt(n => n + 1)}>إعادة المحاولة</Button></div>;
+  if (error) return <ErrorState description="تعذر تحميل حركات المخزون." onRetry={() => setAttempt(n => n + 1)} />;
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>
       <StandardTemplate
         icon={<Boxes />}
         title="حركات المخزون"
-        subtitle="آخر ٥٠٠ حركة كحد أقصى في هذا القسم؛ لا تمثل كامل السجل عند تجاوز الحد."
+        subtitle="آخر 500 حركة كحد أقصى في هذا القسم؛ لا تمثل كامل السجل عند تجاوز الحد."
         actions={
           <>
             <div className="page-header-search">

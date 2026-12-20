@@ -5,6 +5,7 @@ import { useControl } from '@/design/control/ControlProvider';
 import { AR_FONTS, EN_FONTS, FR_FONTS, NUM_FONTS, UI_FONTS, studioFontsHref, toArabicIndic } from '@/design/system/control/fonts';
 import { currencySymbol } from '@/lib/display-format';
 import Select from '@/design/primitives/field/Select';
+import { Switch } from '@/design/primitives/field/ChoiceFields';
 
 const SAMPLE = 'ماء منزوع الأيونات (RO) · RM-WTR-01 | 72.50% | 72,500.0 جم | 2,534.15';
 
@@ -40,18 +41,15 @@ export default function FontStudio() {
       <div className="cc-card">
         <div className="cc-row">
           <div className="cc-row-label">
-            <div className="cc-row-name">123 إنجليزي / ١٢٣ عربي</div>
+            <div className="cc-row-name">123 إنجليزي / 123 عربي</div>
             <div className="cc-row-hint">يُطبَّق على كل الأرقام في البرنامج عبر data-numerals.</div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={numerals === 'arabic_indic'}
-            aria-label="تبديل شكل الأرقام"
-            className="cc-switch"
-            onClick={() =>
+          <Switch
+            checked={numerals === 'arabic_indic'}
+            ariaLabel="تبديل شكل الأرقام"
+            onChange={(next) =>
               updateSetting('localization', 'numeralStyle', {
-                value: numerals === 'arabic_indic' ? 'western' : 'arabic_indic',
+                value: next ? 'arabic_indic' : 'western',
               })
             }
           />
@@ -61,10 +59,10 @@ export default function FontStudio() {
       <div className="cc-preview">
         <div className="cc-preview-line">
           <span>{sample.split('|')[0]}</span>
-          <span className="cc-preview-nums">{numerals === 'arabic_indic' ? '٧٢٫٥٠٪' : '72.50%'}</span>
-          <span className="cc-preview-nums">{numerals === 'arabic_indic' ? '٧٢٬٥٠٠٫٠ جم' : '72,500.0 جم'}</span>
+          <span className="cc-preview-nums">{numerals === 'arabic_indic' ? '72٫50%' : '72.50%'}</span>
+          <span className="cc-preview-nums">{numerals === 'arabic_indic' ? '72٬500٫0 جم' : '72,500.0 جم'}</span>
           <span className="cc-preview-nums">
-            {numerals === 'arabic_indic' ? '٢٬٥٣٤٫١٥' : '2,534.15'} {currencySymbol()}
+            {numerals === 'arabic_indic' ? '2٬534٫15' : '2,534.15'} {currencySymbol()}
           </span>
         </div>
       </div>

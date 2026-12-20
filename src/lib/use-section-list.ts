@@ -13,10 +13,12 @@ export function useSectionList<T>(
   endpoint: string,
   sectionId?: SectionId,
   fallback: T[] = []
-): { data: T[]; loading: boolean; usingFallback: boolean; refresh: () => void } {
+): { data: T[]; loading: boolean; usingFallback: boolean; error: boolean; truncated: boolean; refresh: () => void } {
   const [data, setData] = useState<T[]>(fallback);
   const [loading, setLoading] = useState(true);
   const [usingFallback, setUsingFallback] = useState(false);
+  const [error, setError] = useState(false);
+  const [truncated, setTruncated] = useState(false);
   const [tick, setTick] = useState(0);
   const fallbackRef = useRef(fallback);
   useEffect(() => {
@@ -36,9 +38,15 @@ export function useSectionList<T>(
       if (result) {
         setData(result.data);
         setUsingFallback(false);
+        setError(false);
+        setTruncated(Boolean(result.truncated));
       } else {
+        // فشل الجلب حالة خطأ صريحة — لا قائمة فارغة تُعرض كأنها الحقيقة.
+        // الاحتياطي يبقى متاحًا للشاشات التي تعرضه مع تنبيه usingFallback.
         setData(fallbackRef.current);
         setUsingFallback(true);
+        setError(true);
+        setTruncated(false);
       }
       setLoading(false);
     };
@@ -48,5 +56,5 @@ export function useSectionList<T>(
 
   const refresh = () => setTick((t) => t + 1);
 
-  return { data, loading, usingFallback, refresh };
+  return { data, loading, usingFallback, error, truncated, refresh };
 }

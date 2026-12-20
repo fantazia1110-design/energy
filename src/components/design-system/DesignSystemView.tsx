@@ -16,13 +16,13 @@ import { Field } from '@/design/primitives/field/Field';
 const COLORS = [
   ['خلفية الصفحة', '--sys-bg'],
   ['سطح', '--sys-surface'],
-  ['سطح ٢', '--sys-surface-2'],
-  ['سطح ٣', '--sys-surface-3'],
+  ['سطح 2', '--sys-surface-2'],
+  ['سطح 3', '--sys-surface-3'],
   ['حد', '--sys-border'],
   ['حد قوي', '--sys-border-strong'],
   ['نص', '--sys-text'],
-  ['نص ٢', '--sys-text-2'],
-  ['نص ٣', '--sys-text-3'],
+  ['نص 2', '--sys-text-2'],
+  ['نص 3', '--sys-text-3'],
   ['لون العلامة', '--sys-brand'],
   ['علامة غامق', '--sys-brand-hover'],
   ['علامة فاتح', '--sys-brand-soft'],
@@ -91,7 +91,7 @@ export default function DesignSystemView() {
     <div data-section="settings" style={{ display: 'grid', gap: 'var(--sys-card-gap)' }}>
       <PageHeader
         icon={<Palette />}
-        title="نظام تصميم برافو ١"
+        title="نظام تصميم برافو 1"
         subtitle="نظام واحد: توكِنز + مكتبة مكوّنات واحدة. كل شاشة قديمة أو جديدة بتاخد شكلها من هنا تلقائيًا."
         actions={
           <>
@@ -130,7 +130,7 @@ export default function DesignSystemView() {
         {TYPE.map(([label, size, weight]) => (
           <div key={label} className="flex items-baseline gap-4" style={{ borderBottom: 'var(--sys-field-border) solid var(--sys-border-subtle)', paddingBottom: 'var(--sys-s-2)' }}>
             <span className="sys-demo-label" style={{ width: 'var(--sys-s-16)' }}>{label}</span>
-            <span style={{ fontSize: `var(${size})`, fontWeight: weight as string }}>برافو ١ — نظام واحد لكل الشاشات</span>
+            <span style={{ fontSize: `var(${size})`, fontWeight: weight as string }}>برافو 1 — نظام واحد لكل الشاشات</span>
             <span dir="ltr" className="sys-demo-label" style={{ marginInlineStart: 'auto', fontFamily: 'var(--sys-font-mono)' }}>{size}</span>
           </div>
         ))}

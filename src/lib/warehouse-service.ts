@@ -765,8 +765,8 @@ export async function postStocktake(dbClient: DbClient, stocktakeId: string) {
       const counted = dec(line.countedQuantity);
       const diff = sub(counted, system);
 
-      await setWarehouseQuantity(tx, st.warehouseId, itemType, line.itemId, counted);
-
+      // مسار واحد فقط: moveStock يحدّث الرصيد العام ورصيد المستودع معًا.
+      // (ضبط كمية المستودع هنا ثم moveStock كان يضيف الفرق مرتين.)
       if (!isZero(diff)) {
         // مواءمة الرصيد العام بفرق الجرد — moveStock يقفل الصنف ويرفض السالب
         await moveStock(tx, {

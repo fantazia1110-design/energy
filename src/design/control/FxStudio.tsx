@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Select from '@/design/primitives/field/Select';
 import { ArrowLeftRight, Coins, RefreshCw, Save, TrendingUp } from 'lucide-react';
 import { formatNumber } from '@/lib/number-format';
 import { formatDateTime } from '@/lib/display-format';
@@ -273,13 +274,7 @@ export default function FxStudio() {
           </label>
           <label className="cc-fx-field">
             <span className="cc-row-label">من عملة</span>
-            <select className="cc-select" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="من عملة">
-              {codeOptions().map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            <Select value={from} onChange={setFrom} ariaLabel="من عملة" options={codeOptions()} />
           </label>
           <button
             type="button"
@@ -294,13 +289,7 @@ export default function FxStudio() {
           </button>
           <label className="cc-fx-field">
             <span className="cc-row-label">إلى عملة</span>
-            <select className="cc-select" value={to} onChange={(e) => setTo(e.target.value)} aria-label="إلى عملة">
-              {codeOptions().map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            <Select value={to} onChange={setTo} ariaLabel="إلى عملة" options={codeOptions()} />
           </label>
           <div className="cc-fx-result">
             <span className="cc-row-label">النتيجة</span>

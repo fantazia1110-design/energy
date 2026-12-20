@@ -6,7 +6,7 @@ import {
   TrendingUp,
   TrendingDown,
   BarChart3,
-  DollarSign,
+  Banknote,
   Package,
   Users,
   Factory,
@@ -61,7 +61,7 @@ const reportCards: ReportCard[] = [
     id: 'profit',
     title: 'تقرير الأرباح',
     description: 'تحليل هوامش الربح والعوائد',
-    icon: <DollarSign size={24} />,
+    icon: <Banknote size={24} />,
     color: 'bg-[color:var(--c-blue-100)] text-[color:var(--c-blue-600)]',
     href: '/reports/profit',
   },
@@ -220,7 +220,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
       {/* فلترة التاريخ */}
       <CardShell className="mb-6">
         <div className="card-body">
-          <div className="reports-date-filter flex items-center gap-4">
+          <div className="reports-date-filter reports-date-row flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <Calendar size={20} className="text-[var(--text-muted)]" />
               <span className="text-sm font-medium">الفترة:</span>
@@ -252,7 +252,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
               {[
                 { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} /> },
                 { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} /> },
-                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <DollarSign size={20} />, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
+                { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <Banknote size={20} />, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
                 { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} /> },
               ].map((s, i) => (
                 <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} subtitle={s.subtitle} index={i} />

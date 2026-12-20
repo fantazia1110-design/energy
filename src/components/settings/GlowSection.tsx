@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { RangeInput, ColorInput } from '@/design/primitives/field/ChoiceFields';
 import { useDesign } from '@/components/providers/DesignProvider';
 import { Button } from '@/design/primitives/Button';
 import { CardShell } from '@/design/primitives/Card';
@@ -23,9 +24,9 @@ export function GlowSection() {
       <div className="card-body space-y-4">
         <label className="flex items-center gap-3 text-sm font-bold">
           <span className="w-56">حجم التوهج</span>
-          <input type="range" min={0} max={200} step={5} value={pct}
-            onChange={(e) => setGlow(Number(e.target.value))}
-            aria-label="حجم التوهج" className="flex-1" />
+          <RangeInput min={0} max={200} step={5} value={pct}
+            onChange={(v) => setGlow(Number(v))}
+            ariaLabel="حجم التوهج" className="flex-1" />
           <code className="w-16 text-xs opacity-70">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">0% = بلا توهج، 100% = المظهر الحالي، 200% = توهج أوسع.</p>

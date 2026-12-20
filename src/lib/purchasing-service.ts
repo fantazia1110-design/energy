@@ -430,7 +430,18 @@ export async function validateTenantReceipt(tx: DbExecutor, params: ReceiveGoods
 }
 
 export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, options: { strictWarehouse?: boolean } = {}) {
-  const lines = Array.isArray(params.lines) ? params.lines : [];
+  const rawLines = Array.isArray(params.lines) ? params.lines : [];
+  // تجميع الأسطر المكررة لنفس بند أمر الشراء (نفس الصنف والسعر والوحدة)
+  // قبل فحص سقف المتبقي، وإلا تجاوز مجموعها السقف رغم سلامة كل سطر وحده.
+  const aggregated = new Map<string, (typeof rawLines)[number]>();
+  const lines: typeof rawLines = [];
+  for (const line of rawLines) {
+    if (!line.poLineId) { lines.push(line); continue; }
+    const key = [line.poLineId, line.itemType, line.itemId, line.unitId ?? '', String(line.unitPrice)].join('|');
+    const prev = aggregated.get(key);
+    if (prev) prev.quantity = toFixed(add(dec(prev.quantity), dec(line.quantity)), 6);
+    else { const copy = { ...line }; aggregated.set(key, copy); lines.push(copy); }
+  }
   if (lines.length === 0) throw new PurchaseError('يجب إضافة بند استلام واحد على الأقل');
 
   let po: typeof purchaseOrders.$inferSelect | undefined;

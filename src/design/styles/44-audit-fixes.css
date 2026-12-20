@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════════
+   طبقة إصلاحات التدقيق المركزية — آخر ملف دائمًا.
+   تحافظ على هوية التصميم (ألوان الأقسام / Tajawal / شكل الكارت)
+   وتصلح من مكان واحد: تجاوزات الهاتف، الهيدر، الأزرار، الشارات،
+   حقول النماذج الأصلية، وحالات الخطأ/التحميل.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── حالة خطأ/تحميل مركزية ── */
+html body .bravo-error-state {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 0.6rem; padding: 2rem 1.25rem; margin: 1rem auto; max-width: 34rem;
+  background: var(--sys-surface, #fff); border: 1px solid var(--sys-border, #e2e8f0);
+  border-radius: var(--sys-r-xl, 1rem);
+}
+html body .bravo-error-state-icon {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem;
+  border-radius: 999px; color: #fff;
+  background: linear-gradient(135deg, var(--section-color, var(--sys-brand, #7c3aed)), var(--section-color-light, var(--sys-brand, #7c3aed)));
+}
+html body .bravo-error-state-title { font-weight: 800; font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+html body .bravo-error-state-desc { color: var(--sys-text-2, #64748b); margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+html body .bravo-loading-spinner {
+  width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  border: 3px solid var(--sys-border, #e2e8f0);
+  border-top-color: var(--section-color, var(--sys-brand, #7c3aed));
+  animation: bravo-spin 0.8s linear infinite;
+}
+@keyframes bravo-spin { to { transform: rotate(360deg); } }
+
+/* ── شارات: لا تجاوز داخلي، عزل اتجاه العملة/الوحدة ── */
+html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, span.badge) {
+  max-width: 100%; min-width: 0; overflow: visible;
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.35;
+}
+html body :is(.currency-badge, .unit-badge, .currency-badge-label, .unit-badge-content) {
+  unicode-bidi: isolate; direction: ltr;
+}
+html body :is(.bravo-badge, .rm-status-pill) > * { min-width: 0; overflow-wrap: anywhere; }
+
+/* ── صور مكسورة: خلفية فاتحة وcontain ── */
+html body img.bravo-img-fallback {
+  background: var(--sys-surface-2, #f1f5f9) !important;
+  object-fit: contain !important; min-height: 2.5rem;
+}
+
+/* ── هرمية الأزرار: أساسي ممتلئ، ثانوي ملوّن خفيف ── */
+html body .btn-secondary, html body .btn-outline {
+  background: color-mix(in srgb, var(--section-color, var(--sys-brand, #7c3aed)) 10%, transparent);
+  color: var(--section-color, var(--sys-brand, #7c3aed));
+  border: 1px solid color-mix(in srgb, var(--section-color, var(--sys-brand, #7c3aed)) 35%, transparent);
+}
+html body .btn-primary {
+  background: linear-gradient(135deg, var(--section-color-light, var(--section-color, var(--sys-brand, #7c3aed))), var(--section-color, var(--sys-brand, #7c3aed)));
+  color: #fff;
+}
+
+/* ── كروت إحصاء مضغوطة ── */
+html body .bravo-stat-card { padding: 0.8rem 0.9rem; min-width: 0; }
+html body .bravo-stat-card :is(.stat-value, strong) { overflow-wrap: anywhere; }
+
+/* ── زر التمرير العائم: أصغر، بلون القسم، فوق شريط التنقل ── */
+html body .bravo-scroll-fab {
+  bottom: calc(var(--bottom-nav-occupied-height, 0px) + 0.85rem) !important;
+  gap: 0.5rem !important;
+}
+html body .bravo-scroll-fab button {
+  width: 2.75rem !important; height: 2.75rem !important;
+  background: linear-gradient(135deg, var(--section-color-light, var(--section-color, #7c3aed)), var(--section-color, #7c3aed)) !important;
+  border-color: color-mix(in srgb, var(--section-color, #7c3aed) 40%, #fff) !important;
+  color: #fff !important;
+}
+html body .bravo-scroll-fab button svg { width: 1.25rem; height: 1.25rem; }
+
+/* ── تنقل سفلي: عناصر متساوية ونشط واضح بلا قفز ── */
+html body .bottom-nav { display: flex; }
+html body .bottom-nav > :is(a, button) {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0.15rem;
+}
+html body .bottom-nav .bottom-nav-label {
+  max-width: 100%; overflow-wrap: anywhere; text-align: center; line-height: 1.25;
+}
+html body .bottom-nav a.active {
+  color: var(--section-color, var(--sys-brand, #7c3aed));
+  box-shadow: inset 0 3px 0 var(--section-color, var(--sys-brand, #7c3aed));
+}
+
+/* ── حقول أصلية ملوّنة بثيم البرنامج (range/color/checkbox/date/select) ── */
+html body :is(input[type='range'], input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--section-color, var(--sys-brand, #7c3aed));
+}
+html body input[type='color'] {
+  inline-size: 3rem; block-size: 2.25rem; padding: 0.15rem; cursor: pointer;
+  border: 1px solid var(--sys-border, #e2e8f0); border-radius: var(--sys-r-sm, 0.5rem);
+  background: var(--sys-surface, #fff);
+}
+html body :is(input[type='date'], input[type='time'], input[type='datetime-local'], select:not(.cc-select)) {
+  font: inherit; color: inherit; background: var(--sys-surface, #fff);
+  border: 1px solid var(--sys-field-border, var(--sys-border, #e2e8f0));
+  border-radius: var(--sys-r-md, 0.65rem); padding: 0.5rem 0.7rem; max-width: 100%;
+}
+html body :is(input[type='date'], select):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--section-color, var(--sys-brand, #7c3aed)) 55%, transparent);
+  outline-offset: 1px;
+}
+
+/* ── هيدر الصفحة: أزرار يتيمة تتمدد أزواجًا، ووسط الديسكتوب لا يفرغ ── */
+@media (min-width: 1024px) {
+  html body .page-header { display: flex; align-items: center; gap: 1rem; }
+  html body .page-header-identity { flex: 1 1 auto; min-width: 0; }
+  html body .page-header-actions {
+    flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 0.6rem;
+    align-items: center; justify-content: flex-end;
+  }
+  html body .page-header-search { flex: 1 1 14rem; min-width: 12rem; }
+}
+@media (max-width: 767px) {
+  html body .page-header-actions {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; width: 100%;
+  }
+  html body .page-header-actions > :only-child { grid-column: 1 / -1; }
+  html body .page-header-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body .page-header-actions :is(button, a) { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  html body .page-header-search { grid-column: 1 / -1; min-width: 0; }
+}
+
+/* ── POS هاتف: تبويبات تلفّ بلا كسر كلمات، وزر بحث لا يُقص ── */
+@media (max-width: 767px) {
+  html body .posv-mobile-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+  html body .posv-step {
+    min-width: 0; white-space: normal; word-break: normal; overflow-wrap: anywhere;
+    line-height: 1.35; text-align: center;
+  }
+  html body .posv-search-row { display: flex; gap: 0.5rem; align-items: stretch; min-width: 0; }
+  html body .posv-search-field { flex: 1 1 auto; min-width: 0; }
+  html body .posv-search-row > button { flex: 0 0 auto; white-space: nowrap; }
+  html body .posv-shift-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  html body .posv-shift-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body .posv-tool { min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* ── إعدادات هاتف: عمود واحد للحقول الطويلة (اسم/بريد) ── */
+@media (max-width: 767px) {
+  html body [data-section='settings'] :is(.form-grid-2, .grid-cols-2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html body [data-section='settings'] :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+  html body [data-section='settings'] :is(input[type='email'], input[type='text']) {
+    overflow-wrap: anywhere; text-overflow: clip;
+  }
+}
+
+/* ── تقارير: حقولا التاريخ جنبًا لجنب على الديسكتوب ── */
+@media (min-width: 768px) {
+  html body .reports-date-row, html body [data-reports-dates] {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;
+  }
+}
+
+/* ── منع أي تجاوز أفقي عام ── */
+html body :is(main, .main-content) { overflow-x: clip; }
+html body :is(img, video, canvas, svg) { max-width: 100%; }
+
+/* POS هاتف: أيقونة فوق النص فلا تنكسر الكلمة */
+@media (max-width: 767px) {
+  html body .posv-step {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.2rem; padding: 0.55rem 0.25rem; font-size: 0.85rem; white-space: nowrap;
+    overflow-wrap: normal; word-break: keep-all;
+  }
+  html body .posv-step-number { font-size: 0.7rem; line-height: 1; }
+  html body .posv-search-row { box-sizing: border-box; width: 100%; }
+  html body .posv-search-row > button { min-width: 4.25rem; padding-inline: 0.9rem; }
+}
