@@ -1,0 +1,85 @@
+/* 45 — هيدر مدمج منسق مركزياً: تعديل واحد يطبق على كل الشاشات.
+   أزرار أصغر، صفوف متساوية جنب بعض، نص كامل، نفس الهوية. */
+html body .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  padding: 14px 16px !important;
+  row-gap: 10px !important;
+  column-gap: 12px !important;
+}
+html body .page-header .page-title:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  font-size: 1.45rem !important; line-height: 1.35 !important; margin: 0 !important;
+}
+html body .page-header .page-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  font-size: .92rem !important; line-height: 1.5 !important; margin-top: 2px !important;
+}
+html body .page-header .page-header-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  width: 42px !important; height: 42px !important; min-width: 42px !important; flex-basis: 42px !important; border-radius: 12px !important;
+}
+html body .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  gap: 8px !important;
+}
+html body .page-header-actions > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: 0 !important;
+}
+html body .page-header-actions :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: 42px !important; height: auto !important;
+  padding: 6px 12px !important; gap: 7px !important;
+  font-size: .92rem !important; line-height: 1.45 !important;
+  border-radius: 12px !important; white-space: normal !important;
+}
+html body .page-header-actions :is(.hdr-solid-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  width: 28px !important; height: 28px !important; min-width: 28px !important; flex-basis: 28px !important;
+}
+html body .page-header-search:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  height: 42px !important; min-height: 42px !important;
+}
+html body .page-header-actions .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: 42px !important; padding: 3px !important; border-radius: 12px !important;
+}
+html body .page-header-actions .view-mode-toggle button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: 36px !important; padding: 5px 12px !important; font-size: .9rem !important; border-radius: 9px !important;
+}
+@media (max-width: 767px) {
+  html body .page-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    padding: 12px !important;
+  }
+  html body .page-header .page-title:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    font-size: 1.3rem !important;
+  }
+  html body [data-header-template='standard'].page-header > .page-header-actions:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 8px !important; width: 100% !important;
+  }
+  html body .page-header-actions .page-header-search:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    grid-column: 1 / -1 !important; width: 100% !important; max-width: none !important;
+  }
+  html body .page-header-actions .page-header-view-controls:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    grid-column: auto !important; width: 100% !important;
+  }
+  html body .page-header-actions .view-mode-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    width: 100% !important; display: flex !important;
+  }
+  html body .page-header-actions .view-mode-toggle button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    flex: 1 1 0 !important;
+  }
+  html body .page-header-actions :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    width: 100% !important; min-height: 40px !important; padding: 5px 8px !important; font-size: .88rem !important; justify-content: center !important;
+  }
+  /* زر الإضافة الأساسي الأخير ياخد الصف كامل بارتفاع مدمج */
+  html body .page-header-actions > :is(.hdr-action-btn,.btn):last-child:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    grid-column: 1 / -1 !important;
+  }
+}
+@media (max-width: 767px) {
+  html body .page-header-actions .page-header-view-controls, html body .page-header-actions .view-mode-toggle { min-width: 0 !important; overflow: hidden !important; }
+  html body .page-header-actions .view-mode-toggle button { min-width: 0 !important; padding: 5px 4px !important; gap: 4px !important; font-size: .82rem !important; }
+  html body .page-header-actions .view-mode-toggle button svg { width: 15px !important; height: 15px !important; flex: 0 0 auto !important; }
+}
+@media (max-width: 767px) {
+  html body .page-header-actions .page-header-view-controls { max-width: 100% !important; }
+  html body .page-header-actions .view-mode-toggle { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  html body .page-header-actions .view-mode-toggle button { width: 100% !important; font-size: .78rem !important; padding: 5px 2px !important; gap: 3px !important; }
+}
+@media (max-width: 767px) {
+  html body .page-header-actions .view-mode-toggle > button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: 50% !important;
+  }
+}
