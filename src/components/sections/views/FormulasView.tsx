@@ -115,7 +115,7 @@ interface DbFormulaRow {
   id: string; code: string | null;
   name: { ar?: string; en?: string } | string;
   description?: { ar?: string } | string | null;
-  categoryName?: string | null; emoji?: string | null;
+  categoryName?: { ar?: string; en?: string } | string | null; emoji?: string | null;
   images?: string[] | null; baseBatchSize: string;
   unitSymbol?: string | null; targetPh?: string | null;
   status: Formula['status']; currentVersion: number;
@@ -128,7 +128,7 @@ function mapDbFormula(row: DbFormulaRow): Formula {
   const description = typeof row.description === 'string' ? row.description : row.description?.ar || '';
   return {
     id: row.id, code: row.code || '', name,
-    category: row.categoryName || 'بدون قسم', categoryColor: '',
+    category: (typeof row.categoryName === 'string' ? row.categoryName : row.categoryName?.ar || row.categoryName?.en) || 'بدون قسم', categoryColor: '',
     emoji: row.emoji || '🧪', image: row.images?.[0],
     description, baseBatchSize: String(row.baseBatchSize ?? ''),
     batchUnit: row.unitSymbol || '', targetPh: row.targetPh ?? undefined,
