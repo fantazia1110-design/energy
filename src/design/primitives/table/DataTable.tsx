@@ -246,12 +246,16 @@ export default function DataTable<T>({
           </thead>
           <tbody>
             {visibleData.map((item, idx) => {
+              /* الاسم هو عنوان البطاقة على الهاتف — الكود حقل عادي،
+                 فلا يأخذ سطرًا كاملًا ولا يترك مساحة فارغة. */
+              const identityIdx = columns.findIndex((c) => /^(name|title|supplier|customer|product|material|item|employee|warehouse|account)$/i.test(c.key) || c.className?.includes('rm-col-name'));
+              const fieldCols = columns.filter((c, i) => i !== identityIdx && c.key !== 'actions' && !c.className?.includes('rm-col-actions'));
               const rowContent = columns.map((col, colIdx) => (
                 <td
                   key={col.key}
                   data-column-key={col.key}
-                  data-field-role={colIdx === 0 || /^(name|title|supplier|customer|product|material|item|employee|warehouse|account)$/i.test(col.key) || col.className?.includes('rm-col-name') ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
-                  data-span-row={colIdx === columns.length - 1 && col.key !== 'actions' && !col.className?.includes('rm-col-actions') && (columns.length - 1) % 2 === 1 ? 'odd-last' : undefined}
+                  data-field-role={colIdx === identityIdx ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                  data-span-row={fieldCols.length % 2 === 1 && col === fieldCols[fieldCols.length - 1] ? 'odd-last' : undefined}
                   data-label={col.mobileLabel ?? (typeof col.header === 'string' ? col.header : undefined)}
                   data-cell-kind={col.key === 'actions' || col.className?.includes('rm-col-actions') ? 'actions' : undefined}
                   className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}

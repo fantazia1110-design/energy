@@ -98,6 +98,7 @@ import '../design/styles/44-audit-fixes.css';
 import '../design/styles/45-compact-header.css';
 import '../design/styles/46-organized-tables.css';
 import '../design/styles/47-compact-tabs.css';
+import '../design/styles/48-comprehensive-organization.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
