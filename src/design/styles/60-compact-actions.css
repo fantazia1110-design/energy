@@ -1,0 +1,119 @@
+/* 60 — أزرار إجراءات مدمجة: مقاس ثابت متناسق في كل الجداول والبطاقات.
+   لا تتمدد مع ارتفاع البطاقة، أيقونة واسم في سطر واحد ونص كامل. */
+html body #bravo-workspace.app-shell .main-content :is(div,span,td):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+  align-items: start !important;
+  align-content: start !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  gap: 7px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: start !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 auto !important;
+  padding: 6px 8px !important;
+  border-radius: 11px !important;
+  font-size: .88rem !important;
+  font-weight: 750 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+  width: 16px !important; height: 16px !important; flex: 0 0 auto !important; margin: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+  display: inline !important;
+  width: auto !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+}
+@media (min-width: 768px) {
+  html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+    min-width: 240px !important;
+  }
+}
+@media (max-width: 420px) {
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________) {
+    height: 38px !important; min-height: 38px !important; max-height: 38px !important;
+    font-size: .84rem !important; padding: 5px 5px !important; gap: 5px !important;
+  }
+}
+/* تقوية أخيرة فوق طبقات الجداول الأقدم */
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________) {
+  height:40px !important;min-height:40px !important;max-height:40px !important;
+  font-size:.88rem !important;padding:6px 8px !important;flex-direction:row !important;
+}
+@media (min-width:768px){
+ html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________) {
+  width:280px !important;min-width:280px !important;
+ }
+ html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-cell-kind='actions']:has(.rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________) {
+  width:120px !important;min-width:120px !important;
+ }
+}
+@media (max-width:420px){
+ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________) {
+  height:38px !important;min-height:38px !important;max-height:38px !important;font-size:.84rem !important;
+ }
+}
+
+/* 60b — أزرار الإجراءات في صف واحد دائماً، متساوية ومدمجة ونصها كامل. */
+html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action])):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  align-content:center !important;
+  justify-content:stretch !important;
+  gap:7px !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  height:auto !important;
+  min-height:0 !important;
+  box-sizing:border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  display:inline-flex !important;
+  flex-direction:row !important;
+  flex:1 1 0 !important;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:none !important;
+  height:40px !important;
+  min-height:40px !important;
+  max-height:40px !important;
+  align-self:center !important;
+  padding:6px 6px !important;
+  gap:5px !important;
+  white-space:nowrap !important;
+  overflow:visible !important;
+  box-sizing:border-box !important;
+}
+@media (max-width:520px){
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action])):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) { gap:6px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) { height:38px !important;min-height:38px !important;max-height:38px !important;font-size:.82rem !important;padding:5px 4px !important;gap:4px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(4)) > :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) { font-size:.76rem !important;padding-inline:3px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) { font-size:.7rem !important;padding-inline:2px !important;gap:3px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) > svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) { width:13px !important;height:13px !important; }
+}
