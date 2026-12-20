@@ -246,11 +246,12 @@ export default function DataTable<T>({
           </thead>
           <tbody>
             {visibleData.map((item, idx) => {
-              const rowContent = columns.map((col) => (
+              const rowContent = columns.map((col, colIdx) => (
                 <td
                   key={col.key}
                   data-column-key={col.key}
-                  data-field-role={/^(name|title)$/.test(col.key) || col.className?.includes('rm-col-name') ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                  data-field-role={colIdx === 0 || /^(name|title|supplier|customer|product|material|item|employee|warehouse|account)$/i.test(col.key) || col.className?.includes('rm-col-name') ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                  data-span-row={colIdx === columns.length - 1 && col.key !== 'actions' && !col.className?.includes('rm-col-actions') && (columns.length - 1) % 2 === 1 ? 'odd-last' : undefined}
                   data-label={col.mobileLabel ?? (typeof col.header === 'string' ? col.header : undefined)}
                   data-cell-kind={col.key === 'actions' || col.className?.includes('rm-col-actions') ? 'actions' : undefined}
                   className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}

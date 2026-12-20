@@ -161,3 +161,88 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
     width: 100% !important;
   }
 }
+
+/* ===== إصلاح شامل لبطاقات الهاتف: لا تداخل، لا خلايا فاضية، مدمجة ===== */
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tr:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    margin: 0 0 10px !important;
+    overflow: hidden !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 8px 11px !important;
+    overflow: hidden !important;
+  }
+  /* الاسم: سطر كامل لوحده، لا يدخل في اللي بعده */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='identity']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+    padding: 10px 11px 8px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='identity'] .dt-cell-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    font-size: 1.02rem !important;
+    font-weight: 800 !important;
+    line-height: 1.45 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    white-space: normal !important;
+    max-width: 100% !important;
+  }
+  /* آخر حقل فردي ياخد السطر كله بدل خلية فاضية جنبه */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-span-row='odd-last']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+  }
+  /* القيمة: لا تتجاوز خليتها أبداً */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td .dt-cell-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  /* المبلغ وشارة العملة في سطر واحد دائماً */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.money,.rm-money):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    max-width: 100% !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.money-number,.num-text):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+}
+/* المبلغ والعملة سطر واحد على الكمبيوتر كمان */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(.money,.rm-money):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 767px) {
+  /* التصنيف حقل عادي جنب الكود، مش سطر كامل يسيب خلية فاضية */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='category']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: auto !important;
+  }
+  /* القياس: الرقم وشارة الوحدة سطر واحد */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.rm-measure-cell,.rm-measure-tags):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+}
