@@ -1,0 +1,138 @@
+/* ════════════════════════════════════════════════════════════════════
+   43 — منع قص النصوص مركزياً (آخر طبقة دائماً)
+   قاعدة صاحب البرنامج: كل زر ومربع وكارت إحصاء ونص يظهر كاملاً
+   من غير قص من فوق/تحت أو من الجوانب، هاتف وكمبيوتر، بنفس الهوية.
+   السبب الأصلي للقص: ارتفاع ثابت للأزرار مع نص على سطرين،
+   ووصف كارت الإحصاء بسطر واحد nowrap + ellipsis داخل كارت ممركز.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── الأزرار: ارتفاع تلقائي يكبر مع النص بدل قصّه ── */
+html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .cc-btn, .fcd-act):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  height: auto !important;
+  max-height: none !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  line-height: 1.5 !important;
+  padding-block: 0.45rem !important;
+  text-overflow: clip !important;
+}
+html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-btn) {
+  min-height: var(--btn-h-md, 44px) !important;
+}
+html body :is(.btn-sm, table .rm-action-btn, .table td .btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: var(--btn-h-sm, 38px) !important;
+}
+html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save, .form-actions .btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: var(--btn-h-lg, 52px) !important;
+}
+/* نص الزر نفسه لا يُقص ولا يفيض */
+html body :is(.btn, .rm-action-btn, .hdr-action-btn, .cc-btn) > :not(svg) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* ── أزرار الهيدر ومركز التحكم: صفوف متساوية جنب بعض ── */
+html body .cc-header-actions > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  height: auto !important;
+  min-height: 3rem;
+  align-items: center;
+}
+html body .page-header-actions {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+html body .page-header-actions > * {
+  height: auto !important;
+  min-height: 48px;
+}
+
+/* ── كروت الإحصاء: الوصف والعنوان كاملين وممركزين ── */
+html body .bravo-stat-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  height: auto !important;
+  min-height: var(--ds-stat-min-height, 120px);
+  overflow: visible;
+}
+html body .bravo-stat-card-body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  width: 100%;
+  min-width: 0;
+}
+html body .bravo-stat-card-heading,
+html body .bravo-stat-card-subtitle,
+html body .bravo-stat-card-subtitle--text:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  align-self: center !important;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.55;
+}
+html body .bravo-stat-card-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  min-height: 0;
+}
+html body .bravo-stat-card-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+/* ── الكروت والمربعات عموماً: لا فيض أفقي ولا قص جوانب ── */
+html body :is(.card, .cc-card, .form-card, .bravo-card, .stat-row > *, .cc-grid > *, .cc-layout > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+html body :is(.card, .cc-card, .form-card) :is(h1, h2, h3, h4, p, span, label, li) {
+  overflow-wrap: break-word;
+}
+
+/* ── التبويبات والشرائح: النص كامل على سطرين عند الحاجة ── */
+html body :is(.page-tab, .tab-btn, .cc-engine, .cc-chip, .badge, .chip) {
+  height: auto !important;
+  max-height: none !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* ── عناوين الصفحات والوصف: من غير line-clamp ── */
+html body :is(.page-title, .page-subtitle, .cc-title, .cc-subtitle, .cc-card-title, .cc-card-sub) {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word;
+}
+
+/* ── خلايا الجداول النصية تلف كاملة (الأرقام تفضل ثابتة العرض) ── */
+html body .bravo-data-table :is(td, th) {
+  height: auto !important;
+  max-height: none !important;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  line-height: 1.55;
+}
+
+/* ── الهاتف: أزرار الهيدر عمودان متساويان وكروت إحصاء عمودان ── */
+@media (max-width: 767px) {
+  html body .cc-header-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch;
+  }
+  html body .bravo-stat-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+    padding-inline: 0.55rem;
+  }
+}
