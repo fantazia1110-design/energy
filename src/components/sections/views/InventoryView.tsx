@@ -41,6 +41,7 @@ import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { IV_COLORS } from '@/design/palette/screens/inventory';
 import { FilterRow } from '@/design/primitives/FilterBar';
+import dynamic from 'next/dynamic';
 import { loadInventoryList, totalKnownValue, type InventoryListItem } from '@/lib/inventory-list.mjs';
 
 type InventoryItem = InventoryListItem;
@@ -199,6 +200,12 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
   );
 }
 
+const MovementsTab = dynamic(() => import('./InventoryMovementsView'));
+const AddMovementTab = dynamic(() => import('./InventoryAddView'));
+const RawManageTab = dynamic(() => import('./RawMaterialsView/view'));
+const PackagingManageTab = dynamic(() => import('./PackagingView'));
+const ProductsManageTab = dynamic(() => import('./ProductsView'));
+
 /** صفحة المخزون - تعمل داخل نطاق أي قسم */
 export default function InventoryView({ sectionId }: { sectionId?: SectionId }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
@@ -219,6 +226,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const [sortBy, setSortBy] = useState('name-asc');
   const [showFilters, setShowFilters] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [whTab, setWhTab] = useState<'balances' | 'movements' | 'add' | 'manage'>('balances');
 
   const toast = useToast();
   useEffect(() => {
@@ -386,20 +394,20 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
-    <div data-section={sectionModule} style={moduleCssVars(sectionModule)}>
+    <div data-section={sectionModule} style={moduleCssVars(sectionModule, { '--section-color': sectionColor, '--wh-color': sectionColor })}>
       <InventoryPageTemplate
         tabs={sectionName ? (
           <div className="warehouse-section-tabs" style={{ '--wh-color': sectionColor, '--wh-light': sectionColorLight } as React.CSSProperties}>
             <TabBar ariaLabel={`تبويبات ${sectionName}`}>
-              <TabItem active icon={<span className="form-tab-icon"><BarChart3 /></span>} label="الأرصدة"
-                href={`${base}/inventory?view=section&kind=${sectionKind}&name=${encodeURIComponent(sectionName)}`} />
-              <TabItem active={false} icon={<span className="form-tab-icon"><History /></span>} label="حركات المخزن"
-                href={`${base}/inventory/movements?kind=${sectionKind}`} />
-              <TabItem active={false} icon={<span className="form-tab-icon"><Plus /></span>} label="إضافة حركة"
-                href={`${base}/inventory/add`} />
+              <TabItem active={whTab === 'balances'} icon={<span className="form-tab-icon"><BarChart3 /></span>} label="الأرصدة"
+                onClick={() => setWhTab('balances')} />
+              <TabItem active={whTab === 'movements'} icon={<span className="form-tab-icon"><History /></span>} label="حركات المخزن"
+                onClick={() => setWhTab('movements')} />
+              <TabItem active={whTab === 'add'} icon={<span className="form-tab-icon"><Plus /></span>} label="إضافة حركة"
+                onClick={() => setWhTab('add')} />
               {managePath && (
-                <TabItem active={false} icon={<span className="form-tab-icon"><SectionIcon /></span>} label="إدارة الأصناف"
-                  href={`${base}${managePath}`} />
+                <TabItem active={whTab === 'manage'} icon={<span className="form-tab-icon"><SectionIcon /></span>} label="إدارة الأصناف"
+                  onClick={() => setWhTab('manage')} />
               )}
             </TabBar>
           </div>
@@ -419,7 +427,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
             onToggleSelection={unavailable} onBulkDelete={unavailable} onImport={unavailable} onExport={handleExport} />
         }
         showStats={showStats}
-        stats={
+        stats={whTab !== 'balances' ? undefined : (
           <>
             {[
               { label: 'قيمة المخزون', value: totalValue === null ? 'غير متاح' : <MoneyAmount plain value={totalValue} />, icon: <Warehouse size={20} /> },
@@ -430,7 +438,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
               <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} index={i} />
             ))}
           </>
-        }
+        )}
         onToggleStats={() => setShowStats(!showStats)}
         extraActions={
           <>
@@ -440,12 +448,13 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
               color={sectionColor}
               colorLight={sectionColorLight}
               index={4}
-              href={`${base}/inventory/movements`}
+              onClick={() => setWhTab('movements')}
             />
           </>
         }
         primary="إضافة حركة"
-        primaryHref={`${base}/inventory/add`}
+        primaryOnClick={sectionName ? () => setWhTab('add') : undefined}
+        primaryHref={sectionName ? undefined : `${base}/inventory/add`}
         filtersCardClassName="card mb-6"
         filters={
           <FilterRow>
@@ -509,8 +518,12 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
         keyExtractor={(item) => item.id}
         emptyMessage="لا توجد أصناف في المخزون"
         emptyIcon={<Warehouse />}
-
-      />
+      >
+        {whTab === 'movements' ? <div className="wh-embedded"><MovementsTab sectionId={sectionId} /></div>
+          : whTab === 'add' ? <div className="wh-embedded"><AddMovementTab sectionId={sectionId} /></div>
+          : whTab === 'manage' ? <div className="wh-embedded">{sectionKind === 'packaging' ? <PackagingManageTab sectionId={sectionId} /> : sectionKind === 'product' ? <ProductsManageTab sectionId={sectionId} /> : <RawManageTab sectionId={sectionId} />}</div>
+          : undefined}
+      </InventoryPageTemplate>
     </div>
   );
 }

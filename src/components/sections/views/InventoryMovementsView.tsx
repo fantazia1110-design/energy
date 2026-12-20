@@ -114,7 +114,7 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
       <StandardTemplate
         icon={<Boxes />}
         title="حركات المخزون"
-        subtitle="آخر 500 حركة كحد أقصى في هذا القسم؛ لا تمثل كامل السجل عند تجاوز الحد."
+        subtitle="حركات دخول وخروج القسم"
         actions={
           <>
             <div className="page-header-search">
