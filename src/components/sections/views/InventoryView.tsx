@@ -15,6 +15,7 @@ import {
   X,
   Filter,
   History,
+  Tag,
 } from 'lucide-react';
 import { t } from '@/lib/localization';
 import { downloadJson } from '@/lib/download-file';
@@ -104,7 +105,7 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
   const lowCount = inventory.filter((i) => i.currentQuantity - i.reservedQuantity <= i.minStock).length;
   const cards = [
     { key: 'raw', label: 'مخزن الخامات', desc: rawCount ? `${formatNumber(rawCount, 0)} خامة مسجلة` : 'المواد الخام والمكونات', href: `${base}/inventory?view=section&kind=raw_material&name=${encodeURIComponent('مخزن الخامات')}&manage=${encodeURIComponent('/raw-materials')}`, img: '/images/3d/raw.png', tone: 'blue' },
-    { key: 'packaging', label: 'العبوات والتغليف', desc: 'أصناف التعبئة والتغليف', href: `${base}/inventory?view=section&kind=packaging&name=${encodeURIComponent('العبوات والتغليف')}&manage=${encodeURIComponent('/packaging')}`, img: '/images/3d/d-stock.png', tone: 'gold' },
+    { key: 'packaging', label: 'العبوات والتغليف', desc: 'أصناف التعبئة والتغليف', href: `${base}/inventory?view=section&kind=packaging&name=${encodeURIComponent('العبوات والتغليف')}&manage=${encodeURIComponent('/packaging')}`, img: '/images/3d/d-stock.png', tone: 'fuchsia' },
     { key: 'products', label: 'مخزن المنتجات', desc: productCount ? `${formatNumber(productCount, 0)} منتج مسجل` : 'المنتجات الجاهزة', href: `${base}/inventory?view=section&kind=product&name=${encodeURIComponent('مخزن المنتجات')}&manage=${encodeURIComponent('/products')}`, img: '/images/3d/allprod.png', tone: 'teal' },
     { key: 'balances', label: 'أرصدة المخزون', desc: 'الكميات والقيم الحالية', href: `${base}/inventory?view=balances`, img: '/images/3d/calc.png', tone: 'violet' },
     { key: 'movements', label: 'حركات المخازن', desc: 'دخول وخروج وتسويات', href: `${base}/inventory/movements`, img: '/images/3d/log.png', tone: 'cyan' },
@@ -365,16 +366,24 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
 
   ];
 
-  // ألوان القسم - موحد مع نمط المواد الخام
-  const kindColors: Record<string, [string, string]> = { raw_material: ['#2563eb', '#dbeafe'], packaging: ['#b45309', '#fef3c7'], product: ['#0f766e', '#ccfbf1'] };
-  const [sectionColor, sectionColorLight] = kindColors[sectionKind] || [IV_COLORS.red600, IV_COLORS.red100];
+  /* هوية كل قسم الأصلية قبل المخزن الأحمر: الخامات أزرق، العبوات فوشيا، المنتجات سماوي */
+  const kindIdentity: Record<string, { module: string; color: string; light: string; icon: typeof Warehouse }> = {
+    raw_material: { module: 'raw-materials', color: '#3b82f6', light: '#eff6ff', icon: FlaskConical },
+    packaging: { module: 'packaging', color: '#a21caf', light: '#fdf4ff', icon: Tag },
+    product: { module: 'products', color: '#0891b2', light: '#ecfeff', icon: Package },
+  };
+  const identity = kindIdentity[sectionKind];
+  const sectionColor = identity?.color || IV_COLORS.red600;
+  const sectionColorLight = identity?.light || IV_COLORS.red100;
+  const sectionModule = identity?.module || 'inventory';
+  const SectionIcon = identity?.icon || Warehouse;
 
   if (!showBalances) return (<div data-section="inventory" style={moduleCssVars('inventory')}><WarehouseHub base={base} inventory={inventory} sectionId={sectionId} /></div>);
-  if (loading) return (<div data-section="inventory" style={moduleCssVars('inventory')}><div role="status">جاري تحميل المخزون...</div></div>);
+  if (loading) return (<div data-section={sectionModule} style={moduleCssVars(sectionModule)}><div role="status">جاري تحميل المخزون...</div></div>);
   if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
-    <div data-section="inventory" style={moduleCssVars('inventory')}>
+    <div data-section={sectionModule} style={moduleCssVars(sectionModule)}>
       {sectionName && (
         <nav className="warehouse-section-actions" aria-label={`أدوات ${sectionName}`}>
           <a className="active" href={`${base}/inventory?view=section&kind=${sectionKind}&name=${encodeURIComponent(sectionName)}`}>الأرصدة</a>
@@ -390,7 +399,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
       <InventoryPageTemplate
         title={sectionName || t('inventory.title')}
         subtitle={sectionName ? 'أصناف القسم وأرصدته وحركاته' : 'الخامات والعبوات والمنتجات وأرصدتها'}
-        icon={Warehouse}
+        icon={SectionIcon}
         color={sectionColor}
         colorLight={sectionColorLight}
         search={{ value: searchQuery, onChange: setSearchQuery }}

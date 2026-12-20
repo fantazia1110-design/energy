@@ -47,6 +47,8 @@ export interface NavSubItemDef {
   /** المسار داخل القسم (يكمل من basePath) — ويقدر يحمل ?view= */
   path: string;
   icon?: LucideIcon;
+  /** لون هوية العنصر الأصلي إن اختلف عن لون القسم الأم */
+  colorClass?: string;
 }
 
 export interface NavItemDef {
@@ -113,9 +115,9 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
     /* «المخازن» هو القسم الرئيسي؛ المستودعات والتحويلات والجرد وجوه فرعية جوّه. */
     key: 'inventory', label: 'المخزن', path: '/inventory', scope: 'section', icon: Warehouse, module: 'inventory', group: 'التصنيع والمخزن',
     children: [
-      { key: 'wh-raw', label: 'مخزن الخامات', path: '/raw-materials', icon: FlaskConical },
-      { key: 'wh-packaging', label: 'العبوات والتغليف', path: '/packaging', icon: Tag },
-      { key: 'wh-products', label: 'مخزن المنتجات', path: '/products', icon: Package },
+      { key: 'wh-raw', label: 'مخزن الخامات', path: '/raw-materials', icon: FlaskConical, colorClass: 'text-blue-500' },
+      { key: 'wh-packaging', label: 'العبوات والتغليف', path: '/packaging', icon: Tag, colorClass: 'text-fuchsia-500' },
+      { key: 'wh-products', label: 'مخزن المنتجات', path: '/products', icon: Package, colorClass: 'text-cyan-600' },
       { key: 'inv-all', label: 'المخزون', path: '/inventory', icon: Boxes },
       { key: 'inv-mov', label: 'الحركات', path: '/inventory/movements', icon: ArrowLeftRight },
       { key: 'wh-all', label: 'المستودعات', path: '/warehouses', icon: Warehouse },
