@@ -1,0 +1,163 @@
+/* 46 — جداول منظمة مركزياً: تعديل واحد يطبق على كل الجداول وبطاقاتها.
+   حقول مرتبة، أعمدة متساوية، شارات مدمجة جنب القيم، أزرار إجراءات
+   متساوية في صف واحد، نص كامل بلا قص، نفس الهوية. */
+
+/* ===== الجدول على الكمبيوتر: صفوف مدمجة مرتبة ===== */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table thead th:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  padding: 10px 12px !important;
+  font-size: .86rem !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+  white-space: normal !important;
+  vertical-align: middle !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  padding: 9px 12px !important;
+  line-height: 1.55 !important;
+  vertical-align: middle !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody tr:nth-child(even) td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 3%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody tr:hover td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 7%, transparent) !important;
+}
+
+/* ===== شارات مدمجة: عملة/وحدة/حالة/كود جنب القيمة ===== */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(.bravo-badge,.rm-status-pill,.rm-code-badge,.badge):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  font-size: .8rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  vertical-align: middle !important;
+}
+/* القيمة والشارات في سطر واحد مرتب، الرقم ثابت العرض */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  max-width: 100% !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-measure-tags:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(.rm-measure-number,.rm-measure-value):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+/* ===== أزرار الإجراءات: صف متساوٍ منظم ===== */
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: 100% !important;
+  align-items: stretch !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(4):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 38px !important;
+  padding: 5px 8px !important;
+  border-radius: 10px !important;
+  font-size: .84rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+
+/* ===== الهاتف «كل البيانات»: بطاقة سجل مرتبة مدمجة ===== */
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tr:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    margin: 0 0 12px !important;
+    border-radius: 14px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    min-height: 0 !important;
+    padding: 9px 12px !important;
+    text-align: start !important;
+    font-size: .95rem !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-label]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before {
+    font-size: .74rem !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    text-align: start !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td .dt-cell-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    text-align: start !important;
+    line-height: 1.5 !important;
+    font-weight: 600 !important;
+  }
+  /* الاسم عنوان البطاقة: سطر كامل واضح */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='identity']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+    min-height: 0 !important;
+    padding: 11px 12px !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='category']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+    min-height: 0 !important;
+  }
+  /* القياسات: الرقم والشارات جنب بعض من جهة البداية */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-tags:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    justify-content: flex-start !important;
+  }
+  /* الإجراءات: صف كامل بأزرار متساوية */
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-column: 1 / -1 !important;
+    min-height: 0 !important;
+    padding: 10px 12px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions'] .dt-cell-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    width: 100% !important;
+  }
+}
