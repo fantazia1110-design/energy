@@ -9,7 +9,7 @@ import DataTable from '@/design/primitives/table/DataTable';
 import { getLocalizedName } from '@/lib/localization';
 import { formatNumber } from '@/lib/utils';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { CardShell } from '@/design/primitives/Card';
@@ -48,14 +48,11 @@ export default function SupplierMaterialsView({
     const load = async () => {
       setLoading(true);
       try {
-        const [supplierRes, materialsRes] = await Promise.all([
+        const [supplierRes, materialsJson] = await Promise.all([
           fetch(`/api/suppliers/${supplierId}`, { cache: 'no-store' }),
-          fetch(`/api/raw-materials?supplier=${supplierId}&limit=500`, { cache: 'no-store' }),
+          fetchAllListJson(`/api/raw-materials?supplier=${supplierId}`),
         ]);
-        const [supplierJson, materialsJson] = await Promise.all([
-          supplierRes.json(),
-          materialsRes.json(),
-        ]);
+        const supplierJson = await supplierRes.json();
         if (cancelled) return;
         if (supplierJson?.success && supplierJson.data) {
           setSupplier(supplierJson.data);

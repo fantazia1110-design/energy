@@ -13,8 +13,6 @@ export interface ApiListResult<T> {
   truncated?: boolean;
 }
 
-const MAX_PAGES = 50;
-
 function pageUrl(url: string, page: number): string {
   const [path, query = ''] = url.split('?');
   const params = new URLSearchParams(query);
@@ -24,7 +22,7 @@ function pageUrl(url: string, page: number): string {
 }
 
 /**
- * يجلب قائمة من نقطة API بكل صفحاتها (حتى حد أمان) ويعيد null عند أي فشل
+ * يجلب قائمة من نقطة API بكل صفحاتها من غير سقف عددي، ويعيد null عند أي فشل
  * (قاعدة البيانات غير متاحة / استجابة غير صالحة) ليتعامل معها الـ Hook
  * بحالة خطأ واضحة — لا بقائمة فارغة مضللة.
  */
@@ -41,14 +39,21 @@ export async function fetchApiList<T>(url: string): Promise<ApiListResult<T> | n
     const pagination = json.pagination as ApiListResult<T>['pagination'];
     const totalPages = Math.max(1, Number(pagination?.totalPages) || 1);
     let truncated = false;
-    for (let page = 2; !explicitLimit && page <= Math.min(totalPages, MAX_PAGES); page += 1) {
-      const res = await fetch(pageUrl(url, page), { cache: 'no-store' });
-      if (!res.ok) return null;
-      const pageJson = await res.json();
-      if (!pageJson?.success || !Array.isArray(pageJson.data)) return null;
-      data.push(...(pageJson.data as T[]));
+    // كل الصفحات من غير سقف، على دفعات متوازية صغيرة عشان البيانات الكبيرة
+    const pages: number[] = [];
+    for (let page = 2; !explicitLimit && page <= totalPages; page += 1) pages.push(page);
+    for (let i = 0; i < pages.length; i += 6) {
+      const batch = await Promise.all(pages.slice(i, i + 6).map(async (page) => {
+        const res = await fetch(pageUrl(url, page), { cache: 'no-store' });
+        if (!res.ok) return null;
+        const pageJson = await res.json();
+        return pageJson?.success && Array.isArray(pageJson.data) ? (pageJson.data as T[]) : null;
+      }));
+      for (const rows of batch) {
+        if (!rows) return null;
+        data.push(...rows);
+      }
     }
-    if (totalPages > MAX_PAGES) truncated = true;
     if (pagination && typeof pagination.total === 'number' && data.length < pagination.total) {
       truncated = true;
     }
@@ -62,4 +67,16 @@ export async function fetchApiList<T>(url: string): Promise<ApiListResult<T> | n
 export function sectionHref(sectionId: SectionId | undefined | null, subpath: string): string {
   if (!sectionId) return subpath;
   return `${SECTIONS[sectionId].basePath}${subpath}`;
+}
+
+/** يجلب كل صفحات قائمة ويرجعها بشكل استجابة API المعتاد، من غير سقف عددي. */
+export async function fetchAllListJson<T = any>(url: string): Promise<{ success: boolean; error?: string; data: T[]; pagination?: ApiListResult<T>['pagination'] }> {
+  const [path, query = ''] = url.split('?');
+  const params = new URLSearchParams(query);
+  params.delete('limit');
+  params.delete('page');
+  const clean = params.toString() ? `${path}?${params.toString()}` : path;
+  const result = await fetchApiList<T>(clean);
+  if (!result || result.truncated) return { success: false, data: [] };
+  return { success: true, data: result.data, pagination: result.pagination };
 }

@@ -342,7 +342,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
     <div data-section="customers" style={moduleCssVars('customers')}>
       <ListPageTemplate
         title={t('customers.title')}
-        subtitle="إدارة العملاء المعروضين؛ تعرض هذه القائمة حتى 100 عميل نشط. لعرض الصفحات استخدم تبويب العملاء في لوحة القسم."
+        subtitle="إدارة العملاء"
         icon={Users}
         color={sectionColor}
         colorLight={sectionColorLight}

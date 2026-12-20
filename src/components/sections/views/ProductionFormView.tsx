@@ -41,7 +41,7 @@ import { formatNumber } from '@/lib/utils';
 import { getLocalizedName } from '@/lib/localization';
 import { parseLocalizedNumber, getProgramCurrencySymbol } from '@/lib/number-format';
 import { toApiNumber } from '@/lib/display-format';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { PFV_COLORS } from '@/design/palette/screens/production';
@@ -211,15 +211,11 @@ export default function ProductionFormView({
     const load = async () => {
       setLoading(true);
       try {
-        const requests: Promise<Response>[] = [
-          fetch(`/api/products?section=${activeSection}&limit=500`, { cache: 'no-store' }),
+        const [productsJson, unitsRes, batchRes] = await Promise.all([
+          fetchAllListJson(`/api/products?section=${activeSection}`),
           fetch('/api/units', { cache: 'no-store' }),
-        ];
-        if (id) {
-          requests.push(fetch(`/api/production-batches/${id}`, { cache: 'no-store' }));
-        }
-        const [productsRes, unitsRes, batchRes] = await Promise.all(requests);
-        const productsJson = await productsRes.json();
+          id ? fetch(`/api/production-batches/${id}`, { cache: 'no-store' }) : Promise.resolve(undefined),
+        ]);
         const unitsJson = await unitsRes.json();
         if (cancelled) return;
         const loadedProducts:ProductOption[]=productsJson?.success ? productsJson.data || [] : [];

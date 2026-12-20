@@ -47,7 +47,7 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
     );
   }, [fetched, search]);
 
-  if (error) return <ErrorState description="تعذّر تحميل قائمة الخامات كاملة أو نقصت بياناتها أو تجاوزت 5000 خامة." onRetry={refresh} />;
+  if (error) return <ErrorState description="تعذّر تحميل الخامات. حاول مرة أخرى." onRetry={refresh} />;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>

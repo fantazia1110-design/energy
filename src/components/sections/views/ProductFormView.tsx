@@ -24,7 +24,7 @@ import { toApiNumber } from '@/lib/display-format';
 import { useAllUnits } from '@/lib/units';
 import { useDbUnits } from '@/lib/use-db-units';
 import { unitsInSettingsOrder } from '@/lib/unit-order';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { PRDF_COLORS } from '@/design/palette/screens/production';
@@ -228,8 +228,7 @@ export default function ProductFormView({
     let cancelled = false;
     const load = async () => {
       try {
-        const rf = await fetch(`/api/formulas?section=${sectionId || form.section}&limit=100`, { cache: 'no-store' });
-        const jf = await rf.json();
+        const jf = await fetchAllListJson(`/api/formulas?section=${sectionId || form.section}`);
         if (!cancelled && jf?.success) setFormulas(jf.data || []);
       } catch { /* ignore */ }
     };
@@ -240,8 +239,7 @@ export default function ProductFormView({
   // قائمة أصناف التعبئة المتاحة للربط
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/packaging?limit=500', { cache: 'no-store' })
-      .then((r) => r.json())
+    fetchAllListJson('/api/packaging')
       .then((json) => {
         if (!cancelled) setPkgOptions(json?.success ? json.data || [] : []);
       })

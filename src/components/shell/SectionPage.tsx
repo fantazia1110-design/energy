@@ -572,7 +572,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
                 <AddButton label="فتح المعمل الكامل" color="var(--sp-amber-600)" colorLight="var(--sp-amber-400)" href={`${base}/formula-lab`} />
               </div>}>
             <p>الحساب تقريبي ويحوّل وحدات الوزن أو الحجم داخل النوع نفسه حسب معاملات قاعدة البيانات؛ لا يحوّل بين الوزن والحجم. الحفظ ينشئ مسودة بالاسم والحجم والوحدة والمكونات والنسب فقط، ولا يحفظ الأسعار أو التكاليف أو التصنيف أو التاريخ، ولا يعتمدها للتصنيع. عند تعذر تأكيد الحفظ أعد المحاولة دون تغيير البيانات لتجنب التكرار.</p>
-            {labMaterialsError ? <ErrorState description="تعذّر تحميل قائمة خامات القسم كاملة، أو تجاوزت 5000 خامة. لم تُعرض قائمة ناقصة." onRetry={() => setLabLoadAttempt(n => n + 1)} /> : labMaterials === null ? <p role="status">جاري تحميل خامات القسم…</p> : <p>تم تحميل {labMaterials.length} خامة من القسم للاختيار. الأسعار وقت التحميل وقد تتغير.</p>}
+            {labMaterialsError ? <ErrorState description="تعذّر تحميل خامات القسم. حاول مرة أخرى." onRetry={() => setLabLoadAttempt(n => n + 1)} /> : labMaterials === null ? <p role="status">جاري تحميل خامات القسم…</p> : <p>تم تحميل {labMaterials.length} خامة من القسم للاختيار. الأسعار وقت التحميل وقد تتغير.</p>}
             {savedLabId && <p role="status">حُفظت المسودة برقم {savedLabId}. <Link href={`${base}/formulas`}>فتح قائمة التركيبات</Link></p>}
             {!labEstimate.ok && <p role="alert">{labMessages[labEstimate.reason]} النتائج محجوبة حتى تصحيح البيانات.</p>}
             <span className="sr-only">لوحة حساب التركيبات</span>
@@ -761,7 +761,7 @@ export default function SectionPage({ section, rawMaterials, formulas, products,
           sectionName={section.name} color={c} colorLight={cl} tab={activeTab} />
       )}
       {activeTab === 'reports' && (insightsLoading ? <p role="status">جاري تحميل التقارير…</p> : insightsError || !insights ?
-        <ErrorState description="تعذّر تحميل بيانات التقارير كاملة. قد تكون البيانات تغيّرت أثناء التحميل أو تجاوزت حد 5000 سجل لكل قائمة؛ افتح التقارير التفصيلية أو أعد المحاولة." onRetry={retryInsights} /> :
+        <ErrorState description="تعذّر تحميل بيانات التقارير. حاول مرة أخرى." onRetry={retryInsights} /> :
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <FormCard className="sp-auto-160" title="صافي المبيعات الشهرية" subtitle={`آخر 6 أشهر - ${section.name}`} icon={TrendingUp} accent="var(--sp-emerald-600)">

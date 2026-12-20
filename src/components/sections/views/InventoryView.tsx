@@ -232,7 +232,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
     <div data-section="inventory" style={moduleCssVars('inventory')}>
       <InventoryPageTemplate
         title={t('inventory.title')}
-        subtitle="أرصدة الخامات والمنتجات فقط حتى 5000 لكل نوع؛ التعبئة غير مشمولة. القيم تقديرية بالتكلفة وليست تقييمًا محاسبيًا، والبيانات ليست لقطة آنية موحدة."
+        subtitle="أرصدة الخامات والمنتجات"
         icon={Warehouse}
         color={sectionColor}
         colorLight={sectionColorLight}

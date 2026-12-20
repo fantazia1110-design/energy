@@ -3,6 +3,7 @@ import PosProductMedia from '@/components/sections/pos/PosProductMedia';
 import { P } from '@/design/system/palette';
 import StatRow from '@/design/primitives/StatRow';
 
+import { fetchAllListJson } from '@/lib/section-api';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ScanBarcode,
@@ -164,17 +165,15 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
     async (reset: boolean) => {
       setLoading(true);
       try {
-        const [customersRes, productsRes, cashRes, taxRes, shiftRes] = await Promise.all([
-          fetch(`/api/customers?section=${activeSection}&limit=500`, { cache: 'no-store' }),
-          fetch(`/api/products?section=${activeSection}&limit=500`, { cache: 'no-store' }),
+        const [customersJson, productsJson, cashRes, taxRes, shiftRes] = await Promise.all([
+          fetchAllListJson(`/api/customers?section=${activeSection}`),
+          fetchAllListJson(`/api/products?section=${activeSection}`),
           fetch(`/api/pos/system-customer?section=${activeSection}`, { cache: 'no-store' }),
           fetch('/api/settings?key=pos.tax_percentage', { cache: 'no-store' }),
           fetch(`/api/pos/shifts?section=${activeSection}`, { cache: 'no-store' }),
         ]);
 
-        const [customersJson, productsJson, cashJson, taxJson, shiftJson] = await Promise.all([
-          customersRes.json(),
-          productsRes.json(),
+        const [cashJson, taxJson, shiftJson] = await Promise.all([
           cashRes.json(),
           taxRes.json(),
           shiftRes.json(),
@@ -712,11 +711,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
     }
     setReturnLoading(true);
     try {
-      const res = await fetch(
-        `/api/invoices?search=${encodeURIComponent(value)}&section=${activeSection}&limit=10`,
-        { cache: 'no-store' }
-      );
-      const json = await res.json();
+      const json = await fetchAllListJson(`/api/invoices?search=${encodeURIComponent(value)}&section=${activeSection}`);
       if (!json?.success) {
         toast.error('فشل البحث', json?.error || 'تعذر البحث');
         return;

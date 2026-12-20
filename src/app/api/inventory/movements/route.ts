@@ -7,7 +7,7 @@ import { inventoryMovements, products, rawMaterials, warehouses } from '@/db/sch
 import { parseSectionValue } from '@/lib/api-section';
 import { moveStock, InventoryError, type MoveStockParams } from '@/lib/inventory-service';
 import { toNumber, dec, sub, lt } from '@/lib/decimal';
-import { eq, desc, and, or, isNull, type SQL } from 'drizzle-orm';
+import { eq, desc, and, or, isNull, count, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +39,9 @@ async function readMovements(request: NextRequest, database: NodePgDatabase, ide
       (itemType && !['product', 'raw_material'].includes(itemType)) || (rawLimit && (!/^\d{1,3}$/.test(rawLimit) || Number(rawLimit) < 1)))) {
       return NextResponse.json({ success: false, error: 'مرشحات حركة المخزون غير صالحة' }, { status: 400 });
     }
-    const limit = Math.min(parseInt(rawLimit || '200', 10) || 200, 500);
+    const limit = Math.min(parseInt(rawLimit || '500', 10) || 500, 500);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const offset = (page - 1) * limit;
 
     const conditions: SQL[] = [];
     if (identity) {
@@ -78,9 +80,18 @@ async function readMovements(request: NextRequest, database: NodePgDatabase, ide
       .leftJoin(rawMaterials, identity ? and(eq(inventoryMovements.itemId, rawMaterials.id), eq(inventoryMovements.itemType, 'raw_material'), or(eq(rawMaterials.organizationId, identity.organizationId), isNull(rawMaterials.organizationId))) : eq(inventoryMovements.itemId, rawMaterials.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(inventoryMovements.createdAt))
-      .limit(limit);
+      .limit(limit)
+      .offset(offset);
 
-    return NextResponse.json({ success: true, data: rows });
+    const [totalRow] = await database
+      .select({ total: count() })
+      .from(inventoryMovements)
+      .leftJoin(products, identity ? and(eq(inventoryMovements.itemId, products.id), eq(inventoryMovements.itemType, 'product'), or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId))) : eq(inventoryMovements.itemId, products.id))
+      .leftJoin(rawMaterials, identity ? and(eq(inventoryMovements.itemId, rawMaterials.id), eq(inventoryMovements.itemType, 'raw_material'), or(eq(rawMaterials.organizationId, identity.organizationId), isNull(rawMaterials.organizationId))) : eq(inventoryMovements.itemId, rawMaterials.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+    const total = Number(totalRow?.total ?? rows.length);
+
+    return NextResponse.json({ success: true, data: rows, pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } });
   } catch (error) {
     console.error('Error fetching inventory movements:', error);
     return NextResponse.json(

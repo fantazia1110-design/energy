@@ -713,13 +713,13 @@ render: (item: RawMaterial) => {
     setSelectedIds([]);
   };
 
-  if (error) return <ErrorState description="تعذّر تحميل كل الخامات أو نقصت بياناتها أو تجاوز عددها 5000. لم تُعرض قائمة ناقصة." onRetry={refresh} />;
+  if (error) return <ErrorState description="تعذّر تحميل الخامات. حاول مرة أخرى." onRetry={refresh} />;
 
   return (
     <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <InventoryPageTemplate
         title={t('raw_materials.title')}
-        subtitle="إدارة المواد الخام والمكونات؛ المعروض حتى 5000 خامة حسب القسم"
+        subtitle="إدارة المواد الخام والمكونات"
         icon={FlaskConical}
         color={sectionColor}
         colorLight={sectionColorLight}

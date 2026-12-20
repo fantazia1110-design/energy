@@ -11,7 +11,7 @@ import Select from '@/design/primitives/field/Select';
 import { TextField } from '@/design/primitives/Field';
 import { getLocalizedName } from '@/lib/localization';
 import { formatDate, formatNumber } from '@/lib/utils';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { CardShell } from '@/design/primitives/Card';
@@ -72,9 +72,8 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
     const load = async () => {
       setLoading(true); setError(false); setMovements([]);
       try {
-        const res = await fetch(`/api/inventory/movements?limit=500${sectionId ? `&section=${sectionId}` : ''}`, { cache: 'no-store' });
-        const json = await res.json();
-        if (!res.ok || !json?.success || !Array.isArray(json.data)) throw new Error('unavailable');
+        const json = await fetchAllListJson(`/api/inventory/movements${sectionId ? `?section=${sectionId}` : ''}`);
+        if (!json?.success || !Array.isArray(json.data)) throw new Error('unavailable');
         if (!cancelled) setMovements(json.data);
       } catch {
         if (!cancelled) setError(true);

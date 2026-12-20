@@ -5,12 +5,12 @@ const sources = [
   ['rawMaterials', 'raw-materials', 'complete'], ['products', 'products', 'complete'],
   ['batches', 'production-batches', 'complete'],
 ];
-const PAGE_SIZE = 100, MAX_ROWS = 5000;
+const PAGE_SIZE = 500;
 const validNumber = value => value !== null && value !== undefined && typeof value !== 'boolean' &&
   !(typeof value === 'string' && !value.trim()) && Number.isFinite(Number(value));
 const hasNumbers = (object, keys) => object && typeof object === 'object' && keys.every(key => validNumber(object[key]));
 
-// Read all pages within a bounded budget. Detect changing totals, duplicates, short
+// Read every page (no row cap). Detect changing totals, duplicates, short
 // pages and invalid metadata; distinct HTTP requests are not a database snapshot.
 async function loadAllPages(path, section, fetcher, signal) {
   const all = [], ids = new Set();
@@ -23,7 +23,7 @@ async function loadAllPages(path, section, fetcher, signal) {
     const body = await response.json();
     if (body?.success !== true || !Array.isArray(body.data)) throw new Error('INSIGHTS_INVALID');
     const {total, page: actualPage, limit} = body.pagination ?? {};
-    if (!Number.isSafeInteger(total) || total < 0 || total > MAX_ROWS || actualPage !== page || limit !== PAGE_SIZE ||
+    if (!Number.isSafeInteger(total) || total < 0 || actualPage !== page || limit !== PAGE_SIZE ||
         (expectedTotal !== null && total !== expectedTotal)) throw new Error('INSIGHTS_INCOMPLETE');
     expectedTotal = total;
     const expectedLength = Math.min(PAGE_SIZE, Math.max(0, total - (page - 1) * PAGE_SIZE));
@@ -36,13 +36,13 @@ async function loadAllPages(path, section, fetcher, signal) {
   }
 }
 
-// Same bounded, checked page reader for the lab; only material records are requested.
+// Same checked page reader for the lab; only material records are requested.
 export async function loadSectionLabMaterials(section, {fetcher = fetch, signal} = {}) {
   if (!sections.has(section)) throw new Error('INVALID_SECTION');
   return (await loadAllPages('raw-materials', section, fetcher, signal)).data;
 }
 
-// Complete raw-material list for browsing and export, bounded to avoid partial totals.
+// Complete raw-material list for browsing and export, every page loaded.
 export async function loadRawMaterialList(section, {fetcher = fetch, signal} = {}) {
   if (section !== undefined && !sections.has(section)) throw new Error('INVALID_SECTION');
   const rows = (await loadAllPages('raw-materials', section, fetcher, signal)).data;

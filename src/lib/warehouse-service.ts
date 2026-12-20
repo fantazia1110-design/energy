@@ -598,7 +598,7 @@ export async function seedWarehouseStock(dbClient: DbClient, warehouseId: string
 
 export async function listTransfers(
   dbClient: DbClient,
-  filters: { warehouseId?: string | null; limit?: number } = {}
+  filters: { warehouseId?: string | null; limit?: number; offset?: number } = {}
 ) {
   const fromWh = alias(warehouses, 'from_wh');
   const toWh = alias(warehouses, 'to_wh');
@@ -608,7 +608,8 @@ export async function listTransfers(
       sql`(${stockTransfers.fromWarehouseId} = ${filters.warehouseId} or ${stockTransfers.toWarehouseId} = ${filters.warehouseId})`
     );
   }
-  const limit = Math.min(200, Math.max(1, filters.limit ?? 50));
+  const limit = Math.min(500, Math.max(1, filters.limit ?? 500));
+  const offset = Math.max(0, filters.offset ?? 0);
 
   const rows = await dbClient
     .select({
@@ -628,7 +629,8 @@ export async function listTransfers(
     .leftJoin(toWh, eq(stockTransfers.toWarehouseId, toWh.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(stockTransfers.createdAt))
-    .limit(limit);
+    .limit(limit)
+    .offset(offset);
 
   return rows.map((r) => ({
     ...r,
@@ -809,11 +811,12 @@ export async function postStocktake(dbClient: DbClient, stocktakeId: string) {
 
 export async function listStocktakes(
   dbClient: DbClient,
-  filters: { warehouseId?: string | null; limit?: number } = {}
+  filters: { warehouseId?: string | null; limit?: number; offset?: number } = {}
 ) {
   const conditions = [];
   if (filters.warehouseId) conditions.push(eq(stocktakes.warehouseId, filters.warehouseId));
-  const limit = Math.min(200, Math.max(1, filters.limit ?? 50));
+  const limit = Math.min(500, Math.max(1, filters.limit ?? 500));
+  const offset = Math.max(0, filters.offset ?? 0);
 
   const rows = await dbClient
     .select({
@@ -830,7 +833,8 @@ export async function listStocktakes(
     .leftJoin(warehouses, eq(stocktakes.warehouseId, warehouses.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(stocktakes.createdAt))
-    .limit(limit);
+    .limit(limit)
+    .offset(offset);
 
   return rows.map((r) => ({ ...r, warehouseName: localizedName(r.warehouseName) }));
 }
@@ -844,4 +848,17 @@ export async function getWarehouseById(dbClient: DbClient, id: string, organizat
     organizationId ? or(eq(warehouses.organizationId, organizationId), isNull(warehouses.organizationId)) : undefined)).limit(1);
   if (!rows[0]) throw new WarehouseError('المستودع غير موجود');
   return { ...rows[0], name: localizedName(rows[0].name) };
+}
+
+
+export async function countTransfers(dbClient: DbClient, filters: { warehouseId?: string | null } = {}) {
+  const rows = await dbClient.select({ total: sql<number>`count(*)::int` }).from(stockTransfers)
+    .where(filters.warehouseId ? sql`(${stockTransfers.fromWarehouseId} = ${filters.warehouseId} or ${stockTransfers.toWarehouseId} = ${filters.warehouseId})` : undefined);
+  return Number(rows[0]?.total ?? 0);
+}
+
+export async function countStocktakes(dbClient: DbClient, filters: { warehouseId?: string | null } = {}) {
+  const rows = await dbClient.select({ total: sql<number>`count(*)::int` }).from(stocktakes)
+    .where(filters.warehouseId ? eq(stocktakes.warehouseId, filters.warehouseId) : undefined);
+  return Number(rows[0]?.total ?? 0);
 }

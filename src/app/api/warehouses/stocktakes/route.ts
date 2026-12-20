@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import {
   listStocktakes,
+  countStocktakes,
   createStocktake,
   WarehouseError,
 } from '@/lib/warehouse-service';
@@ -12,11 +13,13 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
-    const data = await listStocktakes(db, {
-      warehouseId: sp.get('warehouseId'),
-      limit: sp.get('limit') ? Math.min(500, Math.max(1, parseInt(sp.get('limit') as string, 10) || 100)) : undefined,
-    });
-    return NextResponse.json({ success: true, data });
+    const limit = Math.min(500, Math.max(1, parseInt(sp.get('limit') || '500', 10) || 500));
+    const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
+    const [data, total] = await Promise.all([
+      listStocktakes(db, { warehouseId: sp.get('warehouseId'), limit, offset: (page - 1) * limit }),
+      countStocktakes(db, { warehouseId: sp.get('warehouseId') }),
+    ]);
+    return NextResponse.json({ success: true, data, pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } });
   } catch (error) {
     console.error('Error fetching stocktakes:', error);
     return NextResponse.json(

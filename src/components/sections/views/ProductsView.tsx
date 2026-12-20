@@ -257,14 +257,14 @@ export default function ProductsView({ sectionId }: { sectionId?: SectionId }) {
   ];
 
   if (loading) return <div role="status">جاري تحميل قائمة المنتجات كاملة...</div>;
-  if (loadError) return <ErrorState description="تعذّر تحميل قائمة المنتجات كاملة أو نقصت بياناتها أو تجاوزت 5000 منتج." onRetry={() => setLoadAttempt(n => n + 1)} />;
+  if (loadError) return <ErrorState description="تعذّر تحميل المنتجات. حاول مرة أخرى." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
     <div data-section="products" style={moduleCssVars('products')}>
       {/* الهيدر الموحّد */}
       <SectionHeaderBar
         title="المنتجات"
-        subtitle="إدارة المنتجات المسجلة؛ تُعرض حتى 5000 نتيجة حسب القسم"
+        subtitle="إدارة المنتجات المسجلة"
         icon={Package}
         color={sc}
         colorLight={scl}

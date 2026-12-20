@@ -10,6 +10,7 @@ import {Button} from '@/design/primitives/Button';
 import {TextField} from '@/design/primitives/Field';
 import {getLocalizedName} from '@/lib/localization';
 import type {SectionId} from '@/config/sections';
+import {fetchAllListJson} from '@/lib/section-api';
 export interface ProductionFormulaChoice {id:string;name:string;code:string;source:'formulas'|'pricing';image?:string;description?:string;category?:string;status?:string;snapshot?:Record<string,unknown>;emoji?:string}
 export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId}:{open:boolean;onClose:()=>void;onSelect:(formula:ProductionFormulaChoice)=>void;sectionId?:SectionId}) {
  const [source,setSource]=useState<'formulas'|'pricing'>('formulas');
@@ -17,9 +18,9 @@ export default function ProductionFormulaPicker({open,onClose,onSelect,sectionId
  useEffect(()=>{
   if(!open)return;const controller=new AbortController();
   void (async()=>{setBusy(true);setError('');setItems([]);try {
-   const params=new URLSearchParams();if(sectionId)params.set('section',sectionId);if(source==='formulas')params.set('limit','500');
-   const response=await fetch(`${source==='formulas'?'/api/formulas':'/api/formula-pricing'}?${params}`,{cache:'no-store',signal:controller.signal});const json=await response.json();
-   if(!response.ok||!json.success)throw new Error(json.error||'تعذر تحميل التركيبات');
+   const params=new URLSearchParams();if(sectionId)params.set('section',sectionId);
+   const json=source==='formulas'?await fetchAllListJson(`/api/formulas?${params}`):await fetch(`/api/formula-pricing?${params}`,{cache:'no-store',signal:controller.signal}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||'تعذر تحميل التركيبات');return j;});
+   if(!json.success)throw new Error(json.error||'تعذر تحميل التركيبات');
    const local=loadFormulas();
    if(!controller.signal.aborted)setItems((json.data||[]).map((f:{id:string;name:string|{ar:string};code?:string;image?:string;images?:string[];description?:string|{ar:string};categoryName?:{ar:string};category?:string;status?:string;emoji?:string})=>({id:f.id,name:typeof f.name==='string'?f.name:getLocalizedName(f.name),code:f.code||'',source,emoji:f.emoji||getFormula(f.id)?.emoji||local.find(saved=>!!f.code && saved.code===f.code && saved.section===sectionId)?.emoji,image:f.image||f.images?.[0]||getFormula(f.id)?.image||local.find(saved=>!!f.code && saved.code===f.code && saved.section===sectionId)?.image,description:typeof f.description==='string'?f.description:getLocalizedName(f.description),category:f.category||getLocalizedName(f.categoryName),status:f.status,snapshot:source==='pricing'?f:undefined})));
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'تعذر التحميل');}finally{if(!controller.signal.aborted)setBusy(false);}})();

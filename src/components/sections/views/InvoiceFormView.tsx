@@ -22,7 +22,7 @@ import { getLocalizedName } from '@/lib/localization';
 import { toApiNumber } from '@/lib/display-format';
 import { formatNumber, parseLocalizedNumber } from '@/lib/utils';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { INFV_COLORS } from '@/design/palette/screens/sales';
@@ -114,13 +114,9 @@ export default function InvoiceFormView({
     const load = async () => {
       setLoadingOptions(true);
       try {
-        const [customersRes, productsRes] = await Promise.all([
-          fetch(`/api/customers?section=${activeSection}&limit=500`, { cache: 'no-store' }),
-          fetch(`/api/products?section=${activeSection}&limit=500`, { cache: 'no-store' }),
-        ]);
         const [customersJson, productsJson] = await Promise.all([
-          customersRes.json(),
-          productsRes.json(),
+          fetchAllListJson(`/api/customers?section=${activeSection}`),
+          fetchAllListJson(`/api/products?section=${activeSection}`),
         ]);
         if (cancelled) return;
         setCustomers(customersJson?.success ? customersJson.data || [] : []);

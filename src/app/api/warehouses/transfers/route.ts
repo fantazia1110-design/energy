@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import {
   listTransfers,
+  countTransfers,
   transferStock,
   getTransferLines,
   WarehouseError,
@@ -13,10 +14,13 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
-    const data = await listTransfers(db, {
-      warehouseId: sp.get('warehouseId'),
-      limit: sp.get('limit') ? Math.min(500, Math.max(1, parseInt(sp.get('limit') as string, 10) || 100)) : undefined,
-    });
+    const limit = Math.min(500, Math.max(1, parseInt(sp.get('limit') || '500', 10) || 500));
+    const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
+    const [data, total] = await Promise.all([
+      listTransfers(db, { warehouseId: sp.get('warehouseId'), limit, offset: (page - 1) * limit }),
+      countTransfers(db, { warehouseId: sp.get('warehouseId') }),
+    ]);
+    const pagination = { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) };
     const withLines = sp.get('withLines') === 'true';
     if (withLines && data.length > 0) {
       const lines = await getTransferLines(
@@ -25,10 +29,10 @@ export async function GET(request: NextRequest) {
       );
       return NextResponse.json({
         success: true,
-        data: data.map((t) => ({ ...t, lines: lines.filter((l) => l.transferId === t.id) })),
+        data: data.map((t) => ({ ...t, lines: lines.filter((l) => l.transferId === t.id) })), pagination,
       });
     }
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data, pagination });
   } catch (error) {
     console.error('Error fetching transfers:', error);
     return NextResponse.json(

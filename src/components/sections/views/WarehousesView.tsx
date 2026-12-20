@@ -38,7 +38,7 @@ import { TextField, Textarea, Checkbox } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
-import { sectionHref } from '@/lib/section-api';
+import { sectionHref, fetchAllListJson } from '@/lib/section-api';
 import { useSearchParams } from 'next/navigation';
 import { formatNumber, formatDate } from '@/lib/utils';
 import { WH_COLORS } from '@/design/palette/screens/inventory';
@@ -242,16 +242,12 @@ export default function WarehousesView({
   }, [qs]);
 
   const loadTransfers = useCallback(async () => {
-    const res = await fetch(`/api/warehouses/transfers?limit=100`, { cache: 'no-store' }).then((r) =>
-      r.ok ? r.json() : null
-    );
+    const res = await fetchAllListJson('/api/warehouses/transfers').catch(() => null);
     setTransfers((res?.data as TransferRow[]) || []);
   }, []);
 
   const loadStocktakes = useCallback(async () => {
-    const res = await fetch(`/api/warehouses/stocktakes?limit=100`, { cache: 'no-store' }).then((r) =>
-      r.ok ? r.json() : null
-    );
+    const res = await fetchAllListJson('/api/warehouses/stocktakes').catch(() => null);
     setStocktakes((res?.data as StocktakeRow[]) || []);
   }, []);
 
@@ -261,12 +257,8 @@ export default function WarehousesView({
       fetch(`/api/warehouses${qs}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-      fetch('/api/warehouses/transfers?limit=100', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
-      fetch('/api/warehouses/stocktakes?limit=100', { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
+      fetchAllListJson('/api/warehouses/transfers').catch(() => null),
+      fetchAllListJson('/api/warehouses/stocktakes').catch(() => null),
     ]).then(([w, t, s]) => {
       if (cancelled) return;
       setWarehouses((w?.data as WarehouseRow[]) || []);
