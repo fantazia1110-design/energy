@@ -20,7 +20,7 @@ class RejectedResponse extends Error {
 /** Explicitly migrated writes only; an error response rolls the transaction back. */
 export async function isolatedTenantMutation(
   request: NextRequest,
-  path: '/api/customers' | '/api/suppliers' | '/api/raw-materials' | '/api/products' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/warehouses' | '/api/purchase-orders' | '/api/goods-receipts',
+  path: '/api/customers' | '/api/suppliers' | '/api/raw-materials' | '/api/products' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/warehouses' | '/api/warehouse-sections' | '/api/purchase-orders' | '/api/goods-receipts',
   entityId: string | null,
   handler: (request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) => Promise<NextResponse>,
   legacyDatabase: NodePgDatabase,
@@ -167,7 +167,7 @@ export async function isolatedTenantMutation(
         await tx.insert(auditLogs).values({
           organizationId: identity.organizationId, userId: identity.userId,
           action: request.method === 'POST' ? path === '/api/invoices' ? 'sell' : path === '/api/goods-receipts' ? 'receive' : 'create' : request.method === 'PUT' ? 'update' : path === '/api/formulas' ? 'archive' : 'delete',
-          entityType: ({ '/api/customers': 'customer', '/api/suppliers': 'supplier', '/api/raw-materials': 'raw_material', '/api/products': 'product', '/api/formulas': 'formula', '/api/invoices': 'invoice', '/api/expenses': 'expense', '/api/warehouses': 'warehouse', '/api/purchase-orders': 'purchase_order', '/api/goods-receipts': 'goods_receipt' } as const)[path], entityId: id,
+          entityType: ({ '/api/customers': 'customer', '/api/suppliers': 'supplier', '/api/raw-materials': 'raw_material', '/api/products': 'product', '/api/formulas': 'formula', '/api/invoices': 'invoice', '/api/expenses': 'expense', '/api/warehouses': 'warehouse', '/api/warehouse-sections': 'warehouse', '/api/purchase-orders': 'purchase_order', '/api/goods-receipts': 'goods_receipt' } as const)[path], entityId: id,
         });
         return response;
       });

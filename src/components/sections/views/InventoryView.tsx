@@ -3,6 +3,7 @@ import { BlockRenderer } from '@/design/blocks';
 import { ErrorState } from '@/design/primitives/feedback/Feedback';
 
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Search,
   BarChart3,
@@ -59,28 +60,139 @@ function StockStatusPill({ available, minStock }: { available: number; minStock:
 }
 
 
-/** أقسام المخزن: الخامات والعبوات والمنتجات جوّه المخزن مش أقسام منفصلة.
- *  كل بطاقة بصورة معبرة وتفتح شاشتها بنفس رابطها وبياناتها. */
-function WarehouseHub({ base, inventory }: { base: string; inventory: InventoryItem[] }) {
+/** أقسام المخزن فقط: كل قسم ببطاقة فاخرة وصورة كبيرة واضحة تفتح شاشته. */
+type CustomSection = { id: string; name: string; desc: string; img: string; tone: string; itemType: string };
+function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory: InventoryItem[]; sectionId?: SectionId }) {
+  const [custom, setCustom] = useState<CustomSection[]>([]);
+  const [editing, setEditing] = useState<CustomSection | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    fetch(`/api/warehouse-sections?section=${sectionId || ''}`).then((r) => r.json()).then((j) => { if (Array.isArray(j.data)) setCustom(j.data); }).catch(() => {});
+  }, [sectionId]);
+  const saveCustom = async (list: CustomSection[]) => {
+    setSaving(true);
+    try {
+      const r = await fetch('/api/warehouse-sections', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: sectionId || '', data: list }) });
+      const j = await r.json();
+      if (!r.ok || !j.success) throw new Error(j.error || 'save failed');
+      setCustom(j.data); setFormOpen(false); setEditing(null);
+    } catch { alert('تعذر حفظ القسم، حاول مرة أخرى'); } finally { setSaving(false); }
+  };
+  const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const item: CustomSection = {
+      id: editing?.id || `sec-${Date.now()}`,
+      name: String(fd.get('name') || '').trim(),
+      desc: String(fd.get('desc') || '').trim(),
+      img: String(fd.get('img') || '/images/3d/d-stock.png'),
+      tone: String(fd.get('tone') || 'blue'),
+      itemType: String(fd.get('itemType') || 'all'),
+    };
+    if (!item.name) return;
+    void saveCustom(editing ? custom.map((c) => (c.id === item.id ? item : c)) : [...custom, item]);
+  };
+  const onImageFile = (file: File | undefined, form: HTMLFormElement | null) => {
+    if (!file || !form) return;
+    const reader = new FileReader();
+    reader.onload = () => { const input = form.elements.namedItem('img') as HTMLInputElement; if (input) input.value = String(reader.result); const prev = form.querySelector('img[data-preview]') as HTMLImageElement; if (prev) prev.src = String(reader.result); };
+    reader.readAsDataURL(file);
+  };
   const rawCount = inventory.filter((i) => i.type === 'raw_material').length;
   const productCount = inventory.filter((i) => i.type === 'product').length;
+  const lowCount = inventory.filter((i) => i.currentQuantity - i.reservedQuantity <= i.minStock).length;
   const cards = [
-    { key: 'raw', label: 'مخزن الخامات', desc: rawCount ? `${formatNumber(rawCount, 0)} خامة مسجلة` : 'المواد الخام والمكونات', href: `${base}/raw-materials`, img: '/images/3d/raw.png', tone: 'blue' },
-    { key: 'packaging', label: 'العبوات والتغليف', desc: 'أصناف التعبئة', href: `${base}/packaging`, img: '/images/3d/d-stock.png', tone: 'gold' },
-    { key: 'products', label: 'مخزن المنتجات', desc: productCount ? `${formatNumber(productCount, 0)} منتج مسجل` : 'المنتجات الجاهزة', href: `${base}/products`, img: '/images/3d/allprod.png', tone: 'teal' },
+    { key: 'raw', label: 'مخزن الخامات', desc: rawCount ? `${formatNumber(rawCount, 0)} خامة مسجلة` : 'المواد الخام والمكونات', href: `${base}/inventory?view=section&kind=raw_material&name=${encodeURIComponent('مخزن الخامات')}&manage=${encodeURIComponent('/raw-materials')}`, img: '/images/3d/raw.png', tone: 'blue' },
+    { key: 'packaging', label: 'العبوات والتغليف', desc: 'أصناف التعبئة والتغليف', href: `${base}/inventory?view=section&kind=packaging&name=${encodeURIComponent('العبوات والتغليف')}&manage=${encodeURIComponent('/packaging')}`, img: '/images/3d/d-stock.png', tone: 'gold' },
+    { key: 'products', label: 'مخزن المنتجات', desc: productCount ? `${formatNumber(productCount, 0)} منتج مسجل` : 'المنتجات الجاهزة', href: `${base}/inventory?view=section&kind=product&name=${encodeURIComponent('مخزن المنتجات')}&manage=${encodeURIComponent('/products')}`, img: '/images/3d/allprod.png', tone: 'teal' },
+    { key: 'balances', label: 'أرصدة المخزون', desc: 'الكميات والقيم الحالية', href: `${base}/inventory?view=balances`, img: '/images/3d/calc.png', tone: 'violet' },
+    { key: 'movements', label: 'حركات المخازن', desc: 'دخول وخروج وتسويات', href: `${base}/inventory/movements`, img: '/images/3d/log.png', tone: 'cyan' },
+    { key: 'warehouses', label: 'المستودعات', desc: 'أماكن التخزين وفروعها', href: `${base}/warehouses`, img: '/images/3d/dashboard.png', tone: 'red' },
+    { key: 'transfers', label: 'التحويلات', desc: 'النقل بين المستودعات', href: `${base}/warehouses?tab=transfers`, img: '/images/3d/purchasing.png', tone: 'orange' },
+    { key: 'stocktakes', label: 'الجرد', desc: 'جرد المستودعات وتسويته', href: `${base}/warehouses?tab=stocktakes`, img: '/images/3d/stocktake.png', tone: 'green' },
+    { key: 'alerts', label: 'تنبيهات المخزون', desc: lowCount ? `${formatNumber(lowCount, 0)} صنف منخفض أو نافد` : 'الأصناف المنخفضة والنافدة', href: `${base}/inventory?view=balances&filter=low`, img: '/images/3d/bell.png', tone: 'rose' },
   ];
   return (
     <section className="warehouse-hub" aria-label="أقسام المخزن">
-      <h2 className="warehouse-hub-title">أقسام المخزن</h2>
+      <header className="warehouse-hub-hero">
+        <span className="warehouse-hub-hero-img"><img src="/images/3d/d-stock.png" alt="" /></span>
+        <div>
+          <h2 className="warehouse-hub-title">أقسام المخزن</h2>
+          <p>اختر القسم اللي عايز تدخله</p>
+        </div>
+      </header>
       <div className="warehouse-hub-grid">
-        {cards.map((c) => (
-          <a key={c.key} href={c.href} className={`warehouse-hub-card tone-${c.tone}`}>
+        {cards.map((c, i) => (
+          <a key={c.key} href={c.href} className={`warehouse-hub-card tone-${c.tone}`} style={{ animationDelay: `${i * 60}ms` }}>
+            <span className="warehouse-hub-shine" aria-hidden="true" />
             <span className="warehouse-hub-img"><img src={c.img} alt="" loading="lazy" /></span>
             <b>{c.label}</b>
             <small>{c.desc}</small>
+            <span className="warehouse-hub-open">افتح القسم ←</span>
           </a>
         ))}
+        {custom.map((c, i) => (
+          <div key={c.id} className={`warehouse-hub-card tone-${c.tone}`} style={{ animationDelay: `${(cards.length + i) * 60}ms` }}>
+            <span className="warehouse-hub-shine" aria-hidden="true" />
+            <a className="warehouse-hub-main" href={`${base}/inventory?view=section&kind=${c.itemType}&name=${encodeURIComponent(c.name)}`}>
+              <span className="warehouse-hub-img"><img src={c.img} alt="" loading="lazy" /></span>
+              <b>{c.name}</b>
+              <small>{c.desc || 'قسم مخزن'}</small>
+              <span className="warehouse-hub-open">افتح القسم ←</span>
+            </a>
+            <span className="warehouse-hub-tools">
+              <button type="button" onClick={() => { setEditing(c); setFormOpen(true); }}>تعديل</button>
+              <button type="button" onClick={() => { if (confirm(`حذف قسم «${c.name}»؟`)) void saveCustom(custom.filter((x) => x.id !== c.id)); }}>حذف</button>
+            </span>
+          </div>
+        ))}
+        <button type="button" className="warehouse-hub-card warehouse-hub-add" onClick={() => { setEditing(null); setFormOpen(true); }}>
+          <span className="warehouse-hub-plus">+</span>
+          <b>إضافة قسم جديد</b>
+          <small>بصورة واسم من اختيارك</small>
+        </button>
       </div>
+      {formOpen && (
+        <div className="warehouse-hub-modal" role="dialog" aria-modal="true" aria-label="قسم مخزن">
+          <form className="warehouse-hub-form" onSubmit={submitForm}>
+            <h3>{editing ? 'تعديل القسم' : 'إضافة قسم جديد'}</h3>
+            <img data-preview src={editing?.img || '/images/3d/d-stock.png'} alt="" />
+            <label>اسم القسم<input name="name" required defaultValue={editing?.name || ''} placeholder="مثال: مخزن الكرتون" /></label>
+            <label>وصف قصير<input name="desc" defaultValue={editing?.desc || ''} placeholder="وصف القسم" /></label>
+            <label>صورة القسم<input type="file" accept="image/*" onChange={(e) => onImageFile(e.target.files?.[0], e.currentTarget.form)} /></label>
+            <input type="hidden" name="img" defaultValue={editing?.img || '/images/3d/d-stock.png'} />
+            <label>أو اختر صورة جاهزة
+              <select name="preset" defaultValue="" onChange={(e) => { if (e.target.value) { const f = e.currentTarget.form; const input = f?.elements.namedItem('img') as HTMLInputElement; if (input) input.value = e.target.value; const prev = f?.querySelector('img[data-preview]') as HTMLImageElement; if (prev) prev.src = e.target.value; } }}>
+                <option value="">اختر صورة</option>
+                <option value="/images/3d/raw.png">خامات</option>
+                <option value="/images/3d/d-stock.png">مخزن</option>
+                <option value="/images/3d/allprod.png">منتجات</option>
+                <option value="/images/3d/stocktake.png">جرد</option>
+                <option value="/images/3d/dashboard.png">مستودع</option>
+              </select>
+            </label>
+            <label>أصناف القسم
+              <select name="itemType" defaultValue={editing?.itemType || 'all'}>
+                <option value="all">كل الأصناف</option>
+                <option value="raw_material">المواد الخام</option>
+                <option value="packaging">العبوات والتغليف</option>
+                <option value="product">المنتجات</option>
+              </select>
+            </label>
+            <label>لون القسم
+              <select name="tone" defaultValue={editing?.tone || 'blue'}>
+                <option value="blue">أزرق</option><option value="gold">ذهبي</option><option value="teal">فيروزي</option>
+                <option value="violet">بنفسجي</option><option value="green">أخضر</option><option value="rose">وردي</option>
+              </select>
+            </label>
+            <div className="warehouse-hub-form-actions">
+              <button type="submit" disabled={saving}>{saving ? 'جاري الحفظ...' : 'حفظ القسم'}</button>
+              <button type="button" onClick={() => { setFormOpen(false); setEditing(null); }}>إلغاء</button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
@@ -88,13 +200,18 @@ function WarehouseHub({ base, inventory }: { base: string; inventory: InventoryI
 /** صفحة المخزون - تعمل داخل نطاق أي قسم */
 export default function InventoryView({ sectionId }: { sectionId?: SectionId }) {
   const base = sectionId ? sectionHref(sectionId, '') : '';
+  const searchParams = useSearchParams();
+  const showBalances = searchParams.get('view') === 'balances' || searchParams.get('view') === 'section';
+  const sectionKind = searchParams.get('view') === 'section' ? (searchParams.get('kind') || 'all') : 'all';
+  const sectionName = searchParams.get('name') || '';
+  const managePath = searchParams.get('manage') || '';
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
-  const [stockFilter, setStockFilter] = useState('');
+  const [activeTab, setActiveTab] = useState(() => (typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('kind') || 'all') : 'all'));
+  const [stockFilter, setStockFilter] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('filter') === 'low' ? 'low' : ''));
   const [sortBy, setSortBy] = useState('name-asc');
   const [showFilters, setShowFilters] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -249,18 +366,30 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   ];
 
   // ألوان القسم - موحد مع نمط المواد الخام
-  const sectionColor = IV_COLORS.red600;
-  const sectionColorLight = IV_COLORS.red100;
+  const kindColors: Record<string, [string, string]> = { raw_material: ['#2563eb', '#dbeafe'], packaging: ['#b45309', '#fef3c7'], product: ['#0f766e', '#ccfbf1'] };
+  const [sectionColor, sectionColorLight] = kindColors[sectionKind] || [IV_COLORS.red600, IV_COLORS.red100];
 
-  if (loading) return (<div data-section="inventory" style={moduleCssVars('inventory')}><WarehouseHub base={base} inventory={[]} /><div role="status">جاري تحميل المخزون...</div></div>);
+  if (!showBalances) return (<div data-section="inventory" style={moduleCssVars('inventory')}><WarehouseHub base={base} inventory={inventory} sectionId={sectionId} /></div>);
+  if (loading) return (<div data-section="inventory" style={moduleCssVars('inventory')}><div role="status">جاري تحميل المخزون...</div></div>);
   if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>
-      <WarehouseHub base={base} inventory={inventory} />
+      {sectionName && (
+        <nav className="warehouse-section-actions" aria-label={`أدوات ${sectionName}`}>
+          <a className="active" href={`${base}/inventory?view=section&kind=${sectionKind}&name=${encodeURIComponent(sectionName)}`}>الأرصدة</a>
+          <a href={`${base}/inventory/movements?kind=${sectionKind}`}>حركات المخزن</a>
+          <a href={`${base}/warehouses`}>المستودعات</a>
+          <a href={`${base}/warehouses?tab=transfers`}>التحويلات</a>
+          <a href={`${base}/warehouses?tab=stocktakes`}>الجرد</a>
+          <a href={`${base}/inventory/add`}>إضافة حركة</a>
+          {managePath && <a href={`${base}${managePath}`}>إدارة الأصناف</a>}
+          <a href={`${base}/inventory`}>كل الأقسام</a>
+        </nav>
+      )}
       <InventoryPageTemplate
-        title={t('inventory.title')}
-        subtitle="الخامات والعبوات والمنتجات وأرصدتها"
+        title={sectionName || t('inventory.title')}
+        subtitle={sectionName ? 'أصناف القسم وأرصدته وحركاته' : 'الخامات والعبوات والمنتجات وأرصدتها'}
         icon={Warehouse}
         color={sectionColor}
         colorLight={sectionColorLight}

@@ -40,9 +40,10 @@ export default function InventoryWarehousesTabs({
     { key: 'stocktakes', label: 'الجرد', icon: <ClipboardList size={18} /> },
   ];
 
+  const hubOnly = tab === 'inventory' && params.get('view') !== 'balances';
   return (
     <div>
-      <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as InventoryTab)} ariaLabel="المخازن والمستودعات" />
+      {!hubOnly && <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as InventoryTab)} ariaLabel="المخازن والمستودعات" />}
       {tab === 'inventory' ? (
         <InventoryView sectionId={sectionId} />
       ) : (
