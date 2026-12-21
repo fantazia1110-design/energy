@@ -7,7 +7,7 @@
    ════════════════════════════════════════════════════════════════════ */
 
 /* ── الأزرار: ارتفاع تلقائي يكبر مع النص بدل قصّه ── */
-html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .cc-btn, .fcd-act):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .cc-btn, .fcd-act) {
   height: auto !important;
   max-height: none !important;
   white-space: normal !important;
@@ -19,10 +19,10 @@ html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-b
 html body :is(.btn, .btn-sm, .btn-lg, .rm-action-btn, .hdr-action-btn, .hdr-io-btn) {
   min-height: var(--btn-h-md, 44px) !important;
 }
-html body :is(.btn-sm, table .rm-action-btn, .table td .btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body :is(.btn-sm, table .rm-action-btn, .table td .btn) {
   min-height: var(--btn-h-sm, 38px) !important;
 }
-html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save, .form-actions .btn):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save, .form-actions .btn) {
   min-height: var(--btn-h-lg, 52px) !important;
 }
 /* نص الزر نفسه لا يُقص ولا يفيض */
@@ -32,7 +32,7 @@ html body :is(.btn, .rm-action-btn, .hdr-action-btn, .cc-btn) > :not(svg) {
 }
 
 /* ── أزرار الهيدر ومركز التحكم: صفوف متساوية جنب بعض ── */
-html body .cc-header-actions > *:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .cc-header-actions > * {
   height: auto !important;
   min-height: 3rem;
   align-items: center;
@@ -47,18 +47,18 @@ html body .page-header-actions > * {
 }
 
 /* ── كروت الإحصاء: الوصف والعنوان كاملين وممركزين ── */
-html body .bravo-stat-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .bravo-stat-card {
   height: auto !important;
   min-height: var(--ds-stat-min-height, 120px);
   overflow: visible;
 }
-html body .bravo-stat-card-body:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .bravo-stat-card-body {
   width: 100%;
   min-width: 0;
 }
 html body .bravo-stat-card-heading,
 html body .bravo-stat-card-subtitle,
-html body .bravo-stat-card-subtitle--text:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .bravo-stat-card-subtitle--text {
   align-self: center !important;
   width: 100%;
   max-width: 100%;
@@ -70,10 +70,10 @@ html body .bravo-stat-card-subtitle--text:not(#_):not(#__):not(#___):not(#____):
   justify-content: center;
   line-height: 1.55;
 }
-html body .bravo-stat-card-subtitle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .bravo-stat-card-subtitle {
   min-height: 0;
 }
-html body .bravo-stat-card-value:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+html body .bravo-stat-card-value {
   max-width: 100%;
   flex-wrap: wrap;
   justify-content: center;
@@ -132,7 +132,7 @@ html body .bravo-data-table :is(td, th) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-items: stretch;
   }
-  html body .bravo-stat-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________) {
+  html body .bravo-stat-card {
     padding-inline: 0.55rem;
   }
 }

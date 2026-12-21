@@ -64,7 +64,7 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
     transform: none !important;
     filter: brightness(1.06);
   }
-  html:not([data-hover='off']):not([data-design-hover='off']):not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+  html:not([data-hover='off']):not([data-design-hover='off']):not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled) {
     transform: translate3d(0,-2px,0) !important;
     filter: brightness(1.045);
     box-shadow: 0 9px 18px -8px var(--btn-c, rgb(15 23 42 / .55)) !important;
@@ -75,7 +75,7 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
   }
 }
 html body #bravo-workspace.app-shell .main-content .bravo-sup-card:active { transform: translate3d(0,-2px,0) !important; }
-html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):active:not(:disabled):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):active:not(:disabled) {
   transform: translate3d(0,0,0) scale(.985) !important;
   filter: brightness(.98);
   box-shadow: inset 0 2px 7px rgb(15 23 42 / .28) !important;

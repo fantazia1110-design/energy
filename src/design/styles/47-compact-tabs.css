@@ -2,7 +2,7 @@
    أيقونة + اسم كامل + عدّاد في سطر واحد، المختار واضح، نفس الهوية.
    الهاتف: الأربعة في صف واحد قابل للسحب لو زادوا؛ الكمبيوتر: صف واحد. */
 
-html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -18,7 +18,7 @@ html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):n
 }
 html body .form-tabs[data-tabs-template='standard']::-webkit-scrollbar { display: none !important; }
 
-html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -37,7 +37,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):n
   white-space: nowrap !important;
   box-sizing: border-box !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -48,13 +48,13 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-she
   border-radius: 8px !important;
   flex: none !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________),
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon,
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon svg {
   width: 15px !important;
   height: 15px !important;
   flex: none !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
   font-size: .84rem !important;
   font-weight: 800 !important;
   line-height: 1.35 !important;
@@ -62,7 +62,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:no
   overflow: visible !important;
   text-overflow: clip !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -78,7 +78,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state:no
 }
 
 /* تبويبات تانية بنفس الشريط الصغير */
-html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+html body :is(.production-source-tabs,.formula-workspace-tabs) {
   display: flex !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
@@ -88,12 +88,12 @@ html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):
 
 @media (max-width: 767px) {
   /* الأربعة في صف واحد على الهاتف: أيقونة فوق واسم صغير كامل تحتها */
-  html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] {
     overflow-x: visible !important;
     gap: 5px !important;
     padding: 5px !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     flex-direction: column !important;
@@ -105,7 +105,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):
     font-size: .74rem !important;
     position: relative !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
     /* النص ينزل سطرين متوازنين عند حدود الكلمات بس — الكلمة نفسها ما تتكسرش أبداً */
     display: block !important;
     max-width: 100% !important;
@@ -118,12 +118,12 @@ html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):
     overflow-wrap: normal !important;
     hyphens: none !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
     width: 24px !important;
     height: 24px !important;
     min-width: 24px !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
     position: absolute !important;
     top: 4px !important;
     inset-inline-end: 4px !important;
@@ -135,10 +135,10 @@ html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):
 }
 @media (max-width: 767px) {
   /* أكتر من 5 تبويبات: شريط سحب بدل الزحمة */
-  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(6)):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(6)) {
     overflow-x: auto !important;
   }
-  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(6)) .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(6)) .form-tab {
     flex: 0 0 auto !important;
     min-width: 88px !important;
   }
@@ -169,7 +169,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
 /* 47b — شريط سحب بعرض طبيعي: لا ضغط لأربعة أسماء طويلة في عرض الهاتف.
    كل تبويب بعرضه الطبيعي، الاسم كامل، ارتفاع متساوٍ، والتبويب التالي باين جزئياً. */
 @media (max-width: 767px) {
-  html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x proximity !important;
@@ -179,7 +179,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex: 0 0 auto !important;
     min-width: 124px !important;
     max-width: none !important;
@@ -195,7 +195,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     position: relative !important;
     overflow: visible !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
     display: block !important;
     max-width: none !important;
     font-size: .86rem !important;
@@ -209,19 +209,19 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     overflow: visible !important;
     text-overflow: clip !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
     width: 26px !important; height: 26px !important; min-width: 26px !important; flex: none !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
     position: static !important;
     min-width: 20px !important; height: 20px !important; padding: 0 6px !important;
     font-size: .74rem !important; flex: none !important;
   }
-  html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body :is(.production-source-tabs,.formula-workspace-tabs) {
     overflow-x: auto !important; flex-wrap: nowrap !important; scrollbar-width: none !important;
     scroll-snap-type: x proximity !important; gap: 6px !important; padding: 6px !important;
   }
-  html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     flex: 0 0 auto !important; min-width: 118px !important; max-width: none !important;
     min-height: 50px !important; height: auto !important; padding: 6px 12px !important;
     font-size: .86rem !important; line-height: 1.3 !important; white-space: nowrap !important;
@@ -231,17 +231,17 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
   }
 }
 @media (min-width: 768px) {
-  html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] {
     overflow-x: auto !important; flex-wrap: nowrap !important; scrollbar-width: none !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex: 0 0 auto !important; min-width: max-content !important; min-height: 44px !important;
   }
 }
 
 /* 47c — كل التبويبات ظاهرة من غير شريط سحب: صفوف متناسقة ملتفة،
    تبويبات متساوية مدمجة، أيقونة صغيرة، اسم كامل بلا قص ولا كسر كلمة. */
-html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+html body .form-tabs[data-tabs-template='standard'] {
   display: flex !important;
   flex-wrap: wrap !important;
   overflow: visible !important;
@@ -249,7 +249,7 @@ html body .form-tabs[data-tabs-template='standard']:not(#_):not(#__):not(#___):n
   gap: 6px !important;
   padding: 6px !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab {
   flex: 1 1 0 !important;
   min-width: 0 !important;
   max-width: none !important;
@@ -257,7 +257,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):n
   scroll-snap-align: none !important;
   overflow: visible !important;
 }
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
   white-space: normal !important;
   text-wrap: balance !important;
   word-break: normal !important;
@@ -267,14 +267,14 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:no
   text-overflow: clip !important;
   text-align: center !important;
 }
-html body :is(.production-source-tabs,.formula-workspace-tabs):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________) {
+html body :is(.production-source-tabs,.formula-workspace-tabs) {
   display: flex !important;
   flex-wrap: wrap !important;
   overflow: visible !important;
   scroll-snap-type: none !important;
   gap: 6px !important;
 }
-html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________) {
+html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
   flex: 1 1 0 !important;
   min-width: 0 !important;
   max-width: none !important;
@@ -289,7 +289,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a):not
 
 @media (max-width: 767px) {
   /* حتى 4: صف واحد متساوٍ؛ 5 فأكثر: 3 في الصف وكلهم ظاهرين */
-  html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
@@ -299,41 +299,41 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a):not
     padding: 4px 1px !important;
     position: relative !important;
   }
-  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(5)) .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(5)) .form-tab {
     flex: 1 1 calc(33.333% - 6px) !important;
     min-height: 50px !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
     display: block !important;
     max-width: 100% !important;
     font-size: clamp(.58rem, 2.55vw, .68rem) !important;
     line-height: 1.32 !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
     width: 20px !important; height: 20px !important; min-width: 20px !important; flex: none !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
     position: absolute !important; top: 3px !important; inset-inline-end: 3px !important;
     min-width: 16px !important; height: 16px !important; padding: 0 4px !important; font-size: .66rem !important;
   }
-  html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________) {
+  html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     min-height: 50px !important; height: auto !important; padding: 5px 4px !important;
     font-size: clamp(.68rem, 3.2vw, .8rem) !important; line-height: 1.32 !important; text-align: center !important;
   }
 }
 @media (min-width: 768px) {
   /* كمبيوتر: حتى 6 صف واحد؛ أكثر: 5 في الصف وكلهم ظاهرين */
-  html body .form-tabs[data-tabs-template='standard'] .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex-direction: row !important;
     min-height: 44px !important;
     height: auto !important;
     padding: 6px 8px !important;
     gap: 6px !important;
   }
-  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(7)) .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard']:has(> .form-tab:nth-child(7)) .form-tab {
     flex: 1 1 calc(20% - 6px) !important;
   }
-  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________):not(#________________________):not(#_________________________):not(#__________________________):not(#___________________________):not(#____________________________):not(#_____________________________):not(#______________________________):not(#_______________________________):not(#________________________________):not(#_________________________________):not(#__________________________________):not(#___________________________________) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
     font-size: .84rem !important; line-height: 1.35 !important;
   }
 }

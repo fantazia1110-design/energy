@@ -114,10 +114,9 @@ import '../design/styles/60-compact-actions.css';
 import '../design/styles/61-supplier-hover.css';
 import '../design/styles/62-columns-subsection-color.css';
 import '../design/styles/63-phone-like-desktop.css';
-import '../design/styles/64-formula-lab-colors.css';
 import '../design/styles/65-qa-fixes.css';
 import '../design/styles/66-dropdown-arrows.css';
-import '../design/styles/67-operating-original.css';
+import '../design/styles/68-formula-lab-system.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

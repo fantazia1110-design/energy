@@ -1,0 +1,514 @@
+/* 68 — نظام معمل التركيبات المركزي الواحد (آخر ملف دائمًا).
+   بديل نهائي عن طبقات الترقيع 64/66(جزء المعمل)/67: نفس الألوان والشكل
+   الأصليين بالضبط، بمحددات عادية بلا سلاسل خصوصية، وكل نص ملوّن مقترن
+   بخلفيته في نفس القاعدة فلا ينفصلان أبدًا (لا أبيض على أبيض).
+   الهيدر/التبويبات/الكروت/الجداول/الحقول العامة تأتي من النظام المركزي
+   العام — هنا فقط هوية المعمل: خطواته ومكوناته وتشغيله وتحذيراته. */
+
+/* ===== هوية الخطوات: كهرماني عام، وخطوة المكونات (2) موف أصلية ===== */
+.formula-lab-workspace :is(.lab-step,.formula-lab-info-card,.ingredients-card) .form-card-head {
+  background: linear-gradient(135deg, #f59e0b, #d97706 62%, #b45309) !important;
+  border-bottom: 1px solid #b45309 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 22px -14px rgba(180,83,9,.65) !important;
+  color: #fff !important;
+}
+.formula-lab-workspace #lab-step-2 .form-card-head {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed 55%, #6d28d9) !important;
+  border-bottom: 1px solid #6d28d9 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 22px -14px rgba(109,40,217,.7) !important;
+  color: #fff !important;
+}
+.formula-lab-workspace :is(.lab-step,.formula-lab-info-card,.ingredients-card) .form-card-head-title { color: #fff !important; }
+.formula-lab-workspace :is(.lab-step,.formula-lab-info-card,.ingredients-card) .form-card-head-sub { color: rgba(255,255,255,.92) !important; }
+.formula-lab-workspace :is(.lab-step,.formula-lab-info-card,.ingredients-card) .form-card-head :is(.form-card-action,.form-card-head-icon,.lab-step-guide-toggle),
+.formula-lab-workspace .lab-guide-control .hdr-action-btn {
+  background: rgba(255,255,255,.18) !important; background-image: none !important;
+  color: #fff !important; border: 1px solid rgba(255,255,255,.45) !important; box-shadow: none !important;
+}
+.formula-lab-workspace :is(.lab-step,.formula-lab-info-card,.ingredients-card) .form-card-head :is(.form-card-action,.lab-step-guide-toggle):hover,
+.formula-lab-workspace .lab-guide-control .hdr-action-btn:hover {
+  background: rgba(255,255,255,.30) !important; transform: translateY(-1px) !important;
+}
+.formula-lab-workspace .lab-step-card-status.is-locked,
+.formula-lab-workspace .lab-wizard-step-status {
+  background: rgba(255,255,255,.92) !important; color: #92400e !important;
+  border: 1px solid rgba(255,255,255,.65) !important; opacity: 1 !important;
+}
+.formula-lab-workspace #lab-step-2 .lab-wizard-step-status,
+.lab-wizard-step-item[data-step="2"] .lab-wizard-step-status { color: #6d28d9 !important; }
+.lab-wizard-step-item[data-step="2"] .lab-wizard-step-btn.is-current {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed 55%, #6d28d9) !important;
+  border-color: #6d28d9 !important;
+  box-shadow: 0 12px 24px -12px rgba(109,40,217,.75) !important;
+  color: #fff !important;
+}
+.lab-wizard-step-item[data-step="2"] .lab-wizard-step-btn:not(.is-current):hover {
+  border-color: #a78bfa !important;
+  box-shadow: 0 10px 20px -14px rgba(109,40,217,.65) !important;
+}
+.lab-wizard-step-item[data-step="2"] .lab-wizard-step-btn:not(.is-current) .lab-wizard-step-dot {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed) !important;
+  color: #fff !important; border-color: #6d28d9 !important;
+}
+.formula-lab-workspace .quality-btn {
+  filter: saturate(.78) brightness(1.03) !important;
+  box-shadow: 0 10px 20px -14px rgba(15,23,42,.45) !important;
+}
+.formula-lab-workspace .quality-btn:hover { filter: saturate(.92) brightness(1.05) !important; transform: translateY(-2px) !important; }
+
+/* ===== المتطلبات والجاهزية: دلالة خضراء/حمراء واضحة بنص داكن ===== */
+.formula-lab-workspace .lab-readiness {
+  background: transparent !important; border: 0 !important;
+  box-shadow: none !important; color: var(--sys-text) !important;
+}
+.formula-lab-workspace .lab-requirement-item {
+  padding: .45rem .7rem !important; font-size: .82rem !important; line-height: 1.45 !important; box-shadow: none !important;
+}
+.formula-lab-workspace .lab-requirement-item > .bravo-badge {
+  background: var(--surface-hover, #f8fafc) !important;
+  color: var(--sys-text) !important; -webkit-text-fill-color: var(--sys-text) !important;
+  border: 1px solid var(--border) !important; box-shadow: none !important;
+}
+.formula-lab-workspace .lab-requirement-item > .bravo-badge * {
+  color: var(--sys-text) !important; -webkit-text-fill-color: var(--sys-text) !important;
+}
+.formula-lab-workspace .lab-requirement-item.is-met > .bravo-badge {
+  background: color-mix(in srgb, #16a34a 18%, var(--sys-surface)) !important;
+  border-color: color-mix(in srgb, #16a34a 55%, var(--sys-surface)) !important;
+}
+.formula-lab-workspace .lab-requirement-item.is-missing > .bravo-badge {
+  background: color-mix(in srgb, #dc2626 14%, var(--sys-surface)) !important;
+  border-color: color-mix(in srgb, #dc2626 55%, var(--sys-surface)) !important;
+}
+
+/* ===== تركيز الحقول بلون الخطوة (لا إعادة صبغ للخلفية) ===== */
+.formula-lab-workspace :is(input,textarea,select,.select-trigger):focus {
+  border-color: var(--sc, #d97706) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc, #d97706) 25%, transparent) !important;
+  outline: none !important;
+}
+.formula-lab-workspace #lab-step-2 :is(input,textarea,select,.select-trigger):focus {
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #7c3aed 25%, transparent) !important;
+}
+.formula-lab-workspace .ing-edit-row.is-stock-issue :is(input,textarea,select,.select-trigger):focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 25%, transparent) !important;
+}
+
+/* ===== أزرار الهيدر: التفاف كامل بلا قص (تخطيط فقط) ===== */
+.formula-lab-workspace .page-title {
+  white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; overflow-wrap: break-word !important;
+}
+.formula-lab-workspace .page-header-actions { flex-wrap: wrap !important; max-width: 100% !important; }
+.formula-lab-workspace .page-header-actions > * { flex-shrink: 0 !important; }
+.formula-lab-workspace .view-mode-toggle { flex: none !important; min-width: 132px !important; }
+.formula-lab-workspace .view-mode-toggle button {
+  flex: 1 1 0 !important; white-space: nowrap !important; overflow: visible !important; min-width: 64px !important;
+}
+.formula-lab-workspace .page-header-view-controls { flex: none !important; width: auto !important; max-width: 100% !important; }
+@media (max-width: 767px) {
+  .formula-lab-workspace .page-header-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  .formula-lab-workspace .page-header-actions > * { flex: 1 1 28% !important; min-width: 0 !important; }
+  .formula-lab-workspace .page-header-view-controls { flex: 1 1 100% !important; }
+  .formula-lab-workspace .view-mode-toggle { width: 100% !important; }
+  .formula-lab-workspace .hdr-action-btn { width: 100% !important; justify-content: center !important; white-space: nowrap !important; }
+}
+@media (min-width: 768px) {
+  .formula-lab-workspace .page-header-actions { display: flex !important; flex-wrap: wrap !important; justify-content: flex-end !important; gap: 8px !important; }
+  .formula-lab-workspace .page-header-search { flex: 1 1 210px !important; min-width: 210px !important; }
+  .formula-lab-workspace .hdr-search-input { min-width: 190px !important; }
+}
+
+/* ===== صفوف المكونات: لون كل صندوق الأصلي + نص أبيض مقترنان دائمًا ===== */
+.formula-lab-workspace .ing-head-pill { font-size: .8rem !important; }
+.formula-lab-workspace .ing-edit-row { padding: .55rem !important; flex-wrap: wrap !important; }
+.formula-lab-workspace .ing-num-badge { color: #fff !important; }
+.formula-lab-workspace .ing-pick-box {
+  background: var(--ing-dyn-3) !important; color: #fff !important;
+  min-height: 3rem !important; height: auto !important;
+}
+.formula-lab-workspace .bravo-ing-value-box {
+  background: var(--ing-dyn-2) !important; color: #fff !important;
+  min-height: 3rem !important; height: auto !important;
+}
+.formula-lab-workspace :is(.ing-pick-box,.bravo-ing-value-box) * { color: #fff !important; }
+/* داخل الصندوق الملون: شفاف تمامًا، بلا مربع أبيض فوق اللون */
+.formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) :is(input,textarea,.select-trigger,.ing-pick-inner,.currency-badge,.unit-badge,.bravo-badge) {
+  background: transparent !important; background-image: none !important;
+  border: none !important; box-shadow: none !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important; text-shadow: none !important;
+}
+.formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) :is(input,textarea,.select-trigger,.ing-pick-inner,.currency-badge,.unit-badge,.bravo-badge)::placeholder {
+  color: rgba(255,255,255,.75) !important; -webkit-text-fill-color: rgba(255,255,255,.75) !important;
+}
+.formula-lab-workspace .ing-pick-box :is(span,div,p) {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.35 !important;
+}
+.formula-lab-workspace .ing-edit-row .bravo-ing-value-box .ing-auto-2 {
+  width: calc(var(--ing-dyn-1, 2ch) + .6ch) !important; min-width: 2.2ch !important;
+  padding: 0 !important; text-align: center !important;
+}
+/* قائمة المادة/الوحدة: تملأ صندوقها، مكان السهم محجوز 48px، النص لا ينزل تحته */
+.formula-lab-workspace .ing-pick-box { align-items: stretch !important; }
+.formula-lab-workspace .ing-pick-box .select-wrapper,
+.formula-lab-workspace .ing-pick-box .ing-pick-inner {
+  flex: 1 1 auto !important; align-self: stretch !important;
+  height: 100% !important; width: 100% !important;
+  display: flex !important; align-items: stretch !important;
+}
+.formula-lab-workspace .ing-edit-row .ing-pick-box .select-trigger {
+  height: 54px !important; min-height: 54px !important; flex: 1 1 auto !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  position: relative !important;
+  padding-inline-end: 48px !important; padding-inline-start: 8px !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3 !important;
+}
+.formula-lab-workspace .ing-edit-row .ing-pick-box .select-trigger * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.3 !important;
+}
+.formula-lab-workspace .ing-pick-box .select-value {
+  text-align: center !important; white-space: normal !important;
+  overflow: visible !important; text-overflow: clip !important; overflow-wrap: break-word !important;
+}
+.formula-lab-workspace .ing-edit-row .ing-pick-box .select-chevron {
+  color: #fff !important;
+  background: rgba(255,255,255,.22) !important;
+  border: 1.5px solid rgba(255,255,255,.75) !important;
+  box-shadow: 0 3px 8px -3px rgba(76,29,149,.8) !important;
+  top: 50% !important; transform: translateY(-50%) !important;
+  inset-inline-end: 10px !important; margin: 0 !important;
+  width: 26px !important; height: 26px !important; min-width: 26px !important; min-height: 26px !important;
+}
+.formula-lab-workspace .ing-edit-row .ing-pick-box .select-trigger:hover .select-chevron,
+.formula-lab-workspace .ing-edit-row .ing-pick-box .select-trigger:focus-visible .select-chevron {
+  background: rgba(255,255,255,.38) !important; border-color: #fff !important;
+}
+/* شبكة الصف: كل حقل كامل ومتوسّط */
+.formula-lab-workspace .ing-head-grid,
+.formula-lab-workspace .ing-row-grid {
+  display: grid !important; align-items: stretch !important;
+  grid-template-columns: 2.75fr 1.2fr 1.25fr 1.2fr 1.35fr 1.6fr !important; gap: .5rem !important;
+}
+.formula-lab-workspace .ing-head-grid > .ing-head-pill {
+  grid-column: auto !important; display: flex !important; align-items: center !important; justify-content: center !important;
+  text-align: center !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: normal !important; word-break: normal !important; line-height: 1.3 !important;
+  min-height: 2.6rem !important; padding: .45rem .35rem !important; font-size: .82rem !important;
+}
+.formula-lab-workspace .ing-row-grid > .ing-cell {
+  grid-column: auto !important; min-width: 0 !important; display: flex !important; align-items: stretch !important; height: auto !important;
+}
+.formula-lab-workspace .ing-cell-name { align-items: center !important; }
+.formula-lab-workspace .ing-cell .ing-pick-cell,
+.formula-lab-workspace .ing-cell > .ing-pick-box,
+.formula-lab-workspace .ing-cell > .bravo-ing-value-box { flex: 1 1 auto !important; min-width: 0 !important; width: 100% !important; }
+.formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  text-align: center !important; min-height: 3.6rem !important; height: 100% !important; padding: .45rem .5rem !important;
+}
+.formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) :is(input,textarea,.select-trigger,.ing-pick-inner) {
+  text-align: center !important; justify-content: center !important; align-items: center !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: normal !important; word-break: normal !important; line-height: 1.3 !important;
+}
+.formula-lab-workspace .ing-edit-row .bravo-ing-value-box :is(span,div,p) { text-align: center !important; justify-content: center !important; }
+.formula-lab-workspace .ing-copy-btn {
+  background: linear-gradient(135deg,#8b5cf6,#7c3aed 55%,#6d28d9) !important;
+  color: #fff !important; box-shadow: 0 6px 14px -6px rgba(109,40,217,.75) !important;
+}
+.formula-lab-workspace .ing-delete-btn {
+  background: linear-gradient(135deg,#ef4444,#dc2626 55%,#b91c1c) !important;
+  color: #fff !important; box-shadow: 0 6px 14px -6px rgba(185,28,28,.75) !important;
+}
+.formula-lab-workspace .ing-action-btn,
+.formula-lab-workspace .ing-action-btn span { text-align: center !important; justify-content: center !important; align-items: center !important; }
+.formula-lab-workspace .ing-action-btn span { gap: .35rem !important; }
+.formula-lab-workspace .ing-cell-label { display: none !important; }
+
+/* ===== تحذير نقص المخزون: أحمر واضح ومنسق ===== */
+.formula-lab-workspace .lab-stock-alert {
+  background: linear-gradient(180deg,#fff1f2,#ffe4e6) !important;
+  border: 1.5px solid #f43f5e !important; box-shadow: 0 12px 26px -18px rgba(190,18,60,.8) !important;
+  padding: .8rem !important; text-align: center !important;
+}
+.formula-lab-workspace .lab-stock-alert :is(strong,p) { color: #991b1b !important; }
+.formula-lab-workspace .lab-stock-alert-head {
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: .65rem !important;
+  background: linear-gradient(135deg,#e11d48,#be123c) !important; border-radius: .85rem !important;
+  padding: .65rem .8rem !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-2 .lab-stock-alert-head { background: linear-gradient(135deg,#e11d48,#be123c) !important; }
+.formula-lab-workspace .lab-stock-alert-head :is(strong,p) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+  text-align: center !important; margin: 0 !important; line-height: 1.45 !important;
+}
+.formula-lab-workspace .lab-stock-alert-icon {
+  background: rgba(255,255,255,.2) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.55) !important;
+  display: grid !important; place-items: center !important; flex: none !important;
+}
+.formula-lab-workspace .lab-stock-alert-list { display: grid !important; gap: .5rem !important; margin: .65rem 0 0 !important; padding: 0 !important; list-style: none !important; }
+.formula-lab-workspace .lab-stock-alert-list li {
+  display: grid !important; grid-template-columns: 1.6fr 1fr 1fr 1fr !important; align-items: center !important; gap: .5rem !important;
+  background: #fff !important; border: 1px solid #fda4af !important; border-radius: .8rem !important;
+  padding: .55rem .7rem !important; text-align: center !important; color: #881337 !important;
+}
+.formula-lab-workspace .lab-stock-alert-list li > * {
+  text-align: center !important; justify-content: center !important;
+  color: #881337 !important; -webkit-text-fill-color: #881337 !important;
+}
+.formula-lab-workspace .lab-stock-alert-list .is-shortage {
+  background: linear-gradient(135deg,#e11d48,#be123c) !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+  border-radius: 999px !important; padding: .3rem .55rem !important; font-weight: 900 !important;
+}
+.formula-lab-workspace .lab-stock-alert-list .is-shortage strong { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* ===== إحصائيات إجمالي المكونات: تدرّجها الأصلي + نص أبيض مقترنان ===== */
+.formula-lab-workspace #lab-step-2 .ing-summary-card {
+  background: var(--ing-dyn-5) !important; color: #fff !important;
+  min-height: 6.5rem !important; padding: .85rem .55rem !important; justify-content: center !important;
+  text-align: center !important;
+}
+.formula-lab-workspace #lab-step-2 .ing-summary-card * {
+  color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important;
+  text-align: center !important; white-space: normal !important; overflow: visible !important;
+  overflow-wrap: normal !important; word-break: normal !important; text-overflow: clip !important;
+}
+.formula-lab-workspace #lab-step-2 .ing-summary-card svg { width: 34px !important; height: 34px !important; margin-inline: auto !important; }
+.formula-lab-workspace #lab-step-2 .ing-summary-card p { line-height: 1.35 !important; }
+.formula-lab-workspace #lab-step-2 .ing-summary-card :is(.currency-badge,.bravo-badge) {
+  position: static !important; display: inline-flex !important; margin-inline-start: .35rem !important;
+  background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.65) !important; color: #fff !important;
+}
+@media (max-width: 767px) {
+  .formula-lab-workspace #lab-step-2 .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: .6rem !important;
+  }
+}
+
+/* ===== تكاليف التشغيل الأصلية: كارت كهرماني، حقول كريمية، أزرار وضع داكنة ===== */
+.formula-lab-workspace #lab-step-3 .op-items-grid {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; gap: 1rem !important;
+}
+.formula-lab-workspace #lab-step-3 .op-stats-grid {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; gap: 1rem !important;
+}
+@media (max-width: 639px) {
+  .formula-lab-workspace #lab-step-3 .op-items-grid,
+  .formula-lab-workspace #lab-step-3 .op-stats-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+.formula-lab-workspace #lab-step-3 .lab-box {
+  background: var(--tone-9) !important;
+  border: 1.5px solid #ffd867 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 24px -16px rgba(180,83,9,.55) !important;
+  color: #5d2906 !important; padding: .85rem !important;
+}
+.formula-lab-workspace #lab-step-3 .op-label {
+  color: #7c2d12 !important; -webkit-text-fill-color: #7c2d12 !important; opacity: 1 !important;
+  font-size: .92rem !important; font-weight: 900 !important; text-align: start !important;
+  white-space: normal !important; overflow: visible !important;
+}
+.formula-lab-workspace #lab-step-3 .op-white-field,
+.formula-lab-workspace #lab-step-3 .op-cat-box .select-trigger {
+  background: linear-gradient(145deg, #fef3c7, #ffedc4) !important;
+  color: #7c2d12 !important; -webkit-text-fill-color: #7c2d12 !important;
+  border: 1.5px solid #d97706 !important; border-radius: .7rem !important;
+  min-height: 2.9rem !important; font-size: 1rem !important; font-weight: 900 !important;
+  text-align: center !important; white-space: normal !important; overflow: visible !important; opacity: 1 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75) !important;
+}
+.formula-lab-workspace #lab-step-3 .lab-box .op-white-field { width: 100% !important; box-sizing: border-box !important; }
+.formula-lab-workspace #lab-step-3 .op-cat-box .select-value {
+  color: #7c2d12 !important; -webkit-text-fill-color: #7c2d12 !important; opacity: 1 !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-3 .op-cat-box .select-wrapper { width: 100% !important; display: flex !important; }
+.formula-lab-workspace #lab-step-3 .op-cat-box .select-trigger {
+  flex: 1 1 auto !important; display: flex !important; align-items: center !important; justify-content: center !important;
+  position: relative !important; height: 50px !important; min-height: 50px !important;
+  padding-inline-end: 48px !important; padding-inline-start: 8px !important;
+}
+.formula-lab-workspace #lab-step-3 .op-cat-box .select-chevron {
+  color: #92400e !important; background: rgba(217,119,6,.16) !important; border-color: rgba(146,64,14,.55) !important;
+  top: 50% !important; transform: translateY(-50%) !important;
+  inset-inline-end: 10px !important; margin: 0 !important;
+}
+.formula-lab-workspace #lab-step-3 .si-cost-entry-1 {
+  display: flex !important; gap: .35rem !important;
+  background: linear-gradient(165deg, rgba(0,0,0,.36), rgba(0,0,0,.22)) !important;
+  border: 1.5px solid rgba(255,255,255,.32) !important; border-radius: 1.1rem !important;
+  padding: .35rem !important; box-shadow: inset 0 2px 4px rgba(0,0,0,.35) !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill {
+  background: var(--ce-dyn-1) !important; background-image: none !important;
+  border: var(--ce-dyn-2) !important; box-shadow: var(--ce-dyn-3) !important;
+  color: #fff !important; flex: 1 1 0 !important; min-width: 0 !important;
+  height: auto !important; min-height: 4.6rem !important; max-height: none !important;
+  padding: .55rem .3rem !important; border-radius: .85rem !important; overflow: visible !important;
+  display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: auto auto auto !important; justify-items: center !important; align-content: center !important;
+  text-align: center !important; white-space: normal !important; opacity: 1 !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill > * { position: static !important; transform: none !important; margin: 0 !important; }
+.formula-lab-workspace #lab-step-3 .mode-pill-inner {
+  display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+  justify-items: center !important; align-content: center !important; gap: 4px !important;
+  width: 100% !important; height: 100% !important; min-width: 0 !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill .ce-auto-2 {
+  width: 34px !important; height: 34px !important; display: grid !important; place-items: center !important;
+  border-radius: 999px !important; flex: none !important; margin-inline: auto !important; align-self: center !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill svg { width: 19px !important; height: 19px !important; }
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill .si-cost-entry-2 {
+  width: 100% !important; font-size: .95rem !important; font-weight: 900 !important; line-height: 1.25 !important;
+  white-space: nowrap !important; text-align: center !important;
+  color: inherit !important; -webkit-text-fill-color: currentColor !important; opacity: 1 !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-mode-pill .ce-auto-3 {
+  width: 100% !important; font-size: .72rem !important; font-weight: 800 !important; line-height: 1.3 !important;
+  white-space: normal !important; overflow: visible !important; text-align: center !important;
+  color: inherit !important; -webkit-text-fill-color: currentColor !important; opacity: .92 !important;
+}
+@media (max-width: 767px) {
+  .formula-lab-workspace #lab-step-3 .bravo-mode-pill .si-cost-entry-2 { font-size: 17px !important; }
+  .formula-lab-workspace #lab-step-3 .bravo-mode-pill .ce-auto-3 { font-size: 12px !important; }
+}
+.formula-lab-workspace #lab-step-3 .op-label-note {
+  background: rgba(255,255,255,.35) !important;
+  color: #7c2d12 !important; -webkit-text-fill-color: #7c2d12 !important;
+  border: 1px solid rgba(146,64,14,.35) !important; border-radius: 999px !important; padding: .3rem .6rem !important;
+  font-size: .78rem !important; font-weight: 900 !important; opacity: 1 !important;
+  white-space: normal !important; overflow: visible !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-3 .op-share,
+.formula-lab-workspace #lab-step-3 .si-cost-entry-9 {
+  color: #5d2906 !important; -webkit-text-fill-color: #5d2906 !important; opacity: 1 !important;
+  font-weight: 900 !important; text-align: center !important; white-space: normal !important; overflow: visible !important;
+}
+.formula-lab-workspace #lab-step-3 .ce-icon-btn { width: 46px !important; height: 46px !important; display: grid !important; place-items: center !important; }
+.formula-lab-workspace #lab-step-3 .ce-icon-btn svg { width: 22px !important; height: 22px !important; }
+.formula-lab-workspace #lab-step-3 .si-cost-entry-10,
+.formula-lab-workspace #lab-step-3 .si-cost-entry-11 { width: 100% !important; min-width: 0 !important; }
+/* إحصائيات التشغيل: تدرّجها الأصلي + نص أبيض مقترنان في نفس القاعدة */
+.formula-lab-workspace #lab-step-3 .bravo-cost-stat-box {
+  background: var(--ce-dyn-20) !important; color: #fff !important;
+  min-height: 0 !important; padding: .9rem .7rem !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-3 .op-metric-chip {
+  background: linear-gradient(165deg, var(--ce-black-34), var(--ce-black-18)) !important; color: #fff !important;
+  min-height: 3.4rem !important; padding: .55rem .4rem !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-3 .op-mini-chip {
+  background: var(--ce-dyn-25) !important; color: #fff !important;
+  min-height: 3.4rem !important; padding: .55rem .4rem !important; text-align: center !important;
+}
+.formula-lab-workspace #lab-step-3 :is(.bravo-cost-stat-box,.op-metric-chip,.op-mini-chip) * {
+  color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important;
+  text-align: center !important; white-space: normal !important; overflow: visible !important;
+  overflow-wrap: normal !important; word-break: normal !important; text-overflow: clip !important;
+}
+.formula-lab-workspace #lab-step-3 .bravo-cost-stat-box .si-cost-entry-22 { font-size: 1.05rem !important; font-weight: 900 !important; line-height: 1.35 !important; }
+.formula-lab-workspace #lab-step-3 .bravo-cost-stat-box .si-cost-entry-23 svg { width: 28px !important; height: 28px !important; }
+.formula-lab-workspace #lab-step-3 .bravo-cost-stat-box .si-cost-entry-24 { font-size: 1.55rem !important; font-weight: 900 !important; line-height: 1.3 !important; }
+.formula-lab-workspace #lab-step-3 .op-total-card .si-cost-entry-47,
+.formula-lab-workspace #lab-step-3 .op-total-card .si-cost-entry-48 {
+  color: #5d2906 !important; -webkit-text-fill-color: #5d2906 !important; opacity: 1 !important;
+  text-align: start !important; white-space: normal !important; overflow: visible !important;
+}
+
+/* ===== قوائم منبثقة (portals خارج نطاق المعمل): تباين مقترن دائمًا ===== */
+.lab-gold-popup.select-popup {
+  background: linear-gradient(180deg, #5b21b6, #7c3aed) !important;
+  border: 2.5px solid #c4b5fd !important; border-top: 3px solid #c4b5fd !important;
+  box-shadow: 0 18px 42px -12px rgba(124,58,237,.55) !important; color: #fff !important;
+}
+.lab-gold-popup .select-option {
+  justify-content: center !important; text-align: center !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: none !important; border-bottom: 2px solid rgba(255,255,255,.55) !important; border-radius: 0 !important;
+  margin: 0 !important; padding: calc(.7rem * var(--density)) calc(.95rem * var(--density)) !important;
+}
+.lab-gold-popup .select-option:last-child { border-bottom: none !important; }
+.lab-gold-popup .select-option:hover {
+  background: rgba(255,255,255,.20) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45) !important; transform: none !important;
+}
+.lab-gold-popup .select-option.selected {
+  background: rgba(255,255,255,.14) !important; color: #fff !important;
+  box-shadow: inset 3px 0 0 #ddd6fe !important;
+}
+.lab-gold-popup .select-empty { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* قائمة التحذير: أحمرها الأصلي (#dc2626) خلفيةً ونصًا أبيض — لا شفافة أبدًا */
+.lab-danger-popup.select-popup {
+  background: linear-gradient(180deg, #dc2626, #b91c1c) !important;
+  border: 2.5px solid #fecaca !important; border-top: 3px solid #fecaca !important;
+  box-shadow: 0 18px 42px -12px rgba(185,28,28,.55) !important; color: #fff !important;
+}
+.lab-danger-popup .select-option {
+  justify-content: center !important; text-align: center !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: none !important; border-bottom: 2px solid rgba(255,255,255,.55) !important; border-radius: 0 !important;
+  margin: 0 !important; padding: calc(.7rem * var(--density)) calc(.95rem * var(--density)) !important;
+}
+.lab-danger-popup .select-option:last-child { border-bottom: none !important; }
+.lab-danger-popup .select-option:hover {
+  background: rgba(255,255,255,.20) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.45) !important; transform: none !important;
+}
+.lab-danger-popup .select-option.selected {
+  background: rgba(255,255,255,.14) !important; color: #fff !important;
+  box-shadow: inset 3px 0 0 #fecaca !important;
+}
+.lab-danger-popup .select-empty { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* القائمة الملوّنة بلون القسم: الخلفية والنص الأبيض لا ينفصلان */
+.tinted-popup.select-popup { background: var(--sc, var(--ds-primary)) !important; color: #fff !important; }
+.tinted-popup :is(.select-option,.select-empty) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* ===== الهاتف: صف المكونات عمودان، العناوين فوق الحقول ===== */
+@media (max-width: 640px) {
+  .formula-lab-workspace .ing-head-row { display: none !important; }
+  .formula-lab-workspace .ing-edit-row {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    gap: .5rem !important; padding: .6rem !important;
+  }
+  .formula-lab-workspace .ing-row-grid { grid-template-columns: 1fr 1fr !important; gap: .5rem !important; width: 100% !important; }
+  .formula-lab-workspace .ing-row-grid > .ing-cell {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    position: relative !important; min-width: 0 !important;
+  }
+  .formula-lab-workspace .ing-row-grid > .ing-cell.ing-cell-name,
+  .formula-lab-workspace .ing-row-grid > .ing-cell.ing-cell-cost { grid-column: 1 / -1 !important; }
+  .formula-lab-workspace .ing-cell-label {
+    display: block !important; width: 100% !important; text-align: center !important;
+    font-size: .74rem !important; font-weight: 900 !important; line-height: 1.35 !important;
+    color: #6d28d9 !important; -webkit-text-fill-color: #6d28d9 !important; padding: 0 0 .3rem !important;
+    flex: 0 0 auto !important; height: auto !important; align-self: stretch !important;
+  }
+  .formula-lab-workspace .ing-row-grid > .ing-cell.ing-cell-name {
+    flex-direction: row !important; flex-wrap: wrap !important;
+    align-items: center !important; align-content: flex-start !important; gap: .45rem !important;
+  }
+  .formula-lab-workspace .ing-cell-name .ing-cell-label { flex: 1 1 100% !important; height: auto !important; }
+  .formula-lab-workspace .ing-cell-name .ing-pick-cell { flex: 1 1 calc(100% - 3.2rem) !important; min-width: 0 !important; }
+  .formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) { min-height: 3.4rem !important; width: 100% !important; }
+  .formula-lab-workspace .ing-edit-row .ing-pick-box { padding: .35rem .5rem !important; }
+  .formula-lab-workspace .ing-edit-row .ing-pick-box .select-trigger { font-size: .82rem !important; }
+  .formula-lab-workspace .ing-edit-row > .flex-col { flex-direction: row !important; width: 100% !important; gap: .5rem !important; padding: 0 !important; }
+  .formula-lab-workspace .ing-edit-row > .flex-col > * { flex: 1 1 0 !important; width: auto !important; }
+  .formula-lab-workspace .lab-stock-alert { max-width: 100% !important; box-sizing: border-box !important; overflow: hidden !important; }
+  .formula-lab-workspace .lab-stock-alert-head { flex-direction: column !important; }
+  .formula-lab-workspace .lab-stock-alert-list li {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) !important;
+    gap: .4rem !important; padding: .55rem !important;
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; min-width: 0 !important;
+  }
+  .formula-lab-workspace .lab-stock-alert-list li > b { grid-column: 1 / -1 !important; }
+  .formula-lab-workspace .lab-stock-alert-list li > * { min-width: 0 !important; overflow-wrap: normal !important; word-break: normal !important; }
+  .formula-lab-workspace .lab-stock-alert-list li > span {
+    display: flex !important; flex-direction: column !important; align-items: center !important;
+    justify-content: center !important; gap: .1rem !important; font-size: .8rem !important; line-height: 1.4 !important;
+  }
+  .formula-lab-workspace .lab-stock-alert-list .is-shortage { padding: .35rem .4rem !important; border-radius: .7rem !important; }
+}

@@ -1,6 +1,6 @@
 /* Embossed vector icons: consistent depth, not layout-shifting hover motion.
  * Lucide-only filter does not affect logos, photographs, flags or charts. */
-html body svg.lucide:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+html body svg.lucide:not(.select-chevron):not(.unit-select-chevron):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
   filter: drop-shadow(0 1px 0 color-mix(in srgb,var(--ds-color-white) 32%,transparent)) drop-shadow(0 2px 1px color-mix(in srgb,var(--ds-color-black) 23%,transparent)) !important;
   transform: none !important;
 }
