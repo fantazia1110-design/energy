@@ -117,3 +117,28 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
   html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) { font-size:.7rem !important;padding-inline:2px !important;gap:3px !important; }
   html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) > svg { width:13px !important;height:13px !important; }
 }
+
+/* 60c — إصلاح جذري: الاسم الطويل يلف جوه زره بدل ما يفيض على جاره
+   (كان height/max-height ثابت + nowrap + overflow visible)، وخلية الجدول
+   تفضل table-cell (تحويل td لـflex كان بيكسر محاذاة/عرض العمود) —
+   الصف المرن على الغلاف الداخلي .dt-cell-value. */
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
+  height:auto !important; min-height:40px !important; max-height:none !important;
+  white-space:normal !important; text-align:center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) > span {
+  white-space:normal !important; overflow-wrap:break-word !important; min-width:0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table td:has(> .dt-cell-value > :is(.rm-action-btn,[data-table-action])),
+html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-cell-kind='actions'] {
+  display:table-cell !important; vertical-align:middle !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table td > .dt-cell-value:has(> :is(.rm-action-btn,[data-table-action])) {
+  display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+  align-items:stretch !important; gap:7px !important; width:100% !important; min-width:0 !important;
+}
+@media (max-width:520px){
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
+    height:auto !important; min-height:38px !important; max-height:none !important;
+  }
+}

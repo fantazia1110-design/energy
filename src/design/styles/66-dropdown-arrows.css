@@ -198,3 +198,16 @@ html body .unit-select-trigger .unit-select-value{
 html body .unit-select-trigger .unit-select-chevron{
   color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;opacity:1 !important;
 }
+
+/* 66b — سهم select الأصلي يتبع اتجاه الحاوية نفسها مش اتجاه الصفحة:
+   حاوية LTR جوه صفحة RTL كان السهم شمال والحجز يمين فيزحف النص تحته. */
+html body [dir="ltr"] select.input,
+html body [dir="ltr"] select:not(.input) {
+  padding-inline-end: 2.75rem !important;
+  background-position: right 0.55rem center !important;
+}
+html body [dir="rtl"] select.input,
+html body [dir="rtl"] select:not(.input) {
+  padding-inline-end: 2.75rem !important;
+  background-position: left 0.55rem center !important;
+}

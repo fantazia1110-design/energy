@@ -21,7 +21,7 @@ export function buildBottomNavItems(base: string): BottomNavItem[] {
     { key: 'pos', label: 'الكاشير' },
   ];
   return [
-    { label: 'الرئيسية', href: '/', icon: <Home size={22} />, match: '/' },
+    { label: 'الرئيسية', href: base, icon: <Home size={22} />, match: base },
     ...shortcuts.flatMap(({ key, label }) => {
       const item = SECTION_NAV_ITEMS.find((entry) => entry.key === key);
       if (!item) return [];
@@ -34,6 +34,6 @@ export function buildBottomNavItems(base: string): BottomNavItem[] {
 
 /** منطق التنشيط نفسه المستخدم في BottomNav — دون تغيير في السلوك. */
 export function isBottomNavItemActive(match: string, pathname: string): boolean {
-  if (match === '/') return pathname === '/';
+  if (match === '/' || /^\/(detergents|cosmetics|perfumes)$/.test(match)) return pathname === match;
   return pathname === match || pathname.startsWith(`${match}/`);
 }

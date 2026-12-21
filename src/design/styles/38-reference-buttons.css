@@ -7,15 +7,15 @@ html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-t
   flex-direction:row !important; gap:8px !important;
   min-height:42px !important; padding:7px 12px !important;
   border-radius:10px !important; border:1px solid rgb(255 255 255 / 18%) !important;
-  background:var(--reference-tone) !important; color:white !important;
+  background:var(--reference-tone) !important; color:var(--sc-on,white) !important;
   -webkit-text-fill-color:currentColor !important;
   box-shadow:0 3px 6px color-mix(in srgb,var(--reference-tone) 20%,transparent) !important;
   font-size:.85rem !important; font-weight:700 !important; line-height:1.4 !important;
   text-shadow:none !important; filter:none !important; transform:none !important;
   transition:background .15s ease,box-shadow .15s ease !important;
 }
-html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger,.is-outline-danger) { --reference-tone:var(--p-dc2626) !important; }
-html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-success) { --reference-tone:var(--p-16a34a) !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger,.is-outline-danger) { --reference-tone:var(--p-dc2626) !important; color:white !important; }
+html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-success) { --reference-tone:var(--p-16a34a) !important; color:white !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled) {
   background:color-mix(in srgb,var(--reference-tone) 90%,black) !important;
   box-shadow:0 4px 9px color-mix(in srgb,var(--reference-tone) 28%,transparent) !important;

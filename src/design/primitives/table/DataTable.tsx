@@ -188,7 +188,7 @@ export default function DataTable<T>({
   const toggleExpanded = (k: string) => setExpanded((prev) => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   /* اختيار الأعمدة الظاهرة/المخفية — يتحفظ لكل جدول على حدة */
   const tableSig = columns.map((c) => c.key).join('|');
-  const storageKey = `bravo-table-cols:${tableSig}`;
+  const storageKey = `bravo-table-cols:${typeof window !== 'undefined' ? window.location.pathname : ''}:${tableSig}`;
   const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<string>>(new Set());
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -201,8 +201,10 @@ export default function DataTable<T>({
   useEffect(() => {
     if (!pickerOpen) return;
     const onDoc = (e: MouseEvent) => { if (!pickerRef.current?.contains(e.target as Node)) setPickerOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPickerOpen(false); };
     document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
   }, [pickerOpen]);
   const toggleColumn = (key: string) => setHiddenKeys((prev) => {
     const next = new Set(prev);

@@ -588,3 +588,126 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill .ce-auto-3 {
 }
 html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill--active .ce-auto-3 { color:#92400e !important; -webkit-text-fill-color:#92400e !important; }
 html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pill--active) .ce-auto-3 { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+
+/* ===== دفعة موديول A: جودة/وحدة/شرح الخطوة — اقتران سطح ونص وتخطيط كامل ===== */
+/* شرح الخطوة المفتوح: سطح فاتح ونص داكن، وشارات المتطلبات خضراء/حمراء صلبة بنص أبيض */
+.formula-lab-workspace .lab-step-guide-body {
+  background: var(--sys-surface, #fff) !important; color: var(--sys-text, #0f172a) !important;
+  border: 1px solid var(--border, #e2e8f0) !important; border-radius: .9rem !important;
+  padding: .8rem !important; margin: .6rem 0 !important; height: auto !important;
+  overflow: visible !important; white-space: normal !important;
+}
+.formula-lab-workspace .lab-step-guide-body[hidden],
+.formula-lab-workspace .pricing-tab-panel[hidden] { display: none !important; }
+.formula-lab-workspace .lab-step-guide-copy {
+  color: var(--sys-text, #0f172a) !important; -webkit-text-fill-color: var(--sys-text, #0f172a) !important;
+  white-space: normal !important; overflow: visible !important; line-height: 1.6 !important;
+}
+.formula-lab-workspace .lab-step-guide-body .lab-requirement-item.is-met > .bravo-badge {
+  background: linear-gradient(135deg,#15803d,#166534) !important; background-color: #166534 !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: #14532d !important;
+}
+.formula-lab-workspace .lab-step-guide-body .lab-requirement-item.is-missing > .bravo-badge {
+  background: linear-gradient(135deg,#dc2626,#b91c1c) !important; background-color: #b91c1c !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: #7f1d1d !important;
+}
+.formula-lab-workspace .lab-step-guide-body .lab-requirement-item > .bravo-badge * {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+/* أزرار درجة الجودة: شبكة كاملة، كل نص في سطره بلا ضغط أو قص أو صندوق متداخل */
+.formula-lab-workspace .quality-btn {
+  display: grid !important; grid-template-columns: auto minmax(0,1fr) !important;
+  grid-template-areas: "head head" "medal name" "tagline tagline" "stars progress" !important;
+  align-items: center !important; align-content: center !important; justify-items: center !important;
+  gap: .3rem .55rem !important; height: auto !important; min-height: 8.5rem !important;
+  padding: .8rem .7rem !important; overflow: visible !important; text-align: center !important;
+}
+.formula-lab-workspace .quality-btn > * {
+  position: static !important; transform: none !important; min-width: 0 !important; max-width: 100% !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: normal !important; word-break: normal !important; line-height: 1.4 !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important;
+}
+.formula-lab-workspace .quality-btn-head {
+  grid-area: head !important; width: auto !important; height: auto !important;
+  background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.6) !important;
+  border-radius: 999px !important; padding: .15rem .8rem !important; font-weight: 900 !important;
+}
+.formula-lab-workspace .quality-btn-medal { grid-area: medal !important; justify-self: end !important; }
+.formula-lab-workspace .quality-btn-name {
+  grid-area: name !important; justify-self: start !important; text-align: start !important;
+  width: auto !important; height: auto !important; font-weight: 900 !important;
+}
+.formula-lab-workspace .quality-btn-tagline { grid-area: tagline !important; width: 100% !important; height: auto !important; }
+.formula-lab-workspace .quality-btn-stars { grid-area: stars !important; width: auto !important; height: auto !important; justify-self: end !important; }
+.formula-lab-workspace .quality-btn-progress { grid-area: progress !important; width: 100% !important; height: auto !important; justify-self: stretch !important; }
+.formula-lab-workspace .quality-btn-selected {
+  grid-column: 1 / -1 !important; background: rgba(255,255,255,.92) !important;
+  color: #92400e !important; -webkit-text-fill-color: #92400e !important;
+  border-radius: 999px !important; padding: .1rem .7rem !important; font-weight: 900 !important;
+}
+@media (max-width: 640px) {
+  .formula-lab-workspace .quality-btn { min-height: 7.5rem !important; padding: .65rem .5rem !important; }
+}
+/* وحدة حجم الطلبية: مكان محجوز للنص والسهم، لا تداخل ولا قص */
+.formula-lab-workspace .unit-select-trigger {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  gap: .35rem !important; min-width: 96px !important; width: auto !important; flex: none !important;
+  padding-inline: .6rem !important; white-space: nowrap !important; overflow: visible !important;
+}
+.formula-lab-workspace .unit-select-trigger .unit-select-value {
+  position: static !important; white-space: nowrap !important; overflow: visible !important;
+  text-overflow: clip !important; min-width: max-content !important;
+}
+.formula-lab-workspace .unit-select-trigger svg {
+  position: static !important; flex: none !important; margin: 0 !important; transform: none !important;
+}
+/* أيقونات إجراءات الكروت: داكنة على الشريحة البيضاء، لا أبيض على أبيض */
+.formula-lab-workspace .form-card-action svg { color: #92400e !important; }
+.formula-lab-workspace #lab-step-2 .form-card-action svg { color: #6d28d9 !important; }
+.formula-lab-workspace #lab-step-5 .form-card-action svg { color: #065f46 !important; }
+/* قائمة الكهرماني المنبثقة: خلفية ونص أبيض مقترنان دائمًا */
+.lab-amber-popup.select-popup {
+  background: linear-gradient(180deg, #b45309, #92400e) !important; background-color: #92400e !important;
+  border: 2.5px solid #fcd34d !important; color: #fff !important;
+}
+.lab-amber-popup :is(.select-option,.select-empty) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+  justify-content: center !important; text-align: center !important;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+}
+.lab-amber-popup .select-option:hover,
+.lab-amber-popup .select-option.selected { background: rgba(255,255,255,.20) !important; color: #fff !important; }
+
+/* دفعة موديول A-2: خصوصية أعلى من طبقات النواة لعناصر الجودة/الوحدة داخل المعمل فقط */
+html body .formula-lab-workspace .quality-btn {
+  display: grid !important; grid-template-columns: auto minmax(0,1fr) !important;
+  grid-template-areas: "head head" "medal name" "tagline tagline" "stars progress" !important;
+  height: auto !important; min-height: 8.5rem !important; max-height: none !important;
+  align-items: center !important; align-content: center !important; justify-items: center !important;
+  gap: .3rem .55rem !important; padding: .8rem .7rem !important; overflow: visible !important;
+}
+html body .formula-lab-workspace .quality-btn > * {
+  position: static !important; inset: auto !important; transform: none !important;
+  width: auto !important; height: auto !important; min-width: 0 !important; max-width: 100% !important;
+  flex: none !important; white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; line-height: 1.4 !important;
+}
+html body .formula-lab-workspace .quality-btn-head { grid-area: head !important; border-radius: 999px !important; padding: .15rem .8rem !important; }
+html body .formula-lab-workspace .quality-btn-medal { grid-area: medal !important; justify-self: end !important; }
+html body .formula-lab-workspace .quality-btn-name { grid-area: name !important; justify-self: start !important; text-align: start !important; }
+html body .formula-lab-workspace .quality-btn-tagline { grid-area: tagline !important; width: 100% !important; text-align: center !important; }
+html body .formula-lab-workspace .quality-btn-stars { grid-area: stars !important; justify-self: end !important; }
+html body .formula-lab-workspace .quality-btn-progress { grid-area: progress !important; width: 100% !important; justify-self: stretch !important; }
+html body .formula-lab-workspace .quality-btn-selected { grid-column: 1 / -1 !important; }
+html body .formula-lab-workspace .unit-select-trigger {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  gap: .35rem !important; min-width: 96px !important; width: auto !important; max-width: none !important;
+  flex: none !important; padding-inline: .6rem !important; overflow: visible !important;
+}
+html body .formula-lab-workspace .unit-select-trigger .unit-select-value {
+  position: static !important; min-width: max-content !important; white-space: nowrap !important; overflow: visible !important;
+}
+html body .formula-lab-workspace .unit-select-trigger svg { position: static !important; flex: none !important; margin: 0 !important; }
+html body .formula-lab-workspace .form-card-action svg { color: #92400e !important; }
+html body .formula-lab-workspace #lab-step-2 .form-card-action svg { color: #6d28d9 !important; }

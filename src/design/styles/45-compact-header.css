@@ -83,3 +83,16 @@ html body .page-header-actions .view-mode-toggle button {
     flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: 50% !important;
   }
 }
+
+/* 45b — بحث الهيدر: النص/التلميح ما يتقصش قص حاد من الشمال،
+   وأدوات العرض ما تاخدش صف كامل لوحدها على الهاتف. */
+html body .page-header-search input {
+  min-width: 0 !important; text-overflow: ellipsis !important;
+}
+html body .page-header-search input::placeholder { text-overflow: ellipsis !important; }
+@media (max-width: 767px) {
+  html body .page-header-search input { font-size: .9rem !important; }
+  html body .page-header-actions .page-header-view-controls {
+    min-width: 0 !important; width: auto !important;
+  }
+}

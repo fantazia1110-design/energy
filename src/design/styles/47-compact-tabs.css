@@ -337,3 +337,10 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     font-size: .84rem !important; line-height: 1.35 !important;
   }
 }
+
+/* 47d — اسم التبويب على الهاتف كان بينزل لـ9px (clamp .58rem) فيبقى غير مقروء */
+@media (max-width: 767px) {
+  html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
+    font-size: clamp(.7rem, 3vw, .8rem) !important;
+  }
+}

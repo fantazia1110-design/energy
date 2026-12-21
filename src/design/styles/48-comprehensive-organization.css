@@ -29,7 +29,9 @@ html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='
   white-space: normal !important;
   box-sizing: border-box !important;
 }
-html body #bravo-workspace.app-shell .main-content :is(button,.btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger) > svg {
+/* أزرار الهوية المرجعية (38) أيقونتها ميدالية 28px بحشوة داخلية — تصغيرها هنا
+   كان بيخلي الرسمة نفسها 5px. التصغير لباقي الأزرار العادية بس. */
+html body #bravo-workspace.app-shell .main-content :is(button,.btn):not(.btn):not(.hdr-action-btn):not(.btn-back):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger) > svg {
   width: 17px !important; height: 17px !important; flex: 0 0 auto !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(button,.btn) > span {
@@ -166,6 +168,12 @@ html body :is(.modal,.dialog,[role='dialog']) {
   max-height: 92dvh !important;
   overflow-y: auto !important;
   box-sizing: border-box !important;
+}
+/* كمبيوتر: نوافذ الجداول/النماذج العريضة ما تتزنقش في 620px فيتقص محتواها */
+@media (min-width: 768px) {
+  html body :is(.modal,.dialog,[role='dialog']) {
+    max-width: min(960px, 94vw) !important;
+  }
 }
 html body :is(.modal-body,.dialog-body) {
   overflow-y: auto !important; max-height: calc(92dvh - 130px) !important;
