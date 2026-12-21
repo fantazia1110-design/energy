@@ -117,6 +117,7 @@ import '../design/styles/63-phone-like-desktop.css';
 import '../design/styles/64-formula-lab-colors.css';
 import '../design/styles/65-qa-fixes.css';
 import '../design/styles/66-dropdown-arrows.css';
+import '../design/styles/67-operating-original.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
