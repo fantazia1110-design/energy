@@ -149,14 +149,20 @@ function DefaultTableRow<T>({ children, onRowClick, className }: { children: Rea
   );
 }
 
-function subscribeCompactTable(onChange: () => void) {
-  const query = window.matchMedia('(max-width: 767px)');
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
+/* وضع العرض من الإعدادات: شكل الهاتف = أعمدة أساسية + تفاصيل،
+   شكل الكمبيوتر بمقاسات الهاتف = كل الأعمدة بنفس الترتيب. */
 function useCompactTable() {
-  return useSyncExternalStore(subscribeCompactTable, () => window.matchMedia('(max-width: 767px)').matches, () => false);
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia('(max-width: 767px)');
+      mq.addEventListener('change', onChange);
+      window.addEventListener('bravo:display-mode', onChange);
+      return () => { mq.removeEventListener('change', onChange); window.removeEventListener('bravo:display-mode', onChange); };
+    },
+    () => window.matchMedia('(max-width: 767px)').matches
+      && document.documentElement.dataset.bravoDisplayMode !== 'desktop-phone',
+    () => false,
+  );
 }
 
 export default function DataTable<T>({

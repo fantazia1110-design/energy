@@ -113,6 +113,7 @@ import '../design/styles/59-inpage-tabs.css';
 import '../design/styles/60-compact-actions.css';
 import '../design/styles/61-supplier-hover.css';
 import '../design/styles/62-columns-subsection-color.css';
+import '../design/styles/63-phone-like-desktop.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -152,7 +153,7 @@ export default function RootLayout({
   const staticDemo = process.env.STATIC_EXPORT === 'true';
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
-    <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-section-theming="on" data-bravo-display-mode="desktop-phone" suppressHydrationWarning>
       {staticDemo && <head>
         {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
         <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>

@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { refresh as refreshCurrencies } from '@/lib/currencies';
 import { moduleCssVars } from '@/config/sections';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
+import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon, Smartphone, MonitorSmartphone, Check } from 'lucide-react';
 import { t } from '@/lib/localization';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { formatNumber } from '@/lib/number-format';
@@ -38,6 +38,7 @@ import StatRow from '@/design/primitives/StatRow';
 import SettingsCardHead from './SettingsCardHead';
 import PageHeader from '@/components/shell/PageHeader';
 import ControlCenter from '@/design/control/ControlCenter';
+import { useDisplayMode, type DisplayMode } from '@/lib/display-mode';
 interface SettingsSection {
   id: string;
   title: string;
@@ -240,6 +241,37 @@ function OptionChips<T extends string | number>({
         </Button>
       ))}
     </div>
+  );
+}
+
+function DisplayModeSection() {
+  const [mode, setMode] = useDisplayMode();
+  const options: { value: DisplayMode; title: string; desc: string; icon: React.ReactNode }[] = [
+    { value: 'phone', title: 'شكل الهاتف', desc: 'التصميم المعتاد للهاتف: أعمدة أساسية وتفاصيل عند الضغط على الصف', icon: <Smartphone size={26} /> },
+    { value: 'desktop-phone', title: 'شكل الكمبيوتر بمقاسات الهاتف', desc: 'نفس ترتيب وشكل الكمبيوتر وكل الأعمدة، بمقاسات مريحة للهاتف', icon: <MonitorSmartphone size={26} /> },
+  ];
+  return (
+    <CardShell>
+      <SettingsCardHead icon={Smartphone} title="وضع العرض على الهاتف" subtitle="اختر الشكل، ويتطبق فورًا على كل البرنامج ويتحفظ" />
+      <div className="card-body">
+        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="وضع العرض على الهاتف">
+          {options.map((opt) => {
+            const active = mode === opt.value;
+            return (
+              <button key={opt.value} type="button" role="radio" aria-checked={active}
+                onClick={() => setMode(opt.value)}
+                className={`relative flex w-full flex-col items-center gap-2 rounded-2xl p-4 text-center border-2 transition-all ${active ? 'border-[var(--sc)] shadow-md' : 'border-[var(--border)] hover:border-[var(--sc)]'}`}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', ...(active ? { background: 'color-mix(in srgb, var(--sc) 12%, transparent)' } : {}) }}>
+                {active && <span className="dm-check absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: 'var(--sc)' }}><Check size={14} /></span>}
+                <span style={{ color: 'var(--sc)' }}>{opt.icon}</span>
+                <span className="text-sm font-extrabold leading-snug">{opt.title}</span>
+                <span className="text-xs leading-relaxed text-[var(--text-muted)]">{opt.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </CardShell>
   );
 }
 
@@ -626,6 +658,8 @@ export default function SettingsView() {
         <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} index={2} />
         <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} index={3} />
       </StatRow>
+
+        <DisplayModeSection />
 
         {/* أقسام الإعدادات — صف أفقي كامل العرض فوق المحتوى */}
         <CardShell>

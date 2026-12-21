@@ -12,6 +12,7 @@ import { useApplyShadowLevel } from '@/lib/shadow-scale';
 import { useApplyDensity } from '@/lib/density';
 import { useApplyFontScale } from '@/lib/font-scale';
 import { useApplyStyleControls } from '@/lib/style-controls';
+import { useApplyDisplayMode } from '@/lib/display-mode';
 import {
   applyOverridesToDOM, buildOverridesCss, emptyOverrideStore,
   loadOverridesFromStorage, loadOverridesFromServer, persistOverrides, syncOverridesToServer,
@@ -74,6 +75,7 @@ export function DesignProvider({ children }: { children: React.ReactNode }) {
   useApplyDensity();
   useApplyFontScale();
   useApplyStyleControls();
+  useApplyDisplayMode();
   const [themes, setThemes] = useState<ThemeTokens[]>(() => loadThemesFromStorage().themes);
   const [activeId, setActiveId] = useState<string>(() => loadThemesFromStorage().activeId);
   const [usingServerCopy, setUsingServerCopy] = useState(false);

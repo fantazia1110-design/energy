@@ -226,7 +226,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const [sortBy, setSortBy] = useState('name-asc');
   const [showFilters, setShowFilters] = useState(false);
   const [showStats, setShowStats] = useState(false);
-  const [whTab, setWhTab] = useState<'balances' | 'movements' | 'add' | 'manage'>('balances');
+  const [whTab, setWhTab] = useState<'balances' | 'movements' | 'add' | 'manage'>(() => (['raw_material', 'packaging', 'product'].includes(sectionKind) ? 'manage' : 'balances'));
 
   const toast = useToast();
   useEffect(() => {
@@ -390,7 +390,34 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
   const SectionIcon = identity?.icon || Warehouse;
 
   if (!showBalances) return (<div data-section="inventory" style={moduleCssVars('inventory')}><WarehouseHub base={base} inventory={inventory} sectionId={sectionId} /></div>);
-  if (loading) return (<div data-section={sectionModule} style={moduleCssVars(sectionModule)}><div role="status">جاري تحميل المخزون...</div></div>);
+
+  const sectionTabs = sectionName ? (
+    <div className="warehouse-section-tabs" style={{ '--wh-color': sectionColor, '--wh-light': sectionColorLight } as React.CSSProperties}>
+      <TabBar ariaLabel={`تبويبات ${sectionName}`}>
+        {managePath && (
+          <TabItem active={whTab === 'manage'} icon={<span className="form-tab-icon"><SectionIcon /></span>}
+            label={sectionKind === 'packaging' ? 'العبوات والتغليف' : sectionKind === 'product' ? 'المنتجات' : 'المواد الخام'}
+            onClick={() => setWhTab('manage')} />
+        )}
+        <TabItem active={whTab === 'balances'} icon={<span className="form-tab-icon"><BarChart3 /></span>} label="الأرصدة" onClick={() => setWhTab('balances')} />
+        <TabItem active={whTab === 'movements'} icon={<span className="form-tab-icon"><History /></span>} label="حركات المخزن" onClick={() => setWhTab('movements')} />
+        <TabItem active={whTab === 'add'} icon={<span className="form-tab-icon"><Plus /></span>} label="إضافة حركة" onClick={() => setWhTab('add')} />
+      </TabBar>
+    </div>
+  ) : undefined;
+
+  /* القسم من داخل المخزن يفتح صفحته الداخلية الأصلية كاملة كما كانت:
+     هيدرها وإحصائياتها وتبويباتها وإضافة وتعديل وأسعار وتفاصيل، بلا صفحة مختصرة. */
+  if (sectionName && managePath && whTab === 'manage') {
+    return (
+      <div data-section={sectionModule} style={moduleCssVars(sectionModule, { '--section-color': sectionColor, '--wh-color': sectionColor })}>
+        {sectionTabs}
+        <div className="wh-full-section">{sectionKind === 'packaging' ? <PackagingManageTab sectionId={sectionId} /> : sectionKind === 'product' ? <ProductsManageTab sectionId={sectionId} /> : <RawManageTab sectionId={sectionId} />}</div>
+      </div>
+    );
+  }
+
+  if (loading) return (<div data-section={sectionModule} style={moduleCssVars(sectionModule)}>{sectionTabs}<div role="status">جاري تحميل المخزون...</div></div>);
   if (loadError) return <ErrorState description="تعذر تحميل أرصدة الخامات والمنتجات كاملة أو توجد بيانات ناقصة." onRetry={() => setLoadAttempt(n => n + 1)} />;
 
   return (
@@ -399,16 +426,17 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
         tabs={sectionName ? (
           <div className="warehouse-section-tabs" style={{ '--wh-color': sectionColor, '--wh-light': sectionColorLight } as React.CSSProperties}>
             <TabBar ariaLabel={`تبويبات ${sectionName}`}>
+              {managePath && (
+                <TabItem active={whTab === 'manage'} icon={<span className="form-tab-icon"><SectionIcon /></span>}
+                  label={sectionKind === 'packaging' ? 'العبوات والتغليف' : sectionKind === 'product' ? 'المنتجات' : 'المواد الخام'}
+                  onClick={() => setWhTab('manage')} />
+              )}
               <TabItem active={whTab === 'balances'} icon={<span className="form-tab-icon"><BarChart3 /></span>} label="الأرصدة"
                 onClick={() => setWhTab('balances')} />
               <TabItem active={whTab === 'movements'} icon={<span className="form-tab-icon"><History /></span>} label="حركات المخزن"
                 onClick={() => setWhTab('movements')} />
               <TabItem active={whTab === 'add'} icon={<span className="form-tab-icon"><Plus /></span>} label="إضافة حركة"
                 onClick={() => setWhTab('add')} />
-              {managePath && (
-                <TabItem active={whTab === 'manage'} icon={<span className="form-tab-icon"><SectionIcon /></span>} label="إدارة الأصناف"
-                  onClick={() => setWhTab('manage')} />
-              )}
             </TabBar>
           </div>
         ) : undefined}
@@ -521,7 +549,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
       >
         {whTab === 'movements' ? <div className="wh-embedded"><MovementsTab sectionId={sectionId} /></div>
           : whTab === 'add' ? <div className="wh-embedded"><AddMovementTab sectionId={sectionId} /></div>
-          : whTab === 'manage' ? <div className="wh-embedded">{sectionKind === 'packaging' ? <PackagingManageTab sectionId={sectionId} /> : sectionKind === 'product' ? <ProductsManageTab sectionId={sectionId} /> : <RawManageTab sectionId={sectionId} />}</div>
+          : whTab === 'manage' ? <div className="wh-full-section">{sectionKind === 'packaging' ? <PackagingManageTab sectionId={sectionId} /> : sectionKind === 'product' ? <ProductsManageTab sectionId={sectionId} /> : <RawManageTab sectionId={sectionId} />}</div>
           : undefined}
       </InventoryPageTemplate>
     </div>
