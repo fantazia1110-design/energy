@@ -112,6 +112,7 @@ import '../design/styles/58-desktop-performance.css';
 import '../design/styles/59-inpage-tabs.css';
 import '../design/styles/60-compact-actions.css';
 import '../design/styles/61-supplier-hover.css';
+import '../design/styles/62-columns-subsection-color.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
