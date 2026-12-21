@@ -71,9 +71,10 @@ export function DraftNumericInput({ value, onCommit, className, placeholder, aut
 
 // صندوق قيمة ملوّن (الكمية/النسبة/السعر/التكلفة) — نفس تأثير الوقوف والشعاع
 export const IngValueBox = memo(function IngValueBox({ c, cl, children, value, issue = false }: { c: string; cl: string; children?: React.ReactNode; value?: React.ReactNode; issue?: boolean }) {
-  const toneC = issue ? ING_COLORS.red600 : c;
-  const toneCss = issue ? 'var(--ing-red-600)' : c;
-  const toneCl = issue ? 'var(--ing-red-400)' : cl;
+  // لون الصندوق الأصلي يفضل كما هو حتى مع نقص المخزون؛ التنبيه في إطار الصف
+  const toneC = c;
+  const toneCss = c;
+  const toneCl = cl;
   const toneRing = issue ? 'var(--ing-red-200-95)' : 'var(--ing-c-ddd6fe-95)';
   const toneGlow = issue ? 'var(--ing-red-400-55)' : 'var(--ing-violet-400-50)';
   const rgb = hexToRgb(toneC);
@@ -96,9 +97,9 @@ export const IngValueBox = memo(function IngValueBox({ c, cl, children, value, i
 
 // صندوق الاسم/الوحدة (بنفسجي افتراضيًا) — للقائمة المنسدلة في التعديل أو النص في العرض
 export const IngPickBox = memo(function IngPickBox({ children, issue = false }: { children: React.ReactNode; issue?: boolean }) {
-  const toneC = issue ? 'var(--ing-red-600)' : 'var(--ing-accent, var(--ing-violet-600))';
-  const toneDark = issue ? 'var(--ing-red-700)' : 'var(--ing-accent-dark, var(--ing-violet-700))';
-  const toneLight = issue ? 'var(--ing-red-400)' : 'var(--ing-accent-light, var(--ing-violet-400))';
+  const toneC = 'var(--ing-accent, var(--ing-violet-600))';
+  const toneDark = 'var(--ing-accent-dark, var(--ing-violet-700))';
+  const toneLight = 'var(--ing-accent-light, var(--ing-violet-400))';
   const toneRing = issue ? 'var(--ing-red-200-95)' : 'var(--ing-ring, var(--ing-c-ddd6fe-95))';
   const toneGlow = issue ? 'var(--ing-red-400-55)' : 'var(--ing-glow, var(--ing-violet-400-50))';
   const toneDeep = issue ? 'var(--ing-red-700-65)' : 'var(--ing-deep, var(--ing-violet-600-65))';
@@ -136,7 +137,7 @@ export const IngNumberBadge = function IngNumberBadge({ idx, issue = false }: { 
     <span
       className={`ing-num-badge grid place-items-center w-10 h-10 shrink-0 dsr-chip text-[color:var(--sys-surface)] text-lg font-black shadow-md transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-110 hover:brightness-110 ${issue ? 'shadow-[color:color-mix(in_srgb,var(--sys-danger)_60%,transparent)] hover:shadow-[color:color-mix(in_srgb,var(--sys-danger)_60%,transparent)]' : 'shadow-[color:color-mix(in_srgb,var(--sys-brand)_60%,transparent)] hover:shadow-[color:color-mix(in_srgb,var(--sys-brand)_60%,transparent)]'} ing-auto-18`}
       
-     style={{ ['--ing-dyn-4' as string]: issue ? 'linear-gradient(135deg, var(--ing-red-500), var(--ing-red-700))' : 'linear-gradient(135deg, var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-dark, var(--ing-violet-700)))' }}>
+     style={{ ['--ing-dyn-4' as string]: 'linear-gradient(135deg, var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-dark, var(--ing-violet-700)))' }}>
       {idx + 1}
     </span>
   );
@@ -229,9 +230,6 @@ export const IngEditRow = memo(function IngEditRow({
       background: 'linear-gradient(145deg, var(--ing-c-fff5f5) 0%, var(--ing-red-100) 55%, var(--ing-red-200) 100%)',
       borderColor: 'var(--ing-red-400)',
       boxShadow: '0 var(--p-px-10) var(--p-px-26) -16px var(--ing-red-600-65)',
-      '--ing-accent': 'var(--ing-red-600)',
-      '--ing-accent-dark': 'var(--ing-red-700)',
-      '--ing-accent-light': 'var(--ing-red-400)',
       '--ing-ring': 'var(--ing-red-200-95)',
       '--ing-glow': 'var(--ing-red-400-55)',
       '--ing-deep': 'var(--ing-red-700-65)',

@@ -33,6 +33,8 @@ export { pickOnColor };
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLanding = pathname === '/';
+  /* صفحة الدخول بلا غلاف: لا قائمة جانبية ولا تنقّل سفلي ولا أزرار عائمة */
+  const isAuthPage = pathname === '/login' || pathname === '/platform/login';
   const isTemplates = pathname === '/templates';
   const section = getSectionFromPathname(pathname);
   const design = useDesign();
@@ -91,6 +93,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const shellModuleKey = moduleKeyFromPathname(pathname);
   const shellSection = shellModuleKey ?? section?.id ?? 'dashboard';
+  if (isAuthPage) {
+    return (
+      <div className="min-h-screen" style={vars as React.CSSProperties} data-section="login">
+        {children}
+      </div>
+    );
+  }
   if (isLanding) {
     return (
       <div className="min-h-screen" style={vars as React.CSSProperties} data-section="dashboard">
