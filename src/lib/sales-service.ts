@@ -24,6 +24,7 @@ import { moveStock, InventoryError } from './inventory-service';
 import { methodAccountKey, postEntry, reverseEntryBySource } from './accounting-service';
 import type { DbExecutor } from './server-db';
 import { DEFAULT_CURRENCY_CODE } from './currencies';
+import { cogsUnitCost, returnTaxShare } from './costing-integrity';
 
 export class SalesError extends Error {
   status = 400;
@@ -188,7 +189,8 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       if (!stock) throw new SalesError('لا يوجد مستودع مسموح به يملك رصيدًا كافيًا', { status: 409 });
       warehouseId = stock.warehouseId;
     }
-    const unitCost = dec(product.productionCost) > 0n ? dec(product.productionCost) : dec(product.purchasePrice);
+    // COGS from moving-average cost, not the last production batch.
+    const unitCost = cogsUnitCost(product);
     prepared.push({
       productId: product.id,
       quantity,
@@ -706,6 +708,7 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
     unitPrice: Dec;
     total: Dec;
     cost: Dec;
+    unitCost: Dec;
   }> = [];
 
   if (params.refundAmount !== undefined && dec(params.refundAmount) < 0n) {
@@ -751,11 +754,16 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
       unitPrice: proratedUnitPrice,
       total: mul(quantity, proratedUnitPrice),
       cost: mul(quantity, dec(invoiceItem.costAtTime)),
+      unitCost: dec(invoiceItem.costAtTime),
     });
   }
 
-  const total = prepared.reduce<bigint>((s, i) => s + i.total, 0n);
+  const netTotal = prepared.reduce<bigint>((s, i) => s + i.total, 0n);
   const costTotal = prepared.reduce<bigint>((s, i) => s + i.cost, 0n);
+  // Reverse the return's share of invoice tax; customer is credited gross.
+  const invoiceTaxable = sub(dec(invoice.subtotal), dec(invoice.discountAmount));
+  const taxShare = returnTaxShare(netTotal, dec(invoice.taxAmount), invoiceTaxable);
+  const total = add(netTotal, taxShare);
   const remaining = dec(invoice.remainingAmount);
   const creditApplied = minDec(total, remaining);
   // ما يتجاوز المديونية المتبقية يعود للعميل: نقدًا (الافتراضي — بسقف المدفوع فعلاً
@@ -774,7 +782,7 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
     refundMethod === 'cash' ? minDec(owedToCustomer, minDec(refundableCap, requestedCap)) : dec(0);
   const customerCredit = refundMethod === 'credit' ? owedToCustomer : dec(0);
   const newRemaining = sub(remaining, creditApplied);
-  const newProfit = add(sub(dec(invoice.profit), total), costTotal);
+  const newProfit = add(sub(dec(invoice.profit), netTotal), costTotal);
 
   const year = now.getFullYear();
   const returnPrefix = `RET-${year}-`;
@@ -796,7 +804,8 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
       invoiceId: invoice.id,
       customerId: invoice.customerId,
       returnDate: now,
-      subtotal: toFixed(total, 2),
+      subtotal: toFixed(netTotal, 2),
+      taxAmount: toFixed(taxShare, 2),
       total: toFixed(total, 2),
       refundAmount: toFixed(refund, 2),
       reason: params.reason || null,
@@ -816,7 +825,7 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
       quantity: toFixed(item.quantity, 4),
       unitPrice: toFixed(item.unitPrice, 4),
       total: toFixed(item.total, 2),
-      costAtTime: toFixed(item.cost, 4),
+      costAtTime: toFixed(item.unitCost, 4),
     }))
   );
 
@@ -843,7 +852,8 @@ export async function createReturn(tx: DbExecutor, params: CreateReturnParams) {
     organizationId: params.organizationId || null,
     createdBy: params.createdBy || null,
     lines: [
-      { account: 'sales_returns', debit: total },
+      { account: 'sales_returns', debit: netTotal },
+      { account: 'tax_payable', debit: taxShare },
       { account: 'ar_customers', credit: sub(total, refund), partyType: 'customer', partyId: invoice.customerId },
       { account: 'cash', credit: refund },
       { account: 'inv_product', debit: costTotal },

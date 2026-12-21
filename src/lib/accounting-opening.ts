@@ -73,7 +73,7 @@ export async function previewOpeningBalances(tx: DbExecutor): Promise<OpeningPre
     .from(packagingItems);
   const [prod] = await tx
     .select({
-      v: sql<string>`coalesce(sum(greatest(coalesce(${products.currentQuantity},0),0) * greatest(coalesce(nullif(${products.productionCost},0), ${products.purchasePrice}, 0),0)),0)`,
+      v: sql<string>`coalesce(sum(greatest(coalesce(${products.currentQuantity},0),0) * greatest(coalesce(nullif(${products.avgCost},0), nullif(${products.productionCost},0), ${products.purchasePrice}, 0),0)),0)`,
     })
     .from(products);
 
@@ -88,13 +88,13 @@ export async function previewOpeningBalances(tx: DbExecutor): Promise<OpeningPre
     .select({ partyId: journalLines.partyId, net: sql<string>`coalesce(sum(${journalLines.debit} - ${journalLines.credit}),0)` })
     .from(journalLines)
     .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
-    .where(sql`${journalEntries.status} = 'posted' and ${journalLines.partyType} = 'customer' and ${journalLines.partyId} is not null`)
+    .where(sql`${journalEntries.status} in ('posted','reversed') and ${journalLines.partyType} = 'customer' and ${journalLines.partyId} is not null`)
     .groupBy(journalLines.partyId);
   const glSupp = await tx
     .select({ partyId: journalLines.partyId, net: sql<string>`coalesce(sum(${journalLines.credit} - ${journalLines.debit}),0)` })
     .from(journalLines)
     .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
-    .where(sql`${journalEntries.status} = 'posted' and ${journalLines.partyType} = 'supplier' and ${journalLines.partyId} is not null`)
+    .where(sql`${journalEntries.status} in ('posted','reversed') and ${journalLines.partyType} = 'supplier' and ${journalLines.partyId} is not null`)
     .groupBy(journalLines.partyId);
   const glCustMap = new Map(glCust.map((r) => [r.partyId as string, dec(r.net)]));
   const glSuppMap = new Map(glSupp.map((r) => [r.partyId as string, dec(r.net)]));

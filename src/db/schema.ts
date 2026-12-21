@@ -1096,6 +1096,8 @@ export const salesReturns = pgTable('sales_returns', {
   customerId: uuid('customer_id').references(() => customers.id).notNull(),
   returnDate: timestamp('return_date').defaultNow().notNull(),
   subtotal: decimal('subtotal', { precision: 15, scale: 2 }).notNull().default('0'),
+  /** ضريبة المرتجع المعكوسة — total شاملها، subtotal بدونها */
+  taxAmount: decimal('tax_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   total: decimal('total', { precision: 15, scale: 2 }).notNull().default('0'),
   refundAmount: decimal('refund_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   reason: text('reason'),
@@ -1133,6 +1135,9 @@ export const purchaseOrders = pgTable('purchase_orders', {
   subtotal: decimal('subtotal', { precision: 15, scale: 2 }).notNull().default('0'),
   discountAmount: decimal('discount_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   taxAmount: decimal('tax_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+  /** شحن/جمارك (landed cost) بعملة الأمر — تدخل متوسط التكلفة عند الاستلام */
+  shippingAmount: decimal('shipping_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+  customsAmount: decimal('customs_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   total: decimal('total', { precision: 15, scale: 2 }).notNull().default('0'),
   paidAmount: decimal('paid_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   // Phase 1d: تثبيت عملة العملية (اختياري — NULL = غير محددة تاريخيًا).
@@ -1172,7 +1177,12 @@ export const goodsReceipts = pgTable('goods_receipts', {
   /** posted, cancelled */
   status: varchar('status', { length: 20 }).notNull().default('posted'),
   isCredit: boolean('is_credit').notNull().default(false),
+  /** الإجمالي بالعملة الأساسية: مستحق البضاعة + الشحن/الجمارك */
   total: decimal('total', { precision: 15, scale: 2 }).notNull().default('0'),
+  discountAmount: decimal('discount_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+  taxAmount: decimal('tax_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+  shippingAmount: decimal('shipping_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+  customsAmount: decimal('customs_amount', { precision: 15, scale: 2 }).notNull().default('0'),
   // Phase 1d: تثبيت عملة الاستلام (اختياري — NULL = غير محددة تاريخيًا).
   currencyCode: varchar('currency_code', { length: 3 }),
   baseCurrencyCode: varchar('base_currency_code', { length: 10 }),

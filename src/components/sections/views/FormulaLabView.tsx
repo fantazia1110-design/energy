@@ -1528,7 +1528,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
             title="المكونات والكميات"
             subtitle="تفصيل الخامات والنسب والكميات وتكلفتها"
             icon={FlaskConical}
-            accent={FORMULA_LAB_COLORS.violet600}
+            accent={FORMULA_LAB_COLORS.amber600}
             actions={
               <>
                 {stepActions}
@@ -1628,8 +1628,8 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
                       <IngSummaryCard label="الإجمالي" value="ملخص الكميات والتكاليف" icon={<ClipboardList size={32} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
                     </div>
                     <div className="grid grid-cols-4 gap-2">
-                      <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.violet600} cl={FORMULA_LAB_COLORS.violet400} />
-                      <IngSummaryCard label="الكمية الكلية" value={batchSize ? formatQty(batchSize, batchUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.blue600} cl={FORMULA_LAB_COLORS.blue400} />
+                      <IngSummaryCard label="عدد المواد في التركيبة" value={`${formatNumber(ingredients.length, 0)} مادة`} icon={<ListOrdered size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
+                      <IngSummaryCard label="الكمية الكلية" value={batchSize ? formatQty(batchSize, batchUnit) : '—'} icon={<FlaskConical size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
                       <IngSummaryCard label="إجمالي النسب" value={`${formatNumber(totalPercentage, 2)}%`} icon={<Percent size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald600 : FORMULA_LAB_COLORS.red600} cl={percentageValidation.valid ? FORMULA_LAB_COLORS.emerald400 : FORMULA_LAB_COLORS.red400} />
                       <IngSummaryCard label="التكلفة الإجمالية للطلبية" value={materialsValid ? <MoneyAmount plain value={rawMaterialsCost} /> : '—'} icon={<DollarSign size={28} strokeWidth={2.5} className="mx-auto mb-1.5 text-[color:var(--sys-surface)] drop-shadow" />} c={FORMULA_LAB_COLORS.amber600} cl={FORMULA_LAB_COLORS.amber400} />
                     </div>
@@ -1912,7 +1912,7 @@ export default function FormulaLabView({ sectionId, navigation, active = true,op
           materials={rawMaterials}
           addedIds={ingredients.map((i) => i.materialId)}
           unitOptions={unitsState.symbols.map((s) => ({ value: s, label: s }))}
-          accent={{ main: FORMULA_LAB_COLORS.violet600, light: FORMULA_LAB_COLORS.violet400, dark: FORMULA_LAB_COLORS.violet700, border: FORMULA_LAB_COLORS.violet200, soft: FORMULA_LAB_COLORS.violet50, text: FORMULA_LAB_COLORS.violet900 }}
+          accent={{ main: FORMULA_LAB_COLORS.amber600, light: FORMULA_LAB_COLORS.amber400, dark: FORMULA_LAB_COLORS.amber600, border: FORMULA_LAB_COLORS.amberBorder, soft: FORMULA_LAB_COLORS.amber50, text: FORMULA_LAB_COLORS.amber600 }}
           onConfirm={confirmMultiAdd}
           onClose={() => setShowMaterialSelector(false)}
         />

@@ -8,6 +8,7 @@ import { packagingItems, units, warehouses } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, inArray, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { dec, gt, toFixed } from '@/lib/decimal';
+import { openingUnitCost } from '@/lib/costing-integrity';
 import { moveStock, InventoryError } from '@/lib/inventory-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 
@@ -151,6 +152,7 @@ export async function POST(request: NextRequest) {
           capacity: body.capacity ? toFixed(dec(body.capacity), 4) : null,
           capacityUnitId: body.capacityUnitId || null,
           currentPrice: toFixed(dec(body.currentPrice ?? '0'), 4),
+          avgCost: toFixed(openingUnitCost({ explicitCost: body.avgCost, currentPrice: body.currentPrice }), 6),
           currentQuantity: '0',
           warehouseId: typeof body.warehouseId === 'string' && body.warehouseId.trim() ? body.warehouseId.trim() : null,
           reservedQuantity: '0',

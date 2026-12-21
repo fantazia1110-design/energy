@@ -54,6 +54,17 @@ function dbNeedsSanitizing(): Promise<boolean> {
       const client = new Client({ connectionString: process.env.DATABASE_URL });
       try {
         await client.connect();
+        /* هجرة 020 ذاتية التطبيق: أعمدة landed cost وضريبة المرتجع —
+           تُضاف مرة واحدة قبل أول استعلام حتى لا ينكسر الإنتاج قبل الهجرة اليدوية */
+        await client.query(`
+          ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS shipping_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS customs_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS discount_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS tax_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS shipping_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE goods_receipts ADD COLUMN IF NOT EXISTS customs_amount numeric(15,2) NOT NULL DEFAULT 0;
+          ALTER TABLE sales_returns ADD COLUMN IF NOT EXISTS tax_amount numeric(15,2) NOT NULL DEFAULT 0;
+        `).catch(() => undefined);
         const res = await client.query<{ server_encoding?: string }>("SHOW server_encoding");
         const enc = String(res.rows?.[0]?.server_encoding ?? "")
           .trim()

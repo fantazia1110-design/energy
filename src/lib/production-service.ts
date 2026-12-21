@@ -35,6 +35,14 @@ import {
   InventoryError,
 } from './inventory-service';
 import type { DbExecutor } from './server-db';
+import { settings } from '@/db/schema';
+import { or, isNull } from 'drizzle-orm';
+import {
+  mergeSelectedPackaging,
+  consumptionQuantity,
+  productAvgAfterOutput,
+  cogsUnitCost,
+} from './costing-integrity';
 
 export class ProductionError extends Error {
   status = 400;
@@ -120,6 +128,8 @@ export interface ComputedPlan {
   unit: string;
   /** أصناف التعبئة المستثناة من هذه الدفعة (أزالها المستخدم) */
   selectedPackagingId?: string | null;
+  /** نسبة هالك المعمل المطبقة على خامات الخطة (%) */
+  labWastagePercent?: string;
     packagingWarehouseId?: string | null;
   excludedPackagingIds: string[];
   /** تفاصيل العبوات المستثناة — لعرضها وإعادة إرجاعها */
@@ -204,6 +214,8 @@ export async function computeProductionPlan(
     excludedPackagingIds?: string[] | null;
     /** عبوات محجوزة لهذه الدفعة فقط — تُحجز عند البدء ولا تُستهلك */
     reservedPackagingIds?: string[] | null;
+    /** false عند إكمال الدفعة: الاستهلاك = الجيد + الهالك الفعلي، بلا هالك معمل مخطط فوقه */
+    applyLabWastage?: boolean;
   }
 ): Promise<ComputedPlan> {
   if(params.packagingWarehouseId){
@@ -309,6 +321,26 @@ export async function computeProductionPlan(
     : [];
   const materialMap = new Map(materialRows.map((m) => [m.id, m]));
 
+  // Lab wastage % (formula-pricing snapshot) inflates planned raw-material
+  // requirements so quoted cost and production plan agree. Completion passes
+  // applyLabWastage:false and consumes actual+wastage instead (no double count).
+  let labWastagePercent = dec(0);
+  if (params.applyLabWastage !== false) {
+    const snapRows = await (tx as DbExecutor)
+      .select({ value: settings.value, organizationId: settings.organizationId })
+      .from(settings)
+      .where(and(eq(settings.key, `formula-pricing:${formula.id}`),
+        product.organizationId
+          ? or(eq(settings.organizationId, product.organizationId), isNull(settings.organizationId))
+          : isNull(settings.organizationId)));
+    const snap = (snapRows.find((r) => r.organizationId === product.organizationId) ?? snapRows[0])?.value as
+      | { pricing?: { wastagePercent?: unknown }; wastagePercent?: unknown }
+      | undefined;
+    const pct = dec(String(snap?.pricing?.wastagePercent ?? snap?.wastagePercent ?? '0'));
+    if (gt(pct, 0) && pct <= dec(100)) labWastagePercent = pct;
+  }
+  const labWasteFactor = add(dec(1), div(labWastagePercent, dec(100)));
+
   const requirements: RequirementLine[] = [];
   /** العبوات المستبعدة — تُحسب تفاصيلها لعرضها وإعادة إرجاعها */
   const excludedPackaging: RequirementLine[] = [];
@@ -319,7 +351,7 @@ export async function computeProductionPlan(
     const material = materialMap.get(ing.rawMaterialId);
     if (!material) continue;
 
-    const sourceQty = mul(dec(ing.quantity), scale);
+    const sourceQty = mul(mul(dec(ing.quantity), scale), labWasteFactor);
     const stockUnitId = material.unitId || ing.unitId;
     let requiredQty = sourceQty;
     try {
@@ -390,7 +422,9 @@ export async function computeProductionPlan(
   if(params.selectedPackagingId){
     const [selectedPackage]=await (tx as DbExecutor).select().from(packagingItems).where(eq(packagingItems.id,params.selectedPackagingId));
     if(!selectedPackage || !selectedPackage.isActive || !isContainerPackagingType(selectedPackage.type))throw new ProductionError('العبوة المختارة غير موجودة أو غير نشطة');
-    packagingRows=[{packagingItemId:selectedPackage.id,quantity:'1'}];
+    // Selected container joins the full packaging BOM; it never replaces it
+    // (cap/pump/label/carton linked to the product are still consumed+costed).
+    packagingRows=mergeSelectedPackaging(packagingRows, selectedPackage.id);
   }
 
   if (packagingRows.length > 0) {
@@ -512,6 +546,7 @@ export async function computeProductionPlan(
     unit: unitSymbol,
     pricingUnitGrams:sizeUnitId&&unitMap.get(sizeUnitId)?.type==='weight' ? toFixed(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(1000)),9) : sizeUnitId&&unitMap.get(sizeUnitId)?.type==='volume'&&dec(product.density)>0n ? toFixed(mul(mul(dec(unitMap.get(sizeUnitId)?.conversionFactor||'1'),dec(product.density)),dec(1000)),9) : '0',
     selectedPackagingId:params.selectedPackagingId || null,
+    labWastagePercent:toFixed(labWastagePercent,4),
     packagingWarehouseId:params.packagingWarehouseId || null,
     excludedPackagingIds,
     excludedPackaging,
@@ -523,7 +558,8 @@ export async function computeProductionPlan(
 export async function buildBatchPlan(
   tx: DbExecutor,
   batchId: string,
-  overrideQuantity?: Dec | string | number
+  overrideQuantity?: Dec | string | number,
+  options?: { applyLabWastage?: boolean }
 ): Promise<BatchPlan> {
   const [batch] = await (tx as DbExecutor)
     .select()
@@ -557,6 +593,7 @@ export async function buildBatchPlan(
     packagingWarehouseId:snapshot?.packagingWarehouseId,
     excludedPackagingIds,
     reservedPackagingIds,
+    applyLabWastage: options?.applyLabWastage,
   });
 
   return { ...plan, ...((batch.formulaSnapshot as Record<string,unknown> | null)?.requestedProduction ? {requestedProduction:(batch.formulaSnapshot as unknown as {requestedProduction:NonNullable<ComputedPlan['requestedProduction']>}).requestedProduction}:{}), batchId: batch.id, batchNumber: batch.batchNumber };
@@ -599,6 +636,7 @@ export function serializePlan(plan: ComputedPlan) {
     unit: plan.unit,
     /** العبوات المستثناة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
     selectedPackagingId:plan.selectedPackagingId,
+    labWastagePercent:plan.labWastagePercent ?? '0',
     packagingWarehouseId:plan.packagingWarehouseId,
     excludedPackagingIds: plan.excludedPackagingIds,
     /** العبوات المحجوزة — تُحفظ مع الأمر فتُطبَّق في كل إعادة حساب */
@@ -1029,7 +1067,11 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     await releaseReservations(tx, 'production_batch', batchId);
   }
 
-  const plan = await buildBatchPlan(tx, batchId, actualQuantity);
+  const wastageQty = dec(params.wastage ?? batch.wastage);
+  if (wastageQty < 0n) throw new ProductionError('الهالك لا يمكن أن يكون سالبًا');
+  // Consume materials+packaging for good units AND wasted units; only good
+  // units enter finished stock, so unit cost carries the waste.
+  const plan = await buildBatchPlan(tx, batchId, consumptionQuantity(actualQuantity, wastageQty), { applyLabWastage: false });
 
   if (plan.shortages.length > 0) {
     throw new ProductionError('لا يمكن إكمال التصنيع — توجد نواقص في المخزون', {
@@ -1162,10 +1204,17 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     .returning();
 
   if (gt(costPerUnit, 0)) {
+    const newAvgCost = productAvgAfterOutput(
+      dec(product.currentQuantity),
+      cogsUnitCost(product),
+      actualQuantity,
+      costPerUnit
+    );
     await (tx as DbExecutor)
       .update(products)
       .set({
         productionCost: toFixed(costPerUnit, 4),
+        avgCost: toFixed(newAvgCost, 6),
         productType:'manufactured',
         sourceBatchId: batchId,
         updatedAt: now,

@@ -7,6 +7,7 @@ import { createPurchaseOrdersFromShortages, PurchaseError } from '@/lib/purchasi
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { shortageQuantityString, decToDbString } from '@/lib/costing-integrity';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,13 +71,13 @@ export async function POST(
 
     const lines = plan.shortages.map((s) => {
       const meta = s.kind === 'raw_material' ? materialMap.get(s.id) : packagingMap.get(s.id);
-      const shortage = s.requiredQty - s.available;
       return {
         itemType: s.kind,
         itemId: s.id,
         name: s.name,
-        quantity: shortage.toString(),
-        unitPrice: String(meta?.price ?? s.unitPrice ?? '0'),
+        // Dec is bigint x10^6: toString() would multiply the shortage by 1,000,000.
+        quantity: shortageQuantityString(s.requiredQty, s.available),
+        unitPrice: meta?.price ?? decToDbString(s.unitPrice),
         supplierId: meta?.supplierId ?? null,
       };
     });

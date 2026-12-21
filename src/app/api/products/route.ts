@@ -5,6 +5,8 @@ import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { moveStock } from '@/lib/inventory-service';
+import { toFixed } from '@/lib/decimal';
+import { openingUnitCost } from '@/lib/costing-integrity';
 import { products, categories, warehouses, formulas, units } from '@/db/schema';
 import { alias } from 'drizzle-orm/pg-core';
 import { eq, desc, sql, and, ilike, or, isNull, type SQL } from 'drizzle-orm';
@@ -182,6 +184,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
         packageSize: packageSize || null,
         purchasePrice: purchasePrice || '0',
         productionCost: productionCost || '0',
+        avgCost: toFixed(openingUnitCost({ explicitCost: body.avgCost, currentPrice: productionCost || purchasePrice }), 6),
         wholesalePrice: wholesalePrice || '0',
         retailPrice: retailPrice || '0',
         currentQuantity: '0',

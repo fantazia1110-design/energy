@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { sql } from 'drizzle-orm';
 import { getSessionFromRequest } from '@/lib/auth';
+import { incomeStatementTotals } from '@/lib/costing-integrity';
+import { toFixed } from '@/lib/decimal';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,22 +23,15 @@ export async function GET(request: NextRequest) {
     join journal_lines l on l.account_id = a.id
     join journal_entries e on e.id = l.entry_id
     where a.type in ('revenue', 'expense')
-      and e.status = 'posted'
+      and e.status in ('posted','reversed')
       and e.entry_date >= ${from}::date and e.entry_date < (${to}::date + interval '1 day')
       ${section ? sql`and e.section = ${section}` : sql``}
     group by a.id, a.code, a.name, a.type, a.normal_balance
     order by a.code
   `);
   const list = (rows as unknown as { rows: Array<{ code: string; type: string; d: string; c: string; normal_balance: string }> }).rows;
-  const natural = (r: { d: string; c: string; normal_balance: string }) =>
-    r.normal_balance === 'credit' ? Number(r.c) - Number(r.d) : Number(r.d) - Number(r.c);
-  const sumBy = (codes: string[]) => list.filter((r) => codes.includes(r.code)).reduce((s, r) => s + natural(r), 0);
-  const revenue = list.filter((r) => r.type === 'revenue').reduce((s, r) => s + natural(r), 0);
-  const expenses = list.filter((r) => r.type === 'expense').reduce((s, r) => s + natural(r), 0);
-  const salesReturns = sumBy(['4200']);
-  const cogs = sumBy(['5100']);
-  const operating = expenses - cogs;
-  const netSales = revenue - salesReturns;
+  // Returns (4200, debit-normal) are deducted from sales, not added to revenue.
+  const t = incomeStatementTotals(list);
   return NextResponse.json({
     success: true,
     data: {
@@ -44,10 +39,11 @@ export async function GET(request: NextRequest) {
       to,
       rows: list,
       totals: {
-        netSales: netSales.toFixed(2),
-        grossProfit: (netSales - cogs).toFixed(2),
-        operatingExpenses: operating.toFixed(2),
-        netProfit: (netSales - cogs - operating).toFixed(2),
+        netSales: toFixed(t.netSales, 2),
+        salesReturns: toFixed(t.salesReturns, 2),
+        grossProfit: toFixed(t.grossProfit, 2),
+        operatingExpenses: toFixed(t.operating, 2),
+        netProfit: toFixed(t.netProfit, 2),
       },
     },
   });

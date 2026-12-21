@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     // Phase 1d D9: مرتجعات نفس الفترة (تُطرح من صافي المبيعات).
-    const returnConditions: SQL[] = [gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)];
+    const returnConditions: SQL[] = [eq(salesReturns.status, 'confirmed'), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)];
     if (section) returnConditions.push(eq(salesReturns.section, section));
 
     const invoicesList = await db.select().from(invoices).where(and(...invoiceConditions));
@@ -86,10 +86,13 @@ export async function GET(request: NextRequest) {
   const invoiceIdsForCogs = invoicesList.map((i) => i.id);
   const returnCogsRows = invoiceIdsForCogs.length
     ? await db
-        .select({ costAtTime: salesReturnItems.costAtTime, quantity: salesReturnItems.quantity })
+        // Unit cost from the original invoice item: legacy return rows stored
+        // line-total cost in costAtTime, so qty x that double-counted.
+        .select({ costAtTime: sql<string>`coalesce(${invoiceItems.costAtTime}, ${salesReturnItems.costAtTime})`, quantity: salesReturnItems.quantity })
         .from(salesReturnItems)
         .innerJoin(salesReturns, eq(salesReturnItems.returnId, salesReturns.id))
-        .where(and(inArray(salesReturns.invoiceId, invoiceIdsForCogs), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)))
+        .leftJoin(invoiceItems, eq(salesReturnItems.invoiceItemId, invoiceItems.id))
+        .where(and(eq(salesReturns.status, 'confirmed'), inArray(salesReturns.invoiceId, invoiceIdsForCogs), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)))
     : [];
   const returnsCogsD = returnCogsRows.reduce<Dec>((sum, r) => add(sum, mul(dec(r.quantity || '0'), dec(r.costAtTime || '0'))), 0n);
   const invoicesCostD = invoicesList.reduce<Dec>((sum, i) => add(sum, dec(i.costTotal || '0')), 0n);
@@ -176,6 +179,7 @@ export async function GET(request: NextRequest) {
       .from(salesReturns)
       .where(
         and(
+          eq(salesReturns.status, 'confirmed'),
           gte(salesReturns.returnDate, months[0].from),
           section ? eq(salesReturns.section, section) : undefined,
         ),

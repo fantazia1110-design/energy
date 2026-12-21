@@ -58,6 +58,11 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       organizationId: identity ? identity.organizationId : body.organizationId,
       createdBy: identity ? identity.userId : body.createdBy,
       warehouseId: body.warehouseId || null,
+      currencyCode: body.currencyCode,
+      discountAmount: body.discountAmount,
+      taxAmount: body.taxAmount,
+      shippingAmount: body.shippingAmount,
+      customsAmount: body.customsAmount,
       lines: Array.isArray(body.lines) ? body.lines : [],
     };
 
