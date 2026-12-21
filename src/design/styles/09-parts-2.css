@@ -91,7 +91,7 @@ background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-f
   margin: calc(0.15rem * var(--density)) 0 0;
   font-size: var(--fs-r83);
   font-weight: 600;
-  color: var(--fsf-rgba-255-255-255-0-88);
+  color: var(--fsf-c-ffffff);
 }
 .form-card-head-actions {
   display: flex;

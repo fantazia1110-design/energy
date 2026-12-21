@@ -814,7 +814,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
           </>}
           className="sm:col-span-2"
         >
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 bravo-upload-media-row">
                               {image ? (
                                 <Img src={image} alt="معاينة" className="w-40 h-40 dsr-control object-cover border-2 border-[var(--border)] shadow-sm" />
                               ) : (
@@ -822,7 +822,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
                                   <ImageIcon size={40} />
                                 </div>
                               )}
-                              <div className="flex flex-col items-stretch gap-1 w-40">
+                              <div className="flex flex-col items-stretch gap-1 w-40 bravo-upload-media-actions">
                                 <Button bare type="button" className="btn btn-violet-solid btn-sm w-full justify-center" onClick={() => fileRef.current?.click()}>
                                   <Upload size={15} /> {image ? 'تغيير الصورة' : 'رفع صورة'}
                                 </Button>

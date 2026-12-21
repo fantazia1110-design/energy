@@ -191,6 +191,45 @@ input.bravo-color-hex {
   color: var(--destructive, var(--components-c-dc2626));
 }
 
+/* ---------- صف معاينة صورة + أزرار رفع (تابات الصورة في نماذج الإضافة) ----------
+   المعاينة ثابتة المقاس وعمود الأزرار/النص بجانبها: على الهاتف كان مجموع
+   العرضين أكبر من الشاشة، وزر الرفع (.btn-back) nowrap فخرج العمود كله
+   يسار الشاشة (left<0 في RTL) وانقصّ النص. الحل المركزي: العمود يأخذ
+   المساحة الباقية فقط (min-width:0) ونص الزر يلتف لسطرين عند الحاجة
+   بدل الخروج — على الشاشات الواسعة لا يتغيّر شيء لأن النص يتّسع أصلًا. */
+.bravo-upload-media-row {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.bravo-upload-media-row > :first-child {
+  flex-shrink: 0;
+  max-width: 45%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.bravo-upload-media-actions {
+  /* أساس 12rem: إن لم يتّسع بجانب المعاينة (هاتف) التفّ تحتها بعرض كامل
+     بدل الانضغاط، وإن اتّسع (كمبيوتر) بقى بجانبها كما كان. */
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.bravo-upload-media-actions > * {
+  max-width: 100%;
+}
+.bravo-upload-media-actions :is(.btn-back, .btn),
+.bravo-image-upload-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+.bravo-image-upload {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* ---------- ColorFamilies ---------- */
 .bravo-color-families {
   display: flex;

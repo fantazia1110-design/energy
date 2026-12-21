@@ -353,7 +353,7 @@ export default function SuppliersForm({
 
           {activeTab === 'media' && (
             <div className="flex flex-col gap-5">
-              <div className="flex items-center gap-5 supf-auto-2"  style={{ ['--supf-dyn-2' as string]: 'var(--card-bg)' }}>
+              <div className="flex items-center gap-5 bravo-upload-media-row supf-auto-2"  style={{ ['--supf-dyn-2' as string]: 'var(--card-bg)' }}>
                 {formData.image ? (
                   <Img src={formData.image} alt="صورة المورد" className="w-32 h-32 dsr-control object-contain border supf-auto-3"   />
                 ) : (
@@ -361,7 +361,7 @@ export default function SuppliersForm({
                     {formData.emoji || '🏭'}
                   </div>
                 )}
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3 bravo-upload-media-actions">
                   <label className="btn-back cursor-pointer supf-auto-5" >
                     <Upload size={18} />
                     رفع صورة المورد من الجهاز

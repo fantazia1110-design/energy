@@ -24,8 +24,10 @@ html body :is(.bravo-stat-card,.sup-stat,.page-header-icon,.empty-state-icon,.fo
 html body [data-section='formula-lab'] :is(.form-tab[aria-selected='true'],.page-header-icon,.si-formula-lab-1):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
   background: var(--amber-action-gradient) !important;
 }
+/* الشارات نصها صغير أبيض: رفع التدرّج الخاص بها أصغر من باقي الأسطح
+   حتى يفضل التباين ≥4.5 على أفتح طرف (انظر --badge-gradient-lift) */
 html body :is(.bravo-badge,.rm-status-pill,.currency-badge,.unit-badge,.rm-code,.sup-pill,.pkg-status,.pkg-type,.pkg-code,.pkg-cat,.quality-badge,.fcd-cat,span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {
-  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--badge-skin-tone),white var(--ui-gradient-lift)),var(--badge-skin-tone)) !important;
+  background: linear-gradient(var(--ui-gradient-angle),color-mix(in srgb,var(--badge-skin-tone),white var(--badge-gradient-lift,5%)),var(--badge-skin-tone)) !important;
 }
 /* White content chrome must not inherit the colored-surface treatment. */
 html body :is(.page-header,[data-section-header-bar]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) {

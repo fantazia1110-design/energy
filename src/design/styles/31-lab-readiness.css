@@ -31,6 +31,8 @@ html body .lab-readiness .lab-step-locked-gate-list:not(#_):not(#__):not(#___):n
 }
 html body .lab-readiness li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________) {
   width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
   min-height:48px !important;
   height:100% !important;
   box-sizing:border-box !important;

@@ -272,9 +272,9 @@
   box-shadow: 0 8px 18px -8px var(--ds-black-a45) !important;
 }
 .sidebar-brand-mark svg { color: var(--section-color) !important; }
-.sidebar-brand-subtitle { color: var(--ds-white-a88) !important; }
+.sidebar-brand-subtitle { color: var(--ds-color-white) !important; }
 .sidebar-section-badge {
-  background: var(--ds-white-a14) !important;
+  background: var(--ds-black-a18) !important;
   border-color: var(--ds-white-a5) !important;
   box-shadow: none !important;
   color: var(--ds-color-white) !important;

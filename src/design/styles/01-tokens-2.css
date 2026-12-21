@@ -541,10 +541,11 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-ink-faint: var(--p-64748b);
   --ds-surface-soft: var(--surface-hover, var(--p-f8fafc));
   --ds-border-soft: var(--p-e8eef5);
-  /* درجات الحالة: `--ds-tone-*` للشارات الممتلئة، `*-ink` للنص */
-  --ds-tone-ok: var(--success, var(--p-16a34a));
-  --ds-tone-low: var(--warning, var(--p-f59e0b));
-  --ds-tone-out: var(--error, var(--p-ef4444));
+  /* درجات الحالة: `--ds-tone-*` للشارات الممتلئة (نص أبيض فوقها، فكلها
+     بدرجة تحقق تباين AA ‏≥4.5)، `*-ink` للنص */
+  --ds-tone-ok: var(--p-15803d);
+  --ds-tone-low: var(--p-b45309);
+  --ds-tone-out: var(--ds-color-red-600);
   --ds-tone-ok-ink: var(--p-15803d);
   --ds-tone-low-ink: var(--p-b45309);
   --ds-tone-out-ink: var(--p-b91c1c);
@@ -649,6 +650,7 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-color-black: var(--p-000000);
   --ds-black-a55: var(--p-rgba-0-0-0-0-55);
   --ds-black-a45: var(--p-rgba-0-0-0-0-45);
+  --ds-black-a18: var(--p-rgba-0-0-0-0-18);
   --ds-red-a55: var(--p-rgba-220-38-38-0-55);
   --ds-primary-fallback: var(--p-2563eb);
 
@@ -903,20 +905,22 @@ html body .card:not(#_):not(#__):not(#___) {
   --ds-theme-btn-danger: var(--ds-color-red-600);
   --ds-theme-btn-info: var(--p-0891b2);
   --ds-theme-btn-neutral: var(--p-475569);
-  --ds-theme-badge-neutral-bg: var(--p-64748b);
-  --ds-theme-badge-neutral-border: var(--p-475569);
-  --ds-theme-badge-blue-bg: var(--p-2563eb);
+  /* شارات الحالة: نفس الهويات اللونية بدرجة أغمق واحدة حتى يعدّي النص
+     الأبيض تباين AA ‏(≥4.5) على الخلفية نفسها وعلى أفتح طرف في التدرّج */
+  --ds-theme-badge-neutral-bg: var(--p-475569);
+  --ds-theme-badge-neutral-border: var(--p-334155);
+  --ds-theme-badge-blue-bg: var(--p-1d4ed8);
   --ds-theme-badge-blue-border: var(--p-1e40af);
-  --ds-theme-badge-indigo-bg: var(--p-6366f1);
+  --ds-theme-badge-indigo-bg: var(--p-4f46e5);
   --ds-theme-badge-indigo-border: var(--p-4338ca);
-  --ds-theme-badge-green-bg: var(--p-16a34a);
-  --ds-theme-badge-green-border: var(--p-15803d);
-  --ds-theme-badge-test-amber-bg: var(--p-d97706);
-  --ds-theme-badge-test-amber-border: var(--p-b45309);
-  --ds-theme-badge-amber-bg: var(--p-f59e0b);
-  --ds-theme-badge-amber-border: var(--p-b45309);
-  --ds-theme-badge-orange-bg: var(--p-ea580c);
-  --ds-theme-badge-orange-border: var(--p-c2410c);
+  --ds-theme-badge-green-bg: var(--p-15803d);
+  --ds-theme-badge-green-border: var(--p-166534);
+  --ds-theme-badge-test-amber-bg: var(--p-92400e);
+  --ds-theme-badge-test-amber-border: var(--p-78350f);
+  --ds-theme-badge-amber-bg: var(--p-b45309);
+  --ds-theme-badge-amber-border: var(--p-92400e);
+  --ds-theme-badge-orange-bg: var(--p-c2410c);
+  --ds-theme-badge-orange-border: var(--p-9a3412);
   --ds-theme-badge-red-bg: var(--ds-color-red-600);
   --ds-theme-badge-red-border: var(--p-b91c1c);
   --ds-theme-badge-on: var(--p-ffffff);

@@ -29,6 +29,9 @@ html body li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(
   padding: .3rem .65rem !important;
   font-size: max(.8rem,12px) !important;
   line-height: 1.5 !important;
+  /* شارة شرط طويلة داخل صفها: تلتف داخل الصف بدل مقاس max-content العام */
+  min-width: 0 !important;
+  max-width: 100% !important;
   white-space: normal !important;
   overflow-wrap: break-word !important;
   word-break: normal !important;
