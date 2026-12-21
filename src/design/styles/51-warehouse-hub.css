@@ -83,3 +83,22 @@ html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add .war
 html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add b { width:100% !important;text-align:center !important; }
 html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add small { width:100% !important;margin-top:auto !important;text-align:center !important;justify-content:center !important; }
 @media (max-width:760px){ html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add { min-height:0 !important; } html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add .warehouse-hub-plus { width:76px !important;height:76px !important;flex-basis:76px !important; } }
+
+/* 51b — تنسيق مركزي: نص كامل بلا قص، فوشيا العبوات في ملف الهب نفسه، وأدوات واضحة. */
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-card.tone-fuchsia { --hub-soft:#fdf4ff;--hub-line:#f5d0fe;--hub-ink:#86198f;--hub-a:#d946ef;--hub-b:#a21caf;--hub-shadow:rgba(217,70,239,.55) !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-card :is(b,small) { max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-open { white-space:normal;overflow-wrap:anywhere !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-tools { flex-wrap:wrap;justify-content:center;max-width:100% !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-tools button { color:#334155;white-space:normal;line-height:1.35 !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-hero > div { min-width:0 !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-title { overflow-wrap:anywhere !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub { padding:12px;border-radius:20px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-card { padding:10px 5px 9px;border-radius:16px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-img { height:64px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-img img { max-height:64px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-card b { font-size:.82rem;min-height:0 !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-card small { font-size:.7rem;min-height:0 !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-open { font-size:.72rem;padding:6px 3px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-hero-img { width:56px;height:56px;flex-basis:56px;border-radius:16px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-hero-img img { width:48px;height:48px !important; }
+html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace.app-shell .main-content .warehouse-hub-title { font-size:1.25rem !important; }

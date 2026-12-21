@@ -199,7 +199,7 @@ export default function ProductDetailView({ sectionId, id }: { sectionId?: Secti
             </CardShell>
             <CardShell className="card-body">
               <p className="text-xs text-[color:var(--c-slate-500)]">حجم الطلبية</p>
-              <p className="text-2xl font-extrabold text-[color:var(--c-slate-800)]"><Stable>{formatNumber(formula.baseBatchSize)}</Stable> {formula.batchUnit}</p>
+              <p className="text-2xl font-extrabold text-[color:var(--c-slate-800)]"><span className="rm-measure-cell"><Stable className="num-text">{formatNumber(formula.baseBatchSize)}</Stable><span className="unit-badge">{formula.batchUnit}</span></span></p>
             </CardShell>
             <CardShell className="card-body">
               <p className="text-xs text-[color:var(--c-slate-500)]">تكلفة الخامات</p>

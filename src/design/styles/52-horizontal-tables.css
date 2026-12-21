@@ -85,3 +85,14 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) { display:flex !important;flex-wrap:wrap !important;justify-content:center !important;width:fit-content !important;max-width:100% !important;margin-inline:auto !important;overflow:visible !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:.66rem !important; }
 }
+
+/* 52b — الرقم فوق والعملة/الوحدة تحته في كل مكان (جدول وبطاقة)، ونص الخلية محتوى كامل. */
+html body #bravo-workspace.app-shell .main-content .rm-measure-cell { display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important;box-sizing:border-box !important; }
+html body #bravo-workspace.app-shell .main-content .rm-measure-cell :is(.currency-badge,.unit-badge) { margin:0 auto !important; }
+html body #bravo-workspace.app-shell .main-content :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .money { display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:1px !important;max-width:100% !important; }
+html body #bravo-workspace.app-shell .main-content :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .money .money-number { order:-2 !important; }
+html body #bravo-workspace.app-shell .main-content :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .money .currency-badge { order:-1 !important;margin:0 auto !important; }
+@media (max-width:767px){
+html body #bravo-workspace.app-shell .main-content :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) :is(table.table,.bravo-data-table):not(.bravo-smart-table) th:nth-child(2) { width:auto !important; }
+html body #bravo-workspace.app-shell .main-content :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) :is(table.table,.bravo-data-table):not(.bravo-smart-table) th:last-child { width:auto !important; }
+}

@@ -70,6 +70,18 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
   const [editing, setEditing] = useState<CustomSection | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [formImg, setFormImg] = useState('/images/3d/d-stock.png');
+  const [formPreset, setFormPreset] = useState('');
+  const [formItemType, setFormItemType] = useState('all');
+  const [formTone, setFormTone] = useState('blue');
+  const openSectionForm = (c: CustomSection | null) => {
+    setEditing(c);
+    setFormImg(c?.img || '/images/3d/d-stock.png');
+    setFormPreset('');
+    setFormItemType(c?.itemType || 'all');
+    setFormTone(c?.tone || 'blue');
+    setFormOpen(true);
+  };
   useEffect(() => {
     fetch(`/api/warehouse-sections?section=${sectionId || ''}`).then((r) => r.json()).then((j) => { if (Array.isArray(j.data)) setCustom(j.data); }).catch(() => {});
   }, [sectionId]);
@@ -89,9 +101,9 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
       id: editing?.id || `sec-${Date.now()}`,
       name: String(fd.get('name') || '').trim(),
       desc: String(fd.get('desc') || '').trim(),
-      img: String(fd.get('img') || '/images/3d/d-stock.png'),
-      tone: String(fd.get('tone') || 'blue'),
-      itemType: String(fd.get('itemType') || 'all'),
+      img: formImg || '/images/3d/d-stock.png',
+      tone: formTone || 'blue',
+      itemType: formItemType || 'all',
     };
     if (!item.name) return;
     void saveCustom(editing ? custom.map((c) => (c.id === item.id ? item : c)) : [...custom, item]);
@@ -99,7 +111,7 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
   const onImageFile = (file: File | undefined, form: HTMLFormElement | null) => {
     if (!file || !form) return;
     const reader = new FileReader();
-    reader.onload = () => { const input = form.elements.namedItem('img') as HTMLInputElement; if (input) input.value = String(reader.result); const prev = form.querySelector('img[data-preview]') as HTMLImageElement; if (prev) prev.src = String(reader.result); };
+    reader.onload = () => { setFormImg(String(reader.result)); setFormPreset(''); };
     reader.readAsDataURL(file);
   };
   const rawCount = inventory.filter((i) => i.type === 'raw_material').length;
@@ -145,12 +157,12 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
               <span className="warehouse-hub-open">افتح القسم ←</span>
             </a>
             <span className="warehouse-hub-tools">
-              <button type="button" onClick={() => { setEditing(c); setFormOpen(true); }}>تعديل</button>
+              <button type="button" onClick={() => openSectionForm(c)}>تعديل</button>
               <button type="button" onClick={() => { if (confirm(`حذف قسم «${c.name}»؟`)) void saveCustom(custom.filter((x) => x.id !== c.id)); }}>حذف</button>
             </span>
           </div>
         ))}
-        <button type="button" className="warehouse-hub-card warehouse-hub-add" onClick={() => { setEditing(null); setFormOpen(true); }}>
+        <button type="button" className="warehouse-hub-card warehouse-hub-add" onClick={() => openSectionForm(null)}>
           <span className="warehouse-hub-plus">+</span>
           <b>إضافة قسم جديد</b>
           <small>بصورة واسم من اختيارك</small>
@@ -160,35 +172,33 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
         <div className="warehouse-hub-modal" role="dialog" aria-modal="true" aria-label="قسم مخزن">
           <form className="warehouse-hub-form" onSubmit={submitForm}>
             <h3>{editing ? 'تعديل القسم' : 'إضافة قسم جديد'}</h3>
-            <img data-preview src={editing?.img || '/images/3d/d-stock.png'} alt="" />
+            <img data-preview src={formImg} alt="" />
             <label>اسم القسم<input name="name" required defaultValue={editing?.name || ''} placeholder="مثال: مخزن الكرتون" /></label>
             <label>وصف قصير<input name="desc" defaultValue={editing?.desc || ''} placeholder="وصف القسم" /></label>
             <label>صورة القسم<input type="file" accept="image/*" onChange={(e) => onImageFile(e.target.files?.[0], e.currentTarget.form)} /></label>
-            <input type="hidden" name="img" defaultValue={editing?.img || '/images/3d/d-stock.png'} />
-            <label>أو اختر صورة جاهزة
-              <select name="preset" defaultValue="" onChange={(e) => { if (e.target.value) { const f = e.currentTarget.form; const input = f?.elements.namedItem('img') as HTMLInputElement; if (input) input.value = e.target.value; const prev = f?.querySelector('img[data-preview]') as HTMLImageElement; if (prev) prev.src = e.target.value; } }}>
-                <option value="">اختر صورة</option>
-                <option value="/images/3d/raw.png">خامات</option>
-                <option value="/images/3d/d-stock.png">مخزن</option>
-                <option value="/images/3d/allprod.png">منتجات</option>
-                <option value="/images/3d/stocktake.png">جرد</option>
-                <option value="/images/3d/dashboard.png">مستودع</option>
-              </select>
-            </label>
-            <label>أصناف القسم
-              <select name="itemType" defaultValue={editing?.itemType || 'all'}>
-                <option value="all">كل الأصناف</option>
-                <option value="raw_material">المواد الخام</option>
-                <option value="packaging">العبوات والتغليف</option>
-                <option value="product">المنتجات</option>
-              </select>
-            </label>
-            <label>لون القسم
-              <select name="tone" defaultValue={editing?.tone || 'blue'}>
-                <option value="blue">أزرق</option><option value="gold">ذهبي</option><option value="teal">فيروزي</option>
-                <option value="violet">بنفسجي</option><option value="green">أخضر</option><option value="rose">وردي</option>
-              </select>
-            </label>
+            <Select label="أو اختر صورة جاهزة" placeholder="اختر صورة" value={formPreset}
+              onChange={(v) => { setFormPreset(v); if (v) setFormImg(v); }}
+              options={[
+                { value: '/images/3d/raw.png', label: 'خامات' },
+                { value: '/images/3d/d-stock.png', label: 'مخزن' },
+                { value: '/images/3d/allprod.png', label: 'منتجات' },
+                { value: '/images/3d/stocktake.png', label: 'جرد' },
+                { value: '/images/3d/dashboard.png', label: 'مستودع' },
+              ]} />
+            <Select label="أصناف القسم" value={formItemType} onChange={setFormItemType}
+              options={[
+                { value: 'all', label: 'كل الأصناف' },
+                { value: 'raw_material', label: 'المواد الخام' },
+                { value: 'packaging', label: 'العبوات والتغليف' },
+                { value: 'product', label: 'المنتجات' },
+              ]} />
+            <Select label="لون القسم" value={formTone} onChange={setFormTone}
+              options={[
+                { value: 'blue', label: 'أزرق' }, { value: 'gold', label: 'ذهبي' }, { value: 'teal', label: 'فيروزي' },
+                { value: 'violet', label: 'بنفسجي' }, { value: 'green', label: 'أخضر' }, { value: 'rose', label: 'وردي' },
+                { value: 'fuchsia', label: 'فوشيا' }, { value: 'cyan', label: 'سماوي' },
+                { value: 'orange', label: 'برتقالي' }, { value: 'red', label: 'أحمر' },
+              ]} />
             <div className="warehouse-hub-form-actions">
               <button type="submit" disabled={saving}>{saving ? 'جاري الحفظ...' : 'حفظ القسم'}</button>
               <button type="button" onClick={() => { setFormOpen(false); setEditing(null); }}>إلغاء</button>
@@ -337,8 +347,9 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
       key: 'quantity',
       header: 'الكمية',
       render: (item: InventoryItem) => (
-        <span className="font-medium">
-          <Stable className="num-text">{formatNumber(item.currentQuantity)}</Stable> <UnitBadge symbol={item.unit} size="xs" />
+        <span className="rm-measure-cell font-medium">
+          <Stable className="num-text">{formatNumber(item.currentQuantity)}</Stable>
+          <UnitBadge symbol={item.unit} size="xs" />
         </span>
       ),
     },
@@ -347,7 +358,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
       header: 'المحجوز',
       render: (item: InventoryItem) => (
         <span className="text-[color:var(--c-orange-600)]">
-          {item.reservedQuantity > 0 ? (<><Stable className="num-text">{formatNumber(item.reservedQuantity)}</Stable> <UnitBadge symbol={item.unit} size="xs" /></>) : '-'}
+          {item.reservedQuantity > 0 ? (<span className="rm-measure-cell"><Stable className="num-text">{formatNumber(item.reservedQuantity)}</Stable><UnitBadge symbol={item.unit} size="xs" /></span>) : '-'}
         </span>
       ),
     },
@@ -355,8 +366,9 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
       key: 'available',
       header: 'المتاح',
       render: (item: InventoryItem) => (
-        <span className="font-medium">
-          <Stable className="num-text">{formatNumber(item.currentQuantity - item.reservedQuantity)}</Stable> <UnitBadge symbol={item.unit} size="xs" />
+        <span className="rm-measure-cell font-medium">
+          <Stable className="num-text">{formatNumber(item.currentQuantity - item.reservedQuantity)}</Stable>
+          <UnitBadge symbol={item.unit} size="xs" />
         </span>
       ),
     },
@@ -495,6 +507,7 @@ export default function InventoryView({ sectionId }: { sectionId?: SectionId }) 
               options={[
                 { value: 'all', label: 'الكل' },
                 { value: 'raw_material', label: 'المواد الخام' },
+                { value: 'packaging', label: 'العبوات والتغليف' },
                 { value: 'product', label: 'المنتجات' },
               ]}
             />

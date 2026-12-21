@@ -182,7 +182,7 @@ function DetailField({
     <Field
           label={<>
             {icon ? <FieldIcon>{icon}</FieldIcon> : null}
-        <span className="truncate">{label}</span>
+        <span className="[overflow-wrap:anywhere]">{label}</span>
           </>}
         >
           <p className="font-extrabold text-[var(--text-primary)] flex items-center gap-2 flex-wrap">

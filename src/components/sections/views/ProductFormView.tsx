@@ -620,7 +620,7 @@ export default function ProductFormView({
                       <div className="flex items-center gap-2 min-w-0">
                         <Package size={16} className="text-[var(--sc)] shrink-0" />
                         <div className="min-w-0">
-                          <p className="font-bold truncate">
+                          <p className="font-bold [overflow-wrap:anywhere]">
                             {getLocalizedName(l.name)}
                             {l.isDefault && (
                               <span className="ms-2 text-xs font-black text-[color:var(--c-green-600)]">افتراضي</span>

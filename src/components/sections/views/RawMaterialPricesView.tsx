@@ -249,8 +249,8 @@ export default function RawMaterialPricesView({ sectionId }: { sectionId?: Secti
                     </div>
                     <div  className="rmp-auto-5">
                       <div  className="rmp-auto-6">
-                        <span  lang="en" dir="ltr" className="rmp-auto-7">
-                          <Stable>{formatNumber(parseFloat(p.price))}</Stable>
+                        <span  lang="en" dir="ltr" className="rmp-auto-7 rm-measure-cell">
+                          <Stable className="num-text">{formatNumber(parseFloat(p.price))}</Stable>
                           <CurrencyBadge variant="text" size="sm" />
                         </span>
                         <span
