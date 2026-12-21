@@ -18,6 +18,15 @@ import {
 import { add, dec, sub, neg, toFixed, gt, lt, isZero, absDec, type Dec } from './decimal';
 import type { DbExecutor } from './server-db';
 import { allocateWarehouseOutbound } from './costing-integrity';
+import {
+  consumeLotsFefo,
+  consumeReservedLots,
+  recordInboundLot,
+  releaseLotReservations,
+  reserveLotsFefo,
+  type LotConsumptionResult,
+} from './lot-service';
+import { hasLotData, validateLotInput, type LotInput } from './lot-fefo';
 
 export type InventoryItemType = 'raw_material' | 'product' | 'packaging';
 
@@ -68,8 +77,8 @@ async function syncWarehouseStockForMovement(
     /** استهلاك محجوز: الحجز نفسه يُستهلك، فالمتاح = الكمية لا الكمية−المحجوز */
     consumeReserved?: boolean;
   }
-): Promise<string | null> {
-  if (isZero(params.delta)) return params.warehouseId?.trim() || null;
+): Promise<{ warehouseId: string | null; allocations: Array<{ warehouseId: string; take: Dec }> }> {
+  if (isZero(params.delta)) return { warehouseId: params.warehouseId?.trim() || null, allocations: [] };
   const explicitWhId = params.warehouseId?.trim() || null;
 
   const lockRows = (warehouseId?: string) =>
@@ -131,7 +140,7 @@ async function syncWarehouseStockForMovement(
       if (anyActive.length > 0 || params.strict) {
         throw new InventoryError('المستودع مطلوب لحركة المخزون');
       }
-      return null;
+      return { warehouseId: null, allocations: [] };
     }
     const [row] = await lockRows(targetWhId);
     if (row) await applyDelta(row, params.delta);
@@ -146,14 +155,14 @@ async function syncWarehouseStockForMovement(
         minStock: '0',
       });
     }
-    return targetWhId;
+    return { warehouseId: targetWhId, allocations: [{ warehouseId: targetWhId, take: params.delta }] };
   }
 
   // صرف: مستودع محدد أو توزيع على كل الأرصدة
   const rows = await lockRows(explicitWhId ?? undefined);
   if (rows.length === 0) {
     if (explicitWhId || params.strict) throw new InventoryError('رصيد المستودع غير كافٍ لهذه الحركة');
-    return null;
+    return { warehouseId: null, allocations: [] };
   }
   const allocations = allocateWarehouseOutbound(
     rows.map((r) => ({ warehouseId: r.warehouseId, quantity: dec(r.quantity), reservedQuantity: dec(r.reservedQuantity) })),
@@ -165,7 +174,7 @@ async function syncWarehouseStockForMovement(
     const row = rows.find((r) => r.warehouseId === allocation.warehouseId)!;
     await applyDelta(row, neg(allocation.take));
   }
-  return allocations[0]?.warehouseId ?? explicitWhId;
+  return { warehouseId: allocations[0]?.warehouseId ?? explicitWhId, allocations };
 }
 
 
@@ -267,13 +276,41 @@ export interface MoveStockParams {
   notes?: string;
   organizationId?: string | null;
   createdBy?: string | null;
+  /**
+   * بيانات لوت الحركة الواردة (رقم دفعة/صلاحية/تصنيع) — عند وجودها يُنشأ
+   * أو يُدمج صف في stock_lots (هجرة 023). بلا بيانات لا لوت، كما كان.
+   */
+  lot?: LotInput | null;
+  /**
+   * صرف اللوتات FEFO عند الخروج: افتراضياً يعمل متى وُجدت لوتات (ولا أثر
+   * له قبلها)، و'none' يوقفه صراحةً (تحويلات تُدار لوتاتها خارجياً مثلاً).
+   */
+  lotAllocation?: 'fefo' | 'none';
+  /**
+   * صارم: يفشل الخروج إن لم تغطِّ اللوتات الصالحة الكمية كلها. افتراضياً
+   * متساهل — الباقي رصيد قديم غير متتبَّع بلوتات فلا ينكسر بيع/تصنيع قائم.
+   */
+  strictLots?: boolean;
+  /** السماح بصرف لوتات منتهية (افتراضياً لحركتي expired/damaged فقط) */
+  allowExpiredLots?: boolean;
+}
+
+export interface MoveStockResult extends StockSnapshot {
+  lotId: string | null;
+  lotAllocations: LotConsumptionResult['allocations'];
+  /** كمية خرجت بلا تغطية لوتات (رصيد غير متتبَّع) — صفر عند التغطية الكاملة */
+  lotShortage: Dec;
 }
 
 /** يغيّر رصيد صنف ويسجّل الحركة — يرفض النقص الذي يجعل الرصيد سالباً */
-export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promise<StockSnapshot> {
+export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promise<MoveStockResult> {
   const snapshot = await lockStockItem(tx, params.itemType, params.itemId);
   const delta = dec(params.delta);
-  if (isZero(delta)) return snapshot;
+  if (isZero(delta)) return { ...snapshot, lotId: null, lotAllocations: [], lotShortage: 0n };
+  if (delta > 0n && hasLotData(params.lot)) {
+    const invalid = validateLotInput(params.lot!);
+    if (invalid) throw new InventoryError(invalid);
+  }
 
   const after = add(snapshot.current, delta);
   if (lt(after, 0)) {
@@ -284,7 +321,7 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
 
   await writeStock(tx, params.itemType, params.itemId, after);
 
-  const resolvedWarehouseId = await syncWarehouseStockForMovement(tx, {
+  const warehouseSync = await syncWarehouseStockForMovement(tx, {
     itemType: params.itemType,
     itemId: params.itemId,
     delta,
@@ -292,9 +329,11 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
     organizationId: params.organizationId,
     strict: params.strictWarehouse,
   });
+  const resolvedWarehouseId = warehouseSync.warehouseId;
+  const movementId = uuidv4();
 
   await (tx as DbExecutor).insert(inventoryMovements).values({
-    id: uuidv4(),
+    id: movementId,
     organizationId: params.organizationId || null,
     itemType: params.itemType,
     itemId: params.itemId,
@@ -310,7 +349,66 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
     createdBy: params.createdBy || null,
   });
 
-  return { ...snapshot, current: after };
+  // طبقة اللوتات (023): دخول ببيانات لوت ينشئ/يدمج لوتاً، وخروج يصرف FEFO
+  // من كل مستودع صُرفت منه الكمية فعلاً. بلا لوتات لا يتغير أي سلوك قائم.
+  let lotId: string | null = null;
+  let lotAllocations: LotConsumptionResult['allocations'] = [];
+  let lotShortage: Dec = 0n;
+  if (delta > 0n && hasLotData(params.lot)) {
+    lotId = await recordInboundLot(tx, {
+      itemType: params.itemType,
+      itemId: params.itemId,
+      quantity: delta,
+      warehouseId: resolvedWarehouseId,
+      unitId: params.unitId || snapshot.unitId || null,
+      organizationId: params.organizationId,
+      movementId,
+      referenceType: params.referenceType,
+      referenceId: params.referenceId,
+      createdBy: params.createdBy,
+      lot: params.lot!,
+    });
+  } else if (delta < 0n && params.lotAllocation !== 'none') {
+    const allowExpired =
+      params.allowExpiredLots ??
+      (params.movementType === 'expired' || params.movementType === 'damaged');
+    const slices = warehouseSync.allocations.length > 0
+      ? warehouseSync.allocations
+      : [{ warehouseId: resolvedWarehouseId as string, take: absDec(delta) }];
+    let allocatedTotal: Dec = 0n;
+    for (const slice of slices) {
+      const result = await consumeLotsFefo(tx, {
+        itemType: params.itemType,
+        itemId: params.itemId,
+        quantity: slice.take,
+        warehouseId: slice.warehouseId || null,
+        organizationId: params.organizationId,
+        movementId,
+        referenceType: params.referenceType,
+        referenceId: params.referenceId,
+        createdBy: params.createdBy,
+        allowExpired,
+        notes: params.notes,
+      });
+      lotAllocations = [...lotAllocations, ...result.allocations];
+      allocatedTotal = add(allocatedTotal, result.allocated);
+    }
+    lotShortage = sub(absDec(delta), allocatedTotal);
+    if (params.strictLots && gt(lotShortage, 0)) {
+      throw new InventoryError(
+        `لوتات «${snapshot.name}» الصالحة لا تغطي الكمية المطلوبة FEFO. غير المغطى: ${toFixed(lotShortage, 4)}`
+      );
+    }
+    if (lotAllocations.length === 1) lotId = lotAllocations[0].lotId;
+  }
+  if (lotId) {
+    await (tx as DbExecutor)
+      .update(inventoryMovements)
+      .set({ lotId })
+      .where(eq(inventoryMovements.id, movementId));
+  }
+
+  return { ...snapshot, current: after, lotId, lotAllocations, lotShortage };
 }
 
 export interface ReserveStockParams {
@@ -320,6 +418,11 @@ export interface ReserveStockParams {
   referenceType: string;
   referenceId: string;
   organizationId?: string | null;
+  /** مستودع الحجز/الاستهلاك للوتات (اختياري — بلا تحديد كل المستودعات) */
+  warehouseId?: string | null;
+  lotAllocation?: 'fefo' | 'none';
+  strictLots?: boolean;
+  allowExpiredLots?: boolean;
 }
 
 /** يحجز كمية دون إنقاص الرصيد الفعلي — تظهر في reservedQuantity */
@@ -349,7 +452,28 @@ export async function reserveStock(tx: DbExecutor, params: ReserveStockParams) {
     status: 'active',
   });
 
-  return { snapshot, reservedAfter };
+  // حجز لوتات FEFO بالتوازي (023) — متساهل افتراضياً كصرف اللوتات.
+  let lotShortage: Dec = 0n;
+  if (params.lotAllocation !== 'none') {
+    const lotResult = await reserveLotsFefo(tx, {
+      itemType: params.itemType,
+      itemId: params.itemId,
+      quantity: qty,
+      warehouseId: params.warehouseId,
+      organizationId: params.organizationId,
+      referenceType: params.referenceType,
+      referenceId: params.referenceId,
+      allowExpired: params.allowExpiredLots,
+    });
+    lotShortage = lotResult.shortage;
+    if (params.strictLots && gt(lotShortage, 0)) {
+      throw new InventoryError(
+        `لوتات «${snapshot.name}» الصالحة لا تغطي كمية الحجز FEFO. غير المغطى: ${toFixed(lotShortage, 4)}`
+      );
+    }
+  }
+
+  return { snapshot, reservedAfter, lotShortage };
 }
 
 /** يستهلك كمية محجوزة: ينقص الفعلي والمحجوز معاً ويسجّل الحركة */
@@ -371,16 +495,19 @@ export async function consumeReservedStock(
   await writeStock(tx, params.itemType, params.itemId, currentAfter, lt(reservedAfter, 0) ? 0n : reservedAfter);
 
   // استهلاك المحجوز يزامن المستودع أيضًا (كان لا يزامن أصلًا فينفصل الرصيدان)
-  const resolvedWarehouseId = await syncWarehouseStockForMovement(tx, {
+  const warehouseSync = await syncWarehouseStockForMovement(tx, {
     itemType: params.itemType,
     itemId: params.itemId,
     delta: neg(qty),
+    warehouseId: params.warehouseId,
     organizationId: params.organizationId,
     consumeReserved: true,
   });
+  const resolvedWarehouseId = warehouseSync.warehouseId;
+  const movementId = uuidv4();
 
   await (tx as DbExecutor).insert(inventoryMovements).values({
-    id: uuidv4(),
+    id: movementId,
     organizationId: params.organizationId || null,
     itemType: params.itemType,
     itemId: params.itemId,
@@ -395,6 +522,37 @@ export async function consumeReservedStock(
     notes: params.notes || null,
   });
 
+  // استهلاك لوتات الحجز نفسه أولاً ثم FEFO للباقي (023) — متساهل افتراضياً.
+  let lotShortage: Dec = 0n;
+  let lotAllocations: LotConsumptionResult['allocations'] = [];
+  if (params.lotAllocation !== 'none') {
+    const lotResult = await consumeReservedLots(tx, {
+      itemType: params.itemType,
+      itemId: params.itemId,
+      quantity: qty,
+      warehouseId: params.warehouseId || resolvedWarehouseId,
+      organizationId: params.organizationId,
+      movementId,
+      referenceType: params.referenceType,
+      referenceId: params.referenceId,
+      allowExpired: params.allowExpiredLots,
+      notes: params.notes,
+    });
+    lotShortage = lotResult.shortage;
+    lotAllocations = lotResult.allocations;
+    if (params.strictLots && gt(lotShortage, 0)) {
+      throw new InventoryError(
+        `لوتات «${snapshot.name}» الصالحة لا تغطي كمية الاستهلاك FEFO. غير المغطى: ${toFixed(lotShortage, 4)}`
+      );
+    }
+    if (lotAllocations.length === 1) {
+      await (tx as DbExecutor)
+        .update(inventoryMovements)
+        .set({ lotId: lotAllocations[0].lotId })
+        .where(eq(inventoryMovements.id, movementId));
+    }
+  }
+
   await (tx as DbExecutor)
     .update(stockReservations)
     .set({ status: 'consumed', consumedAt: new Date() })
@@ -408,7 +566,7 @@ export async function consumeReservedStock(
       )
     );
 
-  return { ...snapshot, current: currentAfter, reserved: reservedAfter };
+  return { ...snapshot, current: currentAfter, reserved: reservedAfter, lotShortage, lotAllocations };
 }
 
 /** يحرر كل حجوزات مرجع معيّن (إلغاء أمر تصنيع مثلاً) */
@@ -438,6 +596,9 @@ export async function releaseReservations(
       .set({ status: 'released', releasedAt: new Date() })
       .where(eq(stockReservations.id, row.id));
   }
+
+  // تحرير حجوزات اللوتات لنفس المرجع (023) — بلا لوتات لا أثر.
+  await releaseLotReservations(tx, referenceType, referenceId);
 
   return rows.length;
 }

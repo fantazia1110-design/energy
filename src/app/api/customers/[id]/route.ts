@@ -5,6 +5,7 @@ import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { customers, invoices, payments, customerAccountMovements } from '@/db/schema';
+import { priceListAssignmentError } from '@/lib/price-list-server';
 import { eq, desc, and, or, isNull, sql } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
@@ -106,6 +107,11 @@ async function updateOne(
         { success: false, error: 'اسم العميل مطلوب' },
         { status: 400 }
       );
+    }
+
+    const priceListError = await priceListAssignmentError(database, priceListId);
+    if (priceListError) {
+      return NextResponse.json({ success: false, error: priceListError }, { status: 400 });
     }
 
     const [updated] = await database

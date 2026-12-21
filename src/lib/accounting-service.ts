@@ -30,10 +30,41 @@ export class AccountingError extends Error {
 export type AccountType = 'asset' | 'liability' | 'equity' | 'revenue' | 'expense';
 export type NormalBalance = 'debit' | 'credit';
 
-/** seed كسول وآمن للتكرار: لو الجدول فيه أي صف ما بيعملش حاجة. */
+/**
+ * seed كسول وآمن للتكرار. الشجرة القائمة لا تُعاد كتابتها، لكن حسابات
+ * النظام الجديدة (مثل أوراق القبض/الدفع 1140/2150) تُضاف لو غائبة —
+ * وإلا فشلت قيود الشيكات على قواعد بيانات زُرعت قبل وجودها.
+ */
 export async function ensureChart(tx: DbExecutor): Promise<void> {
   const [row] = await tx.select({ n: sql<number>`count(*)` }).from(accounts);
-  if (Number(row?.n || 0) > 0) return;
+  if (Number(row?.n || 0) > 0) {
+    const existing = await tx.select({ code: accounts.code, systemKey: accounts.systemKey }).from(accounts);
+    const codes = new Set(existing.map((a) => a.code));
+    const keys = new Set(existing.map((a) => a.systemKey).filter(Boolean));
+    const missing = SEED.filter(([, , , , , key]) => key && !keys.has(key));
+    if (missing.length === 0) return;
+    const parents = await tx.select({ id: accounts.id, code: accounts.code }).from(accounts);
+    const byCode = new Map(parents.map((a) => [a.code, a.id]));
+    for (const [code, ar, type, normal, parent, key, postable] of missing) {
+      if (codes.has(code)) continue; // الكود مستخدم لحساب آخر — لا نكسر الشجرة
+      const [ins] = await tx
+        .insert(accounts)
+        .values({
+          code,
+          name: { ar },
+          type,
+          normalBalance: normal,
+          parentId: parent ? byCode.get(parent) ?? null : null,
+          isPostable: postable,
+          isSystem: true,
+          systemKey: key,
+        })
+        .onConflictDoNothing()
+        .returning({ id: accounts.id });
+      if (ins) byCode.set(code, ins.id);
+    }
+    return;
+  }
   const ids = new Map<string, string>();
   for (const [code, ar, type, normal, parent, key, postable] of SEED) {
     const [ins] = await tx
@@ -239,7 +270,13 @@ export type JournalSource =
   | 'customer_payment'
   | 'sales_return'
   | 'goods_receipt'
+  | 'purchase_return'
   | 'supplier_payment'
+  | 'cheque_issue'
+  | 'cheque_receive'
+  | 'cheque_clear'
+  | 'cheque_bounce'
+  | 'cheque_cancel'
   | 'expense'
   | 'expense_cancel'
   | 'expense_update'

@@ -43,6 +43,21 @@ import {
   productAvgAfterOutput,
   cogsUnitCost,
 } from './costing-integrity';
+import {
+  canAdvanceWipStage,
+  consumptionVariance,
+  isWipStage,
+  normalizeQualityResult,
+  parseActualConsumption,
+  qualityGate,
+  summarizeVariance,
+  wipStageForStatus,
+  type ActualConsumptionInput,
+  type QualityResult,
+  type WipStage,
+} from './production-wip';
+
+export type { ActualConsumptionInput, QualityResult, WipStage };
 
 export class ProductionError extends Error {
   status = 400;
@@ -1001,6 +1016,8 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
     .set({
       status: 'in_progress',
       reservationStatus: 'reserved',
+      /* بدء التصنيع يفتح مرحلة الخلطة تحت التشغيل (WIP) ما لم تكن متقدمة */
+      wipStage: isWipStage(batch.wipStage) && batch.wipStage !== 'finished' ? batch.wipStage : 'bulk',
       formulaVersionId: plan.formulaVersionId,
       actualStartDate: batch.actualStartDate || now,
       formulaSnapshot: {
@@ -1027,6 +1044,17 @@ export interface CompleteBatchParams {
   wastage?: Dec | string | number;
   wastageReason?: string;
   qualityNotes?: string;
+  /** نتيجة فحص الجودة: passed | conditional | failed (failed تمنع الاستلام) */
+  qualityResult?: QualityResult | string | null;
+  coaNumber?: string | null;
+  qualityCheckedBy?: string | null;
+  /** كمية الخلطة قبل التعبئة بوحدات المنتج */
+  bulkQuantity?: Dec | string | number | null;
+  /**
+   * الاستهلاك الفعلي لكل صنف بوحدة مخزونه. السطر الغائب = الفعلي هو
+   * المخطط؛ الانحراف يُسجَّل على سطر الاستهلاك وعلى الدفعة.
+   */
+  actualConsumption?: ActualConsumptionInput[] | null;
   laborCost?: Dec | string | number;
   electricityCost?: Dec | string | number;
   waterCost?: Dec | string | number;
@@ -1048,13 +1076,25 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   if (batch.status === 'cancelled') throw new ProductionError('أمر التصنيع ملغي');
 
   /* permissions_workflow.requireQcBeforeFgReceipt: لا استلام للمنتج النهائي بدون اعتماد جودة.
-     المستخدم يقدر يقفل الإعداد من التحكم المركزي فيمرّ الاستلام عادي. */
+     المستخدم يقدر يقفل الإعداد من التحكم المركزي فيمرّ الاستلام عادي —
+     إلا نتيجة «غير مطابقة» فتمنع الاستلام دائمًا. */
   const requireQc = (await policyBoolIfSet('permissions_workflow', 'requireQcBeforeFgReceipt', tx)) !== false;
   const qualityNotes = String(params.qualityNotes ?? batch.qualityNotes ?? '').trim();
-  if (requireQc && !qualityNotes) {
-    throw new ProductionError('اعتماد الجودة مطلوب قبل استلام المنتج النهائي — سجّل ملاحظات/اعتماد الجودة أولًا', {
-      status: 422,
-    });
+  const qualityResult = normalizeQualityResult(params.qualityResult ?? batch.qualityResult);
+  if (params.qualityResult !== undefined && params.qualityResult !== null && params.qualityResult !== '' && !qualityResult) {
+    throw new ProductionError('نتيجة فحص الجودة غير صالحة', { status: 422 });
+  }
+  const gate = qualityGate({ requireQc, qualityResult, qualityNotes });
+  if (!gate.allowed) throw new ProductionError(gate.reason!, { status: 422 });
+  const bulkQuantity = params.bulkQuantity === undefined || params.bulkQuantity === null
+    ? dec(batch.bulkQuantity)
+    : dec(params.bulkQuantity);
+  if (bulkQuantity < 0n) throw new ProductionError('كمية الخلطة لا يمكن أن تكون سالبة');
+  let actualConsumption: Map<string, Dec>;
+  try {
+    actualConsumption = parseActualConsumption(params.actualConsumption);
+  } catch (error) {
+    throw new ProductionError(error instanceof Error ? error.message : 'الاستهلاك الفعلي غير صالح', { status: 422 });
   }
 
   const actualQuantity = dec(params.actualQuantity ?? batch.actualQuantity);
@@ -1086,15 +1126,38 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     });
   }
 
+  /* الاستهلاك الفعلي: كل سطر يجب أن يقابل مكوّنًا في الخطة، ولا يتجاوز المتاح */
+  const planKeys = new Set(plan.requirements.map((line) => `${line.kind}:${line.id}`));
+  for (const key of actualConsumption.keys()) {
+    if (!planKeys.has(key)) throw new ProductionError('الاستهلاك الفعلي يحتوي صنفًا ليس من مكونات هذه الدفعة', { status: 422 });
+  }
+  for (const line of plan.requirements) {
+    const actual = actualConsumption.get(`${line.kind}:${line.id}`);
+    if (actual !== undefined && actual > line.available) {
+      throw new ProductionError(`الاستهلاك الفعلي من «${line.name}» أكبر من الرصيد المتاح — سجّل التوريد أو التحويل أولًا`, {
+        shortages: [{ id: line.id, kind: line.kind, name: line.name, required: toFixed(actual, 4), available: toFixed(line.available, 4), shortage: toFixed(sub(actual, line.available), 4) }],
+      });
+    }
+  }
+
   const now = new Date();
-  const consumed: Array<{ kind: string; id: string; qty: string; cost: string }> = [];
+  const consumed: Array<{ kind: string; id: string; qty: string; cost: string; plannedQty: string; varianceQty: string; varianceCost: string }> = [];
+  const varianceLines: ReturnType<typeof consumptionVariance>[] = [];
+  let actualRawCost = 0n;
+  let actualPackagingCost = 0n;
 
   for (const line of plan.requirements) {
-    if (line.optional && !line.sufficient) continue;
+    const actualOverride = actualConsumption.get(`${line.kind}:${line.id}`);
+    if (line.optional && !line.sufficient && actualOverride === undefined) continue;
+    const actualQty = actualOverride ?? line.requiredQty;
+    const variance = consumptionVariance(line.requiredQty, actualQty, line.unitPrice);
+    varianceLines.push(variance);
+    if (line.kind === 'raw_material') actualRawCost = add(actualRawCost, variance.actualCost);
+    else actualPackagingCost = add(actualPackagingCost, variance.actualCost);
     await moveProductionStock(tx, {
       itemType: line.kind,
       itemId: line.id,
-      delta: -line.requiredQty,
+      delta: -actualQty,
       movementType: 'production_consumption',
       referenceType: 'production_batch',
       referenceId: batchId,
@@ -1105,8 +1168,11 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     consumed.push({
       kind: line.kind,
       id: line.id,
-      qty: toFixed(line.requiredQty, 6),
-      cost: toFixed(line.cost, 6),
+      qty: toFixed(actualQty, 6),
+      cost: toFixed(variance.actualCost, 6),
+      plannedQty: toFixed(line.requiredQty, 6),
+      varianceQty: toFixed(variance.varianceQty, 6),
+      varianceCost: toFixed(variance.varianceCost, 6),
     });
 
     if (line.kind === 'raw_material') {
@@ -1114,20 +1180,27 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
         id: uuidv4(),
         batchId,
         rawMaterialId: line.id,
-        plannedQuantity: toFixed(line.sourceQty, 6),
-        actualQuantity: toFixed(line.requiredQty, 6),
+        /* المخطط والفعلي بوحدة المخزون نفسها (unitId) حتى يصح الانحراف */
+        plannedQuantity: toFixed(line.requiredQty, 6),
+        actualQuantity: toFixed(actualQty, 6),
+        varianceQuantity: toFixed(variance.varianceQty, 6),
+        varianceCost: toFixed(variance.varianceCost, 4),
         unitId: line.stockUnitId,
         priceAtTime: toFixed(line.unitPrice, 6),
-        totalCost: toFixed(line.cost, 4),
+        totalCost: toFixed(variance.actualCost, 4),
       });
     } else {
       await (tx as DbExecutor).insert(productionPackagingConsumption).values({
         id: uuidv4(),
         batchId,
         packagingItemId: line.id,
-        quantity: toFixed(line.requiredQty, 4),
+        quantity: toFixed(actualQty, 4),
+        plannedQuantity: toFixed(line.requiredQty, 4),
+        actualQuantity: toFixed(actualQty, 4),
+        varianceQuantity: toFixed(variance.varianceQty, 4),
+        varianceCost: toFixed(variance.varianceCost, 4),
         priceAtTime: toFixed(line.unitPrice, 4),
-        totalCost: toFixed(line.cost, 4),
+        totalCost: toFixed(variance.actualCost, 4),
       });
     }
   }
@@ -1150,9 +1223,11 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   const overhead = dec(params.overheadCost ?? batch.overheadCost);
   const other = dec(params.otherCosts ?? batch.otherCosts);
 
+  /* التكلفة من الاستهلاك الفعلي المسجل، لا من خطة تشمل أصنافًا اختيارية لم تُستهلك */
+  const varianceSummary = summarizeVariance(varianceLines);
   const totalCost = add(
-    plan.rawMaterialsCost,
-    plan.packagingCost,
+    actualRawCost,
+    actualPackagingCost,
     labor,
     electricity,
     water,
@@ -1179,13 +1254,20 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     .update(productionBatches)
     .set({
       status: 'completed',
+      wipStage: 'finished',
+      bulkQuantity: bulkQuantity > 0n ? toFixed(bulkQuantity, 4) : batch.bulkQuantity,
       actualQuantity: toFixed(actualQuantity, 4),
       wastage: toFixed(dec(params.wastage ?? batch.wastage), 4),
       wastageReason: params.wastageReason ?? batch.wastageReason,
       qualityNotes: params.qualityNotes ?? batch.qualityNotes,
+      qualityResult,
+      coaNumber: params.coaNumber?.trim() || batch.coaNumber,
+      qualityCheckedBy: params.qualityCheckedBy?.trim() || batch.qualityCheckedBy,
+      qualityCheckedAt: qualityResult || qualityNotes ? now : batch.qualityCheckedAt,
+      consumptionVarianceCost: toFixed(varianceSummary.varianceCost, 4),
       actualEndDate: now,
-      rawMaterialsCost: toFixed(plan.rawMaterialsCost, 4),
-      packagingCost: toFixed(plan.packagingCost, 4),
+      rawMaterialsCost: toFixed(actualRawCost, 4),
+      packagingCost: toFixed(actualPackagingCost, 4),
       laborCost: toFixed(labor, 4),
       electricityCost: toFixed(electricity, 4),
       waterCost: toFixed(water, 4),
@@ -1228,7 +1310,65 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     totalCost,
     costPerUnit,
     consumed,
+    variance: {
+      plannedCost: toFixed(varianceSummary.plannedCost, 4),
+      actualCost: toFixed(varianceSummary.actualCost, 4),
+      varianceCost: toFixed(varianceSummary.varianceCost, 4),
+      variancePercent: varianceSummary.variancePercent === null ? null : toFixed(varianceSummary.variancePercent, 4),
+      deviatingLines: varianceSummary.deviatingLines,
+    },
   };
+}
+
+/**
+ * ينقل أمرًا جاريًا بين مراحل المنتج تحت التشغيل (خلطة ← تعبئة ← فحص جودة)
+ * دون أي حركة مخزون. مرحلة فحص الجودة تضبط الحالة quality_check، والرجوع
+ * منها يعيد الحالة in_progress. «منتج نهائي» عبر إتمام التصنيع فقط.
+ */
+export async function advanceWipStage(
+  tx: DbExecutor,
+  batchId: string,
+  stage: WipStage | string,
+  options: { bulkQuantity?: Dec | string | number | null } = {}
+) {
+  if (!isWipStage(stage)) throw new ProductionError('مرحلة التصنيع غير صالحة', { status: 422 });
+  const [batch] = await (tx as DbExecutor)
+    .select()
+    .from(productionBatches)
+    .where(eq(productionBatches.id, batchId))
+    .for('update')
+    .limit(1);
+  if (!batch) throw new ProductionError('أمر التصنيع غير موجود', { status: 404 });
+  if (batch.status === 'completed' || batch.status === 'cancelled') {
+    throw new ProductionError('لا يمكن تغيير مرحلة أمر مغلق');
+  }
+  if (!['in_progress', 'paused', 'quality_check'].includes(batch.status)) {
+    throw new ProductionError('ابدأ التصنيع أولًا قبل نقل الأمر بين مراحل التشغيل');
+  }
+  const from = isWipStage(batch.wipStage) ? batch.wipStage : wipStageForStatus(batch.status);
+  if (stage === from) return batch;
+  if (!canAdvanceWipStage(from, stage)) {
+    throw new ProductionError(
+      stage === 'finished'
+        ? 'الوصول للمنتج النهائي يكون بإتمام التصنيع واعتماد الجودة، لا بنقل المرحلة يدويًا'
+        : 'نقل المرحلة يكون خطوة واحدة للأمام أو للخلف لإعادة المعالجة'
+    );
+  }
+  const bulkQuantity = options.bulkQuantity === undefined || options.bulkQuantity === null
+    ? batch.bulkQuantity
+    : toFixed(dec(options.bulkQuantity), 4);
+  if (dec(bulkQuantity) < 0n) throw new ProductionError('كمية الخلطة لا يمكن أن تكون سالبة');
+  const [updated] = await (tx as DbExecutor)
+    .update(productionBatches)
+    .set({
+      wipStage: stage,
+      bulkQuantity,
+      status: stage === 'quality_check' ? 'quality_check' : batch.status === 'quality_check' ? 'in_progress' : batch.status,
+      updatedAt: new Date(),
+    })
+    .where(eq(productionBatches.id, batchId))
+    .returning();
+  return updated;
 }
 
 export async function cancelBatch(tx: DbExecutor, batchId: string) {

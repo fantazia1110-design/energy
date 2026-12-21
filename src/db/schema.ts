@@ -205,6 +205,8 @@ export const suppliers = pgTable('suppliers', {
   phone: varchar('phone', { length: 50 }),
   email: varchar('email', { length: 255 }),
   address: text('address'),
+  /** الرقم الضريبي للمورد (ETA) — اختياري، NULL = غير مُدخل بعد */
+  taxNumber: varchar('tax_number', { length: 20 }),
   notes: text('notes'),
   emoji: varchar('emoji', { length: 16 }),
   images: jsonb('images').$type<string[]>().default([]),
@@ -246,6 +248,8 @@ export const rawMaterials = pgTable('raw_materials', {
   density: decimal('density', { precision: 15, scale: 6 }),
   barcode: varchar('barcode', { length: 100 }),
   storageConditions: text('storage_conditions'),
+  /** العمر الافتراضي بالأيام — لاشتقاق صلاحية اللوت عند غياب تاريخ صريح */
+  shelfLifeDays: integer('shelf_life_days'),
   safetyInstructions: text('safety_instructions'),
   warnings: text('warnings'),
   emoji: varchar('emoji', { length: 16 }),
@@ -400,6 +404,7 @@ export const packagingItems = pgTable('packaging_items', {
   warehouseId: uuid('warehouse_id').references(() => warehouses.id),
   supplierId: uuid('supplier_id').references(() => suppliers.id),
   isSterile: boolean('is_sterile').default(false).notNull(),
+  shelfLifeDays: integer('shelf_life_days'),
   isPrintable: boolean('is_printable').default(false).notNull(),
   artworkFile: text('artwork_file'),
   printStatus: varchar('print_status', { length: 20 }).default('pending'),
@@ -435,6 +440,8 @@ export const products = pgTable('products', {
   unitId: uuid('unit_id').references(() => units.id),
   sourceBatchId: uuid('source_batch_id'),
   expiryDate: timestamp('expiry_date'),
+  /** العمر الافتراضي بالأيام — صلاحية لوت الإنتاج = تاريخ الإنتاج + هذه المدة */
+  shelfLifeDays: integer('shelf_life_days'),
   density: decimal('density', { precision: 15, scale: 6 }),
   purchasePrice: decimal('purchase_price', { precision: 15, scale: 4 }).default('0'),
   productionCost: decimal('production_cost', { precision: 15, scale: 4 }).default('0'),
@@ -447,6 +454,10 @@ export const products = pgTable('products', {
   minStock: decimal('min_stock', { precision: 15, scale: 4 }).default('0'),
   /** المستودع الافتراضي للمنتج */
   warehouseId: uuid('warehouse_id').references(() => warehouses.id),
+  /** أكواد الفاتورة الإلكترونية ETA (اختيارية — البديل الباركود/الكود عند البناء) */
+  etaItemCode: varchar('eta_item_code', { length: 50 }),
+  etaItemType: varchar('eta_item_type', { length: 10 }),
+  etaUnitType: varchar('eta_unit_type', { length: 10 }),
   emoji: varchar('emoji', { length: 16 }),
   images: jsonb('images').$type<string[]>().default([]),
   isActive: boolean('is_active').default(true).notNull(),
@@ -511,6 +522,18 @@ export const productionBatches = pgTable('production_batches', {
   outputWarehouseId: uuid('output_warehouse_id').references(() => warehouses.id),
   notes: text('notes'),
   qualityNotes: text('quality_notes'),
+  /** مرحلة المنتج تحت التشغيل: bulk | filling | quality_check | finished */
+  wipStage: varchar('wip_stage', { length: 20 }).default('bulk').notNull(),
+  /** كمية الخلطة (Bulk) قبل التعبئة بوحدات المنتج */
+  bulkQuantity: decimal('bulk_quantity', { precision: 15, scale: 4 }),
+  /** نتيجة فحص الجودة: passed | conditional | failed */
+  qualityResult: varchar('quality_result', { length: 20 }),
+  /** رقم شهادة التحليل COA */
+  coaNumber: varchar('coa_number', { length: 80 }),
+  qualityCheckedBy: varchar('quality_checked_by', { length: 120 }),
+  qualityCheckedAt: timestamp('quality_checked_at'),
+  /** تكلفة انحراف الاستهلاك الفعلي عن المخطط (خامات + تعبئة) */
+  consumptionVarianceCost: decimal('consumption_variance_cost', { precision: 15, scale: 4 }),
   createdBy: uuid('created_by').references(() => users.id),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
@@ -529,6 +552,9 @@ export const productionConsumption = pgTable('production_consumption', {
   unitId: uuid('unit_id').references(() => units.id),
   priceAtTime: decimal('price_at_time', { precision: 15, scale: 4 }).notNull(),
   totalCost: decimal('total_cost', { precision: 15, scale: 4 }),
+  /** انحراف الكمية = الفعلي − المخطط (بوحدة المخزون) */
+  varianceQuantity: decimal('variance_quantity', { precision: 15, scale: 6 }),
+  varianceCost: decimal('variance_cost', { precision: 15, scale: 4 }),
   notes: text('notes'),
 });
 
@@ -550,6 +576,8 @@ export const inventoryMovements = pgTable('inventory_movements', {
   referenceId: uuid('reference_id'),
   /** المستودع الذي حدثت فيه الحركة (اختياري — للتوافق مع الحركات القديمة) */
   warehouseId: uuid('warehouse_id'),
+  /** اللوت الواحد للحركة إن وجد — التفصيل متعدد اللوتات في stock_lot_allocations */
+  lotId: uuid('lot_id'),
   notes: text('notes'),
   createdBy: uuid('created_by').references(() => users.id),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -590,6 +618,78 @@ export const warehouseStocks = pgTable('warehouse_stocks', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }, (t) => [
   uniqueIndex('warehouse_stocks_wh_item_uq').on(t.warehouseId, t.itemType, t.itemId),
+]);
+
+// ============================================================
+// اللوتات والصلاحية وFEFO (هجرة 023) — طبقة تفصيل فوق الأرصدة المجمعة:
+// الرصيد الحالي يبقى مصدر الحقيقة الإجمالي، واللوت يوزّعه على دفعات
+// بتواريخ صلاحية. رصيد قديم بلا لوتات يظل يعمل كما هو.
+// ============================================================
+
+export const stockLots = pgTable('stock_lots', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  section: varchar('section', { length: 20 }),
+  /** raw_material | product | packaging */
+  itemType: varchar('item_type', { length: 20 }).notNull(),
+  itemId: uuid('item_id').notNull(),
+  lotNumber: varchar('lot_number', { length: 100 }),
+  warehouseId: uuid('warehouse_id').references(() => warehouses.id),
+  /** الكمية المتبقية فعلياً بوحدة المخزون */
+  quantity: decimal('quantity', { precision: 15, scale: 4 }).notNull().default('0'),
+  reservedQuantity: decimal('reserved_quantity', { precision: 15, scale: 4 }).notNull().default('0'),
+  initialQuantity: decimal('initial_quantity', { precision: 15, scale: 4 }).notNull().default('0'),
+  unitId: uuid('unit_id').references(() => units.id),
+  /** تكلفة وحدة اللوت بالعملة الأساسية وقت الدخول */
+  unitCost: decimal('unit_cost', { precision: 15, scale: 6 }).notNull().default('0'),
+  manufactureDate: date('manufacture_date'),
+  /** شامل: اللوت صالح في يوم انتهائه ومنتهٍ من اليوم التالي */
+  expiryDate: date('expiry_date'),
+  receivedAt: timestamp('received_at').defaultNow().notNull(),
+  supplierId: uuid('supplier_id').references(() => suppliers.id),
+  /** goods_receipt | production_batch | manual | return | opening */
+  sourceType: varchar('source_type', { length: 50 }),
+  sourceId: uuid('source_id'),
+  /** active | depleted | quarantined | disposed — الانتهاء مشتق من التاريخ */
+  status: varchar('status', { length: 20 }).notNull().default('active'),
+  notes: text('notes'),
+  createdBy: uuid('created_by').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => [
+  index('stock_lots_item_fefo_idx').on(t.itemType, t.itemId, t.expiryDate, t.receivedAt),
+  index('stock_lots_warehouse_item_idx').on(t.warehouseId, t.itemType, t.itemId),
+  index('stock_lots_org_expiry_idx').on(t.organizationId, t.expiryDate),
+  check('stock_lots_item_type_chk', sql`${t.itemType} IN ('raw_material','product','packaging')`),
+  check('stock_lots_status_chk', sql`${t.status} IN ('active','depleted','quarantined','disposed')`),
+  check('stock_lots_qty_chk', sql`${t.quantity} >= 0 AND ${t.initialQuantity} >= 0`),
+  check('stock_lots_reserved_chk', sql`${t.reservedQuantity} >= 0 AND ${t.reservedQuantity} <= ${t.quantity}`),
+]);
+
+/** دفتر تخصيصات اللوتات — كل دخول/صرف/حجز/تحرير بسطر، مرجعه مستند العمل */
+export const stockLotAllocations = pgTable('stock_lot_allocations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  lotId: uuid('lot_id').references(() => stockLots.id).notNull(),
+  itemType: varchar('item_type', { length: 20 }).notNull(),
+  itemId: uuid('item_id').notNull(),
+  warehouseId: uuid('warehouse_id').references(() => warehouses.id),
+  quantity: decimal('quantity', { precision: 15, scale: 4 }).notNull(),
+  /** in | out | reserve | release */
+  direction: varchar('direction', { length: 10 }).notNull(),
+  movementId: uuid('movement_id').references(() => inventoryMovements.id),
+  referenceType: varchar('reference_type', { length: 50 }),
+  referenceId: uuid('reference_id'),
+  unitCost: decimal('unit_cost', { precision: 15, scale: 6 }),
+  notes: text('notes'),
+  createdBy: uuid('created_by').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => [
+  index('stock_lot_allocations_lot_idx').on(t.lotId, t.createdAt),
+  index('stock_lot_allocations_reference_idx').on(t.referenceType, t.referenceId),
+  index('stock_lot_allocations_movement_idx').on(t.movementId),
+  check('stock_lot_allocations_direction_chk', sql`${t.direction} IN ('in','out','reserve','release')`),
+  check('stock_lot_allocations_qty_chk', sql`${t.quantity} > 0`),
 ]);
 
 // ============================================================
@@ -664,6 +764,8 @@ export const customers = pgTable('customers', {
   phone: varchar('phone', { length: 50 }),
   email: varchar('email', { length: 255 }),
   address: text('address'),
+  /** الرقم الضريبي للعميل (ETA receiver id) — اختياري، NULL = غير مُدخل بعد */
+  taxNumber: varchar('tax_number', { length: 20 }),
   creditLimit: decimal('credit_limit', { precision: 15, scale: 2 }).default('0'),
   /** قائمة أسعار العميل (المرحلة 2) — NULL = الافتراضية لنوع السعر/سعر المنتج. */
   priceListId: uuid('price_list_id').references(() => priceLists.id),
@@ -1129,6 +1231,10 @@ export const productionPackagingConsumption = pgTable('production_packaging_cons
   batchId: uuid('batch_id').references(() => productionBatches.id).notNull(),
   packagingItemId: uuid('packaging_item_id').references(() => packagingItems.id).notNull(),
   quantity: decimal('quantity', { precision: 15, scale: 4 }).notNull(),
+  plannedQuantity: decimal('planned_quantity', { precision: 15, scale: 4 }),
+  actualQuantity: decimal('actual_quantity', { precision: 15, scale: 4 }),
+  varianceQuantity: decimal('variance_quantity', { precision: 15, scale: 4 }),
+  varianceCost: decimal('variance_cost', { precision: 15, scale: 4 }),
   priceAtTime: decimal('price_at_time', { precision: 15, scale: 4 }).notNull().default('0'),
   totalCost: decimal('total_cost', { precision: 15, scale: 4 }).default('0'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -1258,6 +1364,8 @@ export const goodsReceiptLines = pgTable('goods_receipt_lines', {
   lineTotal: decimal('line_total', { precision: 15, scale: 2 }).notNull().default('0'),
   batchNumber: varchar('batch_number', { length: 100 }),
   expiryDate: date('expiry_date'),
+  /** اللوت المنشأ من هذا السطر عند الاستلام (023) */
+  lotId: uuid('lot_id'),
   notes: text('notes'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
@@ -1393,5 +1501,180 @@ export const journalLines = pgTable(
     index('jl_entry_idx').on(t.entryId),
     index('jl_account_idx').on(t.accountId),
     index('jl_party_idx').on(t.partyType, t.partyId),
+  ]
+);
+
+// ============================================================
+// مرتجعات المشتريات + الشيكات + ETA (هجرة 025)
+// ============================================================
+
+export const purchaseReturns = pgTable(
+  'purchase_returns',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id').references(() => organizations.id),
+    section: varchar('section', { length: 20 }),
+    returnNumber: varchar('return_number', { length: 50 }).notNull(),
+    receiptId: uuid('receipt_id').references(() => goodsReceipts.id).notNull(),
+    supplierId: uuid('supplier_id').references(() => suppliers.id).notNull(),
+    returnDate: timestamp('return_date').defaultNow().notNull(),
+    /** posted, cancelled */
+    status: varchar('status', { length: 20 }).notNull().default('posted'),
+    /** balance (خصم من رصيد المورد والفائض نقدًا) | cash (استرداد نقدي) */
+    refundMethod: varchar('refund_method', { length: 20 }).notNull().default('balance'),
+    landedRecovered: boolean('landed_recovered').notNull().default(false),
+    subtotal: decimal('subtotal', { precision: 15, scale: 2 }).notNull().default('0'),
+    taxAmount: decimal('tax_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    landedAmount: decimal('landed_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    inventoryAmount: decimal('inventory_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    total: decimal('total', { precision: 15, scale: 2 }).notNull().default('0'),
+    balanceApplied: decimal('balance_applied', { precision: 15, scale: 2 }).notNull().default('0'),
+    refundAmount: decimal('refund_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    currencyCode: varchar('currency_code', { length: 3 }),
+    baseCurrencyCode: varchar('base_currency_code', { length: 10 }),
+    exchangeRate: decimal('exchange_rate', { precision: 20, scale: 6 }),
+    warehouseId: uuid('warehouse_id').references(() => warehouses.id),
+    reason: text('reason'),
+    notes: text('notes'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('purchase_returns_number_uq').on(t.returnNumber),
+    index('purchase_returns_receipt_idx').on(t.receiptId, t.status),
+    index('purchase_returns_supplier_idx').on(t.supplierId, t.returnDate),
+    check('purchase_returns_status_chk', sql`${t.status} IN ('posted','cancelled')`),
+    check('purchase_returns_refund_chk', sql`${t.refundMethod} IN ('balance','cash')`),
+  ]
+);
+
+export const purchaseReturnLines = pgTable(
+  'purchase_return_lines',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    returnId: uuid('return_id').references(() => purchaseReturns.id, { onDelete: 'cascade' }).notNull(),
+    receiptLineId: uuid('receipt_line_id').references(() => goodsReceiptLines.id).notNull(),
+    itemType: varchar('item_type', { length: 20 }).notNull(),
+    itemId: uuid('item_id').notNull(),
+    unitId: uuid('unit_id'),
+    quantity: decimal('quantity', { precision: 15, scale: 4 }).notNull(),
+    stockQuantity: decimal('stock_quantity', { precision: 15, scale: 4 }).notNull().default('0'),
+    unitPrice: decimal('unit_price', { precision: 15, scale: 4 }).notNull().default('0'),
+    lineTotal: decimal('line_total', { precision: 15, scale: 2 }).notNull().default('0'),
+    payableAmount: decimal('payable_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    taxAmount: decimal('tax_amount', { precision: 15, scale: 2 }).notNull().default('0'),
+    batchNumber: varchar('batch_number', { length: 100 }),
+    notes: text('notes'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('purchase_return_lines_return_idx').on(t.returnId),
+    index('purchase_return_lines_receipt_line_idx').on(t.receiptLineId),
+    check('purchase_return_lines_qty_chk', sql`${t.quantity} > 0 AND ${t.stockQuantity} >= 0`),
+  ]
+);
+
+export const cheques = pgTable(
+  'cheques',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id').references(() => organizations.id),
+    section: varchar('section', { length: 20 }),
+    /** issued (صادر لمورد) | received (وارد من عميل) */
+    direction: varchar('direction', { length: 20 }).notNull(),
+    /** issued|received (قيد التحصيل) -> cleared | bounced | cancelled */
+    status: varchar('status', { length: 20 }).notNull(),
+    chequeNumber: varchar('cheque_number', { length: 50 }).notNull(),
+    bankName: varchar('bank_name', { length: 100 }).notNull(),
+    branchName: varchar('branch_name', { length: 100 }),
+    amount: decimal('amount', { precision: 15, scale: 2 }).notNull(),
+    currencyCode: varchar('currency_code', { length: 3 }),
+    issueDate: date('issue_date').notNull().defaultNow(),
+    dueDate: date('due_date').notNull(),
+    supplierId: uuid('supplier_id').references(() => suppliers.id),
+    customerId: uuid('customer_id').references(() => customers.id),
+    partyName: varchar('party_name', { length: 255 }),
+    referenceType: varchar('reference_type', { length: 50 }),
+    referenceId: uuid('reference_id'),
+    clearedDate: date('cleared_date'),
+    bouncedDate: date('bounced_date'),
+    bounceReason: text('bounce_reason'),
+    cancelledDate: date('cancelled_date'),
+    notes: text('notes'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('cheques_number_uq').on(
+      sql`coalesce(${t.organizationId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+      t.direction,
+      sql`lower(${t.bankName})`,
+      t.chequeNumber
+    ),
+    index('cheques_status_due_idx').on(t.status, t.dueDate),
+    index('cheques_supplier_idx').on(t.supplierId),
+    index('cheques_customer_idx').on(t.customerId),
+    check('cheques_direction_chk', sql`${t.direction} IN ('issued','received')`),
+    check('cheques_amount_chk', sql`${t.amount} > 0`),
+    check('cheques_dates_chk', sql`${t.dueDate} >= ${t.issueDate}`),
+  ]
+);
+
+export const chequeEvents = pgTable(
+  'cheque_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    chequeId: uuid('cheque_id').references(() => cheques.id, { onDelete: 'cascade' }).notNull(),
+    fromStatus: varchar('from_status', { length: 20 }),
+    toStatus: varchar('to_status', { length: 20 }).notNull(),
+    eventDate: date('event_date').notNull().defaultNow(),
+    reason: text('reason'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (t) => [index('cheque_events_cheque_idx').on(t.chequeId, t.createdAt)]
+);
+
+export const etaDocuments = pgTable(
+  'eta_documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    organizationId: uuid('organization_id').references(() => organizations.id),
+    section: varchar('section', { length: 20 }),
+    invoiceId: uuid('invoice_id').references(() => invoices.id),
+    /** I فاتورة | C إشعار دائن | D إشعار مدين */
+    documentType: varchar('document_type', { length: 5 }).notNull().default('I'),
+    documentTypeVersion: varchar('document_type_version', { length: 10 }).notNull().default('1.0'),
+    internalId: varchar('internal_id', { length: 100 }).notNull(),
+    /** draft|ready الآن؛ submitted/accepted/rejected لمرحلة الإرسال لاحقًا */
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    issuerTaxId: varchar('issuer_tax_id', { length: 20 }),
+    receiverTaxId: varchar('receiver_tax_id', { length: 20 }),
+    payload: jsonb('payload').notNull(),
+    validationErrors: jsonb('validation_errors').notNull().default([]),
+    validationWarnings: jsonb('validation_warnings').notNull().default([]),
+    totalAmount: decimal('total_amount', { precision: 15, scale: 2 }),
+    etaUuid: varchar('eta_uuid', { length: 100 }),
+    etaLongId: varchar('eta_long_id', { length: 255 }),
+    submittedAt: timestamp('submitted_at'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('eta_documents_internal_uq').on(
+      sql`coalesce(${t.organizationId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+      t.documentType,
+      t.internalId
+    ),
+    index('eta_documents_invoice_idx').on(t.invoiceId),
+    index('eta_documents_status_idx').on(t.status, t.createdAt),
+    check('eta_documents_type_chk', sql`${t.documentType} IN ('I','C','D')`),
+    check(
+      'eta_documents_status_chk',
+      sql`${t.status} IN ('draft','ready','submitted','accepted','rejected','cancelled')`
+    ),
   ]
 );

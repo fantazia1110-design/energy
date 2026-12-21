@@ -113,7 +113,7 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
   },
   {
     /* «المخازن» هو القسم الرئيسي؛ المستودعات والتحويلات والجرد وجوه فرعية جوّه. */
-    key: 'inventory', label: 'المخزن', path: '/inventory', scope: 'section', icon: Warehouse, module: 'inventory', group: 'التصنيع والمخزن',
+    key: 'inventory', label: 'المخزن', path: '/inventory', scope: 'section', icon: Warehouse, module: 'inventory', group: 'التصنيع والمخزون',
     children: [
       { key: 'wh-raw', label: 'مخزن الخامات', path: '/raw-materials', icon: FlaskConical, colorClass: 'text-blue-500' },
       { key: 'wh-packaging', label: 'العبوات والتغليف', path: '/packaging', icon: Tag, colorClass: 'text-fuchsia-500' },

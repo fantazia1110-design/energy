@@ -45,6 +45,7 @@ export interface CustomerRow {
   name: { ar: string; en?: string };
   phone: string | null;
   isSystem?: boolean;
+  priceListId?: string | null;
 }
 
 export interface ShiftRow {
@@ -92,6 +93,9 @@ export interface HeldPayload {
   payments: PaymentRow[];
   notes: string;
   allowCredit: boolean;
+  priceType?: '' | 'retail' | 'wholesale';
+  priceListId?: string;
+  manualPrice?: boolean;
 }
 
 export interface InvoiceSummary {

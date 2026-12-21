@@ -27,6 +27,13 @@ import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { INFV_COLORS } from '@/design/palette/screens/sales';
 import { FormPage, FormProgress, FormActionBar } from '@/design/system/FormPage';
+import {
+  PriceSelectionFields,
+  previewUnitPrice,
+  usePriceLists,
+  EMPTY_PRICE_SELECTION,
+  type PriceSelection,
+} from './PriceListsView';
 
 const SC = MODULE_COLORS.invoices.main;
 const SC_LIGHT = MODULE_COLORS.invoices.light;
@@ -35,6 +42,7 @@ interface CustomerOption {
   id: string;
   name: { ar: string; en?: string };
   phone?: string | null;
+  priceListId?: string | null;
 }
 
 interface ProductOption {
@@ -107,6 +115,11 @@ export default function InvoiceFormView({
   }, []);
   const [paidAmount, setPaidAmount] = useState('0');
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  // نوع السعر/قائمة الأسعار: المعاينة بنفس حلّ الخادم، والسعر اليدوي يُحترم.
+  const { lists: priceLists } = usePriceLists(activeSection);
+  const [priceSelection, setPriceSelection] = useState<PriceSelection>(EMPTY_PRICE_SELECTION);
+  const [manualPrice, setManualPrice] = useState(false);
+  const customerListId = customers.find((c) => c.id === customerId)?.priceListId ?? null;
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -141,11 +154,66 @@ export default function InvoiceFormView({
   const setLine = (key: string, patch: Partial<LineItem>) =>
     setLines((prev) => prev.map((line) => (line.key === key ? { ...line, ...patch } : line)));
 
+  const resolvedPrice = (
+    product: ProductOption | undefined,
+    quantity: string,
+    selection: PriceSelection,
+    custListId: string | null
+  ) =>
+    product
+      ? previewUnitPrice({
+          lists: priceLists,
+          selection,
+          customerListId: custListId,
+          section: activeSection,
+          product,
+          quantity: parseLocalizedNumber(quantity) || 1,
+        })
+      : '0';
+
+  const repriceLines = (selection: PriceSelection, custListId: string | null) =>
+    setLines((prev) =>
+      prev.map((line) =>
+        line.productId
+          ? {
+              ...line,
+              unitPrice: resolvedPrice(
+                products.find((p) => p.id === line.productId),
+                line.quantity,
+                selection,
+                custListId
+              ),
+            }
+          : line
+      )
+    );
+
+  // وصول القوائم بعد اختيار منتج يعيد التسعير ما لم يعدّل المستخدم سعرًا يدويًا.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!manualPrice && priceLists.length) repriceLines(priceSelection, customerListId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [priceLists]);
+
+  const chooseCustomer = (id: string) => {
+    setCustomerId(id);
+    if (!manualPrice) {
+      repriceLines(priceSelection, customers.find((c) => c.id === id)?.priceListId ?? null);
+    }
+  };
+
+  const choosePriceSelection = (selection: PriceSelection) => {
+    setPriceSelection(selection);
+    setManualPrice(false);
+    repriceLines(selection, customerListId);
+  };
+
   const chooseProduct = (key: string, productId: string) => {
     const product = products.find((p) => p.id === productId);
+    const line = lines.find((l) => l.key === key);
     setLine(key, {
       productId,
-      unitPrice: String(product?.retailPrice ?? product?.wholesalePrice ?? '0'),
+      unitPrice: resolvedPrice(product, line?.quantity ?? '1', priceSelection, customerListId),
     });
   };
 
@@ -191,6 +259,10 @@ export default function InvoiceFormView({
             unitPrice: toApiNumber(line.unitPrice, 4),
             discountAmount: toApiNumber(line.discountAmount, 4),
           })),
+          // الخادم يحلّ السعر من النوع/القائمة؛ السعر اليدوي المعدّل يُرسل صراحة.
+          priceType: priceSelection.priceType || undefined,
+          priceListId: priceSelection.priceListId || undefined,
+          priceOverride: manualPrice || undefined,
           discountAmount: toApiNumber(discountAmount, 4),
           taxAmount: toApiNumber(String(totals.tax), 4),
           paidAmount: toApiNumber(paidAmount, 4),
@@ -271,7 +343,7 @@ export default function InvoiceFormView({
                   label: `${getLocalizedName(customer.name)}${customer.phone ? ` — ${customer.phone}` : ''}`,
                 }))}
                 value={customerId}
-                onChange={setCustomerId}
+                onChange={chooseCustomer}
                 disabled={loadingOptions}
                 searchable
                 searchPlaceholder="ابحث باسم العميل..."
@@ -293,6 +365,13 @@ export default function InvoiceFormView({
                 onChange={setPaymentMethod}
               />
             </Field>
+            <PriceSelectionFields
+              lists={priceLists}
+              value={priceSelection}
+              onChange={choosePriceSelection}
+              customerListId={customerListId}
+              section={activeSection}
+            />
           </div>
           {!loadingOptions && customers.length === 0 && (
             <p className="mt-3 text-sm font-bold text-[color:var(--c-amber-700)]">
@@ -356,7 +435,25 @@ export default function InvoiceFormView({
                 headerClassName: 'text-right',
                 className: 'min-w-[var(--p-px-110)]',
                 render: (line) => (
-                  <NumberField value={line.quantity} onChange={(v) => setLine(line.key, { quantity: v })} />
+                  <NumberField
+                    value={line.quantity}
+                    onChange={(v) =>
+                      setLine(line.key, {
+                        quantity: v,
+                        // شريحة الكمية قد تغيّر سعر القائمة عند بلوغ حدّها.
+                        ...(manualPrice || !line.productId
+                          ? {}
+                          : {
+                              unitPrice: resolvedPrice(
+                                products.find((p) => p.id === line.productId),
+                                v,
+                                priceSelection,
+                                customerListId
+                              ),
+                            }),
+                      })
+                    }
+                  />
                 ),
               },
               {
@@ -367,7 +464,10 @@ export default function InvoiceFormView({
                 render: (line) => (
                   <MeasureField
                     value={line.unitPrice}
-                    onChange={(v) => setLine(line.key, { unitPrice: v })}
+                    onChange={(v) => {
+                      setManualPrice(true);
+                      setLine(line.key, { unitPrice: v });
+                    }}
                     badge="currency"
                     placeholder="0.00"
                     accent={SC}

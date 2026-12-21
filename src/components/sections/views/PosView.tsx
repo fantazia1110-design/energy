@@ -58,6 +58,13 @@ import { putSetting } from '@/lib/client-csrf';
 import { type PosSection, type PosProduct, type CartItem, type PaymentRow, type CustomerRow, type ShiftRow, type ShiftStats, type HeldSale, type HeldPayload, type InvoiceSummary, type InvoiceDetail, type ReceiptLine, type ReceiptState } from './PosView.parts';
 import { SC, SC_LIGHT, DANGER, DANGER_LIGHT, paymentMethods, methodLabel, sections, PRINT_CSS, newKey, emptyPayment, num, money, toPosProduct, isHeldPayload } from './PosView.parts';
 import { CardShell } from '@/design/primitives/Card';
+import {
+  PriceSelectionFields,
+  previewUnitPrice,
+  usePriceLists,
+  EMPTY_PRICE_SELECTION,
+  type PriceSelection,
+} from './PriceListsView';
 
 /* ============================================================
    المكوّن
@@ -107,6 +114,11 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
   const [notes, setNotes] = useState('');
   const [payments, setPayments] = useState<PaymentRow[]>([emptyPayment()]);
   const [allowCredit, setAllowCredit] = useState(false);
+  // نوع السعر/قائمة الأسعار: معاينة بنفس حلّ الخادم، والسعر اليدوي يُحترم.
+  const { lists: priceLists } = usePriceLists(activeSection);
+  const [priceSelection, setPriceSelection] = useState<PriceSelection>(EMPTY_PRICE_SELECTION);
+  const [manualPrice, setManualPrice] = useState(false);
+  const customerListId = customers.find((c) => c.id === customerId)?.priceListId ?? null;
   const [saving, setSaving] = useState(false);
   // D1: مفتاح ثابت لهذا البيع؛ يُعاد عند إعادة المحاولة، ويُجدَّد بعد النجاح
   const checkoutKey = useIdempotencyKey();
@@ -186,6 +198,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
               name: cashJson.data.name ?? { ar: 'عميل نقدي' },
               phone: cashJson.data.phone ?? null,
               isSystem: true,
+              priceListId: cashJson.data.priceListId ?? null,
             }
           : null;
 
@@ -195,6 +208,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
             code: row.code == null ? null : String(row.code),
             name: (row.name as { ar: string; en?: string }) || { ar: 'بدون اسم' },
             phone: row.phone == null ? null : String(row.phone),
+            priceListId: row.priceListId == null ? null : String(row.priceListId),
           })
         );
 
@@ -219,6 +233,8 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
           setNotes('');
           setPayments([emptyPayment()]);
           setAllowCredit(false);
+          setPriceSelection(EMPTY_PRICE_SELECTION);
+          setManualPrice(false);
           setCustomerId(cash?.id || '');
         } else {
           setCustomerId((prev) => prev || cash?.id || '');
@@ -267,6 +283,40 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
   /* ------------------------------------------------------------
      السلة
      ------------------------------------------------------------ */
+  const resolvedPrice = (
+    product: PosProduct,
+    quantity: string,
+    selection: PriceSelection,
+    custListId: string | null
+  ) =>
+    previewUnitPrice({
+      lists: priceLists,
+      selection,
+      customerListId: custListId,
+      section: activeSection,
+      product,
+      quantity: num(quantity) || 1,
+    });
+
+  const repriceCart = (selection: PriceSelection, custListId: string | null) =>
+    setCart((prev) =>
+      prev.map((item) => ({ ...item, unitPrice: resolvedPrice(item.product, item.quantity, selection, custListId) }))
+    );
+
+  const choosePriceSelection = (selection: PriceSelection) => {
+    setPriceSelection(selection);
+    setManualPrice(false);
+    repriceCart(selection, customerListId);
+  };
+
+  const chooseCustomer = (value: string) => {
+    setCustomerId(value);
+    if (cashCustomer && value === cashCustomer.id) setAllowCredit(false);
+    if (!manualPrice) {
+      repriceCart(priceSelection, customers.find((c) => c.id === value)?.priceListId ?? null);
+    }
+  };
+
   const addToCart = (product: PosProduct) => {
     const available = num(product.availableQuantity);
     const existing = cart.find((item) => item.product.id === product.id);
@@ -279,7 +329,14 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
       const index = prev.findIndex((item) => item.product.id === product.id);
       if (index >= 0) {
         const next = [...prev];
-        next[index] = { ...next[index], quantity: String(num(next[index].quantity) + 1) };
+        const quantity = String(num(next[index].quantity) + 1);
+        next[index] = {
+          ...next[index],
+          quantity,
+          ...(manualPrice
+            ? {}
+            : { unitPrice: resolvedPrice(product, quantity, priceSelection, customerListId) }),
+        };
         return next;
       }
       return [
@@ -288,7 +345,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
           key: newKey(),
           product,
           quantity: '1',
-          unitPrice: String(num(product.retailPrice ?? product.wholesalePrice ?? '0')),
+          unitPrice: resolvedPrice(product, '1', priceSelection, customerListId),
           discount: '0',
         },
       ];
@@ -306,7 +363,12 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
       toast.warning('الرصيد غير كافٍ', `المتاح ${formatNumber(available)} فقط`);
       return;
     }
-    patchCart(item.key, { quantity: String(next) });
+    patchCart(item.key, {
+      quantity: String(next),
+      ...(manualPrice
+        ? {}
+        : { unitPrice: resolvedPrice(item.product, String(next), priceSelection, customerListId) }),
+    });
   };
 
   const removeFromCart = (key: string) => {
@@ -319,6 +381,8 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
     setNotes('');
     setPayments([emptyPayment()]);
     setAllowCredit(false);
+    setPriceSelection(EMPTY_PRICE_SELECTION);
+    setManualPrice(false);
   };
 
   /* ------------------------------------------------------------
@@ -478,6 +542,9 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
         payments,
         notes,
         allowCredit,
+        priceType: priceSelection.priceType,
+        priceListId: priceSelection.priceListId,
+        manualPrice,
       };
       const res = await fetch('/api/pos/held', {
         method: 'POST',
@@ -530,6 +597,11 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
     setPayments(payload.payments.length > 0 ? payload.payments : [emptyPayment()]);
     setNotes(payload.notes || '');
     setAllowCredit(Boolean(payload.allowCredit));
+    setPriceSelection({
+      priceType: payload.priceType ?? '',
+      priceListId: payload.priceListId ?? '',
+    });
+    setManualPrice(Boolean(payload.manualPrice));
 
     try {
       await fetch(`/api/pos/held/${held.id}`, { method: 'DELETE' });
@@ -627,6 +699,9 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
           unitPrice: toApiNumber(item.unitPrice, 4),
           discountAmount: toApiNumber(item.discount, 4),
         })),
+        priceType: priceSelection.priceType || undefined,
+        priceListId: priceSelection.priceListId || undefined,
+        priceOverride: manualPrice || undefined,
         discountAmount: toApiNumber(discountAmount, 2),
         taxPercentage: toApiNumber(taxPercentage, 2),
         payments: payments
@@ -859,7 +934,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
                 <div className="posv-product-top"><PosProductMedia product={product} />{inCart && <span className="posv-product-quantity"><CheckCircle2 size={13} />{formatNumber(num(inCart.quantity), 2)} في السلة</span>}</div>
                 <strong className="posv-product-name">{getLocalizedName(product.name)}</strong>
                 <span className="posv-product-code"><RMStatusPill bg={SC} border={SC_LIGHT}><span dir="ltr">{product.code || '—'}</span></RMStatusPill></span>
-                <div className="posv-product-price"><MoneyAmount plain value={product.retailPrice ?? product.wholesalePrice ?? '0'} /><span className="posv-add-mark"><Plus size={18} /></span></div>
+                <div className="posv-product-price"><MoneyAmount plain value={resolvedPrice(product, '1', priceSelection, customerListId)} /><span className="posv-add-mark"><Plus size={18} /></span></div>
                 <span className={`posv-stock ${available <= 0 ? 'is-out' : ''}`}><span>{available > 0 ? `المخزون: ${formatNumber(available, 2)}` : 'غير متوفر حاليًا'}</span><span className="posv-product-action">{available > 0 ? 'إضافة للسلة' : 'نفد المخزون'}</span></span>
               </Button>;
             })}</div>}
@@ -870,11 +945,12 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
             <section className="posv-panel posv-cart" aria-label="سلة البيع">
               <header className="posv-panel-head"><div><span className="posv-eyebrow">02 · مراجعة الطلب</span><h2>سلة المشتريات <span className="posv-inline-count">{cart.length}</span></h2></div>{cart.length > 0 && <Button bare className="posv-text-button posv-danger-text" onClick={clearCart}><Trash2 size={15} />تفريغ</Button>}</header>
               <div className="posv-panel-body">
-                <Field label="العميل" htmlFor="pos-customer"><Select placeholder="اختر العميل" options={customers.map((customer) => ({ value: customer.id, label: customer.isSystem ? 'عميل نقدي' : getLocalizedName(customer.name) }))} value={customerId} onChange={(value) => { setCustomerId(value); if (cashCustomer && value === cashCustomer.id) setAllowCredit(false); }} searchable searchPlaceholder="ابحث عن عميل…" /></Field>
+                <Field label="العميل" htmlFor="pos-customer"><Select placeholder="اختر العميل" options={customers.map((customer) => ({ value: customer.id, label: customer.isSystem ? 'عميل نقدي' : getLocalizedName(customer.name) }))} value={customerId} onChange={chooseCustomer} searchable searchPlaceholder="ابحث عن عميل…" /></Field>
+                <div className="posv-two-fields"><PriceSelectionFields lists={priceLists} value={priceSelection} onChange={choosePriceSelection} customerListId={customerListId} section={activeSection} /></div>
                 <div className="posv-cart-lines">{cart.length === 0 ? <div className="posv-empty"><ShoppingCart size={36} /><strong>سلتك لسه فاضية</strong><span>اختر المنتجات لإعداد فاتورة جديدة</span><Button bare variant="secondary" className="posv-secondary posv-mobile-only" onClick={() => setPosStep('products')}>اختيار المنتجات</Button></div> : cart.map((item) => <article key={item.key} className="posv-cart-line">
                   <div className="posv-cart-line-head"><PosProductMedia product={item.product} compact /><strong>{getLocalizedName(item.product.name)}</strong><Button bare variant="danger" className="posv-remove" ariaLabel="حذف البند" onClick={() => removeFromCart(item.key)}><Trash2 size={16} /></Button></div>
-                  <div className="posv-line-quantity"><span>الكمية</span><div className="posv-quantity-control"><Button bare variant="outline" ariaLabel="إنقاص" onClick={() => changeQuantity(item, -1)}><Minus size={16} /></Button><NumberField ariaLabel={`كمية ${getLocalizedName(item.product.name)}`} value={item.quantity} onChange={(value) => patchCart(item.key, { quantity: value })} /><Button bare variant="outline" ariaLabel="زيادة" onClick={() => changeQuantity(item, 1)}><Plus size={16} /></Button></div></div>
-                  <div className="posv-two-fields"><Field label="سعر الوحدة"><NumberField ariaLabel="سعر الوحدة" value={item.unitPrice} onChange={(value) => patchCart(item.key, { unitPrice: value })} /></Field><Field label="خصم البند"><NumberField ariaLabel="خصم البند" value={item.discount} onChange={(value) => patchCart(item.key, { discount: value })} /></Field></div>
+                  <div className="posv-line-quantity"><span>الكمية</span><div className="posv-quantity-control"><Button bare variant="outline" ariaLabel="إنقاص" onClick={() => changeQuantity(item, -1)}><Minus size={16} /></Button><NumberField ariaLabel={`كمية ${getLocalizedName(item.product.name)}`} value={item.quantity} onChange={(value) => patchCart(item.key, { quantity: value, ...(manualPrice ? {} : { unitPrice: resolvedPrice(item.product, value, priceSelection, customerListId) }) })} /><Button bare variant="outline" ariaLabel="زيادة" onClick={() => changeQuantity(item, 1)}><Plus size={16} /></Button></div></div>
+                  <div className="posv-two-fields"><Field label="سعر الوحدة"><NumberField ariaLabel="سعر الوحدة" value={item.unitPrice} onChange={(value) => { setManualPrice(true); patchCart(item.key, { unitPrice: value }); }} /></Field><Field label="خصم البند"><NumberField ariaLabel="خصم البند" value={item.discount} onChange={(value) => patchCart(item.key, { discount: value })} /></Field></div>
                   <div className="posv-line-total"><span>إجمالي البند</span><MoneyAmount plain value={Math.max(0, num(item.quantity) * num(item.unitPrice) - num(item.discount))} /></div>
                 </article>)}</div>
                 <details className="posv-adjustments"><summary><Percent size={16} />خصم وضريبة الفاتورة</summary><div className="posv-two-fields"><Field label="خصم الفاتورة"><NumberField ariaLabel="خصم الفاتورة" value={discountAmount} onChange={setDiscountAmount} /></Field><Field label="الضريبة %"><NumberField ariaLabel="نسبة الضريبة" value={taxPercentage} onChange={setTaxPercentage} /></Field></div><Button bare className="posv-text-button" onClick={() => void saveTaxDefault()}>حفظ نسبة الضريبة كافتراضي</Button></details>

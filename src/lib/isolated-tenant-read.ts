@@ -15,7 +15,7 @@ const fail = (status: number) => NextResponse.json({ success: false }, { status,
 /** Isolated experimental reads: legacy mode remains unchanged; mutations are not enabled. */
 export async function isolatedTenantRead(
   request: NextRequest,
-  path: '/api/raw-materials' | '/api/products' | '/api/customers' | '/api/suppliers' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/production-batches' | '/api/packaging' | '/api/warehouses' | '/api/warehouse-sections' | '/api/categories' | '/api/units' | '/api/currencies' | '/api/purchase-orders' | '/api/goods-receipts' | '/api/audit-logs' | '/api/inventory/movements' | '/api/raw-material-form-options' | '/api/users' | '/api/notifications',
+  path: '/api/raw-materials' | '/api/products' | '/api/customers' | '/api/suppliers' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/production-batches' | '/api/packaging' | '/api/warehouses' | '/api/warehouse-sections' | '/api/price-lists' | '/api/categories' | '/api/units' | '/api/currencies' | '/api/purchase-orders' | '/api/goods-receipts' | '/api/purchase-returns' | '/api/cheques' | '/api/eta/documents' | '/api/audit-logs' | '/api/inventory/movements' | '/api/inventory/lots' | '/api/raw-material-form-options' | '/api/users' | '/api/notifications',
   handler: (request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) => Promise<NextResponse>,
   legacyDatabase: NodePgDatabase,
 ): Promise<NextResponse> {

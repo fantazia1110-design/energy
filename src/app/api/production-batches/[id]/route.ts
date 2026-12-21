@@ -9,6 +9,7 @@ import { productionBatches, products, formulaVersions, formulas, warehouses } fr
 import { eq, and, or, isNull, isNotNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
+  advanceWipStage,
   cancelBatch,
   deleteUntouchedDraft,
   buildBatchPlan,
@@ -103,6 +104,13 @@ async function readDetail(
         costPerUnit: productionBatches.costPerUnit,
         notes: productionBatches.notes,
         qualityNotes: productionBatches.qualityNotes,
+        wipStage: productionBatches.wipStage,
+        bulkQuantity: productionBatches.bulkQuantity,
+        qualityResult: productionBatches.qualityResult,
+        coaNumber: productionBatches.coaNumber,
+        qualityCheckedBy: productionBatches.qualityCheckedBy,
+        qualityCheckedAt: productionBatches.qualityCheckedAt,
+        consumptionVarianceCost: productionBatches.consumptionVarianceCost,
         createdAt: productionBatches.createdAt,
         productName: products.name,
         productCode: products.code,
@@ -144,7 +152,7 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'update' =
+    const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'wip_stage' | 'update' =
       body.action === 'start' || body.status === 'in_progress'
         ? 'start'
         : body.action === 'complete' || body.status === 'completed'
@@ -155,7 +163,9 @@ export async function PUT(
               ? 'pause'
               : body.action === 'resume'
                 ? 'resume'
-                : 'update';
+                : body.action === 'wip_stage'
+                  ? 'wip_stage'
+                  : 'update';
 
     if (action === 'start') {
       const result = await db.transaction(async (tx) => {
@@ -182,12 +192,47 @@ export async function PUT(
       });
     }
 
+    if (action === 'wip_stage') {
+      const result = await db.transaction(async (tx) => {
+        const updated = await advanceWipStage(tx, id, String(body.wipStage ?? ''), {
+          bulkQuantity: body.bulkQuantity,
+        });
+        await recordAudit(tx, {
+          action: 'wip_stage',
+          entityType: 'production_batch',
+          entityId: id,
+          newData: { wipStage: updated.wipStage, status: updated.status, bulkQuantity: updated.bulkQuantity },
+          ...requestAuditContext(request),
+        });
+        return updated;
+      });
+      return NextResponse.json({
+        success: true,
+        data: result,
+        message: 'تم نقل أمر التصنيع لمرحلة التشغيل التالية',
+      });
+    }
+
     if (action === 'complete') {
+      if (body.actualConsumption !== undefined && (!Array.isArray(body.actualConsumption) || body.actualConsumption.length > 500)) {
+        throw new ProductionError('الاستهلاك الفعلي غير صالح', { status: 422 });
+      }
       const completeParams: CompleteBatchParams = {
         actualQuantity: body.actualQuantity,
         wastage: body.wastage,
         wastageReason: body.wastageReason,
         qualityNotes: body.qualityNotes,
+        qualityResult: typeof body.qualityResult === 'string' ? body.qualityResult : undefined,
+        coaNumber: typeof body.coaNumber === 'string' ? body.coaNumber.slice(0, 80) : undefined,
+        qualityCheckedBy: typeof body.qualityCheckedBy === 'string' ? body.qualityCheckedBy.slice(0, 120) : undefined,
+        bulkQuantity: body.bulkQuantity,
+        actualConsumption: Array.isArray(body.actualConsumption)
+          ? body.actualConsumption.map((line: { kind?: unknown; id?: unknown; actualQuantity?: unknown }) => ({
+              kind: line?.kind as 'raw_material' | 'packaging',
+              id: String(line?.id ?? ''),
+              actualQuantity: line?.actualQuantity as string,
+            }))
+          : undefined,
         laborCost: body.laborCost,
         electricityCost: body.electricityCost,
         waterCost: body.waterCost,
@@ -216,6 +261,7 @@ export async function PUT(
         data: result.batch,
         plan: serializePlanResponse(result.plan),
         consumed: result.consumed,
+        variance: result.variance,
         totalCost: toFixed(result.totalCost, 4),
         costPerUnit: toFixed(result.costPerUnit, 4),
         message: 'تم إكمال الدفعة واستهلاك المواد وإضافة المنتج للمخزون',
@@ -404,6 +450,12 @@ export async function PUT(
           }),
           ...(body.notes !== undefined && { notes: body.notes }),
           ...(body.qualityNotes !== undefined && { qualityNotes: body.qualityNotes }),
+          ...(!['completed', 'cancelled'].includes(existing.status) && body.qualityResult !== undefined && {
+            qualityResult: ['passed', 'conditional', 'failed'].includes(body.qualityResult) ? body.qualityResult : null,
+          }),
+          ...(body.coaNumber !== undefined && { coaNumber: typeof body.coaNumber === 'string' ? body.coaNumber.slice(0, 80) || null : null }),
+          ...(body.qualityCheckedBy !== undefined && { qualityCheckedBy: typeof body.qualityCheckedBy === 'string' ? body.qualityCheckedBy.slice(0, 120) || null : null }),
+          ...(body.bulkQuantity !== undefined && { bulkQuantity: body.bulkQuantity === null || body.bulkQuantity === '' ? null : String(body.bulkQuantity) }),
           updatedAt: now,
         })
         .where(eq(productionBatches.id, id))
