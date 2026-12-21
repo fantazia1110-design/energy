@@ -665,6 +665,8 @@ export const customers = pgTable('customers', {
   email: varchar('email', { length: 255 }),
   address: text('address'),
   creditLimit: decimal('credit_limit', { precision: 15, scale: 2 }).default('0'),
+  /** قائمة أسعار العميل (المرحلة 2) — NULL = الافتراضية لنوع السعر/سعر المنتج. */
+  priceListId: uuid('price_list_id').references(() => priceLists.id),
   balance: decimal('balance', { precision: 15, scale: 2 }).default('0'),
   totalPurchases: decimal('total_purchases', { precision: 15, scale: 2 }).default('0'),
   totalPayments: decimal('total_payments', { precision: 15, scale: 2 }).default('0'),
@@ -741,6 +743,9 @@ export const invoices = pgTable('invoices', {
   currencyCode: varchar('currency_code', { length: 3 }),
   baseCurrencyCode: varchar('base_currency_code', { length: 10 }),
   exchangeRate: decimal('exchange_rate', { precision: 20, scale: 6 }),
+  // المرحلة 2: نوع السعر وقائمة الأسعار اللذان سعّرا الفاتورة (لقطة وقت البيع).
+  priceType: varchar('price_type', { length: 20 }),
+  priceListId: uuid('price_list_id').references(() => priceLists.id),
   notes: text('notes'),
   emoji: varchar('emoji', { length: 16 }),
   images: jsonb('images').$type<string[]>().default([]),
@@ -762,8 +767,52 @@ export const invoiceItems = pgTable('invoice_items', {
   discountAmount: decimal('discount_amount', { precision: 15, scale: 2 }).default('0'),
   total: decimal('total', { precision: 15, scale: 2 }).notNull(),
   costAtTime: decimal('cost_at_time', { precision: 15, scale: 4 }),
+  /** مصدر سعر البند: explicit | price_list | product_wholesale | product_retail */
+  priceSource: varchar('price_source', { length: 30 }),
   notes: text('notes'),
 });
+
+// ============================================================
+// قوائم أسعار البيع (المرحلة 2) — جملة/تجزئة/خاصة، بسريان وشرائح كمية
+// ============================================================
+
+export const priceLists = pgTable('price_lists', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  organizationId: uuid('organization_id').references(() => organizations.id),
+  section: varchar('section', { length: 20 }),
+  name: jsonb('name').$type<{ ar: string; en?: string; fr?: string }>().notNull(),
+  /** retail | wholesale | custom */
+  kind: varchar('kind', { length: 20 }).notNull().default('custom'),
+  /** الافتراضية لنوعها وقسمها عند غياب قائمة عميل/طلب صريح. */
+  isDefault: boolean('is_default').notNull().default(false),
+  isActive: boolean('is_active').notNull().default(true),
+  effectiveFrom: timestamp('effective_from'),
+  /** شامل: القائمة سارية حتى هذه اللحظة. */
+  effectiveTo: timestamp('effective_to'),
+  notes: text('notes'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => [
+  check('price_lists_kind_chk', sql`${t.kind} IN ('retail','wholesale','custom')`),
+  check('price_lists_window_chk', sql`${t.effectiveFrom} IS NULL OR ${t.effectiveTo} IS NULL OR ${t.effectiveFrom} <= ${t.effectiveTo}`),
+  index('price_lists_kind_section_idx').on(t.kind, t.section, t.isActive),
+]);
+
+export const priceListItems = pgTable('price_list_items', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  priceListId: uuid('price_list_id').references(() => priceLists.id, { onDelete: 'cascade' }).notNull(),
+  productId: uuid('product_id').references(() => products.id).notNull(),
+  /** شريحة كمية: يسري السعر من هذه الكمية فأعلى. */
+  minQuantity: decimal('min_quantity', { precision: 15, scale: 4 }).notNull().default('1'),
+  /** سعر الوحدة بالعملة الأساسية. */
+  unitPrice: decimal('unit_price', { precision: 15, scale: 4 }).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex('price_list_items_list_product_min_uq').on(t.priceListId, t.productId, t.minQuantity),
+  check('price_list_items_price_chk', sql`${t.unitPrice} > 0`),
+  check('price_list_items_min_qty_chk', sql`${t.minQuantity} >= 0`),
+]);
 
 // ============================================================
 // المدفوعات

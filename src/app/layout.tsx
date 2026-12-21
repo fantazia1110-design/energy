@@ -119,6 +119,9 @@ import '../design/styles/66-dropdown-arrows.css';
 import '../design/styles/68-formula-lab-system.css';
 import '../design/styles/69-central-batch3.css';
 import '../design/styles/70-welcome-card.css';
+import '../design/styles/71-warehouse-central.css';
+import '../design/styles/72-commercial-central.css';
+import '../design/styles/73-accounts-settings-central.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

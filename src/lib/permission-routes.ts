@@ -5,6 +5,7 @@ const SEGMENT_MODULE: Record<string, PermissionModule> = {
   pos: 'pos',
   sales: 'sales',
   invoices: 'sales',
+  'price-lists': 'sales',
   customers: 'customers',
   debts: 'customers',
   purchases: 'purchases',

@@ -2,7 +2,7 @@
  * خدمة المبيعات — إنشاء الفاتورة، خصم المخزون، حساب التكلفة والربح،
  * تحديث حساب العميل، الإلغاء، والمرتجعات. كل شيء داخل معاملة واحدة.
  */
-import { eq, and, or, isNull, desc, sql } from 'drizzle-orm';
+import { eq, and, or, isNull, desc, sql, inArray } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   invoices,
@@ -18,6 +18,8 @@ import {
   currencies,
   warehouses,
   warehouseStocks,
+  priceLists,
+  priceListItems,
 } from '@/db/schema';
 import { add, dec, div, mul, neg, percentOf, sub, toFixed, gt, gte, lt, minDec, isZero, type Dec } from './decimal';
 import { moveStock, InventoryError } from './inventory-service';
@@ -25,6 +27,14 @@ import { methodAccountKey, postEntry, reverseEntryBySource } from './accounting-
 import type { DbExecutor } from './server-db';
 import { DEFAULT_CURRENCY_CODE } from './currencies';
 import { cogsUnitCost, returnTaxShare, saleAmountsBase, toBaseCurrency } from './costing-integrity';
+import {
+  choosePriceList,
+  isValidPriceTypeInput,
+  parsePriceType,
+  resolveDefaultUnitPriceBase,
+  type PriceSource,
+  type PriceType,
+} from './price-resolution';
 
 export class SalesError extends Error {
   status = 400;
@@ -75,6 +85,16 @@ export interface CreateSaleParams {
   createdBy?: string | null;
   // Phase 1d: عملة العملية (اختيارية — الافتراضي = isDefault من جدول currencies).
   currencyCode?: string | null;
+  /**
+   * المرحلة 2: نوع سعر الفاتورة (جملة/تجزئة) وقائمة أسعار صريحة.
+   * عند طلب أيٍّ منهما — أو وجود قائمة معيّنة للعميل — يُحسب السعر من
+   * القائمة/نوع السعر ولا يُؤخذ unitPrice المُرسل (الواجهات الحالية ترسل
+   * سعر التجزئة دائمًا)، إلا إذا كان priceOverride=true فيُحترم السعر اليدوي.
+   * بدون أيٍّ منها يبقى السلوك القديم: unitPrice أو سعر تجزئة المنتج.
+   */
+  priceType?: PriceType | string | null;
+  priceListId?: string | null;
+  priceOverride?: boolean;
 }
 
 import { invoiceNumberFor, seqNumberFor, maxFromNumbers } from './seq-number';
@@ -143,10 +163,44 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
   if (currencyPin.currencyCode !== currencyPin.baseCurrencyCode && !gt(exchangeRate, 0)) {
     throw new SalesError(`سعر صرف غير صالح لعملة الفاتورة: ${currencyPin.currencyCode}`);
   }
+  // ---- المرحلة 2: حلّ قائمة الأسعار/نوع السعر قبل تسعير البنود ----
+  if (!isValidPriceTypeInput(params.priceType)) {
+    throw new SalesError('نوع السعر غير صالح (retail أو wholesale)');
+  }
+  const requestedPriceType = parsePriceType(params.priceType);
+  const candidateLists = await (tx as DbExecutor)
+    .select()
+    .from(priceLists)
+    .where(and(
+      or(eq(priceLists.section, params.section), isNull(priceLists.section)),
+      tenantId ? or(eq(priceLists.organizationId, tenantId), isNull(priceLists.organizationId)) : undefined,
+    ));
+  const chosen = choosePriceList(candidateLists, {
+    requestedId: params.priceListId ?? null,
+    customerListId: customer.priceListId ?? null,
+    priceType: requestedPriceType,
+    section: params.section,
+    at: now,
+  });
+  if (chosen.error) throw new SalesError(chosen.error);
+  // التسعير المحسوب يتغلّب على unitPrice فقط عند طلب صريح أو قائمة سارية فعلًا
+  // (قائمة عميل منتهية بلا بديل لا تلغي سعرًا يدويًا متفقًا عليه).
+  const pricingRequested = Boolean(params.priceListId || requestedPriceType || chosen.list);
+  const chosenListItems = chosen.list
+    ? await (tx as DbExecutor)
+        .select()
+        .from(priceListItems)
+        .where(and(
+          eq(priceListItems.priceListId, chosen.list.id),
+          inArray(priceListItems.productId, params.items.map((i) => i.productId)),
+        ))
+    : [];
+
   const prepared: Array<{
     productId: string;
     quantity: Dec;
     unitPrice: Dec;
+    priceSource: PriceSource;
     discount: Dec;
     total: Dec;
     cost: Dec;
@@ -168,9 +222,25 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
     if (!product || (tenantId && (!owned(product.organizationId) || !sectionMatches(product.section)))) throw new SalesError('أحد المنتجات غير موجود', { status: 404 });
     if (!product.isActive) throw new SalesError(`المنتج «${localizedName(product.name)}» غير نشط`);
 
-    const unitPrice = item.unitPrice !== undefined && item.unitPrice !== null
-      ? dec(item.unitPrice)
-      : div(dec(product.retailPrice ?? product.wholesalePrice ?? '0'), exchangeRate);
+    // سعر يدوي صريح يُحترم دائمًا مع priceOverride، وبدون أي طلب تسعير
+    // (سلوك الواجهات الحالية). عند طلب قائمة/نوع سعر أو قائمة عميل معيّنة
+    // يحلّ السعر المحسوب محلّ unitPrice المُرسل حتى لا يبقى سعر الجملة ميتًا.
+    const hasExplicitPrice = item.unitPrice !== undefined && item.unitPrice !== null;
+    let unitPrice: Dec;
+    let priceSource: PriceSource;
+    if (hasExplicitPrice && (params.priceOverride || !pricingRequested)) {
+      unitPrice = dec(item.unitPrice);
+      priceSource = 'explicit';
+    } else {
+      const resolved = resolveDefaultUnitPriceBase({
+        product,
+        priceType: chosen.priceType,
+        listItems: chosenListItems,
+        quantity,
+      });
+      unitPrice = div(resolved.priceBase, exchangeRate);
+      priceSource = resolved.source;
+    }
     if (lt(unitPrice, 0)) throw new SalesError('سعر الوحدة لا يمكن أن يكون سالباً');
     const discount = dec(item.discountAmount ?? '0');
     const lineTotal = sub(mul(quantity, unitPrice), discount);
@@ -204,6 +274,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       productId: product.id,
       quantity,
       unitPrice,
+      priceSource,
       discount,
       total: lineTotal,
       cost: unitCost,
@@ -356,6 +427,8 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       currencyCode: currencyPin.currencyCode,
       baseCurrencyCode: currencyPin.baseCurrencyCode,
       exchangeRate: currencyPin.exchangeRate,
+      priceType: chosen.priceType,
+      priceListId: chosen.list?.id ?? null,
       notes: params.notes || null,
       createdBy: params.createdBy || null,
       createdAt: now,
@@ -373,6 +446,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       discountAmount: toFixed(toBaseCurrency(item.discount, exchangeRate), 2),
       total: toFixed(toBaseCurrency(item.total, exchangeRate), 2),
       costAtTime: toFixed(item.cost, 4),
+      priceSource: item.priceSource,
       notes: item.notes || null,
     }))
   );

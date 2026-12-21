@@ -143,7 +143,7 @@ function UnitChips({
               active
                 ? {
                     fontSize: 'var(--p-rem-1-05)',
-                    background: `linear-gradient(145deg, ${UNIT_SC.bright}, ${UNIT_SC.main})`,
+                    background: `linear-gradient(145deg, color-mix(in srgb, ${UNIT_SC.main} 80%, #000), ${UNIT_SC.deep})`,
                     borderColor: UNIT_SC.main,
                     color: 'var(--rmf-white)',
                     boxShadow: `0 var(--p-px-6) var(--p-px-14) -6px ${UNIT_SC.main}aa`,

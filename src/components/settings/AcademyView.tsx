@@ -164,8 +164,8 @@ export default function AcademyView() {
 
   const stats = [
     { label: 'درس متاح', value: lessons.filter((l) => l.isPublished).length, cls: 'text-[var(--sc)]' },
-    { label: 'درس مكتمل', value: lessons.filter((l) => completed.includes(l.id)).length, cls: 'text-[color:var(--sys-success)]' },
-    { label: 'درس مجاني', value: lessons.filter((l) => l.isFree).length, cls: 'text-[color:var(--sys-info)]' },
+    { label: 'درس مكتمل', value: lessons.filter((l) => completed.includes(l.id)).length, cls: 'text-[color:var(--sys-success-text)]' },
+    { label: 'درس مجاني', value: lessons.filter((l) => l.isFree).length, cls: 'text-[color:var(--sys-info-text)]' },
     { label: 'تصنيف', value: usedTopics.length, cls: 'text-[color:var(--sys-brand)]' },
   ];
 
@@ -238,7 +238,7 @@ export default function AcademyView() {
                   {!lesson.isPublished && <StatusBadge label="مسودة" tone="amber" />}
                 </div>
                 {completed.includes(lesson.id) && (
-                  <div className="absolute top-3 right-3"><CheckCircle className="text-[color:var(--sys-success)]" size={24} /></div>
+                  <div className="absolute top-3 right-3"><CheckCircle className="text-[color:var(--sys-success-text)]" size={24} /></div>
                 )}
                 <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-[color:color-mix(in_srgb,var(--sys-text)_30%,transparent)] transition-opacity pointer-events-none" aria-hidden="true">
                   <PlayCircle className="text-[color:var(--sys-surface)]" size={48} aria-hidden />

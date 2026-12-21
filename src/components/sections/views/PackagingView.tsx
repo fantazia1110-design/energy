@@ -183,7 +183,7 @@ function PackageCard({
       <div
         className="sup-card-header pkg-auto-2"
         
-       style={{ ['--pkg-dyn-3' as string]: `linear-gradient(135deg, ${sc} 0%, ${tint(64)} 100%)` }}>
+       style={{ ['--pkg-dyn-3' as string]: `linear-gradient(135deg, color-mix(in srgb, ${sc} 84%, #000) 0%, ${tint(88)} 100%)` }}>
         <div
           className="si-pkgv-2"
         />

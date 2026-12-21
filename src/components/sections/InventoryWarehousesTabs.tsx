@@ -14,7 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowLeftRight, Boxes, ClipboardList, Warehouse } from 'lucide-react';
 import InventoryView from '@/components/sections/views/InventoryView';
 import WarehousesView from '@/components/sections/views/WarehousesView';
-import type { SectionId } from '@/config/sections';
+import { moduleCssVars, type SectionId } from '@/config/sections';
 
 export type InventoryTab = 'inventory' | 'warehouses' | 'transfers' | 'stocktakes';
 
@@ -42,7 +42,7 @@ export default function InventoryWarehousesTabs({
 
   const hubOnly = tab === 'inventory' && params.get('view') !== 'balances';
   return (
-    <div>
+    <div data-section="inventory" style={moduleCssVars('inventory')}>
       {!hubOnly && <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as InventoryTab)} ariaLabel="المخازن والمستودعات" />}
       {tab === 'inventory' ? (
         <InventoryView sectionId={sectionId} />

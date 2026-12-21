@@ -146,6 +146,10 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       createdBy: identity?.userId ?? body.createdBy,
       // Phase 1d: تثبيت عملة الفاتورة (اختيارية — الافتراضي من isDefault).
       currencyCode: body.currencyCode,
+      // المرحلة 2: نوع السعر/قائمة الأسعار (اختياريان — الافتراضي تجزئة).
+      priceType: body.priceType,
+      priceListId: body.priceListId,
+      priceOverride: body.priceOverride === true,
     };
 
     // D1: ضغطة مزدوجة على «إتمام البيع» كانت تُنشئ فاتورتين وتخصم المخزون مرتين.

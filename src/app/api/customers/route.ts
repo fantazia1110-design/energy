@@ -79,6 +79,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       email,
       address,
       creditLimit,
+      priceListId,
       notes,
     } = body;
 
@@ -113,6 +114,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       email,
       address,
       creditLimit: creditLimit || '0',
+      priceListId: priceListId || null,
       balance: '0',
       totalPurchases: '0',
       totalPayments: '0',

@@ -177,7 +177,7 @@ export default function ProductDetailView({ sectionId, id }: { sectionId?: Secti
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bravo-hero-card relative dsr-control overflow-hidden text-[color:var(--sys-surface)] pdv-auto-24"  style={{ ['--pdv-dyn-1' as string]: `linear-gradient(135deg, ${sc}, ${col.cl})` }}>
+          <div className="bravo-hero-card relative dsr-control overflow-hidden text-[color:var(--sys-surface)] pdv-auto-24"  style={{ ['--pdv-dyn-1' as string]: `linear-gradient(135deg, color-mix(in srgb, ${sc} 80%, #000), ${sc})` }}>
             <div className="flex items-center gap-5">
               <div className="w-20 h-20 dsr-control bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] backdrop-blur flex items-center justify-center text-5xl border-2 border-[color:color-mix(in_srgb,var(--sys-surface)_30%,transparent)]">
                 {formula.emoji}

@@ -711,3 +711,115 @@ html body .formula-lab-workspace .unit-select-trigger .unit-select-value {
 html body .formula-lab-workspace .unit-select-trigger svg { position: static !important; flex: none !important; margin: 0 !important; }
 html body .formula-lab-workspace .form-card-action svg { color: #92400e !important; }
 html body .formula-lab-workspace #lab-step-2 .form-card-action svg { color: #6d28d9 !important; }
+
+/* ===== خطوات 3-5 + مسودات/محفوظة: اقتران سطح/نص نهائي =====
+   خصوصية html body + #id تتغلب على طبقة 69 العامة التي تفرض أبيض على
+   عناوين التشغيل: الكارت كهرماني غامق فالأبيض مقروء، والشريحة الكريمية
+   نصها بني داكن — لا أبيض على فاتح في أي حالة. */
+/* خطوة 3: كارت كهرماني غامق أصلي، حقول كريمية، أزرار وضع داكنة (كما فوق) */
+html body .formula-lab-workspace #lab-step-3 .lab-box {
+  background: linear-gradient(160deg, #b45309, #92400e 70%, #78350f) !important;
+  border-color: #f59e0b !important; color: #fff !important;
+}
+html body .formula-lab-workspace #lab-step-3 :is(.op-label,.op-share,.si-cost-entry-9) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important;
+}
+html body .formula-lab-workspace #lab-step-3 .op-label-note {
+  background: linear-gradient(145deg, #fef3c7, #ffedc4) !important;
+  color: #7c2d12 !important; -webkit-text-fill-color: #7c2d12 !important;
+  border-color: #d97706 !important;
+}
+/* تكرار البند موف، وحذفه أحمر — مقترنان بنص/أيقونة بيضاء دائمًا */
+html body .formula-lab-workspace #lab-step-3 .bravo-op-dup {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed 55%, #6d28d9) !important;
+  color: #fff !important; border: 1.5px solid rgba(255,255,255,.8) !important;
+  box-shadow: 0 6px 14px -6px rgba(109,40,217,.8) !important;
+}
+html body .formula-lab-workspace #lab-step-3 .bravo-op-del {
+  background: linear-gradient(135deg, #ef4444, #dc2626 55%, #b91c1c) !important;
+  color: #fff !important; border: 1.5px solid rgba(255,255,255,.8) !important;
+}
+/* حذف الفئة كان مخفيًا حتى hover — على الهاتف لا hover، يظهر دائمًا */
+html body .formula-lab-workspace #lab-step-3 .bravo-stat-remove {
+  --sb-rm-op: 1 !important; opacity: 1 !important;
+  background: linear-gradient(135deg, #ef4444, #b91c1c) !important; color: #fff !important;
+}
+/* الستيبر: مكتملة نصها زمردي داكن على فاتح (لا أبيض على أبيض)،
+   مقفولة بني مقروء، والخطوة 5 الحالية زمردية كهوية كارتها */
+html body .lab-wizard-step-btn.is-done:not(.is-current) .lab-wizard-step-text small {
+  color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; opacity: 1 !important;
+}
+html body .lab-wizard-step-item.is-done:not(.is-current) .lab-wizard-step-status {
+  background: #ecfdf5 !important; color: #065f46 !important;
+  -webkit-text-fill-color: #065f46 !important; border-color: #6ee7b7 !important;
+}
+html body .lab-wizard-step-btn.is-locked { color: #92400e !important; }
+html body .lab-wizard-step-btn.is-locked .lab-wizard-step-text small {
+  color: #92400e !important; -webkit-text-fill-color: #92400e !important; opacity: 1 !important;
+}
+html body .lab-wizard-step-item[data-step="5"] .lab-wizard-step-btn.is-current {
+  background: linear-gradient(135deg, #047857, #065f46 62%, #064e3b) !important;
+  border-color: #064e3b !important; color: #fff !important;
+  box-shadow: 0 12px 24px -12px rgba(6,78,59,.75) !important;
+}
+html body .lab-wizard-step-item[data-step="5"] .lab-wizard-step-btn.is-current .lab-wizard-step-dot {
+  background: rgba(255,255,255,.18) !important; color: #fff !important;
+  border-color: rgba(255,255,255,.65) !important;
+}
+html body .lab-wizard-step-item[data-step="5"] .lab-wizard-step-status { color: #065f46 !important; }
+/* خطوتا 4 و5: تحذير أحمر صلب مقترن، نصوص كاملة بلا قص، حقول لا تفيض */
+html body .formula-lab-workspace :is(#lab-step-4,#lab-step-5) .pp-fact-warn {
+  background: linear-gradient(180deg, #fff1f2, #ffe4e6) !important;
+  border-color: #f43f5e !important; color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+  white-space: normal !important; overflow: visible !important; text-align: center !important;
+}
+html body .formula-lab-workspace :is(#lab-step-4,#lab-step-5) :is(.pp-pres-card-l,.pp-pres-card-v,.pp-res-hero-lb,.pp-dist-name,.pp-label,.pp-hint) {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: normal !important; word-break: normal !important; line-height: 1.4 !important;
+}
+html body .formula-lab-workspace :is(#lab-step-4,#lab-step-5) :is(input,textarea,.select-trigger) {
+  min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+}
+html body .formula-lab-workspace :is(#lab-step-4,#lab-step-5) .select-value {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+}
+/* المسودات: عنوان/وصف الكارت كاملان بلا قص، وشارات مقروءة */
+html body .pd-page .form-card-head-title,
+html body .pd-page .form-card-head-sub {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: break-word !important; line-height: 1.45 !important;
+}
+html body .pd-page .pd-profit { white-space: normal !important; overflow: visible !important; text-align: center !important; }
+html body .pd-page :is(.pd-btn,.btn) {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  min-height: 2.6rem !important; text-align: center !important; justify-content: center !important;
+}
+/* المحفوظة بالتشغيل: ملحوظة كهرمانية مقترنة، خطأ أحمر، فراغ متوسّط،
+   وأزرار الإجراء تلتف بلا قص على الهاتف */
+html body .saved-op-note {
+  background: linear-gradient(180deg, #fffbeb, #fef3c7) !important;
+  border: 1.5px solid #f59e0b !important; border-radius: .9rem !important;
+  color: #92400e !important; -webkit-text-fill-color: #92400e !important;
+  padding: .8rem 1rem !important; margin: .8rem 0 !important;
+  font-weight: 800 !important; line-height: 1.6 !important; text-align: center !important;
+}
+html body .saved-op-error {
+  background: linear-gradient(180deg, #fff1f2, #ffe4e6) !important;
+  border: 1.5px solid #f43f5e !important; border-radius: .9rem !important;
+  color: #991b1b !important; -webkit-text-fill-color: #991b1b !important;
+  padding: .8rem 1rem !important; margin: .8rem 0 !important;
+  font-weight: 900 !important; line-height: 1.6 !important; text-align: center !important;
+}
+html body .saved-op-empty {
+  color: var(--sys-text, #0f172a) !important; text-align: center !important;
+  padding: 1.4rem 1rem !important; font-weight: 800 !important; line-height: 1.6 !important;
+}
+html body .saved-op-actions {
+  display: flex !important; flex-wrap: wrap !important; gap: .5rem !important;
+  align-items: center !important; justify-content: center !important;
+}
+html body .saved-op-actions > * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  text-align: center !important; justify-content: center !important; min-height: 2.6rem !important;
+}

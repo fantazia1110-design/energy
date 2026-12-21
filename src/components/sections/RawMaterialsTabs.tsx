@@ -10,7 +10,7 @@ import React, { useState } from 'react';
 import { FlaskConical, Layers } from 'lucide-react';
 import RawMaterialsView from '@/components/sections/views/RawMaterialsView';
 import RawMaterialPricesListView from '@/components/sections/views/RawMaterialPricesListView';
-import type { SectionId } from '@/config/sections';
+import { moduleCssVars, type SectionId } from '@/config/sections';
 
 export type RawMaterialsTab = 'materials' | 'prices';
 
@@ -27,7 +27,7 @@ export default function RawMaterialsTabs({
     { key: 'prices', label: 'أسعار الخامات', icon: <Layers size={18} /> },
   ];
   return (
-    <div>
+    <div data-section="raw-materials" style={moduleCssVars('raw-materials')}>
       <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as RawMaterialsTab)} ariaLabel="المواد الخام وأسعارها" />
       {tab === 'materials' ? <RawMaterialsView sectionId={sectionId} /> : <RawMaterialPricesListView sectionId={sectionId} />}
     </div>

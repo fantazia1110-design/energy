@@ -362,7 +362,7 @@ export default function RawMaterialDetailsView({ sectionId }: { sectionId?: Sect
       {/* الهيدر — زي هيدر المورد */}
       <div
  className="bravo-hero-card group relative dsr-control overflow-hidden mb-6 flex items-center rmd-auto-4"
- style={{ ['--rmd-dyn-2' as string]: view.isActive ? 'linear-gradient(135deg, var(--rmd-blue-700), var(--rmd-blue-500))' : 'linear-gradient(135deg, var(--rmd-red-600), var(--rmd-red-800))' }}>
+ style={{ ['--rmd-dyn-2' as string]: view.isActive ? 'linear-gradient(135deg, var(--rmd-blue-700), var(--rmd-blue-600))' : 'linear-gradient(135deg, var(--rmd-red-600), var(--rmd-red-800))' }}>
         <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--ds-t-0p5)] group-hover:opacity-100 rmd-auto-5"   />
         <div className="group-hover:scale-125 group-hover:rotate-12 rmd-auto-6"  />
         <div className="group-hover:scale-110 rmd-auto-7"  />

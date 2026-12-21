@@ -99,7 +99,7 @@ async function updateOne(
       );
     }
 
-    const { code, name, phone, email, address, creditLimit, notes, isActive } = body;
+    const { code, name, phone, email, address, creditLimit, priceListId, notes, isActive } = body;
 
     if (name !== undefined && !name?.ar?.trim()) {
       return NextResponse.json(
@@ -117,6 +117,7 @@ async function updateOne(
         ...(email !== undefined && { email }),
         ...(address !== undefined && { address }),
         ...(creditLimit !== undefined && { creditLimit: String(creditLimit) }),
+        ...(priceListId !== undefined && { priceListId: priceListId || null }),
         ...(notes !== undefined && { notes }),
         ...(isActive !== undefined && { isActive }),
         updatedAt: new Date(),

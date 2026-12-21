@@ -188,7 +188,7 @@ export default function AccountsTreeView() {
       >
 
       {preview && (
-        <div className="mb-4 rounded-[var(--r-control)] border border-[color:var(--sys-warning-soft)] bg-[color:var(--sys-warning-soft)] px-4 py-3 text-xs leading-6 text-[color:var(--sys-warning)]">
+        <div className="mb-4 rounded-[var(--r-control)] border border-[color:var(--sys-warning-soft)] bg-[color:var(--sys-warning-soft)] px-4 py-3 text-xs leading-6 text-[color:var(--sys-warning-text)]">
           نسخة المعاينة الثابتة: الأرصدة هنا من الشجرة الافتراضية مش من قاعدة البيانات. على قاعدة البيانات الحقيقية
           الأرصدة بتتحسب من أرصدة العملاء والموردين.
         </div>

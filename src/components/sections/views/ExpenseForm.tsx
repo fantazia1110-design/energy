@@ -292,7 +292,7 @@ export default function ExpenseForm({
                       <span
                         className="absolute -top-2 -left-2 w-6 h-6 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] border-2 border-[color:var(--sys-surface)] exf-auto-3"
                         
-                       style={{ ['--exf-dyn-6' as string]: `0 var(--px-4) var(--px-10) -3px ${catColor}` }}>
+                       style={{ ['--exf-dyn-6' as string]: `0 var(--px-4) var(--px-10) -3px ${catColor}`, ['--exf-dyn-9' as string]: catColor, background: catColor }}>
                         <Check size={13} strokeWidth={3} />
                       </span>
                     )}
