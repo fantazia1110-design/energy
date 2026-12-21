@@ -51,3 +51,10 @@ CREATE INDEX IF NOT EXISTS idx_production_batches_wip_stage
   ON production_batches(wip_stage);
 CREATE INDEX IF NOT EXISTS idx_production_batches_quality_result
   ON production_batches(quality_result);
+
+-- COA lookup / duplicate guard (service enforces one COA per batch per org;
+-- a unique index is intentionally not added so legacy duplicates cannot
+-- block the migration — the service rejects new duplicates).
+CREATE INDEX IF NOT EXISTS idx_production_batches_coa_number
+  ON production_batches (lower(trim(coa_number)))
+  WHERE coa_number IS NOT NULL;

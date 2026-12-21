@@ -647,7 +647,7 @@ html[data-section-theming='on'] #bravo-workspace::before {
   min-width: min(560px, 100%);
 }
 .cc-header-actions > * { width: 100%; min-height: 2.75rem; justify-content: center; text-align: center; white-space: normal; }
-.cc-header-actions .cc-chip { grid-column: 1 / -1; min-height: 2.4rem; }
+.cc-header-actions .cc-chip { grid-column: 1 / -1; }
 @media (max-width: 767px) {
   .cc-header { flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; }
   .cc-title { font-size: 1.45rem; }

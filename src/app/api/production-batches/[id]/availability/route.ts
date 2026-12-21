@@ -16,7 +16,13 @@ export async function GET(
   try {
     const { id } = await params;
     const override = request.nextUrl.searchParams.get('quantity');
+    /* basis=completion: خطة الإتمام نفسها (فعلي+هالك، بلا هالك معمل مخطط)
+       حتى يطابق «المخطط» المعروض بجوار الاستهلاك الفعلي ما سيُسجَّل انحرافه. */
+    const completionBasis = request.nextUrl.searchParams.get('basis') === 'completion';
     const plan = await db.transaction(async (tx) =>
+      completionBasis
+        ? buildBatchPlan(tx, id, override ?? undefined, { applyLabWastage: false })
+        :
       request.nextUrl.searchParams.get('quantityUnitId') ? (async()=>{
         const [batch]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).limit(1);
         if(!batch) throw new ProductionError('أمر التصنيع غير موجود',{status:404});

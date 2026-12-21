@@ -1,3 +1,4 @@
+DROP INDEX IF EXISTS idx_production_batches_coa_number;
 DROP INDEX IF EXISTS idx_production_batches_quality_result;
 DROP INDEX IF EXISTS idx_production_batches_wip_stage;
 ALTER TABLE production_packaging_consumption DROP COLUMN IF EXISTS variance_cost;

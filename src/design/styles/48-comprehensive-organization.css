@@ -39,26 +39,6 @@ html body #bravo-workspace.app-shell .main-content :is(button,.btn) > span {
 }
 
 /* ===== أزرار الإجراءات: قد بعض بالظبط، صف واحد كامل العرض ===== */
-html body #bravo-workspace.app-shell .main-content :is(div,span,td):has(> .rm-action-btn) {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 7px !important;
-  width: 100% !important;
-  align-items: stretch !important;
-  justify-items: stretch !important;
-}
-html body #bravo-workspace.app-shell .main-content :is(div,span):has(> .rm-action-btn:only-child) {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-html body #bravo-workspace.app-shell .main-content :is(div,span):has(> .rm-action-btn:nth-child(2):last-child) {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
-html body #bravo-workspace.app-shell .main-content :is(div,span):has(> .rm-action-btn:nth-child(4):last-child) {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-}
-html body #bravo-workspace.app-shell .main-content :is(div,span):has(> .rm-action-btn:nth-child(5):last-child) {
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-}
 html body #bravo-workspace.app-shell .main-content .rm-action-btn {
   display: inline-flex !important;
   flex-direction: row !important;

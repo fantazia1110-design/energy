@@ -3,12 +3,9 @@
    الهاتف: الأربعة في صف واحد قابل للسحب لو زادوا؛ الكمبيوتر: صف واحد. */
 
 html body .form-tabs[data-tabs-template='standard'] {
-  display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: stretch !important;
-  gap: 6px !important;
-  padding: 6px !important;
   margin: 0 0 12px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
@@ -24,9 +21,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab {
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  flex: 1 1 0 !important;
   min-width: max-content !important;
-  width: auto !important;
   height: auto !important;
   min-height: 42px !important;
   padding: 6px 10px !important;
@@ -59,8 +54,6 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
   font-weight: 800 !important;
   line-height: 1.35 !important;
   white-space: nowrap !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
 }
 html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
   display: inline-flex !important;
@@ -79,9 +72,7 @@ html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
 
 /* تبويبات تانية بنفس الشريط الصغير */
 html body :is(.production-source-tabs,.formula-workspace-tabs) {
-  display: flex !important;
   flex-wrap: nowrap !important;
-  gap: 6px !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
 }
@@ -96,27 +87,14 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) {
   html body .form-tabs[data-tabs-template='standard'] .form-tab {
     flex: 1 1 0 !important;
     min-width: 0 !important;
-    flex-direction: column !important;
-    gap: 3px !important;
     min-height: 58px !important;
-    height: auto !important;
-    justify-content: center !important;
     padding: 5px 2px !important;
     font-size: .74rem !important;
-    position: relative !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
     /* النص ينزل سطرين متوازنين عند حدود الكلمات بس — الكلمة نفسها ما تتكسرش أبداً */
-    display: block !important;
-    max-width: 100% !important;
     font-size: clamp(.62rem, 3.05vw, .74rem) !important;
-    line-height: 1.3 !important;
     white-space: normal !important;
-    text-align: center !important;
-    text-wrap: balance !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    hyphens: none !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
     width: 24px !important;
@@ -124,12 +102,10 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) {
     min-width: 24px !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
-    position: absolute !important;
     top: 4px !important;
     inset-inline-end: 4px !important;
     min-width: 17px !important;
     height: 17px !important;
-    padding: 0 4px !important;
     font-size: .68rem !important;
   }
 }
@@ -145,24 +121,10 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) {
 }
 
 /* كل التبويبات: ممنوع كسر الكلمة أو قصها في أي مقاس */
-html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-  hyphens: none !important;
-  text-wrap: balance !important;
-}
-html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-  hyphens: none !important;
-  text-wrap: balance !important;
-}
 @media (max-width: 767px) {
   html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     font-size: clamp(.66rem, 3.35vw, .8rem) !important;
-    line-height: 1.3 !important;
     white-space: normal !important;
-    text-align: center !important;
   }
 }
 
@@ -187,16 +149,12 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     min-height: 52px !important;
     height: 52px !important;
     flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
     gap: 7px !important;
     padding: 6px 12px !important;
     scroll-snap-align: start !important;
-    position: relative !important;
     overflow: visible !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-label {
-    display: block !important;
     max-width: none !important;
     font-size: .86rem !important;
     line-height: 1.3 !important;
@@ -210,7 +168,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     text-overflow: clip !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-icon-shell {
-    width: 26px !important; height: 26px !important; min-width: 26px !important; flex: none !important;
+    width: 26px !important; height: 26px !important; min-width: 26px !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab .form-tab-state {
     position: static !important;
@@ -222,10 +180,8 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     scroll-snap-type: x proximity !important; gap: 6px !important; padding: 6px !important;
   }
   html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
-    flex: 0 0 auto !important; min-width: 118px !important; max-width: none !important;
-    min-height: 50px !important; height: auto !important; padding: 6px 12px !important;
-    font-size: .86rem !important; line-height: 1.3 !important; white-space: nowrap !important;
-    text-align: center !important; text-wrap: balance !important;
+    flex: 0 0 auto !important; min-width: 118px !important; max-width: none !important; padding: 6px 12px !important;
+    font-size: .86rem !important; line-height: 1.3 !important; white-space: nowrap !important; text-wrap: balance !important;
     word-break: normal !important; overflow-wrap: normal !important; hyphens: none !important;
     overflow: visible !important; scroll-snap-align: start !important;
   }
@@ -235,7 +191,7 @@ html body :is(.production-source-tabs,.formula-workspace-tabs) :is(button,a) {
     overflow-x: auto !important; flex-wrap: nowrap !important; scrollbar-width: none !important;
   }
   html body .form-tabs[data-tabs-template='standard'] .form-tab {
-    flex: 0 0 auto !important; min-width: max-content !important; min-height: 44px !important;
+    flex: 0 0 auto !important; min-width: max-content !important;
   }
 }
 

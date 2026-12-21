@@ -25,7 +25,7 @@ interface Lot {
   id: string;
   itemType: string;
   lotNumber: string | null;
-  warehouseName: string | null;
+  warehouseName: { ar: string; en?: string } | string | null;
   quantity: string;
   reservedQuantity: string;
   availableQuantity: string;
@@ -133,7 +133,7 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
       return (
         itemLabel(lot).toLowerCase().includes(q) ||
         (lot.lotNumber || '').toLowerCase().includes(q) ||
-        (lot.warehouseName || '').toLowerCase().includes(q)
+        (typeof lot.warehouseName === 'string' ? lot.warehouseName : lot.warehouseName ? getLocalizedName(lot.warehouseName) : '').toLowerCase().includes(q)
       );
     });
   }, [lots, search, filterType, filterAlert]);
@@ -243,7 +243,7 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
           {
             key: 'warehouse',
             header: 'المستودع',
-            render: (item) => item.warehouseName || '—',
+            render: (item) => (item.warehouseName ? (typeof item.warehouseName === 'string' ? item.warehouseName : getLocalizedName(item.warehouseName)) : '—'),
           },
           {
             key: 'quantity',

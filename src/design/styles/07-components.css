@@ -717,7 +717,7 @@ a.bravo-add-btn:focus-visible {
 /* عنوان ووصف القسم: لون العنوان مشتق من لون القسم لكن أغمق عشان يعدّي AA على الخلفية الفاتحة. */
 .sp-auto-3 { font-weight: 900; font-size: var(--fs-r220); color: color-mix(in srgb, var(--sp-c) 62%, var(--ds-theme-text-primary)); margin: 0; }
 .sp-auto-4 { font-weight: 600; font-size: var(--fs-r110); color: var(--ds-theme-text-secondary); margin: 0; }
-.sp-auto-5 { border-radius: calc(1.5rem * var(--ds-radius-scale, 1)); overflow: hidden; position: relative; height: 280px; box-shadow: 0 4px 16px -4px var(--sp-black-10); }
+.sp-auto-5 { border-radius: calc(1.5rem * var(--ds-radius-scale, 1)); overflow: hidden; position: relative; box-shadow: 0 4px 16px -4px var(--sp-black-10); }
 .sp-auto-6 { width: 100%; height: 100%; object-fit: cover; }
 .sp-auto-7 { position: absolute; bottom: 0; left: 0; right: 0; height: 60%; background: linear-gradient(to top, color-mix(in srgb, var(--sp-c) 87%, var(--ds-color-transparent)), color-mix(in srgb, var(--sp-c) 40%, var(--ds-color-transparent)), var(--ds-color-transparent)); }
 .sp-auto-8 { position: absolute; bottom: 1.5rem; right: 2rem; z-index: 2; }

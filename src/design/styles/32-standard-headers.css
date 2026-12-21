@@ -17,7 +17,6 @@ html body .page-header .page-title {
   font-size:var(--type-title) !important;
   font-weight:var(--type-strong) !important;
   line-height: 1.5 !important;
-  margin: 0 !important;
 }
 html body .page-header .page-subtitle {
   font-size:var(--type-body) !important;
@@ -30,7 +29,6 @@ html body .page-header .page-header-icon {
   height: 48px !important;
   min-width: 48px !important;
   flex: 0 0 48px !important;
-  border-radius: 12px !important;
 }
 /* History uses a grid identity row; reserve the same canonical icon width. */
 html body .pd-page .page-header-identity { grid-template-columns:48px minmax(0,1fr) auto !important; }

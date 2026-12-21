@@ -76,20 +76,7 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) .select-trigger .select-placeholder{
   color:#475569 !important;-webkit-text-fill-color:#475569 !important;
 }
-/* بوب أب القائمة بيترسم في body (بلا data-section) و--sc منقولة له inline:
-   نفس لون القسم بدرجة أعمق فالنص الأبيض يبقى مقروء في كل الأقسام */
-html body .tinted-popup.select-popup{
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--sc,#2563eb) 80%,#000),
-    color-mix(in srgb,var(--sc,#2563eb) 66%,#000)) !important;
-}
-html body .tinted-popup .select-option,
-html body .tinted-popup .select-option .select-option-label,
-html body .tinted-popup .select-empty{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
-  white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
-  line-height:1.4 !important;height:auto !important;min-height:2.5rem !important;
-}
+/* .tinted-popup: تعريفها المركزي الوحيد في 75-central-popup-unify.css. */
 /* نص تلميح الحقول: كان لون قسم مخفف بالأبيض (شبه مختفي) */
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) :is(input,textarea)::placeholder{

@@ -38,7 +38,29 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
     }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const suppliersList = await database.select()
+    /* أعمدة صريحة كبقية القوائم (خامات/منتجات/إنتاج): select() الكامل كان
+       يطلب suppliers.tax_number (هجرة 025) فيسقط تحميل الموردين في الرئيسية
+       كلما تأخرت الهجرة عن النشر. الرقم الضريبي يرجع من تفاصيل المورد. */
+    const suppliersList = await database.select({
+      id: suppliers.id,
+      organizationId: suppliers.organizationId,
+      section: suppliers.section,
+      code: suppliers.code,
+      name: suppliers.name,
+      contactPerson: suppliers.contactPerson,
+      phone: suppliers.phone,
+      email: suppliers.email,
+      address: suppliers.address,
+      taxNumber: sql<string | null>`null`,
+      notes: suppliers.notes,
+      emoji: suppliers.emoji,
+      images: suppliers.images,
+      supplierType: suppliers.supplierType,
+      balance: suppliers.balance,
+      isActive: suppliers.isActive,
+      createdAt: suppliers.createdAt,
+      updatedAt: suppliers.updatedAt,
+    })
       .from(suppliers)
       .where(whereClause)
       .orderBy(desc(suppliers.createdAt))

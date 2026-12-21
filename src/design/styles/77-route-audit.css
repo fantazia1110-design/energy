@@ -1,0 +1,244 @@
+/* 77 — إصلاحات تدقيق المسارات (Task B): جذور مركزية فقط، بنفس هوية
+   كل قسم الأصلية، ومحدّدات مميزة لا تتعارض مع طبقة 76:
+   1) جداول الهاتف: الشارات/العناوين لا تنكسر حروفًا عمودية
+      (52/53c كانتا overflow-wrap:anywhere + word-break:break-all)،
+      والجداول العادية غير الذكية لا تُحشر: عرض طبيعي داخل منطقة
+      تمرير أفقية بدل ضغط الأعمدة وتداخلها.
+   2) التنقل السفلي المختار: نص أبيض على تدرّج معمّق من لون القسم
+      (كان لون القسم على تدرّج القسم نفسه، تباين 1.24 حيًا).
+   3) بحث التركيبات: حدّ واحد فقط (الغلاف)، لا حدّ داخل حدّ.
+   4) أزرار هيدر التركيبات على الهاتف: متساوية الارتفاع/العرض،
+      وآخر صف يتمدد فلا يبقى زر يتيم بنصف عرض.
+   5) إحصاءات التركيبات مدمجة: شبكة ثابتة وحشو/أيقونة أصغر.
+   يُستورد أخيرًا بعد 76 في layout (ينسّقه المسؤول). */
+
+/* ── 1أ) شارات وعناوين الجداول: التفاف عند حدود الكلمات فقط ── */
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content
+    :is(table.table,.bravo-data-table)
+    :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge,
+        .currency-badge,.unit-badge){
+    white-space:normal !important;word-break:normal !important;
+    overflow-wrap:normal !important;hyphens:none !important;
+    line-height:1.45 !important;height:auto !important;
+    max-width:100% !important;box-sizing:border-box !important;
+  }
+  html body #bravo-workspace.app-shell .main-content
+    :is(table.table,.bravo-data-table) th,
+  html body #bravo-workspace.app-shell .main-content
+    .bravo-smart-table :is(.dt-detail-label,.dt-detail-value){
+    word-break:normal !important;overflow-wrap:normal !important;
+    hyphens:none !important;
+  }
+  /* الرقم لا يُضغط بحروف متلاصقة (كان .62rem وتباعد -.04em) */
+  html body #bravo-workspace.app-shell .main-content
+    :is(table.table,.bravo-data-table)
+    :is(.money-number,.num-text,.rm-measure-number){
+    font-size:.8rem !important;letter-spacing:0 !important;
+    white-space:nowrap !important;
+  }
+}
+
+/* ── 1ب) جدول عادي (غير DataTable الذكي) على الهاتف: لا حشر ──
+   الأعمدة بعرضها الطبيعي والمنطقة تمرّر أفقيًا، بدل table-layout
+   fixed + نسب nth-child التي تضغط كل عمود وتداخل النصوص.
+   الجدول الذكي يبقى أعمدة أساسية فقط كما هو (DataTable). */
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content
+    :is(.table-container,.dt-scroll-region,.bravo-table-card)
+    > table.table:not(.bravo-data-table){
+    width:max-content !important;min-width:100% !important;
+    max-width:none !important;table-layout:auto !important;
+  }
+  html body #bravo-workspace.app-shell .main-content
+    :is(.table-container,.dt-scroll-region):has(> table.table:not(.bravo-data-table)){
+    overflow-x:auto !important;overflow-y:visible !important;
+    -webkit-overflow-scrolling:touch !important;
+    scrollbar-width:thin !important;
+  }
+  html body #bravo-workspace.app-shell .main-content
+    table.table:not(.bravo-data-table) :is(th,td){
+    width:auto !important;max-width:220px !important;
+    padding:7px 10px !important;font-size:.82rem !important;
+  }
+  html body #bravo-workspace.app-shell .main-content
+    table.table:not(.bravo-data-table) th{
+    font-size:.8rem !important;white-space:nowrap !important;
+  }
+}
+
+/* ── 2) التنقل السفلي: المختار أبيض على درجة معمّقة من لونه ── */
+@media (max-width:767px){
+  html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]{
+    background:linear-gradient(135deg,
+      color-mix(in srgb,var(--nav-c,var(--section-color,#2563eb)) 82%,#000),
+      color-mix(in srgb,var(--nav-c,var(--section-color,#2563eb)) 64%,#000)) !important;
+    color:#fff !important;-webkit-text-fill-color:#fff !important;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.85) !important;
+    opacity:1 !important;
+  }
+  html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
+    :is(.bottom-nav-label,.bottom-nav-icon){
+    color:#fff !important;-webkit-text-fill-color:#fff !important;
+    opacity:1 !important;
+  }
+  html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
+    .bottom-nav-icon{
+    background:rgba(255,255,255,.22) !important;
+    border:1px solid rgba(255,255,255,.55) !important;
+  }
+  html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
+    .bottom-nav-icon svg{
+    color:#fff !important;stroke:currentColor !important;opacity:1 !important;
+  }
+}
+
+/* ── 3) بحث التركيبات: حدّ الغلاف فقط، والحقل بلا حدّ/ظل/خلفية ── */
+html body [data-section="formulas"] .page-header-search{
+  border:1.5px solid color-mix(in srgb,var(--sc,#7c3aed) 55%,#fff) !important;
+  box-shadow:none !important;box-sizing:border-box !important;
+}
+html body [data-section="formulas"] .page-header-search
+  > input.hdr-search-input{
+  border:0 !important;outline:0 !important;box-shadow:none !important;
+  background:transparent !important;border-radius:0 !important;
+  min-width:0 !important;
+}
+html body [data-section="formulas"] .page-header-search:focus-within{
+  border-color:var(--sc,#7c3aed) !important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--sc,#7c3aed) 20%,transparent) !important;
+}
+html body [data-section="formulas"] .page-header-search
+  > input.hdr-search-input:focus-visible{
+  outline:0 !important;box-shadow:none !important;
+}
+
+/* ── 4) هيدر التركيبات على الهاتف: أزرار متساوية بلا يتيم ── */
+@media (max-width:767px){
+  html body [data-section="formulas"]
+    [data-header-template="standard"].page-header > .page-header-actions{
+    display:flex !important;flex-wrap:wrap !important;
+    align-items:stretch !important;gap:8px !important;width:100% !important;
+  }
+  html body [data-section="formulas"] .page-header-actions
+    > .page-header-search{
+    flex:1 1 100% !important;order:-1 !important;
+    width:100% !important;max-width:none !important;min-width:0 !important;
+  }
+  html body [data-section="formulas"] .page-header-actions
+    > :is(.hdr-action-btn,.btn,.btn-back,.hdr-io-btn,
+          .page-header-view-controls){
+    flex:1 1 calc(50% - 4px) !important;min-width:0 !important;
+    width:auto !important;max-width:none !important;
+    min-height:44px !important;height:auto !important;
+    align-self:stretch !important;box-sizing:border-box !important;
+  }
+  html body [data-section="formulas"] .page-header-actions
+    .view-mode-toggle{
+    display:flex !important;width:100% !important;height:100% !important;
+    min-height:44px !important;box-sizing:border-box !important;
+  }
+  html body [data-section="formulas"] .page-header-actions
+    .view-mode-toggle > button{
+    flex:1 1 0 !important;min-width:0 !important;min-height:38px !important;
+  }
+}
+
+/* ── 5) إحصاءات التركيبات: مدمجة ومتساوية ── */
+html body [data-section="formulas"] .stat-row{
+  display:grid !important;gap:10px !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  margin-bottom:14px !important;align-items:stretch !important;
+}
+@media (min-width:1024px){
+  html body [data-section="formulas"] .stat-row{
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  }
+}
+html body [data-section="formulas"] .stat-row > .bravo-stat-card{
+  min-height:0 !important;height:100% !important;
+  padding:10px 12px !important;box-sizing:border-box !important;
+}
+html body [data-section="formulas"] .bravo-stat-card
+  .bravo-stat-card-icon{
+  width:2.25rem !important;height:2.25rem !important;
+  min-width:2.25rem !important;min-height:2.25rem !important;
+  flex:0 0 2.25rem !important;
+}
+html body [data-section="formulas"] .bravo-stat-card
+  .bravo-stat-card-value{
+  font-size:1.15rem !important;line-height:1.35 !important;
+  min-height:0 !important;word-break:normal !important;
+  overflow-wrap:normal !important;
+}
+html body [data-section="formulas"] .bravo-stat-card
+  :is(.bravo-stat-card-heading,.bravo-stat-card-subtitle){
+  line-height:1.45 !important;word-break:normal !important;
+  overflow-wrap:normal !important;
+}
+
+/* ── 6) تباين الإحصاءات ورأس الجدول: نفس لون القسم بدرجة أعمق ──
+   حيًا: أبيض على teal/orange/cyan متوسط = 3.4–3.9 (<4.5) في
+   .bravo-stat-card و th.bravo-data-table-head عبر المسارات. */
+html body #bravo-workspace .main-content .bravo-stat-card{
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--sc,#2563eb) 80%,#000),
+    color-mix(in srgb,var(--sc,#2563eb) 64%,#000)) !important;
+  color:#fff !important;
+}
+html body #bravo-workspace .main-content .bravo-stat-card
+  :is(.bravo-stat-card-value,.bravo-stat-card-heading,
+      .bravo-stat-card-subtitle){
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  opacity:1 !important;
+}
+html body #bravo-workspace .main-content
+  :is(table.table,.bravo-data-table) th.bravo-data-table-head{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--section-color,var(--sc,#2563eb)) 80%,#000),
+    color-mix(in srgb,var(--section-color,var(--sc,#2563eb)) 66%,#000)) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+}
+
+/* ── 7) وضع «كمبيوتر بمقاسات الهاتف»: تمرير بدل حشر/خروج ──
+   في هذا الوضع DataTable يعرض كل الأعمدة؛ حيًا خرجت أزرار
+   الإجراءات عن الشاشة (left=-54) في التصنيع. عرض طبيعي أدنى
+   داخل منطقة تمرير، والأعمدة الأساسية في وضع الهاتف كما هي. */
+@media (max-width:767px){
+  html[data-bravo-display-mode="desktop-phone"] body
+    #bravo-workspace.app-shell .main-content .dt-scroll-region{
+    overflow-x:auto !important;-webkit-overflow-scrolling:touch !important;
+    scrollbar-width:thin !important;max-width:100% !important;
+  }
+  html[data-bravo-display-mode="desktop-phone"] body
+    #bravo-workspace.app-shell .main-content table.table.bravo-smart-table{
+    min-width:620px !important;width:max-content !important;
+    max-width:none !important;table-layout:auto !important;
+  }
+  html[data-bravo-display-mode="desktop-phone"] body
+    #bravo-workspace.app-shell .main-content table.table.bravo-smart-table
+    :is(th,td){
+    width:auto !important;max-width:220px !important;
+    padding:7px 10px !important;font-size:.82rem !important;
+  }
+}
+
+/* ── 8) سهم قائمة معمل التركيبات: مكان محجوز لا يزحف النص تحته ──
+   حيًا: chevron overlaps value by 24×21 في formula-lab رغم 66،
+   لأن طبقة المعمل 68 تعيد ضبط حشو الزناد. */
+html body [data-section="formula-lab"] .select-trigger{
+  position:relative !important;padding-inline-end:48px !important;
+  box-sizing:border-box !important;
+}
+html body [data-section="formula-lab"] .select-trigger
+  :is(.select-value,.select-placeholder){
+  display:block !important;min-width:0 !important;max-width:100% !important;
+  white-space:normal !important;overflow-wrap:normal !important;
+  word-break:normal !important;line-height:1.4 !important;
+}
+html body [data-section="formula-lab"] .select-trigger .select-chevron{
+  position:absolute !important;inset-inline-end:.6rem !important;
+  top:50% !important;transform:translateY(-50%) !important;
+  width:24px !important;height:24px !important;flex:none !important;
+  margin:0 !important;pointer-events:none !important;
+}

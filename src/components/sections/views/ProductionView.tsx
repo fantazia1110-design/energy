@@ -77,7 +77,19 @@ interface ProductionBatch {
   totalCost: string;
   costPerUnit: string;
   assignedTo?: string;
+  wipStage?: string;
+  bulkQuantity?: string;
+  qualityResult?: string;
+  coaNumber?: string;
+  consumptionVarianceCost?: string;
 }
+
+const WIP_STAGE_LABELS: Record<string, string> = {
+  bulk: 'خلطة تحت التشغيل', filling: 'التعبئة', quality_check: 'فحص الجودة', finished: 'منتج نهائي',
+};
+const QUALITY_RESULT_LABELS: Record<string, string> = {
+  passed: 'جودة مطابقة', conditional: 'مطابقة بشروط', failed: 'جودة غير مطابقة',
+};
 
 /** يحول صف قاعدة البيانات إلى شكل عرض الصفحة */
 function mapApiBatch(b: Record<string, unknown>): ProductionBatch {
@@ -100,6 +112,11 @@ function mapApiBatch(b: Record<string, unknown>): ProductionBatch {
     actualEndDate: (b.actualEndDate as string) || undefined,
     totalCost: (b.totalCost as string) || '0',
     costPerUnit: (b.costPerUnit as string) || '0',
+    wipStage: (b.wipStage as string) || undefined,
+    bulkQuantity: b.bulkQuantity == null ? undefined : String(b.bulkQuantity),
+    qualityResult: (b.qualityResult as string) || undefined,
+    coaNumber: (b.coaNumber as string) || undefined,
+    consumptionVarianceCost: b.consumptionVarianceCost == null ? undefined : String(b.consumptionVarianceCost),
   };
 }
 
@@ -189,7 +206,10 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
     const query = searchQuery.toLowerCase();
     return (
       batch.batchNumber.toLowerCase().includes(query) ||
-      batch.product.ar.includes(query)
+      batch.product.ar.includes(query) ||
+      (batch.coaNumber || '').toLowerCase().includes(query) ||
+      (WIP_STAGE_LABELS[batch.wipStage || ''] || '').includes(query) ||
+      (QUALITY_RESULT_LABELS[batch.qualityResult || ''] || '').includes(query)
     );
   }).sort((a, b) => {
     const nameA = a.product.ar.toLowerCase();
@@ -292,6 +312,11 @@ export default function ProductionView({ sectionId }: { sectionId?: SectionId })
             plannedStartDate: raw.plannedStartDate ? String(raw.plannedStartDate) : undefined,
             totalCost: String(raw.totalCost ?? '0'),
             costPerUnit: String(raw.costPerUnit ?? '0'),
+            wipStage: raw.wipStage ? String(raw.wipStage) : undefined,
+            bulkQuantity: raw.bulkQuantity == null ? undefined : String(raw.bulkQuantity),
+            qualityResult: raw.qualityResult ? String(raw.qualityResult) : undefined,
+            coaNumber: raw.coaNumber ? String(raw.coaNumber) : undefined,
+            consumptionVarianceCost: raw.consumptionVarianceCost == null ? undefined : String(raw.consumptionVarianceCost),
           }));
           setLocalBatches((prev) => [...mapped, ...prev]);
           success('التصنيع', `تم استيراد ${mapped.length} طلبية بنجاح`);
@@ -398,7 +423,12 @@ render: (item: ProductionBatch) => (
     },
     {
       key:'status',header:'حالة الطلبية',className:'prod-col-status',
-      render:(item:ProductionBatch)=><ProductionStatusBadge status={item.status} />,
+      render:(item:ProductionBatch)=>(<div className="prod-cell">
+        <ProductionStatusBadge status={item.status} />
+        {item.status !== 'cancelled' && item.wipStage && <small>{WIP_STAGE_LABELS[item.wipStage] || item.wipStage}{item.bulkQuantity ? ` · خلطة ${formatNumber(Number(item.bulkQuantity))}` : ''}</small>}
+        {item.qualityResult && <small>{QUALITY_RESULT_LABELS[item.qualityResult] || item.qualityResult}{item.coaNumber ? ` · COA ${item.coaNumber}` : ''}</small>}
+        {item.consumptionVarianceCost != null && Number(item.consumptionVarianceCost) !== 0 && <small>انحراف استهلاك <MoneyAmount plain value={item.consumptionVarianceCost} /></small>}
+      </div>),
     },
     {
       key:'actions',header:'الإجراءات',className:'rm-col-actions prod-col-actions',

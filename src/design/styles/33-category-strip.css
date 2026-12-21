@@ -9,8 +9,8 @@ html body .category-strip-tools button { display:grid; place-items:center; width
 .category-strip-rail:active { cursor:grabbing; }
 html body .category-strip-option { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:.8rem; min-height:52px; max-width:none; padding:.6rem .9rem; border:1px solid color-mix(in srgb,var(--sc) 25%,var(--border)); border-radius:12px; background:color-mix(in srgb,var(--sc) 5%,var(--ds-surface-solid)); color:var(--text-primary); box-shadow:none; transform:none; font:inherit; cursor:pointer; transition:background .15s,border-color .15s; }
 .category-strip-label { white-space:nowrap; font-size:.85rem; font-weight:700; line-height:1.6; }
-.category-strip-count { display:grid; place-items:center; min-width:26px; height:26px; padding:0 .35rem; border-radius:8px; background:color-mix(in srgb,var(--sc) 12%,var(--ds-surface-solid)); color:var(--sc); font-size:.8rem; font-weight:800; font-variant-numeric:tabular-nums; }
-html body .category-strip-option[aria-pressed='true'] { background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 80%,white),var(--sc)); border-color:var(--sc); color:white; box-shadow:0 2px 5px color-mix(in srgb,var(--sc) 20%,transparent); }
+.category-strip-count { display:grid; place-items:center; height:26px; padding:0 .35rem; border-radius:8px; background:color-mix(in srgb,var(--sc) 12%,var(--ds-surface-solid)); color:var(--sc); font-size:.8rem; font-weight:800; font-variant-numeric:tabular-nums; }
+html body .category-strip-option[aria-pressed='true'] { background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 80%,white),var(--sc)); color:white; box-shadow:0 2px 5px color-mix(in srgb,var(--sc) 20%,transparent); }
 .category-strip-option[aria-pressed='true'] .category-strip-count { background:rgb(255 255 255 / 95%); color:var(--sc); }
 .category-strip-option:focus-visible,.category-strip-tools button:focus-visible { outline:2px solid var(--sc); outline-offset:2px; }
 @media(max-width:767px) { .category-strip { padding:.75rem; } .category-strip-tools > span { display:none; } }

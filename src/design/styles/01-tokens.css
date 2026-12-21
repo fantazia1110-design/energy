@@ -1376,7 +1376,7 @@
    بانر الترحيب في الصفحة الرئيسية للقسم — شكل موقع المرجع (سماء حسب الوقت)
    القيم الخام مسموحة هنا فقط (مجلد النظام).
    ============================================================ */
-.hw-banner { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px; min-height: 120px; overflow: hidden; isolation: isolate;
+.hw-banner { display: flex; gap: 12px; padding: 14px; min-height: 120px;
   border-radius: 24px; border: 1px solid var(--p-rgba-255-255-255-55);
   background: var(--sp-c, var(--p-1d4ed8));
   box-shadow: 0 10px 26px var(--p-rgba-40-30-90-22), inset 0 1px 0 var(--p-rgba-255-255-255-4); }

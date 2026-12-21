@@ -60,6 +60,14 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
     }
     if (section) conditions.push(eq(productionBatches.section, section));
     if (status) conditions.push(sql`${productionBatches.status}::text = ${status}`);
+    const wipStage = searchParams.get('wipStage');
+    if (wipStage && ['bulk', 'filling', 'quality_check', 'finished'].includes(wipStage)) {
+      conditions.push(eq(productionBatches.wipStage, wipStage));
+    }
+    const qualityResult = searchParams.get('qualityResult');
+    if (qualityResult && ['passed', 'conditional', 'failed'].includes(qualityResult)) {
+      conditions.push(eq(productionBatches.qualityResult, qualityResult));
+    }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const batchesList = await database.select({
@@ -80,6 +88,11 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       totalCost: productionBatches.totalCost,
       costPerUnit: productionBatches.costPerUnit,
       notes: productionBatches.notes,
+      wipStage: productionBatches.wipStage,
+      bulkQuantity: productionBatches.bulkQuantity,
+      qualityResult: productionBatches.qualityResult,
+      coaNumber: productionBatches.coaNumber,
+      consumptionVarianceCost: productionBatches.consumptionVarianceCost,
       createdAt: productionBatches.createdAt,
       productName: products.name,
       productCode: products.code,

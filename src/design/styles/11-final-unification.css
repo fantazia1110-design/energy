@@ -306,7 +306,6 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table {
   width: calc(100cqw / var(--rs-fit-zoom)) !important;
   min-width: 0 !important;
   max-width: calc(100cqw / var(--rs-fit-zoom)) !important;
-  table-layout: auto !important;
 }
 
 /* ارتفاع صف واحد + أزرار صفوف بحجم واحد */

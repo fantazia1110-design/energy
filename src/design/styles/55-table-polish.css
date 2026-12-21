@@ -1,11 +1,10 @@
 /* تحسين الجداول: زر الأعمدة بلون القسم، سهم فتح واضح، عمود اسم أوسع */
 html body #bravo-workspace.app-shell .main-content .dt-columns-btn {
   background:linear-gradient(135deg,var(--sp-cl,var(--section-color,#60a5fa)),var(--sp-c,var(--section-color,#2563eb)) 65%,color-mix(in srgb,var(--sp-c,var(--section-color,#2563eb)) 72%,#000)) !important;
-  color:#fff !important;border:0 !important;
   box-shadow:0 8px 18px color-mix(in srgb,var(--sp-c,var(--section-color,#2563eb)) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.5) !important;
 }
 html body #bravo-workspace.app-shell .main-content .dt-columns-btn:hover { transform:translateY(-2px) !important; }
-html body #bravo-workspace.app-shell .main-content .dt-columns-count { background:rgba(255,255,255,.28) !important;color:#fff !important; }
+html body #bravo-workspace.app-shell .main-content .dt-columns-count { background:rgba(255,255,255,.28) !important; }
 html body #bravo-workspace.app-shell .main-content .dt-expand-cell { width:44px !important;text-align:center !important;vertical-align:middle !important; }
 html body #bravo-workspace.app-shell .main-content .dt-expand-btn {
   width:36px !important;height:36px !important;min-width:36px !important;padding:0 !important;
@@ -17,7 +16,7 @@ html body #bravo-workspace.app-shell .main-content .dt-expand-btn {
 }
 html body #bravo-workspace.app-shell .main-content .dt-expand-btn:hover { transform:translateY(-2px) scale(1.06) !important; }
 html body #bravo-workspace.app-shell .main-content .dt-expand-btn:active { transform:scale(.94) !important; }
-.dt-expand-chevron{display:block;width:10px;height:10px;border-inline-end:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg) translate(-1px,-1px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.dt-expand-chevron{display:block;width:10px;height:10px;border-inline-end:2.5px solid #fff;transform:rotate(45deg) translate(-1px,-1px);transition:transform .28s cubic-bezier(.22,1,.36,1)}
 .dt-expand-chevron.is-open{transform:rotate(225deg) translate(-1px,-1px)}
 @media (max-width:767px){
   html body #bravo-workspace.app-shell .main-content .bravo-smart-table th[data-essential-role='identity'],

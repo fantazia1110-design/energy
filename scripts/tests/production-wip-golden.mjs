@@ -93,8 +93,11 @@ check('quality gate', () => {
   eq(W.qualityGate({ requireQc: false, qualityResult: 'failed', qualityNotes: 'ok' }).allowed, false);
   eq(W.qualityGate({ requireQc: true, qualityResult: 'failed' }).allowed, false);
   eq(W.qualityGate({ requireQc: true, qualityResult: 'conditional' }).allowed, false);
-  eq(W.qualityGate({ requireQc: true, qualityResult: 'conditional', qualityNotes: 'يُباع خلال شهر' }).allowed, true);
-  eq(W.qualityGate({ requireQc: true, qualityResult: 'passed' }).allowed, true);
+  eq(W.qualityGate({ requireQc: true, qualityResult: 'conditional', qualityNotes: 'يُباع خلال شهر' }).allowed, false); // COA missing
+  eq(W.qualityGate({ requireQc: true, qualityResult: 'conditional', qualityNotes: 'يُباع خلال شهر', coaNumber: 'COA-1' }).allowed, true);
+  eq(W.qualityGate({ requireQc: true, qualityResult: 'passed' }).allowed, false); // COA missing
+  eq(W.qualityGate({ requireQc: true, qualityResult: 'passed', coaNumber: 'COA-2026-001' }).allowed, true);
+  eq(W.qualityGate({ requireQc: false, qualityResult: 'passed' }).allowed, true); // QC off: COA optional
   eq(W.qualityGate({ requireQc: true, qualityNotes: 'اعتماد الجودة' }).allowed, true); // legacy
   eq(W.qualityGate({ requireQc: true }).allowed, false);
   eq(W.qualityGate({ requireQc: false }).allowed, true);
@@ -120,6 +123,46 @@ check('actual consumption parsing', () => {
   throws(() => W.parseActualConsumption([{ kind: 'raw_material', id: 'a', actualQuantity: '-1' }]));
   throws(() => W.parseActualConsumption([{ kind: 'product', id: 'a', actualQuantity: '1' }]));
   throws(() => W.parseActualConsumption([{ kind: 'raw_material', id: '', actualQuantity: '1' }]));
+});
+
+// 6) Stage/status consistency: pause overlays stage, resume returns to it,
+//    completion only from a started, unpaused batch.
+check('wip stage status mapping', () => {
+  eq(W.statusForWipStage('quality_check', 'in_progress'), 'quality_check');
+  eq(W.statusForWipStage('filling', 'quality_check'), 'in_progress');
+  eq(W.statusForWipStage('quality_check', 'paused'), 'paused'); // moving stage does not resume
+  eq(W.statusForWipStage('bulk', 'paused'), 'paused');
+  eq(W.resumeStatusForWipStage('quality_check'), 'quality_check');
+  eq(W.resumeStatusForWipStage('filling'), 'in_progress');
+  eq(W.canCompleteFromStatus('in_progress'), true);
+  eq(W.canCompleteFromStatus('quality_check'), true);
+  eq(W.canCompleteFromStatus('paused'), false);
+  eq(W.canCompleteFromStatus('ready'), false);
+  eq(W.canCompleteFromStatus('draft'), false);
+  eq(W.canCompleteFromStatus(null), false);
+});
+
+// 7) COA normalization: trim/collapse, empty=null, overlong/control rejected.
+check('coa number normalization', () => {
+  eq(W.normalizeCoaNumber('  COA-2026-001  '), 'COA-2026-001');
+  eq(W.normalizeCoaNumber('COA  2026   001'), 'COA 2026 001');
+  eq(W.normalizeCoaNumber(''), null);
+  eq(W.normalizeCoaNumber(null), null);
+  eq(W.normalizeCoaNumber(undefined), null);
+  throws(() => W.normalizeCoaNumber('x'.repeat(81)));
+  throws(() => W.normalizeCoaNumber('COA\u0001-1'));
+  throws(() => W.normalizeCoaNumber(123));
+});
+
+// 8) Bulk yield: output (good + wastage) against recorded bulk quantity.
+check('bulk yield', () => {
+  const y = W.bulkYield('100', '92', '3');
+  eq(y.outputQuantity, dec('95'));
+  eq(y.varianceQty, dec('-5'));
+  eq(y.yieldPercent, dec('95'));
+  eq(W.bulkYield('50', '50').yieldPercent, dec('100'));
+  eq(W.bulkYield('0', '10', '1').yieldPercent, null);
+  eq(W.bulkYield(null, '10').varianceQty, dec('10'));
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -38,6 +38,28 @@ export function wipStageForStatus(status: string | null | undefined): WipStage {
   return 'bulk';
 }
 
+/**
+ * حالة الأمر المقابلة لمرحلة WIP. الإيقاف المؤقت طبقة فوق المرحلة:
+ * نقل مرحلة أمر متوقف لا يستأنفه، والاستئناف يعيده لمرحلته (فحص جودة
+ * أو تصنيع) لا يفقده مكانه.
+ */
+export function statusForWipStage(stage: WipStage, currentStatus?: string | null): 'paused' | 'quality_check' | 'completed' | 'in_progress' {
+  if (currentStatus === 'paused') return 'paused';
+  if (stage === 'quality_check') return 'quality_check';
+  if (stage === 'finished') return 'completed';
+  return 'in_progress';
+}
+
+/** الحالة التي يعود إليها أمر متوقف عند الاستئناف حسب مرحلته. */
+export function resumeStatusForWipStage(stage: WipStage): 'quality_check' | 'in_progress' {
+  return stage === 'quality_check' ? 'quality_check' : 'in_progress';
+}
+
+/** هل يمكن إتمام/استلام الأمر من حالته الحالية؟ (بدأ فعليًا وغير متوقف) */
+export function canCompleteFromStatus(status: string | null | undefined): boolean {
+  return status === 'in_progress' || status === 'quality_check';
+}
+
 /** نتيجة فحص الجودة المسجلة على الدفعة (COA). */
 export const QUALITY_RESULTS = ['passed', 'conditional', 'failed'] as const;
 export type QualityResult = (typeof QUALITY_RESULTS)[number];
@@ -54,11 +76,30 @@ export function normalizeQualityResult(value: unknown): QualityResult | null {
     : null;
 }
 
+export const COA_NUMBER_MAX_LENGTH = 80;
+
+/**
+ * يطبع رقم شهادة التحليل COA: قصّ وتوحيد مسافات. يعيد null للفارغ،
+ * ويرمي عند تجاوز الحد أو وجود محارف تحكم — لا قصّ صامت يغيّر الرقم.
+ */
+export function normalizeCoaNumber(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string') throw new Error('رقم شهادة التحليل COA غير صالح');
+  const normalized = value.trim().replace(/\s+/g, ' ');
+  if (!normalized) return null;
+  if (normalized.length > COA_NUMBER_MAX_LENGTH || /[\u0000-\u001f\u007f]/.test(normalized)) {
+    throw new Error(`رقم شهادة التحليل COA غير صالح (حتى ${COA_NUMBER_MAX_LENGTH} حرفًا)`);
+  }
+  return normalized;
+}
+
 export interface QualityGateInput {
   /** إعداد «اعتماد جودة قبل استلام المنتج النهائي» مفعّل؟ */
   requireQc: boolean;
   qualityResult?: QualityResult | null;
   qualityNotes?: string | null;
+  /** رقم شهادة التحليل — إلزامي مع نتيجة مطابقة عند تفعيل اعتماد الجودة. */
+  coaNumber?: string | null;
 }
 
 export interface QualityGateDecision {
@@ -86,6 +127,16 @@ export function qualityGate(input: QualityGateInput): QualityGateDecision {
     return {
       allowed: false,
       reason: 'نتيجة «مطابقة بشروط» تحتاج ملاحظات جودة توضح الشرط قبل استلام المنتج النهائي',
+    };
+  }
+  if (
+    input.requireQc &&
+    (input.qualityResult === 'passed' || input.qualityResult === 'conditional') &&
+    !String(input.coaNumber ?? '').trim()
+  ) {
+    return {
+      allowed: false,
+      reason: 'سجّل رقم شهادة التحليل COA مع نتيجة فحص الجودة قبل استلام المنتج النهائي',
     };
   }
   if (input.requireQc && !input.qualityResult && !notes) {
@@ -182,4 +233,30 @@ export function parseActualConsumption(
     map.set(key, qty);
   }
   return map;
+}
+
+export interface BulkYield {
+  bulkQuantity: Dec;
+  /** الناتج الكلي = الجيد + الهالك، بوحدات المنتج نفسها. */
+  outputQuantity: Dec;
+  /** الناتج − الخلطة (سالب = فاقد تعبئة، موجب = ناتج أكبر من الخلطة المسجلة). */
+  varianceQty: Dec;
+  /** نسبة الناتج من الخلطة %، أو null إذا لم تُسجل خلطة. */
+  yieldPercent: Dec | null;
+}
+
+/** عائد الخلطة: مقارنة كمية الخلطة قبل التعبئة بالناتج الفعلي + الهالك. */
+export function bulkYield(
+  bulkQuantity: Dec | string | number | null | undefined,
+  actualQuantity: Dec | string | number,
+  wastage: Dec | string | number = 0
+): BulkYield {
+  const bulk = dec(bulkQuantity ?? 0);
+  const output = add(dec(actualQuantity), dec(wastage));
+  return {
+    bulkQuantity: bulk,
+    outputQuantity: output,
+    varianceQty: sub(output, bulk),
+    yieldPercent: bulk === 0n ? null : mul(div(output, bulk), dec(100)),
+  };
 }

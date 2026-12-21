@@ -54,8 +54,7 @@ html body .page-header-actions .view-mode-toggle button {
   html body .page-header-actions .page-header-view-controls {
     grid-column: auto !important; width: 100% !important;
   }
-  html body .page-header-actions .view-mode-toggle {
-    width: 100% !important; display: flex !important;
+  html body .page-header-actions .view-mode-toggle { display: flex !important;
   }
   html body .page-header-actions .view-mode-toggle button {
     flex: 1 1 0 !important;

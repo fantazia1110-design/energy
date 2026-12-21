@@ -40,11 +40,11 @@ html body #bravo-workspace.app-shell .main-content .warehouse-hub-card b { font-
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-card small { font-size:.8rem !important; }
 }
 @media (prefers-reduced-motion:reduce){.warehouse-hub-card{animation:none !important;transition:none !important}}
-html body #bravo-workspace.app-shell .main-content .warehouse-hub-main { display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit;width:100% !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-main {gap:6px;text-decoration:none;color:inherit; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-tools { display:flex;gap:8px;margin-top:8px !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-tools button { padding:5px 14px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;font-weight:800;cursor:pointer !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-add { cursor:pointer;border-style:dashed;border-width:2px;justify-content:center;min-height:220px;font-family:inherit !important; }
-html body #bravo-workspace.app-shell .main-content .warehouse-hub-plus { width:84px;height:84px;display:grid;place-items:center;border-radius:50%;font-size:3rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#f59e0b,#dc2626);box-shadow:0 18px 30px -14px rgba(220,38,38,.7) !important; }
+html body #bravo-workspace.app-shell .main-content .warehouse-hub-plus { width:84px;height:84px;font-size:3rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#f59e0b,#dc2626);box-shadow:0 18px 30px -14px rgba(220,38,38,.7) !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-modal { position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.55);backdrop-filter:blur(4px) !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-form { width:min(440px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:24px;background:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.5) !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-form h3 { margin:0;font-size:1.3rem;font-weight:900 !important; }
@@ -78,14 +78,10 @@ html body #bravo-workspace.app-shell .main-content .warehouse-hub-add { padding:
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-plus { width:76px;height:76px;flex-basis:76px;margin:10px 0 4px;font-size:2.6rem !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-open { padding:8px 6px;font-size:.82rem !important; }
 }
-html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add { display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:flex-start !important;text-align:center !important;height:100% !important;min-height:273px !important; }
-html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add .warehouse-hub-plus { width:96px !important;height:96px !important;flex:0 0 96px !important; }
 html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add b { width:100% !important;text-align:center !important; }
-html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add small { width:100% !important;margin-top:auto !important;text-align:center !important;justify-content:center !important; }
-@media (max-width:760px){ html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add { min-height:0 !important; } html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add .warehouse-hub-plus { width:76px !important;height:76px !important;flex-basis:76px !important; } }
+html body #bravo-workspace.app-shell .main-content button.warehouse-hub-add small { width:100% !important;text-align:center !important;justify-content:center !important; }
 
 /* 51b — تنسيق مركزي: نص كامل بلا قص، فوشيا العبوات في ملف الهب نفسه، وأدوات واضحة. */
-html body #bravo-workspace.app-shell .main-content .warehouse-hub-card.tone-fuchsia { --hub-soft:#fdf4ff;--hub-line:#f5d0fe;--hub-ink:#86198f;--hub-a:#d946ef;--hub-b:#a21caf;--hub-shadow:rgba(217,70,239,.55) !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-card :is(b,small) { max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-overflow:clip !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-open { white-space:normal;overflow-wrap:anywhere !important; }
 html body #bravo-workspace.app-shell .main-content .warehouse-hub-tools { flex-wrap:wrap;justify-content:center;max-width:100% !important; }
