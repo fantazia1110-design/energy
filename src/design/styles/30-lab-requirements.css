@@ -1,6 +1,6 @@
 /* RequirementBadge owns the color and skin. Its semantic list item must not
  * create a second red/green pill around the already glossy badge. */
-html body [data-section='formula-lab'] li.lab-requirement-item:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+html body [data-section='formula-lab'] li.lab-requirement-item {
   display: flex !important;
   align-items: center !important;
   min-width: 0 !important;
@@ -24,7 +24,7 @@ html body [data-section='formula-lab'] li.lab-requirement-item:not(#_):not(#__):
 }
 html body li.lab-requirement-item::before,
 html body li.lab-requirement-item::after { content: none !important; display: none !important; }
-html body li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+html body li.lab-requirement-item > .bravo-badge {
   min-height: 30px !important;
   padding: .3rem .65rem !important;
   font-size: max(.8rem,12px) !important;
@@ -36,7 +36,7 @@ html body li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(
   overflow-wrap: break-word !important;
   word-break: normal !important;
 }
-html body [data-section='formula-lab'] :is(.lab-step-guide-body ul,.lab-step-locked-gate-list):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________) {
+html body [data-section='formula-lab'] :is(.lab-step-guide-body ul,.lab-step-locked-gate-list) {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: flex-start !important;

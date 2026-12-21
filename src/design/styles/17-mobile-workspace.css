@@ -9,7 +9,7 @@
     overflow: hidden !important;
     overscroll-behavior: none;
   }
-  html body #bravo-workspace.app-shell:has(> .bottom-nav):not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell:has(> .bottom-nav) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) auto !important;
@@ -26,7 +26,7 @@
     transform: none !important;
     box-sizing: border-box !important;
   }
-  html body #bravo-workspace.app-shell > .main-content:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell > .main-content {
     grid-column: 1 !important;
     grid-row: 1 !important;
     align-self: stretch !important;
@@ -46,7 +46,7 @@
     box-sizing: border-box !important;
     zoom: 1 !important;
   }
-  html body #bravo-workspace.app-shell > .bottom-nav:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell > .bottom-nav {
     position: relative !important;
     grid-column: 1 !important;
     grid-row: 2 !important;
@@ -60,14 +60,14 @@
     box-sizing: border-box !important;
     z-index: 60;
   }
-  html body #bravo-workspace .bravo-scroll-fab:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace .bravo-scroll-fab {
     bottom: calc(var(--bottom-nav-occupied-height, 66px) + 0.75rem) !important;
   }
-  html body #bravo-workspace .pos-checkout-actions:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace .pos-checkout-actions {
     bottom: var(--bottom-nav-occupied-height, 66px) !important;
   }
   /* The POS checkout is the only extra fixed rail above navigation. */
-  html body #bravo-workspace .pos-page-root:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace .pos-page-root {
     padding-bottom: 6rem !important;
   }
   html body #bravo-workspace .main-content :is(.form-actions, .form-footer, .table-pagination) {
@@ -76,7 +76,7 @@
 }
 
 /* Page/form tab bars: all labels remain visible, no zoom or clipped rail. */
-html body #bravo-workspace.app-shell .main-content .form-tabs:not(#_):not(#__):not(#___):not(#____) {
+html body #bravo-workspace.app-shell .main-content .form-tabs {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: stretch !important;
@@ -91,7 +91,7 @@ html body #bravo-workspace.app-shell .main-content .form-tabs:not(#_):not(#__):n
   padding: 0.5rem !important;
   box-sizing: border-box !important;
 }
-html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____) {
+html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -110,7 +110,7 @@ html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab:not(#_):
   zoom: 1 !important;
   box-sizing: border-box !important;
 }
-html body #bravo-workspace.app-shell .main-content .form-tab .form-tab-label:not(#_):not(#__):not(#___):not(#____) {
+html body #bravo-workspace.app-shell .main-content .form-tab .form-tab-label {
   min-width: 0 !important;
   max-width: 100% !important;
   white-space: normal !important;
@@ -121,17 +121,17 @@ html body #bravo-workspace.app-shell .main-content .form-tab .form-tab-label:not
   text-align: center !important;
   line-height: 1.5 !important;
 }
-html body #bravo-workspace.app-shell .main-content .form-tab :is(.form-tab-icon,.form-tab-state):not(#_):not(#__):not(#___):not(#____) { flex-shrink: 0 !important; }
+html body #bravo-workspace.app-shell .main-content .form-tab :is(.form-tab-icon,.form-tab-state) { flex-shrink: 0 !important; }
 @media (max-width: 767px) {
-  html body #bravo-workspace.app-shell .main-content .form-tabs:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell .main-content .form-tabs {
     display: grid !important;
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
-  html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell .main-content .form-tabs .form-tab {
     font-size: var(--fs-r82) !important;
     padding: 0.65rem 0.5rem !important;
   }
-  html body #bravo-workspace.app-shell .main-content [data-tabs-slot]:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell .main-content [data-tabs-slot] {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -141,11 +141,11 @@ html body #bravo-workspace.app-shell .main-content .form-tab :is(.form-tab-icon,
 
 /* Selection fields are inputs, not action buttons: keep their content legible
  * under the global glossy button treatment, in every module and theme. */
-html body .select-trigger:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+html body .select-trigger {
   background: var(--ds-surface-solid) !important;
   color: var(--text-primary) !important;
 }
-html body .select-trigger :is(.select-value,.select-placeholder,.select-chevron):not(#_):not(#__):not(#___):not(#____):not(#_____) {
+html body .select-trigger :is(.select-value,.select-placeholder,.select-chevron) {
   color: var(--text-primary) !important;
   -webkit-text-fill-color: currentColor !important;
 }
@@ -179,10 +179,10 @@ html body .select-option:focus-visible {
 @media (max-width: 767px) {
   /* Editable invoice records: money inputs need their own full-width row;
    * readonly catalog cells can remain two-column. Never squeeze field badges. */
-  html body #bravo-workspace.app-shell .main-content [data-table-view='records'] .invoice-lines-table td:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  html body #bravo-workspace.app-shell .main-content [data-table-view='records'] .invoice-lines-table td {
     grid-column: 1 / -1 !important;
   }
-  html body #bravo-workspace .invoice-lines-table .measure-field:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  html body #bravo-workspace .invoice-lines-table .measure-field {
     display: flex !important;
     align-items: center !important;
     gap: 0.5rem !important;
@@ -191,13 +191,13 @@ html body .select-option:focus-visible {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
-  html body #bravo-workspace .invoice-lines-table .measure-field-input:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  html body #bravo-workspace .invoice-lines-table .measure-field-input {
     flex: 1 1 0 !important;
     width: 0 !important;
     min-width: 0 !important;
     padding-inline: 0.5rem !important;
   }
-  html body #bravo-workspace .invoice-lines-table .measure-field > .currency-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  html body #bravo-workspace .invoice-lines-table .measure-field > .currency-badge {
     position: static !important;
     transform: none !important;
     flex: 0 0 auto !important;
@@ -208,7 +208,7 @@ html body .select-option:focus-visible {
 /* Bottom nav compact size (phone): same identity/colors, proportionate height,
    full labels on one line, safe-area respected. */
 @media (max-width: 767px) {
-  html body #bravo-workspace.app-shell > .bottom-nav:not(#_):not(#__):not(#___):not(#____) {
+  html body #bravo-workspace.app-shell > .bottom-nav {
     min-height: calc(66px + max(var(--sab, 0px), env(safe-area-inset-bottom, 0px))) !important;
     padding: 5px 6px max(5px, var(--sab, 0px), env(safe-area-inset-bottom, 0px)) !important;
     gap: 2px !important;

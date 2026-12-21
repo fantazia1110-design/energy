@@ -611,7 +611,7 @@ html body #bravo-workspace .main-content :is(td, th) .rm-status-pill:not(#bravo-
       ولا background-position، فمافيش إعادة رسم أثناء الحركة.
    3) كل القيم من --curr-gleam-* / --curr-chip-* اللي بيضبطها محرك التحكم
       المركزي، وليها نفس القيمة الافتراضية هنا كـ fallback.
-   4) مفيش !important ولا :not(#_) في الملف — بوابة css-integrity --ratchet
+   4) مفيش !important ولا  في الملف — بوابة css-integrity --ratchet
       بتراقب العدّادات، وأي إضافة كانت هتكسرها.
    5) الإيقاف بـ animation-play-state (مش بحذف الحركة) عشان الشارة مايحصلش
       ليها قفزة لحظة التبديل.

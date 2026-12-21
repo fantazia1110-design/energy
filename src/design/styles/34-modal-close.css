@@ -1,5 +1,5 @@
 /* Shared modal close control: opaque surface and explicit contrasting X. */
-html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
+html body .modal .modal-header button.modal-close {
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -19,7 +19,7 @@ html body .modal .modal-header button.modal-close:not(#_):not(#__):not(#___):not
   transform:none !important;
   cursor:pointer !important;
 }
-html body .modal .modal-header button.modal-close :is(svg,svg path):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
+html body .modal .modal-header button.modal-close :is(svg,svg path) {
   color:var(--sc,var(--primary)) !important;
   stroke:var(--sc,var(--primary)) !important;
   fill:none !important;

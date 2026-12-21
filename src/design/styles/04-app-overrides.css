@@ -250,7 +250,7 @@ body { font-size: var(--fs-r100) !important; }
    يعمل فقط بعد أن يغيّر المستخدم اللون: html[data-ds-overlay="custom"].
    بدون ذلك لا يوجد أي أثر، فالافتراضي هو المظهر الحالي بالحرف.
    ============================================================ */
-html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-overlay, .popup-overlay):not(#_):not(#__):not(#___) {
+html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-overlay, .popup-overlay) {
   background-color: var(--ds-modal-overlay) !important;
 }
 
@@ -259,19 +259,19 @@ html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-ove
    كل قاعدة هنا مقيّدة بـ data-ds-table / data-ds-thead،
    فالمظهر الافتراضي لا يتغير إطلاقًا حتى يغيّر المستخدم الاختيار.
    ============================================================ */
-html[data-ds-table="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+html[data-ds-table="custom"] body :is(.table, table) :is(td, th) {
   border-bottom-color: var(--ds-table-border) !important;
 }
-html[data-ds-table="none"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+html[data-ds-table="none"] body :is(.table, table) :is(td, th) {
   border-bottom: 0 !important;
 }
-html[data-ds-thead="custom"] body :is(.table, table) th:not(#_):not(#__):not(#___) {
+html[data-ds-thead="custom"] body :is(.table, table) th {
   font-weight: var(--ds-table-head-weight) !important;
 }
 
 /* ارتفاع صف الجدول — يعمل فقط بعد تحريك المؤشر (data-ds-table-rows="custom").
    0.7rem هو الحشو الرأسي الحالي، فـ100% = المظهر الحالي بالحرف. */
-html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
+html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th) {
   padding-block: var(--sizing-table-cell-py) !important;
 }
 
@@ -280,10 +280,10 @@ html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th):not(#_):no
    كل قاعدة مقيّدة بـ data-ds-nav-radius / data-ds-nav-hover،
    فلا أثر قبل أن يغيّر المستخدم القيمة.
    ============================================================ */
-html[data-ds-nav-radius="custom"] body .nav-item:not(#_):not(#__):not(#___) {
+html[data-ds-nav-radius="custom"] body .nav-item {
   border-radius: var(--ds-nav-radius) !important;
 }
-html[data-ds-nav-hover="custom"] body .nav-item:hover:not(#_):not(#__):not(#___) {
+html[data-ds-nav-hover="custom"] body .nav-item:hover {
   background-color: var(--ds-nav-hover) !important;
   background-image: none !important;
 }
@@ -291,7 +291,7 @@ html[data-ds-nav-hover="custom"] body .nav-item:hover:not(#_):not(#__):not(#___)
 
 /* لون العنصر النشط في القائمة — مقيّد بـ data-ds-nav-active.
    القاعدة الغالبة اليوم: .sidebar .nav-item { background: var(--ds-color-white) !important } في 13-pricing-result-sidebar.css */
-html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-current="page"]):not(#_):not(#__):not(#___) {
+html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-current="page"]) {
   background: var(--ds-nav-active) !important;
   background-color: var(--ds-nav-active) !important;
   background-image: none !important;

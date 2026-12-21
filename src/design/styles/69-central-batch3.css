@@ -115,3 +115,32 @@ html body .lab-amber-popup.select-popup{
 html body .lab-amber-popup :is(.select-option,.select-option-label,.select-empty){
   color:#fff !important;-webkit-text-fill-color:#fff !important;
 }
+
+/* إصلاحات ظاهرة من مراجعة الخطوات: لا مربعات بيضاء فوق الألوان، نصوص مقروءة كاملة */
+html body .formula-lab-workspace .ing-edit-row :is(.ing-pick-box,.bravo-ing-value-box) :is(span,div,button,input,textarea,.select-trigger,.select-value,.ing-pick-inner){
+  background:transparent !important;background-image:none !important;border:none !important;box-shadow:none !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+}
+html body .formula-lab-workspace #lab-step-3 :is(.op-label,.op-share,.si-cost-entry-9,.op-label-note){
+  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;font-weight:900 !important;
+}
+html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill :is(.si-cost-entry-2,.ce-auto-3){
+  white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.3 !important;
+}
+html body .formula-lab-workspace .quality-btn{box-shadow:inset 0 0 0 999px rgba(0,0,0,.22),0 10px 20px -14px rgba(15,23,42,.45) !important}
+html body .formula-lab-workspace :is(.unit-badge,.currency-badge){
+  background:rgba(255,255,255,.22) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
+  border:1px solid rgba(255,255,255,.65) !important;white-space:nowrap !important;overflow:visible !important;
+}
+@media (min-width:768px){
+  html body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view="full"]{max-width:100% !important}
+  html body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view="full"] .bravo-smart-table :is(th,td)[data-field-role="status"]{min-width:96px !important}
+}
+html body [data-section="formula-lab"] :is(.page-subtitle,.form-tab-label,.lab-wizard-eyebrow){
+  color:#92400e !important;-webkit-text-fill-color:#92400e !important;opacity:1 !important;
+}
+html body [data-section="formula-lab"] .form-card-head-sub{color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important}
+html body [data-section="formula-lab"] .lab-wizard-step-dot{background:linear-gradient(135deg,#b45309,#92400e) !important;color:#fff !important}
+html body [data-section="formula-lab"] .quality-btn{box-shadow:inset 0 0 0 999px rgba(0,0,0,.30),0 10px 20px -14px rgba(15,23,42,.45) !important}
+html body [data-section="formula-lab"] .select-trigger{padding-inline-end:48px !important}
+html body [data-section="formula-lab"] .select-value{max-width:calc(100% - 40px) !important;margin-inline:auto !important}

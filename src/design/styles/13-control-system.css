@@ -274,7 +274,7 @@ html body .form-grid-1:not(#a):not(#b) {
 /* ---------- 1) الارتفاع والاستدارة والخط: مقاس واحد للعائلة ---------- */
 
 /* md — الافتراضي لكل زر (أزرار النماذج وأذيال النوافذ وأزرار الكروت) */
-html body :is(.btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___) {
+html body :is(.btn, .btn-icon, .icon-btn) {
   min-height: var(--btn-h-md) !important;
   height: var(--btn-h-md) !important;
   padding-block: 0 !important;
@@ -288,12 +288,12 @@ html body :is(.btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___) {
 }
 
 /* أزرار الأيقونات المربعة (أسهم منتقي التاريخ): استدارة الأزرار، بلا تغيير مقاس */
-html body :is(.dtp-iconbtn):not(#_):not(#__):not(#___) {
+html body :is(.dtp-iconbtn) {
   border-radius: var(--btn-radius) !important;
 }
 
 /* sm — أزرار صفوف الجداول والأزرار الصغيرة */
-html body :is(.btn-sm, table .btn, .table td .btn):not(#_):not(#__):not(#___) {
+html body :is(.btn-sm, table .btn, .table td .btn) {
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   font-size: var(--btn-font-sm) !important;
@@ -301,29 +301,29 @@ html body :is(.btn-sm, table .btn, .table td .btn):not(#_):not(#__):not(#___) {
 
 /* lg — حفظ / إضافة / الأساسي وأزرار تذييل النماذج */
 html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm),
-    .form-actions .btn):not(#_):not(#__):not(#___) {
+    .form-actions .btn) {
   min-height: var(--btn-h-lg) !important;
   height: var(--btn-h-lg) !important;
   font-size: var(--btn-font-lg) !important;
 }
 
 /* الأزرار الهادية (شفاف/ثانوي/رجوع) أخف وزناً من الأزرار الملوّنة */
-html body :is(.btn-ghost, .btn-secondary, .btn-outline, .btn-dark-ghost, .btn-neutral):not(#_):not(#__):not(#___) {
+html body :is(.btn-ghost, .btn-secondary, .btn-outline, .btn-dark-ghost, .btn-neutral) {
   font-weight: var(--btn-weight-quiet) !important;
 }
 
 /* ---------- 2) رقاقة الأيقونة: حاوية واحدة بنفس المقاس على كل زر ---------- */
 /* الرقاقة تاخد مقاسها من مقاس الزر نفسه، والأيقونة أول عنصر دايماً */
-html body .btn:not(#_):not(#__) {
+html body .btn {
   gap: var(--btn-gap-md) !important;
 }
-html body :is(.btn-sm, .table td .btn):not(#_):not(#__) {
+html body :is(.btn-sm, .table td .btn) {
   gap: var(--btn-gap-sm) !important;
 }
-html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn):not(#_):not(#__) {
+html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) {
   gap: var(--btn-gap-lg) !important;
 }
-html body .btn > svg:first-child:not(#_):not(#__) {
+html body .btn > svg:first-child {
   width: var(--btn-chip, var(--btn-chip-md)) !important;
   height: var(--btn-chip, var(--btn-chip-md)) !important;
   padding: calc(var(--btn-chip, var(--btn-chip-md)) * 0.25) !important;
@@ -332,11 +332,11 @@ html body .btn > svg:first-child:not(#_):not(#__) {
   background: var(--ds-color-white) !important;
   flex-shrink: 0 !important;
 }
-html body :is(.btn-sm, .table td .btn) > svg:first-child:not(#_):not(#__) { --btn-chip: var(--btn-chip-sm); }
-html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) > svg:first-child:not(#_):not(#__) { --btn-chip: var(--btn-chip-lg); }
+html body :is(.btn-sm, .table td .btn) > svg:first-child { --btn-chip: var(--btn-chip-sm); }
+html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) > svg:first-child { --btn-chip: var(--btn-chip-lg); }
 
 /* أزرار أذيال النوافذ بترث نفس الرقاقة زي أزرار النماذج (كانت أيقونة عريانة) */
-html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child:not(#_):not(#__) {
+html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child {
   width: var(--btn-chip-md) !important;
   height: var(--btn-chip-md) !important;
   padding: calc(var(--btn-chip-md) * 0.25) !important;
@@ -347,7 +347,7 @@ html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .
   /* لون الرمز = لون الزر نفسه، مش أبيض على رقاقة بيضا (كان السهم بيختفي) */
   color: var(--btn-c, var(--sc, var(--sys-brand))) !important;
 }
-html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child:not(#_):not(#__) :is(svg, svg *) {
+html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child :is(svg, svg *) {
   color: inherit !important;
   fill: none !important;
   stroke: currentColor !important;
@@ -358,8 +358,8 @@ html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .
 /* الشكل المعتمد في tables-standard.css: مربع 52×52، أيقونة فوق والاسم تحت.
    المشكلة إن قواعد أقسام كانت بتغلبها فبعض الصفحات بتطلع 47 أو 51px.
    هنا القاعدة واحدة بأعلى أولوية: نفس المقاس في كل قسم. */
-html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____):not(#_____),
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____):not(#_____) {
+html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg),
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
@@ -374,7 +374,7 @@ html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):n
   font-weight: var(--sys-fw-black) !important;
   line-height: 1.1 !important;
 }
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:first-child:not(#_):not(#__):not(#___) {
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:first-child {
   width: 16px !important;
   height: 16px !important;
   padding: 0 !important;
@@ -389,7 +389,7 @@ html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:fir
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-red-outline,
     .btn-cancel, .btn-close-red, .btn-del-confirm,
     .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger, .del-confirm-btn):not(#_):not(#__):not(#___) {
+    .modal-close-danger, .del-confirm-btn) {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   --btn-own: var(--btn-danger-c) !important;
@@ -400,32 +400,32 @@ html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-red
 }
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger):not(#_):not(#__):not(#___):hover:not(:disabled) {
+    .modal-close-danger):hover:not(:disabled) {
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--btn-danger-c) 62%, transparent) !important;
 }
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger):not(#_):not(#__):not(#___):active:not(:disabled) {
+    .modal-close-danger):active:not(:disabled) {
   background: color-mix(in srgb, var(--btn-danger-c) 74%, var(--p-000)) !important;
   box-shadow: inset 0 3px 8px -2px color-mix(in srgb, var(--btn-danger-c) 70%, var(--p-000)) !important;
 }
 /* الأيقونة داخل الزر الأحمر أحمر — مش لون القسم ولا أبيض على رقاقة بيضا */
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger) > svg:first-child:not(#_):not(#__) {
+    .modal-close-danger) > svg:first-child {
   color: var(--btn-danger-c) !important;
 }
 /* زر الحذف الهادئ (أزرار صفوف الجداول): خلفية حمرا خفيفة وأحمر على الوقوف */
-html body .main-content .rm-action-btn:has(> .lucide-trash-2):not(#_):not(#__):not(#___) {
+html body .main-content .rm-action-btn:has(> .lucide-trash-2) {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   background: color-mix(in srgb, var(--btn-danger-c) 16%, transparent) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 40%, transparent) !important;
   color: var(--btn-danger-c) !important;
 }
-html body .main-content .rm-action-btn:has(> .lucide-trash-2):not(#_):not(#__):not(#___):hover {
+html body .main-content .rm-action-btn:has(> .lucide-trash-2):hover {
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   color: var(--ds-color-white) !important;
@@ -433,7 +433,7 @@ html body .main-content .rm-action-btn:has(> .lucide-trash-2):not(#_):not(#__):n
 }
 
 /* ---------- 4) زر إغلاق النافذة: زر أيقونة واحد، لا دائرة ولا لون قسم ---------- */
-html body .modal-close:not(#_):not(#__):not(#___) {
+html body .modal-close {
   width: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   min-width: var(--btn-h-sm) !important;
@@ -447,25 +447,25 @@ html body .modal-close:not(#_):not(#__):not(#___) {
 }
 /* زر الإغلاق (×) داخل أي نافذة: أحمر بالأصل — رمز أحمر وظل أحمر وهافر أحمر،
    زي أزرار الإلغاء والحذف بالظبط، ولا ياخد لون القسم. */
-html body .modal-close:not(#_):not(#__):not(#___) {
+html body .modal-close {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   color: var(--btn-danger-c) !important;
   box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--btn-danger-c) 50%, transparent) !important;
 }
-html body .modal-close:not(#_):not(#__):not(#___):hover {
+html body .modal-close:hover {
   color: var(--ds-color-white) !important;
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--btn-danger-c) 62%, transparent) !important;
 }
 
 /* ---------- 5) الحالات: تركيز واحد وتعطيل واحد لكل الأزرار ---------- */
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___):is(:focus-visible, :focus) {
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):is(:focus-visible, :focus) {
   outline: var(--btn-ring-w) solid color-mix(in srgb, var(--bu-c, var(--btn-c, var(--sc, var(--sys-brand)))) 60%, transparent) !important;
   outline-offset: var(--btn-ring-offset) !important;
 }
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___):disabled,
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___)[aria-disabled='true'] {
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):disabled,
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn)[aria-disabled='true'] {
   cursor: not-allowed !important;
   box-shadow: none !important;
   transform: none !important;
@@ -473,16 +473,16 @@ html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#
 }
 
 /* ---------- 6) زر «الرجوع/الغلق المحايد»: لونه من نفسه لا من القسم ---------- */
-html body :is(.btn-dark-ghost, .btn-neutral):not(#_):not(#__):not(#___) {
+html body :is(.btn-dark-ghost, .btn-neutral) {
   --btn-c: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
   --bu-c: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
 }
-html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child:not(#_):not(#__) {
+html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child {
   color: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
   fill: none !important;
   stroke: currentColor !important;
 }
-html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, polyline, circle, rect):not(#_):not(#__) {
+html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, polyline, circle, rect) {
   stroke: currentColor !important;
 }
 
@@ -490,14 +490,14 @@ html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, p
 /* قرار حسام: كل الأزرار نفس اللون والظل والهوفر. الأنواع دي بتبقى شكل واحد:
    خلفية بلون الزر (--bu-c) + نفس الحد + نفس الظل. الهوفر والفوكس في design-overrides
    بيتحسبوا من نفس اللون، فالنوع ما يغيّرش الشكل، اللون بس بيتغير (الأحمر للحذف). */
-html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):not(#_):not(#__):not(#___):not(#____) {
+html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger) {
   background: var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) !important;
   background-image: none !important;
   color: var(--ds-color-white) !important;
   border: 1.5px solid color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 24%, transparent) !important;
   box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 55%, transparent) !important;
 }
-html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):not(#_):not(#__):not(#___):not(#____):hover:not(:disabled) {
+html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):hover:not(:disabled) {
   border-color: var(--ds-color-white) !important;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 32%, transparent),
