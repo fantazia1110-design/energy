@@ -4,6 +4,7 @@ import { db } from '@/db';
 import { invoices, packaging, products, rawMaterials, users } from '@/db/schema';
 import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import { hasPermission } from '@/lib/permissions';
+import { loadCustomRolePermissions } from '@/lib/custom-role';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { getSessionFromRequest } from '@/lib/auth';
@@ -30,10 +31,11 @@ export async function GET(request: NextRequest) {
 }
 
 async function isolatedNotifications(database: NodePgDatabase, identity: Readonly<TenantIdentity>) {
-  const [user] = await database.select({ role: users.role, permissions: users.permissions, active: users.isActive })
+  const [user] = await database.select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, active: users.isActive })
     .from(users).where(and(eq(users.id, identity.userId), eq(users.organizationId, identity.organizationId))).limit(1);
   if (!user?.active) return NextResponse.json({ success: false }, { status: 403 });
-  const can = (permission: 'raw_materials:view' | 'products:view' | 'sales:view') => hasPermission(user.role, user.permissions, permission);
+  const custom = await loadCustomRolePermissions(database, user.roleKey, identity.organizationId);
+  const can = (permission: 'raw_materials:view' | 'products:view' | 'sales:view') => hasPermission(user.role, user.permissions, permission, custom);
   const stockQuery = (table: typeof rawMaterials | typeof packaging | typeof products) => database
     .select({ id: table.id, name: table.name, qty: table.currentQuantity, min: table.minStock })
     .from(table).where(and(eq(table.organizationId, identity.organizationId), gt(table.minStock, '0'),

@@ -4,7 +4,7 @@
  * - تمنع الرصيد السالب
  * - تسجّل حركة مخزون لكل تغيير
  */
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   rawMaterials,
@@ -15,8 +15,9 @@ import {
   warehouses,
   warehouseStocks,
 } from '@/db/schema';
-import { add, dec, sub, toFixed, gt, lt, isZero, absDec, type Dec } from './decimal';
+import { add, dec, sub, neg, toFixed, gt, lt, isZero, absDec, type Dec } from './decimal';
 import type { DbExecutor } from './server-db';
+import { allocateWarehouseOutbound } from './costing-integrity';
 
 export type InventoryItemType = 'raw_material' | 'product' | 'packaging';
 
@@ -44,12 +45,16 @@ const TABLES = {
 } as const;
 
 /**
- * G1/G7: مزامنة المستودعات دون تغيير البنية العامة.
- * - إن وُفّر warehouseId: يتم تطبيق delta على رصيد هذا المستودع (قفل بصيغة upsert) .
- *   الرصيد الجزئي للمستودع قد يكون أقل من delta — هنا نُسجّل فقط التغيير (لا نرفع الإجمال العام).
- * - إن لم يوفّر warehouseId + لدينا مستودع افتراضي واحد فقط: نُنشئ/نحدّث رصيده بنفس الـ delta.
- * - إن لم يوفّر warehouseId + لا مستودعات: لا تتغير شيء (الوضع القديم).
- * لا تحذير/مزامنة تنفيذية — فقط تزامن كتابة موحد؛ الإجمالي العام يبقى المرجع لـ moveStock.
+ * مزامنة رصيد المستودعات — صارمة دائمًا:
+ * - أي خطأ يفشل المعاملة كلها (لا ابتلاع، لا قصّ صامت عند الصفر).
+ * - الصرف بلا مستودع محدد يُوزَّع على أرصدة المستودعات (الأكبر أولًا)؛
+ *   لو مجموع المتاح لا يغطي الكمية تفشل الحركة بدل انفصال الرصيدين بصمت.
+ * - الإضافة بلا مستودع تذهب لمستودع الصنف/الافتراضي/الرئيسي الوحيد؛
+ *   لو توجد مستودعات نشطة ولا يمكن الحسم تفشل الحركة.
+ * - الاستثناء الوحيد: لا مستودعات نشطة أصلًا (وضع قديم) أو صرف صنف لا
+ *   أرصدة مستودعات له بعد (رصيد سابق للمستودعات) ⇒ لا مزامنة، والانفصال
+ *   القائم ينكمش مع الصرف. في وضع العزل (strict) حتى هذا يفشل.
+ * يرجع المستودع الفعلي للحركة ليُسجَّل عليها.
  */
 async function syncWarehouseStockForMovement(
   tx: DbExecutor,
@@ -60,98 +65,109 @@ async function syncWarehouseStockForMovement(
     warehouseId?: string | null;
     organizationId?: string | null;
     strict?: boolean;
+    /** استهلاك محجوز: الحجز نفسه يُستهلك، فالمتاح = الكمية لا الكمية−المحجوز */
+    consumeReserved?: boolean;
   }
-): Promise<void> {
-  try {
-    if (isZero(params.delta)) return;
-    const { and: andFn, eq: eqFn, desc: descFn } = await import('drizzle-orm');
-    const uuid = await import('uuid');
+): Promise<string | null> {
+  if (isZero(params.delta)) return params.warehouseId?.trim() || null;
+  const explicitWhId = params.warehouseId?.trim() || null;
 
-    let targetWhId: string | null = params.warehouseId?.trim() || null;
+  const lockRows = (warehouseId?: string) =>
+    (tx as DbExecutor)
+      .select()
+      .from(warehouseStocks)
+      .where(
+        warehouseId
+          ? and(eq(warehouseStocks.warehouseId, warehouseId), eq(warehouseStocks.itemType, params.itemType), eq(warehouseStocks.itemId, params.itemId))
+          : and(eq(warehouseStocks.itemType, params.itemType), eq(warehouseStocks.itemId, params.itemId))
+      )
+      .orderBy(desc(warehouseStocks.quantity))
+      .for('update');
 
-    // لم يُحدَّد مستودع: اختر الأنسب بدل الافتراضي الأعمى —
-    // للصرف (استهلاك/بيع): المستودع صاحب أكبر رصيد فعلي من الصنف.
-    // للإضافة (استلام/إنتاج): المستودع الافتراضي المسجل على الصنف نفسه.
+  const applyDelta = async (row: typeof warehouseStocks.$inferSelect, delta: Dec) => {
+    const nextQty = add(dec(row.quantity), delta);
+    if (nextQty < 0n) throw new InventoryError('رصيد المستودع غير كافٍ لهذه الحركة');
+    const reserved = dec(row.reservedQuantity);
+    const nextReserved = params.consumeReserved && delta < 0n
+      ? sub(reserved, absDec(delta) < reserved ? absDec(delta) : reserved)
+      : reserved;
+    await (tx as DbExecutor)
+      .update(warehouseStocks)
+      .set({ quantity: toFixed(nextQty, 4), reservedQuantity: toFixed(nextReserved, 4), updatedAt: new Date() })
+      .where(eq(warehouseStocks.id, row.id));
+  };
+
+  if (params.delta > 0n) {
+    let targetWhId = explicitWhId;
     if (!targetWhId) {
-      if (params.delta < 0n) {
-        const holders = await (tx as DbExecutor)
-          .select({ warehouseId: warehouseStocks.warehouseId, quantity: warehouseStocks.quantity })
-          .from(warehouseStocks)
-          .where(andFn(eqFn(warehouseStocks.itemType, params.itemType), eqFn(warehouseStocks.itemId, params.itemId)))
-          .orderBy(descFn(warehouseStocks.quantity))
-          .limit(1);
-        if (holders[0] && dec(holders[0].quantity) > 0n) targetWhId = holders[0].warehouseId;
-      } else {
-        const table = TABLES[params.itemType];
-        if (table) {
-          const rows = await (tx as DbExecutor)
-            .select()
-            .from(table)
-            .where(eqFn(table.id, params.itemId))
-            .limit(1);
-          const home = (rows[0] as Record<string, unknown> | undefined)?.warehouseId;
-          if (typeof home === 'string' && home) targetWhId = home;
-        }
-      }
+      const table = TABLES[params.itemType];
+      const rows = await (tx as DbExecutor).select().from(table).where(eq(table.id, params.itemId)).limit(1);
+      const home = (rows[0] as Record<string, unknown> | undefined)?.warehouseId;
+      if (typeof home === 'string' && home) targetWhId = home;
     }
     if (!targetWhId && params.organizationId) {
       const defRows = await (tx as DbExecutor)
         .select({ id: warehouses.id })
         .from(warehouses)
-        .where(andFn(eqFn(warehouses.organizationId, params.organizationId), eqFn(warehouses.isDefault, true), eqFn(warehouses.isActive, true)))
-        .limit(1);
+        .where(and(eq(warehouses.organizationId, params.organizationId), eq(warehouses.isDefault, true), eq(warehouses.isActive, true)))
+        .limit(2);
       if (defRows.length === 1) targetWhId = defRows[0].id;
     }
     if (!targetWhId) {
       const mains = await (tx as DbExecutor)
         .select({ id: warehouses.id })
         .from(warehouses)
-        .where(andFn(eqFn(warehouses.isActive, true), eqFn(warehouses.type, 'main')))
-        .limit(1);
+        .where(and(eq(warehouses.isActive, true), eq(warehouses.type, 'main')))
+        .limit(2);
       if (mains.length === 1) targetWhId = mains[0].id;
+      else if (mains.length > 1) throw new InventoryError('حدّد المستودع لهذه الحركة — توجد أكثر من مستودع رئيسي');
     }
     if (!targetWhId) {
-      if (params.strict) throw new InventoryError('المستودع مطلوب لحركة المخزون');
-      return;
-    }
-
-    const lockRows = await (tx as DbExecutor)
-      .select()
-      .from(warehouseStocks)
-      .where(andFn(eqFn(warehouseStocks.warehouseId, targetWhId), eqFn(warehouseStocks.itemType, params.itemType), eqFn(warehouseStocks.itemId, params.itemId)))
-      .for('update')
-      .limit(1);
-    const row = lockRows[0];
-    if (!row) {
-      if (params.strict && params.delta < 0n) throw new InventoryError('رصيد المستودع غير كافٍ');
-      // نُنشئ سطرًا فقط إذا كانت الحركة إيجابية (استلام/شراء/إنتاج) — لتجنب إنشاء سطر بكمية سالبة صامتة
-      if (params.delta > 0n) {
-        await (tx as DbExecutor).insert(warehouseStocks).values({
-          id: uuid.v4(),
-          warehouseId: targetWhId,
-          itemType: params.itemType,
-          itemId: params.itemId,
-          quantity: toFixed(params.delta, 4),
-          reservedQuantity: '0',
-          minStock: '0',
-        });
+      const anyActive = await (tx as DbExecutor)
+        .select({ id: warehouses.id })
+        .from(warehouses)
+        .where(eq(warehouses.isActive, true))
+        .limit(1);
+      if (anyActive.length > 0 || params.strict) {
+        throw new InventoryError('المستودع مطلوب لحركة المخزون');
       }
-      return;
+      return null;
     }
-    const before = dec(row.quantity);
-    const afterWh = add(before, params.delta);
-    if (params.strict && params.delta < 0n && afterWh < dec(row.reservedQuantity)) throw new InventoryError('رصيد المستودع المتاح غير كافٍ');
-    const next = afterWh < 0n ? 0n : afterWh;
-    await (tx as DbExecutor)
-      .update(warehouseStocks)
-      .set({ quantity: toFixed(next, 4), updatedAt: new Date() })
-      .where(eqFn(warehouseStocks.id, row.id));
-  } catch (error) {
-    if (params.strict) throw error;
-    // لا نريد أن تسقط حركة المخزون بسبب مزامنة المستودعات — الإجمالي العام هو المرجع.
-    // أي فشل هنا يُسجَّل في التدقيق لاحقًا عبر الاستدعاء الخارجي.
+    const [row] = await lockRows(targetWhId);
+    if (row) await applyDelta(row, params.delta);
+    else {
+      await (tx as DbExecutor).insert(warehouseStocks).values({
+        id: uuidv4(),
+        warehouseId: targetWhId,
+        itemType: params.itemType,
+        itemId: params.itemId,
+        quantity: toFixed(params.delta, 4),
+        reservedQuantity: '0',
+        minStock: '0',
+      });
+    }
+    return targetWhId;
   }
+
+  // صرف: مستودع محدد أو توزيع على كل الأرصدة
+  const rows = await lockRows(explicitWhId ?? undefined);
+  if (rows.length === 0) {
+    if (explicitWhId || params.strict) throw new InventoryError('رصيد المستودع غير كافٍ لهذه الحركة');
+    return null;
+  }
+  const allocations = allocateWarehouseOutbound(
+    rows.map((r) => ({ warehouseId: r.warehouseId, quantity: dec(r.quantity), reservedQuantity: dec(r.reservedQuantity) })),
+    absDec(params.delta),
+    { ignoreReserved: params.consumeReserved },
+  );
+  if (!allocations) throw new InventoryError('رصيد المستودعات المتاح غير كافٍ لهذه الحركة');
+  for (const allocation of allocations) {
+    const row = rows.find((r) => r.warehouseId === allocation.warehouseId)!;
+    await applyDelta(row, neg(allocation.take));
+  }
+  return allocations[0]?.warehouseId ?? explicitWhId;
 }
+
 
 function itemLabel(type: InventoryItemType): string {
   if (type === 'raw_material') return 'المادة الخام';
@@ -268,9 +284,7 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
 
   await writeStock(tx, params.itemType, params.itemId, after);
 
-  // G1/G7: مزامنة المستودعات — تنشأ سطرًا واحدًا فقط للمستودع المستهدف عندما يكون moveStock صادرًا عن حركة مخزنية.
-  // لو غير مُحدَّد والمستودع الافتراضي موجود: نخصص الكميات الجديدة على الافتراضي.
-  await syncWarehouseStockForMovement(tx, {
+  const resolvedWarehouseId = await syncWarehouseStockForMovement(tx, {
     itemType: params.itemType,
     itemId: params.itemId,
     delta,
@@ -291,7 +305,7 @@ export async function moveStock(tx: DbExecutor, params: MoveStockParams): Promis
     quantityAfter: toFixed(after, 4),
     referenceType: params.referenceType || null,
     referenceId: params.referenceId || null,
-    warehouseId: params.warehouseId || null,
+    warehouseId: resolvedWarehouseId,
     notes: params.notes || null,
     createdBy: params.createdBy || null,
   });
@@ -356,6 +370,15 @@ export async function consumeReservedStock(
 
   await writeStock(tx, params.itemType, params.itemId, currentAfter, lt(reservedAfter, 0) ? 0n : reservedAfter);
 
+  // استهلاك المحجوز يزامن المستودع أيضًا (كان لا يزامن أصلًا فينفصل الرصيدان)
+  const resolvedWarehouseId = await syncWarehouseStockForMovement(tx, {
+    itemType: params.itemType,
+    itemId: params.itemId,
+    delta: neg(qty),
+    organizationId: params.organizationId,
+    consumeReserved: true,
+  });
+
   await (tx as DbExecutor).insert(inventoryMovements).values({
     id: uuidv4(),
     organizationId: params.organizationId || null,
@@ -368,6 +391,7 @@ export async function consumeReservedStock(
     quantityAfter: toFixed(currentAfter, 4),
     referenceType: params.referenceType,
     referenceId: params.referenceId,
+    warehouseId: resolvedWarehouseId,
     notes: params.notes || null,
   });
 

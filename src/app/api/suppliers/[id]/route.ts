@@ -92,6 +92,15 @@ async function updateOne(
       );
     }
 
+    // رصيد المورد لا يُعدَّل مباشرة — يتغير فقط بالاستلام والدفعات (حركة وقيد).
+    // نفس القيمة الحالية مقبولة (استيراد/حفظ نموذج يعيد إرسالها) ولا تُكتب.
+    if (balance !== undefined && Number(balance) !== Number(existing.balance)) {
+      return NextResponse.json(
+        { success: false, error: 'رصيد المورد لا يُعدَّل مباشرة — استخدم استلام مشتريات أو دفعة مورد' },
+        { status: 409 }
+      );
+    }
+
     // التحقق من عدم تكرار الكود أو الاسم في نفس القسم (باستثناء المورد نفسه)
     const section = existing.section;
     if (code) {
@@ -133,7 +142,6 @@ async function updateOne(
         ...(emoji !== undefined && { emoji: emoji || null }),
         ...(image !== undefined && { images: image ? [image] : [] }),
         ...(supplierType !== undefined && { supplierType }),
-        ...(balance !== undefined && { balance: String(balance) }),
         ...(isActive !== undefined && { isActive }),
         updatedAt: now,
       })

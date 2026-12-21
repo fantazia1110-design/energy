@@ -245,7 +245,7 @@ export function RolesSection() {
   useEffect(() => {
     void fetch('/api/settings?key=security.enforce', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((j: { values?: Record<string, unknown> }) => setEnforce(j?.values?.['security.enforce'] === true))
+      .then((j: { values?: Record<string, unknown> }) => setEnforce(j?.values?.['security.enforce'] !== false))
       .catch(() => undefined);
   }, []);
 

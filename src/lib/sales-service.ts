@@ -24,7 +24,7 @@ import { moveStock, InventoryError } from './inventory-service';
 import { methodAccountKey, postEntry, reverseEntryBySource } from './accounting-service';
 import type { DbExecutor } from './server-db';
 import { DEFAULT_CURRENCY_CODE } from './currencies';
-import { cogsUnitCost, returnTaxShare } from './costing-integrity';
+import { cogsUnitCost, returnTaxShare, saleAmountsBase, toBaseCurrency } from './costing-integrity';
 
 export class SalesError extends Error {
   status = 400;
@@ -136,6 +136,13 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
 
   const now = new Date();
   const invoiceId = uuidv4();
+  // عملة الفاتورة تُثبّت قبل التسعير: المبالغ المُدخلة بعملة الفاتورة،
+  // والمخزَّن والمرحَّل ورصيد العميل بالعملة الأساسية (مرآة استلام المشتريات).
+  const currencyPin = await loadPinnedCurrency(tx, params.currencyCode, tenantId);
+  const exchangeRate = dec(currencyPin.exchangeRate);
+  if (currencyPin.currencyCode !== currencyPin.baseCurrencyCode && !gt(exchangeRate, 0)) {
+    throw new SalesError(`سعر صرف غير صالح لعملة الفاتورة: ${currencyPin.currencyCode}`);
+  }
   const prepared: Array<{
     productId: string;
     quantity: Dec;
@@ -161,7 +168,9 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
     if (!product || (tenantId && (!owned(product.organizationId) || !sectionMatches(product.section)))) throw new SalesError('أحد المنتجات غير موجود', { status: 404 });
     if (!product.isActive) throw new SalesError(`المنتج «${localizedName(product.name)}» غير نشط`);
 
-    const unitPrice = dec(item.unitPrice ?? product.retailPrice ?? product.wholesalePrice ?? '0');
+    const unitPrice = item.unitPrice !== undefined && item.unitPrice !== null
+      ? dec(item.unitPrice)
+      : div(dec(product.retailPrice ?? product.wholesalePrice ?? '0'), exchangeRate);
     if (lt(unitPrice, 0)) throw new SalesError('سعر الوحدة لا يمكن أن يكون سالباً');
     const discount = dec(item.discountAmount ?? '0');
     const lineTotal = sub(mul(quantity, unitPrice), discount);
@@ -277,6 +286,19 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
   const effectivePaymentMethod: CreateSaleParams['paymentMethod'] | null =
     allocations.length === 1 ? allocations[0].method : allocations.length > 1 ? 'other' : null;
 
+  // من هنا كل المبالغ بالعملة الأساسية: الفاتورة والبنود والعميل والقيود والدفعات.
+  const costTotalFx = prepared.reduce<bigint>((s, i) => s + i.costTotal, 0n);
+  const base = saleAmountsBase({ subtotal, discount, tax, paid, costTotal: costTotalFx, exchangeRate });
+  const changeBase = toBaseCurrency(change, exchangeRate);
+  // تحويل توزيع الدفعات مع ضبط فرق التقريب على آخر دفعة حتى يساوي المدفوع بالأساسية.
+  let allocatedBase = 0n;
+  allocations.forEach((row, index) => {
+    row.amount = index === allocations.length - 1
+      ? sub(base.paid, allocatedBase)
+      : toBaseCurrency(row.amount, exchangeRate);
+    allocatedBase = add(allocatedBase, row.amount);
+  });
+
   // ---- التحقق من الوردية ----
   if (params.shiftId) {
     const [shift] = await (tx as DbExecutor)
@@ -292,9 +314,9 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
     }
   }
 
-  const costTotal = prepared.reduce<bigint>((s, i) => s + i.costTotal, 0n);
-  // الربح = الإيراد بعد الخصم قبل الضريبة − تكلفة البضاعة المباعة (الضريبة ليست ربحاً)
-  const profit = sub(taxable, costTotal);
+  const costTotal = costTotalFx;
+  // الربح = الإيراد بعد الخصم قبل الضريبة (بالأساسية) − تكلفة البضاعة المباعة
+  const profit = base.profit;
 
   // ترقيم آمن بدون سباق COUNT(*)+1: نقرأ أكبر رقم ظاهري لهذه السنة (مع قفل ضمن نفس المعاملة)
   const year = now.getFullYear();
@@ -307,7 +329,6 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
   const maxSeq = maxFromNumbers(numberRows.map((r) => r.invoiceNumber), 'INV', year);
   const invoiceNumber = invoiceNumberFor(now, maxSeq);
 
-  const currencyPin = await loadPinnedCurrency(tx, params.currencyCode, tenantId);
   const [invoice] = await (tx as DbExecutor)
     .insert(invoices)
     .values({
@@ -319,15 +340,15 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       posShiftId: params.shiftId || null,
       invoiceDate: now,
       dueDate: params.dueDate ? new Date(params.dueDate) : null,
-      subtotal: toFixed(subtotal, 2),
-      discountAmount: toFixed(discount, 2),
+      subtotal: toFixed(base.subtotal, 2),
+      discountAmount: toFixed(base.discount, 2),
       discountPercentage: toFixed(dec(params.discountPercentage ?? '0'), 2),
-      taxAmount: toFixed(tax, 2),
+      taxAmount: toFixed(base.tax, 2),
       taxPercentage: toFixed(dec(params.taxPercentage ?? '0'), 2),
-      total: toFixed(total, 2),
-      paidAmount: toFixed(paid, 2),
-      remainingAmount: toFixed(remaining, 2),
-      status: statusFor(total, paid),
+      total: toFixed(base.total, 2),
+      paidAmount: toFixed(base.paid, 2),
+      remainingAmount: toFixed(base.remaining, 2),
+      status: statusFor(base.total, base.paid),
       costTotal: toFixed(costTotal, 2),
       profit: toFixed(profit, 2),
       paymentMethod: effectivePaymentMethod,
@@ -349,8 +370,8 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       productId: item.productId,
       quantity: toFixed(item.quantity, 4),
       unitPrice: toFixed(item.unitPrice, 4),
-      discountAmount: toFixed(item.discount, 2),
-      total: toFixed(item.total, 2),
+      discountAmount: toFixed(toBaseCurrency(item.discount, exchangeRate), 2),
+      total: toFixed(toBaseCurrency(item.total, exchangeRate), 2),
       costAtTime: toFixed(item.cost, 4),
       notes: item.notes || null,
     }))
@@ -372,15 +393,15 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
   }
 
   const balanceBefore = dec(customer.balance);
-  const balanceAfterInvoice = add(balanceBefore, total);
-  const balanceAfter = sub(balanceAfterInvoice, paid);
+  const balanceAfterInvoice = add(balanceBefore, base.total);
+  const balanceAfter = sub(balanceAfterInvoice, base.paid);
 
   await (tx as DbExecutor)
     .update(customers)
     .set({
       balance: toFixed(balanceAfter, 2),
-      totalPurchases: toFixed(add(dec(customer.totalPurchases), total), 2),
-      totalPayments: toFixed(add(dec(customer.totalPayments), paid), 2),
+      totalPurchases: toFixed(add(dec(customer.totalPurchases), base.total), 2),
+      totalPayments: toFixed(add(dec(customer.totalPayments), base.paid), 2),
       updatedAt: now,
     })
     .where(eq(customers.id, params.customerId));
@@ -389,7 +410,7 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
     id: uuidv4(),
     customerId: params.customerId,
     movementType: 'debit',
-    amount: toFixed(total, 2),
+    amount: toFixed(base.total, 2),
     balanceBefore: toFixed(balanceBefore, 2),
     balanceAfter: toFixed(balanceAfterInvoice, 2),
     referenceType: 'invoice',
@@ -408,20 +429,20 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
     organizationId: params.organizationId || null,
     createdBy: params.createdBy || null,
     lines: [
-      { account: 'ar_customers', debit: total, partyType: 'customer', partyId: params.customerId },
-      { account: 'sales', credit: sub(total, tax) },
-      { account: 'tax_payable', credit: tax },
+      { account: 'ar_customers', debit: base.total, partyType: 'customer', partyId: params.customerId },
+      { account: 'sales', credit: base.taxable },
+      { account: 'tax_payable', credit: base.tax },
       { account: 'cogs', debit: costTotal },
       { account: 'inv_product', credit: costTotal },
     ],
   });
 
-  if (gt(paid, 0)) {
+  if (gt(base.paid, 0)) {
     await (tx as DbExecutor).insert(customerAccountMovements).values({
       id: uuidv4(),
       customerId: params.customerId,
       movementType: 'credit',
-      amount: toFixed(paid, 2),
+      amount: toFixed(base.paid, 2),
       balanceBefore: toFixed(balanceAfterInvoice, 2),
       balanceAfter: toFixed(balanceAfter, 2),
       referenceType: 'payment',
@@ -469,15 +490,15 @@ export async function createSale(tx: DbExecutor, params: CreateSaleParams, optio
       createdBy: params.createdBy || null,
       lines: [
         ...allocations.map((a) => ({ account: methodAccountKey(a.method), debit: a.amount })),
-        { account: 'ar_customers', credit: paid, partyType: 'customer' as const, partyId: params.customerId },
+        { account: 'ar_customers', credit: base.paid, partyType: 'customer' as const, partyId: params.customerId },
       ],
     });
   }
 
   return {
     invoice,
-    change: toFixed(change, 2),
-    remaining: toFixed(remaining, 2),
+    change: toFixed(changeBase, 2),
+    remaining: toFixed(base.remaining, 2),
     costTotal,
     profit,
     payments: allocations.map((row) => ({

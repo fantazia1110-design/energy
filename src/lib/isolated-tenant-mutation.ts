@@ -7,6 +7,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { auditLogs, users, customers, suppliers, products, rawMaterials, categories, units, warehouses, formulas, packaging } from '@/db/schema';
 import { checkLoginOrigin } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
+import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { requirementFor } from '@/lib/permission-routes';
 import { pilotDependencies } from '@/lib/tenant-pilot-server';
 import { withTenantDrizzle, type TenantIdentity } from '@/saas/tenant-drizzle.mjs';
@@ -44,9 +45,10 @@ export async function isolatedTenantMutation(
   }
   try {
     const result = await withTenantDrizzle(pilotDependencies(), token, async (database, identity) => {
-      const [user] = await database.select({ role: users.role, permissions: users.permissions, active: users.isActive })
+      const [user] = await database.select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, active: users.isActive })
         .from(users).where(and(eq(users.id, identity.userId), eq(users.organizationId, identity.organizationId))).limit(1);
-      if (!user || !user.active || !requirement.anyOf.some((permission) => hasPermission(user.role, user.permissions, permission))) return { allowed: false as const };
+      const custom = user ? await loadCustomRolePermissions(database, user.roleKey, identity.organizationId) : undefined;
+      if (!user || !user.active || !requirement.anyOf.some((permission) => hasPermission(user.role, user.permissions, permission, custom))) return { allowed: false as const };
       const response = await database.transaction(async (tx) => {
         // Lock and check target ownership before invoking legacy update/delete handlers.
         // Null ownership is retained only for compatibility with old tenant data.

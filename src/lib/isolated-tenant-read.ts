@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { users } from '@/db/schema';
 import { hasPermission } from '@/lib/permissions';
+import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { requirementFor } from '@/lib/permission-routes';
 import { pilotDependencies } from '@/lib/tenant-pilot-server';
 import { withTenantDrizzle, type TenantIdentity } from '@/saas/tenant-drizzle.mjs';
@@ -31,9 +32,10 @@ export async function isolatedTenantRead(
   if (!requirement && !['/api/categories', '/api/units', '/api/currencies'].includes(path)) return fail(403);
   try {
     const result = await withTenantDrizzle(pilotDependencies(), token, async (database, identity) => {
-      const [user] = await database.select({ role: users.role, permissions: users.permissions, active: users.isActive })
+      const [user] = await database.select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, active: users.isActive })
         .from(users).where(and(eq(users.id, identity.userId), eq(users.organizationId, identity.organizationId))).limit(1);
-      if (!user || !user.active || (requirement && !requirement.anyOf.some((p) => hasPermission(user.role, user.permissions, p)))) return { allowed: false as const };
+      const custom = user ? await loadCustomRolePermissions(database, user.roleKey, identity.organizationId) : undefined;
+      if (!user || !user.active || (requirement && !requirement.anyOf.some((p) => hasPermission(user.role, user.permissions, p, custom)))) return { allowed: false as const };
       return { allowed: true as const, response: await handler(request, database, identity) };
     });
     if (!result) return fail(401);

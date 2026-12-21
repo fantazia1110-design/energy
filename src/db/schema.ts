@@ -588,7 +588,9 @@ export const warehouseStocks = pgTable('warehouse_stocks', {
   location: varchar('location', { length: 100 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
-});
+}, (t) => [
+  uniqueIndex('warehouse_stocks_wh_item_uq').on(t.warehouseId, t.itemType, t.itemId),
+]);
 
 // ============================================================
 // التحويلات بين المستودعات

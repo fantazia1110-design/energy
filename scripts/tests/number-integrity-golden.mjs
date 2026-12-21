@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const SRC = path.join(process.cwd(), 'src', 'lib');
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'bravo-p0-'));
-for (const f of ['decimal.ts', 'costing-integrity.ts', 'units-server.ts']) {
+for (const f of ['decimal.ts', 'costing-integrity.ts', 'units-server.ts', 'permissions.ts', 'permission-routes.ts']) {
   const code = fs.readFileSync(path.join(SRC, f), 'utf8');
   const js = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -20,6 +20,8 @@ for (const f of ['decimal.ts', 'costing-integrity.ts', 'units-server.ts']) {
 const D = await import(pathToFileURL(path.join(OUT, 'decimal.js')).href);
 const C = await import(pathToFileURL(path.join(OUT, 'costing-integrity.js')).href);
 const U = await import(pathToFileURL(path.join(OUT, 'units-server.js')).href);
+const P = await import(pathToFileURL(path.join(OUT, 'permissions.js')).href);
+const PR = await import(pathToFileURL(path.join(OUT, 'permission-routes.js')).href);
 const { dec, toFixed } = D;
 
 let pass = 0, fail = 0;
@@ -144,6 +146,59 @@ check('return tax share', () => {
   // invoice taxable 1000, tax 140; return net 250 -> tax 35; gross 285.
   eq(C.returnTaxShare(dec('250'), dec('140'), dec('1000')), dec('35'));
   eq(C.returnTaxShare(dec('250'), dec('0'), dec('1000')), dec('0'));
+});
+
+// 8) Sales foreign currency: $100 sale @ rate 50, $10 discount, $12.6 tax,
+// $50 paid, COGS 2000 EGP -> base total 5130, paid 2500, profit 2500.
+check('sales foreign currency conversion to base', () => {
+  const b = C.saleAmountsBase({
+    subtotal: dec('100'), discount: dec('10'), tax: dec('12.6'),
+    paid: dec('50'), costTotal: dec('2000'), exchangeRate: dec('50'),
+  });
+  eq(b.subtotal, dec('5000')); eq(b.discount, dec('500'));
+  eq(b.taxable, dec('4500')); eq(b.tax, dec('630'));
+  eq(b.total, dec('5130')); eq(b.paid, dec('2500'));
+  eq(b.remaining, dec('2630')); eq(b.profit, dec('2500'));
+  // base currency is identity
+  const egp = C.saleAmountsBase({
+    subtotal: dec('100'), discount: dec('0'), tax: dec('14'),
+    paid: dec('114'), costTotal: dec('60'), exchangeRate: dec('1'),
+  });
+  eq(egp.total, dec('114')); eq(egp.profit, dec('40'));
+});
+
+// 9) Warehouse outbound allocation: split across rows, never clamp, null if short.
+check('warehouse outbound allocation strict', () => {
+  const rows = [
+    { warehouseId: 'a', quantity: dec('30'), reservedQuantity: dec('10') },
+    { warehouseId: 'b', quantity: dec('50'), reservedQuantity: dec('0') },
+  ];
+  const alloc = C.allocateWarehouseOutbound(rows, dec('60'));
+  eq(alloc.length, 2);
+  eq(alloc[0].warehouseId, 'b'); eq(alloc[0].take, dec('50'));
+  eq(alloc[1].warehouseId, 'a'); eq(alloc[1].take, dec('10'));
+  // available = 70 (80 - 10 reserved); 71 must fail, not clamp
+  eq(C.allocateWarehouseOutbound(rows, dec('71')), null);
+  // consuming the reservation itself may use the full 80
+  const consume = C.allocateWarehouseOutbound(rows, dec('80'), { ignoreReserved: true });
+  eq(consume.reduce((sum, x) => sum + x.take, 0n), dec('80'));
+});
+
+// 10) Permissions: accounting module, custom role replaces preset, admin bypass.
+check('accounting module + custom role respected', () => {
+  eq(PR.requirementFor('/api/accounting/journal', 'POST').anyOf.join(','), 'accounting:create');
+  eq(PR.requirementFor('/accounting', 'GET').anyOf.join(','), 'accounting:view');
+  // accountant can post journals; sales_manager cannot view GL
+  eq(P.hasPermission('accountant', [], 'accounting:create'), true);
+  eq(P.hasPermission('sales_manager', [], 'accounting:view'), false);
+  // custom role replaces preset: sales_manager with a view-only custom role
+  // loses sales:delete; extra user permissions still add on top
+  eq(P.hasPermission('sales_manager', [], 'sales:delete', ['sales:view']), false);
+  eq(P.hasPermission('sales_manager', [], 'sales:view', ['sales:view']), true);
+  eq(P.hasPermission('sales_manager', ['reports:view'], 'reports:view', ['sales:view']), true);
+  // empty custom role = no preset rights; admin always bypasses (demo admin safe)
+  eq(P.hasPermission('manager', [], 'sales:view', []), false);
+  eq(P.hasPermission('admin', [], 'accounting:delete', []), true);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

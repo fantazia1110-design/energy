@@ -1,8 +1,9 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { roles, users } from '@/db/schema';
+import { users } from '@/db/schema';
+import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { checkMutationOriginAndCsrf, getSessionFromRequest } from '@/lib/auth';
 import { hasPermission, type Permission } from '@/lib/permissions';
 import type { SessionRecord } from '@/lib/session';
@@ -43,20 +44,9 @@ export async function requireUserPermission(
   if (!row || !row.organizationId) {
     return { ok: false, response: NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 }) };
   }
-  /* دور مُنشأ من جدول roles (users.role_key) ⇒ صلاحياته تُضاف لصلاحيات المستخدم */
-  let effectiveExtra: unknown = row.permissions;
-  if (row.roleKey) {
-    const [custom] = await db
-      .select({ permissions: roles.permissions })
-      .from(roles)
-      .where(and(eq(roles.organizationId, row.organizationId), eq(roles.key, row.roleKey)))
-      .limit(1);
-    if (custom && Array.isArray(custom.permissions)) {
-      const base = Array.isArray(row.permissions) ? row.permissions : [];
-      effectiveExtra = [...base, ...custom.permissions];
-    }
-  }
-  if (!hasPermission(row.role, effectiveExtra, permission)) {
+  /* الدور المخصص يحلّ محل الجاهز (لا يُضاف فوقه) */
+  const custom = await loadCustomRolePermissions(db, row.roleKey, row.organizationId);
+  if (!hasPermission(row.role, row.permissions, permission, custom)) {
     return { ok: false, response: NextResponse.json({ success: false, error: 'ليست لديك صلاحية لهذا الإجراء' }, { status: 403 }) };
   }
   return {

@@ -70,6 +70,7 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       unitId: identity ? units.id : products.unitId,
       purchasePrice: products.purchasePrice,
       productionCost: products.productionCost,
+      avgCost: products.avgCost,
       wholesalePrice: products.wholesalePrice,
       retailPrice: products.retailPrice,
       currentQuantity: products.currentQuantity,

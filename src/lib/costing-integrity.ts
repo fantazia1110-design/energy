@@ -186,3 +186,86 @@ export function returnTaxShare(netReturn: Dec, invoiceTax: Dec, invoiceTaxable: 
   if (!gt(invoiceTax, 0) || !gt(invoiceTaxable, 0) || !gt(netReturn, 0)) return dec(0);
   return div(mul(netReturn, invoiceTax), invoiceTaxable);
 }
+
+/** تحويل مبلغ بعملة العملية إلى العملة الأساسية بسعر الصرف المثبّت. */
+export function toBaseCurrency(amount: Dec, exchangeRate: Dec): Dec {
+  return mul(amount, gt(exchangeRate, 0) ? exchangeRate : dec(1));
+}
+
+export interface SaleBaseAmounts {
+  subtotal: Dec;
+  discount: Dec;
+  taxable: Dec;
+  tax: Dec;
+  total: Dec;
+  paid: Dec;
+  remaining: Dec;
+  profit: Dec;
+}
+
+/**
+ * مبيعات بعملة أجنبية (مرآة الاستلام في المشتريات): المبالغ المُدخلة بعملة
+ * الفاتورة، والمخزَّن/المرحَّل/رصيد العميل بالعملة الأساسية. التكلفة أصلًا
+ * بالأساسية (متوسط التكلفة)، فالربح = الخاضع بالأساسية − التكلفة.
+ */
+export function saleAmountsBase(input: {
+  subtotal: Dec;
+  discount: Dec;
+  tax: Dec;
+  paid: Dec;
+  costTotal: Dec;
+  exchangeRate: Dec;
+}): SaleBaseAmounts {
+  const rate = gt(input.exchangeRate, 0) ? input.exchangeRate : dec(1);
+  const subtotal = mul(input.subtotal, rate);
+  const discount = mul(input.discount, rate);
+  const taxable = sub(subtotal, discount);
+  const tax = mul(input.tax, rate);
+  const total = add(taxable, tax);
+  const paid = mul(input.paid, rate);
+  return {
+    subtotal,
+    discount,
+    taxable,
+    tax,
+    total,
+    paid,
+    remaining: sub(total, paid),
+    profit: sub(taxable, input.costTotal),
+  };
+}
+
+export interface WarehouseStockRow {
+  warehouseId: string;
+  quantity: Dec;
+  reservedQuantity: Dec;
+}
+
+/**
+ * توزيع صرف على أرصدة المستودعات (الأكبر أولًا) دون رصيد سالب ودون قصّ صامت:
+ * يرجع null لو مجموع المتاح لا يغطي الكمية — والمستدعي يفشل المعاملة كلها.
+ * ignoreReserved لاستهلاك المحجوز نفسه (الحجز يُستهلك مع الصرف).
+ */
+export function allocateWarehouseOutbound(
+  rows: WarehouseStockRow[],
+  quantity: Dec,
+  options: { ignoreReserved?: boolean } = {},
+): Array<{ warehouseId: string; take: Dec }> | null {
+  if (!gt(quantity, 0)) return [];
+  const capacity = (r: WarehouseStockRow) =>
+    options.ignoreReserved ? r.quantity : sub(r.quantity, r.reservedQuantity);
+  const sorted = [...rows]
+    .filter((r) => gt(capacity(r), 0))
+    .sort((a, b) => (capacity(b) > capacity(a) ? 1 : capacity(b) < capacity(a) ? -1 : 0));
+  const totalAvailable = sorted.reduce<bigint>((s, r) => s + capacity(r), 0n);
+  if (totalAvailable < quantity) return null;
+  const allocations: Array<{ warehouseId: string; take: Dec }> = [];
+  let left = quantity;
+  for (const row of sorted) {
+    if (!gt(left, 0)) break;
+    const take = capacity(row) < left ? capacity(row) : left;
+    allocations.push({ warehouseId: row.warehouseId, take });
+    left = sub(left, take);
+  }
+  return allocations;
+}
