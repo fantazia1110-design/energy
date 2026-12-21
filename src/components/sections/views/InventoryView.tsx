@@ -123,6 +123,7 @@ function WarehouseHub({ base, inventory, sectionId }: { base: string; inventory:
     { key: 'products', label: 'مخزن المنتجات', desc: productCount ? `${formatNumber(productCount, 0)} منتج مسجل` : 'المنتجات الجاهزة', href: `${base}/inventory?view=section&kind=product&name=${encodeURIComponent('مخزن المنتجات')}&manage=${encodeURIComponent('/products')}`, img: '/images/3d/allprod.png', tone: 'teal' },
     { key: 'balances', label: 'أرصدة المخزون', desc: 'الكميات والقيم الحالية', href: `${base}/inventory?view=balances`, img: '/images/3d/calc.png', tone: 'violet' },
     { key: 'movements', label: 'حركات المخازن', desc: 'دخول وخروج وتسويات', href: `${base}/inventory/movements`, img: '/images/3d/log.png', tone: 'cyan' },
+    { key: 'lots', label: 'اللوتات والصلاحية', desc: 'الدفعات وتواريخ الانتهاء', href: `${base}/inventory/lots`, img: '/images/3d/d-stock.png', tone: 'gold' },
     { key: 'warehouses', label: 'المستودعات', desc: 'أماكن التخزين وفروعها', href: `${base}/warehouses`, img: '/images/3d/dashboard.png', tone: 'red' },
     { key: 'transfers', label: 'التحويلات', desc: 'النقل بين المستودعات', href: `${base}/warehouses?tab=transfers`, img: '/images/3d/purchasing.png', tone: 'orange' },
     { key: 'stocktakes', label: 'الجرد', desc: 'جرد المستودعات وتسويته', href: `${base}/warehouses?tab=stocktakes`, img: '/images/3d/stocktake.png', tone: 'green' },

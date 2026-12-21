@@ -2,7 +2,7 @@
    أنواع شاشة المشتريات — مُستخرجة كما هي من PurchasesView.tsx
    ============================================================ */
 
-export type PurchasesTab = 'orders' | 'receipts' | 'accounts' | 'report';
+export type PurchasesTab = 'orders' | 'receipts' | 'returns' | 'accounts' | 'report';
 
 export interface SupplierRow {
   id: string;

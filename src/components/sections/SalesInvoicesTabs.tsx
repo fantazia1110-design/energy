@@ -9,13 +9,14 @@
  */
 import PageTabs from '@/design/primitives/PageTabs';
 import React, { useState } from 'react';
-import { FileText, ShoppingCart, Tags } from 'lucide-react';
+import { FileCheck2, FileText, ShoppingCart, Tags } from 'lucide-react';
 import InvoicesView from '@/components/sections/views/InvoicesView';
 import SalesView from '@/components/sections/views/SalesView';
 import PriceListsView from '@/components/sections/views/PriceListsView';
+import EtaDocumentsView from '@/components/sections/views/EtaDocumentsView';
 import type { SectionId } from '@/config/sections';
 
-export type SalesInvoicesTab = 'invoices' | 'sales' | 'price-lists';
+export type SalesInvoicesTab = 'invoices' | 'sales' | 'price-lists' | 'eta';
 
 export default function SalesInvoicesTabs({
   sectionId,
@@ -29,12 +30,21 @@ export default function SalesInvoicesTabs({
     { key: 'invoices', label: 'الفواتير', icon: <FileText size={18} /> },
     { key: 'sales', label: 'المبيعات', icon: <ShoppingCart size={18} /> },
     { key: 'price-lists', label: 'قوائم الأسعار', icon: <Tags size={18} /> },
+    { key: 'eta', label: 'الفاتورة الإلكترونية', icon: <FileCheck2 size={18} /> },
   ];
 
   return (
     <div>
       <PageTabs tabs={tabs} active={tab} onChange={(k) => setTab(k as SalesInvoicesTab)} ariaLabel="الفواتير والمبيعات" />
-      {tab === 'invoices' ? <InvoicesView sectionId={sectionId} /> : tab === 'sales' ? <SalesView sectionId={sectionId} /> : <PriceListsView sectionId={sectionId} />}
+      {tab === 'invoices' ? (
+        <InvoicesView sectionId={sectionId} />
+      ) : tab === 'sales' ? (
+        <SalesView sectionId={sectionId} />
+      ) : tab === 'price-lists' ? (
+        <PriceListsView sectionId={sectionId} />
+      ) : (
+        <EtaDocumentsView sectionId={sectionId} />
+      )}
     </div>
   );
 }

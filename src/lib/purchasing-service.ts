@@ -28,6 +28,7 @@ import type { DbClient, DbExecutor } from './server-db';
 import { DEFAULT_CURRENCY_CODE } from './currencies';
 import { convertQuantity, toUnitMap, UnitConversionError } from './units-server';
 import { allocateByValue, movingAverageCost, receiptLineCost } from './costing-integrity';
+import { hasLotData, validateLotInput } from './lot-fefo';
 
 export type PurchaseItemType = 'raw_material' | 'packaging' | 'product';
 
@@ -387,6 +388,8 @@ export interface ReceiptLineInput {
   discountAmount?: string | number;
   batchNumber?: string | null;
   expiryDate?: string | null;
+  /** تاريخ تصنيع اللوت — مع shelf_life_days يشتق الصلاحية عند غيابها */
+  manufactureDate?: string | null;
   notes?: string | null;
 }
 
@@ -424,6 +427,7 @@ export async function validateTenantReceipt(tx: DbExecutor, params: ReceiveGoods
   if (!/^\d{1,10}(?:\.\d{1,4})?$/.test(String(line.quantity)) || !/^\d{1,10}(?:\.\d{1,4})?$/.test(String(line.unitPrice))) throw new PurchaseError('قيم الاستلام غير صالحة');
   if (params.receiptDate && Number.isNaN(Date.parse(params.receiptDate))) throw new PurchaseError('تاريخ الاستلام غير صالح');
   if (line.expiryDate && Number.isNaN(Date.parse(line.expiryDate))) throw new PurchaseError('تاريخ الصلاحية غير صالح');
+  if (line.manufactureDate && Number.isNaN(Date.parse(line.manufactureDate))) throw new PurchaseError('تاريخ التصنيع غير صالح');
   const [po] = await tx.select().from(purchaseOrders).where(eq(purchaseOrders.id, params.poId)).for('update').limit(1);
   if (!po || !owned(po.organizationId) || !inSection(po.section)) throw new PurchaseError('أمر الشراء غير موجود', { status: 404 });
   if (!['approved', 'partial'].includes(po.status)) throw new PurchaseError('أمر الشراء غير جاهز للاستلام', { status: 409 });
@@ -452,7 +456,7 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
   const lines: typeof rawLines = [];
   for (const line of rawLines) {
     if (!line.poLineId) { lines.push(line); continue; }
-    const key = [line.poLineId, line.itemType, line.itemId, line.unitId ?? '', String(line.unitPrice)].join('|');
+    const key = [line.poLineId, line.itemType, line.itemId, line.unitId ?? '', String(line.unitPrice), line.batchNumber?.trim() ?? '', line.expiryDate ?? '', line.manufactureDate ?? ''].join('|');
     const prev = aggregated.get(key);
     if (prev) prev.quantity = toFixed(add(dec(prev.quantity), dec(line.quantity)), 6);
     else { const copy = { ...line }; aggregated.set(key, copy); lines.push(copy); }
@@ -530,6 +534,8 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
     unitCostBase: Dec;
     batchNumber: string | null;
     expiryDate: Date | null;
+    manufactureDate: Date | null;
+    lineId: string;
     notes: string | null;
   }> = [];
 
@@ -591,6 +597,10 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
       throw new PurchaseError(`بند الاستلام رقم ${index + 1}: وحدة قياس غير معروفة — لا يمكن الاستلام.`);
     }
     if (!gt(stockQty, 0)) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: الكمية بعد تحويل الوحدة غير صالحة`);
+    const lotInvalid = validateLotInput({
+      lotNumber: line.batchNumber, expiryDate: line.expiryDate, manufactureDate: line.manufactureDate,
+    });
+    if (lotInvalid) throw new PurchaseError(`بند الاستلام رقم ${index + 1}: ${lotInvalid}`);
 
     prepared.push({
       poLineId: line.poLineId || null,
@@ -608,6 +618,8 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
       unitCostBase: dec(0),
       batchNumber: line.batchNumber?.trim() || null,
       expiryDate: line.expiryDate ? new Date(line.expiryDate) : null,
+      manufactureDate: line.manufactureDate ? new Date(line.manufactureDate) : null,
+      lineId: uuidv4(),
       notes: line.notes?.trim() || null,
     });
   }
@@ -691,7 +703,7 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
 
   await (tx as DbExecutor).insert(goodsReceiptLines).values(
     prepared.map((l) => ({
-      id: uuidv4(),
+      id: l.lineId,
       receiptId,
       poLineId: l.poLineId,
       itemType: l.itemType,
@@ -713,8 +725,9 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
     const oldQty = item ? dec(item.currentQuantity) : 0n;
     const oldAvg = item ? dec((item as { avgCost?: string }).avgCost ?? '0') : 0n;
 
-    // زيادة المخزون (يسجّل حركة مخزون)
-    await moveStock(tx, {
+    // زيادة المخزون (يسجّل حركة مخزون) — رقم التشغيلة/الصلاحية/التصنيع
+    // تنشئ لوتاً في stock_lots (023) يُصرف لاحقاً FEFO في التصنيع والبيع.
+    const moved = await moveStock(tx, {
       itemType: line.itemType,
       itemId: line.itemId,
       delta: line.stockQty,
@@ -727,7 +740,25 @@ export async function receiveGoods(tx: DbExecutor, params: ReceiveGoodsParams, o
       organizationId: params.organizationId || po?.organizationId || null,
       createdBy: params.createdBy || null,
       notes: `استلام مشتريات ${grnNumber}`,
+      lot: hasLotData({ lotNumber: line.batchNumber, expiryDate: line.expiryDate, manufactureDate: line.manufactureDate })
+        ? {
+            lotNumber: line.batchNumber,
+            expiryDate: line.expiryDate,
+            manufactureDate: line.manufactureDate,
+            supplierId,
+            unitCost: line.unitCostBase,
+            sourceType: 'goods_receipt',
+            sourceId: receiptId,
+            section: params.section || po?.section || null,
+          }
+        : null,
     });
+    if (moved.lotId) {
+      await (tx as DbExecutor)
+        .update(goodsReceiptLines)
+        .set({ lotId: moved.lotId })
+        .where(eq(goodsReceiptLines.id, line.lineId));
+    }
 
     // Avg cost in base currency per stock unit, landed and after discount.
     const newAvg = movingAverage(oldQty, oldAvg, line.stockQty, line.unitCostBase);

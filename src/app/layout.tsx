@@ -123,6 +123,7 @@ import '../design/styles/71-warehouse-central.css';
 import '../design/styles/72-commercial-central.css';
 import '../design/styles/73-accounts-settings-central.css';
 import '../design/styles/74-verified-visual-fixes.css';
+import '../design/styles/75-central-popup-unify.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

@@ -81,9 +81,10 @@ async function moveProductionStock(tx:DbExecutor,params:Parameters<typeof moveSt
   const [before]=await tx.select().from(warehouseStocks).where(where).for('update').limit(1);
   const expected=add(dec(before?.quantity),dec(params.delta));
   if(expected<0n)throw new ProductionError('رصيد الصنف في مخزن التصنيع المختار غير كافٍ؛ انقل الكمية إلى المخزن أولًا');
-  await moveStock(tx,params);
+  const moved=await moveStock(tx,params);
   const [after]=await tx.select().from(warehouseStocks).where(where).limit(1);
   if(!after || dec(after.quantity)!==dec(toFixed(expected,4)))throw new ProductionError('تعذر مطابقة حركة المخزن؛ تم التراجع عن عملية التصنيع بالكامل');
+  return moved;
 }
 
 export interface RequirementLine {
@@ -994,6 +995,8 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
       referenceType: 'production_batch',
       referenceId: batchId,
       organizationId: batch.organizationId,
+      /* حجز اللوتات FEFO من مخزن الاستهلاك نفسه لا من كل المستودعات */
+      warehouseId: line.kind==='packaging'?(plan.packagingWarehouseId||batch.consumptionWarehouseId):batch.consumptionWarehouseId,
     });
   }
 
@@ -1007,6 +1010,7 @@ export async function startBatch(tx: DbExecutor, batchId: string, packagingDecla
       referenceType: 'production_batch',
       referenceId: batchId,
       organizationId: batch.organizationId,
+      warehouseId: plan.packagingWarehouseId||batch.consumptionWarehouseId,
     });
   }
 
@@ -1141,7 +1145,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   }
 
   const now = new Date();
-  const consumed: Array<{ kind: string; id: string; qty: string; cost: string; plannedQty: string; varianceQty: string; varianceCost: string }> = [];
+  const consumed: Array<{ kind: string; id: string; qty: string; cost: string; plannedQty: string; varianceQty: string; varianceCost: string; lotAllocations: Array<{ lotId: string; lotNumber: string | null; expiryDate: string | null; quantity: string }>; lotShortage: string }> = [];
   const varianceLines: ReturnType<typeof consumptionVariance>[] = [];
   let actualRawCost = 0n;
   let actualPackagingCost = 0n;
@@ -1154,7 +1158,8 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     varianceLines.push(variance);
     if (line.kind === 'raw_material') actualRawCost = add(actualRawCost, variance.actualCost);
     else actualPackagingCost = add(actualPackagingCost, variance.actualCost);
-    await moveProductionStock(tx, {
+    /* الاستهلاك يصرف اللوتات FEFO (الأقرب انتهاءً أولاً) داخل moveStock */
+    const consumedMove = await moveProductionStock(tx, {
       itemType: line.kind,
       itemId: line.id,
       delta: -actualQty,
@@ -1173,6 +1178,10 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       plannedQty: toFixed(line.requiredQty, 6),
       varianceQty: toFixed(variance.varianceQty, 6),
       varianceCost: toFixed(variance.varianceCost, 6),
+      lotAllocations: consumedMove.lotAllocations.map((a) => ({
+        lotId: a.lotId, lotNumber: a.lotNumber, expiryDate: a.expiryDate, quantity: toFixed(a.take, 4),
+      })),
+      lotShortage: toFixed(consumedMove.lotShortage, 4),
     });
 
     if (line.kind === 'raw_material') {
@@ -1237,7 +1246,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
   );
   const costPerUnit = div(totalCost, actualQuantity);
 
-  await moveProductionStock(tx, {
+  const outputMove = await moveProductionStock(tx, {
     itemType: 'product',
     itemId: batch.productId,
     delta: actualQuantity,
@@ -1248,6 +1257,15 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     organizationId: batch.organizationId,
     unitId: product.unitId || null,
     notes: `إنتاج دفعة ${batch.batchNumber}`,
+    /* المنتج النهائي يدخل لوتاً برقم الدفعة؛ الصلاحية = التصنيع + shelf_life_days */
+    lot: {
+      lotNumber: batch.batchNumber,
+      manufactureDate: now,
+      unitCost: costPerUnit,
+      sourceType: 'production_batch',
+      sourceId: batchId,
+      section: batch.section ?? null,
+    },
   });
 
   const [updated] = await (tx as DbExecutor)
@@ -1277,7 +1295,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
       totalCost: toFixed(totalCost, 4),
       costPerUnit: toFixed(costPerUnit, 4),
       reservationStatus: 'consumed',
-      formulaSnapshot: {...serializePlan(plan), ...((batch.formulaSnapshot as Record<string,unknown> | null)?.packagingDeclaration ? {
+      formulaSnapshot: {...serializePlan(plan), lotConsumption: consumed, outputLotId: outputMove.lotId, ...((batch.formulaSnapshot as Record<string,unknown> | null)?.packagingDeclaration ? {
         packagingDeclaration: {...((batch.formulaSnapshot as Record<string,unknown>).packagingDeclaration as Record<string,unknown>), pendingInventoryReceipt:false},
       }: {})},
       updatedAt: now,
@@ -1310,6 +1328,7 @@ export async function completeBatch(tx: DbExecutor, batchId: string, params: Com
     totalCost,
     costPerUnit,
     consumed,
+    outputLotId: outputMove.lotId,
     variance: {
       plannedCost: toFixed(varianceSummary.plannedCost, 4),
       actualCost: toFixed(varianceSummary.actualCost, 4),

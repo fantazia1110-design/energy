@@ -13,6 +13,7 @@ import {
   CalendarDays,
   Banknote,
   ReceiptText,
+  RotateCcw,
   Hash,
   Calculator,
   ShoppingCart,
@@ -79,6 +80,7 @@ import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormProgress } from '@/design/system/FormPage';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
+import PurchaseReturnsView from './PurchaseReturnsView';
 
 /* ============================================================
    الأنواع والثوابت → PurchasesView.types.ts / PurchasesView.constants.ts
@@ -901,6 +903,7 @@ export default function PurchasesView({
   const tabs: Array<{ key: PurchasesTab; label: string; icon: React.ReactNode }> = [
     { key: 'orders', label: 'أوامر الشراء', icon: <List size={18} /> },
     { key: 'receipts', label: 'أذون الاستلام', icon: <Truck size={18} /> },
+    { key: 'returns', label: 'مرتجعات الشراء', icon: <RotateCcw size={18} /> },
     { key: 'accounts', label: 'حسابات الموردين', icon: <CreditCard size={18} /> },
     { key: 'report', label: 'تقرير المشتريات', icon: <BarChart3 size={18} /> },
   ];
@@ -915,7 +918,7 @@ export default function PurchasesView({
         colorLight={LIGHT_COLOR}
         search={{ value: search, onChange: setSearch }}
         searchPlaceholder="البحث بالرقم أو المورد"
-        hideSearch={tab === 'accounts' || tab === 'report'}
+        hideSearch={tab === 'accounts' || tab === 'report' || tab === 'returns'}
         filtersOpen={filterOpen}
         onToggleFilters={() => setFilterOpen((v) => !v)}
         hideFilter={tab !== 'orders'}
@@ -1004,6 +1007,9 @@ export default function PurchasesView({
           />
         </CardShell>
       )}
+
+      {/* ===== مرتجعات الشراء ===== */}
+      {tab === 'returns' && <PurchaseReturnsView sectionId={sectionId} embedded />}
 
       {/* ===== حسابات الموردين ===== */}
       {tab === 'accounts' && (

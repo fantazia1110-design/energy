@@ -12,6 +12,7 @@ import {
   ClipboardList,
   CreditCard,
   Factory,
+  FileCheck2,
   FileEdit,
   FileText,
   FlaskConical,
@@ -30,6 +31,8 @@ import {
   Tag,
   ScanBarcode,
   LayoutGrid,
+  Landmark,
+  RotateCcw,
 } from 'lucide-react';
 import { SECTIONS, NAV_COLOR_CLASSES } from './sections';
 import type { SectionId } from './sections';
@@ -87,6 +90,7 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
       { key: 'pur-orders', label: 'أوامر الشراء', path: '/purchases', icon: List },
       { key: 'pur-new', label: 'أمر شراء جديد', path: '/purchases/new', icon: PlusCircle },
       { key: 'pur-receipts', label: 'أذون الاستلام', path: '/purchases/receipts', icon: Truck },
+      { key: 'pur-returns', label: 'مرتجعات الشراء', path: '/purchases/returns', icon: RotateCcw },
       { key: 'pur-accounts', label: 'حسابات الموردين', path: '/purchases/accounts', icon: CreditCard },
       { key: 'pur-report', label: 'تقرير المشتريات', path: '/purchases/report', icon: BarChart3 },
     ],
@@ -120,6 +124,7 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
       { key: 'wh-products', label: 'مخزن المنتجات', path: '/products', icon: Package, colorClass: 'text-cyan-600' },
       { key: 'inv-all', label: 'المخزون', path: '/inventory', icon: Boxes },
       { key: 'inv-mov', label: 'الحركات', path: '/inventory/movements', icon: ArrowLeftRight },
+      { key: 'inv-lots', label: 'اللوتات والصلاحية', path: '/inventory/lots', icon: Layers },
       { key: 'wh-all', label: 'المستودعات', path: '/warehouses', icon: Warehouse },
       { key: 'wh-transfers', label: 'التحويلات بين المستودعات', path: '/warehouses?tab=transfers', icon: ArrowLeftRight },
       { key: 'wh-stocktakes', label: 'جرد المستودعات', path: '/warehouses?tab=stocktakes', icon: ClipboardList },
@@ -136,6 +141,7 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
     children: [
       { key: 'inv-all', label: 'الفواتير', path: '/invoices', icon: FileText },
       { key: 'sale-all', label: 'المبيعات', path: '/sales', icon: ShoppingCart },
+      { key: 'inv-eta', label: 'الفاتورة الإلكترونية', path: '/invoices?tab=eta', icon: FileCheck2 },
       add('/invoices', 'فاتورة جديدة'),
       add('/sales', 'بيع جديد'),
     ],
@@ -147,6 +153,13 @@ export const SECTION_NAV_ITEMS: NavItemDef[] = [
   {
     key: 'debts', label: 'المديونيات', path: '/debts', scope: 'section', icon: CreditCard, module: 'debts', group: 'المبيعات والمالية',
     children: [all('/debts'), { key: 'db-collect', label: 'التحصيل', path: '/debts/collect', icon: CreditCard }],
+  },
+  {
+    /* الشيكات الصادرة والواردة — بجانب المديونيات في المالية، ولونها لون وحدتها */
+    key: 'cheques', label: 'الشيكات', path: '/cheques', scope: 'section', icon: Landmark, module: 'debts', group: 'المبيعات والمالية',
+    children: [
+      { key: 'ch-all', label: 'كل الشيكات', path: '/cheques', icon: Landmark },
+    ],
   },
   {
     key: 'expenses', label: 'المصروفات', path: '/expenses', scope: 'section', icon: Receipt, module: 'expenses', group: 'المبيعات والمالية',
