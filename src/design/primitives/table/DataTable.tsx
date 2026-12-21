@@ -301,7 +301,7 @@ export default function DataTable<T>({
         <thead>
           <tr>
             {essential.map((col) => (
-              <th scope="col" key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
+              <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
             ))}
           </tr>
         </thead>
@@ -343,7 +343,7 @@ export default function DataTable<T>({
           <thead>
             <tr>
               {essential.map(col => (
-                <th scope="col" key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
@@ -372,12 +372,12 @@ export default function DataTable<T>({
   return (
     <div className="bravo-table-card">
       <div className="dt-toolbar">{columnsPicker}</div>
-      <div className="table-container overflow-x-auto dt-scroll-region dt-fit-viewport" data-table-view={compact ? 'essential' : 'full'} role="region" aria-label="جدول البيانات">
+      <div className="table-container overflow-x-auto dt-scroll-region dt-fit-viewport" data-table-view={compact ? 'essential' : 'full'} role="region" aria-label="جدول البيانات" tabIndex={0}>
         <table className={`table bravo-data-table bravo-smart-table${tableClassName ? ' ' + tableClassName : ''}`}>
           <thead>
             <tr>
               {essential.map((col) => (
-                <th scope="col" key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
