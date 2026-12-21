@@ -118,6 +118,7 @@ import '../design/styles/65-qa-fixes.css';
 import '../design/styles/66-dropdown-arrows.css';
 import '../design/styles/68-formula-lab-system.css';
 import '../design/styles/69-central-batch3.css';
+import '../design/styles/70-welcome-card.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
