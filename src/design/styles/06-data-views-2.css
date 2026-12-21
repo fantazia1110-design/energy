@@ -131,15 +131,15 @@ td :is(div, span):has(> .unit-badge):has(> .currency-badge) > :is(.unit-badge, .
 /* ============================================================
    37) لمعان أزرار الإجراءات محصور في مساحة الزر فقط
    ============================================================ */
-td .rm-action-btn:not(#bravo-btn-clip),
-.rm-actions-cell .rm-action-btn:not(#bravo-btn-clip),
-.actions-cell .rm-action-btn:not(#bravo-btn-clip) {
+td .rm-action-btn,
+.rm-actions-cell .rm-action-btn,
+.actions-cell .rm-action-btn {
   overflow: hidden !important;
 }
 
 /* أي طبقة لمعان جوّا الزر تفضل جوّا حدوده المستديرة */
-td .rm-action-btn:not(#bravo-btn-clip)::before,
-td .rm-action-btn:not(#bravo-btn-clip)::after,
+td .rm-action-btn::before,
+td .rm-action-btn::after,
 .rm-actions-cell .rm-action-btn::before,
 .rm-actions-cell .rm-action-btn::after {
   clip-path: inset(0 round 0.5rem);
@@ -164,18 +164,18 @@ table tbody td > :is(img, .view-col-thumb) {
    جوّه الخانة مصدره badge-unified.css المشترك.
    يشمل كل table في الصفحة — بما فيها جداول النوافذ المنبثقة.
    ============================================================ */
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th {
+html body table thead th {
   position: relative !important;
   overflow: hidden !important;
   transition: filter var(--ds-t-0p3) var(--ds-ease-default), box-shadow var(--ds-t-0p3) var(--ds-ease-default) !important;
 }
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover {
+html body table thead th:hover {
   filter: brightness(1.15) !important;
   box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--sc, var(--tbl-c-3b82f6)) 55%, var(--ds-color-transparent)),
     inset 0 -3px 0 var(--tbl-rgba-255-255-255-0-55) !important;
 }
 /* لمعة الهيدر زي المواد الخام — مسحة ضوئية جوّه الـth فقط */
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th::before {
+html body table thead th::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -186,21 +186,21 @@ html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead 
   pointer-events: none;
   transform: translateX(-100%);
 }
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table thead th:hover::before {
+html body table thead th:hover::before {
   opacity: 1;
   animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards;
 }
 /* إلغاء أي تلوين أو رفع قديم لصف كامل — يبقى أثر الخانة وحدها */
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover,
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:active {
+html body table tbody tr:hover,
+html body table tbody tr:active {
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
   transform: none !important;
 }
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:hover,
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:focus-within,
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:hover > td:active,
-html body:not(#__rs_no_table_hover__):not(#__rs_no_table_hover_b__) table tbody tr:active > td:active {
+html body table tbody tr:hover > td:hover,
+html body table tbody tr:hover > td:focus-within,
+html body table tbody tr:hover > td:active,
+html body table tbody tr:active > td:active {
   background: color-mix(in srgb, var(--surface-hover, var(--tbl-c-f8fafc)) 100%, var(--ds-color-transparent)) !important;
   box-shadow: inset 0 -2px 0 var(--sc, var(--primary)) !important;
 }

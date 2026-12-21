@@ -134,7 +134,7 @@
     box-sizing: border-box !important;
   }
 
-  html body :is(.page-header, .page-header-actions) :is(button, a):not(#bravo-badge-a):not(#bravo-badge-b) {
+  html body :is(.page-header, .page-header-actions) :is(button, a) {
     --rs-target-zoom: var(--rs-header-fit-zoom, 1);
     min-inline-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;
     min-block-size: calc(var(--touch-target-min) / var(--rs-target-zoom)) !important;

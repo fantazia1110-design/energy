@@ -51,7 +51,7 @@
    (الموبايل تحت 768px بدون تغيير)
    ============================================================ */
 @media (min-width: 768px) {
-  .main-content .grid:not(#a):has(> .bravo-stat-card) {
+  .main-content .grid:has(> .bravo-stat-card) {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 12px !important;
@@ -62,7 +62,7 @@
 
 /* بطاقات «التقارير المتاحة»: 4 في الصف زي كروت الإحصائيات، الأيقونة فوق النص */
 @media (min-width: 768px) {
-  .main-content .report-card-grid:not(#a) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .main-content .report-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
   .main-content .report-card-grid > a .flex.items-start { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
   .main-content .report-card-grid > a { min-width: 0; }
 }
@@ -70,7 +70,7 @@
 /* صف الإحصائيات المركزي: كل الصفحات بتستعمل <StatRow> — المقاس والمسافات هنا فقط */
 .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; align-items: stretch; }
 @media (min-width: 768px) {
-  .main-content .stat-row:not(#a) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin-bottom: 24px; }
+  .main-content .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin-bottom: 24px; }
 }
 /* PageTabs: شريط تابات الصفحة. الشكل من .form-tabs؛ هنا بس وضع الالتفاف للأشرطة اللي تابّاتها أكتر من صف. */
 #bravo-workspace.app-shell .main-content .form-tabs.form-tabs-wrap {
@@ -86,8 +86,8 @@
 }
 /* أزرار الحذف/الإلغاء/الإغلاق الخطرة: الخلفية والظل والـ hover والـ focus كلها من العائلة الحمرا
    (مش لون القسم). */
-.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e),
-.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e) {
+.main-content .rm-action-btn:has(> .lucide-trash-2),
+.btn-danger {
   --sc-soft: color-mix(in srgb, var(--p-dc2626) 16%, transparent); --btn-c: var(--p-dc2626); --bu-c: var(--p-dc2626); --sc: var(--p-dc2626); --pill-bg: var(--p-dc2626);
   /* أحمر صلب بنفس شكل باقي الأزرار: خلفية بلون الزر، نفس الحد والظل، الهوفر بنفس القاعدة */
   color: var(--ds-color-white) !important;
@@ -96,27 +96,27 @@
   border-color: color-mix(in srgb, var(--p-dc2626) 24%, transparent) !important;
   box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--p-dc2626) 55%, transparent) !important;
 }
-.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e):hover,
-.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e):hover:not(:disabled) {
+.main-content .rm-action-btn:has(> .lucide-trash-2):hover,
+.btn-danger:hover:not(:disabled) {
   background: var(--p-dc2626) !important;
   border-color: var(--ds-color-white) !important;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--p-dc2626) 32%, transparent),
     0 8px 16px -4px color-mix(in srgb, var(--p-dc2626) 45%, transparent) !important;
 }
-.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e):is(:focus-visible, :active),
-.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e):is(:focus-visible, :active) {
+.main-content .rm-action-btn:has(> .lucide-trash-2):is(:focus-visible, :active),
+.btn-danger:is(:focus-visible, :active) {
   outline: 2px solid color-mix(in srgb, var(--p-dc2626) 55%, transparent); outline-offset: 2px;
 }
 /* بطاقة النموذج: الهيدر والجسم كارت واحد، الهيدر ملزق في الكارت من غير زوايا مستديرة خاصة بيه
    (الزوايا الخارجية من الكارت نفسه بـ overflow hidden) ولا ظل داخلي بيعمل فجوة. */
-.card > .card-header.form-card-head:not(#a):not(#b):not(#c) {
+.card > .card-header.form-card-head {
   border-radius: 0 !important; margin: 0 !important; box-shadow: none !important;
 }
-.card > .card-header.form-card-head + .card-body:not(#a):not(#b):not(#c) { border-radius: 0 !important; margin-top: 0 !important; }
+.card > .card-header.form-card-head + .card-body { border-radius: 0 !important; margin-top: 0 !important; }
 /* حواف موحّدة لكل الكروت (نماذج، جداول، إحصائيات): نفس سُمك الحد على الأربع جهات،
    نفس الاستدارة ونفس الظل، والحد بلون القسم. */
-.main-content .card:not(#a):not(#b):not(#c):not(#d) {
+.main-content .card {
   border-style: solid !important;
   border-width: 2px !important;
   border-color: color-mix(in srgb, var(--sc, var(--p-3b82f6)) 55%, transparent) !important;
@@ -126,7 +126,7 @@
 /* كارت الإحصاء مستثنى: الحدّ 1px والزوايا --ds-stat-radius والظل من 05-motion.css
    عشان تأثير المرور (ظل ملوّن بلون القسم) يشتغل بدل ما يتقفل بـ !important. */
 
-.modal:not(#a):not(#b):not(#c):not(#d) {
+.modal {
   border-style: solid !important; border-width: 2px !important;
   border-color: color-mix(in srgb, var(--sc, var(--p-3b82f6)) 55%, transparent) !important;
   border-radius: 24px !important;
@@ -145,7 +145,7 @@ html body .page-header .page-header-actions {
 html body .page-header :is(
   .hdr-action-btn, .bravo-hdr-io-btn, .notification-bell-btn, .hdr-search-input,
   .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn
-):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+) {
   height: var(--hdr-control-h) !important;
   min-height: var(--hdr-control-h) !important;
   max-height: var(--hdr-control-h) !important;
@@ -153,24 +153,24 @@ html body .page-header :is(
   margin-block: 0 !important;
   align-self: center !important;
 }
-html body .page-header .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+html body .page-header .notification-bell-btn {
   width: var(--hdr-control-h) !important; min-width: var(--hdr-control-h) !important; padding: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
-html body .page-header .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+html body .page-header .view-mode-toggle {
   display: inline-flex !important; align-items: center !important;
 }
-html body .page-header .view-mode-toggle button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+html body .page-header .view-mode-toggle button {
   height: calc(var(--hdr-control-h) - 8px) !important; min-height: calc(var(--hdr-control-h) - 8px) !important;
 }
-html body .page-header .page-header-search:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .hdr-search-input {
+html body .page-header .page-header-search .hdr-search-input {
   height: 100% !important;
 }
-html body .page-header :has(> .notification-bell-btn):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+html body .page-header :has(> .notification-bell-btn) {
   display: flex !important; align-items: center !important; align-self: center !important;
   height: var(--hdr-control-h) !important; margin-block: 0 !important; padding-block: 0 !important;
 }
-html body .page-header .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+html body .page-header .notification-bell-btn {
   position: static !important; top: auto !important; transform: none !important;
 }
 
@@ -180,10 +180,10 @@ html body .page-header > * { align-self: center !important; }
 
 /* موبايل: صف العنوان + المبدّل يلتف بدل ما يخرج من الشاشة */
 @media (max-width: 767px) {
-  html body .page-header > :first-child:not(#_a):not(#_b) {
+  html body .page-header > :first-child {
     flex-wrap: wrap !important; max-width: 100% !important; min-width: 0 !important;
   }
-  html body .page-header .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
+  html body .page-header .view-mode-toggle {
     max-width: 100% !important;
   }
 }

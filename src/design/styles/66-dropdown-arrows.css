@@ -166,3 +166,35 @@ body .modal .select-trigger .select-chevron.open,
 body .modal .unit-select-trigger .unit-select-chevron.open {
   transform: translateY(-50%) rotate(180deg) !important;
 }
+
+/* سطح/نص مقترنان مركزيًا: زناد القائمة أبيض، فالنص والسهم بلون مقروء
+   دائمًا (كان النص أبيض على أبيض في حسابات الموردين ونموذج الشراء).
+   صناديق المعمل الملونة في 68 لاحقة فتظل بهويتها. */
+#bravo-workspace .select-trigger .select-value,
+body .modal .select-trigger .select-value,
+#bravo-workspace .unit-select-trigger .unit-select-value,
+body .modal .unit-select-trigger .unit-select-value {
+  color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
+  opacity: 1 !important;
+}
+#bravo-workspace .select-trigger .select-placeholder,
+body .modal .select-trigger .select-placeholder {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  opacity: 1 !important;
+}
+#bravo-workspace .select-trigger .select-chevron,
+body .modal .select-trigger .select-chevron,
+#bravo-workspace .unit-select-trigger .unit-select-chevron,
+body .modal .unit-select-trigger .unit-select-chevron {
+  color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
+  opacity: 1 !important;
+}
+html body .unit-select-trigger .unit-select-value{
+  color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;
+  -webkit-text-fill-color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;opacity:1 !important;
+}
+html body .unit-select-trigger .unit-select-chevron{
+  color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;opacity:1 !important;
+}

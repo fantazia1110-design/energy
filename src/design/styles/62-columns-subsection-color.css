@@ -16,13 +16,13 @@ html body #bravo-workspace.app-shell .main-content .bravo-smart-table .dt-row-in
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th { min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;overflow:clip !important;text-overflow:clip !important;white-space:normal !important;word-break:normal !important;overflow-wrap:normal !important;hyphens:none !important;letter-spacing:0 !important;line-height:1.35 !important; }
 @media (max-width:767px){
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table th { font-size:clamp(.68rem,3.3vw,.8rem) !important;padding-inline:3px !important;text-align:center !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='identity'] { width:44% !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='field'] { width:18% !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='identity'] { width:38% !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='field'] { width:32% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='qty'] { width:20% !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='value'] { width:28% !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='value'] { width:24% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(3):last-child) :is(th,td)[data-essential-role='status'] { width:20% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='identity'] { width:38% !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='field'] { width:18% !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='field'] { width:26% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='qty'] { width:18% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='value'] { width:24% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table:has(> thead > tr > th:nth-child(4):last-child) :is(th,td)[data-essential-role='status'] { width:20% !important; }

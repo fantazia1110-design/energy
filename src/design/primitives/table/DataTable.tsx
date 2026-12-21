@@ -301,7 +301,7 @@ export default function DataTable<T>({
         <thead>
           <tr>
             {essential.map((col) => (
-              <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
+              <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
             ))}
           </tr>
         </thead>
@@ -343,7 +343,7 @@ export default function DataTable<T>({
           <thead>
             <tr>
               {essential.map(col => (
-                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
@@ -377,7 +377,7 @@ export default function DataTable<T>({
           <thead>
             <tr>
               {essential.map((col) => (
-                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
                   {compact ? shortHeader(col) : col.header}
                 </th>
               ))}
@@ -392,7 +392,7 @@ export default function DataTable<T>({
                     key={col.key}
                     data-column-key={col.key}
                     data-essential-role={compact ? essentialRole(col) : undefined}
-                    data-field-role={essentialRole(col) === 'identity' ? 'identity' : /code/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                    data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
                     data-label={headerText(col) || undefined}
                     data-cell-kind={isActions(col) ? 'actions' : undefined}
                     className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}

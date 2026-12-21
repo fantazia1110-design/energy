@@ -50,14 +50,14 @@
 /* ============================================================
    1) كارت الفورم: حواف وحشو واحد في كل صفحة وكل نافذة
    ============================================================ */
-html body .form-tinted .card:not(#a):not(#b),
-html body .modal .card:not(#a):not(#b) {
+html body .form-tinted .card,
+html body .modal .card {
   border-radius: var(--fs-card-radius);
   border: var(--fs-card-border) solid var(--sys-border);
 }
 
-html body .form-tinted .card > .card-body:not(#a):not(#b):not(#c),
-html body .modal .card > .card-body:not(#a):not(#b):not(#c) {
+html body .form-tinted .card > .card-body,
+html body .modal .card > .card-body {
   padding: var(--fs-body-pad) !important;
 }
 
@@ -65,8 +65,8 @@ html body .modal .card > .card-body:not(#a):not(#b):not(#c) {
    2) بانر القسم: ارتفاع واحد وحشو واحد في كل الفورمات
       (اللون والتدرّج واللمعة من المصدر الحالي — مش بنلمسهم)
    ============================================================ */
-html body .form-tinted .card > .form-card-head:not(#a):not(#b):not(#c),
-html body .modal .form-card-head:not(#a):not(#b):not(#c) {
+html body .form-tinted .card > .form-card-head,
+html body .modal .form-card-head {
   min-height: var(--fs-banner-h) !important;
   padding: var(--fs-banner-pad-y) var(--fs-banner-pad-x) !important;
   display: flex;
@@ -76,8 +76,8 @@ html body .modal .form-card-head:not(#a):not(#b):not(#c) {
   border-bottom: 0;
 }
 
-html body .form-tinted .form-card-head-icon:not(#a):not(#b):not(#c),
-html body .modal .form-card-head-icon:not(#a):not(#b):not(#c) {
+html body .form-tinted .form-card-head-icon,
+html body .modal .form-card-head-icon {
   width: var(--fs-banner-icon);
   height: var(--fs-banner-icon);
   border-radius: var(--fs-banner-icon-radius);
@@ -87,7 +87,7 @@ html body .modal .form-card-head-icon:not(#a):not(#b):not(#c) {
 /* ============================================================
    3) شريحة تقدّم الحقول: نفس الشكل في كل الفورمات
    ============================================================ */
-html body .form-head-progress:not(#a):not(#b) {
+html body .form-head-progress {
   display: inline-flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -106,7 +106,7 @@ html body .form-head-progress:not(#a):not(#b) {
 /* ============================================================
    4) علامة الإلزام: نجمة واحدة بنفس المكان والحجم في كل حقل
    ============================================================ */
-html body .input-label > .form-req:not(#a):not(#b) {
+html body .input-label > .form-req {
   color: var(--sys-danger);
   font-size: var(--sys-fs-14);
   font-weight: var(--sys-fw-black);
@@ -117,8 +117,8 @@ html body .input-label > .form-req:not(#a):not(#b) {
 /* ============================================================
    5) النص المساعد والخطأ: نفس السطر ونفس الحجم
    ============================================================ */
-html body .input-group > .field-hint:not(#a):not(#b),
-html body .input-group > .input-hint:not(#a):not(#b) {
+html body .input-group > .field-hint,
+html body .input-group > .input-hint {
   display: flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -129,7 +129,7 @@ html body .input-group > .input-hint:not(#a):not(#b) {
   line-height: var(--sys-lh-snug);
 }
 
-html body .input-group > .input-error:not(#a):not(#b) {
+html body .input-group > .input-error {
   display: flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -143,7 +143,7 @@ html body .input-group > .input-error:not(#a):not(#b) {
 /* ============================================================
    6) صف الأزرار: صف واحد، نفس المسافة، نفس مقاس الزر
    ============================================================ */
-html body .form-actions:not(#a):not(#b) {
+html body .form-actions {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -153,7 +153,7 @@ html body .form-actions:not(#a):not(#b) {
   border-top: 1px solid var(--sys-border-subtle);
 }
 
-html body .form-actions :is(.btn, button, a):not(#a):not(#b) {
+html body .form-actions :is(.btn, button, a) {
   height: var(--fs-actions-h);
   min-height: var(--fs-actions-h);
   border-radius: var(--fs-actions-radius);
@@ -161,7 +161,7 @@ html body .form-actions :is(.btn, button, a):not(#a):not(#b) {
   font-weight: var(--sys-fw-bold);
 }
 
-html body .modal .card-footer:not(#a):not(#b) {
+html body .modal .card-footer {
   display: flex;
   align-items: center;
   gap: var(--fs-actions-gap);
@@ -169,7 +169,7 @@ html body .modal .card-footer:not(#a):not(#b) {
   border-top: 1px solid var(--sys-border-subtle);
 }
 
-html body .modal .card-footer :is(.btn, button, a):not(#a):not(#b) {
+html body .modal .card-footer :is(.btn, button, a) {
   height: var(--fs-actions-h);
   min-height: var(--fs-actions-h);
   border-radius: var(--fs-actions-radius);
@@ -178,10 +178,10 @@ html body .modal .card-footer :is(.btn, button, a):not(#a):not(#b) {
 /* ============================================================
    7) شبكة الحقول: نفس المسافة الأفقية والرأسية في كل فورم ونافذة
    ============================================================ */
-html body .form-grid:not(#a):not(#b),
-html body .form-tinted .card > .card-body > .grid:not(#a):not(#b),
-html body .modal .card-body > .grid:not(#a):not(#b),
-html body .modal .modal-body > .grid:not(#a):not(#b) {
+html body .form-grid,
+html body .form-tinted .card > .card-body > .grid,
+html body .modal .card-body > .grid,
+html body .modal .modal-body > .grid {
   column-gap: var(--fs-grid-gap-x) !important;
   row-gap: var(--fs-grid-gap-y) !important;
 }
@@ -189,7 +189,7 @@ html body .modal .modal-body > .grid:not(#a):not(#b) {
 /* ============================================================
    8) شريط نسبة التقدّم داخل شريحة الفورم: مصدر واحد لكل الصفحات
    ============================================================ */
-html body .form-head-progress .fp-bar:not(#a):not(#b) {
+html body .form-head-progress .fp-bar {
   width: 4.5rem;
   height: 0.45rem;
   border-radius: var(--rad-pill);
@@ -197,7 +197,7 @@ html body .form-head-progress .fp-bar:not(#a):not(#b) {
   overflow: hidden;
 }
 
-html body .form-head-progress .fp-fill:not(#a):not(#b) {
+html body .form-head-progress .fp-fill {
   height: 100%;
   border-radius: var(--rad-pill);
   background: var(--sys-text-on-accent);
@@ -208,7 +208,7 @@ html body .form-head-progress .fp-fill:not(#a):not(#b) {
 /* ============================================================
    9) شبكة الحقول المعتادة (عمودين على الديسكتوب، عمود على الموبايل)
    ============================================================ */
-html body .form-grid-2:not(#a):not(#b) {
+html body .form-grid-2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: var(--fs-grid-gap-x);
@@ -216,12 +216,12 @@ html body .form-grid-2:not(#a):not(#b) {
 }
 
 @media (min-width: 640px) {
-  html body .form-grid-2:not(#a):not(#b) {
+  html body .form-grid-2 {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
-html body .form-grid-1:not(#a):not(#b) {
+html body .form-grid-1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--fs-grid-gap-y);

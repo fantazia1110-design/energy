@@ -154,7 +154,7 @@
     max-width: none !important;
     flex: 1 1 100% !important;
   }
-  html body #bravo-workspace :is(.page-header, .page-header-actions) :is(button, a):not(#bravo-badge-a):not(#bravo-badge-b) {
+  html body #bravo-workspace :is(.page-header, .page-header-actions) :is(button, a) {
     min-height: 44px !important;
     height: auto !important;
     max-height: none !important;

@@ -162,68 +162,68 @@ html body .btn-outline:not(.btn-cancel):not(.btn-danger):not(.btn-del-confirm) {
 html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-save,
               .btn-copy-solid, .btn-violet-solid, .btn-icon, .icon-btn,
               .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .btn-back,
-              .bravo-section-link):not(#bravo-badge-a):not(#bravo-badge-b) {
+              .bravo-section-link) {
   --bu-c: var(--btn-c, var(--sc, var(--primary))) !important;
 }
 /* الأساسي: لونه من --btn-c (نفس ما يرسمه) وليس أزرق ثابت */
-html body .btn-primary:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body .btn-primary {
   --bu-c: var(--btn-c, var(--btn-primary, var(--p-2563eb))) !important;
 }
 /* الدلالي: أحمر للحذف/الإلغاء فقط */
-html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid, .btn-cancel):not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid, .btn-cancel) {
   --bu-c: var(--btn-danger, var(--error, var(--p-dc2626))) !important;
 }
-html body .btn-ghost:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body .btn-ghost {
   --bu-c: var(--ds-color-slate-500, var(--p-64748b)) !important;
 }
 /* الشفاف/المحايد: رمادي، لا أزرق */
-html body :is(.btn-neutral, .btn-dark-ghost):not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.btn-neutral, .btn-dark-ghost) {
   --bu-c: var(--ds-color-slate-500, var(--p-64748b)) !important;
 }
 
 /* الزر الحدودي: الخلفية + الظل + الهافر من تعبير واحد (كان الظل أزرق #2563eb
    بينما الخلفية لون القسم — أهم «أزرق شارد» في البرنامج) */
-html body .btn-outline:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body .btn-outline {
   --btn-c: var(--sc, var(--btn-save-fallback, var(--btn-primary, var(--p-2563eb)))) !important;
   --bu-c: var(--btn-c) !important;
 }
 /* أيقونة الزر: لون الزر نفسه (كانت أزرق ثابت في زر النسخ) */
-html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-copy-solid, .btn-violet-solid) svg:first-child:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-copy-solid, .btn-violet-solid) svg:first-child {
   color: var(--btn-c, var(--sc, var(--primary))) !important;
 }
-html body :is(.btn-danger, .btn-red-solid, .btn-cancel) svg:first-child:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.btn-danger, .btn-red-solid, .btn-cancel) svg:first-child {
   color: var(--btn-danger, var(--error, var(--p-dc2626))) !important;
 }
 
 /* --btn-own هو ما تستخدمه design-overrides في hover/active/focus-visible:
    نجعله يساوي لون الزر نفسه بدل لون القسم */
-html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn):not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn) {
   --btn-own: var(--bu-c) !important;
 }
 
 /* زر النسخ: كان توهجه rgba(37,99,235) وأيقونته #2563eb — بقى لون القسم */
-html body .btn-copy-solid:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body .btn-copy-solid {
   box-shadow: 0 4px 12px -3px color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent)) !important;
 }
-html body .btn-copy-solid:not(#bravo-badge-a):not(#bravo-badge-b):hover:not(:disabled) {
+html body .btn-copy-solid:hover:not(:disabled) {
   box-shadow: 0 6px 14px -3px color-mix(in srgb, var(--bu-c) 50%, var(--ds-color-transparent)) !important;
 }
 
 /* ---------- 2) سلّم الأحجام: أزرار الصفوف والأيقونات على نفس السلّم ---------- */
 /* أزرار صفوف الجداول كانت 24–30px بينما السلّم sm = 36/34/30 */
-html body :is(table, .rm-table, .rm-table-card, .table) :is(.rm-action-btn, .btn):not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(table, .rm-table, .rm-table-card, .table) :is(.rm-action-btn, .btn) {
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   border-radius: var(--btn-radius) !important;
 }
 /* أزرار الأيقونات المربعة (منتقي التاريخ) كانت زواياها 0 */
-html body :is(.dtp-iconbtn, .btn-icon, .icon-btn):not(#bravo-badge-a):not(#bravo-badge-b) {
+html body :is(.dtp-iconbtn, .btn-icon, .icon-btn) {
   border-radius: var(--btn-radius) !important;
 }
 
 /* ---------- 3) الحقول وصناديق البحث: شكل واحد وتأثير بلون القسم ---------- */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b) {
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input) {
   border-radius: var(--field-radius, calc(0.75rem * var(--ds-radius-scale, 1))) !important;
   border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 30%, var(--border, var(--p-e2e8f0))) !important;
   background-color: var(--ds-input-bg, var(--p-ffffff)) !important;
@@ -233,15 +233,15 @@ html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-selec
 }
 /* hover: حدود بلون القسم أوضح + ظل خفيف بلونه */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):hover {
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):hover {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border, var(--p-e2e8f0))) !important;
   box-shadow: 0 2px 8px -4px color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--ds-color-transparent)) !important;
 }
 /* focus: حلقة لون القسم، لا أبيض ولا أسود ولا بنفسجي */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):focus,
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):focus,
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):focus-visible,
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):focus-visible,
 html body .field-addon:focus-within {
   border-color: var(--sc, var(--primary)) !important;
   outline: 2px solid var(--sc, var(--primary)) !important;
@@ -257,7 +257,7 @@ html body :is(.input, .select-trigger, .hdr-search-input, textarea.input)[aria-d
   opacity: 0.7 !important;
 }
 /* البحث في الهيدر: نفس الحقل بلا استثناءات (كان حدوده/تركيزه لون أزرق ثابت) */
-html body .hdr-search-input:not(#bravo-badge-a):not(#bravo-badge-b) {
+html body .hdr-search-input {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 30%, var(--border, var(--p-e2e8f0))) !important;
   box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-0-85) !important;
 }

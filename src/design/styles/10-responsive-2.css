@@ -899,7 +899,7 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
    badge-unified.css (القسم 8) — لا نسخة مكرّرة في طبقة المقاسات. */
 
 /* كود المادة/المنتج قيمة مدمجة: ما ينكمشش ولا يتكسر حروف حتى في هيدر كارت ضيق */
-#bravo-workspace:not(#bravo-badge-a):not(#bravo-badge-b) .card.rm-table-card .card-header .rm-code {
+#bravo-workspace .card.rm-table-card .card-header .rm-code {
   flex: 0 0 auto !important;
   width: max-content !important;
   white-space: nowrap !important;
@@ -1054,9 +1054,9 @@ body > :is(.select-popup, .action-menu-popup, [role="menu"], [role="listbox"]) >
   }
   /* أولوية أعلى من قواعد الشارات المركزية (3,1,0) لمنع تكسير الكلمات داخل الخلايا */
   #bravo-workspace.app-shell .main-content .bravo-data-table
-    :is(th, td):not(#bravo-badge-a):not(#bravo-badge-b),
+    :is(th, td),
   #bravo-workspace.app-shell .main-content .bravo-data-table
-    :is(th, td) *:not(#bravo-badge-a):not(#bravo-badge-b) {
+    :is(th, td) * {
     white-space: nowrap !important;
     overflow-wrap: normal !important;
     word-break: normal !important;

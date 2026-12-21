@@ -769,8 +769,8 @@ textarea.input:focus,
 
 /* الشارة على يسار الحقل — الشارة نفسها (.currency-badge / .unit-badge)
    بتاخد شكلها الموحّد، هنا بس بنثبّتها على الطرف الأيسر. */
-.measure-field > .currency-badge.currency-badge:not(#bravo-badge-a):not(#bravo-badge-b),
-.measure-field > .unit-badge.unit-badge:not(#bravo-badge-a):not(#bravo-badge-b) {
+.measure-field > .currency-badge.currency-badge,
+.measure-field > .unit-badge.unit-badge {
   position: absolute !important;
   left: 0.5rem !important;
   right: auto !important;
@@ -1001,8 +1001,8 @@ input[type="number"] {
    left صريح — الـinset لوحده مش كافي لأن justify-content:center
    بيحط العنصر المطلق في النص. */
 .field-addon > .fa-currency,
-.field-addon > .currency-badge.currency-badge:not(#bravo-badge-a):not(#bravo-badge-b),
-.field-addon > .unit-badge.unit-badge:not(#bravo-badge-a):not(#bravo-badge-b) {
+.field-addon > .currency-badge.currency-badge,
+.field-addon > .unit-badge.unit-badge {
   order: -1;
   position: absolute !important;
   left: 0.5rem !important;
