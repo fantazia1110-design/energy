@@ -28,17 +28,17 @@ export function TableSection() {
     <CardShell data-testid="table-section">
       <SettingsCardHead title="التصميم — الجداول" />
       <div className="card-body space-y-4">
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">ارتفاع الصف</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">ارتفاع الصف</span>
           <RangeInput min={70} max={150} step={5} value={pct}
             onChange={(v) => setRowScale(Number(v))}
             ariaLabel="ارتفاع الصف" className="flex-1" />
-          <code className="w-16 text-xs opacity-70">{pct}%</code>
+          <code className="w-14 shrink-0 text-center text-xs font-bold">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">100% = المظهر الحالي (حشو رأسي var(--p-rem-0-75)).</p>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">نمط رأس الجدول</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">نمط رأس الجدول</span>
           <Select
             value={effects.tableHeadWeight ?? '900'}
             onChange={setHeadWeight}
@@ -52,8 +52,8 @@ export function TableSection() {
           />
         </label>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">حدود الصفوف</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">حدود الصفوف</span>
           <Select
             value={effects.tableBorder ?? 'default'}
             onChange={(v) => setBorder(v as 'default' | 'unified' | 'none')}
@@ -66,8 +66,8 @@ export function TableSection() {
           />
         </label>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">لون الحدود الموحّد</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">لون الحدود الموحّد</span>
           <ColorInput value={effects.tableBorderColor ?? P['d6deea']}
             onChange={(v) => setBorderColor(v)} ariaLabel="لون الحدود الموحّد" />
           <code className="text-xs opacity-70">{effects.tableBorderColor ?? ''}</code>

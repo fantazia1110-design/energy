@@ -137,7 +137,7 @@ export default function AcademyLessonView({
               </div>
             )}
             {sections.length === 0 && (
-              <p className="font-bold text-[color:var(--sys-text-3)]">لم يُضف محتوى نصي لهذا الدرس بعد.</p>
+              <p className="font-bold text-[color:var(--sys-text-2)]">لم يُضف محتوى نصي لهذا الدرس بعد.</p>
             )}
             {sections.map((sec) => (
               <div key={sec.title} className="mt-4 first:mt-0 space-y-2">
@@ -152,23 +152,23 @@ export default function AcademyLessonView({
           <FormCard title="بيانات الدرس" icon={BookOpen}>
             <div className="space-y-3 text-sm">
               {facts.map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between">
-                  <span className="text-[color:var(--sys-text-3)] font-bold">{label}</span>
-                  <span className="font-extrabold">{value}</span>
+                <div key={label} className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[color:var(--sys-text-2)] font-bold">{label}</span>
+                  <span className="break-words font-extrabold">{value}</span>
                 </div>
               ))}
               <div className="flex items-center justify-between">
-                <span className="text-[color:var(--sys-text-3)] font-bold">النوع</span>
+                <span className="text-[color:var(--sys-text-2)] font-bold">النوع</span>
                 <StatusBadge status="draft" label={lesson.isFree ? 'مجاني' : 'مدفوع'} />
               </div>
               {!lesson.isPublished && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[color:var(--sys-text-3)] font-bold">النشر</span>
+                  <span className="text-[color:var(--sys-text-2)] font-bold">النشر</span>
                   <StatusBadge status="draft" label="مسودة" />
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span className="text-[color:var(--sys-text-3)] font-bold">الحالة</span>
+                <span className="text-[color:var(--sys-text-2)] font-bold">الحالة</span>
                 <StatusBadge status={completed ? 'completed' : 'planned'} />
               </div>
               <Button variant="primary"

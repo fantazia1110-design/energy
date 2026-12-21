@@ -75,7 +75,7 @@ export default function TrialBalanceView() {
               totalsRow={data ? { code: '', name: 'الإجمالي', debit: data.totals.debit, credit: data.totals.credit } : undefined}
             />
             <DateField value={asOf} onChange={setAsOf} label="tb-asof" />
-            <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
+            <Button bare type="button" className="min-h-11 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-4 text-sm font-bold text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(); }}>
               <RefreshCw size={14} />
               تحديث
             </Button>

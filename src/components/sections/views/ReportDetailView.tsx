@@ -370,14 +370,14 @@ export default function ReportDetailView({
               <span className="text-sm font-medium">الفترة:</span>
             </div>
             <DateTimePicker
-              className="w-44"
+              className="w-full flex-1 sm:w-44 sm:flex-none"
               ariaLabel="الفترة من تاريخ"
               value={dateRange.from}
               onChange={(v) => setDateRange({ ...dateRange, from: v })}
             />
             <span className="text-[var(--text-muted)]">إلى</span>
             <DateTimePicker
-              className="w-44"
+              className="w-full flex-1 sm:w-44 sm:flex-none"
               ariaLabel="الفترة إلى تاريخ"
               value={dateRange.to}
               onChange={(v) => setDateRange({ ...dateRange, to: v })}

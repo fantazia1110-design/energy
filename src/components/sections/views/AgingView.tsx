@@ -74,10 +74,10 @@ export default function AgingView() {
         subtitle={party === 'customer' ? undefined : 'أرصدة الموردين — تقديري: الرصيد موزّع على إيصالات الاستلام الآجلة من الأحدث للأقدم'}
         actions={
           <>
-            <Button bare type="button" className={`rounded-[var(--r-chip)] border px-3 py-1 text-[var(--p-px-11)] ${party === 'customer' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('customer')}>
+            <Button bare type="button" className={`rounded-[var(--r-chip)] border px-4 py-2 text-xs font-bold ${party === 'customer' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('customer')}>
               العملاء
             </Button>
-            <Button bare type="button" className={`rounded-[var(--r-chip)] border px-3 py-1 text-[var(--p-px-11)] ${party === 'supplier' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('supplier')}>
+            <Button bare type="button" className={`rounded-[var(--r-chip)] border px-4 py-2 text-xs font-bold ${party === 'supplier' ? 'border-[color:var(--sys-brand)] bg-[color:var(--sys-brand-soft)] text-[color:var(--sys-brand)]' : 'border-[color:var(--sys-border)] text-[color:var(--sys-text-2)]'}`} onClick={() => setParty('supplier')}>
               الموردون
             </Button>
             {party === 'supplier' && <StatusBadge tone="amber" label="تقديري" />}
@@ -123,13 +123,13 @@ export default function AgingView() {
             {rows.map((r) => (
               <div key={r.id} className="border-b border-[color:var(--sys-surface-3)] px-3 py-3 last:border-0">
                 <div className="mb-2 break-words text-xs font-semibold text-[color:var(--sys-text)]">{partyName(r.name)}</div>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[var(--p-px-11)]">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   <div className="flex items-center justify-between"><span className="text-[color:var(--sys-text-3)]">0-30</span><span className="font-mono tabular-nums text-[color:var(--sys-text)]">{money(r.b0_30)}</span></div>
                   <div className="flex items-center justify-between"><span className="text-[color:var(--sys-text-3)]">31-60</span><span className="font-mono tabular-nums text-[color:var(--sys-text)]">{money(r.b31_60)}</span></div>
                   <div className="flex items-center justify-between"><span className="text-[color:var(--sys-text-3)]">61-90</span><span className="font-mono tabular-nums text-[color:var(--sys-text)]">{money(r.b61_90)}</span></div>
                   <div className="flex items-center justify-between"><span className="text-[color:var(--sys-text-3)]">+90</span><span className="font-mono tabular-nums text-[color:var(--sys-text)]">{money(r.b90p)}</span></div>
                 </div>
-                <div className="mt-1 flex items-center justify-between border-t border-[color:var(--sys-surface-3)] pt-1 text-[var(--p-px-11)] font-bold">
+                <div className="mt-1 flex items-center justify-between border-t border-[color:var(--sys-surface-3)] pt-1 text-xs font-bold">
                   <span className="text-[color:var(--sys-text-2)]">الإجمالي</span>
                   <span className="font-mono tabular-nums text-[color:var(--sys-text)]">{money(r.total)}</span>
                 </div>

@@ -290,7 +290,7 @@ export default function SuppliersForm({
                 </Field>
               )}
 
-              <Field label={<><FieldIcon><Tags size={15} /></FieldIcon>نوع المورد</>} required>
+              <Field label={<><FieldIcon><Tags size={15} /></FieldIcon>نوع المورد</>} required className={sectionId ? 'sm:col-span-2' : undefined}>
                 <Select
                   placeholder="اختر نوع المورد"
                   popupClassName="tinted-popup"

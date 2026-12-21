@@ -285,7 +285,7 @@ export default function ExpenseForm({
                     key={cat.id}
                     type="button"
                     onClick={() => handleChange('category', cat.id)}
-                    className="relative p-4 dsr-control border-2 transition-all duration-[var(--ds-t-0p2)] text-center cursor-pointer flex flex-col items-center gap-2 hover:shadow-md exf-auto-2"
+                    className="relative min-w-[var(--p-px-140)] flex-1 p-4 dsr-control border-2 transition-all duration-[var(--ds-t-0p2)] text-center cursor-pointer hover:shadow-md exf-auto-2 sm:flex-none"
                     
                    style={{ ['--exf-dyn-2' as string]: isSelected ? catColor : 'var(--efm-slate-200)', ['--exf-dyn-3' as string]: isSelected ? `${catColor}12` : 'var(--efm-white)', ['--exf-dyn-4' as string]: isSelected ? `0 var(--px-8) var(--px-22) -10px ${catColor}` : 'none', ['--exf-dyn-5' as string]: isSelected ? 'translateY(-2px)' : undefined }}>
                     {isSelected && (
@@ -296,6 +296,7 @@ export default function ExpenseForm({
                         <Check size={13} strokeWidth={3} />
                       </span>
                     )}
+                    <span className="flex w-full flex-col items-center gap-2">
                     <div
                       className="w-16 h-16 dsr-control flex items-center justify-center shadow-xl relative overflow-hidden exf-auto-4"
                       
@@ -305,8 +306,9 @@ export default function ExpenseForm({
                         return IconComp ? <IconComp size={28} className="text-[color:var(--sys-surface)] drop-shadow-md" /> : null;
                       })()}
                     </div>
-                    <span className={`font-extrabold text-sm ${isSelected ? 'text-[color:var(--c-slate-900)]' : 'text-[color:var(--c-slate-700)]'}`}>
+                    <span className={`block w-full break-words font-extrabold text-sm ${isSelected ? 'text-[color:var(--c-slate-900)]' : 'text-[color:var(--c-slate-700)]'}`}>
                       {cat.name}
+                    </span>
                     </span>
                   </Button>
                 );

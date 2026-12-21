@@ -29,7 +29,7 @@ import { RMStatusPill } from '@/design/primitives/Badge';
 import { RMMoney } from '@/design/primitives/Text';
 import Select from '@/design/primitives/field/Select';
 import { Checkbox } from '@/design/primitives/Field';
-import { Button } from '@/design/primitives/Button';
+import { Button, ButtonLink } from '@/design/primitives/Button';
 import Modal from '@/design/primitives/overlay/Modal';
 import { StatCard as StatCard } from '@/design/primitives/Card';
 import SectionHeaderBar from '@/components/shell/SectionHeaderBar';
@@ -41,7 +41,6 @@ import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { DBC_COLORS } from '@/design/palette/screens/debts';
-import Link from 'next/link';
 import Stable from '@/design/primitives/StableSpan';
 import { MoneyAmount as MoneyAmount } from '@/design/primitives/Text';
 import { CardShell } from '@/design/primitives/Card';
@@ -86,7 +85,7 @@ const getStatusBadge = (status: string) => {
     case 'normal':
       return <RMStatusPill bg={DBC_COLORS.green600} border={DBC_COLORS.green700}>سداد منتظم</RMStatusPill>;
     case 'warning':
-      return <RMStatusPill bg={DBC_COLORS.amber500} border={DBC_COLORS.amber600}>متأخر</RMStatusPill>;
+      return <RMStatusPill bg={DBC_COLORS.amber600} border={DBC_COLORS.amber600}>متأخر</RMStatusPill>;
     case 'critical':
       return <RMStatusPill bg={DBC_COLORS.red600} border={DBC_COLORS.red700}>حرج</RMStatusPill>;
     default:
@@ -99,7 +98,7 @@ const getInvoiceStatusBadge = (status: string) => {
     case 'paid':
       return <RMStatusPill bg={DBC_COLORS.green600} border={DBC_COLORS.green700}>مسدد</RMStatusPill>;
     case 'partial':
-      return <RMStatusPill bg={DBC_COLORS.amber500} border={DBC_COLORS.amber600}>جزئي</RMStatusPill>;
+      return <RMStatusPill bg={DBC_COLORS.amber600} border={DBC_COLORS.amber600}>جزئي</RMStatusPill>;
     case 'unpaid':
       return <RMStatusPill bg={DBC_COLORS.slate500} border={DBC_COLORS.slate600}>غير مسدد</RMStatusPill>;
     case 'overdue':
@@ -330,45 +329,22 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
       header: 'الإجراءات',
       className: 'rm-col-actions',
       render: (item: CustomerDebt) => (
-        <div className="flex items-center gap-2">
-          <Button
-            bare
-            onClick={() => handleOpenDetail(item)}
-            className="p-2 dsr-chip bg-[var(--info-bg)] text-[var(--info)] hover:bg-[var(--info-bg)] transition-colors"
-            title="تفاصيل وتحصيل"
-          >
-            <Eye size={16} />
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <Button variant="row" bare type="button" onClick={() => handleOpenDetail(item)} title="تفاصيل وتحصيل" style={{ ['--btn-c' as string]: 'var(--info)' }}>
+            <Eye size={17} /><span>تفاصيل</span>
           </Button>
-          <Button
-            bare
-            onClick={(e) => { e.stopPropagation(); void handleRecordPayment(item, item.remainingDebt); }}
-            className="p-2 dsr-chip bg-[var(--success-bg)] text-[var(--success)] hover:bg-[var(--success-bg)] transition-colors"
-            title="تسجيل تحصيل كامل"
-          >
-            <DollarSign size={16} />
+          <Button variant="row" bare type="button" onClick={(e) => { e.stopPropagation(); void handleRecordPayment(item, item.remainingDebt); }} title="تسجيل تحصيل كامل" style={{ ['--btn-c' as string]: 'var(--success)' }}>
+            <DollarSign size={17} /><span>تحصيل</span>
           </Button>
-          <Button
-            bare
-            onClick={(e) => { e.stopPropagation(); setSelectedIds([item.id]); setBulkActionModal({ type: 'call' }); }}
-            className="p-2 dsr-chip bg-[var(--success-bg)] text-[var(--success)] hover:bg-[var(--success-bg)] transition-colors"
-            title="اتصال بالعميل"
-          >
-            <Phone size={16} />
+          <Button variant="row" bare type="button" onClick={(e) => { e.stopPropagation(); setSelectedIds([item.id]); setBulkActionModal({ type: 'call' }); }} title="اتصال بالعميل" style={{ ['--btn-c' as string]: 'var(--success)' }}>
+            <Phone size={17} /><span>اتصال</span>
           </Button>
-          <Button
-            bare
-            onClick={(e) => { e.stopPropagation(); setSelectedIds([item.id]); setBulkActionModal({ type: 'message' }); }}
-            className="p-2 dsr-chip bg-[var(--info-bg)] text-[var(--info)] hover:bg-[var(--info-bg)] transition-colors"
-            title="مراسلة العميل"
-          >
-            <Mail size={16} />
+          <Button variant="row" bare type="button" onClick={(e) => { e.stopPropagation(); setSelectedIds([item.id]); setBulkActionModal({ type: 'message' }); }} title="مراسلة العميل" style={{ ['--btn-c' as string]: 'var(--info)' }}>
+            <Mail size={17} /><span>مراسلة</span>
           </Button>
-          <Link
-            href={`${base}/debts/${item.id}/collect`}
-            className="p-2 dsr-chip bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors"
-          >
-            <ArrowRight size={16} />
-          </Link>
+          <ButtonLink variant="row" href={`${base}/debts/${item.id}/collect`} title="فتح صفحة التحصيل" style={{ ['--btn-c' as string]: 'var(--text-secondary)' }}>
+            <ArrowRight size={17} /><span>فتح</span>
+          </ButtonLink>
         </div>
       ),
     },
@@ -384,7 +360,7 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
         color={DBC_COLORS.rose600}
         colorLight={DBC_COLORS.pink100}
         search={{ value: searchQuery, onChange: setSearchQuery }}
-        searchPlaceholder="ابحث بالعميل، الهاتف، المبلغ..."
+        searchPlaceholder="ابحث عن عميل أو هاتف"
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
         selectAction={
@@ -428,7 +404,7 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
       )}
 
       {/* بطاقات الحالة */}
-      <div className="grid grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
         <div className="p-3 dsr-control bg-[var(--error-bg)] border border-[var(--error)] flex items-center gap-3">
           <div className="w-10 h-10 dsr-chip bg-[var(--error-bg)] flex items-center justify-center">
             <AlertTriangle size={20} className="text-[var(--error)]" />
@@ -517,7 +493,7 @@ export default function DebtsCollectView({ sectionId }: { sectionId?: SectionId 
         {selectedCustomer && (
           <div className="space-y-6">
             {/* معلومات العميل */}
-            <div className="grid grid-cols-4 gap-3 p-4 dsr-control dbv-auto-11" >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 dsr-control dbv-auto-11" >
               <div className="text-center p-3 dsr-chip bg-[color:var(--sys-surface)]">
                 <p className="text-xs font-bold text-[var(--text-muted)]">إجمالي المديونية</p>
                 <p className="font-extrabold text-2xl text-[var(--error)]"><Stable><MoneyAmount plain value={selectedCustomer.totalDebt} /></Stable></p>

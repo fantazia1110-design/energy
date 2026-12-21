@@ -93,7 +93,7 @@ export default function LedgerView() {
               { value: 'tax_payable', label: 'ضريبة مبيعات مستحقة (2200)' },
             ]}
           />
-          <Button bare type="button" className="h-10 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-3 text-xs text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(account); }}>
+          <Button bare type="button" className="min-h-11 gap-1.5 rounded-[var(--p-px-10)] border border-[color:var(--sys-border)] px-4 text-sm font-bold text-[color:var(--sys-text-2)]" onClick={() => { setLoadedKey(null); void load(account); }}>
             <RefreshCw size={14} />
             تحديث
           </Button>
@@ -114,11 +114,11 @@ export default function LedgerView() {
             <StatCard label="الرصيد الحالي" value={money(withRunning.length ? withRunning[withRunning.length - 1].running : (Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))} icon={<Wallet size={20} />} index={3} />
           </StatRow>
           <div className="mb-3 rounded-[var(--r-card)] border border-[color:var(--sys-border)] bg-[color:var(--sys-surface)] p-4">
-            <div className="text-xs text-[color:var(--sys-text-3)]">الحساب</div>
+            <div className="text-xs font-bold text-[color:var(--sys-text-2)]">الحساب</div>
             <div className="mt-1 text-sm font-bold text-[color:var(--sys-text)]">
               {data.account.code} — {data.account.name?.ar}
             </div>
-            <div className="mt-2 text-[var(--p-px-11)] text-[color:var(--sys-text-3)]">
+            <div className="mt-2 text-xs leading-relaxed text-[color:var(--sys-text-2)]">
               رصيد ما قبل الفترة: {money((Number(data.opening.d) || 0) - (Number(data.opening.c) || 0))}
             </div>
           </div>

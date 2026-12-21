@@ -285,7 +285,7 @@ export default function InvoiceFormView({
                 ariaLabel="تاريخ الاستحقاق"
               />
             </Field>
-            <Field label={<><FieldIcon><CreditCard size={15} /></FieldIcon>طريقة الدفع</>} htmlFor="paymentMethod">
+            <Field label={<><FieldIcon><CreditCard size={15} /></FieldIcon>طريقة الدفع</>} htmlFor="paymentMethod" className={sectionId ? 'sm:col-span-2' : undefined}>
               <Select
                 ariaLabel="طريقة الدفع"
                 options={paymentMethods.map((method) => ({ value: method.value, label: method.label }))}
@@ -314,7 +314,7 @@ export default function InvoiceFormView({
         >
           <DataTable
             autoPaginate={false}
-            tableClassName="invoice-lines-table"
+            tableClassName="invoice-lines-table w-full min-w-[var(--p-px-680)]"
             data={lines}
             keyExtractor={(line) => line.key}
             columns={[
@@ -418,7 +418,7 @@ export default function InvoiceFormView({
                     disabled={lines.length === 1}
                     ariaLabel="حذف البند"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={15} /> حذف
                   </Button>
                 ),
               },

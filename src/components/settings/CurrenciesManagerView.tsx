@@ -447,7 +447,7 @@ export default function CurrenciesManagerView() {
 
 async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?: string) {
     if (updatingRates) {
-      if (!silent) toast.info('جارٍ التحديث', 'التحديث التلقائي قيد التنفيذ — انتظر لحظات وأعد المحاولة.');
+      if (!silent) toast.info('جارٍ التحديث', 'التحديث قيد التنفيذ — انتظر لحظات وأعد المحاولة.');
       return;
     }
     const list = srcList ?? currencies;
@@ -595,7 +595,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
               disabled={updatingRates}
             >
               <RefreshCw size={15} className={updatingRates ? 'animate-spin' : ''} />
-              تحديث الأسعار تلقائياً
+              تحديث الأسعار الآن
             </Button>
             <Button variant="primary"
               bare
@@ -803,8 +803,8 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
         >
           <Info size={15} className="cmr-auto-24" />
           <span>
-            العملة الأساسية (عملة البرنامج) تُستخدم تلقائياً في التنسيق والعرض في كل شاشات البرنامج، وأسعار الصرف تُحسب
-            مقابلها. كل التغييرات تُحفظ تلقائياً.
+            العملة الأساسية (عملة البرنامج) تُستخدم في التنسيق والعرض في كل شاشات البرنامج، وأسعار الصرف تُحسب
+            مقابلها. كل التغييرات تُحفظ فوراً.
           </span>
         </div>
       </CardShell>
@@ -928,7 +928,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
             className="sm:col-span-2 font-bold text-center cmr-auto-30"
             
           >
-            عند تعيين عملة «عملة البرنامج»، تُستخدم تلقائياً في كل شاشات البرنامج (التنسيق، التقارير، والطباعة) وتُحفظ
+            عند تعيين عملة «عملة البرنامج»، تُستخدم في كل شاشات البرنامج (التنسيق، التقارير، والطباعة) وتُحفظ
             تفضيلاتك محلياً لتبقى كما هي في زيارتك القادمة.
           </p>
         </div>

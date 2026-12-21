@@ -704,7 +704,7 @@ export default function SuppliersView({ sectionId }: { sectionId?: SectionId }) 
         color={sc}
         colorLight={scl}
         search={{ value: searchQuery, onChange: setSearchQuery }}
-        searchPlaceholder="ابحث عن مورد بالاسم أو الكود أو جهة الاتصال..."
+        searchPlaceholder="اسم المورد أو الكود"
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
         hideSelect

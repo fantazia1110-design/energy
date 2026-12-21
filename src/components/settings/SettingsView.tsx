@@ -254,7 +254,7 @@ function DisplayModeSection() {
     <CardShell>
       <SettingsCardHead icon={Smartphone} title="وضع العرض على الهاتف" subtitle="اختر الشكل، ويتطبق فورًا على كل البرنامج ويتحفظ" />
       <div className="card-body">
-        <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="وضع العرض على الهاتف">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="وضع العرض على الهاتف">
           {options.map((opt) => {
             const active = mode === opt.value;
             return (
@@ -262,10 +262,12 @@ function DisplayModeSection() {
                 onClick={() => setMode(opt.value)}
                 className={`relative flex w-full flex-col items-center gap-2 rounded-2xl p-4 text-center border-2 transition-all ${active ? 'border-[var(--sc)] shadow-md' : 'border-[var(--border)] hover:border-[var(--sc)]'}`}
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', ...(active ? { background: 'color-mix(in srgb, var(--sc) 12%, transparent)' } : {}) }}>
-                {active && <span className="dm-check absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ background: 'var(--sc)' }}><Check size={14} /></span>}
-                <span style={{ color: 'var(--sc)' }}>{opt.icon}</span>
-                <span className="text-sm font-extrabold leading-snug">{opt.title}</span>
-                <span className="text-xs leading-relaxed text-[var(--text-muted)]">{opt.desc}</span>
+                {active && <span className="dm-check absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full text-[color:var(--sys-surface)]" style={{ background: 'var(--sc)' }}><Check size={14} /></span>}
+                <span className="flex w-full flex-col items-center gap-2">
+                  <span style={{ color: 'var(--sc)' }}>{opt.icon}</span>
+                  <span className="block w-full text-sm font-extrabold leading-snug">{opt.title}</span>
+                  <span className="block w-full text-xs leading-relaxed text-[var(--text-muted)]">{opt.desc}</span>
+                </span>
               </button>
             );
           })}
@@ -359,7 +361,7 @@ function NumbersFormatSection() {
         </div>
 
         <p className="text-xs stv-auto-2"  style={{ ['--stv-dyn-3' as string]: 'var(--text-muted)' }}>
-          يُحفظ الاختيار تلقائياً ويُطبق فوراً في كل الشاشات: الفواتير، المخزون، الأسعار، الديون والإحصائيات.
+          يُحفظ الاختيار ويُطبق فوراً في كل الشاشات: الفواتير، المخزون، الأسعار، الديون والإحصائيات.
         </p>
       </div>
     </CardShell>
@@ -432,7 +434,7 @@ function MaterialNamesSection() {
             العربي أولاً في الواجهة العربية، والإنجليزي أولاً في الإنجليزية (ثم العلمي ← INCI).
             والاسم يظهر في الجدول <strong>بدون شارة نوع ومتوسّط</strong> في الخلية.
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {MATERIAL_NAME_FIELDS.map((f) => {
               const on = materialNameFields.includes(f);
               return (
@@ -468,7 +470,7 @@ function MaterialNamesSection() {
         </Field>
 
         <p className="text-xs stv-auto-2"  style={{ ['--stv-dyn-3' as string]: 'var(--text-muted)' }}>
-          يُحفظ الاختيار تلقائياً ويُطبق فوراً على جدول المواد الخام في كل الأقسام (منظفات، عطور، تجميل).
+          يُحفظ الاختيار ويُطبق فوراً على جدول المواد الخام في كل الأقسام (منظفات، عطور، تجميل).
         </p>
       </div>
     </CardShell>
@@ -840,7 +842,7 @@ export default function SettingsView() {
                     }
                     options={[
                       { value: 'en', label: 'أرقام إنجليزية / غربية (0123456789)' },
-                      { value: 'ar', label: 'أرقام عربية (0123456789)' },
+                      { value: 'ar', label: 'أرقام عربية (٠١٢٣٤٥٦٧٨٩)' },
                     ]}
                     placeholder="تنسيق الأرقام"
                   />

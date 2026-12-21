@@ -73,7 +73,7 @@ const getStatusBadge = (status: string) => {
     case 'normal':
       return <RMStatusPill bg={DCV_COLORS.green600} border={DCV_COLORS.green700}>سداد منتظم</RMStatusPill>;
     case 'warning':
-      return <RMStatusPill bg={DCV_COLORS.amber500} border={DCV_COLORS.amber600}>متأخر</RMStatusPill>;
+      return <RMStatusPill bg={DCV_COLORS.amber600} border={DCV_COLORS.amber600}>متأخر</RMStatusPill>;
     case 'critical':
       return <RMStatusPill bg={DCV_COLORS.red600} border={DCV_COLORS.red700}>حرج</RMStatusPill>;
     default:
@@ -86,7 +86,7 @@ const getInvoiceStatusBadge = (status: string) => {
     case 'paid':
       return <RMStatusPill bg={DCV_COLORS.green600} border={DCV_COLORS.green700}>مسدد</RMStatusPill>;
     case 'partial':
-      return <RMStatusPill bg={DCV_COLORS.amber500} border={DCV_COLORS.amber600}>جزئي</RMStatusPill>;
+      return <RMStatusPill bg={DCV_COLORS.amber600} border={DCV_COLORS.amber600}>جزئي</RMStatusPill>;
     case 'unpaid':
       return <RMStatusPill bg={DCV_COLORS.slate500} border={DCV_COLORS.slate600}>غير مسدد</RMStatusPill>;
     case 'overdue':
@@ -215,27 +215,16 @@ export default function DebtsCollectDetailView({ sectionId, debtId }: { sectionI
       header: 'الإجراءات',
       className: 'rm-col-actions',
       render: (item: CustomerDebt) => (
-        <div className="flex items-center gap-2">
-          <Button bare
-            onClick={() => handleOpenDetail(item)}
-            className="p-2 dsr-chip bg-[color:var(--c-blue-50)] text-[color:var(--c-blue-600)] hover:bg-[color:var(--c-blue-100)] transition-colors"
-            title="تفاصيل وتحصيل"
-          >
-            <Eye size={16} />
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <Button variant="row" bare type="button" onClick={() => handleOpenDetail(item)} title="تفاصيل وتحصيل">
+            <Eye size={17} /><span>تفاصيل</span>
           </Button>
-          <Button bare
-            onClick={(e) => { e.stopPropagation(); void handleRecordPayment(item, item.remainingDebt); }}
-            className="p-2 dsr-chip bg-[color:var(--c-green-50)] text-[color:var(--c-green-600)] hover:bg-[color:var(--c-green-100)] transition-colors"
-            title="تسجيل تحصيل كامل"
-          >
-            <DollarSign size={16} />
+          <Button variant="row" bare type="button" onClick={(e) => { e.stopPropagation(); void handleRecordPayment(item, item.remainingDebt); }} title="تسجيل تحصيل كامل">
+            <DollarSign size={17} /><span>تحصيل</span>
           </Button>
-          <Link
-            href={`${base}/debts/${item.id}/collect`}
-            className="p-2 dsr-chip bg-[color:var(--c-gray-50)] text-[color:var(--c-gray-600)] hover:bg-[color:var(--c-gray-100)] transition-colors"
-          >
-            <ArrowRight size={16} />
-          </Link>
+          <ButtonLink variant="row" href={`${base}/debts/${item.id}/collect`} title="فتح صفحة التحصيل">
+            <ArrowRight size={17} /><span>فتح</span>
+          </ButtonLink>
         </div>
       ),
     },
@@ -392,7 +381,7 @@ export default function DebtsCollectDetailView({ sectionId, debtId }: { sectionI
       >
         {selectedCustomer && (
           <div className="space-y-6">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="text-center p-3 dsr-chip bg-[color:var(--c-slate-50)]">
                 <p className="text-xs font-bold text-[color:var(--c-slate-500)]">إجمالي المديونية</p>
                 <p className="font-extrabold text-xl text-[color:var(--c-red-600)]"><MoneyAmount plain value={selectedCustomer.totalDebt} /></p>

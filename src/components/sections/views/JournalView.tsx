@@ -129,7 +129,7 @@ export default function JournalView() {
         <PanelMessage>
           <p className="text-sm font-semibold text-[color:var(--sys-text)]">مفيش قيود بعد</p>
           <p className="mt-2 text-xs leading-6 text-[color:var(--sys-text-2)]">
-            القيود بتتولد تلقائيًا مع أول فاتورة أو دفعة أو استلام أو مصروف. الشاشة دي بتعرضها بالترتيب الزمني.
+            القيود بتتولد مع أول فاتورة أو دفعة أو استلام أو مصروف. الشاشة دي بتعرضها بالترتيب الزمني.
           </p>
         </PanelMessage>
       ) : (

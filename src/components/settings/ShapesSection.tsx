@@ -21,10 +21,10 @@ export function ShapesSection() {
     <CardShell data-testid="shapes-section">
       <SettingsCardHead title="التصميم — الأشكال" />
       <div className="card-body space-y-4">
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">استدارة المكوّنات</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">استدارة المكوّنات</span>
           <RangeInput min={0} max={200} step={5} value={pct} onChange={(v) => set(Number(v))} ariaLabel="استدارة المكوّنات" className="flex-1" />
-          <code className="w-16 text-xs opacity-70">{pct}%</code>
+          <code className="w-14 shrink-0 text-center text-xs font-bold">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">تسري على البطاقات والحقول والقوائم. الأزرار لها تحكم مستقل، والنوافذ أيضًا. 100% = المظهر الحالي.</p>
         <div className="flex flex-wrap items-center gap-3">

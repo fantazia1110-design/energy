@@ -36,16 +36,16 @@ export function BadgeSection() {
     <CardShell data-testid="badge-section">
       <SettingsCardHead title="التصميم — الشارات" />
       <div className="card-body space-y-4">
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">حجم الشارة</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">حجم الشارة</span>
           <RangeInput min={70} max={150} step={5} value={pct}
             onChange={(v) => setSize(Number(v))} ariaLabel="حجم الشارة" className="flex-1" />
-          <code className="w-16 text-xs opacity-70">{pct}%</code>
+          <code className="w-14 shrink-0 text-center text-xs font-bold">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">100% = المظهر الحالي. يغيّر الحشو وحجم الخط والارتفاع معًا على كل الشارات.</p>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">استدارة الشارة</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">استدارة الشارة</span>
           <Select
             value={currentShape}
             onChange={setShape}

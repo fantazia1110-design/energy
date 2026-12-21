@@ -27,25 +27,25 @@ export function NavSection() {
     <CardShell data-testid="nav-section">
       <SettingsCardHead title="التصميم — القوائم" />
       <div className="card-body space-y-4">
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">لون العنصر النشط</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">لون العنصر النشط</span>
           <ColorInput value={toHex(active.colors.navActive ?? P['6d28d9'])}
             onChange={(v) => setActiveColor(v)} ariaLabel="لون العنصر النشط" />
           <code className="text-xs opacity-70">{effects.navActiveCustom ? 'مخصص' : 'الأصل'}</code>
         </label>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">خلفية عنصر القائمة عند الهوفر</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">خلفية عنصر القائمة عند الهوفر</span>
           <ColorInput value={toHex(effects.navHoverColor || P['f1f5f9'])}
             onChange={(v) => setHoverColor(v)} ariaLabel="خلفية الهوفر في القائمة" />
           <code className="text-xs opacity-70">{effects.navHoverCustom ? 'مخصص' : 'الأصل'}</code>
         </label>
 
-        <label className="flex items-center gap-3 text-sm font-bold">
-          <span className="w-56">استدارة عناصر القائمة</span>
+        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span className="w-full shrink-0 sm:w-56">استدارة عناصر القائمة</span>
           <RangeInput min={0} max={24} step={2} value={radiusValue}
             onChange={(v) => setRadius(Number(v))} ariaLabel="استدارة عناصر القائمة" className="flex-1" />
-          <code className="w-16 text-xs opacity-70">{radiusValue ? `${radiusValue}px` : 'الأصل'}</code>
+          <code className="w-14 shrink-0 text-center text-xs font-bold">{radiusValue ? `${radiusValue}px` : 'الأصل'}</code>
         </label>
         <p className="text-xs opacity-70">0 = استدارة كل عنصر كما هي اليوم.</p>
       </div>

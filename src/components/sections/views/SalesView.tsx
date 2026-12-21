@@ -81,7 +81,7 @@ function InvoiceStatusPill({ status }: { status: string }) {
     draft: { label: 'مسودة', bg: SLS_COLORS.slate500, border: SLS_COLORS.slate600 },
     confirmed: { label: 'مؤكدة', bg: SLS_COLORS.blue600, border: SLS_COLORS.blue800 },
     paid: { label: 'مدفوعة', bg: SLS_COLORS.green600, border: SLS_COLORS.green700 },
-    partially_paid: { label: 'مدفوعة جزئياً', bg: SLS_COLORS.amber500, border: SLS_COLORS.amber700 },
+    partially_paid: { label: 'مدفوعة جزئياً', bg: SLS_COLORS.amber600, border: SLS_COLORS.amber700 },
     cancelled: { label: 'ملغية', bg: SLS_COLORS.red600, border: SLS_COLORS.red700 },
   };
   const active = map[status] || { label: status, bg: SLS_COLORS.slate500, border: SLS_COLORS.slate600 };
@@ -315,7 +315,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
         <div className="flex flex-wrap gap-1">
           {item.products.slice(0, 2).map((p, i) => (
             <span key={i} className="text-xs bg-[color:var(--c-gray-100)] px-2 py-1 rounded font-semibold inline-flex items-center gap-1">
-              {p.name.split(' ')[0]} (<Stable>{formatNumber(p.quantity)}</Stable>) <UnitBadge symbol="قطعة" size="xs" />
+              {p.name} (<Stable>{formatNumber(p.quantity)}</Stable>) <UnitBadge symbol="قطعة" size="xs" />
             </span>
           ))}
           {item.products.length > 2 && (
@@ -367,7 +367,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
         color={sectionColor}
         colorLight={sectionColorLight}
         search={{ value: searchQuery, onChange: setSearchQuery }}
-        searchPlaceholder="ابحث برقم الفاتورة أو اسم العميل..."
+        searchPlaceholder="ابحث بالفاتورة أو العميل"
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
         selectAction={
@@ -506,7 +506,7 @@ export default function SalesView({ sectionId }: { sectionId?: SectionId }) {
           </h2>
         </div>
         <div className="card-body">
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {todayTopProducts.map((product, index) => (
               <div key={index} className="flex items-center gap-3 p-3 bg-[color:var(--c-gray-50)] dsr-control">
                 <span className="text-3xl">{product.emoji}</span>

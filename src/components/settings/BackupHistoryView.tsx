@@ -371,8 +371,8 @@ export default function BackupHistoryView() {
         <div className="form-card-head-text flex items-center gap-3 min-w-0">
           <div className="form-card-head-icon"><Archive size={20} strokeWidth={2.3} className="text-[color:var(--sys-surface)]" /></div>
           <div className="min-w-0">
-            <h2 className="form-card-head-title truncate">سجل التعديلات والنسخ الاحتياطية</h2>
-            <p className="form-card-head-sub truncate">مساحة التخزين والسجل ونقاط الاستعادة</p>
+            <h2 className="form-card-head-title break-words leading-snug">سجل التعديلات والنسخ الاحتياطية</h2>
+            <p className="form-card-head-sub break-words leading-relaxed">مساحة التخزين والسجل ونقاط الاستعادة</p>
           </div>
         </div>
       </div>
@@ -409,7 +409,7 @@ export default function BackupHistoryView() {
               <span className="text-xs font-bold text-[var(--text-primary)]">سلامة الاسترجاع</span>
               <ShieldCheck size={18} className="text-[var(--text-secondary)]" />
             </div>
-            <p className="text-2xl font-black mt-2">تلقائية</p>
+            <p className="text-2xl font-black mt-2">محفوظة</p>
             <p className="text-xs text-[var(--text-primary)] mt-1">نسخة حماية قبل كل استرجاع</p>
           </div>
         </div>
@@ -465,7 +465,7 @@ export default function BackupHistoryView() {
                     <TR key={r.id || r.ts + (r.path ?? '')} className="hover:bg-[var(--surface)]">
                       <TD className="whitespace-nowrap">{ts}</TD>
                       <TD><span className="badge">{opLabel}</span></TD>
-                      <TD className="max-w-[var(--p-px-360)] truncate" title={r.path}><code dir="ltr">{r.path}</code></TD>
+                      <TD className="max-w-[var(--p-px-360)] break-all" title={r.path}><code dir="ltr">{r.path}</code></TD>
                       <TD dir="ltr">{typeof delta === 'number' ? (delta >= 0 ? '+' : '') + formatBytes(Math.abs(delta)) : '—'}</TD>
                       <TD className="text-xs" dir="ltr">{r.commit ? String(r.commit).slice(0, 8) : '—'}</TD>
                       <TD>
@@ -521,7 +521,7 @@ export default function BackupHistoryView() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-bold truncate" dir="ltr" title={s.id}>{s.id}</p>
+                          <p className="text-sm font-bold break-all" dir="ltr" title={s.id}>{s.id}</p>
                           {data?.git ? <CommitChip analysis={data} /> : <span className="badge bh-auto-2" style={{ ['--bh-dyn-3' as string]: 'var(--bhv-slate-100)', ['--bh-dyn-4' as string]: 'var(--bhv-slate-600)' }}>جاري التحليل…</span>}
                           {data?.test && <TestChip status={data.test.status} detail={data.test.detail} />}
                         </div>
@@ -609,7 +609,7 @@ export default function BackupHistoryView() {
               <span aria-hidden="true" />
               <h3 className="text-base font-black flex items-center justify-center gap-2 min-w-0 text-center">
                 <Archive size={18} className="shrink-0" />
-                <span className="truncate" dir="ltr">{detailsId}</span>
+                <span className="break-all" dir="ltr">{detailsId}</span>
               </h3>
               <Button variant="ghost" bare type="button" className="justify-self-end" onClick={() => setDetailsId(null)} ariaLabel="إغلاق">
                 <X size={18} />
@@ -662,7 +662,7 @@ export default function BackupHistoryView() {
                           <p className="text-xs text-[var(--text-secondary)]">جاري مقارنة محتوى اللقطة بشجرة الالتزام (SHA-256)…</p>
                         )}
                         {viewData.git.shallow ? (
-                          <p className="text-xs text-[var(--text-secondary)]">المقارنة التفصيلية مع شجرة الالتزام تُحسب تلقائيًا عند فتح هذه النافذة.</p>
+                          <p className="text-xs text-[var(--text-secondary)]">المقارنة التفصيلية مع شجرة الالتزام تُحسب عند فتح هذه النافذة.</p>
                         ) : viewData.git.comparable ? (
                           <p className="text-xs text-[var(--text-primary)]">
                             مطابقة شجرة الالتزام <code dir="ltr">{viewData.git.commit?.slice(0, 8)}</code>:{' '}
@@ -744,7 +744,7 @@ export default function BackupHistoryView() {
                                     {f.otherPath && (
                                       <p className="text-xs text-[var(--text-secondary)]" dir="ltr">من: {f.otherPath}</p>
                                     )}
-                                    <p className="font-mono text-xs text-[var(--text-primary)] truncate" dir="ltr" title={f.path}>{f.path}</p>
+                                    <p className="font-mono text-xs text-[var(--text-primary)] break-all" dir="ltr" title={f.path}>{f.path}</p>
                                   </div>
                                   <div className="text-left shrink-0 space-y-0.5">
                                     <p dir="ltr" className="font-mono text-xs">{formatBytes(f.bytes)}</p>

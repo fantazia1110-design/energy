@@ -841,7 +841,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
         ].map((item, index) => <StatCard key={item.label} {...item} index={index} />)}</StatRow>}
 
         <nav className="posv-mobile-steps" aria-label="خطوات البيع">
-          {([{ id: 'products', label: 'المنتجات', icon: <Package size={18} /> }, { id: 'cart', label: `السلة (${cart.length})`, icon: <ShoppingCart size={18} /> }, { id: 'payment', label: 'الدفع', icon: <CreditCard size={18} /> }] as const).map((step, index) => <Button bare variant="primary" key={step.id} className={`posv-step ${posStep === step.id ? 'is-active' : ''}`} ariaPressed={posStep === step.id} onClick={() => setPosStep(step.id)}><span className="posv-step-number">{index + 1}</span>{step.icon}<span>{step.label}</span></Button>)}
+          {([{ id: 'products', label: 'منتجات', icon: <Package size={18} /> }, { id: 'cart', label: `السلة ${cart.length}`, icon: <ShoppingCart size={18} /> }, { id: 'payment', label: 'الدفع', icon: <CreditCard size={18} /> }] as const).map((step, index) => <Button bare variant="primary" key={step.id} className={`posv-step ${posStep === step.id ? 'is-active' : ''}`} ariaPressed={posStep === step.id} onClick={() => setPosStep(step.id)}><span className="posv-step-number">{index + 1}</span>{step.icon}<span className="whitespace-nowrap">{step.label}</span></Button>)}
         </nav>
 
         <div className="posv-layout" data-pos-step={posStep}>
@@ -1166,7 +1166,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
                   className="dsr-control border border-[var(--border)] p-3 flex flex-wrap items-center gap-2"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-sm truncate">{held.label || 'فاتورة معلّقة'}</p>
+                    <p className="font-bold text-sm break-words">{held.label || 'فاتورة معلّقة'}</p>
                     <p className="text-[var(--p-px-11)] text-[var(--text-muted)]">
                       {formatDateTime(held.createdAt)} · {count} بند
                     </p>
@@ -1185,7 +1185,7 @@ export default function PosView({ sectionId }: { sectionId?: SectionId }) {
                     onClick={() => void deleteHeldSale(held)}
                     ariaLabel="حذف"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={15} /> حذف
                   </Button>
                 </div>
               );

@@ -178,11 +178,11 @@ export default function BooksView() {
 
       <div data-tabs-slot className="tabs-slot" />
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredBooks.map((book) => (
           <div key={book.id} className="card hover:shadow-xl transition-all overflow-hidden">
-            <div className="h-48 bg-gradient-to-br from-[color:var(--sys-brand)] to-[color:var(--sys-brand)] flex items-center justify-center relative">
-              <BookOpen size={72} className="text-[color:var(--sys-brand)]" />
+            <div className="h-48 bg-gradient-to-br from-[color:var(--sys-brand)] to-[color:var(--sys-info)] flex items-center justify-center relative">
+              <BookOpen size={72} className="text-[color:var(--sys-surface)] opacity-30" />
               <div className="absolute top-3 right-3 flex gap-2">
                 {book.isFree ? <StatusBadge label="مجاني" tone="green" /> : <MoneyAmount plain value={book.price} size="sm" />}
                 {!book.isPublished && <StatusBadge label="مسودة" tone="amber" />}
@@ -192,7 +192,7 @@ export default function BooksView() {
               {book.categoryName?.ar && <StatusBadge label={book.categoryName.ar} tone="blue" />}
               <h2 className="text-lg font-extrabold mt-2 mb-1">{book.title?.ar}</h2>
               {book.author && <p className="text-sm text-[var(--text-muted)] font-semibold mb-2">{book.author}</p>}
-              {book.description?.ar && <p className="text-sm text-[var(--text-secondary)] mb-3 line-clamp-2">{book.description.ar}</p>}
+              {book.description?.ar && <p className="text-sm text-[var(--text-secondary)] mb-3 leading-relaxed">{book.description.ar}</p>}
               <div className="flex items-center justify-between text-sm mb-4">
                 {book.pageCount ? <span className="font-semibold text-[var(--text-muted)]">{fmt.number(book.pageCount, 0)} صفحة</span> : <span />}
                 <span className="font-semibold text-[var(--text-muted)]">{fmt.number(book.downloadCount ?? 0, 0)} تحميل</span>

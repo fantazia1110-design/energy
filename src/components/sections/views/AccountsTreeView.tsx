@@ -241,7 +241,7 @@ export default function AccountsTreeView() {
         ]}
       />
 
-      <p className="mt-3 text-[var(--p-px-11)] text-[color:var(--sys-text-3)]">القيود المزدوجة تبدأ من المرحلة الثانية — الأرصدة الآن من حركات العملاء والموردين فقط.</p>
+      <p className="mt-3 text-xs leading-relaxed text-[color:var(--sys-text-2)]">القيود المزدوجة تبدأ من المرحلة الثانية — الأرصدة الآن من حركات العملاء والموردين فقط.</p>
       <OpeningBalancesModal isOpen={openingOpen} onClose={() => setOpeningOpen(false)} onPosted={() => window.location.reload()} />
     </PageRenderer>
   );

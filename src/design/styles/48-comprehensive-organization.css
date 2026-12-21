@@ -13,7 +13,7 @@ html body #bravo-workspace.app-shell .main-content :is(p,h1,h2,h3,h4,span,div,td
 }
 
 /* ===== كل الأزرار: أيقونة ونص جنب بعض، مقاس متناسق ===== */
-html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger) {
+html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn) {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;

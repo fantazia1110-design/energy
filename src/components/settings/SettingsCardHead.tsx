@@ -26,8 +26,8 @@ export default function SettingsCardHead({
           <Icon size={20} strokeWidth={2.3} className="text-[color:var(--sys-surface)]" />
         </div>
         <div className="min-w-0">
-          <h2 className="form-card-head-title truncate">{title}</h2>
-          {subtitle && <p className="form-card-head-sub truncate">{subtitle}</p>}
+          <h2 className="form-card-head-title break-words leading-snug">{title}</h2>
+          {subtitle && <p className="form-card-head-sub break-words leading-relaxed">{subtitle}</p>}
         </div>
       </div>
       {actions && <div className="form-card-head-actions">{actions}</div>}

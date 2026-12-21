@@ -157,8 +157,8 @@ export function UsersSection() {
               <TBody>
                 {(rows ?? []).map((u) => (
                   <TR key={u.id}>
-                    <TD>{nameOf(u)}</TD>
-                    <TD>{u.email}</TD>
+                    <TD className="break-words">{nameOf(u)}</TD>
+                    <TD className="break-all" dir="ltr">{u.email}</TD>
                     <TD>{ROLE_LABELS[u.role] ?? u.role}</TD>
                     <TD>{u.isActive ? 'فعّال' : 'معطّل'}</TD>
                     <TD className="rm-col-actions">
@@ -212,7 +212,7 @@ export function UsersSection() {
               <div className="space-y-2">
                 {PERMISSION_MODULES.map((m) => (
                   <div key={m.key} className="flex flex-wrap items-center gap-3">
-                    <span className="w-40">{m.label}</span>
+                    <span className="w-full font-semibold sm:w-40">{m.label}</span>
                     {PERMISSION_ACTIONS.map((a) => {
                       const p = `${m.key}:${a}` as Permission;
                       const fromRole = ROLE_PRESETS[draft.role]?.includes(p);

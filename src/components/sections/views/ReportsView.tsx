@@ -191,6 +191,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
   const periodStats = summary.stats;
   const salesData = summary.salesData;
   const topProducts = summary.topProducts;
+  const chartMax = Math.max(0, ...salesData.flatMap((m) => [m.sales, m.cost]));
 
   return (
     <div data-section="reports" style={moduleCssVars('reports')}>
@@ -226,14 +227,14 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
               <span className="text-sm font-medium">الفترة:</span>
             </div>
             <DateTimePicker
-              className="w-44"
+              className="w-full flex-1 sm:w-44 sm:flex-none"
               ariaLabel="الفترة من تاريخ"
               value={draftDateRange.from}
               onChange={(v) => setDraftDateRange({ ...draftDateRange, from: v })}
             />
             <span className="text-[var(--text-muted)]">إلى</span>
             <DateTimePicker
-              className="w-44"
+              className="w-full flex-1 sm:w-44 sm:flex-none"
               ariaLabel="الفترة إلى تاريخ"
               value={draftDateRange.to}
               onChange={(v) => setDraftDateRange({ ...draftDateRange, to: v })}
@@ -288,7 +289,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
       </div>
 
       {/* الرسوم البيانية */}
-      <div className="grid grid-cols-2 gap-6 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* رسم بياني المبيعات */}
         <CardShell>
           <div className="card-header">
@@ -308,11 +309,11 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
                     <div
                       className="h-2 bg-[color:var(--c-green-500)] rounded rpv-auto-1"
                       
-                     style={{ ['--rpv-dyn-1' as string]: `${Math.min(100, (month.sales / 200000) * 100)}%` }} />
+                     style={{ ['--rpv-dyn-1' as string]: `${chartMax ? Math.min(100, (month.sales / chartMax) * 100) : 0}%` }} />
                     <div
                       className="h-2 bg-[color:var(--c-red-300)] rounded rpv-auto-2"
                       
-                     style={{ ['--rpv-dyn-2' as string]: `${Math.min(100, (month.cost / 200000) * 100)}%` }} />
+                     style={{ ['--rpv-dyn-2' as string]: `${chartMax ? Math.min(100, (month.cost / chartMax) * 100) : 0}%` }} />
                   </div>
                 </div>
               ))}
@@ -352,7 +353,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
       </div>
 
       {/* إحصائيات إضافية */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <CardShell className="card-body text-center">
           <FileText className="mx-auto text-[color:var(--c-blue-600)] mb-2" size={32} />
           <p className="text-2xl font-bold"><Stable className="num-text">{formatNumber(periodStats.totalInvoices)}</Stable></p>
