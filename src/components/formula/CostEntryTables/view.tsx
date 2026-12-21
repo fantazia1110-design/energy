@@ -77,8 +77,8 @@ export function initialOperatingTotals(): OperatingTotals {
 /* ---------------- مفتاح مبلغ/نسبة داخل المربع ---------------- */
 
 const MODE_CONFIG: Record<OperatingMode, { label: string; icon: React.ReactNode; sub: string; hint: string }> = {
-  amount: { label: 'للطلبية', icon: <Coins size={17} strokeWidth={2.4} />, sub: 'إجمالي للطلبية', hint: 'مبلغ إجمالي للطلبية كلها — يُدفع مرة واحدة للطلبية' },
-  perPiece: { label: 'للقطعة', icon: <Tags size={17} strokeWidth={2.4} />, sub: 'لكل وحدة × القطع', hint: 'مبلغ لكل وحدة تُضرب بعدد القطع لإجمالي الطلبية' },
+  amount: { label: 'للطلبية', icon: <Coins size={17} strokeWidth={2.4} />, sub: 'إجمالي الطلبية', hint: 'مبلغ إجمالي للطلبية كلها — يُدفع مرة واحدة للطلبية' },
+  perPiece: { label: 'للقطعة', icon: <Tags size={17} strokeWidth={2.4} />, sub: 'لكل وحدة', hint: 'مبلغ لكل وحدة تُضرب بعدد القطع لإجمالي الطلبية' },
   percent: { label: 'نسبة %', icon: <PercentCircle size={17} strokeWidth={2.4} />, sub: 'من الأساس', hint: 'نسبة مئوية من الأساس (خامات + تصنيع)' },
 };
 
@@ -113,6 +113,7 @@ const ModePills = memo(function ModePills({
                 : 'var(--px-1-5) solid transparent', ['--ce-dyn-3' as string]: active
                 ? '0 var(--px-6) var(--px-16) -6px var(--ce-black-50), inset 0 var(--px-1-5) 0 var(--ce-white)'
                 : 'none', ['--ce-dyn-4' as string]: active ? 'none' : '0 var(--px-1) var(--px-2) var(--ce-black-45)' }}>
+            <span className="mode-pill-inner">
             <span
               aria-hidden
               
@@ -126,6 +127,7 @@ const ModePills = memo(function ModePills({
             <span className="si-cost-entry-2">{label}</span>
             <span  className="ce-auto-3" style={{ ['--ce-dyn-8' as string]: active ? 0.75 : 0.6 }}>
               {sub}
+            </span>
             </span>
           </Button>
         );

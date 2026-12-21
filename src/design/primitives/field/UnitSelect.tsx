@@ -61,9 +61,9 @@ export function unitFromSettings(id?: string | null) {
 const MARGIN = 6;
 
 const SIZES = {
-  xs: { chev: 15 },
-  sm: { chev: 16 },
-  md: { chev: 18 },
+  xs: { chev: 18 },
+  sm: { chev: 19 },
+  md: { chev: 20 },
 } as const;
 
 /**
@@ -233,7 +233,7 @@ export default function UnitSelect({
         }}
       >
         <span className="unit-select-value" dir="ltr">{text}</span>
-        <ChevronDown size={sz.chev} className={`unit-select-chevron${open ? ' open' : ''}`} />
+        <ChevronDown size={sz.chev} strokeWidth={3} aria-hidden="true" className={`unit-select-chevron${open ? ' open' : ''}`} />
       </button>
       {popup}
     </div>

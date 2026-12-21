@@ -140,10 +140,10 @@ export function LabStepper({
                 ? 'open'
                 : 'locked';
           const isCompleted = isDone && !isCurrent;
-          const buttonRgb = isCompleted ? '22, 163, 74' : '217, 119, 6';
+          const buttonRgb = isCompleted ? '22, 163, 74' : step.id === 2 ? '124, 58, 237' : '217, 119, 6';
 
           return (
-            <li key={step.id} className={`lab-wizard-step-item is-${status}${step.id === 5 ? ' is-final-summary' : ''}`}>
+            <li key={step.id} data-step={step.id} className={`lab-wizard-step-item is-${status}${step.id === 5 ? ' is-final-summary' : ''}`}>
               <Button
                 bare
                 type="button"

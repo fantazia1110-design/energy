@@ -276,7 +276,7 @@ function CustomSelect({
             </>
           ) : placeholder}
         </span>
-        <ChevronDown size={18} className={`select-chevron${open ? ' open' : ''}`} />
+        <ChevronDown size={20} strokeWidth={3} aria-hidden="true" className={`select-chevron${open ? ' open' : ''}`} />
       </button>
       {popup}
     </div>
