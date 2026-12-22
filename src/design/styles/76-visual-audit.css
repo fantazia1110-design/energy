@@ -19,10 +19,10 @@
     color:var(--ds-color-white,var(--ds-color-white)) !important;
     -webkit-text-fill-color:var(--ds-color-white,var(--ds-color-white)) !important;
     background:linear-gradient(135deg,
-      color-mix(in srgb,var(--section-color,var(--p-2563eb)) 88%,var(--bravo-surface)),
-      var(--section-color,var(--p-2563eb)) 45%,
-      color-mix(in srgb,var(--section-color,var(--p-2563eb)) 70%,var(--ds-color-black))) !important;
-    border-color:var(--section-color,var(--p-2563eb)) !important;
+      color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 88%,var(--bravo-surface)),
+      var(--sc,var(--section-color,var(--p-2563eb))) 45%,
+      color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 70%,var(--ds-color-black))) !important;
+    border-color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
   }
   html body .bottom-nav :is(a,button).active .bottom-nav-label,
   html body .bottom-nav :is(a,button)[aria-current="page"] .bottom-nav-label{
@@ -33,7 +33,7 @@
   html body .bottom-nav :is(a,button).active .bottom-nav-icon,
   html body .bottom-nav :is(a,button)[aria-current="page"] .bottom-nav-icon{
     background:var(--ds-color-white,var(--bravo-surface)) !important;
-    color:var(--section-color,var(--p-2563eb)) !important;
+    color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
     box-shadow:none !important;
   }
   html body .bottom-nav .bottom-nav-label{
@@ -121,11 +121,11 @@ html body .page-header .page-header-search{
   display:flex !important;align-items:center !important;gap:8px !important;
   padding-inline:12px !important;box-sizing:border-box !important;
   background:var(--ds-surface-solid,var(--bravo-surface)) !important;
-  border:1.5px solid color-mix(in srgb,var(--section-color,var(--p-2563eb)) 45%,var(--ds-color-white)) !important;
+  border:1.5px solid color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 45%,var(--ds-color-white)) !important;
   border-radius:14px !important;box-shadow:none !important;overflow:hidden !important;
 }
 html body .page-header .page-header-search > svg{
-  flex:0 0 auto !important;color:var(--section-color,var(--p-2563eb)) !important;
+  flex:0 0 auto !important;color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
 }
 html body .page-header .page-header-search :is(input,.text-field,.field-control,div,span){
   border:0 !important;box-shadow:none !important;background:transparent !important;
@@ -139,8 +139,8 @@ html body .page-header .page-header-search input{
 /* ── 4) أزرار الهيدر متساوية بلا يتيم + مبدّل العرض مقروء ── */
 html body .page-header .view-mode-toggle{
   display:flex !important;gap:4px !important;padding:4px !important;
-  background:color-mix(in srgb,var(--section-color,var(--p-2563eb)) 14%,var(--bravo-surface)) !important;
-  border:1.5px solid color-mix(in srgb,var(--section-color,var(--p-2563eb)) 40%,var(--ds-color-white)) !important;
+  background:color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 14%,var(--bravo-surface)) !important;
+  border:1.5px solid color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 40%,var(--ds-color-white)) !important;
   border-radius:14px !important;box-shadow:none !important;box-sizing:border-box !important;
 }
 html body .page-header .view-mode-toggle > button{
@@ -149,12 +149,12 @@ html body .page-header .view-mode-toggle > button{
   gap:6px !important;min-height:38px !important;padding:6px 10px !important;
   border:0 !important;border-radius:10px !important;box-shadow:none !important;
   background:transparent !important;
-  color:color-mix(in srgb,var(--section-color,var(--p-2563eb)) 78%,var(--ds-color-black)) !important;
+  color:color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 78%,var(--ds-color-black)) !important;
   -webkit-text-fill-color:currentColor !important;
   font-size:.88rem !important;font-weight:800 !important;white-space:nowrap !important;
 }
 html body .page-header .view-mode-toggle > button:is(.active,[aria-pressed="true"],[data-active="true"]){
-  background:var(--section-color,var(--p-2563eb)) !important;
+  background:var(--sc,var(--section-color,var(--p-2563eb))) !important;
   color:var(--ds-color-white,var(--ds-color-white)) !important;
   -webkit-text-fill-color:var(--ds-color-white,var(--ds-color-white)) !important;
 }
@@ -224,7 +224,7 @@ html body .page-header .page-header-view-controls > .view-mode-toggle{
   width:100% !important;max-width:none !important;margin:0 !important;
 }
 html body #bravo-workspace.app-shell .page-header .view-mode-toggle > button:not(.active){
-  color:color-mix(in srgb,var(--section-color,var(--p-2563eb)) 80%,var(--ds-color-black)) !important;
+  color:color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 80%,var(--ds-color-black)) !important;
   -webkit-text-fill-color:currentColor !important;
 }
 html body .page-header .page-header-search input{

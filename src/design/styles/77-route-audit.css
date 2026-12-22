@@ -195,8 +195,8 @@ html body #bravo-workspace .main-content .bravo-stat-card
 html body #bravo-workspace .main-content
   :is(table.table,.bravo-data-table) th.bravo-data-table-head{
   background:linear-gradient(180deg,
-    color-mix(in srgb,var(--section-color,var(--sc,var(--p-2563eb))) 80%,var(--ds-color-black)),
-    color-mix(in srgb,var(--section-color,var(--sc,var(--p-2563eb))) 66%,var(--ds-color-black))) !important;
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 80%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 66%,var(--ds-color-black))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
 }
 

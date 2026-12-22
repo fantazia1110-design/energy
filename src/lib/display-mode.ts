@@ -24,6 +24,15 @@ export function loadDisplayMode(): DisplayMode {
   return DEFAULT_DISPLAY_MODE;
 }
 
+/** هل اختار المستخدم وضعًا صراحة على هذا الجهاز؟ اختياره المحلي يسبق قاعدة البيانات دائمًا. */
+export function hasLocalDisplayMode(): boolean {
+  try {
+    return isDisplayMode(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function applyDisplayMode(mode: DisplayMode) {
   document.documentElement.dataset.bravoDisplayMode = mode;
 }
@@ -35,17 +44,26 @@ export function setDisplayMode(mode: DisplayMode, sync = true) {
   if (sync) void putSetting(DISPLAY_MODE_KEY, mode).catch(() => null);
 }
 
-/** يطبّق المحفوظ فورًا ثم يزامن من قاعدة البيانات. */
+/** يطبّق المحفوظ فورًا. قاعدة البيانات تزرع الوضع فقط لو لم يختر المستخدم وضعًا على هذا الجهاز؛
+ *  اختيار «شكل الهاتف» الصريح لا تتجاوزه قيمة قاعدة البيانات أبدًا. */
 export function useApplyDisplayMode() {
   useEffect(() => {
     applyDisplayMode(loadDisplayMode());
+    if (hasLocalDisplayMode()) {
+      const onStorageOnly = (e: StorageEvent) => {
+        if (e.key === STORAGE_KEY && isDisplayMode(e.newValue)) applyDisplayMode(e.newValue);
+      };
+      window.addEventListener('storage', onStorageOnly);
+      return () => window.removeEventListener('storage', onStorageOnly);
+    }
     let alive = true;
     (async () => {
       try {
         const res = await fetch(`/api/settings?key=${encodeURIComponent(DISPLAY_MODE_KEY)}`, { cache: 'no-store' });
         const json = await res.json().catch(() => null) as { success?: boolean; values?: Record<string, unknown> } | null;
         const v = json?.values?.[DISPLAY_MODE_KEY];
-        if (alive && res.ok && json?.success && isDisplayMode(v)) setDisplayMode(v, false);
+        // لو اختار المستخدم أثناء الجلب، اختياره يكسب.
+        if (alive && !hasLocalDisplayMode() && res.ok && json?.success && isDisplayMode(v)) setDisplayMode(v, false);
       } catch { /* المحلي يكفي */ }
     })();
     const onStorage = (e: StorageEvent) => {

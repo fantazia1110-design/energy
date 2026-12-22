@@ -78,10 +78,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const base = sectionCssVars(section);
     const mod = moduleKey ? moduleCssVars(moduleKey) : {};
     const moduleVars = designMod
-      ? { '--module-color': designMod.main, '--module-color-light': designMod.light, '--module-color-soft': designMod.soft }
+      ? { '--module-color': designMod.main, '--module-color-light': designMod.light, '--module-color-soft': designMod.soft,
+          '--sc': designMod.main, '--sc-light': designMod.light, '--sc-soft': designMod.soft }
       : mod;
-    /* المكونات المشتركة بلون القسم الرئيسي وحده في كل الصفحات؛
-       لون الوحدة لا يصبغ الشاشة كلها ويبقى لزر الأعمدة فقط. */
+    /* لون القسم الفرعي يصبغ الصفحة كلها مركزيًا عبر --sc*. */
     const resolved = { ...base, ...sectionModuleVars(section), ...moduleVars };
     const scOn = pickOnColor(resolved['--sc'] as string);
     return { ...resolved, '--sc-on': scOn };

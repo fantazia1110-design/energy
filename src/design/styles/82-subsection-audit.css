@@ -1,0 +1,75 @@
+/* 82 — لون القسم الفرعي في الصفحة كلها + إصلاحات جرد مؤكدة.
+   --sc يأتي من MODULE_COLORS مركزيًا (sections.ts): كل قسم فرعي
+   بلونه الأصلي في الهيدر والإحصاء والتبويبات والأزرار والجداول،
+   بنفس الشكل. هنا فقط: استثناءات قاعدة الأزرار العامة، تبويبات
+   الإعدادات/المخزن/التصنيع، وتعميق لون التصنيع نفسه للمقروئية. */
+
+/* أزرار صغيرة/بطاقات/طبقات: قاعدة 48 العامة لا تسحقها */
+html body #bravo-workspace.app-shell .main-content
+  :is(.h-7.w-7,.cmr-drag-handle,.um-drag-handle){
+  padding:0 !important;min-height:0 !important;
+}
+html body #bravo-workspace.app-shell .main-content
+  button:is(.card,.flex-col){
+  flex-direction:column !important;min-height:0 !important;
+}
+html body #bravo-workspace.app-shell .main-content button.absolute{
+  padding:0 !important;min-height:0 !important;
+}
+
+/* تبويبات الإعدادات 15: 3 في الصف هاتفًا و5 كمبيوتر، كلها ظاهرة كاملة */
+html body #bravo-workspace.app-shell .main-content
+  [data-section="settings"] .page-tabs > :is(button,a){
+  flex:1 1 30% !important;
+}
+@media (min-width:768px){
+  html body #bravo-workspace.app-shell .main-content
+    [data-section="settings"] .page-tabs > :is(button,a){
+    flex:1 1 18% !important;
+  }
+}
+/* تبويبات المخزن/المستودعات: متساوية في صف واحد بلا يتيم */
+html body #bravo-workspace.app-shell .main-content
+  :is([data-section="inventory"],[data-section="warehouses"])
+  .page-tabs > :is(button,a){
+  flex:1 1 0 !important;
+}
+/* تبويبات التصنيع: كلها ظاهرة بالالتفاف، بلا شريط تمرير */
+html body #bravo-workspace.app-shell .main-content
+  [data-section="production"] :is(.form-tabs,.page-tabs,[role="tablist"]){
+  flex-wrap:wrap !important;overflow:visible !important;
+}
+html body #bravo-workspace.app-shell .main-content
+  [data-section="production"] :is(.form-tab,[role="tab"]){
+  flex:1 1 30% !important;min-width:0 !important;white-space:normal !important;
+}
+
+/* التصنيع: تعميق لون القسم الفرعي نفسه على الأسطح الحاملة لنص أبيض */
+html body [data-section="production"] .production-entry-steps > :is(a,button),
+html body .production-shortage-modal th{
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 80%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 64%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;
+}
+html body .production-shortage-modal th{
+  white-space:normal !important;height:auto !important;min-height:44px !important;
+}
+html body .production-picker-modal .production-picker-icon{
+  background:linear-gradient(140deg,
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 82%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 64%,var(--ds-color-black))) !important;
+}
+html body [data-section="production"] .prod-batch-code{
+  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 72%,var(--ds-color-black)) !important;
+}
+
+/* أزرار تذييل النوافذ متساوية الارتفاع */
+html body .modal-footer :is(button,.btn){min-height:44px !important}
+
+/* جدول مواد التصنيع على الهاتف: كامل بلا تمرير جانبي قسري */
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content .prod-table{
+    min-width:0 !important;width:100% !important;
+  }
+}

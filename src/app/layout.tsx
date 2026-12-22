@@ -130,6 +130,7 @@ import '../design/styles/78-detergents-audit.css';
 import '../design/styles/79-sections-audit.css';
 import '../design/styles/80-global-audit.css';
 import '../design/styles/81-central-color-system.css';
+import '../design/styles/82-subsection-audit.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -199,6 +200,8 @@ export default function RootLayout({
       />
 
       <body className="antialiased">
+        {/* وضع العرض المحلي يُطبَّق قبل أول رسم حتى لا يفرض الافتراضي نفسه لحظيًا */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('bravo.displayMode.v1');if(m==='phone'||m==='desktop-phone')document.documentElement.dataset.bravoDisplayMode=m;}catch(e){}" }} />
         {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-white px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
         <ClientVersionSync />
         <SettingsProvider>

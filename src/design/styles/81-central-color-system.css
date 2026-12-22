@@ -6,7 +6,7 @@
    المُرمَّزة (نفس القيم الأصلية)، ويصلح عيوبًا مؤكدة فقط:
    أبيض على أبيض، اسم المختار في التنقل السفلي، ونص زر الأعمدة. */
 :where(html,#bravo-workspace,.main-content){
-  --bravo-accent:var(--section-color,#2563eb);
+  --bravo-accent:var(--sc,var(--section-color,#2563eb));
   --bravo-accent-deep:color-mix(in srgb,var(--bravo-accent) 72%,#000);
   --bravo-accent-ink:color-mix(in srgb,var(--bravo-accent) 68%,#0f172a);
   --bravo-accent-tint:color-mix(in srgb,var(--bravo-accent) 10%,#fff);
