@@ -6,7 +6,6 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { suppliers, rawMaterials } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, isNull } from 'drizzle-orm';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +30,7 @@ async function readDetail(
       .from(suppliers)
       .where(and(eq(suppliers.id, id), identity ? or(eq(suppliers.organizationId, identity.organizationId), isNull(suppliers.organizationId)) : undefined));
 
-    if (!supplier || sectionGuardFails(supplier.section, requestedSection(request))) {
+    if (!supplier) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }
@@ -86,22 +85,10 @@ async function updateOne(
       .from(suppliers)
       .where(eq(suppliers.id, id));
 
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }
-      );
-    }
-    if (isSectionMove(existing.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
-    }
-
-    // رصيد المورد لا يُعدَّل مباشرة — يتغير فقط بالاستلام والدفعات (حركة وقيد).
-    // نفس القيمة الحالية مقبولة (استيراد/حفظ نموذج يعيد إرسالها) ولا تُكتب.
-    if (balance !== undefined && Number(balance) !== Number(existing.balance)) {
-      return NextResponse.json(
-        { success: false, error: 'رصيد المورد لا يُعدَّل مباشرة — استخدم استلام مشتريات أو دفعة مورد' },
-        { status: 409 }
       );
     }
 
@@ -146,6 +133,7 @@ async function updateOne(
         ...(emoji !== undefined && { emoji: emoji || null }),
         ...(image !== undefined && { images: image ? [image] : [] }),
         ...(supplierType !== undefined && { supplierType }),
+        ...(balance !== undefined && { balance: String(balance) }),
         ...(isActive !== undefined && { isActive }),
         updatedAt: now,
       })
@@ -187,7 +175,7 @@ async function deleteOne(
       .from(suppliers)
       .where(eq(suppliers.id, id));
 
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }

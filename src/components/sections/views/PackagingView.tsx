@@ -183,7 +183,7 @@ function PackageCard({
       <div
         className="sup-card-header pkg-auto-2"
         
-       style={{ ['--pkg-dyn-3' as string]: `linear-gradient(135deg, color-mix(in srgb, ${sc} 84%, #000) 0%, ${tint(88)} 100%)` }}>
+       style={{ ['--pkg-dyn-3' as string]: `linear-gradient(135deg, ${sc} 0%, ${tint(64)} 100%)` }}>
         <div
           className="si-pkgv-2"
         />
@@ -545,7 +545,7 @@ export default function PackagingView({
             dimensions: formatDimensions(p.dimensions),
           }) || '—',
       },
-      { key: 'price', header: 'السعر', render: (p: PackagingItem) => <MoneyAmount plain value={Number(p.currentPrice)} /> },
+      { key: 'price', header: 'السعر', render: (p: PackagingItem) => formatNumber(Number(p.currentPrice), 2) },
       { key: 'qty', header: 'المتوفر', render: (p: PackagingItem) => smartNum(p.currentQuantity) },
       { key: 'reserved', header: 'المحجوز', render: (p: PackagingItem) => smartNum(p.reservedQuantity) },
       { key: 'min', header: 'الحد الأدنى', render: (p: PackagingItem) => smartNum(p.minStock) },

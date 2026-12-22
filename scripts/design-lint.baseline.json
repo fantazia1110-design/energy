@@ -16,16 +16,16 @@
       "radius-px": 1,
       "font-literal": 1
     },
-    "src/design/styles/06-screens-parts.css": {
+    "src/design/styles/09-parts.css": {
       "radius-percent": 1,
       "color-transparent": 2
     },
-    "src/design/styles/07-responsive-phone.css": {
+    "src/design/styles/11-final-unification.css": {
       "radius-px": 4,
       "font-literal": 12,
       "color-transparent": 5
     },
-    "src/design/styles/08-control-screens.css": {
+    "src/design/styles/13-control-system.css": {
       "radius-percent": 2,
       "radius-px": 6,
       "font-literal": 41,

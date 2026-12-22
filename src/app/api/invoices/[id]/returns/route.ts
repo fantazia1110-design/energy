@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { salesReturns, salesReturnItems, invoices } from '@/db/schema';
+import { salesReturns, salesReturnItems } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { createReturn, SalesError, type CreateReturnParams } from '@/lib/sales-service';
 import { InventoryError } from '@/lib/inventory-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
 import { toFixed } from '@/lib/decimal';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,10 +16,6 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const [guardRow] = await db.select({ section: invoices.section }).from(invoices).where(eq(invoices.id, id)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'الفاتورة غير موجودة' }, { status: 404 });
-    }
     const returns = await db
       .select()
       .from(salesReturns)
@@ -52,10 +47,6 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const [guardRow] = await db.select({ section: invoices.section }).from(invoices).where(eq(invoices.id, id)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'الفاتورة غير موجودة' }, { status: 404 });
-    }
     const body = await request.json();
 
     // D1: المرتجع عملية مالية مستقلة بمفتاح منع تكرار إلزامي.

@@ -5,7 +5,6 @@ import { customers, invoices, payments, customerAccountMovements } from '@/db/sc
 import { eq, and, gt, asc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +58,7 @@ export async function POST(
       .from(customers)
       .where(eq(customers.id, id));
 
-    if (!customer || sectionGuardFails(customer.section, requestedSection(request))) {
+    if (!customer) {
       return NextResponse.json(
         { success: false, error: 'العميل غير موجود' },
         { status: 404 }

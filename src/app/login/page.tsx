@@ -29,7 +29,7 @@ function LoginForm() {
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/auth/setup', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    fetch('/api/auth/setup', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((json: { data?: { needsSetup?: boolean } } | null) => {
         if (alive) setNeedsSetup(json?.data?.needsSetup === true);
@@ -83,8 +83,8 @@ function LoginForm() {
         </div>
         <div className="card-body space-y-4">
           {sessionError && <p role="alert" className="text-sm">{sessionError}</p>}
-          {/* الحقول ظاهرة من أول لحظة — فحص الإعداد الأول لا يحجب نموذج الدخول */}
-          <>
+          {needsSetup === null ? null : (
+            <>
               {needsSetup && (
                 <>
                   <p className="text-sm">لا يوجد مستخدمون بعد. أنشئ حساب المدير الأول، وبه تدير باقي المستخدمين من الإعدادات.</p>
@@ -116,10 +116,11 @@ function LoginForm() {
                 required
               />
               {!needsSetup && <Checkbox label="تذكرني على هذا الجهاز (30 يوم)" checked={remember} onChange={setRemember} />}
-              <Button type="submit" variant="primary" disabled={busy || needsSetup === null}>
+              <Button type="submit" variant="primary" disabled={busy}>
                 {busy ? 'جاري التنفيذ...' : needsSetup ? 'إنشاء المدير والدخول' : 'دخول'}
               </Button>
-          </>
+            </>
+          )}
         </div>
       </form>
     </main>

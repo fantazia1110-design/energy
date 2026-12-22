@@ -56,13 +56,11 @@ export function RMStatusPill({
         ['--pill-bg' as string]: bg,
         ['--badge-tone' as string]: bg,
         ['--pill-border' as string]: border,
-        /* على مقاس النص كاملًا بلا انكماش/قصّ — نفس عقد الجلد المركزي */
-        whiteSpace: 'nowrap',
-        overflowWrap: 'normal',
-        wordBreak: 'normal',
-        width: 'max-content',
-        minWidth: 'max-content',
-        maxWidth: 'none',
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
+        wordBreak: 'break-word',
+        
+        maxWidth: '100%',
       }}
     >
       {children}
@@ -71,7 +69,7 @@ export function RMStatusPill({
 }
 /** Checklist conditions use the same central skin as every program badge. */
 export function RequirementBadge({ met, label, tone }: { met: boolean; label: string; tone?: string }) {
-  const resolvedTone = tone ?? (met ? 'var(--ds-theme-badge-green-bg)' : 'var(--ds-flat-amber-action)');
+  const resolvedTone = tone ?? (met ? 'var(--success)' : 'var(--ds-flat-amber-action)');
   return (
     <RMStatusPill bg={resolvedTone} border={resolvedTone}>
       {met ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <X size={14} strokeWidth={3} aria-hidden="true" />}
@@ -376,6 +374,7 @@ export function UnitBadge({
       style={{
         ...(accent ? { ['--sc' as string]: accent } : null),
         ['--badge-tone' as string]: tone,
+        maxWidth: '100%',
       }}
     >
       <span className="unit-badge-content" style={{ gap }}>

@@ -4,7 +4,6 @@ import { db } from '@/db';
 import { users } from '@/db/schema';
 import { getSessionFromRequest } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { isEnforcementOn } from '@/lib/security-settings';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,12 +49,10 @@ export async function canManageAcademy(request: NextRequest): Promise<boolean> {
   const session = await getSessionFromRequest(request.headers);
   if (!session) return false;
   const [row] = await db
-    .select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, isActive: users.isActive, organizationId: users.organizationId })
+    .select({ role: users.role, permissions: users.permissions, isActive: users.isActive })
     .from(users)
     .where(eq(users.id, session.userId));
-  if (!row || !row.isActive) return false;
-  const custom = await loadCustomRolePermissions(db, row.roleKey, row.organizationId);
-  return hasPermission(row.role, row.permissions, 'academy:edit', custom);
+  return !!row && row.isActive && hasPermission(row.role, row.permissions, 'academy:edit');
 }
 
 export const MANAGE_FORBIDDEN = 'ليست لديك صلاحية لعرض المسودات';

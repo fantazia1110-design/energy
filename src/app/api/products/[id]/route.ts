@@ -9,9 +9,6 @@ import { products, categories, formulas, units, warehouses, packaging } from '@/
 import { eq, and, or, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/barcode-service';
-import { dec, sub } from '@/lib/decimal';
-import { moveStock, InventoryError } from '@/lib/inventory-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,14 +77,11 @@ async function readDetail(
       .leftJoin(warehouses, identity ? and(eq(products.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(products.warehouseId, warehouses.id))
       .where(and(eq(products.id, id), identity ? or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId)) : undefined));
 
-    if (!product || sectionGuardFails(product.section, requestedSection(_request))) {
+    if (!product) {
       return NextResponse.json(
         { success: false, error: 'المنتج غير موجود' },
         { status: 404 }
       );
-    }
-    if (invalidSectionParam(_request)) {
-      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
     }
 
     return NextResponse.json({ success: true, data: product });
@@ -118,25 +112,21 @@ async function updateOne(
   try {
     const { id } = await params;
     const body = await request.json();
-    // الكمية لا تُكتب مباشرة أبدًا: تغييرها يمر بحركة تسوية مسجلة (أسفل).
-    // المحجوز/المستودع/وحدة التخزين لا تُعدَّل من هنا إطلاقًا.
-    if (hasDirectRawStockUpdate({ ...body, currentQuantity: undefined })) {
-      return NextResponse.json({ success: false, error: 'تعديل المحجوز أو المستودع أو وحدة التخزين مباشرة غير متاح؛ استخدم إجراءً مخصصًا' }, { status: 409 });
+    // Stock changes require a dedicated inventory flow, not direct field edits.
+    if (hasDirectRawStockUpdate(body)) {
+      return NextResponse.json({ success: false, error: 'تعديل المخزون أو المستودع أو وحدة التخزين مباشرة غير متاح؛ استخدم إجراءً مخصصًا' }, { status: 409 });
     }
 
     const [existing] = await database
-      .select({ id: products.id, section: products.section, currentQuantity: products.currentQuantity, organizationId: products.organizationId })
+      .select({ id: products.id })
       .from(products)
       .where(eq(products.id, id));
 
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'المنتج غير موجود' },
         { status: 404 }
       );
-    }
-    if (isSectionMove(existing.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
     const {
@@ -200,6 +190,7 @@ async function updateOne(
           ...(productionCost !== undefined && { productionCost: String(productionCost) }),
           ...(wholesalePrice !== undefined && { wholesalePrice: String(wholesalePrice) }),
           ...(retailPrice !== undefined && { retailPrice: String(retailPrice) }),
+          ...(currentQuantity !== undefined && { currentQuantity: String(currentQuantity) }),
           ...(minStock !== undefined && { minStock: String(minStock) }),
           ...(density !== undefined && { density: density || null }),
           ...(expiryDate !== undefined && { expiryDate: expiryDate ? new Date(expiryDate) : null }),
@@ -211,33 +202,13 @@ async function updateOne(
         .where(eq(products.id, id))
         .returning();
 
-      // أي تغيير في الكمية يتم عبر حركة مخزون مسجلة، لا كتابة مباشرة
-      if (currentQuantity !== undefined) {
-        const target = dec(currentQuantity);
-        if (target < 0n) throw new InventoryError('الكمية لا يمكن أن تكون سالبة');
-        const delta = sub(target, dec(existing.currentQuantity));
-        if (delta !== 0n) {
-          await moveStock(tx, {
-            itemType: 'product',
-            itemId: id,
-            delta,
-            movementType: 'adjustment',
-            referenceType: 'product',
-            referenceId: id,
-            organizationId: existing.organizationId,
-            notes: typeof body.stockNote === 'string' && body.stockNote ? body.stockNote : 'تسوية رصيد منتج',
-          });
-        }
-      }
-
       // مزامنة الباركود الرئيسي مع product_barcodes داخل نفس المعاملة
       if (barcode !== undefined) {
         await syncPrimaryBarcodeValue(tx, id, barcode?.trim() || null, {
           clearWhenEmpty: true,
         });
       }
-      const [fresh] = await tx.select().from(products).where(eq(products.id, id));
-      return fresh || row;
+      return row;
     });
 
     return NextResponse.json({
@@ -246,9 +217,6 @@ async function updateOne(
       message: 'تم تحديث المنتج بنجاح',
     });
   } catch (error) {
-    if (error instanceof InventoryError) {
-      return NextResponse.json({ success: false, error: error.message }, { status: error.status });
-    }
     if (error instanceof BarcodeError) {
       return NextResponse.json(
         { success: false, error: error.message, details: error.details },
@@ -286,10 +254,6 @@ async function deleteOne(
 ) {
   try {
     const { id } = await params;
-    const [existing] = await database.select({ section: products.section }).from(products).where(eq(products.id, id));
-    if (!existing || sectionGuardFails(existing.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
-    }
 
     const [updated] = await database
       .update(products)

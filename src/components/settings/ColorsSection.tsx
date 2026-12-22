@@ -40,8 +40,8 @@ export function ColorsSection() {
     <CardShell data-testid="colors-section">
       <SettingsCardHead title="التصميم — الألوان" />
       <div className="card-body space-y-4">
-        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
-          <span className="w-full shrink-0 sm:w-56">الثيم</span>
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">الثيم</span>
           <Select
             value={activeId}
             onChange={setActive}

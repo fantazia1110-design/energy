@@ -156,8 +156,8 @@ export default function AuditLogsView() {
           <div className="form-card-head-text flex items-center gap-3 min-w-0">
             <div className="form-card-head-icon"><History size={20} strokeWidth={2.3} className="text-[color:var(--sys-surface)]" /></div>
             <div className="min-w-0">
-              <h2 className="form-card-head-title break-words leading-snug">سجل التدقيق</h2>
-              <p className="form-card-head-sub break-words leading-relaxed">سجل عمليات النظام وتغييرات البيانات</p>
+              <h2 className="form-card-head-title truncate">سجل التدقيق</h2>
+              <p className="form-card-head-sub truncate">سجل عمليات النظام وتغييرات البيانات</p>
             </div>
           </div>
         </div>
@@ -228,7 +228,7 @@ export default function AuditLogsView() {
                       </TD>
                       <TD>{ENTITY_LABELS[row.entityType] || row.entityType}</TD>
                       <TD>{displayUser(row)}</TD>
-                      <TD className="max-w-[var(--p-px-320)] break-words" title={summarize(row)}>{summarize(row)}</TD>
+                      <TD className="max-w-[var(--p-px-320)] truncate" title={summarize(row)}>{summarize(row)}</TD>
                       <TD className="whitespace-nowrap text-xs" dir="ltr">{row.ipAddress || '—'}</TD>
                     </TR>
                   ))}

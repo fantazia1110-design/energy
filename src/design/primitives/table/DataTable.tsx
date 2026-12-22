@@ -1,7 +1,7 @@
 'use client';
 import { detailSurface } from '@/lib/detail-surface';
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/design/primitives/Button';
 import {
   TablePagination,
@@ -57,52 +57,6 @@ function cellAlignClass(a: 'start' | 'center' | 'end'): string {
   return ` dt-cell-${a}`;
 }
 
-
-/* أعمدة الهاتف الأساسية: الاسم + الكمية + القيمة + الحالة فقط،
-   وباقي الحقول في صف تفاصيل قابل للتوسيع — لا حشر ولا كسر كلمات. */
-const IDENTITY_RE = /^(name|title|supplier|customer|product|material|item|employee|warehouse|account)$/i;
-const QTY_RE = /available|quantity|qty|stock|count/i;
-const VALUE_RE = /value|total|amount|price|cost|balance|debit|credit|paid|due/i;
-const STATUS_RE = /status|state/i;
-const ACTIONS_RE = /actions/i;
-
-function isActions<T>(c: Column<T>) { return ACTIONS_RE.test(c.key) || !!c.className?.includes('rm-col-actions'); }
-function headerText<T>(c: Column<T>) { return c.mobileLabel ?? (typeof c.header === 'string' ? c.header : ''); }
-
-export function essentialColumns<T>(columns: Column<T>[]): Column<T>[] {
-  /* الحالة مش من الأساسي: مكانها صف التفاصيل (باقي المعلومات) */
-  const isStatus = (c: Column<T>) => STATUS_RE.test(c.key) || !!c.className?.includes('rm-col-status') || headerText(c) === 'الحالة';
-  const usable = columns.filter((c) => !isActions(c) && !isStatus(c));
-  if (usable.length <= 3) return usable;
-  const picked = new Set<string>();
-  const pick = (c?: Column<T>) => { if (c && picked.size < 3) picked.add(c.key); };
-  pick(usable.find((c) => IDENTITY_RE.test(c.key) || c.className?.includes('rm-col-name'))
-    ?? usable.find((c) => !/code/i.test(c.key)));
-  pick(usable.find((c) => QTY_RE.test(c.key) || /الكمية|المتاح|الرصيد الكمي/.test(headerText(c))));
-  pick(usable.find((c) => (VALUE_RE.test(c.key) && !QTY_RE.test(c.key)) || /القيمة|الإجمالي|السعر|المبلغ/.test(headerText(c))));
-  for (const c of usable) { if (picked.size >= 3) break; if (!/code/i.test(c.key)) pick(c); }
-  return usable.filter((c) => picked.has(c.key));
-}
-
-function essentialRole<T>(c: Column<T>): string {
-  if (IDENTITY_RE.test(c.key) || c.className?.includes('rm-col-name')) return 'identity';
-  if (STATUS_RE.test(c.key) || c.className?.includes('rm-col-status')) return 'status';
-  if (QTY_RE.test(c.key)) return 'qty';
-  if (VALUE_RE.test(c.key)) return 'value';
-  return 'field';
-}
-
-const SHORT_HEADERS: Record<string, string> = {
-  'اسم المادة': 'المادة', 'اسم المنتج': 'المنتج', 'إجمالي المشتريات': 'المشتريات',
-  'إجمالي المدفوع': 'المدفوع', 'الرصيد المستحق': 'المستحق', 'التاريخ والوقت': 'التاريخ',
-  'رقم الأمر': 'الأمر', 'عدد الأوامر': 'الأوامر', 'الكمية المتاحة': 'المتاح',
-  'إجمالي المبيعات': 'المبيعات', 'سعر البيع': 'السعر', 'سعر الشراء': 'الشراء',
-};
-function shortHeader<T>(c: Column<T>): React.ReactNode {
-  const t = headerText(c);
-  return SHORT_HEADERS[t] ?? c.header;
-}
-
 export interface DataTableProps<T> {
   columns: Column<T>[];
   data: T[];
@@ -149,19 +103,28 @@ function DefaultTableRow<T>({ children, onRowClick, className }: { children: Rea
   );
 }
 
-/* وضع العرض من الإعدادات: شكل الهاتف = أعمدة أساسية + تفاصيل،
-   شكل الكمبيوتر بمقاسات الهاتف = كل الأعمدة بنفس الترتيب. */
-function useCompactTable() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia('(max-width: 767px)');
-      mq.addEventListener('change', onChange);
-      window.addEventListener('bravo:display-mode', onChange);
-      return () => { mq.removeEventListener('change', onChange); window.removeEventListener('bravo:display-mode', onChange); };
-    },
-    () => window.matchMedia('(max-width: 767px)').matches
-      && document.documentElement.dataset.bravoDisplayMode !== 'desktop-phone',
-    () => false,
+function subscribeCompactTable(onChange: () => void) {
+  const query = window.matchMedia('(max-width: 767px)');
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Phones show every field in a labelled two-column record, without scaling. */
+function TableViewport({ children }: { children: React.ReactNode }) {
+  const compact = useSyncExternalStore(subscribeCompactTable, () => window.matchMedia('(max-width: 767px)').matches, () => false);
+  const [horizontal, setHorizontal] = useState(false);
+  return (
+    <>
+      {compact && (
+        <div className="dt-view-controls" role="group" aria-label="طريقة عرض البيانات">
+          <Button bare type="button" className={`dt-view-mode ${!horizontal ? 'is-active' : ''}`} onClick={() => setHorizontal(false)} aria-pressed={!horizontal}>كل البيانات</Button>
+          <Button bare type="button" className={`dt-view-mode ${horizontal ? 'is-active' : ''}`} onClick={() => setHorizontal(true)} aria-pressed={horizontal}>جدول أفقي</Button>
+        </div>
+      )}
+      <div className="table-container overflow-x-auto dt-scroll-region dt-fit-viewport" data-table-view={compact && !horizontal ? 'records' : 'full'} tabIndex={0} role="region" aria-label={compact && !horizontal ? 'كل بيانات السجلات' : 'جدول البيانات — مرّر أفقيًا لعرض باقي الأعمدة'}>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -183,69 +146,6 @@ export default function DataTable<T>({
   wrapperClassName = 'overflow-x-auto',
 }: DataTableProps<T>) {
   const [autoPage, setAutoPage] = useState(1);
-  const compact = useCompactTable();
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const toggleExpanded = (k: string) => setExpanded((prev) => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-  /* اختيار الأعمدة الظاهرة/المخفية — يتحفظ لكل جدول على حدة */
-  const tableSig = columns.map((c) => c.key).join('|');
-  const storageKey = `bravo-table-cols:${typeof window !== 'undefined' ? window.location.pathname : ''}:${tableSig}`;
-  const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<string>>(new Set());
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const pickerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) setHiddenKeys(new Set(JSON.parse(raw) as string[]));
-    } catch { /* تجاهل */ }
-  }, [storageKey]);
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const onDoc = (e: MouseEvent) => { if (!pickerRef.current?.contains(e.target as Node)) setPickerOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPickerOpen(false); };
-    document.addEventListener('mousedown', onDoc);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
-  }, [pickerOpen]);
-  const toggleColumn = (key: string) => setHiddenKeys((prev) => {
-    const next = new Set(prev);
-    if (next.has(key)) next.delete(key);
-    else if (columns.length - next.size > 1) next.add(key);
-    try { window.localStorage.setItem(storageKey, JSON.stringify([...next])); } catch { /* تجاهل */ }
-    return next;
-  });
-  const visibleColumns = columns.filter((c) => !hiddenKeys.has(c.key));
-  const columnsPicker = (
-    <div className="dt-columns-picker" ref={pickerRef}>
-      <button type="button" className="dt-columns-btn" aria-haspopup="true" aria-expanded={pickerOpen}
-        onClick={() => setPickerOpen((v) => !v)}>
-        <span aria-hidden="true">▦</span> الأعمدة
-        {hiddenKeys.size ? <span className="dt-columns-count">{visibleColumns.length}/{columns.length}</span> : null}
-      </button>
-      {pickerOpen ? (
-        <div className="dt-columns-menu" role="menu" aria-label="اختيار الأعمدة الظاهرة">
-          {columns.map((col) => {
-            const label = headerText(col) || col.key;
-            const shown = !hiddenKeys.has(col.key);
-            return (
-              <button key={col.key} type="button" role="menuitemcheckbox" aria-checked={shown}
-                className={`dt-columns-item${shown ? ' is-shown' : ''}`} onClick={() => toggleColumn(col.key)}>
-                <span className="dt-columns-check" aria-hidden="true">{shown ? '✓' : ''}</span>
-                <span>{label}</span>
-              </button>
-            );
-          })}
-          {hiddenKeys.size ? (
-            <button type="button" className="dt-columns-reset" onClick={() => { setHiddenKeys(new Set()); try { window.localStorage.removeItem(storageKey); } catch { /* تجاهل */ } }}>
-              إظهار الكل
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-  const essential = compact ? essentialColumns(visibleColumns) : visibleColumns;
-  const detailCols = compact ? visibleColumns.filter((c) => !essential.includes(c)) : [];
-  const hasDetails = detailCols.length > 0;
   const pageSize = useSyncExternalStore(
     subscribePageSize,
     () => policyPageSize(TABLE_PAGE_SIZE),
@@ -263,77 +163,36 @@ export default function DataTable<T>({
     ? data.slice((activePage - 1) * pageSize, activePage * pageSize)
     : data;
 
-  const cellValue = (col: Column<T>, item: T, idx: number) =>
-    col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode;
-
-  /* مؤشر بسيط داخل أول خلية — من غير عمود/خانة سهم.
-     الضغط على الصف نفسه يفتح التفاصيل، والمؤشر يبدّلها كمان. */
-  const expandIndicator = (rowKey: string) => hasDetails ? (
-    <button type="button" className="dt-row-indicator" aria-expanded={expanded.has(rowKey)}
-      aria-label={expanded.has(rowKey) ? 'إخفاء التفاصيل' : 'عرض كل التفاصيل'}
-      onClick={(e) => { e.stopPropagation(); toggleExpanded(rowKey); }}>
-      <span aria-hidden="true" className={`dt-expand-chevron${expanded.has(rowKey) ? ' is-open' : ''}`} />
-    </button>
-  ) : null;
-  const rowOpen = (item: T, rowKey: string) => () => {
-    if (onRowClick) onRowClick(item);
-    else if (hasDetails) toggleExpanded(rowKey);
-  };
-
-  const detailRow = (item: T, idx: number, rowKey: string, colSpan: number) =>
-    hasDetails && expanded.has(rowKey) ? (
-      <tr key={`${rowKey}-details`} className="dt-detail-row">
-        <td colSpan={colSpan}>
-          <div className="dt-detail-grid">
-            {detailCols.map((col) => (
-              <div key={col.key} className={`dt-detail-item${isActions(col) ? ' dt-detail-actions' : ''}`}>
-                {!isActions(col) && headerText(col) ? <span className="dt-detail-label">{headerText(col)}</span> : null}
-                <div className="dt-detail-value">{cellValue(col, item, idx)}</div>
-              </div>
-            ))}
-          </div>
-        </td>
-      </tr>
-    ) : null;
-
-  /* الوضع البسيط: نفس الجدول، وعلى الهاتف أعمدة أساسية + تفاصيل قابلة للتوسيع. */
+  /* الوضع البسيط: نفس بنية <table className="table"> المكتوبة يدويًا في الشاشات
+     القديمة — بدون .bravo-table-card ولا تلوين رأس ولا كلاسات صفوف. الشريط
+     الموحّد يُضاف فقط عند تجاوز عدد الصفوف حجم الصفحة. */
   if (variant === 'plain') {
     const plainTable = (
-      <table className={`${tableBaseClassName} bravo-smart-table${tableClassName ? ` ${tableClassName}` : ''}`}>
+      <table className={`${tableBaseClassName}${tableClassName ? ` ${tableClassName}` : ''}`}>
         <thead>
           <tr>
-            {essential.map((col) => (
-              <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={col.headerClassName || col.className || undefined}>{compact ? shortHeader(col) : col.header}</th>
+            {columns.map((col) => (
+              <th scope="col" key={col.key} className={col.headerClassName || col.className || undefined}>{col.header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {visibleData.map((item, idx) => {
-            const rowKey = keyExtractor(item, idx);
-            return (
-              <React.Fragment key={rowKey}>
-                <tr {...((onRowClick || hasDetails) ? detailSurface(rowOpen(item, rowKey)) : {})}
-                  className={hasDetails ? `dt-expandable-row${expanded.has(rowKey) ? ' is-expanded' : ''}` : undefined}
-                  aria-expanded={hasDetails ? expanded.has(rowKey) : undefined}>
-                  {essential.map((col, colIdx) => (
-                    <td key={col.key} data-essential-role={compact ? essentialRole(col) : undefined} className={col.className || undefined}>
-                      {colIdx === 0 ? expandIndicator(rowKey) : null}
-                      {cellValue(col, item, idx)}
-                    </td>
-                  ))}
-                </tr>
-                {detailRow(item, idx, rowKey, essential.length)}
-              </React.Fragment>
-            );
-          })}
+          {visibleData.map((item, idx) => (
+            <tr key={keyExtractor(item, idx)} {...(onRowClick ? detailSurface(() => onRowClick(item)) : {})}>
+              {columns.map((col) => (
+                <td key={col.key} className={col.className || undefined}>
+                  {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                </td>
+              ))}
+            </tr>
+          ))}
           {visibleData.length === 0 ? emptyRow ?? null : null}
         </tbody>
       </table>
     );
     return (
       <>
-        <div className="dt-toolbar">{columnsPicker}</div>
-        <div className={`dt-scroll-region ${wrapperClassName || ''}`} tabIndex={0} role="region" aria-label="جدول البيانات">{plainTable}</div>
+        <div className={`dt-scroll-region ${wrapperClassName || ''}`} tabIndex={0} role="region" aria-label="جدول البيانات — مرّر أفقيًا لعرض باقي الأعمدة">{plainTable}</div>
         {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
       </>
     );
@@ -341,20 +200,20 @@ export default function DataTable<T>({
   if (isLoading) {
     return (
       <div className="table-container dt-scroll-region" aria-busy="true">
-        <table className={`table bravo-smart-table${tableClassName ? ' ' + tableClassName : ''}`}>
+        <table className={`table${tableClassName ? ' ' + tableClassName : ''}`}>
           <thead>
             <tr>
-              {essential.map(col => (
-                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
-                  {compact ? shortHeader(col) : col.header}
+              {columns.map(col => (
+                <th scope="col" key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                  {col.header}
                 </th>
               ))}
-              </tr>
+            </tr>
           </thead>
           <tbody>
             {[...Array(5)].map((_, i) => (
               <tr key={i}>
-                {essential.map((col) => (
+                {columns.map((col) => (
                   <td key={col.key} className={alignClass(col.align)}>
                     <div className="skeleton h-4 w-full max-w-[var(--p-px-200)]" />
                   </td>
@@ -368,54 +227,49 @@ export default function DataTable<T>({
   }
 
   if (data.length === 0) {
+    /* الحالة الفارغة من المصدر المركزي — نفس القالب في كل الجداول */
     return <EmptyState title={emptyMessage} icon={emptyIcon} />;
   }
 
   return (
     <div className="bravo-table-card">
-      <div className="dt-toolbar">{columnsPicker}</div>
-      <div className="table-container overflow-x-auto dt-scroll-region dt-fit-viewport" data-table-view={compact ? 'essential' : 'full'} role="region" aria-label="جدول البيانات" tabIndex={0}>
-        <table className={`table bravo-data-table bravo-smart-table${tableClassName ? ' ' + tableClassName : ''}`}>
+      <TableViewport>
+        <table className={`table bravo-data-table${tableClassName ? ' ' + tableClassName : ''}`}>
           <thead>
             <tr>
-              {essential.map((col) => (
-                <th scope="col" key={col.key} data-column-key={col.key} data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined} data-cell-kind={isActions(col) ? 'actions' : undefined} data-essential-role={compact ? essentialRole(col) : undefined} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
-                  {compact ? shortHeader(col) : col.header}
+              {columns.map((col) => (
+                <th scope="col" key={col.key} className={`bravo-data-table-head px-4 py-3.5 ${col.className || ''}${alignClass(col.align)}`}>
+                  {col.header}
                 </th>
               ))}
-              </tr>
+            </tr>
           </thead>
           <tbody>
             {visibleData.map((item, idx) => {
-              const rowKey = keyExtractor(item, idx);
-              const rowContent = [
-                ...essential.map((col, colIdx) => (
-                  <td
-                    key={col.key}
-                    data-column-key={col.key}
-                    data-essential-role={compact ? essentialRole(col) : undefined}
-                    data-field-role={essentialRole(col) === 'identity' ? 'identity' : /(code|number|ref)/i.test(col.key) ? 'code' : essentialRole(col) === 'status' ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
-                    data-label={headerText(col) || undefined}
-                    data-cell-kind={isActions(col) ? 'actions' : undefined}
-                    className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
-                  >
-                    <div className="dt-cell-value">{colIdx === 0 ? expandIndicator(rowKey) : null}{cellValue(col, item, idx)}</div>
-                  </td>
-                )),
-              ];
-              const mainRow = RowWrapper
-                ? <RowWrapper key={rowKey} item={item}>{rowContent}</RowWrapper>
-                : <DefaultTableRow key={rowKey} onRowClick={(onRowClick || hasDetails) ? rowOpen(item, rowKey) : undefined} className={`group default-hover${hasDetails ? ` dt-expandable-row${expanded.has(rowKey) ? ' is-expanded' : ''}` : ''}`}>{rowContent}</DefaultTableRow>;
-              return (
-                <React.Fragment key={rowKey}>
-                  {mainRow}
-                  {detailRow(item, idx, rowKey, essential.length)}
-                </React.Fragment>
-              );
+              const rowContent = columns.map((col, colIdx) => (
+                <td
+                  key={col.key}
+                  data-column-key={col.key}
+                  data-field-role={colIdx === 0 || /^(name|title|supplier|customer|product|material|item|employee|warehouse|account)$/i.test(col.key) || col.className?.includes('rm-col-name') ? 'identity' : /code/i.test(col.key) ? 'code' : /status/i.test(col.key) || col.className?.includes('rm-col-status') ? 'status' : /category/i.test(col.key) ? 'category' : undefined}
+                  data-span-row={colIdx === columns.length - 1 && col.key !== 'actions' && !col.className?.includes('rm-col-actions') && (columns.length - 1) % 2 === 1 ? 'odd-last' : undefined}
+                  data-label={col.mobileLabel ?? (typeof col.header === 'string' ? col.header : undefined)}
+                  data-cell-kind={col.key === 'actions' || col.className?.includes('rm-col-actions') ? 'actions' : undefined}
+                  className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
+                >
+                  <div className="dt-cell-value">
+                    {col.render ? col.render(item, idx) : (item as Record<string, unknown>)[col.key] as React.ReactNode}
+                  </div>
+                </td>
+              ));
+
+              if (RowWrapper) {
+                return <RowWrapper key={keyExtractor(item, idx)} item={item}>{rowContent}</RowWrapper>;
+              }
+              return <DefaultTableRow key={keyExtractor(item, idx)} onRowClick={onRowClick ? () => onRowClick(item) : undefined} className="group default-hover">{rowContent}</DefaultTableRow>;
             })}
           </tbody>
         </table>
-      </div>
+      </TableViewport>
 
       {resolvedPagination ? <TablePagination {...resolvedPagination} /> : null}
     </div>

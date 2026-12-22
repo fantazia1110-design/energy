@@ -3,7 +3,6 @@ import { and, eq } from 'drizzle-orm';
 import { users, rawMaterials, products } from '@/db/schema';
 import { requirementFor } from '@/lib/permission-routes';
 import { hasPermission } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { pilotDependencies } from '@/lib/tenant-pilot-server';
 import { withTenantDrizzle } from '@/saas/tenant-drizzle.mjs';
 
@@ -28,10 +27,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!requirement) return reply({ success: false }, 403);
   try {
     const result = await withTenantDrizzle(pilotDependencies(), token, async (db, identity) => {
-      const [user] = await db.select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, isActive: users.isActive })
+      const [user] = await db.select({ role: users.role, permissions: users.permissions, isActive: users.isActive })
         .from(users).where(and(eq(users.id, identity.userId), eq(users.organizationId, identity.organizationId))).limit(1);
-      const custom = user ? await loadCustomRolePermissions(db, user.roleKey, identity.organizationId) : undefined;
-      if (!user || !user.isActive || !requirement.anyOf.some((p) => hasPermission(user.role, user.permissions, p, custom))) return { allowed: false as const };
+      if (!user || !user.isActive || !requirement.anyOf.some((p) => hasPermission(user.role, user.permissions, p))) return { allowed: false as const };
       const table = kind === 'products' ? products : rawMaterials;
       const rows = await db.select({ id: table.id, code: table.code, name: table.name, section: table.section })
         .from(table).where(and(eq(table.section, section), eq(table.isActive, true))).orderBy(table.id).limit(100);

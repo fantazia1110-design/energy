@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
       select l.account_id, sum(l.debit) as d, sum(l.credit) as c
       from journal_lines l
       join journal_entries e on e.id = l.entry_id
-      where e.status in ('posted','reversed')
+      where e.status = 'posted'
         and e.entry_date < (${asOf}::date + interval '1 day')
         ${section ? sql`and e.section = ${section}` : sql``}
       group by l.account_id

@@ -2,15 +2,10 @@
  * عائلة ألوان «النواة والهيكل» — الهيكل، الأشرطة، الثيمات، التوكنات، لوحة الصفحة الجذرية، عناصر التحكم البصرية، لوحات مشتركة للجداول التجريبية و«الطوابق»
  * ---------------------------------------------------------------------------
  * 10 لوحات كانت في 10 ملفات مستقلة، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
- * الألوان المشتركة معرَّفة مرة واحدة في src/design/palette/shared.ts
- * (SHARED_COLORS) وهذه الخرائط تشير إليها؛ القيم الخام من P المولَّد
- * من توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
+ * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
+ * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
  */
 import { P } from '../../system/palette';
-import { MODULE_PALETTE, SHARED_COLORS } from '../shared';
-
-export { SECTION_PALETTE } from '../shared';
-export type { ModuleOverride } from '../shared';
 
 /* ═════════ default-palette.ts ═════════ */
 /**
@@ -19,6 +14,7 @@ export type { ModuleOverride } from '../shared';
  * legacy module so every raw color lives in src/design.
  */
 
+export interface ModuleOverride { main: string; light: string; soft: string; }
 export interface DesignColors {
   primary: string; primaryLight: string; primaryDark: string;
   secondary: string; secondaryLight: string; accent: string;
@@ -48,9 +44,29 @@ export const DEFAULT_COLORS: DesignColors = {
   modalBg: P['ffffff'], modalOverlay: P['rgba-2-6-23-0-5'], tableRowHover: P['f8fafc'], cardBorder: P['rgba-255-255-255-0-8'],
 };
 
-/** ألوان الوحدات الافتراضية — بالمرجع من المصدر المركزي الوحيد
-    (MODULE_PALETTE في ../shared.ts)، لا نسخة ثانية هنا. */
-export const DEFAULT_MODULES = MODULE_PALETTE;
+export const DEFAULT_MODULES: Record<string, ModuleOverride> = {
+  'raw-materials': { main: P['3b82f6'], light: P['3b82f614'], soft: P['3b82f633'] },
+  customers: { main: P['0ea5e9'], light: P['f0f9ff'], soft: P['bae6fd'] },
+  suppliers: { main: P['7c6f5d'], light: P['faf8f4'], soft: P['e3ddd0'] },
+  purchases: { main: P['0369a1'], light: P['f0f9ff'], soft: P['bae6fd'] },
+  settings: { main: P['475569'], light: P['f1f5f9'], soft: P['cbd5e1'] },
+  formulas: { main: P['7c3aed'], light: P['f5f3ff'], soft: P['ddd6fe'] },
+  books: { main: P['8b5cf6'], light: P['faf5ff'], soft: P['e9d5ff'] },
+  'formula-lab': { main: P['d97706'], light: P['fffbeb'], soft: P['fde68a'] },
+  expenses: { main: P['ea580c'], light: P['fff7ed'], soft: P['fed7aa'] },
+  products: { main: P['0891b2'], light: P['ecfeff'], soft: P['a5f3fc'] },
+  packaging: { main: P['a21caf'], light: P['fdf4ff'], soft: P['f5d0fe'] },
+  pos: { main: P['059669'], light: P['ecfdf5'], soft: P['a7f3d0'] },
+  production: { main: P['0d9488'], light: P['f0fdfa'], soft: P['99f6e4'] },
+  inventory: { main: P['dc2626'], light: P['fef2f2'], soft: P['fecaca'] },
+  warehouses: { main: P['4f46e5'], light: P['eef2ff'], soft: P['c7d2fe'] },
+  sales: { main: P['16a34a'], light: P['f0fdf4'], soft: P['bbf7d0'] },
+  invoices: { main: P['c2410c'], light: P['fff7ed'], soft: P['fdba74'] },
+  debts: { main: P['e11d48'], light: P['fff1f2'], soft: P['fecdd3'] },
+  reports: { main: P['059669'], light: P['ecfdf5'], soft: P['a7f3d0'] },
+  academy: { main: P['c026d3'], light: P['fdf4ff'], soft: P['f0abfc'] },
+  dashboard: { main: P['6d28d9'], light: P['f5f3ff'], soft: P['ddd6fe'] },
+};
 
 /* ═════════ token-palette.ts ═════════ */
 /**
@@ -58,31 +74,31 @@ export const DEFAULT_MODULES = MODULE_PALETTE;
  * Authoritative CSS tokens live in palette.css; these are needed by JS theme objects.
  */
 export const DT_COLORS = {
-  amber50: SHARED_COLORS.amber50,
-  amber600: SHARED_COLORS.amber600,
-  amber700: SHARED_COLORS.amber700,
-  amber800: SHARED_COLORS.amber800,
+  amber50: P['fffbeb'],
+  amber600: P['d97706'],
+  amber700: P['b45309'],
+  amber800: P['92400e'],
   amber800_25: P['rgb-146-64-14-0-25'],
-  amber900: SHARED_COLORS.amber900,
-  black: SHARED_COLORS.black,
+  amber900: P['78350f'],
+  black: P['000000'],
   black08: P['rgb-0-0-0-0-08'],
   black10: P['rgb-0-0-0-0-1'],
-  blue500: SHARED_COLORS.blue500,
-  blue600: SHARED_COLORS.blue600,
-  blue800: SHARED_COLORS.blue800,
-  slate400: SHARED_COLORS.slate400,
+  blue500: P['3b82f6'],
+  blue600: P['2563eb'],
+  blue800: P['1e40af'],
+  slate400: P['94a3b8'],
   slate50: P['f8fafc'],
-  slate700: SHARED_COLORS.slate700,
+  slate700: P['334155'],
   slate800: P['1e293b'],
   slate900_50: P['rgba-2-6-23-0-5'],
-  stone600: SHARED_COLORS.stone600,
+  stone600: P['57534e'],
   teal500: P['14b8a6'],
-  violet400: SHARED_COLORS.violet400,
+  violet400: P['a78bfa'],
   violet50: P['faf5ff'],
-  violet600: SHARED_COLORS.violet600,
+  violet600: P['7c3aed'],
   violet600_20: P['rgb-124-58-237-0-2'],
-  violet700: SHARED_COLORS.violet700,
-  white: SHARED_COLORS.white,
+  violet700: P['6d28d9'],
+  white: P['ffffff'],
   white80: P['rgba-255-255-255-0-8'],
 } as const;
 
@@ -129,25 +145,57 @@ export const THEME_PALETTES: ThemePalette[] = [
 
 /* ═════════ sections-palette.ts ═════════ */
 /**
- * هوية الأقسام وألوان الوحدات معرَّفة مرة واحدة في ../shared.ts
- * (SECTION_PALETTE / MODULE_PALETTE) ومُعاد تصديرها من أعلى هذا الملف
- * حتى لا تتغير أي استيرادات قائمة.
+ * Single JS-side source for section identities and module accents.
+ * Consumed by src/config/sections.ts only; no view declares these raw values.
  */
+export const SECTION_PALETTE = {
+  /* لون واحد لكل قسم + درجة فاتحة واحدة. أي درجة تانية (غامق/مضيء/بديل)
+     بتتحسب وقت الحاجة بـ color-mix من نفس اللون — مفيش قيم يدوية مكررة. */
+  sections: {
+    detergents: { color: P['2563eb'], colorLight: P['3b82f6'] },
+    cosmetics: { color: P['7c3aed'], colorLight: P['8b5cf6'] },
+    perfumes: { color: P['d97706'], colorLight: P['fbbf24'] },
+  },
+  fallback: { color: P['2563eb'], colorLight: P['3b82f6'] },
+  modules: {
+    'raw-materials': { main: P['3b82f6'], light: P['3b82f614'], soft: P['3b82f633'] },
+    customers: { main: P['0ea5e9'], light: P['f0f9ff'], soft: P['bae6fd'] },
+    suppliers: { main: P['7c6f5d'], light: P['faf8f4'], soft: P['e3ddd0'] },
+    purchases: { main: P['0369a1'], light: P['f0f9ff'], soft: P['bae6fd'] },
+    settings: { main: P['475569'], light: P['f1f5f9'], soft: P['cbd5e1'] },
+    formulas: { main: P['7c3aed'], light: P['f5f3ff'], soft: P['ddd6fe'] },
+    books: { main: P['8b5cf6'], light: P['faf5ff'], soft: P['e9d5ff'] },
+    'formula-lab': { main: P['d97706'], light: P['fffbeb'], soft: P['fde68a'] },
+    expenses: { main: P['ea580c'], light: P['fff7ed'], soft: P['fed7aa'] },
+    products: { main: P['0891b2'], light: P['ecfeff'], soft: P['a5f3fc'] },
+    packaging: { main: P['a21caf'], light: P['fdf4ff'], soft: P['f5d0fe'] },
+    pos: { main: P['059669'], light: P['ecfdf5'], soft: P['a7f3d0'] },
+    production: { main: P['0d9488'], light: P['f0fdfa'], soft: P['99f6e4'] },
+    inventory: { main: P['dc2626'], light: P['fef2f2'], soft: P['fecaca'] },
+    warehouses: { main: P['4f46e5'], light: P['eef2ff'], soft: P['c7d2fe'] },
+    sales: { main: P['16a34a'], light: P['f0fdf4'], soft: P['bbf7d0'] },
+    invoices: { main: P['c2410c'], light: P['fff7ed'], soft: P['fdba74'] },
+    debts: { main: P['e11d48'], light: P['fff1f2'], soft: P['fecdd3'] },
+    reports: { main: P['059669'], light: P['ecfdf5'], soft: P['a7f3d0'] },
+    academy: { main: P['c026d3'], light: P['fdf4ff'], soft: P['f0abfc'] },
+    dashboard: { main: P['6d28d9'], light: P['f5f3ff'], soft: P['ddd6fe'] },
+  },
+} as const;
 
 /* ═════════ shell-palette.ts ═════════ */
 /* Shell — الألوان الخام المطلوبة لحساب التباين في JS. المصدر CSS في palette.css */
 
 export const SHELL_COLORS = {
-  white: SHARED_COLORS.white,
-  slate900: SHARED_COLORS.slate900,
+  white: P['ffffff'],
+  slate900: P['0f172a'],
 };
 
 /* ═════════ sbr-palette.ts ═════════ */
 /* Sidebar (Sidebar.tsx) — المصدر الوحيد لألوان src/components/shell/Sidebar.tsx */
 
 export const SBR_COLORS = {
-  violet500: SHARED_COLORS.violet500,
-  violet600: SHARED_COLORS.violet600,
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ deck-palette.ts ═════════ */
@@ -158,25 +206,25 @@ export const DECK_COLORS = {
   cf6fef9: P['f6fef9'],
   cfdeaea: P['fdeaea'],
   cfff5f5: P['fff5f5'],
-  green200: SHARED_COLORS.green200,
-  green300: SHARED_COLORS.green300,
-  green400: SHARED_COLORS.green400,
+  green200: P['bbf7d0'],
+  green300: P['86efac'],
+  green400: P['4ade80'],
   green50: P['f0fdf4'],
-  green500: SHARED_COLORS.green500,
-  green600: SHARED_COLORS.green600,
-  green700: SHARED_COLORS.green700,
-  green800: SHARED_COLORS.green800,
-  green900: SHARED_COLORS.green900,
+  green500: P['22c55e'],
+  green600: P['16a34a'],
+  green700: P['15803d'],
+  green800: P['166534'],
+  green900: P['14532d'],
   red200: P['fecaca'],
-  red300: SHARED_COLORS.red300,
-  red400: SHARED_COLORS.red400,
+  red300: P['fca5a5'],
+  red400: P['f87171'],
   red50: P['fef2f2'],
-  red500: SHARED_COLORS.red500,
-  red600: SHARED_COLORS.red600,
-  red700: SHARED_COLORS.red700,
-  red800: SHARED_COLORS.red800,
-  red900: SHARED_COLORS.red900,
-  white: SHARED_COLORS.white,
+  red500: P['ef4444'],
+  red600: P['dc2626'],
+  red700: P['b91c1c'],
+  red800: P['991b1b'],
+  red900: P['7f1d1d'],
+  white: P['ffffff'],
   white2: P['fff'],
 };
 
@@ -184,21 +232,21 @@ export const DECK_COLORS = {
 /* Demo tables (demoTables.ts) — المصدر الوحيد لألوان src/config/demoTables.ts */
 
 export const DEMOT_COLORS = {
-  amber600: SHARED_COLORS.amber600,
-  blue700: SHARED_COLORS.blue700,
+  amber600: P['d97706'],
+  blue700: P['1d4ed8'],
   c7c6f5d: P['7c6f5d'],
-  cyan600: SHARED_COLORS.cyan600,
-  emerald600: SHARED_COLORS.emerald600,
-  fuchsia600: SHARED_COLORS.fuchsia600,
-  green600: SHARED_COLORS.green600,
-  orange600: SHARED_COLORS.orange600,
-  orange700: SHARED_COLORS.orange700,
-  red600: SHARED_COLORS.red600,
-  rose600: SHARED_COLORS.rose600,
-  sky500: SHARED_COLORS.sky500,
-  teal600: SHARED_COLORS.teal600,
-  violet500: SHARED_COLORS.violet500,
-  violet600: SHARED_COLORS.violet600,
+  cyan600: P['0891b2'],
+  emerald600: P['059669'],
+  fuchsia600: P['c026d3'],
+  green600: P['16a34a'],
+  orange600: P['ea580c'],
+  orange700: P['c2410c'],
+  red600: P['dc2626'],
+  rose600: P['e11d48'],
+  sky500: P['0ea5e9'],
+  teal600: P['0d9488'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };
 
 /* ═════════ visual-control-palette.ts ═════════ */
@@ -281,10 +329,10 @@ export const VC_COLORS = {
 /* Home page (page.tsx) — المصدر الوحيد لألوان src/app/page.tsx */
 
 export const PG_COLORS = {
-  amber400: SHARED_COLORS.amber400,
-  amber600: SHARED_COLORS.amber600,
-  blue500: SHARED_COLORS.blue500,
-  blue600: SHARED_COLORS.blue600,
-  violet500: SHARED_COLORS.violet500,
-  violet600: SHARED_COLORS.violet600,
+  amber400: P['fbbf24'],
+  amber600: P['d97706'],
+  blue500: P['3b82f6'],
+  blue600: P['2563eb'],
+  violet500: P['8b5cf6'],
+  violet600: P['7c3aed'],
 };

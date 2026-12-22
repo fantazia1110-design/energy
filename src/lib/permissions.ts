@@ -26,7 +26,6 @@ export const PERMISSION_MODULES = [
   { key: 'production', label: 'الإنتاج' },
   { key: 'expenses', label: 'المصروفات' },
   { key: 'reports', label: 'التقارير' },
-  { key: 'accounting', label: 'المحاسبة' },
   { key: 'academy', label: 'الأكاديمية والكتب' },
   { key: 'settings', label: 'الإعدادات' },
   { key: 'users', label: 'المستخدمون والأدوار' },
@@ -78,7 +77,6 @@ export const ROLE_PRESETS: Record<string, Permission[]> = {
     ['suppliers', RW],
     ['expenses', ALL_ACTIONS],
     ['reports', VIEW],
-    ['accounting', RW],
     ['inventory', VIEW],
     ['products', VIEW],
   ]),
@@ -109,22 +107,13 @@ export function isPermission(value: unknown): value is Permission {
   );
 }
 
-/**
- * الصلاحيات الفعلية: الدور المخصص (users.role_key ← جدول roles) يتقدّم على
- * الدور الجاهز ويحلّ محله — لا يُضاف فوقه، وإلا دور مخصص مقيِّد لا يقيّد شيئًا.
- * customRolePermissions: undefined = لا دور مخصص؛ مصفوفة (حتى فارغة) = دور
- * مخصص مُحسوم. صلاحيات المستخدم الإضافية تُضاف في الحالتين. admin يملك الكل.
- */
-export function effectivePermissions(role: string, extra: unknown, customRolePermissions?: unknown): Set<Permission> {
-  const base = Array.isArray(customRolePermissions)
-    ? customRolePermissions.filter(isPermission)
-    : (ROLE_PRESETS[role] ?? ROLE_PRESETS.user);
-  const set = new Set<Permission>(base);
+export function effectivePermissions(role: string, extra: unknown): Set<Permission> {
+  const set = new Set<Permission>(ROLE_PRESETS[role] ?? ROLE_PRESETS.user);
   if (Array.isArray(extra)) for (const p of extra) if (isPermission(p)) set.add(p);
   return set;
 }
 
-export function hasPermission(role: string, extra: unknown, permission: Permission, customRolePermissions?: unknown): boolean {
+export function hasPermission(role: string, extra: unknown, permission: Permission): boolean {
   if (role === 'admin') return true;
-  return effectivePermissions(role, extra, customRolePermissions).has(permission);
+  return effectivePermissions(role, extra).has(permission);
 }

@@ -71,10 +71,9 @@ export function DraftNumericInput({ value, onCommit, className, placeholder, aut
 
 // صندوق قيمة ملوّن (الكمية/النسبة/السعر/التكلفة) — نفس تأثير الوقوف والشعاع
 export const IngValueBox = memo(function IngValueBox({ c, cl, children, value, issue = false }: { c: string; cl: string; children?: React.ReactNode; value?: React.ReactNode; issue?: boolean }) {
-  // لون الصندوق الأصلي يفضل كما هو حتى مع نقص المخزون؛ التنبيه في إطار الصف
-  const toneC = c;
-  const toneCss = c;
-  const toneCl = cl;
+  const toneC = issue ? ING_COLORS.red600 : c;
+  const toneCss = issue ? 'var(--ing-red-600)' : c;
+  const toneCl = issue ? 'var(--ing-red-400)' : cl;
   const toneRing = issue ? 'var(--ing-red-200-95)' : 'var(--ing-c-ddd6fe-95)';
   const toneGlow = issue ? 'var(--ing-red-400-55)' : 'var(--ing-violet-400-50)';
   const rgb = hexToRgb(toneC);
@@ -97,9 +96,9 @@ export const IngValueBox = memo(function IngValueBox({ c, cl, children, value, i
 
 // صندوق الاسم/الوحدة (بنفسجي افتراضيًا) — للقائمة المنسدلة في التعديل أو النص في العرض
 export const IngPickBox = memo(function IngPickBox({ children, issue = false }: { children: React.ReactNode; issue?: boolean }) {
-  const toneC = 'var(--ing-accent, var(--ing-violet-600))';
-  const toneDark = 'var(--ing-accent-dark, var(--ing-violet-700))';
-  const toneLight = 'var(--ing-accent-light, var(--ing-violet-400))';
+  const toneC = issue ? 'var(--ing-red-600)' : 'var(--ing-accent, var(--ing-violet-600))';
+  const toneDark = issue ? 'var(--ing-red-700)' : 'var(--ing-accent-dark, var(--ing-violet-700))';
+  const toneLight = issue ? 'var(--ing-red-400)' : 'var(--ing-accent-light, var(--ing-violet-400))';
   const toneRing = issue ? 'var(--ing-red-200-95)' : 'var(--ing-ring, var(--ing-c-ddd6fe-95))';
   const toneGlow = issue ? 'var(--ing-red-400-55)' : 'var(--ing-glow, var(--ing-violet-400-50))';
   const toneDeep = issue ? 'var(--ing-red-700-65)' : 'var(--ing-deep, var(--ing-violet-600-65))';
@@ -137,7 +136,7 @@ export const IngNumberBadge = function IngNumberBadge({ idx, issue = false }: { 
     <span
       className={`ing-num-badge grid place-items-center w-10 h-10 shrink-0 dsr-chip text-[color:var(--sys-surface)] text-lg font-black shadow-md transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-110 hover:brightness-110 ${issue ? 'shadow-[color:color-mix(in_srgb,var(--sys-danger)_60%,transparent)] hover:shadow-[color:color-mix(in_srgb,var(--sys-danger)_60%,transparent)]' : 'shadow-[color:color-mix(in_srgb,var(--sys-brand)_60%,transparent)] hover:shadow-[color:color-mix(in_srgb,var(--sys-brand)_60%,transparent)]'} ing-auto-18`}
       
-     style={{ ['--ing-dyn-4' as string]: 'linear-gradient(135deg, var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-dark, var(--ing-violet-700)))' }}>
+     style={{ ['--ing-dyn-4' as string]: issue ? 'linear-gradient(135deg, var(--ing-red-500), var(--ing-red-700))' : 'linear-gradient(135deg, var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-dark, var(--ing-violet-700)))' }}>
       {idx + 1}
     </span>
   );
@@ -178,8 +177,8 @@ export function IngTableHeader({ variant }: { variant: 'edit' | 'view' }) {
     );
   }
   return (
-    <div className="ing-head-row flex items-center gap-2 mb-3">
-      <div className="ing-head-grid flex-1 min-w-0 grid grid-cols-12 gap-2 text-sm font-extrabold">
+    <div className="flex items-center gap-2 mb-3">
+      <div className="flex-1 min-w-0 grid grid-cols-12 gap-2 text-sm font-extrabold">
         <span className={`col-span-3 ${HEADER_PILL}`} style={HEADER_BG}>المواد الخام</span>
         <span className={`col-span-2 ${HEADER_PILL}`} style={HEADER_BG}>وحدة القياس</span>
         <span className={`col-span-2 ${HEADER_PILL}`} style={HEADER_BG}>الكمية</span>
@@ -230,6 +229,9 @@ export const IngEditRow = memo(function IngEditRow({
       background: 'linear-gradient(145deg, var(--ing-c-fff5f5) 0%, var(--ing-red-100) 55%, var(--ing-red-200) 100%)',
       borderColor: 'var(--ing-red-400)',
       boxShadow: '0 var(--p-px-10) var(--p-px-26) -16px var(--ing-red-600-65)',
+      '--ing-accent': 'var(--ing-red-600)',
+      '--ing-accent-dark': 'var(--ing-red-700)',
+      '--ing-accent-light': 'var(--ing-red-400)',
       '--ing-ring': 'var(--ing-red-200-95)',
       '--ing-glow': 'var(--ing-red-400-55)',
       '--ing-deep': 'var(--ing-red-700-65)',
@@ -243,8 +245,8 @@ export const IngEditRow = memo(function IngEditRow({
     } as React.CSSProperties) : { background: 'linear-gradient(145deg, var(--ing-row-a, var(--ing-white)) 0%, var(--ing-row-b, var(--ing-violet-50)) 55%, var(--ing-row-c, var(--ing-violet-100)) 100%)', borderColor: 'var(--ing-row-border, var(--ing-c-e9d5ff))', boxShadow: 'var(--ing-row-shadow, 0 var(--p-px-8) var(--p-px-20) -12px var(--ing-violet-600-35))' }}>
       <span className="pointer-events-none absolute top-0 left-0 right-0 h-[var(--p-px-3)] opacity-60 ing-auto-25"   style={{ ['--ing-dyn-6' as string]: stockIssue ? 'linear-gradient(90deg, var(--ing-red-600), var(--ing-red-400), var(--ing-red-200))' : 'linear-gradient(90deg, var(--ing-strip-a, var(--ing-violet-500)), var(--ing-strip-b, var(--ing-violet-400)), var(--ing-strip-c, var(--ing-violet-100)))' }} />
       <span className="pointer-events-none absolute top-0 bottom-0 left-0 transition-all duration-[var(--ds-t-0p3)] w-0 group-hover/row:w-1.5 ing-auto-26"   style={{ ['--ing-dyn-7' as string]: stockIssue ? 'linear-gradient(to bottom, var(--ing-red-700), var(--ing-red-600), var(--ing-red-400))' : 'linear-gradient(to bottom, var(--ing-strip-a, var(--ing-violet-500)), var(--ing-accent, var(--ing-violet-600)), var(--ing-accent-light, var(--ing-violet-400)))' }} />
-      <div className="ing-row-grid flex-1 min-w-0 grid grid-cols-12 gap-2 items-center">
-        <div className="ing-cell ing-cell-name col-span-3 flex items-center gap-2 min-w-0" data-label="المادة الخام"><span className="ing-cell-label">المادة الخام</span>
+      <div className="flex-1 min-w-0 grid grid-cols-12 gap-2 items-center">
+        <div className="col-span-3 flex items-center gap-2 min-w-0">
           <IngNumberBadge idx={idx} issue={stockIssue} />
           <div className="ing-pick-cell flex-1 min-w-0">
             <IngPickBox issue={stockIssue}>
@@ -259,12 +261,12 @@ export const IngEditRow = memo(function IngEditRow({
             </IngPickBox>
           </div>
         </div>
-        <div className="ing-cell ing-cell-unit ing-pick-cell col-span-2 h-16" data-label="وحدة القياس"><span className="ing-cell-label">وحدة القياس</span>
+        <div className="ing-pick-cell col-span-2 h-16">
           <IngPickBox issue={stockIssue}>
 <Select className="ing-pick-inner" placeholder="وحدة" options={unitOptions} value={unitValue} popupClassName={stockIssue ? 'lab-danger-popup' : 'lab-gold-popup'} styleVars={stockPopupVars} searchable searchPlaceholder="ابحث باسم الوحدة..." onChange={onUnit} />
           </IngPickBox>
         </div>
-        <div className="ing-cell ing-cell-qty col-span-2" data-label="الكمية"><span className="ing-cell-label">الكمية</span>
+        <div className="col-span-2">
           <IngValueBox c={ING_COLORS.blue600} cl={ING_COLORS.blue400} issue={stockIssue}>
             <DraftNumericInput
               className="w-full h-full bg-transparent border-none outline-none shadow-none focus:outline-none focus:shadow-none text-center text-2xl font-black text-[color:var(--sys-surface)]"
@@ -274,7 +276,7 @@ export const IngEditRow = memo(function IngEditRow({
             />
           </IngValueBox>
         </div>
-        <div className="ing-cell ing-cell-pct col-span-1" data-label="النسبة %"><span className="ing-cell-label">النسبة %</span>
+        <div className="col-span-1">
           <IngValueBox c={ING_COLORS.green600} cl={ING_COLORS.green400} value={pctEditable ? undefined : pctDisplay} issue={stockIssue}>
             {pctEditable ? (
               <div dir="ltr" className="flex items-center justify-center w-full h-full px-1">
@@ -290,7 +292,7 @@ export const IngEditRow = memo(function IngEditRow({
             ) : null}
           </IngValueBox>
         </div>
-        <div className="ing-cell ing-cell-price col-span-2" data-label="سعر الكيلو"><span className="ing-cell-label">سعر الكيلو</span>
+        <div className="col-span-2">
           <IngValueBox c={priceC} cl={priceCl} issue={stockIssue}>
             <DraftNumericInput
               className="w-full h-full bg-transparent border-none outline-none shadow-none focus:outline-none focus:shadow-none text-center text-2xl font-black text-[color:var(--sys-surface)] transition-colors duration-[var(--ds-t-0p3)]"
@@ -300,12 +302,12 @@ export const IngEditRow = memo(function IngEditRow({
             />
           </IngValueBox>
         </div>
-        <div className="ing-cell ing-cell-cost col-span-2" data-label="التكلفة الكلية"><span className="ing-cell-label">التكلفة الكلية</span>
+        <div className="col-span-2">
           <IngValueBox c={ING_COLORS.amber600} cl={ING_COLORS.amber400} value={costText} issue={stockIssue} />
         </div>
       </div>
       <div className="flex flex-col items-center justify-center self-stretch shrink-0 pl-2 w-[var(--p-px-96)]">
-        <Button bare type="button" title="تكرار الخامة" className="ing-action-btn ing-copy-btn relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 ing-auto-27"  onClick={onCopy} style={{ ['--ing-dyn-8' as string]: 'linear-gradient(135deg, var(--ing-violet-500, #8b5cf6), var(--ing-violet-700, #6d28d9))' }}>
+        <Button bare type="button" title="تكرار الخامة" className="ing-action-btn relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 ing-auto-27"  onClick={onCopy} style={{ ['--ing-dyn-8' as string]: stockIssue ? 'var(--ing-red-600)' : 'var(--ing-accent, var(--ing-violet-600))' }}>
           <span className="flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
@@ -314,7 +316,7 @@ export const IngEditRow = memo(function IngEditRow({
             <span className="w-[var(--p-px-36)] text-center leading-none">تكرار</span>
           </span>
         </Button>
-        <Button bare type="button" title="حذف الخامة" className="ing-action-btn ing-delete-btn relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 ing-auto-28"  onClick={onRemove}>
+        <Button bare type="button" title="حذف الخامة" className="ing-action-btn relative flex items-center justify-center dsr-chip transition-all duration-[var(--ds-t-0p3)] hover:shadow-lg hover:brightness-110 ing-auto-28"  onClick={onRemove}>
           <span className="flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
             <span className="w-[var(--p-px-36)] text-center leading-none">حذف</span>

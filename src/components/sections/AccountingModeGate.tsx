@@ -37,7 +37,7 @@ export default function AccountingModeGate({ children }: { children: React.React
             لو عايز شجرة الحسابات والقيود المزدوجة والميزان والقوائم المالية، فعّل الوضع المحاسبي من الإعدادات.
           </p>
           <Link
-            href="/settings?section=accounting-mode"
+            href="/settings#accounting-mode"
             className="inline-flex items-center rounded-[var(--r-control)] bg-[var(--sys-warning)] px-4 py-2 text-xs font-semibold text-[var(--sys-text-on-accent)]"
           >
             افتح إعدادات الوضع المحاسبي

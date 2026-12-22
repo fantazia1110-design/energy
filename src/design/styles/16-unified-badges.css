@@ -12,15 +12,9 @@
   --badge-unified-py: 0.2rem;
   --badge-unified-px: 0.65rem;
   --badge-unified-duration: 180ms;
-  /* أفتح طرف في تدرّج الشارة: رفع صغير بالأبيض فقط حتى يفضل النص الأبيض
-     فوق تباين AA ‏(≥4.5) حتى على أفتح نقطة في الخلفية */
-  --badge-gradient-lift: 5%;
 }
-html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge) {
-  /* لون الشارة الدلالي من أي عيلة: --badge-tone (حالة/عملة/وحدة)،
-     --pill-bg (حالة مباشرة)، --pill-c (وسوم الكروت)، --bu-c (pkg/جودة)،
-     ثم لون القسم */
-  --badge-skin-tone: var(--badge-tone, var(--pill-bg, var(--pill-c, var(--bu-c, var(--sc, var(--primary))))));
+html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____) {
+  --badge-skin-tone: var(--badge-tone, var(--pill-bg, var(--sc, var(--primary))));
   position: relative !important;
   isolation: isolate;
   display: inline-flex !important;
@@ -28,12 +22,9 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   justify-content: center !important;
   vertical-align: middle !important;
   gap: 0.35rem !important;
-  /* الشارة على مقاس نصها كاملًا: لا انكماش داخل خلية ضيقة ولا قصّ —
-     العمود/الحاوية يتمدد أو يمرّر، والنص يفضل كاملًا وموسّطًا */
-  flex-shrink: 0 !important;
-  width: max-content !important;
-  min-width: max-content !important;
-  max-width: none !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   height: auto !important;
   min-height: var(--badge-unified-min-height) !important;
   padding: var(--badge-unified-py) var(--badge-unified-px) !important;
@@ -41,7 +32,7 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   border: 1px solid color-mix(in srgb, var(--badge-skin-tone) 68%, var(--ds-color-white)) !important;
   border-radius: var(--badge-unified-radius) !important;
   background: linear-gradient(155deg,
-    color-mix(in srgb, var(--badge-skin-tone), var(--ds-color-white) var(--badge-gradient-lift)) 0%,
+    color-mix(in srgb, var(--badge-skin-tone) 72%, var(--ds-color-white)) 0%,
     var(--badge-skin-tone) 48%,
     color-mix(in srgb, var(--badge-skin-tone) 84%, var(--ds-color-black)) 100%) !important;
   color: var(--ds-color-white) !important;
@@ -53,8 +44,8 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   text-align: center !important;
   text-decoration: none !important;
   text-shadow: 0 1px 1px color-mix(in srgb, var(--ds-color-black) 16%, transparent) !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
   word-break: normal !important;
   overflow: hidden !important;
   opacity: 1 !important;
@@ -65,76 +56,36 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   animation: none !important;
   transition: transform var(--badge-unified-duration) ease, filter var(--badge-unified-duration) ease !important;
 }
-/* وسوم الكروت وحالة العبوة والجودة لونها دلالي (--pill-c/--bu-c) ويتقدّم
-   على --pill-bg العام اللي بيحمل لون القسم على مستوى مساحة العمل */
-html body :is(.sup-pill, .pkg-status, .quality-badge) {
-  --badge-skin-tone: var(--pill-c, var(--bu-c, var(--sc, var(--primary))));
-}
-/* سقف إضاءة مركزي لأي لون شارة ييجي من برّه التوكنات (لون مباشر/قسم/فئة):
-   نفس الهوية والتشبع، والإضاءة بس تتقفل عند حد يعدّي تباين AA مع الأبيض.
-   الألوان الغامقة أصلًا ما بتتلمسش. */
-@supports (color: oklch(from red l c h)) {
-  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge) {
-    --badge-skin-tone: oklch(from var(--badge-tone, var(--pill-bg, var(--pill-c, var(--bu-c, var(--sc, var(--primary)))))) min(l, 0.51) c h);
-  }
-  html body :is(.sup-pill, .pkg-status, .quality-badge) {
-    --badge-skin-tone: oklch(from var(--pill-c, var(--bu-c, var(--sc, var(--primary)))) min(l, 0.51) c h);
-  }
-}
-/* خلية جدول فيها شارة: العمود ياخد مقاس الشارة كاملة بدل ما يقصّها */
-html body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-table, .bravo-smart-table) td:has(> .dt-cell-value > :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, span.badge)) {
-  max-width: none !important;
-}
-/* هاتف: أعمدة الجدول الذكي ثابتة النسب، فالشارة الطويلة تلتف عند حدود
-   الكلمات داخل خليتها بدل ما تفيض على العمود اللي جنبها */
-@media (max-width: 767px) {
-  /* الالتفاف للشارات الطويلة (حالة/تصنيف) فقط — العملة/الوحدة رمز قصير
-     يفضل على مقاسه كاملًا ولا يُضغط. */
-  html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge, .rm-status-pill, .rm-code, .sup-pill, .pkg-status, span.badge):not(.currency-badge):not(.unit-badge) {
-    width: fit-content !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-  }
-}
 /* A permanent upper reflection makes the skin glossy even on touch screens. */
-html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge)::after {
+html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____)::after {
   content: '' !important;
   display: block !important;
   position: absolute !important;
   inset: 0 0 48% !important;
   border-radius: inherit !important;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ds-color-white) 14%, transparent), transparent) !important;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ds-color-white) 28%, transparent), transparent) !important;
   pointer-events: none !important;
   z-index: -1 !important;
   opacity: 1 !important;
   transform: none !important;
   animation: none !important;
 }
-/* All badges use the same light sweep; no competing legacy flip effects.
-   اللمعة جوّه حدود الشارة بالكامل (inset:0) وبتتحرك بموضع الخلفية:
-   النسخة القديمة كانت برّه الحدود فتضخّم scrollWidth/scrollHeight
-   وتظهر كأن النص مقصوص رغم إنه كامل. */
-html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge)::before {
+/* All badges use the same light sweep; no competing legacy flip effects. */
+html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____)::before {
   content: '' !important;
   display: block !important;
   position: absolute !important;
-  inset: 0 !important;
-  width: auto !important;
+  inset: -30% auto -30% -65% !important;
+  width: 40% !important;
   height: auto !important;
-  border-radius: inherit !important;
-  background: linear-gradient(100deg, transparent 42%, color-mix(in srgb, var(--ds-color-white) 48%, transparent) 50%, transparent 58%) !important;
-  background-size: 250% 100% !important;
-  background-position: 120% 0 !important;
-  background-repeat: no-repeat !important;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ds-color-white) 48%, transparent), transparent) !important;
   pointer-events: none !important;
   z-index: -1 !important;
   opacity: 0 !important;
-  transform: none !important;
+  transform: skewX(-20deg) !important;
   animation: none !important;
 }
-html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge) > * {
+html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____) > * {
   position: relative !important;
   z-index: 1 !important;
   color: inherit !important;
@@ -142,51 +93,17 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   transform: none !important;
   transition: none !important;
 }
-/* شارة العملة/الوحدة رمز قصير ذرّي: لا تنكمش ولا تلتف ولا تُضغط داخل
-   عمود ضيق أو كارت إحصاء — الحاوية/العمود هو اللي يتمدد أو يمرّر. */
-html body .bravo-badge:is(.currency-badge, .unit-badge) {
-  flex: 0 0 auto !important;
-  width: max-content !important;
-  min-width: max-content !important;
-  max-width: none !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-}
-/* نفس العقد داخل مساحة العمل والجداول، بمحدّد أقوى من طبقات الجداول
-   اللاحقة التي كانت تصغّر الحشو/الخط وتُلغي الحد الأدنى للارتفاع فتظهر
-   الشارة مضغوطة في الهاتف والكمبيوتر. الحجم يتبع مقياس الشارات من
-   الإعدادات (--ds-badge-size-scale)، ووضع «نص عادي» مستثنى تمامًا. */
-html:not([data-currency-display='plain']) body #bravo-workspace.app-shell .main-content .bravo-badge.currency-badge,
-html:not([data-unit-display='plain']) body #bravo-workspace.app-shell .main-content .bravo-badge.unit-badge,
-html:not([data-currency-display='plain']) body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-table, .bravo-smart-table) td .bravo-badge.currency-badge,
-html:not([data-unit-display='plain']) body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-table, .bravo-smart-table) td .bravo-badge.unit-badge {
-  flex: 0 0 auto !important;
-  width: max-content !important;
-  min-width: max-content !important;
-  max-width: none !important;
-  height: auto !important;
-  min-height: calc(var(--badge-unified-min-height) * var(--ds-badge-size-scale, 1)) !important;
-  padding: calc(var(--badge-unified-py) * var(--ds-badge-size-scale, 1)) calc(var(--badge-unified-px) * var(--ds-badge-size-scale, 1)) !important;
-  font-size: calc(var(--badge-unified-font-size) * var(--ds-badge-size-scale, 1)) !important;
-  line-height: 1.45 !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-}
-html body .bravo-badge :is(.currency-badge-label, .unit-badge-content) {
+html body .bravo-badge :is(.currency-badge-label, .unit-badge-content):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 0.35rem !important;
-  flex-shrink: 0 !important;
-  white-space: nowrap !important;
-  max-width: none !important;
+  max-width: 100% !important;
   color: inherit !important;
   font-size: inherit !important;
   line-height: inherit !important;
 }
-html body .bravo-badge svg {
+html body .bravo-badge svg:not(#_):not(#__):not(#___):not(#____):not(#_____) {
   width: 14px !important;
   height: 14px !important;
   flex: 0 0 14px !important;
@@ -195,21 +112,21 @@ html body .bravo-badge svg {
   filter: none !important;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):hover {
+  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____):hover {
     transform: translateY(-1px) !important;
     filter: brightness(1.06) !important;
   }
-  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):hover::before {
+  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____):hover::before {
     animation: bravo-badge-light-sweep 650ms ease-out both !important;
   }
 }
 @keyframes bravo-badge-light-sweep {
-  0% { background-position: 120% 0; opacity: 0; }
+  0% { left: -65%; opacity: 0; }
   20% { opacity: 1; }
-  100% { background-position: -20% 0; opacity: 0; }
+  100% { left: 140%; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge) {
+  html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, .pkg-type, .pkg-code, .pkg-cat, .quality-badge, .fcd-cat, span.badge):not(#_):not(#__):not(#___):not(#____):not(#_____) {
     transition: none !important;
     transform: none !important;
   }

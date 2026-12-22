@@ -4,7 +4,7 @@
  * Legacy final-unification uses ID specificity boosters. Match that existing
  * boundary here so row heights/overflow cannot clip the mobile actions again.
  */
-html body #bravo-workspace.app-shell .main-content .dt-scroll-region {
+html body #bravo-workspace.app-shell .main-content .dt-scroll-region:not(#_):not(#__):not(#___) {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
@@ -15,16 +15,17 @@ html body #bravo-workspace.app-shell .main-content .dt-scroll-region {
   scrollbar-width: thin;
 }
 /* Editable/document tables keep their column relationships on small screens. */
-html body #bravo-workspace.app-shell .main-content .dt-scroll-region > table:not(.bravo-data-table) {
+html body #bravo-workspace.app-shell .main-content .dt-scroll-region > table:not(.bravo-data-table):not(#_):not(#__):not(#___) {
   zoom: 1 !important;
   width: 100% !important;
   min-width: 40rem !important;
   max-width: none !important;
   table-layout: auto !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___) {
   --rs-fit-zoom: 1 !important;
   zoom: 1 !important;
+  display: table !important;
   width: 100% !important;
   min-width: 100% !important;
   max-width: none !important;
@@ -32,30 +33,35 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table {
   border-collapse: collapse;
   font-size: var(--fs-r90) !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td):not(#_):not(#__):not(#___):not(#____) {
   height: auto !important;
   max-height: none !important;
+  min-height: 0 !important;
   overflow: visible !important;
+  padding: 0.75rem 0.85rem !important;
   line-height: 1.6 !important;
   vertical-align: middle !important;
   white-space: normal !important;
   word-break: normal !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table th {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table th:not(#_):not(#__):not(#___) {
   white-space: nowrap !important;
 }
 .dt-cell-value { min-width: 0; }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table .dt-cell-value {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .dt-cell-value:not(#_):not(#__):not(#___) {
+  display: block !important;
+  width: 100% !important;
   min-width: 0 !important;
+  max-width: 100% !important;
   box-sizing: border-box !important;
   overflow-wrap: anywhere;
   white-space: normal !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-actions {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-actions:not(#_):not(#__):not(#___) {
   min-width: 17rem !important;
   width: auto !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____) {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 0.5rem !important;
@@ -66,42 +72,55 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, sp
   padding: 0 !important;
   overflow: visible !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
   gap: 0.4rem !important;
+  width: 100% !important;
+  min-width: 0 !important;
   min-inline-size: 0 !important;
+  height: auto !important;
   min-height: 44px !important;
   min-block-size: 44px !important;
   max-height: none !important;
   aspect-ratio: auto !important;
   padding: 0.45rem 0.6rem !important;
+  box-sizing: border-box !important;
   overflow: visible !important;
   font-size: var(--fs-r82) !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn span {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn span:not(#_):not(#__):not(#___):not(#____) {
   display: inline !important;
   white-space: normal !important;
   line-height: 1.4 !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___) {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
 }
 .dt-scroll-region:focus-visible {
   outline: 2px solid var(--sc, var(--primary));
   outline-offset: -2px;
 }
 /* The action rail follows the actual number of buttons: 3 stay on one line. */
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn:nth-child(2):last-child) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____) {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn:only-child) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div, span):has(> .rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____) {
   grid-template-columns: minmax(0, 1fr) !important;
 }
 /* Same column-based table on every screen, including phones.
  * Horizontal overflow stays inside the focusable table region, never the page.
  */
-html body #bravo-workspace.app-shell .main-content .bravo-data-table {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___):not(#____) {
   display: table !important;
   min-width: 48rem !important;
   border-collapse: collapse !important;
+  border-spacing: 0 !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-table-card {
+html body #bravo-workspace.app-shell .main-content .bravo-table-card:not(#_):not(#__):not(#___):not(#____) {
   min-width: 0 !important;
   max-width: 100% !important;
   padding: 0 !important;
@@ -111,14 +130,14 @@ html body #bravo-workspace.app-shell .main-content .bravo-table-card {
   box-shadow: var(--shadow-sm) !important;
   overflow: hidden !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table thead {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table thead:not(#_):not(#__):not(#___):not(#____) {
   display: table-header-group !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody:not(#_):not(#__):not(#___):not(#____) {
   display: table-row-group !important;
   width: auto !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table tr {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tr:not(#_):not(#__):not(#___):not(#____) {
   display: table-row !important;
   width: auto !important;
   height: auto !important;
@@ -129,7 +148,7 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table tr {
   box-shadow: none !important;
   transform: none !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td):not(#_):not(#__):not(#___):not(#____) {
   display: table-cell !important;
   width: auto !important;
   max-width: none !important;
@@ -140,32 +159,36 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td)
   border-radius: 0 !important;
   text-align: center !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-label]::before {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-label]:not(#_):not(#__):not(#___):not(#____)::before {
   content: none !important;
   display: none !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table thead th {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table thead th:not(#_):not(#__):not(#___):not(#____) {
   background: var(--sc, var(--primary)) !important;
   color: var(--ds-color-white) !important;
+  font-weight: 800 !important;
   white-space: nowrap !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody tr:nth-child(even) td {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody tr:nth-child(even) td:not(#_):not(#__):not(#___):not(#____) {
   background: color-mix(in srgb, var(--sc, var(--primary)) 3%, var(--ds-surface-solid)) !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table td .dt-cell-value {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table td .dt-cell-value:not(#_):not(#__):not(#___):not(#____) {
   display: block !important;
   padding: 0 !important;
   width: 100% !important;
   text-align: inherit !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-text { text-align: start !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-end { text-align: end !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____) {
+  justify-content: center !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-text:not(#_):not(#__):not(#___):not(#____) { text-align: start !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th, td).rm-col-end:not(#_):not(#__):not(#___):not(#____) { text-align: end !important; }
 @media (prefers-reduced-motion: reduce) {
   .bravo-data-table :is(tr, button, a) { transition: none !important; }
 }
 
 /* Intrinsic column widths + uniform fit. No word is squeezed into a column. */
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table:not(#_):not(#__):not(#___):not(#____):not(#_____) {
   --rs-fit-zoom: var(--dt-fit-scale, 1) !important;
   width: max-content !important;
   min-width: max-content !important;
@@ -173,7 +196,7 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
   zoom: var(--dt-fit-scale, 1) !important;
   table-layout: auto !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(th, td, .dt-cell-value) {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(th, td, .dt-cell-value):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   width: auto !important;
   min-width: max-content !important;
   max-width: none !important;
@@ -181,7 +204,7 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
   overflow-wrap: normal !important;
   word-break: normal !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .rm-name-main, .rm-name-cell, .rm-name-row) {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .rm-name-main, .rm-name-cell, .rm-name-row):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   white-space: nowrap !important;
   overflow-wrap: normal !important;
   word-break: normal !important;
@@ -189,16 +212,16 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
   max-width: none !important;
   text-overflow: clip !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table .rm-measure-cell {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____) {
   flex-wrap: nowrap !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn) {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   grid-template-columns: repeat(3, minmax(5rem, 1fr)) !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child) {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   grid-template-columns: repeat(2, minmax(5rem, 1fr)) !important;
 }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn:only-child) {
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(div,span):has(> .rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   grid-template-columns: minmax(5rem, 1fr) !important;
 }
 .dt-view-controls {
@@ -231,7 +254,7 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
 
 /* Mobile record sheets: clear hierarchy, balanced fields, no clipped data. */
 @media (max-width: 767px) {
-  html body #bravo-workspace.app-shell .main-content .bravo-table-card:has([data-table-view='records']) {
+  html body #bravo-workspace.app-shell .main-content .bravo-table-card:has([data-table-view='records']):not(#_):not(#__):not(#___):not(#____):not(#_____) {
     background: none !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -246,39 +269,46 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
     margin-bottom: 0.85rem;
     gap: 0.3rem;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records']:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     padding: 0 !important;
     overflow: visible !important;
     box-sizing: border-box !important;
     container-type: normal !important;
     background: none !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table,
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tbody {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table:not(#_):not(#__):not(#___):not(#____):not(#_____),
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tbody:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     display: block !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     zoom: 1 !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table thead { display: none !important; }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tr {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table thead:not(#_):not(#__):not(#___):not(#____):not(#_____) { display: none !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table tr:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    display: grid !important;
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
     width: 100% !important;
+    gap: 0 !important;
     margin: 0 0 1rem !important;
     border: 1px solid var(--border) !important;
     border-top: 3px solid var(--sc,var(--primary)) !important;
     border-radius: 0.85rem !important;
     background: var(--ds-surface-solid) !important;
     box-shadow: var(--shadow-sm) !important;
+    overflow: hidden !important;
     box-sizing: border-box !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.45rem !important;
     width: auto !important;
+    min-width: 0 !important;
     max-width: 100% !important;
+    height: auto !important;
     min-height: 74px !important;
     padding: 0.75rem !important;
     border: 0 !important;
@@ -289,9 +319,10 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
     overflow-wrap: break-word !important;
     word-break: normal !important;
     text-align: center !important;
+    box-sizing: border-box !important;
     font-size: var(--fs-r100) !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-label]::before {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-label]:not(#_):not(#__):not(#___):not(#____):not(#_____)::before {
     display: block !important;
     content: attr(data-label) !important;
     position: static !important;
@@ -300,55 +331,66 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
     background: none !important;
     color: var(--text-muted) !important;
     font-size: var(--fs-r78) !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
     white-space: normal !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td .dt-cell-value {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td .dt-cell-value:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
     padding: 0 !important;
     white-space: normal !important;
+    overflow-wrap: break-word !important;
     text-align: center !important;
     line-height: 1.6 !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.rm-name-main,.rm-name-cell,.rm-name-row,.bravo-badge,.rm-status-pill) {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.rm-name-main,.rm-name-cell,.rm-name-row,.bravo-badge,.rm-status-pill):not(#_):not(#__):not(#___):not(#____):not(#_____) {
     min-width: 0 !important;
     max-width: 100% !important;
     white-space: normal !important;
     overflow-wrap: break-word !important;
     word-break: normal !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='identity'] {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='identity']:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    grid-column: 1 / -1 !important;
     order: -3 !important;
     min-height: 76px !important;
     padding: 1rem !important;
     background: color-mix(in srgb,var(--sc,var(--primary)) 5%,var(--ds-surface-solid)) !important;
+    font-weight: 800 !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td:is([data-field-role='code'],[data-field-role='status']) { order: -2 !important; }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='category'] {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td:is([data-field-role='code'],[data-field-role='status']):not(#_):not(#__):not(#___):not(#____):not(#_____) { order: -2 !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-field-role='category']:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    grid-column: 1 / -1 !important;
     min-height: 66px !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions'] {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    grid-column: 1 / -1 !important;
     order: 5 !important;
     border-bottom: 0 !important;
+    min-height: 0 !important;
     padding: 0.85rem !important;
     background: color-mix(in srgb,var(--sc,var(--primary)) 3%,var(--ds-surface-solid)) !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions']::before { display: none !important; }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table td[data-cell-kind='actions']:not(#_):not(#__):not(#___):not(#____):not(#_____)::before { display: none !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     flex-wrap: wrap !important;
+    justify-content: center !important;
     gap: 0.35rem !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn) { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 0.5rem !important; }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn:only-child) { grid-template-columns: minmax(0,1fr) !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____) { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 0.5rem !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child):not(#_):not(#__):not(#___):not(#____):not(#_____) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(div,span):has(> .rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____):not(#_____) { grid-template-columns: minmax(0,1fr) !important; }
 }
 @media (max-width: 767px) {
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.4rem !important;
   }
-  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-tags {
+  html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table .rm-measure-tags:not(#_):not(#__):not(#___):not(#____):not(#_____) {
     display: flex !important;
     flex-wrap: wrap !important;
     justify-content: center !important;

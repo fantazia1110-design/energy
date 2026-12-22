@@ -10,18 +10,15 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
-import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations, productionBatches } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { buildBatchPlan } from '@/lib/production-service';
-import { mul, toFixed, toNumber } from '@/lib/decimal';
+import { toFixed, toNumber } from '@/lib/decimal';
 import ProductionShortageDocument, {
   type ShortageRow,
 } from '@/components/production/ProductionShortageDocument';
-import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,10 +35,6 @@ export default async function ProductionShortagePrintPage({
   searchParams: Promise<{quantity?: string; kind?: string}>;
 }) {
   const { id } = await params;
-  const session = await getSessionFromRequest(await headers());
-  if (!session) notFound();
-  const [guardBatch] = await db.select({ organizationId: productionBatches.organizationId }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
-  if (!guardBatch || (guardBatch.organizationId && guardBatch.organizationId !== session.organizationId)) notFound();
   const query = await searchParams;
   const kind = ['raw_material','packaging'].includes(query.kind || '') ? query.kind : undefined;
 
@@ -59,7 +52,7 @@ export default async function ProductionShortagePrintPage({
     .limit(1);
   if (!batch) notFound();
 
-  const org = await getOrganizationProfile(session.organizationId);
+  const org = await getOrganizationProfile(batch.organizationId ?? null);
 
   const toRow = (line: (typeof plan.requirements)[number], mode: 'short' | 'extra'): ShortageRow => ({
     kind: line.kind,
@@ -72,11 +65,7 @@ export default async function ProductionShortagePrintPage({
     surplusQty: mode === 'extra' ? toFixed(line.surplusQty, 4) : '0',
     unit: line.stockUnitSymbol || '',
     unitPrice: toFixed(line.unitPrice, 4),
-    // تكلفة الصرف على الكمية الناقصة فقط — line.cost تكلفة المطلوب كله.
-    estimatedCost:
-      mode === 'short'
-        ? toFixed(mul(line.requiredQty - line.available, line.unitPrice), 2)
-        : '0',
+    estimatedCost: toFixed(line.cost, 2),
   });
 
   const shortages = plan.shortages.filter(line => !kind || line.kind === kind).map((line) => toRow(line, 'short'));
@@ -91,9 +80,7 @@ export default async function ProductionShortagePrintPage({
   const pieces = packagingLines.reduce((sum, line) => sum + toNumber(line.requiredQty), 0);
 
   return (
-    <>
-      <PrintActions />
-      <ProductionShortageDocument
+    <ProductionShortageDocument
       data={{
         batchNumber: plan.batchNumber,
         productName: plan.productName,
@@ -119,7 +106,6 @@ export default async function ProductionShortagePrintPage({
       }}
       shortages={shortages}
       surpluses={surpluses}
-      />
-    </>
+    />
   );
 }

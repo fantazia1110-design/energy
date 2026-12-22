@@ -67,7 +67,6 @@ export default function ExportButtons({
 
   return (
     <div className="export-buttons flex flex-wrap items-center gap-2">
-      <style>{`@media print { .export-buttons, .bottom-nav, .bravo-scroll-fab, .toast-container { display: none !important; } }`}</style>
       <Button
         bare
         type="button"

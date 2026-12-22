@@ -97,7 +97,7 @@ export default function RawMaterialPricesListView({ sectionId }: { sectionId?: S
                 key: 'price',
                 header: 'السعر الحالي',
                 render: (m) => (
-                  <span className="rm-measure-cell font-extrabold">
+                  <span className="flex items-center gap-2 font-extrabold">
                     <MoneyAmount plain value={parseFloat(m.currentPrice || '0')} />
                     <UnitBadge symbol={m.unitSymbol} size="xs" />
                   </span>

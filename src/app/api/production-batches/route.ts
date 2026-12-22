@@ -5,7 +5,7 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { productionBatches, products, formulaVersions, formulas, units } from '@/db/schema';
-import { eq, desc, sql, and, or, isNull, isNotNull, gte, lte, type SQL } from 'drizzle-orm';
+import { eq, desc, sql, and, or, isNull, isNotNull, type SQL } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { createBatch, ProductionError, serializePlanResponse } from '@/lib/production-service';
@@ -48,21 +48,6 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status');
     const section = parseSectionValue(searchParams.get('section'));
-    // قسم مكتوب وغير صالح لا يعني «كل الأقسام».
-    if (searchParams.get('section') && !section) {
-      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
-    }
-    // فلتر التاريخ: from/to (أو dateFrom/dateTo) على تاريخ البدء المخطط،
-    // وبدونه تاريخ الإنشاء — حتى لا تختفي دفعات بلا تاريخ مخطط من الفلتر.
-    const fromRaw = searchParams.get('from') || searchParams.get('dateFrom');
-    const toRaw = searchParams.get('to') || searchParams.get('dateTo');
-    const fromDate = fromRaw ? new Date(fromRaw) : null;
-    const toDate = toRaw ? new Date(toRaw) : null;
-    if ((fromRaw && Number.isNaN(fromDate!.getTime())) || (toRaw && Number.isNaN(toDate!.getTime()))
-      || (fromDate && toDate && fromDate > toDate)) {
-      return NextResponse.json({ success: false, error: 'نطاق التاريخ غير صالح' }, { status: 400 });
-    }
-    if (toDate && /^\d{4}-\d{2}-\d{2}$/.test(toRaw!.trim())) toDate.setHours(23, 59, 59, 999);
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
     const limit = Math.min(500, Math.max(1, parseInt(searchParams.get('limit') || '100', 10) || 100));
     const offset = (page - 1) * limit;
@@ -74,28 +59,7 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       conditions.push(or(isNull(productionBatches.formulaVersionId), isNotNull(formulas.id))!);
     }
     if (section) conditions.push(eq(productionBatches.section, section));
-    const batchDate = sql`coalesce(${productionBatches.plannedStartDate}, ${productionBatches.createdAt})`;
-    if (fromDate) conditions.push(gte(batchDate, fromDate));
-    if (toDate) conditions.push(lte(batchDate, toDate));
     if (status) conditions.push(sql`${productionBatches.status}::text = ${status}`);
-    const wipStage = searchParams.get('wipStage');
-    const qualityResult = searchParams.get('qualityResult');
-    /* أعمدة WIP/الجودة (هجرة 024) قد لا توجد في قاعدة الإنتاج لأن
-       مستخدمها ليس مالك الجدول فلا يقدر على ALTER — لا تُسقط القائمة
-       والرئيسية كلها، بل اعرض القيم الافتراضية حتى تُضاف الأعمدة. */
-    const wipCols = await database.execute(sql`
-      select column_name from information_schema.columns
-      where table_name = 'production_batches'
-        and column_name in ('wip_stage','bulk_quantity','quality_result','coa_number','consumption_variance_cost')`);
-    const present = new Set((wipCols.rows as Array<{column_name:string}>).map(r => r.column_name));
-    const wipField = (col: string, field: unknown, fallback: string) =>
-      present.has(col) ? field : sql.raw(fallback);
-    if (wipStage && present.has('wip_stage') && ['bulk', 'filling', 'quality_check', 'finished'].includes(wipStage)) {
-      conditions.push(eq(productionBatches.wipStage, wipStage));
-    }
-    if (qualityResult && present.has('quality_result') && ['passed', 'conditional', 'failed'].includes(qualityResult)) {
-      conditions.push(eq(productionBatches.qualityResult, qualityResult));
-    }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const batchesList = await database.select({
@@ -116,11 +80,6 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       totalCost: productionBatches.totalCost,
       costPerUnit: productionBatches.costPerUnit,
       notes: productionBatches.notes,
-      wipStage: wipField('wip_stage', productionBatches.wipStage, `'bulk'::varchar`) as typeof productionBatches.wipStage,
-      bulkQuantity: wipField('bulk_quantity', productionBatches.bulkQuantity, `null::numeric`) as typeof productionBatches.bulkQuantity,
-      qualityResult: wipField('quality_result', productionBatches.qualityResult, `null::varchar`) as typeof productionBatches.qualityResult,
-      coaNumber: wipField('coa_number', productionBatches.coaNumber, `null::varchar`) as typeof productionBatches.coaNumber,
-      consumptionVarianceCost: wipField('consumption_variance_cost', productionBatches.consumptionVarianceCost, `null::numeric`) as typeof productionBatches.consumptionVarianceCost,
       createdAt: productionBatches.createdAt,
       productName: products.name,
       productCode: products.code,
@@ -194,9 +153,9 @@ export async function POST(request: NextRequest) {
 
     // التحقق من وجود المنتج
     const [product] = await db.select().from(products).where(eq(products.id, productId));
-    if (!product || (product.section && product.section !== section)) {
+    if (!product) {
       return NextResponse.json(
-        { success: false, error: 'المنتج غير موجود في هذا القسم' },
+        { success: false, error: 'المنتج غير موجود' },
         { status: 404 }
       );
     }

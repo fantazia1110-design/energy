@@ -89,19 +89,6 @@ const TONE_COLORS: Record<ActionTone, string> = {
 };
 
 /** Explicit amber actions share the reference header treatment everywhere. */
-/**
- * لون النص فوق لون الزر نفسه (لا لون القسم): زر موف داخل قسم فاتح
- * كان ياخد --sc-on غامق من القسم فيبان أسود على موف. يُحسب من
- * لون الزر الفعلي ويُكتب --sc-on على الزر نفسه فيرثه قالب 38.
- */
-function onColorFor(color: string): string {
-  const m = /#([0-9a-f]{6})\b/i.exec(color) ?? /--p-([0-9a-f]{6})\b/i.exec(color);
-  if (!m) return P['ffffff'];
-  const n = parseInt(m[1], 16);
-  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.62 ? P['0f172a'] ?? '#0f172a' : P['ffffff'];
-}
-
 function isAmberAction(color: string): boolean {
   return [P['d97706'], P['b45309'], P['f59e0b'], 'var(--ds-flat-amber)', 'var(--ds-flat-amber-action)'].includes(color);
 }
@@ -197,7 +184,6 @@ function ButtonPrimitive({
            ولا يورث لون القسم (كان زر إلغاء أحمر بظل أزرق). */
         ['--btn-c' as string]: accent,
         ['--btn-own' as string]: accent,
-        ['--sc-on' as string]: onColorFor(accent),
       } as React.CSSProperties;
       const compactProps = {
         'data-amber-action': !isDanger && isAmberAction(color) ? 'true' : undefined,
@@ -253,7 +239,6 @@ function ButtonPrimitive({
            فزر الإلغاء الأحمر في أذيال النوافذ ياخد ظل وهافر أحمر. */
         ['--btn-c' as string]: color,
         ['--btn-own' as string]: color,
-        ['--sc-on' as string]: onColorFor(color),
       } as React.CSSProperties,
       'aria-label': ariaLabel ?? label,
       'aria-expanded': ariaExpanded,

@@ -356,7 +356,7 @@ key: 'select',
       header: 'الإجراءات',
       className: 'rm-col-actions',
       render: (item: Invoice) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2">
           
           <Button variant="row" bare
             type="button"
@@ -396,7 +396,7 @@ key: 'select',
         color={sectionColor}
         colorLight={sectionColorLight}
         search={{ value: searchQuery, onChange: setSearchQuery }}
-        searchPlaceholder="ابحث بالفاتورة أو العميل"
+        searchPlaceholder="البحث برقم الفاتورة أو اسم العميل..."
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
         selectAction={

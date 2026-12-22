@@ -1,8 +1,8 @@
 .hw-banner > * { position: relative; z-index: 2; }
-.hw-avatar { width: 66px; height: 66px; border-radius: 18px; background: var(--p-3b3bb0); box-shadow: 0 6px 14px var(--p-rgba-59-59-176-35); }
-.hw-avatar img { width: 100%; height: 100%; padding: 4px; }
-.hw-new { bottom: -6px; background: var(--p-6d28d9); color: var(--p-fff); font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
-.hw-welcome { flex: 1; line-height: 1.4; }
+.hw-avatar { position: relative; flex: none; width: 66px; height: 66px; border-radius: 18px; background: var(--p-3b3bb0); display: grid; place-items: center; box-shadow: 0 6px 14px var(--p-rgba-59-59-176-35); }
+.hw-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.hw-new { position: absolute; bottom: -6px; background: var(--p-6d28d9); color: var(--p-fff); font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+.hw-welcome { flex: 1; display: flex; flex-direction: column; line-height: 1.4; min-width: 0; }
 .hw-welcome small { font-size: 13px; color: var(--p-ffffff); text-shadow: 0 1px 2px var(--p-rgba-0-0-0-25); }
 .hw-welcome strong { font-size: 20px; font-weight: 800; color: var(--p-ffffff); text-shadow: 0 1px 2px var(--p-rgba-0-0-0-25); }
 .hw-btn { position: relative; flex: none; width: 54px; height: 54px; padding: 0; border-radius: 18px; cursor: pointer; display: grid; place-items: center;
@@ -31,7 +31,7 @@
 .area-card.tone-gold { background: linear-gradient(160deg, var(--p-rgba-240-180-41-16), var(--p-ffffff) 75%); }
 .area-ico { display: block; width: 100%; font-size: 0; margin-bottom: 4px; }
 .area-ico { text-align: center; }
-.area-ico img { display: block; margin: 0 auto; height: auto; background: transparent; filter: drop-shadow(0 8px 10px var(--p-rgba-0-0-0-35)); }
+.area-ico img { display: block; margin: 0 auto; width: 100%; max-width: 150px; height: auto; max-height: 92px; object-fit: contain; background: transparent; filter: drop-shadow(0 8px 10px var(--p-rgba-0-0-0-35)); }
 .area-card b { font-size: 13px; line-height: 1.4; position: relative; min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
 @media (max-width: 767px) {
   .areas-grid { gap: 10px; }
@@ -51,7 +51,7 @@
    (الموبايل تحت 768px بدون تغيير)
    ============================================================ */
 @media (min-width: 768px) {
-  .main-content .grid:has(> .bravo-stat-card) {
+  .main-content .grid:not(#a):has(> .bravo-stat-card) {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 12px !important;
@@ -62,7 +62,7 @@
 
 /* بطاقات «التقارير المتاحة»: 4 في الصف زي كروت الإحصائيات، الأيقونة فوق النص */
 @media (min-width: 768px) {
-  .main-content .report-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .main-content .report-card-grid:not(#a) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
   .main-content .report-card-grid > a .flex.items-start { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
   .main-content .report-card-grid > a { min-width: 0; }
 }
@@ -70,7 +70,7 @@
 /* صف الإحصائيات المركزي: كل الصفحات بتستعمل <StatRow> — المقاس والمسافات هنا فقط */
 .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; align-items: stretch; }
 @media (min-width: 768px) {
-  .main-content .stat-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin-bottom: 24px; }
+  .main-content .stat-row:not(#a) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; margin-bottom: 24px; }
 }
 /* PageTabs: شريط تابات الصفحة. الشكل من .form-tabs؛ هنا بس وضع الالتفاف للأشرطة اللي تابّاتها أكتر من صف. */
 #bravo-workspace.app-shell .main-content .form-tabs.form-tabs-wrap {
@@ -86,8 +86,8 @@
 }
 /* أزرار الحذف/الإلغاء/الإغلاق الخطرة: الخلفية والظل والـ hover والـ focus كلها من العائلة الحمرا
    (مش لون القسم). */
-.main-content .rm-action-btn:has(> .lucide-trash-2),
-.btn-danger {
+.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e),
+.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e) {
   --sc-soft: color-mix(in srgb, var(--p-dc2626) 16%, transparent); --btn-c: var(--p-dc2626); --bu-c: var(--p-dc2626); --sc: var(--p-dc2626); --pill-bg: var(--p-dc2626);
   /* أحمر صلب بنفس شكل باقي الأزرار: خلفية بلون الزر، نفس الحد والظل، الهوفر بنفس القاعدة */
   color: var(--ds-color-white) !important;
@@ -96,27 +96,27 @@
   border-color: color-mix(in srgb, var(--p-dc2626) 24%, transparent) !important;
   box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--p-dc2626) 55%, transparent) !important;
 }
-.main-content .rm-action-btn:has(> .lucide-trash-2):hover,
-.btn-danger:hover:not(:disabled) {
+.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e):hover,
+.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e):hover:not(:disabled) {
   background: var(--p-dc2626) !important;
   border-color: var(--ds-color-white) !important;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--p-dc2626) 32%, transparent),
     0 8px 16px -4px color-mix(in srgb, var(--p-dc2626) 45%, transparent) !important;
 }
-.main-content .rm-action-btn:has(> .lucide-trash-2):is(:focus-visible, :active),
-.btn-danger:is(:focus-visible, :active) {
+.main-content .rm-action-btn:has(> .lucide-trash-2):not(#a):not(#b):not(#c):not(#d):not(#e):is(:focus-visible, :active),
+.btn-danger:not(#a):not(#b):not(#c):not(#d):not(#e):is(:focus-visible, :active) {
   outline: 2px solid color-mix(in srgb, var(--p-dc2626) 55%, transparent); outline-offset: 2px;
 }
 /* بطاقة النموذج: الهيدر والجسم كارت واحد، الهيدر ملزق في الكارت من غير زوايا مستديرة خاصة بيه
    (الزوايا الخارجية من الكارت نفسه بـ overflow hidden) ولا ظل داخلي بيعمل فجوة. */
-.card > .card-header.form-card-head {
+.card > .card-header.form-card-head:not(#a):not(#b):not(#c) {
   border-radius: 0 !important; margin: 0 !important; box-shadow: none !important;
 }
-.card > .card-header.form-card-head + .card-body { border-radius: 0 !important; margin-top: 0 !important; }
+.card > .card-header.form-card-head + .card-body:not(#a):not(#b):not(#c) { border-radius: 0 !important; margin-top: 0 !important; }
 /* حواف موحّدة لكل الكروت (نماذج، جداول، إحصائيات): نفس سُمك الحد على الأربع جهات،
    نفس الاستدارة ونفس الظل، والحد بلون القسم. */
-.main-content .card {
+.main-content .card:not(#a):not(#b):not(#c):not(#d) {
   border-style: solid !important;
   border-width: 2px !important;
   border-color: color-mix(in srgb, var(--sc, var(--p-3b82f6)) 55%, transparent) !important;
@@ -126,7 +126,7 @@
 /* كارت الإحصاء مستثنى: الحدّ 1px والزوايا --ds-stat-radius والظل من 05-motion.css
    عشان تأثير المرور (ظل ملوّن بلون القسم) يشتغل بدل ما يتقفل بـ !important. */
 
-.modal {
+.modal:not(#a):not(#b):not(#c):not(#d) {
   border-style: solid !important; border-width: 2px !important;
   border-color: color-mix(in srgb, var(--sc, var(--p-3b82f6)) 55%, transparent) !important;
   border-radius: 24px !important;
@@ -135,14 +135,17 @@
 :root { --hdr-control-h: 40px; }
 @media (max-width: 767px) { :root { --hdr-control-h: 44px; } }
 /* صف الهيدر: كل التحكمات بنفس الارتفاع ومحاذاة رأسية واحدة */
-html body .page-header .page-header-actions {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) {
+  align-items: center !important;
+}
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-actions {
   align-items: center !important;
   align-self: center !important;
 }
-html body .page-header :is(
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) :is(
   .hdr-action-btn, .bravo-hdr-io-btn, .notification-bell-btn, .hdr-search-input,
   .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn
-) {
+):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   height: var(--hdr-control-h) !important;
   min-height: var(--hdr-control-h) !important;
   max-height: var(--hdr-control-h) !important;
@@ -150,37 +153,37 @@ html body .page-header :is(
   margin-block: 0 !important;
   align-self: center !important;
 }
-html body .page-header .notification-bell-btn {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   width: var(--hdr-control-h) !important; min-width: var(--hdr-control-h) !important; padding: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
-html body .page-header .view-mode-toggle {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   display: inline-flex !important; align-items: center !important;
 }
-html body .page-header .view-mode-toggle button {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   height: calc(var(--hdr-control-h) - 8px) !important; min-height: calc(var(--hdr-control-h) - 8px) !important;
 }
-html body .page-header .page-header-search .hdr-search-input {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-search:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .hdr-search-input {
   height: 100% !important;
 }
-html body .page-header :has(> .notification-bell-btn) {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) :has(> .notification-bell-btn):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   display: flex !important; align-items: center !important; align-self: center !important;
   height: var(--hdr-control-h) !important; margin-block: 0 !important; padding-block: 0 !important;
 }
-html body .page-header .notification-bell-btn {
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .notification-bell-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
   position: static !important; top: auto !important; transform: none !important;
 }
 
-html body .page-header .page-header-actions { padding-block: 0 !important; margin-block: 0 !important; }
-html body .page-header .view-mode-toggle { padding-block: 0 !important; padding-inline: 4px !important; }
-html body .page-header > * { align-self: center !important; }
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .page-header-actions:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) { padding-block: 0 !important; margin-block: 0 !important; }
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) { padding-block: 0 !important; padding-inline: 4px !important; }
+html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) > * { align-self: center !important; }
 
 /* موبايل: صف العنوان + المبدّل يلتف بدل ما يخرج من الشاشة */
 @media (max-width: 767px) {
-  html body .page-header > :first-child {
+  html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) > :first-child:not(#_a):not(#_b) {
     flex-wrap: wrap !important; max-width: 100% !important; min-width: 0 !important;
   }
-  html body .page-header .view-mode-toggle {
+  html body .page-header:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9) .view-mode-toggle:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) {
     max-width: 100% !important;
   }
 }
@@ -201,19 +204,19 @@ html body .page-header > * { align-self: center !important; }
         /* بين الحقول */
 }
 @media (min-width: 769px) {
-  html body .card-header { padding: var(--space-card-head-y) var(--space-card-x) !important; }
-  html body .card-body   { padding: var(--space-card-body-y) var(--space-card-x) !important; }
-  html body .card-footer { padding: var(--space-card-foot-y) var(--space-card-x) !important; }
-  html body .page-header { column-gap: var(--space-page-head-gap) !important; margin-bottom: calc(var(--space-page-head-mb) / var(--rs-header-fit-zoom, 1)) !important; }
-  html body .form-actions { gap: var(--space-actions-gap) !important; align-items: center !important; }
+  html body .card-header:not(#_):not(#__):not(#___) { padding: var(--space-card-head-y) var(--space-card-x) !important; }
+  html body .card-body:not(#_):not(#__):not(#___)   { padding: var(--space-card-body-y) var(--space-card-x) !important; }
+  html body .card-footer:not(#_):not(#__):not(#___) { padding: var(--space-card-foot-y) var(--space-card-x) !important; }
+  html body .page-header:not(#_):not(#__):not(#___) { column-gap: var(--space-page-head-gap) !important; margin-bottom: calc(var(--space-page-head-mb) / var(--rs-header-fit-zoom, 1)) !important; }
+  html body .form-actions:not(#_):not(#__):not(#___) { gap: var(--space-actions-gap) !important; align-items: center !important; }
 }
 
 /* ── src/design/radius-controls.css ─────────────────────────────────────────────── */
 /* زوايا الحقول والنوافذ من مقياس الزوايا (cards.css). غيّر الرمز فتتغير كلها. */
-html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea, .input) {
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea, .input):not(#_):not(#__):not(#___) {
   border-radius: var(--r-control) !important;
 }
-html body .modal {
+html body .modal:not(#_):not(#__):not(#___) {
   border-radius: calc(var(--r-card) * var(--ds-popup-radius-scale, 1)) !important;
 }
 
@@ -254,7 +257,7 @@ html body .modal {
   --shadow-level: 3;
   --card-shadow: var(--shadow-3);
 }
-html body .card {
+html body .card:not(#_):not(#__):not(#___) {
   border-radius: var(--r-card) !important;
   background: var(--card-bg) !important;
   box-shadow: var(--card-shadow) !important;
@@ -538,11 +541,10 @@ html body .card {
   --ds-ink-faint: var(--p-64748b);
   --ds-surface-soft: var(--surface-hover, var(--p-f8fafc));
   --ds-border-soft: var(--p-e8eef5);
-  /* درجات الحالة: `--ds-tone-*` للشارات الممتلئة (نص أبيض فوقها، فكلها
-     بدرجة تحقق تباين AA ‏≥4.5)، `*-ink` للنص */
-  --ds-tone-ok: var(--p-15803d);
-  --ds-tone-low: var(--p-b45309);
-  --ds-tone-out: var(--ds-color-red-600);
+  /* درجات الحالة: `--ds-tone-*` للشارات الممتلئة، `*-ink` للنص */
+  --ds-tone-ok: var(--success, var(--p-16a34a));
+  --ds-tone-low: var(--warning, var(--p-f59e0b));
+  --ds-tone-out: var(--error, var(--p-ef4444));
   --ds-tone-ok-ink: var(--p-15803d);
   --ds-tone-low-ink: var(--p-b45309);
   --ds-tone-out-ink: var(--p-b91c1c);
@@ -647,7 +649,6 @@ html body .card {
   --ds-color-black: var(--p-000000);
   --ds-black-a55: var(--p-rgba-0-0-0-0-55);
   --ds-black-a45: var(--p-rgba-0-0-0-0-45);
-  --ds-black-a18: var(--p-rgba-0-0-0-0-18);
   --ds-red-a55: var(--p-rgba-220-38-38-0-55);
   --ds-primary-fallback: var(--p-2563eb);
 
@@ -902,22 +903,20 @@ html body .card {
   --ds-theme-btn-danger: var(--ds-color-red-600);
   --ds-theme-btn-info: var(--p-0891b2);
   --ds-theme-btn-neutral: var(--p-475569);
-  /* شارات الحالة: نفس الهويات اللونية بدرجة أغمق واحدة حتى يعدّي النص
-     الأبيض تباين AA ‏(≥4.5) على الخلفية نفسها وعلى أفتح طرف في التدرّج */
-  --ds-theme-badge-neutral-bg: var(--p-475569);
-  --ds-theme-badge-neutral-border: var(--p-334155);
-  --ds-theme-badge-blue-bg: var(--p-1d4ed8);
+  --ds-theme-badge-neutral-bg: var(--p-64748b);
+  --ds-theme-badge-neutral-border: var(--p-475569);
+  --ds-theme-badge-blue-bg: var(--p-2563eb);
   --ds-theme-badge-blue-border: var(--p-1e40af);
-  --ds-theme-badge-indigo-bg: var(--p-4f46e5);
+  --ds-theme-badge-indigo-bg: var(--p-6366f1);
   --ds-theme-badge-indigo-border: var(--p-4338ca);
-  --ds-theme-badge-green-bg: var(--p-15803d);
-  --ds-theme-badge-green-border: var(--p-166534);
-  --ds-theme-badge-test-amber-bg: var(--p-92400e);
-  --ds-theme-badge-test-amber-border: var(--p-78350f);
-  --ds-theme-badge-amber-bg: var(--p-b45309);
-  --ds-theme-badge-amber-border: var(--p-92400e);
-  --ds-theme-badge-orange-bg: var(--p-c2410c);
-  --ds-theme-badge-orange-border: var(--p-9a3412);
+  --ds-theme-badge-green-bg: var(--p-16a34a);
+  --ds-theme-badge-green-border: var(--p-15803d);
+  --ds-theme-badge-test-amber-bg: var(--p-d97706);
+  --ds-theme-badge-test-amber-border: var(--p-b45309);
+  --ds-theme-badge-amber-bg: var(--p-f59e0b);
+  --ds-theme-badge-amber-border: var(--p-b45309);
+  --ds-theme-badge-orange-bg: var(--p-ea580c);
+  --ds-theme-badge-orange-border: var(--p-c2410c);
   --ds-theme-badge-red-bg: var(--ds-color-red-600);
   --ds-theme-badge-red-border: var(--p-b91c1c);
   --ds-theme-badge-on: var(--p-ffffff);

@@ -10,15 +10,12 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
-import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getPurchaseOrder } from '@/lib/purchasing-service';
 import PurchaseOrderDocument from '@/components/purchases/PurchaseOrderDocument';
-import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,8 +25,6 @@ export const dynamic = 'force-dynamic';
  */
 export default async function PurchaseOrderPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getSessionFromRequest(await headers());
-  if (!session) notFound();
 
   let po: Awaited<ReturnType<typeof getPurchaseOrder>>;
   try {
@@ -38,13 +33,10 @@ export default async function PurchaseOrderPrintPage({ params }: { params: Promi
     notFound();
   }
 
-  if (po.organizationId && po.organizationId !== session.organizationId) notFound();
-  const org = await getOrganizationProfile(session.organizationId);
+  const org = await getOrganizationProfile(po.organizationId ?? null);
 
   return (
-    <>
-      <PrintActions />
-      <PurchaseOrderDocument
+    <PurchaseOrderDocument
       variant="page"
       po={{
         ...po,
@@ -52,7 +44,6 @@ export default async function PurchaseOrderPrintPage({ params }: { params: Promi
           ? { id: org.id, name: org.name, address: org.address ?? null, phone: org.phone ?? null, email: org.email ?? null, taxNumber: org.taxNumber ?? null }
           : null,
       }}
-      />
-    </>
+    />
   );
 }

@@ -1,6 +1,6 @@
 /* Shared segmented navigation for PageTabs and FormTabs. White content stays
  * calm; section hues only emphasize the current destination and its icons. */
-html body .form-tabs {
+html body .form-tabs:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: stretch !important;
@@ -18,7 +18,7 @@ html body .form-tabs {
   overflow: visible !important;
   zoom: 1 !important;
 }
-html body .form-tabs .form-tab {
+html body .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   display: flex !important;
   flex: 1 1 10rem !important;
   flex-wrap: wrap !important;
@@ -51,7 +51,7 @@ html body .form-tabs .form-tab {
   zoom: 1 !important;
   transition: background-color 160ms ease,box-shadow 160ms ease !important;
 }
-html body .form-tabs .form-tab :is(.form-tab-label,.form-tab-icon) {
+html body .form-tabs .form-tab :is(.form-tab-label,.form-tab-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
   text-decoration: none !important;
@@ -60,7 +60,7 @@ html body .form-tabs .form-tab :is(.form-tab-label,.form-tab-icon) {
   text-align: center !important;
   line-height: 1.5 !important;
 }
-html body .form-tabs .form-tab .form-tab-icon {
+html body .form-tabs .form-tab .form-tab-icon:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -74,17 +74,17 @@ html body .form-tabs .form-tab .form-tab-icon {
   background: transparent !important;
   box-shadow: none !important;
 }
-html body .form-tabs .form-tab[aria-selected='true'] {
-  background: linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--ds-theme-primary)),var(--ds-color-white) 24%),var(--sc,var(--ds-theme-primary))) !important;
+html body .form-tabs .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
+  background: linear-gradient(145deg,color-mix(in srgb,var(--sc,var(--ds-theme-primary)),white 24%),var(--sc,var(--ds-theme-primary))) !important;
   color: var(--ds-color-white) !important;
-  border-color: color-mix(in srgb,var(--sc,var(--ds-theme-primary)),var(--ds-color-white) 20%) !important;
+  border-color: color-mix(in srgb,var(--sc,var(--ds-theme-primary)),white 20%) !important;
   box-shadow: 0 3px 8px -3px color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 35%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--ds-color-white) 65%,transparent) !important;
   font-weight: 800 !important;
 }
-html body [data-section='formula-lab'] .form-tabs .form-tab[aria-selected='true'] {
+html body [data-section='formula-lab'] .form-tabs .form-tab[aria-selected='true']:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   background: var(--amber-action-gradient) !important;
 }
-html body .form-tabs .form-tab .form-tab-state {
+html body .form-tabs .form-tab .form-tab-state:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -116,23 +116,23 @@ html body .formula-workspace-tabs .form-tab[aria-selected='true']::after {
   background: none !important;
 }
 @media(max-width:767px) {
-  html body .form-tabs {
+  html body .form-tabs:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
     display: grid !important;
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
-  html body .form-tabs .form-tab {
+  html body .form-tabs .form-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
     padding: .6rem .4rem !important;
     font-size: .85rem !important;
     gap: .35rem !important;
   }
 }
 @media(hover:hover) and (pointer:fine) {
-  html body .form-tabs .form-tab[aria-selected='false']:hover {
+  html body .form-tabs .form-tab[aria-selected='false']:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
     background: color-mix(in srgb,var(--sc,var(--ds-theme-primary)) 8%,var(--ds-theme-surface)) !important;
     color: var(--sc,var(--ds-theme-primary)) !important;
   }
 }
-html body .form-tabs .form-tab:focus-visible {
+html body .form-tabs .form-tab:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________) {
   outline: 2px solid var(--sc,var(--ds-theme-primary)) !important;
   outline-offset: 2px !important;
 }

@@ -891,16 +891,14 @@ render: (item: RawMaterial) => {
                     <div className="rmv-stats">
                       <div className="rmv-stat">
                         <span className="rmv-stat-label">السعر</span>
-                        <strong className="rmv-stat-value rm-measure-cell" lang="en" dir="ltr">
-                          <span className="num-text">{formatSmartAmount(parseFloat(m.currentPrice))}</span>
-                          <CurrencyBadge variant="text" size="xs" />
+                        <strong className="rmv-stat-value" lang="en" dir="ltr">
+                          {formatSmartAmount(parseFloat(m.currentPrice))} <CurrencyBadge variant="text" size="xs" />
                         </strong>
                       </div>
                       <div className="rmv-stat">
                         <span className="rmv-stat-label">المخزون</span>
-                        <strong className="rmv-stat-value rm-measure-cell" lang="en" dir="ltr">
-                          <span className="num-text">{formatSmartAmount(parseFloat(m.currentQuantity))}</span>
-                          <UnitBadge symbol={m.unitSymbol} unitType={m.unitType} size="xs" />
+                        <strong className="rmv-stat-value" lang="en" dir="ltr">
+                          {formatSmartAmount(parseFloat(m.currentQuantity))} <UnitBadge symbol={m.unitSymbol} unitType={m.unitType} size="xs" />
                         </strong>
                       </div>
                     </div>

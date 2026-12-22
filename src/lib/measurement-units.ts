@@ -3,7 +3,6 @@
 // ============================================================
 
 import { pushLocalSetting } from '@/lib/settings-sync';
-import { getCsrfToken } from '@/lib/client-csrf';
 import { formatNumber, leanDecimals } from './number-format';
 
 export type UnitCategory = 'weight' | 'volume' | 'count';
@@ -105,8 +104,7 @@ export function initUnits(): MeasurementUnit[] {
     const raw = localStorage.getItem(UNITS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as MeasurementUnit[];
-      /* قائمة محفوظة فارغة = المستخدم حذف كل الوحدات؛ لا نُعيد الافتراضية */
-      if (Array.isArray(parsed)) {
+      if (Array.isArray(parsed) && parsed.length) {
         units = parsed.map(sanitizeUnit);
         // ضمان وجود أساسية واحدة على الأقل لكل فئة
         for (const cat of UNIT_CATEGORY_ORDER) {
@@ -141,25 +139,9 @@ export function getUnits(): MeasurementUnit[] {
   return units;
 }
 
-/**
- * يحفظ قائمة كاملة بعد تطهير القيم.
- *
- * قاعدة الأساسية الواحدة لكل فئة تُفرض هنا مركزيًا:
- * - لو وصلت أكثر من أساسية في فئة (المستخدم عيّن واحدة جديدة دون إلغاء
- *   القديمة) تغلب **الأخيرة** في القائمة، لا الأولى — وإلا تعيين أساسية
- *   جديدة من شاشة الإعدادات لا يعمل أبدًا ما دامت القديمة قبلها.
- * - عند تغيير الأساسية تُعاد معايرة معاملات الفئة بقسمتها على معامل
- *   الأساسية الجديدة القديم (الجرام 0.001 مقابل الكيلو ← الكيلو يصبح
- *   1000 مقابل الجرام)، وإلا تظهر «1 كجم = 1 جم». وحدات الاحتواء
- *   تتبع وحدة محتواها تلقائيًا فلا تُقسم مرتين.
- * - معامل الأساسية نفسها = 1 دائمًا.
- * `rescaleBaseChange:false` لاستعادة الافتراضية (قائمة جديدة كليًا بمعاملاتها).
- */
-export function saveUnits(
-  next: MeasurementUnit[],
-  opts: { rescaleBaseChange?: boolean } = {},
-): MeasurementUnit[] {
-  const previous = units;
+/** يحفظ قائمة كاملة بعد تطهير القيم */
+export function saveUnits(next: MeasurementUnit[]): MeasurementUnit[] {
+  // ضمان أساسية واحدة لكل فئة
   const sanitized = next.map(sanitizeUnit);
   for (const u of sanitized) {
     const target = u.unitWeightUnitId ? sanitized.find((x) => x.id === u.unitWeightUnitId) : undefined;
@@ -167,44 +149,16 @@ export function saveUnits(
       u.unitWeight = undefined;
       u.unitWeightUnitId = undefined;
     }
-    /* علاقة احتواء دائرية/ذاتية تُفصل بدل ما تلفّ الحسابات للأبد */
-    if (u.hasContent && (!u.contentUnitId || u.contentUnitId === u.id || !sanitized.some((x) => x.id === u.contentUnitId))) {
-      u.hasContent = false;
-      u.contentQuantity = undefined;
-      u.contentUnitId = undefined;
-    }
   }
   for (const cat of UNIT_CATEGORY_ORDER) {
-    const inCat = sanitized.filter((u) => u.category === cat);
-    if (!inCat.length) continue;
-    const bases = inCat.filter((u) => u.isBase);
-    const base = bases.length ? bases[bases.length - 1] : inCat[0];
-    for (const u of inCat) u.isBase = u.id === base.id;
-
-    const prevBase = previous.find((u) => u.category === cat && u.isBase);
-    const baseChanged = !prevBase || prevBase.id !== base.id;
-    if (baseChanged && opts.rescaleBaseChange !== false && previous.length) {
-      /* معامل الأساسية الجديدة بالنسبة للقديمة: من القائمة السابقة إن وُجدت
-         (تعديل/حذف الأساسية)، وإلا من قيمتها الواصلة (وحدة جديدة كأساسية
-         معاملها الواصل محسوب مقابل القديمة). */
-      const prevSelf = previous.find((u) => u.id === base.id);
-      /* وحدة نُقلت من فئة أخرى: معاملها القديم محسوب مقابل أساسية فئتها
-         السابقة فلا يصلح مقسومًا هنا — معاملها الواصل هو المقسوم. */
-      const divisor =
-        prevSelf && prevSelf.category === cat ? effectiveFactorOf(prevSelf, previous) : base.factor;
-      if (Number.isFinite(divisor) && divisor > 0 && divisor !== 1) {
-        for (const u of inCat) {
-          if (u.id === base.id) continue;
-          const contentUnit = u.hasContent && u.contentUnitId
-            ? sanitized.find((x) => x.id === u.contentUnitId)
-            : undefined;
-          /* الاحتواء داخل نفس الفئة يتبع محتواه المعاد معايرته تلقائيًا */
-          if (contentUnit && contentUnit.category === cat) continue;
-          u.factor = u.factor / divisor;
-        }
-      }
+    const bases = sanitized.filter((u) => u.category === cat && u.isBase);
+    if (bases.length > 1) {
+      bases.slice(1).forEach((u) => (u.isBase = false));
     }
-    base.factor = 1;
+    if (!sanitized.some((u) => u.category === cat && u.isBase)) {
+      const first = sanitized.find((u) => u.category === cat);
+      if (first) first.isBase = true;
+    }
   }
   units = sanitized;
   if (typeof window !== 'undefined') {
@@ -223,58 +177,14 @@ export function baseUnitOf(category: UnitCategory): MeasurementUnit | undefined 
   return units.find((u) => u.category === category && u.isBase);
 }
 
-/** عامل الوحدة محسوباً حتى الاحتواء، متداخلًا (كرتونة 12 علبة × علبة 12 قطعة = 144) */
-function effectiveFactorOf(u: MeasurementUnit, list: MeasurementUnit[], seen = new Set<string>()): number {
-  if (u.hasContent && u.contentUnitId && !seen.has(u.id)) {
-    const c = list.find((x) => x.id === u.contentUnitId);
-    if (c) {
-      seen.add(u.id);
-      return (u.contentQuantity ?? 0) * effectiveFactorOf(c, list, seen);
-    }
+/** عامل الوحدة محسوباً حتى الاحتواء (1 علبة = 12 قطعة) */
+export function effectiveFactor(u: MeasurementUnit): number {
+  if (u.hasContent && u.contentUnitId) {
+    const c = unitById(u.contentUnitId);
+    const cf = c ? c.factor : 1;
+    return (u.contentQuantity ?? 0) * cf;
   }
   return Number(u.factor) || 1;
-}
-
-export function effectiveFactor(u: MeasurementUnit): number {
-  return effectiveFactorOf(u, units.length ? units : [u]);
-}
-
-/**
- * مزامنة الوحدات مع قاعدة البيانات — مسار واحد لكل الشاشات
- * (الإعدادات، نماذج المواد، قوائم الوحدات) بجلسة + CSRF.
- * يُرجع جسم الرد عند النجاح (فيه ids قاعدة البيانات) أو null عند الفشل؛
- * الحفظ المحلي يبقى هو الأساس ولا تتعطل الواجهة.
- */
-export async function syncUnitsToDb(
-  local: MeasurementUnit[],
-  deleteMissing = false,
-): Promise<{ data?: Array<{ id: string; symbol: string }> } | null> {
-  try {
-    const csrf = await getCsrfToken();
-    if (!csrf) return null;
-    const payload = local.map((u) => ({
-      id: u.id,
-      name: u.name,
-      symbol: u.symbol,
-      type: u.category,
-      isBase: u.isBase,
-      conversionFactor: effectiveFactorOf(u, local),
-    }));
-    const res = await fetch('/api/units/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
-      body: JSON.stringify({ units: payload, deleteMissing }),
-    });
-    if (!res.ok) return null;
-    const json = (await res.json().catch(() => null)) as
-      | { success?: boolean; failed?: unknown[]; data?: Array<{ id: string; symbol: string }> }
-      | null;
-    /* نجاح جزئي (failed[]) يُعامل كفشل حتى يُنبَّه المستخدم بدل الصمت */
-    if (!json || json.success === false || (Array.isArray(json.failed) && json.failed.length > 0)) return null;
-    return json;
-  } catch {
-    return null;
-  }
 }
 
 export function formatFactor(f: number): string {

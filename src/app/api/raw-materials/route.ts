@@ -10,8 +10,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { moveStock } from '@/lib/inventory-service';
-import { toFixed } from '@/lib/decimal';
-import { openingUnitCost } from '@/lib/costing-integrity';
 
 // هذه الواجهة تحتاج قاعدة بيانات وقت التشغيل ولا يمكن توليدها مسبقاً وقت البناء
 export const dynamic = 'force-dynamic';
@@ -70,7 +68,6 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       supplierId: identity ? suppliers.id : rawMaterials.supplierId,
       unitId: identity ? units.id : rawMaterials.unitId,
       currentPrice: rawMaterials.currentPrice,
-      avgCost: rawMaterials.avgCost,
       currentQuantity: rawMaterials.currentQuantity,
       reservedQuantity: rawMaterials.reservedQuantity,
       minStock: rawMaterials.minStock,
@@ -257,9 +254,6 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
         description,
         usages,
         currentPrice: currentPrice || '0',
-        // Opening stock carries a cost (explicit avgCost, else current price)
-        // so the first purchase average is not diluted by zero-cost quantity.
-        avgCost: toFixed(openingUnitCost({ explicitCost: body.avgCost, currentPrice }), 6),
         currentQuantity: '0',
         reservedQuantity: '0',
         minStock: minStock || '0',

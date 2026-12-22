@@ -21,7 +21,7 @@ html body .lab-readiness .lab-step-gate-count { color:var(--ds-ink-strong) !impo
 .lab-readiness-progress::-webkit-progress-bar { background:var(--border); border-radius:99px; }
 .lab-readiness-progress::-webkit-progress-value { background:linear-gradient(145deg,var(--p-34d399),var(--p-16a34a)); border-radius:99px; }
 .lab-readiness-progress::-moz-progress-bar { background:linear-gradient(145deg,var(--p-34d399),var(--p-16a34a)); border-radius:99px; }
-html body .lab-readiness .lab-step-locked-gate-list {
+html body .lab-readiness .lab-step-locked-gate-list:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________) {
   display:grid !important;
   grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   gap:.6rem !important;
@@ -29,10 +29,8 @@ html body .lab-readiness .lab-step-locked-gate-list {
   padding:0 !important;
   list-style:none !important;
 }
-html body .lab-readiness li.lab-requirement-item > .bravo-badge {
+html body .lab-readiness li.lab-requirement-item > .bravo-badge:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________) {
   width:100% !important;
-  min-width:0 !important;
-  max-width:100% !important;
   min-height:48px !important;
   height:100% !important;
   box-sizing:border-box !important;
@@ -48,34 +46,34 @@ html body .lab-readiness li.lab-requirement-item > .bravo-badge {
 .lab-readiness-legend span:last-child { color:var(--p-dc2626); }
 @media(max-width:767px) {
   .lab-readiness { padding:.8rem; }
-  html body .lab-readiness .lab-step-locked-gate-list { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  html body .lab-readiness .lab-step-locked-gate-list:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 }
 
 /* Guide controls: a darker section-tinted surface, without the washed-out glow. */
-html body [data-section='formula-lab'] .lab-step-guide-toggle {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 94%,var(--ds-color-black)),color-mix(in srgb,var(--sc) 85%,var(--ds-color-black))) !important;
+html body [data-section='formula-lab'] .lab-step-guide-toggle:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 94%,black),color-mix(in srgb,var(--sc) 85%,black)) !important;
   color:var(--ds-color-white) !important;
   -webkit-text-fill-color:currentColor !important;
-  border:1px solid color-mix(in srgb,var(--sc) 65%,var(--ds-color-white)) !important;
-  box-shadow:inset 0 1px 0 var(--p-rgba-255-255-255-16),0 2px 4px var(--p-rgba-0-0-0-0-12) !important;
+  border:1px solid color-mix(in srgb,var(--sc) 65%,white) !important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 16%),0 2px 4px rgb(0 0 0 / 12%) !important;
   filter:none !important;
   text-shadow:none !important;
 }
-html body [data-section='formula-lab'] .lab-step-guide-toggle:is(:hover,:focus-visible) {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 90%,var(--ds-color-black)),color-mix(in srgb,var(--sc) 80%,var(--ds-color-black))) !important;
+html body [data-section='formula-lab'] .lab-step-guide-toggle:is(:hover,:focus-visible):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________) {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 90%,black),color-mix(in srgb,var(--sc) 80%,black)) !important;
   filter:none !important;
-  box-shadow:inset 0 1px 0 var(--p-rgba-255-255-255-16),0 2px 4px var(--p-rgba-0-0-0-0-12) !important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / 16%),0 2px 4px rgb(0 0 0 / 12%) !important;
 }
 html body [data-section='formula-lab'] .lab-step-guide-toggle::before,
 html body [data-section='formula-lab'] .lab-step-guide-toggle::after { display:none !important; content:none !important; }
 
 .lab-guide-control { display:contents; }
-html body [data-section='formula-lab'] .lab-guide-control button {
-  background:color-mix(in srgb,var(--hdr-accent,var(--sc)) 88%,var(--ds-color-black)) !important;
-  color:var(--ds-color-white) !important;
-  -webkit-text-fill-color:var(--ds-color-white) !important;
-  border:1px solid var(--p-rgba-255-255-255-3) !important;
-  box-shadow:0 2px 4px var(--p-rgba-0-0-0-15) !important;
+html body [data-section='formula-lab'] .lab-guide-control button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________) {
+  background:color-mix(in srgb,var(--hdr-accent,var(--sc)) 88%,black) !important;
+  color:white !important;
+  -webkit-text-fill-color:white !important;
+  border:1px solid rgb(255 255 255 / 30%) !important;
+  box-shadow:0 2px 4px rgb(0 0 0 / 15%) !important;
   filter:none !important;
   text-shadow:none !important;
 }

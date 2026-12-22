@@ -43,19 +43,19 @@ export function HoverSection() {
     <CardShell data-testid="hover-section">
       <SettingsCardHead title="التصميم — الهوفر" />
       <div className="card-body space-y-4">
-        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
-          <span className="w-full shrink-0 sm:w-56">قوة حركة الهوفر</span>
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">قوة حركة الهوفر</span>
           <RangeInput min={0} max={200} step={5} value={pct}
             onChange={(v) => setScale(Number(v))}
             ariaLabel="قوة حركة الهوفر"
             className="flex-1"
           />
-          <code className="w-14 shrink-0 text-center text-xs font-bold">{pct}%</code>
+          <code className="w-16 text-xs opacity-70">{pct}%</code>
         </label>
         <p className="text-xs opacity-70">0% = بدون ارتفاع، 100% = المظهر الحالي، 200% = ضعف الحركة.</p>
 
-        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
-          <span className="w-full shrink-0 sm:w-56">سرعة الاستجابة</span>
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">سرعة الاستجابة</span>
           <Select
             value={currentSpeed}
             onChange={setSpeed}
@@ -69,8 +69,8 @@ export function HoverSection() {
           />
         </label>
 
-        <label className="flex flex-wrap items-center gap-3 text-sm font-bold">
-          <span className="w-full shrink-0 sm:w-56">لون خلفية الهوفر</span>
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <span className="w-56">لون خلفية الهوفر</span>
           <ColorInput
             value={String(active.colors.surfaceHover ?? P['f8fafc'])}
             onChange={(v) => setHoverBg(v)}

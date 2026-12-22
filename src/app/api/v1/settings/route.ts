@@ -218,34 +218,19 @@ async function logCentral(ctx: AuditContext, action: ActionName | 'policy', targ
   }
 }
 
-/* قراءة/كتابة إعداد مقيدة بمؤسسة الجلسة: صف المؤسسة يغلب، والعام القديم
-   (بلا مؤسسة) احتياطي قراءة فقط — لا تُكتب مؤسسة فوق إعداد مؤسسة أخرى. */
-async function readSetting(key: string, organizationId: string): Promise<unknown> {
-  const rows = await db
-    .select({ value: settings.value, organizationId: settings.organizationId })
-    .from(settings)
-    .where(
-      and(
-        eq(settings.key, key),
-        or(eq(settings.organizationId, organizationId), isNull(settings.organizationId)),
-      ),
-    );
-  const row = rows.find((r) => r.organizationId === organizationId) ?? rows[0];
+async function readSetting(key: string): Promise<unknown> {
+  const [row] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, key)).limit(1);
   return row?.value ?? null;
 }
 
-async function writeSetting(key: string, value: unknown, organizationId: string): Promise<void> {
-  const [row] = await db
-    .select({ id: settings.id })
-    .from(settings)
-    .where(and(eq(settings.key, key), eq(settings.organizationId, organizationId)))
-    .limit(1);
+async function writeSetting(key: string, value: unknown): Promise<void> {
+  const [row] = await db.select({ id: settings.id }).from(settings).where(eq(settings.key, key)).limit(1);
   const now = new Date();
   if (row) {
     await db.update(settings).set({ value, updatedAt: now }).where(eq(settings.id, row.id));
     return;
   }
-  await db.insert(settings).values({ key, organizationId, value, updatedAt: now });
+  await db.insert(settings).values({ key, value, updatedAt: now });
 }
 
 /** يجلب أسعار USD من نفس مزوّدي /api/rates (بلا اعتماد على الشبكة الداخلية). */
@@ -271,16 +256,11 @@ async function fetchUsdQuotes(): Promise<Record<string, number> | null> {
   return null;
 }
 
-async function programCurrencyCode(organizationId: string): Promise<string> {
+async function programCurrencyCode(): Promise<string> {
   const [row] = await db
     .select({ code: currencies.code })
     .from(currencies)
-    .where(
-      and(
-        eq(currencies.isDefault, true),
-        or(eq(currencies.organizationId, organizationId), isNull(currencies.organizationId)),
-      ),
-    )
+    .where(eq(currencies.isDefault, true))
     .limit(1);
   return String(row?.code ?? DEFAULT_CURRENCY_CODE).toUpperCase();
 }
@@ -318,13 +298,13 @@ export async function POST(request: NextRequest) {
         const [existing] = await db
           .select({ id: settings.id })
           .from(settings)
-          .where(and(eq(settings.key, POLICY_SETTING_KEY), eq(settings.organizationId, ctx.organizationId)))
+          .where(eq(settings.key, POLICY_SETTING_KEY))
           .limit(1);
         const now = new Date();
         if (existing) {
           await db.update(settings).set({ value: policy, updatedAt: now }).where(eq(settings.id, existing.id));
         } else {
-          await db.insert(settings).values({ key: POLICY_SETTING_KEY, organizationId: ctx.organizationId, value: policy, updatedAt: now });
+          await db.insert(settings).values({ key: POLICY_SETTING_KEY, value: policy, updatedAt: now });
         }
         await logCentral(ctx, 'reset', 'ui.policy', { engines: Object.keys(policy).length });
         return NextResponse.json({ success: true, policy });
@@ -337,12 +317,12 @@ export async function POST(request: NextRequest) {
         if (!sectionId || !mode) {
           return NextResponse.json({ success: false, error: 'sectionId و mode مطلوبان' }, { status: 400 });
         }
-        const raw = (await readSetting(VIEW_PREFS_KEY, ctx.organizationId)) as Record<string, Record<string, string>> | null;
+        const raw = (await readSetting(VIEW_PREFS_KEY)) as Record<string, Record<string, string>> | null;
         const byUser = raw && typeof raw === 'object' ? { ...raw } : {};
         const mine = { ...(byUser[ctx.userId] ?? {}) };
         mine[sectionId] = mode;
         byUser[ctx.userId] = mine;
-        await writeSetting(VIEW_PREFS_KEY, byUser, ctx.organizationId);
+        await writeSetting(VIEW_PREFS_KEY, byUser);
         await logCentral(ctx, 'save_view_pref', `${ctx.userId}:${sectionId}`, { mode });
         return NextResponse.json({ success: true, prefs: mine });
       }
@@ -354,7 +334,7 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ success: false, error: 'rates مطلوبة كخريطة كود → رقم' }, { status: 400 });
         }
         const usdAnchored = body.base === 'USD';
-        const program = usdAnchored ? await programCurrencyCode(ctx.organizationId) : await programCurrencyCode(ctx.organizationId);
+        const program = usdAnchored ? await programCurrencyCode() : await programCurrencyCode();
         const usdQuotes = usdAnchored ? await fetchUsdQuotes() : null;
         const updated: Array<{ code: string; rate: string }> = [];
         for (const [rawCode, rawRate] of Object.entries(rates)) {
@@ -362,15 +342,7 @@ export async function POST(request: NextRequest) {
           const value = Number(rawRate);
           if (!code || !Number.isFinite(value) || value <= 0) continue;
           const rate = usdAnchored ? (value === 0 ? '1' : String((usdQuotes?.[program] ?? 1) / value)) : String(value);
-          await db
-            .update(currencies)
-            .set({ rate, updatedAt: new Date() })
-            .where(
-              and(
-                eq(currencies.code, code),
-                or(eq(currencies.organizationId, ctx.organizationId), isNull(currencies.organizationId)),
-              ),
-            );
+          await db.update(currencies).set({ rate, updatedAt: new Date() }).where(eq(currencies.code, code));
           await db.insert(exchangeRateHistory).values({
             organizationId: ctx.organizationId,
             code,
@@ -391,15 +363,14 @@ export async function POST(request: NextRequest) {
         if (!quotes) {
           return NextResponse.json({ success: false, error: 'تعذر الوصول لمزوّد أسعار الصرف' }, { status: 502 });
         }
-        const program = await programCurrencyCode(ctx.organizationId);
+        const program = await programCurrencyCode();
         const programQuote = quotes[program];
         if (!programQuote) {
           return NextResponse.json({ success: false, error: `لا يوجد سعر للعملة الأساسية ${program}` }, { status: 422 });
         }
         const rows = await db
           .select({ id: currencies.id, code: currencies.code, isDefault: currencies.isDefault })
-          .from(currencies)
-          .where(or(eq(currencies.organizationId, ctx.organizationId), isNull(currencies.organizationId)));
+          .from(currencies);
         let updated = 0;
         for (const row of rows) {
           const code = String(row.code).toUpperCase();
@@ -454,7 +425,7 @@ export async function POST(request: NextRequest) {
         if (!userId) {
           return NextResponse.json({ success: false, error: 'userId مطلوب' }, { status: 400 });
         }
-        const capRaw = Number(await readSetting(SEAT_CAP_KEY, ctx.organizationId));
+        const capRaw = Number(await readSetting(SEAT_CAP_KEY));
         const cap = Number.isFinite(capRaw) && capRaw > 0 ? capRaw : DEFAULT_SEAT_CAP;
         if (active) {
           const [countRow] = await db

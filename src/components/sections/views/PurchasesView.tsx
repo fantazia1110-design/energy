@@ -13,7 +13,6 @@ import {
   CalendarDays,
   Banknote,
   ReceiptText,
-  RotateCcw,
   Hash,
   Calculator,
   ShoppingCart,
@@ -80,7 +79,6 @@ import { WarehouseSelect, useWarehouseOptions } from './warehouse-select';
 import { CardShell } from '@/design/primitives/Card';
 import { FormProgress } from '@/design/system/FormPage';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
-import PurchaseReturnsView from './PurchaseReturnsView';
 
 /* ============================================================
    الأنواع والثوابت → PurchasesView.types.ts / PurchasesView.constants.ts
@@ -809,7 +807,7 @@ export default function PurchasesView({
       header: 'إجراءات',
       className: 'rm-col-actions',
       render: (o: PoRow) => (
-        <div className="flex flex-nowrap justify-center gap-1.5">
+        <div className="flex flex-wrap justify-center gap-1.5">
           <Button variant="row"
             bare
             type="button"
@@ -903,7 +901,6 @@ export default function PurchasesView({
   const tabs: Array<{ key: PurchasesTab; label: string; icon: React.ReactNode }> = [
     { key: 'orders', label: 'أوامر الشراء', icon: <List size={18} /> },
     { key: 'receipts', label: 'أذون الاستلام', icon: <Truck size={18} /> },
-    { key: 'returns', label: 'مرتجعات الشراء', icon: <RotateCcw size={18} /> },
     { key: 'accounts', label: 'حسابات الموردين', icon: <CreditCard size={18} /> },
     { key: 'report', label: 'تقرير المشتريات', icon: <BarChart3 size={18} /> },
   ];
@@ -917,8 +914,8 @@ export default function PurchasesView({
         color={MAIN_COLOR}
         colorLight={LIGHT_COLOR}
         search={{ value: search, onChange: setSearch }}
-        searchPlaceholder="البحث بالرقم أو المورد"
-        hideSearch={tab === 'accounts' || tab === 'report' || tab === 'returns'}
+        searchPlaceholder="البحث بالرقم أو المورد..."
+        hideSearch={tab === 'accounts' || tab === 'report'}
         filtersOpen={filterOpen}
         onToggleFilters={() => setFilterOpen((v) => !v)}
         hideFilter={tab !== 'orders'}
@@ -1007,9 +1004,6 @@ export default function PurchasesView({
           />
         </CardShell>
       )}
-
-      {/* ===== مرتجعات الشراء ===== */}
-      {tab === 'returns' && <PurchaseReturnsView sectionId={sectionId} embedded />}
 
       {/* ===== حسابات الموردين ===== */}
       {tab === 'accounts' && (
@@ -1156,7 +1150,7 @@ export default function PurchasesView({
                 maxLength={50}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="اختياري — اتركه فارغًا"
+                placeholder="اختياري — اكتب رقم الأمر أو اتركه فارغًا"
                 value={orderPoNumber ?? orderPoInput}
                 onChange={setOrderPoInput}
               />
@@ -1169,14 +1163,14 @@ export default function PurchasesView({
                 <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderDate(isoLocal()); clearOrderError('date'); }}>
                   <CalendarPlus size={13} strokeWidth={2.2} /> اليوم
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد أسبوع" onClick={() => { setOrderDate(isoLocal({ days: 7 })); clearOrderError('date'); }}>
-                  <CalendarRange size={13} strokeWidth={2.2} /> أسبوع
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderDate(isoLocal({ days: 7 })); clearOrderError('date'); }}>
+                  <CalendarRange size={13} strokeWidth={2.2} /> بعد أسبوع
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد شهر" onClick={() => { setOrderDate(isoLocal({ months: 1 })); clearOrderError('date'); }}>
-                  <CalendarDays size={13} strokeWidth={2.2} /> شهر
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderDate(isoLocal({ months: 1 })); clearOrderError('date'); }}>
+                  <CalendarDays size={13} strokeWidth={2.2} /> بعد شهر
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد سنة" onClick={() => { setOrderDate(isoLocal({ years: 1 })); clearOrderError('date'); }}>
-                  <CalendarClock size={13} strokeWidth={2.2} /> سنة
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderDate(isoLocal({ years: 1 })); clearOrderError('date'); }}>
+                  <CalendarClock size={13} strokeWidth={2.2} /> بعد سنة
                 </Button>
               </div>
             </Field>
@@ -1187,14 +1181,14 @@ export default function PurchasesView({
                 <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderExpected(isoLocal()); clearOrderError('expected'); }}>
                   <CalendarPlus size={13} strokeWidth={2.2} /> اليوم
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد أسبوع" onClick={() => { setOrderExpected(isoLocal({ days: 7 })); clearOrderError('expected'); }}>
-                  <CalendarRange size={13} strokeWidth={2.2} /> أسبوع
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderExpected(isoLocal({ days: 7 })); clearOrderError('expected'); }}>
+                  <CalendarRange size={13} strokeWidth={2.2} /> بعد أسبوع
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد شهر" onClick={() => { setOrderExpected(isoLocal({ months: 1 })); clearOrderError('expected'); }}>
-                  <CalendarDays size={13} strokeWidth={2.2} /> شهر
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderExpected(isoLocal({ months: 1 })); clearOrderError('expected'); }}>
+                  <CalendarDays size={13} strokeWidth={2.2} /> بعد شهر
                 </Button>
-                <Button bare type="button" className="po-quick-chip" title="بعد سنة" onClick={() => { setOrderExpected(isoLocal({ years: 1 })); clearOrderError('expected'); }}>
-                  <CalendarClock size={13} strokeWidth={2.2} /> سنة
+                <Button bare type="button" className="po-quick-chip" onClick={() => { setOrderExpected(isoLocal({ years: 1 })); clearOrderError('expected'); }}>
+                  <CalendarClock size={13} strokeWidth={2.2} /> بعد سنة
                 </Button>
               </div>
             </Field>
@@ -1248,7 +1242,7 @@ export default function PurchasesView({
           <DataTable
             variant="plain"
             wrapperClassName="purch-table-wrap"
-            tableClassName="table-fixed w-full min-w-[var(--p-px-680)]"
+            tableClassName="table-fixed"
             data={orderLines}
             keyExtractor={(l) => l.key}
             emptyRow={
@@ -1274,7 +1268,7 @@ export default function PurchasesView({
                     ? [meta.item.capacity != null && meta.item.capacity !== '' ? String(meta.item.capacity) : '', meta.item.capacityUnitSymbol || ''].filter(Boolean).join(' ')
                     : (meta?.type === 'product' && meta.item.packageSize != null && meta.item.packageSize !== '' ? String(meta.item.packageSize) : '');
                   const kind = meta ? (meta.type === 'packaging' ? (meta.item.type || meta.item.category || '') : (meta.type === 'product' ? (meta.item.productType || '') : '')) : '';
-                  const filterLabel = orderItemTypeFilter === 'raw_material' ? 'اختر خامة' : orderItemTypeFilter === 'packaging' ? 'اختر عبوة/استيكر' : orderItemTypeFilter === 'product' ? 'اختر منتجاً' : 'اختر صنفاً';
+                  const filterLabel = orderItemTypeFilter === 'raw_material' ? 'اختر خامة' : orderItemTypeFilter === 'packaging' ? 'اختر عبوة/استيكر' : orderItemTypeFilter === 'product' ? 'اختر منتجاً' : 'اختر صنفاً (خامة / عبوة / منتج)';
                   return (
                     <div className="flex flex-col items-center gap-1.5 text-center">
                       <div className="w-full">
@@ -1585,7 +1579,7 @@ export default function PurchasesView({
           <DataTable
             variant="plain"
             wrapperClassName="purch-table-wrap"
-            tableClassName="table-fixed w-full min-w-[var(--p-px-680)]"
+            tableClassName="table-fixed"
             data={receiveLines}
             keyExtractor={(l) => l.key}
             emptyRow={

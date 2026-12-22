@@ -3,10 +3,10 @@ import PageTabs from '@/design/primitives/PageTabs';
 
 import { Field, FieldIcon } from '@/design/system';
 import React, { useEffect, useRef, useState } from 'react';
-import { refresh as refreshCurrencies, getProgramCurrencyCode, setBaseCurrency } from '@/lib/currencies';
+import { refresh as refreshCurrencies } from '@/lib/currencies';
 import { moduleCssVars } from '@/config/sections';
 import { MoneyAmount } from '@/design/primitives/Text';
-import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon, Smartphone, MonitorSmartphone, Check } from 'lucide-react';
+import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon } from 'lucide-react';
 import { t } from '@/lib/localization';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { formatNumber } from '@/lib/number-format';
@@ -38,7 +38,6 @@ import StatRow from '@/design/primitives/StatRow';
 import SettingsCardHead from './SettingsCardHead';
 import PageHeader from '@/components/shell/PageHeader';
 import ControlCenter from '@/design/control/ControlCenter';
-import { useDisplayMode, type DisplayMode } from '@/lib/display-mode';
 interface SettingsSection {
   id: string;
   title: string;
@@ -180,20 +179,17 @@ const DEFAULT_UI_SETTINGS: { uiLanguage: UiLanguage; dateFormat: string } = {
 };
 type UiSettings = typeof DEFAULT_UI_SETTINGS;
 
-/**
- * قراءة إعداد واحد مع تمييز «فشل القراءة» عن «لا قيمة محفوظة»:
- * الحفظ بعد فشل قراءة كان يمسح القيم المحفوظة بالقيم الافتراضية المعروضة.
- */
-async function fetchSetting<T>(key: string): Promise<{ ok: boolean; value: T | null }> {
+/** قراءة صامتة لإعداد واحد — أي فشل يعني الرجوع للقيم الافتراضية. */
+async function fetchSetting<T>(key: string): Promise<T | null> {
   try {
     const res = await fetch(`/api/settings?key=${encodeURIComponent(key)}`, { cache: 'no-store' });
-    const json = (await res.json().catch(() => null)) as
+    const json = await res.json().catch(() => null) as
       | { success?: boolean; values?: Record<string, unknown> }
       | null;
-    if (!res.ok || !json?.success) return { ok: false, value: null };
-    return { ok: true, value: (json.values?.[key] ?? null) as T | null };
+    if (!res.ok || !json?.success) return null;
+    return (json.values?.[key] ?? null) as T | null;
   } catch {
-    return { ok: false, value: null };
+    return null;
   }
 }
 
@@ -244,39 +240,6 @@ function OptionChips<T extends string | number>({
         </Button>
       ))}
     </div>
-  );
-}
-
-function DisplayModeSection() {
-  const [mode, setMode] = useDisplayMode();
-  const options: { value: DisplayMode; title: string; desc: string; icon: React.ReactNode }[] = [
-    { value: 'phone', title: 'شكل الهاتف', desc: 'التصميم المعتاد للهاتف: أعمدة أساسية وتفاصيل عند الضغط على الصف', icon: <Smartphone size={26} /> },
-    { value: 'desktop-phone', title: 'شكل الكمبيوتر بمقاسات الهاتف', desc: 'نفس ترتيب وشكل الكمبيوتر وكل الأعمدة، بمقاسات مريحة للهاتف', icon: <MonitorSmartphone size={26} /> },
-  ];
-  return (
-    <CardShell>
-      <SettingsCardHead icon={Smartphone} title="وضع العرض على الهاتف" subtitle="اختر الشكل، ويتطبق فورًا على كل البرنامج ويتحفظ" />
-      <div className="card-body">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="وضع العرض على الهاتف">
-          {options.map((opt) => {
-            const active = mode === opt.value;
-            return (
-              <button key={opt.value} type="button" role="radio" aria-checked={active}
-                onClick={() => setMode(opt.value)}
-                className={`relative flex w-full flex-col items-center gap-2 rounded-2xl p-4 text-center border-2 transition-all ${active ? 'border-[var(--sc)] shadow-md' : 'border-[var(--border)] hover:border-[var(--sc)]'}`}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', ...(active ? { background: 'color-mix(in srgb, var(--sc) 12%, transparent)' } : {}) }}>
-                {active && <span className="dm-check absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full text-[color:var(--sys-surface)]" style={{ background: 'var(--sc)' }}><Check size={14} /></span>}
-                <span className="flex w-full flex-col items-center gap-2">
-                  <span style={{ color: 'var(--sc)' }}>{opt.icon}</span>
-                  <span className="block w-full text-sm font-extrabold leading-snug">{opt.title}</span>
-                  <span className="block w-full text-xs leading-relaxed text-[var(--text-muted)]">{opt.desc}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </CardShell>
   );
 }
 
@@ -364,7 +327,7 @@ function NumbersFormatSection() {
         </div>
 
         <p className="text-xs stv-auto-2"  style={{ ['--stv-dyn-3' as string]: 'var(--text-muted)' }}>
-          يُحفظ الاختيار ويُطبق فوراً في كل الشاشات: الفواتير، المخزون، الأسعار، الديون والإحصائيات.
+          يُحفظ الاختيار تلقائياً ويُطبق فوراً في كل الشاشات: الفواتير، المخزون، الأسعار، الديون والإحصائيات.
         </p>
       </div>
     </CardShell>
@@ -437,7 +400,7 @@ function MaterialNamesSection() {
             العربي أولاً في الواجهة العربية، والإنجليزي أولاً في الإنجليزية (ثم العلمي ← INCI).
             والاسم يظهر في الجدول <strong>بدون شارة نوع ومتوسّط</strong> في الخلية.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {MATERIAL_NAME_FIELDS.map((f) => {
               const on = materialNameFields.includes(f);
               return (
@@ -473,7 +436,7 @@ function MaterialNamesSection() {
         </Field>
 
         <p className="text-xs stv-auto-2"  style={{ ['--stv-dyn-3' as string]: 'var(--text-muted)' }}>
-          يُحفظ الاختيار ويُطبق فوراً على جدول المواد الخام في كل الأقسام (منظفات، عطور، تجميل).
+          يُحفظ الاختيار تلقائياً ويُطبق فوراً على جدول المواد الخام في كل الأقسام (منظفات، عطور، تجميل).
         </p>
       </div>
     </CardShell>
@@ -512,53 +475,22 @@ export default function SettingsView() {
   const [savingLanguage, setSavingLanguage] = useState(false);
   const [savingLogo, setSavingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
-  /* الحفظ مقفول حتى تنتهي قراءة القيم المحفوظة بنجاح — الشاشة تبدأ
-     بالقيم الافتراضية، وحفظها قبل التحميل يمسح بيانات المؤسسة/اللغة. */
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
-  const settingsLoadedRef = useRef(false);
-  /* حقول عدّلها المستخدم أثناء التحميل لا تدهسها قيم الخادم عند وصولها */
-  const dirtyOrgKeysRef = useRef<Set<keyof OrgProfile>>(new Set());
-  const dirtyLanguageRef = useRef(false);
-  const setOrgField = (key: keyof OrgProfile, value: string) => {
-    dirtyOrgKeysRef.current.add(key);
-    setOrgData((prev) => ({ ...prev, [key]: value }));
-  };
-  const guardSettingsLoaded = (): boolean => {
-    if (settingsLoadedRef.current) return true;
-    toast.warning(
-      settingsLoadFailed ? 'تعذّر تحميل الإعدادات' : 'جارٍ التحميل',
-      settingsLoadFailed
-        ? 'فشلت قراءة الإعدادات المحفوظة — أعد تحميل الصفحة قبل الحفظ حتى لا تُمسح القيم الحالية.'
-        : 'انتظر تحميل الإعدادات المحفوظة قبل الحفظ.',
-    );
-    return false;
-  };
 
   // تحميل صامت للإعدادات المحفوظة — أي فشل يُبقي القيم الافتراضية
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [orgRes, logoRes, uiRes] = await Promise.all([
+      const [storedOrg, storedLogo, storedUi] = await Promise.all([
         fetchSetting<Partial<OrgProfile>>('organization.profile'),
         fetchSetting<string>('organization.logo'),
         fetchSetting<Partial<UiSettings>>('ui.language'),
       ]);
       if (cancelled) return;
-      if (!orgRes.ok || !logoRes.ok || !uiRes.ok) {
-        /* قراءة فاشلة: لا نعتمد الافتراضية ولا نسمح بالحفظ فوق المحفوظ */
-        setSettingsLoadFailed(true);
-        return;
-      }
-      const storedOrg = orgRes.value;
-      const storedLogo = logoRes.value;
-      const storedUi = uiRes.value;
 
       if (storedOrg && typeof storedOrg === 'object' && !Array.isArray(storedOrg)) {
         setOrgData((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next) as (keyof OrgProfile)[]) {
-            if (dirtyOrgKeysRef.current.has(key)) continue;
             const value = storedOrg[key];
             if (typeof value === 'string') next[key] = value;
           }
@@ -578,41 +510,21 @@ export default function SettingsView() {
       const savedDateFormat = ['dmy', 'ymd', 'long'].includes(rawDate)
         ? rawDate
         : legacyDates[rawDate] ?? DEFAULT_UI_SETTINGS.dateFormat;
-      if (!dirtyLanguageRef.current) {
-        setUiLanguage(savedLanguage);
-        setDateFormat(savedDateFormat);
-        applyUiLanguage(savedLanguage);
-      }
-      settingsLoadedRef.current = true;
-      setSettingsLoaded(true);
+      setUiLanguage(savedLanguage);
+      setDateFormat(savedDateFormat);
+      applyUiLanguage(savedLanguage);
     })();
     return () => { cancelled = true; };
   }, []);
 
   const saveOrganization = async () => {
-    if (savingOrg || !guardSettingsLoaded()) return;
+    if (savingOrg) return;
     setSavingOrg(true);
     try {
       const result = await saveSetting('organization.profile', orgData);
       if (!result.ok) {
         toast.error('تعذر الحفظ', result.error || 'تعذر حفظ بيانات المؤسسة');
         return;
-      }
-      /* عملة المؤسسة هي عملة البرنامج: تطبيقها فعليًا (إعادة معايرة + عرض
-         في كل الشاشات) لا مجرد حفظ نص في ملف المؤسسة. */
-      if (orgData.currency && orgData.currency.toUpperCase() !== getProgramCurrencyCode().toUpperCase()) {
-        const applied = setBaseCurrency(orgData.currency, (ok) => {
-          if (!ok) {
-            toast.warning(
-              'حُفظ محليًا فقط',
-              'تعذّرت مزامنة العملات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
-            );
-          }
-        });
-        if (!applied) {
-          toast.warning('تعذر تعيين العملة', 'سعر صرف العملة المختارة غير صالح — حدّث أسعار العملات أولاً.');
-          return;
-        }
       }
       toast.success('تم الحفظ', 'تم حفظ بيانات المؤسسة بنجاح');
     } finally {
@@ -621,7 +533,7 @@ export default function SettingsView() {
   };
 
   const saveLanguage = async () => {
-    if (savingLanguage || !guardSettingsLoaded()) return;
+    if (savingLanguage) return;
     setSavingLanguage(true);
     try {
       const value: UiSettings = { uiLanguage, dateFormat };
@@ -639,7 +551,6 @@ export default function SettingsView() {
   };
 
   const persistLogo = async (file: File) => {
-    if (!guardSettingsLoaded()) return;
     if (!['image/png', 'image/jpeg'].includes(file.type)) {
       toast.error('صورة غير صالحة', 'يرجى اختيار ملف PNG أو JPG');
       return;
@@ -672,7 +583,7 @@ export default function SettingsView() {
   };
 
   const removeLogo = async () => {
-    if (savingLogo || !guardSettingsLoaded()) return;
+    if (savingLogo) return;
     setSavingLogo(true);
     try {
       const result = await saveSetting('organization.logo', null);
@@ -690,20 +601,15 @@ export default function SettingsView() {
   // قائمة العملة تُبنى من قسم العملات — نفس المصدر المستخدم في العرض
   const [currencyChoices, setCurrencyChoices] = useState<{ code: string; name: string }[]>([]);
   useEffect(() => {
-    const load = () =>
+    const t = window.setTimeout(() => {
       setCurrencyChoices(
         refreshCurrencies().map((c) => ({
           code: c.code,
           name: (c.name && (typeof c.name === 'string' ? c.name : c.name.ar)) || c.code,
         }))
       );
-    const t = window.setTimeout(load, 0);
-    /* مزامنة الخادم/تعديل قسم العملات يحدّث القائمة والعدّاد فورًا */
-    window.addEventListener('bravo:currency-changed', load);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('bravo:currency-changed', load);
-    };
+    }, 0);
+    return () => window.clearTimeout(t);
   }, []);
 
   const orgFields = [orgData.name, orgData.address, orgData.phone, orgData.email, orgData.taxNumber, orgData.currency];
@@ -720,8 +626,6 @@ export default function SettingsView() {
         <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} index={2} />
         <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} index={3} />
       </StatRow>
-
-        <DisplayModeSection />
 
         {/* أقسام الإعدادات — صف أفقي كامل العرض فوق المحتوى */}
         <CardShell>
@@ -750,41 +654,41 @@ export default function SettingsView() {
                     <TextField bare id="fld-settingsview-1"
                       type="text"
                       value={orgData.name}
-                      onChange={(v) => setOrgField('name', v)}
+                      onChange={(v) => setOrgData({ ...orgData, name: v })}
                     />
                   </Field>
                   <Field label={<><FieldIcon><MapPin size={15} /></FieldIcon>العنوان</>} htmlFor="fld-settingsview-2" className="sm:col-span-2">
                     <TextField bare id="fld-settingsview-2"
                       type="text"
                       value={orgData.address}
-                      onChange={(v) => setOrgField('address', v)}
+                      onChange={(v) => setOrgData({ ...orgData, address: v })}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Phone size={15} /></FieldIcon>رقم الهاتف</>} htmlFor="fld-settingsview-3">
                     <TextField bare id="fld-settingsview-3"
                       type="tel"
                       value={orgData.phone}
-                      onChange={(v) => setOrgField('phone', v)}
+                      onChange={(v) => setOrgData({ ...orgData, phone: v })}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Mail size={15} /></FieldIcon>البريد الإلكتروني</>} htmlFor="fld-settingsview-4">
                     <TextField bare id="fld-settingsview-4"
                       type="email"
                       value={orgData.email}
-                      onChange={(v) => setOrgField('email', v)}
+                      onChange={(v) => setOrgData({ ...orgData, email: v })}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>الرقم الضريبي</>} htmlFor="fld-settingsview-5">
                     <TextField bare id="fld-settingsview-5"
                       type="text"
                       value={orgData.taxNumber}
-                      onChange={(v) => setOrgField('taxNumber', v)}
+                      onChange={(v) => setOrgData({ ...orgData, taxNumber: v })}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Coins size={15} /></FieldIcon>العملة</>} htmlFor="fld-settingsview-6">
                     <Select
                       value={orgData.currency}
-                      onChange={(value) => setOrgField('currency', value)}
+                      onChange={(value) => setOrgData({ ...orgData, currency: value })}
                       options={currencyChoices.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))}
                       placeholder="اختر العملة"
                     />
@@ -829,7 +733,7 @@ export default function SettingsView() {
                     {logoDataUrl && (
                       <div className="mt-3 flex flex-wrap items-center gap-3">
                         <Img src={logoDataUrl} alt="شعار المؤسسة" className="h-16 w-16 dsr-chip object-contain" />
-                        <Button variant="danger" size="sm" bare type="button" onClick={removeLogo} disabled={savingLogo || !settingsLoaded}>
+                        <Button variant="danger" size="sm" bare type="button" onClick={removeLogo} disabled={savingLogo}>
                           إزالة الشعار
                         </Button>
                       </div>
@@ -838,7 +742,7 @@ export default function SettingsView() {
                 </div>
               </div>
               <div className="card-footer">
-                <Button variant="save" bare type="button"  onClick={saveOrganization} disabled={savingOrg || !settingsLoaded}>
+                <Button variant="save" bare type="button"  onClick={saveOrganization} disabled={savingOrg}>
                   <Save size={18} />
                   حفظ التغييرات
                 </Button>
@@ -871,7 +775,7 @@ export default function SettingsView() {
                 <Field label="لغة الواجهة">
                   <Select
                     value={uiLanguage}
-                    onChange={(v) => { dirtyLanguageRef.current = true; setUiLanguage(isUiLanguage(v) ? v : 'ar'); }}
+                    onChange={(v) => setUiLanguage(isUiLanguage(v) ? v : 'ar')}
                     options={[
                       { value: 'ar', label: 'العربية' },
                       { value: 'en', label: 'English' },
@@ -884,7 +788,7 @@ export default function SettingsView() {
                 <Field label="تنسيق التاريخ">
                   <Select
                     value={dateFormat}
-                    onChange={(v) => { dirtyLanguageRef.current = true; setDateFormat(v || 'dmy'); }}
+                    onChange={(v) => setDateFormat(v || 'dmy')}
                     options={[
                       { value: 'dmy', label: 'يوم/شهر/سنة (DD/MM/YYYY)' },
                       { value: 'ymd', label: 'سنة-شهر-يوم (YYYY-MM-DD)' },
@@ -902,14 +806,14 @@ export default function SettingsView() {
                     }
                     options={[
                       { value: 'en', label: 'أرقام إنجليزية / غربية (0123456789)' },
-                      { value: 'ar', label: 'أرقام عربية (٠١٢٣٤٥٦٧٨٩)' },
+                      { value: 'ar', label: 'أرقام عربية (0123456789)' },
                     ]}
                     placeholder="تنسيق الأرقام"
                   />
                 </Field>
               </div>
               <div className="card-footer">
-                <Button variant="save" bare type="button"  onClick={saveLanguage} disabled={savingLanguage || !settingsLoaded}>
+                <Button variant="save" bare type="button"  onClick={saveLanguage} disabled={savingLanguage}>
                   <Save size={18} />
                   حفظ التغييرات
                 </Button>

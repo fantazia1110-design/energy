@@ -65,7 +65,7 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState(() => (typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('kind') || '') : ''));
+  const [filterType, setFilterType] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -114,7 +114,7 @@ export default function InventoryMovementsView({ sectionId }: { sectionId?: Sect
       <StandardTemplate
         icon={<Boxes />}
         title="حركات المخزون"
-        subtitle="حركات دخول وخروج القسم"
+        subtitle="آخر 500 حركة كحد أقصى في هذا القسم؛ لا تمثل كامل السجل عند تجاوز الحد."
         actions={
           <>
             <div className="page-header-search">

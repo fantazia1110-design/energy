@@ -25,10 +25,8 @@ export async function GET(request: NextRequest) {
   try {
     const section = parseSectionValue(request.nextUrl.searchParams.get('section'));
 
-    /* أعمدة صريحة: select() الكامل يطلب أعمدة هجرات لاحقة
-       (tax_number/price_list_id) غير موجودة في قاعدة الإنتاج */
     const customerRows = await db
-      .select({ id: customers.id, name: customers.name, phone: customers.phone, email: customers.email, balance: customers.balance, creditLimit: customers.creditLimit })
+      .select()
       .from(customers)
       .where(section ? and(eq(customers.isActive, true), eq(customers.section, section)) : eq(customers.isActive, true));
 
@@ -37,11 +35,11 @@ export async function GET(request: NextRequest) {
     }
 
     const allInvoices = await db
-      .select({ id: invoices.id, customerId: invoices.customerId, invoiceNumber: invoices.invoiceNumber, invoiceDate: invoices.invoiceDate, dueDate: invoices.dueDate, total: invoices.total, paidAmount: invoices.paidAmount, remainingAmount: invoices.remainingAmount, status: invoices.status })
+      .select()
       .from(invoices)
       .orderBy(desc(invoices.invoiceDate));
     const allPayments = await db
-      .select({ customerId: payments.customerId, paymentDate: payments.paymentDate })
+      .select()
       .from(payments)
       .orderBy(desc(payments.paymentDate));
 

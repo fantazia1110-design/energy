@@ -27,33 +27,22 @@ function withBasePath(src?: string | Blob): string | Blob | undefined {
 }
 
 export const Img = React.forwardRef<HTMLImageElement, ImgProps>(function Img(
-  { src, alt = '', className, style, onError, decoding = 'async', ...props },
+  { src, alt = '', className, style, onError, ...props },
   ref,
 ) {
   const [failed, setFailed] = React.useState(false);
-  const [retry, setRetry] = React.useState(0);
-  React.useEffect(() => { setFailed(false); setRetry(0); }, [src]);
-  const resolvedSrc = withBasePath(src);
-  const displaySrc = retry > 0 && typeof resolvedSrc === 'string' && !resolvedSrc.startsWith('data:') && !resolvedSrc.startsWith('blob:')
-    ? `${resolvedSrc}${resolvedSrc.includes('?') ? '&' : '?'}bravo_retry=${retry}`
-    : resolvedSrc;
+  React.useEffect(() => setFailed(false), [src]);
   /* alt افتراضي = '' (صورة زخرفية) — يمنع تحذير a11y ويسمح بالتمرير الصريح فوقه.
      صورة مكسورة/مفقودة: خلفية فاتحة وcontain بدل أيقونة مكسورة أو خلفية سوداء. */
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={ref}
-      src={failed ? undefined : displaySrc}
-      decoding={decoding}
+      src={failed ? undefined : withBasePath(src)}
       alt={alt}
       className={`${className ?? ''}${failed ? ' bravo-img-fallback' : ''}`.trim() || undefined}
       style={failed ? { background: 'var(--surface-muted, #f1f5f9)', objectFit: 'contain', ...style } : style}
       onError={(event) => {
-        /* خطأ تحميل عابر ما يخفيش الصورة نهائيًا: محاولة تانية واحدة من الشبكة/الكاش */
-        if (!failed && retry === 0 && typeof src === 'string' && !src.startsWith('data:') && !src.startsWith('blob:')) {
-          setRetry(1);
-          return;
-        }
         if (!failed) setFailed(true);
         onError?.(event);
       }}

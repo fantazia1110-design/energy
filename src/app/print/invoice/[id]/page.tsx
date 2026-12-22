@@ -10,13 +10,11 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
-import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { invoices, invoiceItems, customers, products, organizations, settings } from '@/db/schema';
 import { INVOICE_PRINT_SETTING_KEY, normalizeInvoicePrintSettings } from '@/lib/invoice-print-settings';
-import { eq, and, or, isNull } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { formatMoneyLean, formatNumber } from '@/lib/display-format';
 import { formatDate, formatDateTime } from '@/lib/utils';
 import { getLocalizedName } from '@/lib/localization';
@@ -50,15 +48,10 @@ const SECTION_LABELS: Record<string, string> = {
 /* فاتورة المبيعات — تُطبع بألوان قسم الفواتير (هوية الفورم) بدون أي عناصر تفاعلية */
 export default async function InvoicePrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  // طباعة = بيانات مالية: جلسة مطلوبة، والفاتورة من مؤسسة الجلسة فقط (أو قديمة بلا مؤسسة).
-  const session = await getSessionFromRequest(await headers());
-  if (!session) notFound();
-  const orgId = session.organizationId;
 
   const [invoice] = await db
     .select({
       id: invoices.id,
-      organizationId: invoices.organizationId,
       invoiceNumber: invoices.invoiceNumber,
       section: invoices.section,
       customerId: invoices.customerId,
@@ -77,8 +70,8 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
       customerAddress: customers.address,
     })
     .from(invoices)
-    .leftJoin(customers, and(eq(invoices.customerId, customers.id), or(eq(customers.organizationId, orgId), isNull(customers.organizationId))))
-    .where(and(eq(invoices.id, id), or(eq(invoices.organizationId, orgId), isNull(invoices.organizationId))));
+    .leftJoin(customers, eq(invoices.customerId, customers.id))
+    .where(eq(invoices.id, id));
 
   if (!invoice) notFound();
 
@@ -94,11 +87,11 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
       productCode: products.code,
     })
     .from(invoiceItems)
-    .leftJoin(products, and(eq(invoiceItems.productId, products.id), or(eq(products.organizationId, orgId), isNull(products.organizationId))))
+    .leftJoin(products, eq(invoiceItems.productId, products.id))
     .where(eq(invoiceItems.invoiceId, id));
 
-  const org = await getOrganizationProfile(orgId);
-  const [printSettingRow] = await db.select({ value: settings.value }).from(settings).where(and(eq(settings.key, INVOICE_PRINT_SETTING_KEY), or(eq(settings.organizationId, orgId), isNull(settings.organizationId)))).limit(1);
+  const org = await getOrganizationProfile();
+  const [printSettingRow] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, INVOICE_PRINT_SETTING_KEY)).limit(1);
   const printSettings = normalizeInvoicePrintSettings(printSettingRow?.value);
 
   const orgName = org?.name?.ar || org?.name?.en || 'برافو';
@@ -113,7 +106,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
   const tax = parseFloat(String(invoice.taxAmount)) || 0;
   const total = parseFloat(String(invoice.total)) || 0;
   const paid = parseFloat(String(invoice.paidAmount)) || 0;
-  const remaining = Math.max(0, total - paid);
+  const remaining = Math.max(0, parseFloat(String(invoice.remainingAmount)) || total - paid);
   const chip = statusChip(invoice.status as string);
   const customerLabel = invoice.customerName
     ? getLocalizedName(invoice.customerName)
@@ -255,10 +248,8 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
 
         @page { size: A4; margin: 13mm; }
         @media print {
-          /* بدونها يطبع المتصفح النص الفاتح على خلفية بيضاء (ترويسة الجدول والإجمالي) */
-          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .po-screen { background: var(--pr-white); padding: 0; }
-          .po-toolbar, .bottom-nav, .bravo-scroll-fab, .toast-container { display: none !important; }
+          .po-toolbar { display: none !important; }
           .po-sheet { border: none; box-shadow: none; max-width: none; border-radius: 0; padding: 0; }
           .po-table thead { display: table-header-group; }
           .po-table tr, .po-sig, .po-totals .row.grand { break-inside: avoid; }
@@ -340,9 +331,6 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
             </TR>
           </THead>
           <TBody>
-            {items.length === 0 && (
-              <TR><TD className="num muted" colSpan={6}>لا توجد بنود في هذه الفاتورة</TD></TR>
-            )}
             {items.map((item, i) => {
               const qty = parseFloat(String(item.quantity)) || 0;
               const price = parseFloat(String(item.unitPrice)) || 0;
@@ -381,7 +369,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
             {tax > 0 && <div className="row"><span>الضريبة</span><b>{formatMoneyLean(tax)}</b></div>}
             <div className="row grand"><span>الإجمالي الكلي</span><b>{formatMoneyLean(total)}</b></div>
             {paid > 0 && <div className="row paid"><span>المدفوع</span><b>{formatMoneyLean(paid)}</b></div>}
-            {(paid > 0 || remaining > 0) && (remaining <= 0
+            {paid > 0 && (remaining <= 0
               ? <div className="row"><span className="remain-ok">مدفوعة بالكامل ✓</span><b>—</b></div>
               : <div className="row"><span>المتبقي</span><b className="remain-due">{formatMoneyLean(remaining)}</b></div>)}
           </div>

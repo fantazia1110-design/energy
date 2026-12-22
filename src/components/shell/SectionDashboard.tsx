@@ -3,11 +3,8 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { SECTIONS, type SectionId } from '@/config/sections';
 import { loadSectionDashboard } from '@/lib/section-dashboard-loader.mjs';
 import { mapSectionMaterial, mapSectionSupplier, mapSectionProduct, mapSectionProduction, mapSectionFormula } from '@/lib/section-dashboard-mapping.mjs';
-import { ErrorState } from '@/design/primitives/feedback/Feedback';
-import { Img } from '@/design/primitives/Image';
-import { buildSectionNav } from '@/config/navigation';
+import { Button } from '@/design/primitives/Button';
 import SectionPage from './SectionPage';
-import HomeWelcomeBanner from './HomeWelcomeBanner';
 import RouteLoading from './RouteLoading';
 
 type Loaded = Extract<Awaited<ReturnType<typeof loadSectionDashboard>>, { ok: true }>;
@@ -30,29 +27,10 @@ export default function SectionDashboard({ sectionId }: { sectionId: SectionId }
     return () => controller.abort();
   }, [sectionId, attempt]);
 
-  /* حالة الخطأ تبقي هيكل صفحة القسم (ترحيب + غلاف القسم) ولا تترك نصًا عاريًا */
-  if (failed.length) {
-    const failedSection = SECTIONS[sectionId];
-    const booksHref = buildSectionNav(sectionId).find((item) => item.key === 'books')?.href ?? `/${sectionId}/books`;
-    return (
-      <div className="space-y-8 sp-page form-tinted" data-section={sectionId}
-        style={{ ['--sp-c' as string]: failedSection.color, ['--sp-cl' as string]: failedSection.colorLight } as React.CSSProperties}>
-        <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} />
-        <div className="sp-auto-5">
-          <Img src={failedSection.image} alt={failedSection.name} className="sp-auto-6" width={1408} height={768} loading="eager" fetchPriority="high" />
-          <div className="sp-auto-7" />
-          <div className="sp-auto-8">
-            <h2 className="sp-auto-9">{failedSection.name}</h2>
-            <p className="sp-auto-10">{failedSection.description}</p>
-          </div>
-        </div>
-        <ErrorState
-          description={`تعذّر تحميل ${failed.join('، ')}. لم تُعرض الأرقام حتى لا تظهر البيانات الناقصة كأنها مكتملة.`}
-          onRetry={() => setAttempt((n) => n + 1)}
-        />
-      </div>
-    );
-  }
+  if (failed.length) return <div role="alert">
+    <p>تعذّر تحميل {failed.join('، ')}. لم تُعرض الأرقام حتى لا تظهر البيانات الناقصة كأنها مكتملة.</p>
+    <Button onClick={() => setAttempt((n) => n + 1)}>إعادة المحاولة</Button>
+  </div>;
   if (!data) return <RouteLoading />;
 
   const section = SECTIONS[sectionId];

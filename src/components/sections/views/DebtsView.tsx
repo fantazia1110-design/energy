@@ -60,7 +60,7 @@ const getStatusBadge = (status: string) => {
     case 'normal':
       return <RMStatusPill bg={DBV_COLORS.green600} border={DBV_COLORS.green700}>طبيعي</RMStatusPill>;
     case 'warning':
-      return <RMStatusPill bg={DBV_COLORS.amber600} border={DBV_COLORS.amber600}>متأخر</RMStatusPill>;
+      return <RMStatusPill bg={DBV_COLORS.amber500} border={DBV_COLORS.amber600}>متأخر</RMStatusPill>;
     case 'critical':
       return <RMStatusPill bg={DBV_COLORS.red600} border={DBV_COLORS.red700}>حرج</RMStatusPill>;
     default:
@@ -284,7 +284,7 @@ export default function DebtsView({ sectionId }: { sectionId?: SectionId }) {
       header: 'الإجراءات',
       className: 'rm-col-actions',
       render: (item: CustomerDebt) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2">
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/statement`}
             className="dbv-auto-2"

@@ -169,20 +169,12 @@ export default function FxStudio() {
     return () => window.clearTimeout(id);
   }, [autoSync, refreshHours, snapshots, sync]);
 
-  /* عملة البرنامج الحالية لحظة الاستخدام — لا قيمة مجمّدة من أول رندر،
-     وإلا تُطبَّق الأسعار على أساس قديم بعد تغيير الأساسية من شاشة أخرى */
-  const [programCode, setProgramCode] = useState(() => getProgramCurrencyCode() || DEFAULT_CURRENCY_CODE);
-  useEffect(() => {
-    const syncCode = () => setProgramCode(getProgramCurrencyCode() || DEFAULT_CURRENCY_CODE);
-    syncCode();
-    window.addEventListener('bravo:currency-changed', syncCode);
-    return () => window.removeEventListener('bravo:currency-changed', syncCode);
-  }, []);
+  const programCode = useMemo(() => getProgramCurrencyCode() || DEFAULT_CURRENCY_CODE, []);
 
   const rateInProgram = useCallback(
-    (code: string, baseCode: string = programCode): number | null => {
+    (code: string): number | null => {
       const q = quotes[code];
-      const base = quotes[baseCode];
+      const base = quotes[programCode];
       if (!q || !base) return null;
       const value = base / q;
       return Number.isFinite(value) && value > 0 ? value : null;
@@ -206,27 +198,21 @@ export default function FxStudio() {
     setApplying(true);
     setError(null);
     try {
-      const baseCode = getProgramCurrencyCode() || DEFAULT_CURRENCY_CODE;
       const list = refresh().map((c) => {
-        if (c.code.toUpperCase() === baseCode.toUpperCase()) return { ...c, rate: '1', isDefault: true };
-        const rate = rateInProgram(c.code, baseCode);
-        return rate === null ? { ...c, isDefault: false } : { ...c, rate: String(rate), isDefault: false };
+        if (c.code === programCode) return { ...c, rate: '1' };
+        const rate = rateInProgram(c.code);
+        return rate === null ? c : { ...c, rate: String(rate) };
       });
       saveCurrencies(list);
-      const synced = await syncCurrenciesToDb(list);
+      await syncCurrenciesToDb(list);
       window.dispatchEvent(new Event('bravo:currency-changed'));
-      if (synced) {
-        setNotice('تم تطبيق الأسعار على عملات البرنامج وحفظها محليًا وعلى الخادم.');
-      } else {
-        /* فشل المزامنة لا يُقدَّم كنجاح كامل */
-        setError('طُبّقت الأسعار وحُفظت على هذا الجهاز فقط — تعذّرت مزامنتها مع الخادم، تحقق من الاتصال وتسجيل الدخول.');
-      }
+      setNotice('تم تطبيق الأسعار على عملات البرنامج وحفظها محليًا وعلى الخادم.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تطبيق الأسعار.');
     } finally {
       setApplying(false);
     }
-  }, [quotes, rateInProgram]);
+  }, [quotes, programCode, rateInProgram]);
 
   const series = useMemo(() => {
     const values = snapshots

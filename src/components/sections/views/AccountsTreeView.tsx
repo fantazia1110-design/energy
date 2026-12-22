@@ -188,7 +188,7 @@ export default function AccountsTreeView() {
       >
 
       {preview && (
-        <div className="mb-4 rounded-[var(--r-control)] border border-[color:var(--sys-warning-soft)] bg-[color:var(--sys-warning-soft)] px-4 py-3 text-xs leading-6 text-[color:var(--sys-warning-text)]">
+        <div className="mb-4 rounded-[var(--r-control)] border border-[color:var(--sys-warning-soft)] bg-[color:var(--sys-warning-soft)] px-4 py-3 text-xs leading-6 text-[color:var(--sys-warning)]">
           نسخة المعاينة الثابتة: الأرصدة هنا من الشجرة الافتراضية مش من قاعدة البيانات. على قاعدة البيانات الحقيقية
           الأرصدة بتتحسب من أرصدة العملاء والموردين.
         </div>
@@ -241,7 +241,7 @@ export default function AccountsTreeView() {
         ]}
       />
 
-      <p className="mt-3 text-xs leading-relaxed text-[color:var(--sys-text-2)]">القيود المزدوجة تبدأ من المرحلة الثانية — الأرصدة الآن من حركات العملاء والموردين فقط.</p>
+      <p className="mt-3 text-[var(--p-px-11)] text-[color:var(--sys-text-3)]">القيود المزدوجة تبدأ من المرحلة الثانية — الأرصدة الآن من حركات العملاء والموردين فقط.</p>
       <OpeningBalancesModal isOpen={openingOpen} onClose={() => setOpeningOpen(false)} onPosted={() => window.location.reload()} />
     </PageRenderer>
   );

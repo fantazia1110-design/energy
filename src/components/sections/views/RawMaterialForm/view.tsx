@@ -56,7 +56,7 @@ import {
 } from 'lucide-react';
 import { t, getLocalizedName } from '@/lib/localization';
 import { formatNumber, parseLocalizedNumber } from '@/lib/number-format';
-import { UNIT_CATEGORY_LABELS, UNIT_CATEGORY_ORDER, type UnitCategory, type MeasurementUnit, effectiveFactor, initUnits, saveUnits, getUnits, syncUnitsToDb } from '@/lib/measurement-units';
+import { UNIT_CATEGORY_LABELS, UNIT_CATEGORY_ORDER, type UnitCategory, type MeasurementUnit, effectiveFactor, initUnits, saveUnits, getUnits } from '@/lib/measurement-units';
 import { sectionHref } from '@/lib/section-api';
 import { moduleCssVars } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
@@ -143,7 +143,7 @@ function UnitChips({
               active
                 ? {
                     fontSize: 'var(--p-rem-1-05)',
-                    background: `linear-gradient(145deg, color-mix(in srgb, ${UNIT_SC.main} 80%, #000), ${UNIT_SC.deep})`,
+                    background: `linear-gradient(145deg, ${UNIT_SC.bright}, ${UNIT_SC.main})`,
                     borderColor: UNIT_SC.main,
                     color: 'var(--rmf-white)',
                     boxShadow: `0 var(--p-px-6) var(--p-px-14) -6px ${UNIT_SC.main}aa`,
@@ -599,16 +599,37 @@ export default function RawMaterialForm({
 
     // المزامنة مع قاعدة البيانات عبر نقطة الإعدادات الموحّدة (لا POST/PUT مباشر)
     let newId = provisionalId;
-    const syncedJson = await syncUnitsToDb([localUnit]);
-    const synced = Array.isArray(syncedJson?.data)
-      ? syncedJson.data.find((row) => String(row?.symbol || '').trim() === symbol)
-      : null;
-    if (synced?.id) newId = String(synced.id);
+    try {
+      const res = await fetch('/api/units/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          units: [{
+            id: provisionalId,
+            name,
+            symbol,
+            type: newUnitCategory === 'count' ? 'piece' : newUnitCategory,
+            isBase: localUnit.isBase,
+            conversionFactor: String(effectiveFactor(localUnit)),
+          }],
+          deleteMissing: false,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      const synced = Array.isArray(json?.data)
+        ? (json.data as Array<{ id?: string; symbol?: string }>).find(
+            (row) => String(row?.symbol || '').trim() === symbol
+          )
+        : null;
+      if (res.ok && json?.success && synced?.id) newId = String(synced.id);
+    } catch {
+      /* بدون اتصال — يكفي الحفظ المحلي */
+    }
 
     // /api/units/sync يتجاهل id المرسَل ويرجع id قاعدة البيانات — نعتمده محلياً.
     if (newId !== provisionalId) {
       saveUnits([
-        ...getUnits().filter((u) => u.id !== provisionalId && u.id !== newId),
+        ...baseList.filter((u) => u.id !== provisionalId && u.id !== newId),
         { ...localUnit, id: newId },
       ]);
       setAllUnits(initUnits());

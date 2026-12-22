@@ -44,7 +44,6 @@ interface Summary {
     totalInvoices: number;
     totalCustomers: number;
     totalExpenses: number;
-    cogsTotal?: number;
   };
   salesData: { month: string; sales: number; cost: number }[];
   topProducts: {
@@ -69,7 +68,6 @@ const emptySummary: Summary = {
     totalInvoices: 0,
     totalCustomers: 0,
     totalExpenses: 0,
-    cogsTotal: 0,
   },
   salesData: [],
   topProducts: [],
@@ -113,8 +111,7 @@ const reportMeta: Record<
 };
 
 function isReportType(value: string): value is ReportType {
-  // `in` يمرّر أسماء موروثة مثل toString/constructor فينهار العرض.
-  return Object.prototype.hasOwnProperty.call(reportMeta, value);
+  return value in reportMeta;
 }
 
 export default function ReportDetailView({
@@ -137,7 +134,6 @@ export default function ReportDetailView({
     return { from: local(start), to: local(now) };
   });
   const [summary, setSummary] = useState<Summary>(emptySummary);
-  const [summaryError, setSummaryError] = useState(false);
 
   const exportReport = () => {
     const payload = {
@@ -153,58 +149,50 @@ export default function ReportDetailView({
 
   useEffect(() => {
     if (!validType) return;
-    if (dateRange.from > dateRange.to) return;
     let cancelled = false;
     const params = new URLSearchParams({ from: dateRange.from, to: dateRange.to });
     if (sectionId) params.set('section', sectionId);
     fetch(`/api/reports/summary?${params.toString()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((json) => {
-        if (cancelled) return;
-        if (json?.success && json.data) {
-          setSummary(json.data);
-          setSummaryError(false);
-        } else {
-          setSummaryError(true);
-        }
+        if (!cancelled && json?.success && json.data) setSummary(json.data);
       })
       .catch(() => {
-        if (!cancelled) setSummaryError(true);
+        /* ignore */
       });
     return () => {
       cancelled = true;
     };
   }, [dateRange, sectionId, validType]);
 
-  const { data: products, error: productsError } = useSectionList<Record<string, unknown>>(
+  const { data: products } = useSectionList<Record<string, unknown>>(
     validType === 'inventory' ? '/api/products' : '',
     sectionId
   );
-  const { data: batches, error: batchesError } = useSectionList<Record<string, unknown>>(
+  const { data: batches } = useSectionList<Record<string, unknown>>(
     validType === 'production' ? '/api/production-batches' : '',
     sectionId
   );
-  const { data: debts, error: debtsError } = useSectionList<Record<string, unknown>>(
+  const { data: debts } = useSectionList<Record<string, unknown>>(
     validType === 'customers' ? '/api/debts' : '',
     sectionId
   );
 
   const inventoryTotals = useMemo(() => {
-    // حقول /api/products الفعلية: currentQuantity و avgCost/productionCost.
-    const stockOf = (product: Record<string, unknown>) => Number(product.currentQuantity ?? 0) || 0;
-    const costOf = (product: Record<string, unknown>) =>
-      Number(product.avgCost ?? 0) || Number(product.productionCost ?? 0) || Number(product.purchasePrice ?? 0) || 0;
-    const stock = products.reduce((sum, product) => sum + stockOf(product), 0);
-    const value = products.reduce((sum, product) => sum + stockOf(product) * costOf(product), 0);
-    return { stock, value, stockOf, costOf };
+    const stock = products.reduce(
+      (sum, product) => sum + Number(product.currentStock ?? 0),
+      0
+    );
+    const value = products.reduce(
+      (sum, product) =>
+        sum + Number(product.currentStock ?? 0) * Number(product.costPrice ?? 0),
+      0
+    );
+    return { stock, value };
   }, [products]);
 
   const productionTotals = useMemo(() => {
-    // /api/production-batches يعيد plannedQuantity/actualQuantity لا quantity.
-    const quantity = batches.reduce(
-      (sum, batch) => sum + (Number(batch.actualQuantity ?? 0) || Number(batch.plannedQuantity ?? 0) || 0),
-      0
-    );
+    const quantity = batches.reduce((sum, batch) => sum + Number(batch.quantity ?? 0), 0);
     const cost = batches.reduce((sum, batch) => sum + Number(batch.totalCost ?? 0), 0);
     return { quantity, cost };
   }, [batches]);
@@ -330,13 +318,11 @@ export default function ReportDetailView({
         colorLight: RDV_COLORS.green400,
       },
       {
-        label: 'إجمالي التكاليف',
-        // المصروفات + تكلفة البضاعة المباعة، حتى يطابق: مبيعات − تكاليف = صافي الربح.
-        value: <MoneyAmount plain value={summary.stats.totalCost + (summary.stats.cogsTotal ?? 0)} />,
+        label: validType === 'costs' ? 'إجمالي المصروفات' : 'إجمالي التكاليف',
+        value: <MoneyAmount plain value={summary.stats.totalCost} />,
         icon: <TrendingDown size={20} />,
         color: RDV_COLORS.red600,
         colorLight: RDV_COLORS.red400,
-        subtitle: `مصروفات ${formatNumber(summary.stats.totalExpenses)} · تكلفة بضاعة ${formatNumber(summary.stats.cogsTotal ?? 0)}`,
       },
       {
         label: 'صافي الربح',
@@ -384,14 +370,14 @@ export default function ReportDetailView({
               <span className="text-sm font-medium">الفترة:</span>
             </div>
             <DateTimePicker
-              className="w-full flex-1 sm:w-44 sm:flex-none"
+              className="w-44"
               ariaLabel="الفترة من تاريخ"
               value={dateRange.from}
               onChange={(v) => setDateRange({ ...dateRange, from: v })}
             />
             <span className="text-[var(--text-muted)]">إلى</span>
             <DateTimePicker
-              className="w-full flex-1 sm:w-44 sm:flex-none"
+              className="w-44"
               ariaLabel="الفترة إلى تاريخ"
               value={dateRange.to}
               onChange={(v) => setDateRange({ ...dateRange, to: v })}
@@ -399,18 +385,6 @@ export default function ReportDetailView({
           </div>
         </div>
       </CardShell>
-
-      {(summaryError || dateRange.from > dateRange.to || (validType === 'inventory' && productsError) || (validType === 'production' && batchesError) || (validType === 'customers' && debtsError)) && (
-        <CardShell className="mb-6">
-          <div className="card-body text-center">
-            <p className="text-sm font-medium">
-              {dateRange.from > dateRange.to
-                ? 'تاريخ البداية بعد تاريخ النهاية — صحّح الفترة لعرض التقرير.'
-                : 'تعذّر تحميل بيانات التقرير — الأرقام المعروضة قد لا تكون محدثة.'}
-            </p>
-          </div>
-        </CardShell>
-      )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {statCards.map((card, index) => (
@@ -448,11 +422,11 @@ export default function ReportDetailView({
                     <div
                       className="h-2 bg-[color:var(--c-green-500)] rounded rdv-auto-1"
                       
-                     style={{ ['--rdv-dyn-1' as string]: `${Math.min(100, Math.max(0, (month.sales / chartMax) * 100))}%` }} />
+                     style={{ ['--rdv-dyn-1' as string]: `${(month.sales / chartMax) * 100}%` }} />
                     <div
                       className="h-2 bg-[color:var(--c-red-300)] rounded rdv-auto-2"
                       
-                     style={{ ['--rdv-dyn-2' as string]: `${Math.min(100, Math.max(0, (month.cost / chartMax) * 100))}%` }} />
+                     style={{ ['--rdv-dyn-2' as string]: `${(month.cost / chartMax) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -519,10 +493,10 @@ export default function ReportDetailView({
               emptyRowText="لا توجد منتجات"
               columns={[
                 { key: 'name', header: 'المنتج', className: 'font-medium', render: (product) => getLocalizedName(product.name as { ar: string; en?: string } | null) },
-                { key: 'stock', header: 'الكمية', render: (product) => <Stable>{formatNumber(inventoryTotals.stockOf(product))}</Stable> },
-                { key: 'cost', header: 'سعر التكلفة', render: (product) => <MoneyAmount plain value={inventoryTotals.costOf(product)} /> },
-                { key: 'sell', header: 'سعر البيع', render: (product) => <MoneyAmount plain value={Number(product.retailPrice ?? 0) || Number(product.wholesalePrice ?? 0)} /> },
-                { key: 'val', header: 'قيمة المخزون', className: 'text-[color:var(--c-green-600)] font-medium', render: (product) => <MoneyAmount plain value={inventoryTotals.stockOf(product) * inventoryTotals.costOf(product)} /> },
+                { key: 'stock', header: 'الكمية', render: (product) => <Stable>{formatNumber(Number(product.currentStock ?? 0))}</Stable> },
+                { key: 'cost', header: 'سعر التكلفة', render: (product) => <MoneyAmount plain value={Number(product.costPrice ?? 0)} /> },
+                { key: 'sell', header: 'سعر البيع', render: (product) => <MoneyAmount plain value={Number(product.sellingPrice ?? 0)} /> },
+                { key: 'val', header: 'قيمة المخزون', className: 'text-[color:var(--c-green-600)] font-medium', render: (product) => <MoneyAmount plain value={Number(product.currentStock ?? 0) * Number(product.costPrice ?? 0)} /> },
               ]}
             />
           </div>
@@ -543,7 +517,7 @@ export default function ReportDetailView({
               emptyRowText="لا توجد دفعات تصنيع"
               columns={[
                 { key: 'num', header: 'رقم الدفعة', className: 'font-mono font-bold', render: (batch) => String(batch.batchNumber ?? '-') },
-                { key: 'qty', header: 'الكمية', render: (batch) => <Stable>{formatNumber(Number(batch.actualQuantity ?? 0) || Number(batch.plannedQuantity ?? 0))}</Stable> },
+                { key: 'qty', header: 'الكمية', render: (batch) => <Stable>{formatNumber(Number(batch.quantity ?? 0))}</Stable> },
                 { key: 'status', header: 'الحالة', render: (batch) => String(batch.status ?? '-') },
                 { key: 'cost', header: 'التكلفة', render: (batch) => <MoneyAmount plain value={Number(batch.totalCost ?? 0)} /> },
               ]}

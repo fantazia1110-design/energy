@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { postStocktake, WarehouseError } from '@/lib/warehouse-service';
-import { stocktakes } from '@/db/schema';
-import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,10 +10,6 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const [guardRow] = await db.select({ section: stocktakes.section }).from(stocktakes).where(eq(stocktakes.id, id)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'الجرد غير موجود' }, { status: 404 });
-    }
     const result = await postStocktake(db, id);
     return NextResponse.json({ success: true, data: result, message: 'تم ترحيل الجرد' });
   } catch (error) {

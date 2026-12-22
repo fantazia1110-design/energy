@@ -164,8 +164,8 @@ export default function AcademyView() {
 
   const stats = [
     { label: 'درس متاح', value: lessons.filter((l) => l.isPublished).length, cls: 'text-[var(--sc)]' },
-    { label: 'درس مكتمل', value: lessons.filter((l) => completed.includes(l.id)).length, cls: 'text-[color:var(--sys-success-text)]' },
-    { label: 'درس مجاني', value: lessons.filter((l) => l.isFree).length, cls: 'text-[color:var(--sys-info-text)]' },
+    { label: 'درس مكتمل', value: lessons.filter((l) => completed.includes(l.id)).length, cls: 'text-[color:var(--sys-success)]' },
+    { label: 'درس مجاني', value: lessons.filter((l) => l.isFree).length, cls: 'text-[color:var(--sys-info)]' },
     { label: 'تصنيف', value: usedTopics.length, cls: 'text-[color:var(--sys-brand)]' },
   ];
 
@@ -195,7 +195,7 @@ export default function AcademyView() {
       {usedTopics.length > 0 && (
         <div className="mb-8">
           <h2 className="text-lg font-semibold mb-4">التصنيفات</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-4 gap-4">
             {usedTopics.map((c) => (
               <Button
                 bare
@@ -227,7 +227,7 @@ export default function AcademyView() {
 
       <div data-tabs-slot className="tabs-slot" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-6">
         {filtered.map((lesson) => (
           <div key={lesson.id} className="card group overflow-hidden hover:shadow-lg transition-shadow">
             <Link href={`${basePath}/academy/${lesson.id}`} className="block">
@@ -238,7 +238,7 @@ export default function AcademyView() {
                   {!lesson.isPublished && <StatusBadge label="مسودة" tone="amber" />}
                 </div>
                 {completed.includes(lesson.id) && (
-                  <div className="absolute top-3 right-3"><CheckCircle className="text-[color:var(--sys-success-text)]" size={24} /></div>
+                  <div className="absolute top-3 right-3"><CheckCircle className="text-[color:var(--sys-success)]" size={24} /></div>
                 )}
                 <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-[color:color-mix(in_srgb,var(--sys-text)_30%,transparent)] transition-opacity pointer-events-none" aria-hidden="true">
                   <PlayCircle className="text-[color:var(--sys-surface)]" size={48} aria-hidden />
@@ -248,7 +248,7 @@ export default function AcademyView() {
                 <h3 className="font-semibold text-lg leading-tight mb-2">{lesson.title?.ar}</h3>
                 {lesson.categoryName?.ar && <StatusBadge label={lesson.categoryName.ar} tone="blue" />}
                 {lesson.introduction?.ar && (
-                  <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">{lesson.introduction.ar}</p>
+                  <p className="text-sm text-[var(--text-secondary)] mt-2 line-clamp-2">{lesson.introduction.ar}</p>
                 )}
                 <div className="flex items-center justify-end mt-3 pt-3 border-t border-[var(--border)]">
                   <span className="flex items-center gap-1 text-[var(--sc)]">عرض الدرس<ChevronLeft size={16} /></span>

@@ -10,7 +10,7 @@ import {
   books,
 } from '@/db/schema';
 import { eq, ilike, sql, and } from 'drizzle-orm';
-import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { parseSectionValue } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,14 +26,11 @@ export async function PUT(
     const section = parseSectionValue(body.section);
 
     const [existing] = await db.select().from(categories).where(eq(categories.id, id));
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'التصنيف غير موجود' },
         { status: 404 }
       );
-    }
-    if (isSectionMove(existing.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
 const nextName = name?.ar || existing.name.ar;
@@ -48,7 +45,7 @@ const nextName = name?.ar || existing.name.ar;
           eq(categories.type, nextType),
           eq(categories.isActive, true),
           ilike(sql`${categories.name}->>'ar'`, String(nextName).trim().toLowerCase()),
-          (existing.section ?? section) ? eq(categories.section, (existing.section ?? section)!) : undefined,
+          section ? eq(categories.section, section) : undefined,
           sql`${categories.id} != ${id}`
         )
       )
@@ -97,7 +94,7 @@ export async function DELETE(
     const { id } = await params;
 
     const [existing] = await db.select().from(categories).where(eq(categories.id, id));
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'التصنيف غير موجود' },
         { status: 404 }

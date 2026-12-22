@@ -6,9 +6,6 @@ import {
   listProductBarcodes,
 } from '@/lib/barcode-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { products } from '@/db/schema';
-import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,10 +16,6 @@ export async function GET(
 ) {
   try {
     const { id: productId } = await params;
-    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, productId)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
-    }
     const data = await db.transaction((tx) => listProductBarcodes(tx, productId));
     return NextResponse.json({ success: true, data });
   } catch (error) {
@@ -50,10 +43,6 @@ export async function POST(
 ) {
   try {
     const { id: productId } = await params;
-    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, productId)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
-    }
     const body = await request.json();
 
     const created = await db.transaction(async (tx) => {

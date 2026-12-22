@@ -7,7 +7,7 @@
 // عشان القوائم المعتمدة على UUID تقدر تعرض كل وحدات الإعدادات وتحفظها.
 
 import { useEffect, useState } from 'react';
-import { getUnits, syncUnitsToDb } from './measurement-units';
+import { effectiveFactor, getUnits } from './measurement-units';
 import { orderUnitsBySettings } from './unit-order';
 
 export interface DbUnit {
@@ -20,10 +20,26 @@ let syncPromise: Promise<void> | null = null;
 
 function syncSettingsToDb(): Promise<void> {
   if (syncPromise) return syncPromise;
-  syncPromise = syncUnitsToDb(getUnits()).then((res) => {
-    /* اسمح بإعادة المحاولة عند فتح نموذج تالي لو الاتصال/الصلاحية فشلت */
-    if (!res) syncPromise = null;
-  });
+  const units = getUnits().map((u) => ({
+    id: u.id,
+    name: u.name,
+    symbol: u.symbol,
+    type: u.category,
+    isBase: u.isBase,
+    conversionFactor: effectiveFactor(u),
+  }));
+  syncPromise = fetch('/api/units/sync', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ units, deleteMissing: false }),
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error('sync failed');
+    })
+    .catch(() => {
+      /* اسمح بإعادة المحاولة عند فتح نموذج تالي لو الاتصال فشل */
+      syncPromise = null;
+    });
   return syncPromise;
 }
 

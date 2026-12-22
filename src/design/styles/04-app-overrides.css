@@ -250,7 +250,7 @@ body { font-size: var(--fs-r100) !important; }
    يعمل فقط بعد أن يغيّر المستخدم اللون: html[data-ds-overlay="custom"].
    بدون ذلك لا يوجد أي أثر، فالافتراضي هو المظهر الحالي بالحرف.
    ============================================================ */
-html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-overlay, .popup-overlay) {
+html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-overlay, .popup-overlay):not(#_):not(#__):not(#___) {
   background-color: var(--ds-modal-overlay) !important;
 }
 
@@ -259,19 +259,19 @@ html[data-ds-overlay="custom"] body :is(.modal-overlay, .iu-overlay, .dialog-ove
    كل قاعدة هنا مقيّدة بـ data-ds-table / data-ds-thead،
    فالمظهر الافتراضي لا يتغير إطلاقًا حتى يغيّر المستخدم الاختيار.
    ============================================================ */
-html[data-ds-table="custom"] body :is(.table, table) :is(td, th) {
+html[data-ds-table="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
   border-bottom-color: var(--ds-table-border) !important;
 }
-html[data-ds-table="none"] body :is(.table, table) :is(td, th) {
+html[data-ds-table="none"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
   border-bottom: 0 !important;
 }
-html[data-ds-thead="custom"] body :is(.table, table) th {
+html[data-ds-thead="custom"] body :is(.table, table) th:not(#_):not(#__):not(#___) {
   font-weight: var(--ds-table-head-weight) !important;
 }
 
 /* ارتفاع صف الجدول — يعمل فقط بعد تحريك المؤشر (data-ds-table-rows="custom").
    0.7rem هو الحشو الرأسي الحالي، فـ100% = المظهر الحالي بالحرف. */
-html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th) {
+html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th):not(#_):not(#__):not(#___) {
   padding-block: var(--sizing-table-cell-py) !important;
 }
 
@@ -280,10 +280,10 @@ html[data-ds-table-rows="custom"] body :is(.table, table) :is(td, th) {
    كل قاعدة مقيّدة بـ data-ds-nav-radius / data-ds-nav-hover،
    فلا أثر قبل أن يغيّر المستخدم القيمة.
    ============================================================ */
-html[data-ds-nav-radius="custom"] body .nav-item {
+html[data-ds-nav-radius="custom"] body .nav-item:not(#_):not(#__):not(#___) {
   border-radius: var(--ds-nav-radius) !important;
 }
-html[data-ds-nav-hover="custom"] body .nav-item:hover {
+html[data-ds-nav-hover="custom"] body .nav-item:hover:not(#_):not(#__):not(#___) {
   background-color: var(--ds-nav-hover) !important;
   background-image: none !important;
 }
@@ -291,7 +291,7 @@ html[data-ds-nav-hover="custom"] body .nav-item:hover {
 
 /* لون العنصر النشط في القائمة — مقيّد بـ data-ds-nav-active.
    القاعدة الغالبة اليوم: .sidebar .nav-item { background: var(--ds-color-white) !important } في 13-pricing-result-sidebar.css */
-html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-current="page"]) {
+html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-current="page"]):not(#_):not(#__):not(#___) {
   background: var(--ds-nav-active) !important;
   background-color: var(--ds-nav-active) !important;
   background-image: none !important;
@@ -307,21 +307,21 @@ html[data-ds-nav-active="custom"] body .sidebar .nav-item:is(.is-active, [aria-c
 .btn-ghost, .btn-neutral { --btn-own: var(--ds-color-slate-500); }
 .btn-success, .btn-secondary, .btn-primary, .btn-outline, .btn-copy-solid, .btn-violet-solid { --btn-own: var(--sc, var(--primary)); }
 
-html body :is(.btn, .btn-secondary, .btn-primary, .btn-success, .btn-outline, .btn-copy-solid, .btn-violet-solid) {
+html body :is(.btn, .btn-secondary, .btn-primary, .btn-success, .btn-outline, .btn-copy-solid, .btn-violet-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--btn-own, var(--sc, var(--primary)));
 }
-html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid) {
+html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--ds-color-red-600);
 }
-html body .btn:hover:not(:disabled) {
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):hover:not(:disabled) {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--btn-own) 32%, var(--ds-color-transparent)),
     0 8px 16px -4px color-mix(in srgb, var(--btn-own) 45%, var(--ds-color-transparent)) !important;
 }
-html body .btn:active:not(:disabled) {
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):active:not(:disabled) {
   box-shadow: 0 4px 10px -3px color-mix(in srgb, var(--btn-own) 55%, var(--ds-color-transparent)) !important;
 }
-html body .btn:focus-visible {
+html body .btn:not(#bravo-badge-a):not(#bravo-badge-b):focus-visible {
   outline: 2px solid var(--btn-own) !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-own) 22%, var(--ds-color-transparent)) !important;

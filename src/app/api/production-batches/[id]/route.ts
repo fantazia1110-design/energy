@@ -9,8 +9,6 @@ import { productionBatches, products, formulaVersions, formulas, warehouses } fr
 import { eq, and, or, isNull, isNotNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import {
-  advanceWipStage,
-  assertCoaNumberAvailable,
   cancelBatch,
   deleteUntouchedDraft,
   buildBatchPlan,
@@ -27,11 +25,9 @@ import {
   type CompleteBatchParams,
 } from '@/lib/production-service';
 import { dec, toFixed, add, div } from '@/lib/decimal';
-import { normalizeCoaNumber, normalizeQualityResult } from '@/lib/production-wip';
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,13 +103,6 @@ async function readDetail(
         costPerUnit: productionBatches.costPerUnit,
         notes: productionBatches.notes,
         qualityNotes: productionBatches.qualityNotes,
-        wipStage: productionBatches.wipStage,
-        bulkQuantity: productionBatches.bulkQuantity,
-        qualityResult: productionBatches.qualityResult,
-        coaNumber: productionBatches.coaNumber,
-        qualityCheckedBy: productionBatches.qualityCheckedBy,
-        qualityCheckedAt: productionBatches.qualityCheckedAt,
-        consumptionVarianceCost: productionBatches.consumptionVarianceCost,
         createdAt: productionBatches.createdAt,
         productName: products.name,
         productCode: products.code,
@@ -129,7 +118,7 @@ async function readDetail(
         identity ? isNotNull(products.id) : undefined,
         identity ? or(isNull(productionBatches.formulaVersionId), isNotNull(formulas.id)) : undefined));
 
-    if (!batch || sectionGuardFails(batch.section, requestedSection(_request))) {
+    if (!batch) {
       return NextResponse.json(
         { success: false, error: 'دفعة التصنيع غير موجودة' },
         { status: 404 }
@@ -154,15 +143,8 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
-    const [guardRow] = await db.select({ section: productionBatches.section }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'دفعة التصنيع غير موجودة' }, { status: 404 });
-    }
-    if (isSectionMove(guardRow.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
-    }
 
-    const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'wip_stage' | 'update' =
+    const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'update' =
       body.action === 'start' || body.status === 'in_progress'
         ? 'start'
         : body.action === 'complete' || body.status === 'completed'
@@ -173,9 +155,7 @@ export async function PUT(
               ? 'pause'
               : body.action === 'resume'
                 ? 'resume'
-                : body.action === 'wip_stage'
-                  ? 'wip_stage'
-                  : 'update';
+                : 'update';
 
     if (action === 'start') {
       const result = await db.transaction(async (tx) => {
@@ -202,47 +182,12 @@ export async function PUT(
       });
     }
 
-    if (action === 'wip_stage') {
-      const result = await db.transaction(async (tx) => {
-        const updated = await advanceWipStage(tx, id, String(body.wipStage ?? ''), {
-          bulkQuantity: body.bulkQuantity,
-        });
-        await recordAudit(tx, {
-          action: 'wip_stage',
-          entityType: 'production_batch',
-          entityId: id,
-          newData: { wipStage: updated.wipStage, status: updated.status, bulkQuantity: updated.bulkQuantity },
-          ...requestAuditContext(request),
-        });
-        return updated;
-      });
-      return NextResponse.json({
-        success: true,
-        data: result,
-        message: 'تم نقل أمر التصنيع لمرحلة التشغيل التالية',
-      });
-    }
-
     if (action === 'complete') {
-      if (body.actualConsumption !== undefined && (!Array.isArray(body.actualConsumption) || body.actualConsumption.length > 500)) {
-        throw new ProductionError('الاستهلاك الفعلي غير صالح', { status: 422 });
-      }
       const completeParams: CompleteBatchParams = {
         actualQuantity: body.actualQuantity,
         wastage: body.wastage,
         wastageReason: body.wastageReason,
         qualityNotes: body.qualityNotes,
-        qualityResult: typeof body.qualityResult === 'string' ? body.qualityResult : undefined,
-        coaNumber: typeof body.coaNumber === 'string' ? body.coaNumber : undefined,
-        qualityCheckedBy: typeof body.qualityCheckedBy === 'string' ? body.qualityCheckedBy.slice(0, 120) : undefined,
-        bulkQuantity: body.bulkQuantity,
-        actualConsumption: Array.isArray(body.actualConsumption)
-          ? body.actualConsumption.map((line: { kind?: unknown; id?: unknown; actualQuantity?: unknown }) => ({
-              kind: line?.kind as 'raw_material' | 'packaging',
-              id: String(line?.id ?? ''),
-              actualQuantity: line?.actualQuantity as string,
-            }))
-          : undefined,
         laborCost: body.laborCost,
         electricityCost: body.electricityCost,
         waterCost: body.waterCost,
@@ -261,10 +206,6 @@ export async function PUT(
             actualQuantity: completed.batch.actualQuantity,
             totalCost: completed.batch.totalCost,
             costPerUnit: completed.batch.costPerUnit,
-            wipStage: completed.batch.wipStage,
-            qualityResult: completed.batch.qualityResult,
-            coaNumber: completed.batch.coaNumber,
-            consumptionVarianceCost: completed.batch.consumptionVarianceCost,
           },
           ...requestAuditContext(request),
         });
@@ -275,8 +216,6 @@ export async function PUT(
         data: result.batch,
         plan: serializePlanResponse(result.plan),
         consumed: result.consumed,
-        variance: result.variance,
-        bulkYield: result.bulkYield,
         totalCost: toFixed(result.totalCost, 4),
         costPerUnit: toFixed(result.costPerUnit, 4),
         message: 'تم إكمال الدفعة واستهلاك المواد وإضافة المنتج للمخزون',
@@ -328,7 +267,7 @@ export async function PUT(
           action: 'resume',
           entityType: 'production_batch',
           entityId: id,
-          newData: { status: resumed.status, wipStage: resumed.wipStage },
+          newData: { status: 'in_progress' },
           ...requestAuditContext(request),
         });
         return resumed;
@@ -363,56 +302,8 @@ export async function PUT(
       );
     }
 
-    /* بيانات الجودة والخلطة جزء من سجل الدفعة: لا تعديل بعد الإغلاق،
-       ولا قيم غير صالحة تتحول صامتًا إلى null. */
-    const closedBatch = ['completed', 'cancelled'].includes(existing.status);
-    const qualityFieldsTouched = ['qualityNotes', 'qualityResult', 'coaNumber', 'qualityCheckedBy', 'bulkQuantity']
-      .some((key) => body[key] !== undefined);
-    if (closedBatch && qualityFieldsTouched) {
-      return NextResponse.json(
-        { success: false, error: 'لا يمكن تعديل بيانات الجودة أو الخلطة لأمر مغلق' },
-        { status: 422 }
-      );
-    }
-    let qualityResultPatch: string | null | undefined;
-    if (body.qualityResult !== undefined) {
-      qualityResultPatch = body.qualityResult === null || body.qualityResult === ''
-        ? null
-        : normalizeQualityResult(body.qualityResult);
-      if (body.qualityResult && !qualityResultPatch) {
-        return NextResponse.json({ success: false, error: 'نتيجة فحص الجودة غير صالحة' }, { status: 422 });
-      }
-    }
-    let coaPatch: string | null | undefined;
-    if (body.coaNumber !== undefined) {
-      try {
-        coaPatch = normalizeCoaNumber(body.coaNumber);
-      } catch (error) {
-        return NextResponse.json(
-          { success: false, error: error instanceof Error ? error.message : 'رقم شهادة التحليل COA غير صالح' },
-          { status: 422 }
-        );
-      }
-    }
-    let bulkPatch: string | null | undefined;
-    if (body.bulkQuantity !== undefined) {
-      if (body.bulkQuantity === null || body.bulkQuantity === '') bulkPatch = null;
-      else if (!/^-?\d+(\.\d+)?$/.test(String(body.bulkQuantity).trim())) {
-        return NextResponse.json({ success: false, error: 'كمية الخلطة غير صالحة' }, { status: 422 });
-      } else {
-        const bulk = dec(body.bulkQuantity);
-        if (bulk < 0n) {
-          return NextResponse.json({ success: false, error: 'كمية الخلطة لا يمكن أن تكون سالبة' }, { status: 422 });
-        }
-        bulkPatch = toFixed(bulk, 4);
-      }
-    }
-    const qualityTouched = ['qualityNotes', 'qualityResult', 'coaNumber', 'qualityCheckedBy']
-      .some((key) => body[key] !== undefined);
-
     const now = new Date();
     const [updated] = await db.transaction(async (tx) => {
-      if (coaPatch) await assertCoaNumberAvailable(tx, id, existing.organizationId, coaPatch);
       /* حذف/إرجاع/حجز عبوة من الدفعة → نعيد حساب الخطة والتكلفة والحالة */
       let planPatch: Record<string, unknown> = {};
       const hasExcluded = Array.isArray(body.excludedPackagingIds);
@@ -513,11 +404,6 @@ export async function PUT(
           }),
           ...(body.notes !== undefined && { notes: body.notes }),
           ...(body.qualityNotes !== undefined && { qualityNotes: body.qualityNotes }),
-          ...(qualityResultPatch !== undefined && { qualityResult: qualityResultPatch }),
-          ...(coaPatch !== undefined && { coaNumber: coaPatch }),
-          ...(body.qualityCheckedBy !== undefined && { qualityCheckedBy: typeof body.qualityCheckedBy === 'string' ? body.qualityCheckedBy.trim().slice(0, 120) || null : null }),
-          ...(qualityTouched && { qualityCheckedAt: now }),
-          ...(bulkPatch !== undefined && { bulkQuantity: bulkPatch }),
           updatedAt: now,
         })
         .where(eq(productionBatches.id, id))
@@ -526,7 +412,7 @@ export async function PUT(
         action: 'update',
         entityType: 'production_batch',
         entityId: id,
-        newData: { plannedQuantity: row.plannedQuantity, actualQuantity: row.actualQuantity, wipStage: row.wipStage, bulkQuantity: row.bulkQuantity, qualityResult: row.qualityResult, coaNumber: row.coaNumber },
+        newData: { plannedQuantity: row.plannedQuantity, actualQuantity: row.actualQuantity },
         ...requestAuditContext(request),
       });
       return [row];
@@ -555,7 +441,7 @@ export async function DELETE(
     const permanent=request.nextUrl.searchParams.get('mode')==='delete';
     const result = await db.transaction(async (tx) => {
       const [owned]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).for('update').limit(1);
-      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId) || sectionGuardFails(owned.section, requestedSection(request)))throw new ProductionError('الطلبية غير موجودة',{status:404});
+      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId))throw new ProductionError('الطلبية غير موجودة',{status:404});
       const cancelled = permanent?await deleteUntouchedDraft(tx,id):await cancelBatch(tx, id);
       await recordAudit(tx, {
         action: permanent?'delete':'cancel',

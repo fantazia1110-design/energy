@@ -54,8 +54,6 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       expectedDate: body.expectedDate,
       discountAmount: body.discountAmount,
       taxAmount: body.taxAmount,
-      shippingAmount: body.shippingAmount,
-      customsAmount: body.customsAmount,
       notes: body.notes,
       poNumber: body.poNumber,
       organizationId: identity ? identity.organizationId : body.organizationId,

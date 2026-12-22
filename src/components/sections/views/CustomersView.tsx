@@ -269,7 +269,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
       header: 'الإجراءات',
       className: 'rm-col-actions',
       render: (item: Customer) => (
-        <div className="flex flex-nowrap items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2">
 
           <ButtonLink variant="row"
             href={`${base}/customers/${item.id}/statement`}
@@ -347,7 +347,7 @@ export default function CustomersView({ sectionId }: { sectionId?: SectionId }) 
         color={sectionColor}
         colorLight={sectionColorLight}
         search={{ value: searchQuery, onChange: setSearchQuery }}
-        searchPlaceholder="الاسم أو الكود أو الهاتف"
+        searchPlaceholder="البحث بالاسم، الكود، رقم الهاتف..."
         filtersOpen={showFilters}
         onToggleFilters={() => setShowFilters(!showFilters)}
         selectAction={

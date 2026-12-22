@@ -4,7 +4,7 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { organizations, purchaseOrders } from '@/db/schema';
+import { organizations } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
   approvePurchaseOrder,
@@ -14,7 +14,6 @@ import {
   PurchaseError,
 } from '@/lib/purchasing-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,9 +29,6 @@ async function readDetail(_request: NextRequest, { params }: { params: Promise<{
     const { id } = await params;
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ success: false }, { status: 400 });
     const data = await getPurchaseOrder(database, id, identity?.organizationId);
-    if (sectionGuardFails((data as { section?: string | null }).section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'أمر الشراء غير موجود' }, { status: 404 });
-    }
     /* بيانات الشركة — للمستند المشترك (يعرضها نفس شكل صفحة الطباعة) */
     const [org] = data.organizationId
       ? await database.select().from(organizations).where(eq(organizations.id, data.organizationId)).limit(1)
@@ -70,13 +66,6 @@ export async function PUT(
 async function updateOne(request: NextRequest, id: string, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const body = await request.json();
-    const [existingPo] = await database.select({ section: purchaseOrders.section }).from(purchaseOrders).where(eq(purchaseOrders.id, id)).limit(1);
-    if (!existingPo || sectionGuardFails(existingPo.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'أمر الشراء غير موجود' }, { status: 404 });
-    }
-    if (isSectionMove(existingPo.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
-    }
     const action = body.action || (body.status === 'approved' ? 'approve' : body.status === 'cancelled' ? 'cancel' : null);
     if (identity) {
       if (action !== 'approve' && action !== 'cancel') return NextResponse.json({ success: false, error: 'عملية غير معروفة' }, { status: 400 });
@@ -133,10 +122,6 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const [existingPo] = await db.select({ section: purchaseOrders.section }).from(purchaseOrders).where(eq(purchaseOrders.id, id)).limit(1);
-    if (!existingPo || sectionGuardFails(existingPo.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'أمر الشراء غير موجود' }, { status: 404 });
-    }
     const result = await db.transaction(async (tx) => {
       const po = await cancelPurchaseOrder(tx, id);
       await recordAudit(tx, {

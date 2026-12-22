@@ -8,7 +8,6 @@ import { customers } from '@/db/schema';
 import { eq, desc, sql, and, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { parseSectionValue } from '@/lib/api-section';
-import { priceListAssignmentError } from '@/lib/price-list-server';
 
 // هذه الواجهة تحتاج قاعدة بيانات وقت التشغيل ولا يمكن توليدها مسبقاً وقت البناء
 export const dynamic = 'force-dynamic';
@@ -80,7 +79,6 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       email,
       address,
       creditLimit,
-      priceListId,
       notes,
     } = body;
 
@@ -101,11 +99,6 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       );
     }
 
-    const priceListError = await priceListAssignmentError(database, priceListId, section);
-    if (priceListError) {
-      return NextResponse.json({ success: false, error: priceListError }, { status: 400 });
-    }
-
     const customerId = uuidv4();
     const now = new Date();
 
@@ -120,7 +113,6 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
       email,
       address,
       creditLimit: creditLimit || '0',
-      priceListId: priceListId || null,
       balance: '0',
       totalPurchases: '0',
       totalPayments: '0',

@@ -54,10 +54,9 @@ export default function PageHeader({
             sc={sc}
             scLight={scLight}
             icon={React.isValidElement(icon)
-              ? React.cloneElement(icon as React.ReactElement<{ size?: number | string; className?: string; style?: React.CSSProperties }>, {
+              ? React.cloneElement(icon as React.ReactElement<{ size?: number | string; className?: string }>, {
                   size: 28,
                   className: 'text-white',
-                  style: { color: 'var(--sc-on, #fff)' },
                 })
               : icon}
           />

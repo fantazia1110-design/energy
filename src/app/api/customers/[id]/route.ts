@@ -5,9 +5,7 @@ import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { customers, invoices, payments, customerAccountMovements } from '@/db/schema';
-import { priceListAssignmentError } from '@/lib/price-list-server';
 import { eq, desc, and, or, isNull, sql } from 'drizzle-orm';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +31,7 @@ async function readDetail(
       .from(customers)
       .where(and(eq(customers.id, id), identity ? or(eq(customers.organizationId, identity.organizationId), isNull(customers.organizationId)) : undefined));
 
-    if (!customer || sectionGuardFails(customer.section, requestedSection(_request))) {
+    if (!customer) {
       return NextResponse.json(
         { success: false, error: 'العميل غير موجود' },
         { status: 404 }
@@ -90,32 +88,24 @@ async function updateOne(
     const body = await request.json();
 
     const [existing] = await database
-      .select({ id: customers.id, section: customers.section })
+      .select({ id: customers.id })
       .from(customers)
       .where(eq(customers.id, id));
 
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'العميل غير موجود' },
         { status: 404 }
       );
     }
-    if (isSectionMove(existing.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
-    }
 
-    const { code, name, phone, email, address, creditLimit, priceListId, notes, isActive } = body;
+    const { code, name, phone, email, address, creditLimit, notes, isActive } = body;
 
     if (name !== undefined && !name?.ar?.trim()) {
       return NextResponse.json(
         { success: false, error: 'اسم العميل مطلوب' },
         { status: 400 }
       );
-    }
-
-    const priceListError = await priceListAssignmentError(database, priceListId);
-    if (priceListError) {
-      return NextResponse.json({ success: false, error: priceListError }, { status: 400 });
     }
 
     const [updated] = await database
@@ -127,7 +117,6 @@ async function updateOne(
         ...(email !== undefined && { email }),
         ...(address !== undefined && { address }),
         ...(creditLimit !== undefined && { creditLimit: String(creditLimit) }),
-        ...(priceListId !== undefined && { priceListId: priceListId || null }),
         ...(notes !== undefined && { notes }),
         ...(isActive !== undefined && { isActive }),
         updatedAt: new Date(),
@@ -165,10 +154,6 @@ async function deleteOne(
 ) {
   try {
     const { id } = await params;
-    const [existing] = await database.select({ section: customers.section }).from(customers).where(eq(customers.id, id));
-    if (!existing || sectionGuardFails(existing.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'العميل غير موجود' }, { status: 404 });
-    }
 
     const [updated] = await database
       .update(customers)

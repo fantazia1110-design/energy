@@ -50,14 +50,14 @@
 /* ============================================================
    1) كارت الفورم: حواف وحشو واحد في كل صفحة وكل نافذة
    ============================================================ */
-html body .form-tinted .card,
-html body .modal .card {
+html body .form-tinted .card:not(#a):not(#b),
+html body .modal .card:not(#a):not(#b) {
   border-radius: var(--fs-card-radius);
   border: var(--fs-card-border) solid var(--sys-border);
 }
 
-html body .form-tinted .card > .card-body,
-html body .modal .card > .card-body {
+html body .form-tinted .card > .card-body:not(#a):not(#b):not(#c),
+html body .modal .card > .card-body:not(#a):not(#b):not(#c) {
   padding: var(--fs-body-pad) !important;
 }
 
@@ -65,8 +65,8 @@ html body .modal .card > .card-body {
    2) بانر القسم: ارتفاع واحد وحشو واحد في كل الفورمات
       (اللون والتدرّج واللمعة من المصدر الحالي — مش بنلمسهم)
    ============================================================ */
-html body .form-tinted .card > .form-card-head,
-html body .modal .form-card-head {
+html body .form-tinted .card > .form-card-head:not(#a):not(#b):not(#c),
+html body .modal .form-card-head:not(#a):not(#b):not(#c) {
   min-height: var(--fs-banner-h) !important;
   padding: var(--fs-banner-pad-y) var(--fs-banner-pad-x) !important;
   display: flex;
@@ -76,8 +76,8 @@ html body .modal .form-card-head {
   border-bottom: 0;
 }
 
-html body .form-tinted .form-card-head-icon,
-html body .modal .form-card-head-icon {
+html body .form-tinted .form-card-head-icon:not(#a):not(#b):not(#c),
+html body .modal .form-card-head-icon:not(#a):not(#b):not(#c) {
   width: var(--fs-banner-icon);
   height: var(--fs-banner-icon);
   border-radius: var(--fs-banner-icon-radius);
@@ -87,7 +87,7 @@ html body .modal .form-card-head-icon {
 /* ============================================================
    3) شريحة تقدّم الحقول: نفس الشكل في كل الفورمات
    ============================================================ */
-html body .form-head-progress {
+html body .form-head-progress:not(#a):not(#b) {
   display: inline-flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -106,7 +106,7 @@ html body .form-head-progress {
 /* ============================================================
    4) علامة الإلزام: نجمة واحدة بنفس المكان والحجم في كل حقل
    ============================================================ */
-html body .input-label > .form-req {
+html body .input-label > .form-req:not(#a):not(#b) {
   color: var(--sys-danger);
   font-size: var(--sys-fs-14);
   font-weight: var(--sys-fw-black);
@@ -117,8 +117,8 @@ html body .input-label > .form-req {
 /* ============================================================
    5) النص المساعد والخطأ: نفس السطر ونفس الحجم
    ============================================================ */
-html body .input-group > .field-hint,
-html body .input-group > .input-hint {
+html body .input-group > .field-hint:not(#a):not(#b),
+html body .input-group > .input-hint:not(#a):not(#b) {
   display: flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -129,7 +129,7 @@ html body .input-group > .input-hint {
   line-height: var(--sys-lh-snug);
 }
 
-html body .input-group > .input-error {
+html body .input-group > .input-error:not(#a):not(#b) {
   display: flex;
   align-items: center;
   gap: var(--fs-hint-gap);
@@ -143,7 +143,7 @@ html body .input-group > .input-error {
 /* ============================================================
    6) صف الأزرار: صف واحد، نفس المسافة، نفس مقاس الزر
    ============================================================ */
-html body .form-actions {
+html body .form-actions:not(#a):not(#b) {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -153,7 +153,7 @@ html body .form-actions {
   border-top: 1px solid var(--sys-border-subtle);
 }
 
-html body .form-actions :is(.btn, button, a) {
+html body .form-actions :is(.btn, button, a):not(#a):not(#b) {
   height: var(--fs-actions-h);
   min-height: var(--fs-actions-h);
   border-radius: var(--fs-actions-radius);
@@ -161,7 +161,7 @@ html body .form-actions :is(.btn, button, a) {
   font-weight: var(--sys-fw-bold);
 }
 
-html body .modal .card-footer {
+html body .modal .card-footer:not(#a):not(#b) {
   display: flex;
   align-items: center;
   gap: var(--fs-actions-gap);
@@ -169,7 +169,7 @@ html body .modal .card-footer {
   border-top: 1px solid var(--sys-border-subtle);
 }
 
-html body .modal .card-footer :is(.btn, button, a) {
+html body .modal .card-footer :is(.btn, button, a):not(#a):not(#b) {
   height: var(--fs-actions-h);
   min-height: var(--fs-actions-h);
   border-radius: var(--fs-actions-radius);
@@ -178,10 +178,10 @@ html body .modal .card-footer :is(.btn, button, a) {
 /* ============================================================
    7) شبكة الحقول: نفس المسافة الأفقية والرأسية في كل فورم ونافذة
    ============================================================ */
-html body .form-grid,
-html body .form-tinted .card > .card-body > .grid,
-html body .modal .card-body > .grid,
-html body .modal .modal-body > .grid {
+html body .form-grid:not(#a):not(#b),
+html body .form-tinted .card > .card-body > .grid:not(#a):not(#b),
+html body .modal .card-body > .grid:not(#a):not(#b),
+html body .modal .modal-body > .grid:not(#a):not(#b) {
   column-gap: var(--fs-grid-gap-x) !important;
   row-gap: var(--fs-grid-gap-y) !important;
 }
@@ -189,7 +189,7 @@ html body .modal .modal-body > .grid {
 /* ============================================================
    8) شريط نسبة التقدّم داخل شريحة الفورم: مصدر واحد لكل الصفحات
    ============================================================ */
-html body .form-head-progress .fp-bar {
+html body .form-head-progress .fp-bar:not(#a):not(#b) {
   width: 4.5rem;
   height: 0.45rem;
   border-radius: var(--rad-pill);
@@ -197,7 +197,7 @@ html body .form-head-progress .fp-bar {
   overflow: hidden;
 }
 
-html body .form-head-progress .fp-fill {
+html body .form-head-progress .fp-fill:not(#a):not(#b) {
   height: 100%;
   border-radius: var(--rad-pill);
   background: var(--sys-text-on-accent);
@@ -208,7 +208,7 @@ html body .form-head-progress .fp-fill {
 /* ============================================================
    9) شبكة الحقول المعتادة (عمودين على الديسكتوب، عمود على الموبايل)
    ============================================================ */
-html body .form-grid-2 {
+html body .form-grid-2:not(#a):not(#b) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: var(--fs-grid-gap-x);
@@ -216,12 +216,12 @@ html body .form-grid-2 {
 }
 
 @media (min-width: 640px) {
-  html body .form-grid-2 {
+  html body .form-grid-2:not(#a):not(#b) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 
-html body .form-grid-1 {
+html body .form-grid-1:not(#a):not(#b) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--fs-grid-gap-y);
@@ -274,7 +274,7 @@ html body .form-grid-1 {
 /* ---------- 1) الارتفاع والاستدارة والخط: مقاس واحد للعائلة ---------- */
 
 /* md — الافتراضي لكل زر (أزرار النماذج وأذيال النوافذ وأزرار الكروت) */
-html body :is(.btn, .btn-icon, .icon-btn) {
+html body :is(.btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___) {
   min-height: var(--btn-h-md) !important;
   height: var(--btn-h-md) !important;
   padding-block: 0 !important;
@@ -288,12 +288,12 @@ html body :is(.btn, .btn-icon, .icon-btn) {
 }
 
 /* أزرار الأيقونات المربعة (أسهم منتقي التاريخ): استدارة الأزرار، بلا تغيير مقاس */
-html body :is(.dtp-iconbtn) {
+html body :is(.dtp-iconbtn):not(#_):not(#__):not(#___) {
   border-radius: var(--btn-radius) !important;
 }
 
 /* sm — أزرار صفوف الجداول والأزرار الصغيرة */
-html body :is(.btn-sm, table .btn, .table td .btn) {
+html body :is(.btn-sm, table .btn, .table td .btn):not(#_):not(#__):not(#___) {
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   font-size: var(--btn-font-sm) !important;
@@ -301,29 +301,29 @@ html body :is(.btn-sm, table .btn, .table td .btn) {
 
 /* lg — حفظ / إضافة / الأساسي وأزرار تذييل النماذج */
 html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm),
-    .form-actions .btn) {
+    .form-actions .btn):not(#_):not(#__):not(#___) {
   min-height: var(--btn-h-lg) !important;
   height: var(--btn-h-lg) !important;
   font-size: var(--btn-font-lg) !important;
 }
 
 /* الأزرار الهادية (شفاف/ثانوي/رجوع) أخف وزناً من الأزرار الملوّنة */
-html body :is(.btn-ghost, .btn-secondary, .btn-outline, .btn-dark-ghost, .btn-neutral) {
+html body :is(.btn-ghost, .btn-secondary, .btn-outline, .btn-dark-ghost, .btn-neutral):not(#_):not(#__):not(#___) {
   font-weight: var(--btn-weight-quiet) !important;
 }
 
 /* ---------- 2) رقاقة الأيقونة: حاوية واحدة بنفس المقاس على كل زر ---------- */
 /* الرقاقة تاخد مقاسها من مقاس الزر نفسه، والأيقونة أول عنصر دايماً */
-html body .btn {
+html body .btn:not(#_):not(#__) {
   gap: var(--btn-gap-md) !important;
 }
-html body :is(.btn-sm, .table td .btn) {
+html body :is(.btn-sm, .table td .btn):not(#_):not(#__) {
   gap: var(--btn-gap-sm) !important;
 }
-html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) {
+html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn):not(#_):not(#__) {
   gap: var(--btn-gap-lg) !important;
 }
-html body .btn > svg:first-child {
+html body .btn > svg:first-child:not(#_):not(#__) {
   width: var(--btn-chip, var(--btn-chip-md)) !important;
   height: var(--btn-chip, var(--btn-chip-md)) !important;
   padding: calc(var(--btn-chip, var(--btn-chip-md)) * 0.25) !important;
@@ -332,11 +332,11 @@ html body .btn > svg:first-child {
   background: var(--ds-color-white) !important;
   flex-shrink: 0 !important;
 }
-html body :is(.btn-sm, .table td .btn) > svg:first-child { --btn-chip: var(--btn-chip-sm); }
-html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) > svg:first-child { --btn-chip: var(--btn-chip-lg); }
+html body :is(.btn-sm, .table td .btn) > svg:first-child:not(#_):not(#__) { --btn-chip: var(--btn-chip-sm); }
+html body :is(.btn-lg, .btn-save, .btn-primary:not(.btn-sm), .form-actions .btn) > svg:first-child:not(#_):not(#__) { --btn-chip: var(--btn-chip-lg); }
 
 /* أزرار أذيال النوافذ بترث نفس الرقاقة زي أزرار النماذج (كانت أيقونة عريانة) */
-html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child {
+html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child:not(#_):not(#__) {
   width: var(--btn-chip-md) !important;
   height: var(--btn-chip-md) !important;
   padding: calc(var(--btn-chip-md) * 0.25) !important;
@@ -347,7 +347,7 @@ html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .
   /* لون الرمز = لون الزر نفسه، مش أبيض على رقاقة بيضا (كان السهم بيختفي) */
   color: var(--btn-c, var(--sc, var(--sys-brand))) !important;
 }
-html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child :is(svg, svg *) {
+html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .hdr-io-btn) > :is(svg, span:has(> svg)):first-child:not(#_):not(#__) :is(svg, svg *) {
   color: inherit !important;
   fill: none !important;
   stroke: currentColor !important;
@@ -358,8 +358,8 @@ html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .
 /* الشكل المعتمد في tables-standard.css: مربع 52×52، أيقونة فوق والاسم تحت.
    المشكلة إن قواعد أقسام كانت بتغلبها فبعض الصفحات بتطلع 47 أو 51px.
    هنا القاعدة واحدة بأعلى أولوية: نفس المقاس في كل قسم. */
-html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg),
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
+html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____):not(#_____),
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
@@ -374,7 +374,7 @@ html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
   font-weight: var(--sys-fw-black) !important;
   line-height: 1.1 !important;
 }
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:first-child {
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:first-child:not(#_):not(#__):not(#___) {
   width: 16px !important;
   height: 16px !important;
   padding: 0 !important;
@@ -389,7 +389,7 @@ html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:fir
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-red-outline,
     .btn-cancel, .btn-close-red, .btn-del-confirm,
     .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger, .del-confirm-btn) {
+    .modal-close-danger, .del-confirm-btn):not(#_):not(#__):not(#___) {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   --btn-own: var(--btn-danger-c) !important;
@@ -400,32 +400,32 @@ html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-red
 }
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger):hover:not(:disabled) {
+    .modal-close-danger):not(#_):not(#__):not(#___):hover:not(:disabled) {
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--btn-danger-c) 62%, transparent) !important;
 }
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger):active:not(:disabled) {
+    .modal-close-danger):not(#_):not(#__):not(#___):active:not(:disabled) {
   background: color-mix(in srgb, var(--btn-danger-c) 74%, var(--p-000)) !important;
   box-shadow: inset 0 3px 8px -2px color-mix(in srgb, var(--btn-danger-c) 70%, var(--p-000)) !important;
 }
 /* الأيقونة داخل الزر الأحمر أحمر — مش لون القسم ولا أبيض على رقاقة بيضا */
 html body :is(.btn-danger, .btn-danger-solid, .btn-red, .btn-red-solid, .btn-cancel,
     .btn-close-red, .rm-action-btn.btn-danger, .rm-action-btn.btn-cancel,
-    .modal-close-danger) > svg:first-child {
+    .modal-close-danger) > svg:first-child:not(#_):not(#__) {
   color: var(--btn-danger-c) !important;
 }
 /* زر الحذف الهادئ (أزرار صفوف الجداول): خلفية حمرا خفيفة وأحمر على الوقوف */
-html body .main-content .rm-action-btn:has(> .lucide-trash-2) {
+html body .main-content .rm-action-btn:has(> .lucide-trash-2):not(#_):not(#__):not(#___) {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   background: color-mix(in srgb, var(--btn-danger-c) 16%, transparent) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 40%, transparent) !important;
   color: var(--btn-danger-c) !important;
 }
-html body .main-content .rm-action-btn:has(> .lucide-trash-2):hover {
+html body .main-content .rm-action-btn:has(> .lucide-trash-2):not(#_):not(#__):not(#___):hover {
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   border-color: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   color: var(--ds-color-white) !important;
@@ -433,7 +433,7 @@ html body .main-content .rm-action-btn:has(> .lucide-trash-2):hover {
 }
 
 /* ---------- 4) زر إغلاق النافذة: زر أيقونة واحد، لا دائرة ولا لون قسم ---------- */
-html body .modal-close {
+html body .modal-close:not(#_):not(#__):not(#___) {
   width: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   min-width: var(--btn-h-sm) !important;
@@ -447,25 +447,25 @@ html body .modal-close {
 }
 /* زر الإغلاق (×) داخل أي نافذة: أحمر بالأصل — رمز أحمر وظل أحمر وهافر أحمر،
    زي أزرار الإلغاء والحذف بالظبط، ولا ياخد لون القسم. */
-html body .modal-close {
+html body .modal-close:not(#_):not(#__):not(#___) {
   --btn-c: var(--btn-danger-c) !important;
   --bu-c: var(--btn-danger-c) !important;
   color: var(--btn-danger-c) !important;
   box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--btn-danger-c) 50%, transparent) !important;
 }
-html body .modal-close:hover {
+html body .modal-close:not(#_):not(#__):not(#___):hover {
   color: var(--ds-color-white) !important;
   background: color-mix(in srgb, var(--btn-danger-c) 86%, var(--p-000)) !important;
   box-shadow: 0 8px 18px -4px color-mix(in srgb, var(--btn-danger-c) 62%, transparent) !important;
 }
 
 /* ---------- 5) الحالات: تركيز واحد وتعطيل واحد لكل الأزرار ---------- */
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):is(:focus-visible, :focus) {
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___):is(:focus-visible, :focus) {
   outline: var(--btn-ring-w) solid color-mix(in srgb, var(--bu-c, var(--btn-c, var(--sc, var(--sys-brand)))) 60%, transparent) !important;
   outline-offset: var(--btn-ring-offset) !important;
 }
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):disabled,
-html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn)[aria-disabled='true'] {
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___):disabled,
+html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn):not(#_):not(#__):not(#___)[aria-disabled='true'] {
   cursor: not-allowed !important;
   box-shadow: none !important;
   transform: none !important;
@@ -473,16 +473,16 @@ html body :is(.btn, .rm-action-btn, .btn-icon, .icon-btn)[aria-disabled='true'] 
 }
 
 /* ---------- 6) زر «الرجوع/الغلق المحايد»: لونه من نفسه لا من القسم ---------- */
-html body :is(.btn-dark-ghost, .btn-neutral) {
+html body :is(.btn-dark-ghost, .btn-neutral):not(#_):not(#__):not(#___) {
   --btn-c: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
   --bu-c: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
 }
-html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child {
+html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child:not(#_):not(#__) {
   color: var(--btn-neutral-c, var(--ds-color-slate-500)) !important;
   fill: none !important;
   stroke: currentColor !important;
 }
-html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, polyline, circle, rect) {
+html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, polyline, circle, rect):not(#_):not(#__) {
   stroke: currentColor !important;
 }
 
@@ -490,14 +490,14 @@ html body :is(.btn-dark-ghost, .btn-neutral) > svg:first-child :is(path, line, p
 /* قرار حسام: كل الأزرار نفس اللون والظل والهوفر. الأنواع دي بتبقى شكل واحد:
    خلفية بلون الزر (--bu-c) + نفس الحد + نفس الظل. الهوفر والفوكس في design-overrides
    بيتحسبوا من نفس اللون، فالنوع ما يغيّرش الشكل، اللون بس بيتغير (الأحمر للحذف). */
-html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger) {
+html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):not(#_):not(#__):not(#___):not(#____) {
   background: var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) !important;
   background-image: none !important;
   color: var(--ds-color-white) !important;
   border: 1.5px solid color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 24%, transparent) !important;
   box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 55%, transparent) !important;
 }
-html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):hover:not(:disabled) {
+html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-danger):not(#_):not(#__):not(#___):not(#____):hover:not(:disabled) {
   border-color: var(--ds-color-white) !important;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--bu-c, var(--btn-own, var(--sc, var(--sys-brand)))) 32%, transparent),
@@ -647,7 +647,7 @@ html[data-section-theming='on'] #bravo-workspace::before {
   min-width: min(560px, 100%);
 }
 .cc-header-actions > * { width: 100%; min-height: 2.75rem; justify-content: center; text-align: center; white-space: normal; }
-.cc-header-actions .cc-chip { grid-column: 1 / -1; }
+.cc-header-actions .cc-chip { grid-column: 1 / -1; min-height: 2.4rem; }
 @media (max-width: 767px) {
   .cc-header { flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; }
   .cc-title { font-size: 1.45rem; }
@@ -1725,13 +1725,13 @@ html[data-mobile-bar='off'] .bottom-nav {
 /* إصلاح لقطة: مفاتيح وسلايدرات وكروت مدمجة أنيقة */
 .cc-card { padding: 0.75rem; }
 .cc-row { padding: 0.55rem 0.7rem; }
-button.cc-switch { width: 46px !important; height: 26px !important; min-width: 46px; padding: 0 !important; flex: none; box-shadow: inset 0 2px 5px var(--p-rgba-0-0-0-25), 0 2px 6px var(--p-rgba-0-0-0-15); }
-button.cc-switch::after { width: 20px; height: 20px; top: 2px; inset-inline-start: 3px; box-shadow: 0 2px 5px var(--p-rgba-0-0-0-3); }
+button.cc-switch { width: 46px !important; height: 26px !important; min-width: 46px; padding: 0 !important; flex: none; box-shadow: inset 0 2px 5px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.15); }
+button.cc-switch::after { width: 20px; height: 20px; top: 2px; inset-inline-start: 3px; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
 html[dir='rtl'] button.cc-switch[aria-checked='true']::after { transform: translateX(-20px); }
 html[dir='ltr'] button.cc-switch[aria-checked='true']::after { transform: translateX(20px); }
 .cc-row input[type='range'] { -webkit-appearance: none; appearance: none; width: min(220px, 42vw); height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--ct-accent), color-mix(in srgb, var(--ct-accent) 35%, transparent)); outline: none; cursor: pointer; }
-.cc-row input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--bravo-surface); border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px var(--p-rgba-0-0-0-25); }
-.cc-row input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--bravo-surface); border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px var(--p-rgba-0-0-0-25); }
+.cc-row input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.cc-row input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
 .cc-font-picker { margin-bottom: 0.6rem; }
 .cc-font-picker .cc-row { border: 0; background: transparent; padding: 0.25rem; }
 .cc-font-preview { font-size: 0.85rem; }

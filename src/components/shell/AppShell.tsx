@@ -33,11 +33,7 @@ export { pickOnColor };
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLanding = pathname === '/';
-  /* صفحة الدخول بلا غلاف: لا قائمة جانبية ولا تنقّل سفلي ولا أزرار عائمة */
-  const isAuthPage = pathname === '/login' || pathname === '/platform/login';
   const isTemplates = pathname === '/templates';
-  /* مستندات الطباعة بلا غلاف: لا قائمة جانبية ولا تنقّل سفلي حول الورقة أو داخلها */
-  const isPrint = pathname.startsWith('/print/');
   const section = getSectionFromPathname(pathname);
   const design = useDesign();
   const { policy } = useControl();
@@ -79,13 +75,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const designMod = moduleKey ? design.active.modules[moduleKey] : undefined;
     const base = sectionCssVars(section);
     const mod = moduleKey ? moduleCssVars(moduleKey) : {};
-    const moduleVars = designMod
-      ? { '--module-color': designMod.main, '--module-color-light': designMod.light, '--module-color-soft': designMod.soft,
-          '--sc': designMod.main, '--sc-light': designMod.light, '--sc-soft': designMod.soft }
-      : mod;
-    /* لون القسم الفرعي يصبغ الصفحة كلها مركزيًا عبر --sc*. */
-    const resolved = { ...base, ...sectionModuleVars(section), ...moduleVars };
-    const scOn = pickOnColor(resolved['--sc'] as string);
+    const finalMod = designMod ? { '--sc': designMod.main, '--sc-light': designMod.light, '--sc-soft': designMod.soft } : mod;
+    const resolved = finalMod['--sc'] ? { ...base, ...finalMod } : { ...base, ...sectionModuleVars(section) };
+    /* --sc-on: لون نص مقروء فوق لون القسم (للأزرار المصبوغة لون القسم) */
+    const scOn = pickOnColor((finalMod['--sc'] as string) || resolved['--sc'] as string);
     return { ...resolved, '--sc-on': scOn };
   }, [section, pathname, design.active]);
 
@@ -94,17 +87,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     for (const [key, value] of Object.entries(vars)) {
       root.style.setProperty(key, value);
     }
-  }, [vars]);
+    /* القسم الرئيسي الحالي على جذر الصفحة: يسمح بنطاق تنسيق لقسم واحد
+       (يشمل النوافذ المنبثقة في body) قبل تعميمه على باقي الأقسام. */
+    if (section?.id) root.dataset.mainSection = section.id;
+    else delete root.dataset.mainSection;
+  }, [vars, section?.id]);
 
   const shellModuleKey = moduleKeyFromPathname(pathname);
   const shellSection = shellModuleKey ?? section?.id ?? 'dashboard';
-  if (isAuthPage || isPrint) {
-    return (
-      <div className="min-h-screen" style={vars as React.CSSProperties} data-section={isPrint ? 'print' : 'login'}>
-        {children}
-      </div>
-    );
-  }
   if (isLanding) {
     return (
       <div className="min-h-screen" style={vars as React.CSSProperties} data-section="dashboard">
@@ -125,6 +115,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         className="min-h-screen app-shell ash-auto-1"
         
         data-section={shellSection}
+        data-main-section={section?.id}
         data-sc-on={(vars)['--sc-on'] as string}
        style={{ ...(vars as React.CSSProperties) }}>
         {isTemplates ? (

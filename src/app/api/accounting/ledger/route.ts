@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { accounts, journalEntries, journalLines } from '@/db/schema';
-import { and, eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gte, lte, sql, type SQL } from 'drizzle-orm';
 import { getSessionFromRequest } from '@/lib/auth';
 import { ensureChart } from '@/lib/accounting-service';
 
@@ -26,8 +26,7 @@ export async function GET(request: NextRequest) {
     const [account] = await tx.select().from(accounts).where(where).limit(1);
     if (!account) return null;
 
-    // Reversed originals + their posted reversals both count (net zero); drafts never do.
-    const range: SQL[] = [inArray(journalEntries.status, ['posted', 'reversed'])];
+    const range: SQL[] = [];
     if (from) range.push(gte(journalEntries.entryDate, new Date(from)));
     if (to) range.push(lte(journalEntries.entryDate, new Date(to)));
     if (partyId) range.push(eq(journalLines.partyId, partyId));
@@ -37,7 +36,7 @@ export async function GET(request: NextRequest) {
           .select({ d: sql<string>`coalesce(sum(${journalLines.debit}), 0)`, c: sql<string>`coalesce(sum(${journalLines.credit}), 0)` })
           .from(journalLines)
           .innerJoin(journalEntries, eq(journalEntries.id, journalLines.entryId))
-          .where(and(eq(journalLines.accountId, account.id), inArray(journalEntries.status, ['posted', 'reversed']), ...(partyId ? [eq(journalLines.partyId, partyId)] : []), sql`${journalEntries.entryDate} < ${new Date(from)}`))
+          .where(and(eq(journalLines.accountId, account.id), sql`${journalEntries.entryDate} < ${new Date(from)}`))
       : [{ d: '0', c: '0' }];
 
     const rows = await tx

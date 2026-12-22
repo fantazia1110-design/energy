@@ -18,8 +18,7 @@ import { SECTION_PALETTE } from '@/design/palette/screens/core';
  *   · ملفات Views          → تقرأ SECTIONS[id].color أو var(--sc)
  *   · ملفات التوثيق (docs) → تشير إلى هذا الملف ولا تكرّر القيم
  *
- *   إن احتجت تغيير لون قسم أو وحدة: عدّله في المصدر المركزي
- *   src/design/palette/shared.ts فقط، فيسري على كل شيء.
+ *   إن احتجت تغيير لون قسم: عدّل `color` هنا فقط، فيسري على كل شيء.
  */
 
 export type SectionId = 'detergents' | 'cosmetics' | 'perfumes';
@@ -103,19 +102,21 @@ export function sectionPath(sectionId: SectionId, sub = ''): string {
 /* ============================================================
    ألوان الوحدات
    ------------------------------------------------------------
-   التعريف الوحيد في src/design/palette/shared.ts
-   (MODULE_PALETTE)، وMODULE_COLORS هنا مرجع مباشر إليه.
+   كانت معرَّفة داخل بلوك [data-section] في globals.css،
+   ونُقلت هنا لتصبح كل ألوان البرنامج في ملف واحد.
+
+   الحالة: هذه هي الألوان التي كانت معرَّفة في globals.css،
+   ونُقلت هنا لتصبح كل ألوان البرنامج في ملف واحد.
 
    القاعدة: لون صفحة الوحدة = لون أيقونتها في القائمة الجانبية،
    وكلاهما يقرأ من هنا فلا يمكن أن يختلفا.
 
-   لإضافة أو تعديل لون: عدّل MODULE_PALETTE في shared.ts فقط، ولا تكتب في
+   لإضافة أو تعديل لون: عدّل هذا الجدول فقط، ولا تكتب في
    globals.css ولا في navigation.ts.
 
-   ملاحظة: NAV_COLOR_CLASSES أسفل هذا الملف أصناف Tailwind لأيقونات
-   التنقل فقط، وقيمها مختلفة عمدًا عن ألوان الوحدات في بعض الوحدات
-   (المخزون أحمر هنا وبرتقالي هناك) — محفوظة كما كانت حتى لا يتغير
-   مظهر القائمة، ولا تُستخدم لونًا لصفحة أي وحدة.
+   ملاحظة: كان المصدر الثاني هو `colorClass: 'text-blue-500'` أي
+   أصناف Tailwind، وكانت قيمها مخالفة لهذه (المخزون أحمر هنا
+   وبرتقالي هناك). حُذف ليقرأ من هذا الجدول.
    ============================================================ */
 
 export interface ModuleColor {
@@ -141,7 +142,34 @@ export interface ModuleColor {
  * قريب من جوارهما ( customers سماوي، settings رمادي أفتح،
  * books بنفسجي فاتح، expenses أحمر برتقالي، invoices أغمق).
  */
-export const MODULE_COLORS: Record<string, ModuleColor> = SECTION_PALETTE.modules;
+export const MODULE_COLORS: Record<string, ModuleColor> = {
+  'raw-materials': SECTION_PALETTE.modules['raw-materials'],
+  customers: SECTION_PALETTE.modules['customers'],
+  /* الموردون: بني ترابي يميّزهم عن رمادي الإعدادات ولون النص الثانوي
+   ولون المواد الخام الأزرق. */
+  suppliers: SECTION_PALETTE.modules['suppliers'],
+  /* المشتريات: أزرق سماوي غامق يميّزها عن أزرق المواد الخام وعن رمادي الإعدادات. */
+  purchases: SECTION_PALETTE.modules['purchases'],
+  /* settings رمادي بطبعه — لون محايد لا يتصادم مع لون وحدة أخرى.
+   --text-secondary في globals.css أغمق تجنّباً للتصادم. */
+  settings: SECTION_PALETTE.modules['settings'],
+  formulas: SECTION_PALETTE.modules['formulas'],
+  books: SECTION_PALETTE.modules['books'],
+  'formula-lab': SECTION_PALETTE.modules['formula-lab'],
+  expenses: SECTION_PALETTE.modules['expenses'],
+  products: SECTION_PALETTE.modules['products'],
+  packaging: SECTION_PALETTE.modules['packaging'],
+  pos: SECTION_PALETTE.modules['pos'],
+  production: SECTION_PALETTE.modules['production'],
+  inventory: SECTION_PALETTE.modules['inventory'],
+  warehouses: SECTION_PALETTE.modules['warehouses'],
+  sales: SECTION_PALETTE.modules['sales'],
+  invoices: SECTION_PALETTE.modules['invoices'],
+  debts: SECTION_PALETTE.modules['debts'],
+  reports: SECTION_PALETTE.modules['reports'],
+  academy: SECTION_PALETTE.modules['academy'],
+  dashboard: SECTION_PALETTE.modules['dashboard'],
+};
 
 /** يبني خريطة متغيرات CSS للوحدة حسب اسمها في data-section.
     يشمل --sc لأن globals.css لا يعرّفه عمداً (كي لا يغطي
@@ -154,17 +182,7 @@ export function moduleCssVars(
 ): Record<string, string> {
   const c = module ? MODULE_COLORS[module] : undefined;
   return {
-    /* لون القسم الفرعي هو لون الصفحة كلها: الهيدر والإحصاء والتبويبات
-       والأزرار والجداول والنوافذ تقرأ --sc* من هنا مركزيًا، بنفس الشكل
-       والألوان الأصلية لكل قسم فرعي (التركيبات موف، الخامات أزرق...). */
-    ...(c ? {
-      '--module-color': c.main,
-      '--module-color-light': c.light,
-      '--module-color-soft': c.soft,
-      '--sc': c.main,
-      '--sc-light': c.light,
-      '--sc-soft': c.soft,
-    } : {}),
+    ...(c ? { '--sc': c.main, '--sc-light': c.light, '--sc-soft': c.soft } : {}),
     ...(extra || {}),
   };
 }

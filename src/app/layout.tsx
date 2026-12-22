@@ -4,31 +4,101 @@ import type { Metadata, Viewport } from 'next';
    2) tokens.css  : توكنات النظام الدلالية --sys-* / --ui-*
    أي ملف بعد كده بيقرأ منهم بس. الحارس design-guard بيمنع أي قيمة خام برّاهم. */
 /* ═══════════════════════════════════════════════════════════════════════════
-   BRAVO CSS SYSTEM v3 — نظام ستايل واحد في 10 ملفات مركزية.
+   BRAVO CSS SYSTEM v2 — نظام ستايل واحد مبني على طبقات مرقّمة.
    ---------------------------------------------------------------------------
-   10 ملفات مركزية، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
+   كل طبقة ملف شامل واحد، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
    المصادر القديمة (70 ملفًا) اندمجت داخل الطبقات بنفس ترتيب قواعدها حرفيًا —
    الإثبات: `npm run css:system:compare` (مقارنة نص القواعد قبل/بعد = متطابق).
    السجل والترتيب الرسمي: scripts/css-system.manifest.json
    التحقق: `npm run css:system:check` (الطبقات + الترتيب + منع التحرير العشوائي).
 
-   01 التوكنات والخطوط   02-03 النواة والتجاوزات  04-06 الحركة والمكوّنات والشاشات
-   07 الاستجابة والهاتف   08 التحكم وشاشات الأقسام 09 الإنتاج والتدقيق
-   10 النظام المركزي والتدقيق النهائي (آخر الشلال)
+   01 التوكنات والأساس   02 الخطوط            03 نواة الواجهة
+   04 تجاوزات التطبيق    05 الحركة             06 شاشات البيانات
+   07 المكوّنات والألوان 08 شاشات التركيبات    09 الأجزاء الموحّدة
+   10 الاستجابة          11 التوحيد النهائي     12 الهاتف
+   13 نظام النماذج والأزرار والتحكم المركزي (آخر الشلال)
    ═══════════════════════════════════════════════════════════════════════════ */
-/* 10 ملفات CSS مركزية فقط — ترتيب الاستيراد = ترتيب الشلال، لا يُعاد ترتيبه.
-   كل ملف مدمج من طبقاته الأصلية بنفس القواعد حرفيًا (بانر باسم كل طبقة داخله).
-   السجل: scripts/css-system.manifest.json · التحقق: npm run css:system:check */
 import '../design/styles/01-tokens.css';
-import '../design/styles/02-kernel.css';
-import '../design/styles/03-kernel-overrides.css';
-import '../design/styles/04-motion-data.css';
-import '../design/styles/05-components.css';
-import '../design/styles/06-screens-parts.css';
-import '../design/styles/07-responsive-phone.css';
-import '../design/styles/08-control-screens.css';
-import '../design/styles/09-production-audit.css';
-import '../design/styles/10-central-audit.css';
+import '../design/styles/01-tokens-2.css';
+import '../design/styles/01-tokens-3.css';
+import '../design/styles/02-fonts.css';
+import '../design/styles/03-kernel.css';
+import '../design/styles/03-kernel-2.css';
+import '../design/styles/03-kernel-3.css';
+import '../design/styles/03-kernel-4.css';
+import '../design/styles/03-kernel-5.css';
+import '../design/styles/03-kernel-6.css';
+import '../design/styles/03-kernel-7.css';
+import '../design/styles/03-kernel-8.css';
+import '../design/styles/03-kernel-9.css';
+import '../design/styles/03-kernel-10.css';
+import '../design/styles/04-app-overrides.css';
+import '../design/styles/05-motion.css';
+import '../design/styles/05-motion-2.css';
+import '../design/styles/06-data-views.css';
+import '../design/styles/06-data-views-2.css';
+import '../design/styles/06-data-views-3.css';
+import '../design/styles/07-components.css';
+import '../design/styles/07-components-2.css';
+import '../design/styles/07-components-3.css';
+import '../design/styles/07-components-4.css';
+import '../design/styles/07-components-5.css';
+import '../design/styles/07-components-6.css';
+import '../design/styles/07-components-7.css';
+import '../design/styles/08-screens.css';
+import '../design/styles/08-screens-2.css';
+import '../design/styles/08-screens-3.css';
+import '../design/styles/09-parts.css';
+import '../design/styles/09-parts-2.css';
+import '../design/styles/09-parts-3.css';
+import '../design/styles/10-responsive.css';
+import '../design/styles/10-responsive-2.css';
+import '../design/styles/10-responsive-3.css';
+import '../design/styles/11-final-unification.css';
+import '../design/styles/12-phone.css';
+import '../design/styles/13-control-system.css';
+/* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
+import '../design/styles/14-section-console.css';
+import '../design/styles/15-responsive-tables.css';
+import '../design/styles/16-unified-badges.css';
+import '../design/styles/17-mobile-workspace.css';
+import '../design/styles/18-point-of-sale.css';
+import '../design/styles/19-form-layout.css';
+import '../design/styles/20-formula-picker.css';
+import '../design/styles/22-amber-actions.css';
+import '../design/styles/23-search-controls.css';
+import '../design/styles/24-unified-surfaces.css';
+import '../design/styles/25-table-balance.css';
+import '../design/styles/26-table-measures.css';
+import '../design/styles/27-professional-tabs.css';
+import '../design/styles/28-icon-depth.css';
+import '../design/styles/29-standard-tabs.css';
+import '../design/styles/30-lab-requirements.css';
+import '../design/styles/31-lab-readiness.css';
+import '../design/styles/32-standard-headers.css';
+import '../design/styles/33-category-strip.css';
+import '../design/styles/34-modal-close.css';
+import '../design/styles/35-header-icon-contract.css';
+import '../design/styles/36-semantic-actions.css';
+import '../design/styles/37-table-actions.css';
+import '../design/styles/38-reference-buttons.css';
+import '../design/styles/39-colored-tab-edges.css';
+import '../design/styles/40-production-table.css';
+import '../design/styles/41-production-workflow.css';
+import '../design/styles/41-production-workflow-2.css';
+import '../design/styles/41-production-workflow-3.css';
+import '../design/styles/41-production-workflow-4.css';
+import '../design/styles/41-production-workflow-5.css';
+import '../design/styles/41-production-workflow-6.css';
+import '../design/styles/41-production-workflow-7.css';
+import '../design/styles/42-form-motion.css';
+import '../design/styles/21-typography.css';
+import '../design/styles/43-no-truncation.css';
+import '../design/styles/44-audit-fixes.css';
+import '../design/styles/45-compact-header.css';
+import '../design/styles/46-organized-tables.css';
+import '../design/styles/47-compact-tabs.css';
+import '../design/styles/48-button-system.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';
@@ -68,7 +138,7 @@ export default function RootLayout({
   const staticDemo = process.env.STATIC_EXPORT === 'true';
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
-    <html lang="ar" dir="rtl" data-section-theming="on" data-bravo-display-mode="desktop-phone" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-section-theming="on" suppressHydrationWarning>
       {staticDemo && <head>
         {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
         <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>
@@ -98,8 +168,6 @@ export default function RootLayout({
       />
 
       <body className="antialiased">
-        {/* وضع العرض المحلي يُطبَّق قبل أول رسم حتى لا يفرض الافتراضي نفسه لحظيًا */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('bravo.displayMode.v1');if(m==='phone'||m==='desktop-phone')document.documentElement.dataset.bravoDisplayMode=m;}catch(e){}" }} />
         {staticDemo && <span role="status" className="fixed bottom-1 left-16 z-50 rounded bg-white px-2 py-1 text-xs font-bold shadow">بيانات تجريبية • لا يحفظ</span>}
         <ClientVersionSync />
         <SettingsProvider>

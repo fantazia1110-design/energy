@@ -282,8 +282,59 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   color: color-mix(in srgb, var(--sc, var(--ds-primary)) 58%, var(--p-ffffff));
   opacity: 1;
 }
-/* عناصر القائمة المنسدلة الملوّنة (.tinted-popup): تعريفها المركزي
-   الوحيد في 75-central-popup-unify.css (يُستورد أخيرًا). */
+/* ============================================================
+   عناصر القائمة المنسدلة — زي قوائم قسم التسعير: بوب أب مصمت
+   بتدرّج لون القسم ونصوص بيضاء. للقوائم اللي واخدة
+   popupClassName="tinted-popup" (البوب أب بيترسم في body فمش
+   بيوصله form-tinted، لكن --sc منقولة له inline من الزناد).
+   ============================================================ */
+.tinted-popup.select-popup {
+  background: var(--sc, var(--ds-primary)) !important;
+  border: 2px solid color-mix(in srgb, var(--sc, var(--ds-primary)) 60%, var(--p-ffffff)) !important;
+  border-top: 3px solid color-mix(in srgb, var(--sc, var(--ds-primary)) 60%, var(--p-ffffff)) !important;
+  box-shadow: 0 18px 42px -12px color-mix(in srgb, var(--sc, var(--ds-primary)) 60%, var(--ds-color-transparent)) !important;
+  /* أقرب لخانتها + نصوص يمين */
+  margin-top: calc(-0.25rem * var(--density));
+  direction: rtl;
+}
+.tinted-popup .select-search {
+  --select-search-bg: var(--p-rgba-255-255-255-0-12);
+  --select-search-ph: var(--p-rgba-255-255-255-0-72);
+  --select-search-line: var(--p-rgba-255-255-255-0-26);
+  --select-search-focus: var(--p-rgba-255-255-255-0-2);
+  background: var(--select-search-bg);
+  border-bottom-color: var(--select-search-line);
+}
+.tinted-popup .select-option {
+  color: var(--p-ffffff) !important;
+  border-bottom: 1.5px solid var(--p-rgba-255-255-255-0-4);
+  direction: rtl;
+  text-align: right;
+  /* النص والنقطة لازقين يمين مع بعض */
+  justify-content: flex-start;
+}
+/* نص الخيار لازق يمين، والنقطة يساره، وعلامة الصح أقصى الشمال */
+.tinted-popup .select-option .select-option-label {
+  text-align: right;
+}
+.tinted-popup .select-option > svg {
+  margin-inline-start: auto;
+}
+.tinted-popup .select-option:last-child {
+  border-bottom: none;
+}
+.tinted-popup .select-option:hover {
+  background: var(--p-rgba-255-255-255-0-22) !important;
+  color: var(--p-ffffff) !important;
+  box-shadow: none;
+}
+.tinted-popup .select-option.selected {
+  background: var(--p-rgba-0-0-0-0-22) !important;
+  color: var(--p-ffffff) !important;
+}
+.tinted-popup .select-empty {
+  color: var(--p-ffffff) !important;
+}
 
 /* قائمة زر «استيراد / تصدير» — نفس شكل باقي القوائم المنسدلة */
 .hdr-ie-popup.select-popup {

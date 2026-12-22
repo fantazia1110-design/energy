@@ -33,7 +33,6 @@ import PageHeader from '@/components/shell/PageHeader';
 import { StatusBadge as StatusBadge } from '@/design/primitives/Badge';
 import { FormCard, StatCard } from '@/design/primitives/Card';
 import { Field as Field } from '@/design/primitives/field/Field';
-import Select from '@/design/primitives/field/Select';
 import { TextField, Textarea } from '@/design/primitives/Field';
 import { Button } from '@/design/primitives/Button';
 import { THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
@@ -45,7 +44,7 @@ import {
   ProdItem,
   ProdTable,
 } from '@/components/production/production-ui';
-import { formatDateTime, toApiNumber } from '@/lib/display-format';
+import { toApiNumber } from '@/lib/display-format';
 import { formatNumber } from '@/lib/utils';
 import { getLocalizedName } from '@/lib/localization';
 import { sectionHref } from '@/lib/section-api';
@@ -71,13 +70,6 @@ interface BatchData extends Partial<OperatingCosts> {
   costPerUnit?: string | null;
   notes?: string | null;
   qualityNotes?: string | null;
-  wipStage?: string | null;
-  bulkQuantity?: string | null;
-  qualityResult?: string | null;
-  coaNumber?: string | null;
-  qualityCheckedBy?: string | null;
-  qualityCheckedAt?: string | null;
-  consumptionVarianceCost?: string | null;
   formulaSnapshot?: {
     requestedProduction?: {quantity:string;unitId:string;symbol:string};
     formulaName?: string;
@@ -169,15 +161,9 @@ export default function ProductionDetailView({
   const [wastage, setWastage] = useState('0');
   const [wastageReason, setWastageReason] = useState('');
   const [qualityNotes, setQualityNotes] = useState('');
-  const [qualityResult, setQualityResult] = useState('');
-  const [coaNumber, setCoaNumber] = useState('');
-  const [qualityCheckedBy, setQualityCheckedBy] = useState('');
-  const [bulkQuantity, setBulkQuantity] = useState('');
-  const [actualConsumption, setActualConsumption] = useState<Record<string, string>>({});
   const [quantityUnitId,setQuantityUnitId]=useState('');
   const [operatingCosts,setOperatingCosts]=useState(emptyOperatingCosts);
   const [savedPlan,setSavedPlan]=useState<AvailabilityData|null>(null);
-  const [completionPlan,setCompletionPlan]=useState<AvailabilityData|null>(null);
   const [responseKey,setResponseKey]=useState('');
   const [planQuantity, setPlanQuantity] = useState('');
   const [planRevision, setPlanRevision] = useState(0);
@@ -205,11 +191,6 @@ export default function ProductionDetailView({
         setWastage(String(b.wastage ?? '0'));
         setWastageReason(String(b.wastageReason || ''));
         setQualityNotes(String(b.qualityNotes || ''));
-        setQualityResult(String(b.qualityResult || ''));
-        setCoaNumber(String(b.coaNumber || ''));
-        setQualityCheckedBy(String(b.qualityCheckedBy || ''));
-        setBulkQuantity(b.bulkQuantity == null ? '' : String(b.bulkQuantity));
-        setActualConsumption({});
       } else {
         setBatch(null);
         toast.error('تعذر التحميل', json?.error || 'دفعة التصنيع غير موجودة');
@@ -243,11 +224,7 @@ export default function ProductionDetailView({
           wastage: toApiNumber(wastage, 4),
           wastageReason: wastageReason || undefined,
           operatingCosts,
-          qualityNotes,
-          qualityResult: qualityResult || null,
-          coaNumber: coaNumber || null,
-          qualityCheckedBy: qualityCheckedBy || null,
-          bulkQuantity: bulkQuantity === '' ? null : toApiNumber(bulkQuantity, 4),
+          qualityNotes: qualityNotes || undefined,
         }),
       });
       const json = await res.json();
@@ -306,23 +283,6 @@ export default function ProductionDetailView({
     }, 350);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [id, planQuantity, quantityUnitId, planRevision]);
-  /* خطة الإتمام (فعلي+هالك) — «المخطط» بجوار الاستهلاك الفعلي يطابق ما
-     سيحسبه الإتمام انحرافًا، لا خطة الكمية المخططة الأصلية. */
-  useEffect(() => {
-    const basis = Number(actualQuantity) + Number(wastage || 0);
-    if (!batch || !['in_progress','quality_check','paused'].includes(batch.status) || !(basis > 0)) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/production-batches/${id}/availability?basis=completion&quantity=${encodeURIComponent(String(basis))}`, { cache: 'no-store', signal: controller.signal });
-        const json = await res.json();
-        if (json?.success) setCompletionPlan(json.data);
-      } catch { /* يبقى المخطط الأصلي معروضًا عند تعذر الجلب */ }
-    }, 350);
-    return () => { clearTimeout(timer); controller.abort(); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, batch?.status, actualQuantity, wastage]);
-
   const checkAvailability = async () => {
     setPlanRevision(value => value + 1);
   };
@@ -362,17 +322,7 @@ export default function ProductionDetailView({
           actualQuantity: toApiNumber(actualQuantity, 4),
           wastage: toApiNumber(wastage, 4),
           wastageReason: wastageReason || undefined,
-          qualityNotes,
-          qualityResult: qualityResult || '',
-          coaNumber: coaNumber || '',
-          qualityCheckedBy: qualityCheckedBy || '',
-          bulkQuantity: bulkQuantity === '' ? undefined : toApiNumber(bulkQuantity, 4),
-          actualConsumption: Object.entries(actualConsumption)
-            .filter(([, value]) => value.trim() !== '')
-            .map(([key, value]) => {
-              const [kind, ...rest] = key.split(':');
-              return { kind, id: rest.join(':'), actualQuantity: toApiNumber(value, 6) };
-            }),
+          qualityNotes: qualityNotes || undefined,
         }),
       });
       const json = await res.json();
@@ -425,28 +375,6 @@ export default function ProductionDetailView({
         await load();
       } else {
         toast.error('فشل الاستئناف', json?.error || 'حدث خطأ');
-      }
-    } catch {
-      toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const advanceWipStage = async (wipStage: string) => {
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/production-batches/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'wip_stage', wipStage, bulkQuantity: bulkQuantity === '' ? undefined : toApiNumber(bulkQuantity, 4) }),
-      });
-      const json = await res.json();
-      if (json?.success) {
-        toast.success('تم نقل المرحلة', json.message || 'تم تحديث مرحلة التشغيل');
-        await load();
-      } else {
-        toast.error('فشل نقل المرحلة', json?.error || 'حدث خطأ');
       }
     } catch {
       toast.error('خطأ في الاتصال', 'تعذر الاتصال بالخادم');
@@ -518,10 +446,6 @@ export default function ProductionDetailView({
   const rawMissing = rawItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
   const packMissing = packItems.filter(line=>Number(line.requiredQty)>Number(line.available)).length;
   const isRunning = ['in_progress','paused','quality_check'].includes(batch.status);
-  const wipStage = batch.wipStage || (batch.status === 'completed' ? 'finished' : batch.status === 'quality_check' ? 'quality_check' : 'bulk');
-  const wipStageLabel = ({ bulk: 'خلطة تحت التشغيل', filling: 'التعبئة', quality_check: 'فحص الجودة', finished: 'منتج نهائي' } as Record<string, string>)[wipStage] || wipStage;
-  const nextWipStage = wipStage === 'bulk' ? 'filling' : wipStage === 'filling' ? 'quality_check' : null;
-  const prevWipStage = wipStage === 'quality_check' ? 'filling' : wipStage === 'filling' ? 'bulk' : null;
   const isFinished = batch.status === 'completed';
   const isClosed = isFinished || batch.status === 'cancelled';
   const previewMatches = !planBusy && (quantityUnitId ? Number(availability?.plannedQuantity) === Number(batch.plannedQuantity) : Number(planQuantity) === Number(batch.plannedQuantity));
@@ -644,10 +568,8 @@ export default function ProductionDetailView({
           {!previewMatches && <p className="factory-preview-note">كمية المعاينة مختلفة عن الأمر. ارجع للكمية المحفوظة قبل التنفيذ.</p>}
           <div className="factory-operation-actions">
             {!isRunning && !isClosed && <Button variant="primary" onClick={startBatch} disabled={saving || !rawReady || !packReady || !previewMatches}><Play size={18}/>بدء التصنيع (حجز)</Button>}
-            {['in_progress','quality_check'].includes(batch.status) && <Button bare variant="outline" onClick={pauseBatch} disabled={saving}><span className="factory-operation-icon"><Pause size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>إيقاف مؤقت</strong><small>توقّف الآن واستأنف لاحقًا</small></span></Button>}
+            {batch.status==='in_progress' && <Button bare variant="outline" onClick={pauseBatch} disabled={saving}><span className="factory-operation-icon"><Pause size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>إيقاف مؤقت</strong><small>توقّف الآن واستأنف لاحقًا</small></span></Button>}
             {batch.status==='paused' && <Button bare variant="outline" onClick={resumeBatch} disabled={saving}><span className="factory-operation-icon"><Play size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>استئناف التصنيع</strong><small>أكمل العمل قبل الإتمام</small></span></Button>}
-            {isRunning && batch.status!=='paused' && prevWipStage && <Button variant="outline" onClick={()=>void advanceWipStage(prevWipStage)} disabled={saving}>رجوع لمرحلة {prevWipStage==='bulk'?'الخلطة':'التعبئة'}</Button>}
-            {isRunning && batch.status!=='paused' && nextWipStage && <Button variant="outline" onClick={()=>void advanceWipStage(nextWipStage)} disabled={saving}>نقل لمرحلة {nextWipStage==='filling'?'التعبئة':'فحص الجودة'}</Button>}
             <Button bare variant="primary" onClick={openExecutionReview} disabled={saving || (!isRunning && !isFinished) || batch.status==='paused'}><span className="factory-operation-icon"><ClipboardCheck size={24} strokeWidth={2.7}/></span><span className="factory-operation-label"><strong>مراجعة وإتمام التصنيع</strong><small>الكمية الفعلية · الهالك · الجودة</small></span></Button>
           </div>
           <p className="factory-preview-note">بدء الأمر يحجز الخامات والعبوات المتوفرة. الإقرار بالعبوات الناقصة لا يضيف مخزونًا؛ يلزم تسجيل التوريد قبل الإتمام.</p>
@@ -670,11 +592,8 @@ export default function ProductionDetailView({
                 <div className="execution-fields grid">
                   <Field label="الكمية المخططة بوحدات المنتج"><div className="execution-reference-value">{formatNumber(Number(batch.plannedQuantity))}</div></Field>
                   <Field label="الكمية الفعلية بوحدات المنتج" htmlFor="actualQuantity" required><NumberField id="actualQuantity" value={actualQuantity} onChange={setActualQuantity}/></Field>
-                  <Field label="كمية الخلطة قبل التعبئة" htmlFor="bulkQuantity"><NumberField id="bulkQuantity" value={bulkQuantity} onChange={setBulkQuantity}/></Field>
-                  <Field label="مرحلة التشغيل الحالية"><div className="execution-reference-value">{wipStageLabel}</div></Field>
                 </div>
-                <p className="execution-field-hint">الكمية الفعلية هي التي ستُضاف إلى مخزون المنتج عند الإتمام. كمية الخلطة لمتابعة المنتج تحت التشغيل قبل التعبئة، وهي مطلوبة قبل النقل لمرحلة التعبئة.</p>
-                {Number(bulkQuantity) > 0 && Number(actualQuantity) > 0 && <p className="execution-field-hint">عائد الخلطة: الناتج مع الهالك {formatNumber(Number(actualQuantity) + Number(wastage || 0), 4)} من خلطة {formatNumber(Number(bulkQuantity), 4)} ({formatNumber(((Number(actualQuantity) + Number(wastage || 0)) / Number(bulkQuantity)) * 100, 2)}٪)</p>}
+                <p className="execution-field-hint">الكمية الفعلية هي التي ستُضاف إلى مخزون المنتج عند الإتمام.</p>
               </FormCard>
               <FormCard title="2 · الهالك وأسبابه" subtitle="لضبط الفاقد ومراجعة كفاءة الإنتاج" icon={Scale} className="execution-card">
                 <div className="execution-fields grid">
@@ -688,30 +607,9 @@ export default function ProductionDetailView({
                 <p className="execution-field-hint">ملخص التكلفة هنا خاص بكمية الأمر المحفوظة، ولا يتغير عند تجربة كمية أخرى أعلى الصفحة.</p>
                 <p className="execution-field-hint">عند الإتمام تُعاد حسابات التكلفة وفق الاستهلاك الفعلي والكمية المنتجة. أسعار كل خامة وتكلفتها معروضة في بيان المكونات.</p>
               </FormCard>
-              <FormCard title="4 · الاستهلاك الفعلي والانحراف" subtitle="اترك الخانة فارغة إذا استُهلك المخطط بالضبط" icon={Scale} className="execution-card">
-                {(completionPlan ?? savedPlan) ? <div className="execution-fields grid">
-                  {(completionPlan ?? savedPlan)!.requirements.map(line => {
-                    const key = `${line.kind}:${line.id}`;
-                    const entered = actualConsumption[key];
-                    const variance = entered !== undefined && entered.trim() !== '' ? Number(entered) - Number(line.requiredQty) : null;
-                    return <Field key={key} label={`${line.name} — المخطط ${formatNumber(Number(line.requiredQty), 4)} ${line.unit || ''}`} htmlFor={`actual-${key}`}>
-                      <NumberField id={`actual-${key}`} value={entered ?? ''} onChange={value=>setActualConsumption(prev=>({...prev,[key]:value}))}/>
-                      {variance !== null && Number.isFinite(variance) && <p className="execution-field-hint">الانحراف: {variance > 0 ? '+' : ''}{formatNumber(variance, 4)} {line.unit || ''} · تكلفته <MoneyAmount value={variance * Number(line.unitPrice)} /></p>}
-                    </Field>;
-                  })}
-                </div> : <p role="status">بيان المكونات قيد التحميل؛ بدون إدخال يُستهلك المخطط بالضبط.</p>}
-                <p className="execution-field-hint">المخطط محسوب على الكمية الفعلية مع الهالك{completionPlan ? '' : ' (جارٍ تحديثه)'}، والانحراف يُسجَّل على الدفعة ويدخل تكلفتها الفعلية.</p>
-                {isFinished && batch.consumptionVarianceCost != null && <p className="execution-field-hint">تكلفة انحراف الاستهلاك المسجلة: <MoneyAmount value={Number(batch.consumptionVarianceCost)}/></p>}
-              </FormCard>
-              <FormCard title="5 · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
-                <div className="execution-fields grid">
-                  <Field label="نتيجة فحص الجودة" htmlFor="qualityResult"><Select ariaLabel="نتيجة فحص الجودة" placeholder="اختر نتيجة الفحص" value={qualityResult} onChange={setQualityResult} options={[{value:'passed',label:'مطابقة'},{value:'conditional',label:'مطابقة بشروط'},{value:'failed',label:'غير مطابقة'}]}/></Field>
-                  <Field label="رقم شهادة التحليل COA" htmlFor="coaNumber"><TextField bare id="coaNumber" value={coaNumber} onChange={setCoaNumber} placeholder="مثال: COA-2026-001"/></Field>
-                  <Field label="اسم الفاحص" htmlFor="qualityCheckedBy"><TextField bare id="qualityCheckedBy" value={qualityCheckedBy} onChange={setQualityCheckedBy} placeholder="من فحص واعتمد الدفعة"/></Field>
-                </div>
+              <FormCard title="4 · فحص واعتماد الجودة" subtitle="دوّن نتيجة الفحص قبل استلام المنتج النهائي" icon={ShieldCheck} className="execution-card">
                 <Field label="ملاحظات واعتماد الجودة" htmlFor="qualityNotes" required><Textarea bare id="qualityNotes" value={qualityNotes} onChange={setQualityNotes} placeholder="نتيجة الفحص، المطابقة، وأي ملاحظات قبل اعتماد الدفعة"/></Field>
-                <p className="execution-field-hint">نتيجة «غير مطابقة» تمنع استلام المنتج النهائي، ومع نتيجة مطابقة يُسجَّل رقم شهادة التحليل COA قبل الاستلام. مثال: تم فحص اللون والرائحة والتجانس وسلامة التعبئة واعتماد الدفعة.</p>
-                {batch.qualityCheckedAt && <p className="execution-field-hint">آخر فحص جودة مسجل: {formatDateTime(batch.qualityCheckedAt)}{batch.qualityCheckedBy ? ` بواسطة ${batch.qualityCheckedBy}` : ''}</p>}
+                <p className="execution-field-hint">مثال: تم فحص اللون والرائحة والتجانس وسلامة التعبئة واعتماد الدفعة.</p>
               </FormCard>
             </div>
           </fieldset>
@@ -720,18 +618,18 @@ export default function ProductionDetailView({
         <div className="execution-controls" aria-label="إجراءات مرحلة التصنيع"><strong>التحكم في التشغيل</strong><div>
           <Button variant="outline" onClick={checkAvailability} disabled={saving}><LoaderCircle size={18}/>إعادة فحص التوفر</Button>
           {!isRunning && !isClosed && <Button variant="outline" onClick={startBatch} disabled={saving || !rawReady || !packReady || !previewMatches}><Play size={18}/>بدء التصنيع وحجز المواد</Button>}
-          {['in_progress','quality_check'].includes(batch.status) && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
+          {batch.status==='in_progress' && <Button variant="outline" onClick={pauseBatch} disabled={saving}><Pause size={18}/>إيقاف مؤقت</Button>}
           {batch.status==='paused' && <Button variant="outline" onClick={resumeBatch} disabled={saving}><Play size={18}/>استئناف التصنيع</Button>}
         </div></div>
         <section className="execution-approval" aria-label="اعتماد وإتمام التصنيع">
           <div className="execution-approval-title"><span className="factory-panel-icon"><ShieldCheck size={28}/></span><div><h3>{isFinished?'تم إتمام هذا الأمر':'اعتماد الدفعة واستلام المنتج'}</h3><p>خطوة نهائية مستقلة: استهلاك المواد وإضافة الكمية الفعلية إلى مخزون المنتج مرة واحدة.</p></div></div>
           <ul className="execution-checklist">
             <li data-ready={Number(actualQuantity)>0}><CheckCircle2 size={18}/>كمية فعلية أكبر من صفر</li>
-            <li data-ready={!!qualityNotes.trim() && qualityResult!=='failed' && (!qualityResult || !!coaNumber.trim())}><CheckCircle2 size={18}/>{qualityResult==='failed' ? 'نتيجة الفحص غير مطابقة — الاستلام ممنوع' : qualityResult && !coaNumber.trim() ? 'سجّل رقم شهادة التحليل COA مع نتيجة الفحص' : 'تسجيل نتيجة واعتماد الجودة'}</li>
+            <li data-ready={!!qualityNotes.trim()}><CheckCircle2 size={18}/>تسجيل نتيجة واعتماد الجودة</li>
             <li data-ready={isRunning && batch.status!=='paused' || isFinished}><CheckCircle2 size={18}/>التصنيع بدأ وغير متوقف</li>
           </ul>
           {batch.status==='paused' && <p className="execution-field-hint">استأنف التصنيع أولًا قبل الإتمام.</p>}
-          <div className="execution-approval-footer"><span>سيظهر تأكيد قبل تنفيذ الإتمام. فتح هذه اللوحة وحده لا ينهي التصنيع.</span><Button variant="primary" onClick={completeBatch} disabled={saving || isClosed || !isRunning || batch.status==='paused' || Number(actualQuantity)<=0 || !qualityNotes.trim() || qualityResult==='failed' || (!!qualityResult && !coaNumber.trim())}><ClipboardCheck size={22}/>{isFinished?'مكتمل بالفعل':'اعتماد وإتمام التصنيع'}</Button></div>
+          <div className="execution-approval-footer"><span>سيظهر تأكيد قبل تنفيذ الإتمام. فتح هذه اللوحة وحده لا ينهي التصنيع.</span><Button variant="primary" onClick={completeBatch} disabled={saving || isClosed || !isRunning || batch.status==='paused' || Number(actualQuantity)<=0 || !qualityNotes.trim()}><ClipboardCheck size={22}/>{isFinished?'مكتمل بالفعل':'اعتماد وإتمام التصنيع'}</Button></div>
         </section>
       </div>
       </details>

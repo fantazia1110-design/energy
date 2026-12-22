@@ -91,7 +91,7 @@ background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-f
   margin: calc(0.15rem * var(--density)) 0 0;
   font-size: var(--fs-r83);
   font-weight: 600;
-  color: var(--fsf-c-ffffff);
+  color: var(--fsf-rgba-255-255-255-0-88);
 }
 .form-card-head-actions {
   display: flex;
@@ -624,7 +624,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-) {
+):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--pill-bg, currentColor);
   position: relative !important;
   border-radius: var(--ds-badge-radius) !important;
@@ -663,7 +663,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   /* رفع رأسي ثابت بدون scale — الـ scale هو اللي كان بيعمل بلور للنص */
   transition: var(--ds-fx-badge) !important;
 }
-:is(.form-card-count) { --bu-c: var(--sc, var(--fsf-c-6d28d9)); }
+:is(.form-card-count):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-6d28d9)); }
 :is(
   .calc-badge,
   .quality-badge,
@@ -729,7 +729,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-)::after {
+):not(#bravo-badge-a):not(#bravo-badge-b)::after {
   content: none !important;
   display: none !important;
   animation: none !important;
@@ -799,7 +799,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-)::before {
+):not(#bravo-badge-a):not(#bravo-badge-b)::before {
   content: '' !important;
   position: absolute !important;
   inset: 0 !important;
@@ -880,7 +880,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-):hover::before {
+):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
   opacity: 1 !important;
   animation: var(--ds-fx-shine) !important;
 }
@@ -949,7 +949,7 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-):hover {
+):not(#bravo-badge-a):not(#bravo-badge-b):hover {
   transform: var(--ds-hover-lift) !important;
   /* Tailwind v4 بيستخدم خصائص مستقلة scale/translate مش transform — لازم تتعادل
      هنا عشان شارات الكود والقسم ما تكبرش زي باقي الشارات وقت المرور */
@@ -1028,12 +1028,12 @@ html body .form-card-action.bravo-op-header-action:hover {
   .badge-warning,
   .badge-error,
   .badge-info
-):hover > * {
+):not(#bravo-badge-a):not(#bravo-badge-b):hover > * {
   filter: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.rm-status-pill, .currency-badge, .unit-badge):hover,
-  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):hover,
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover,
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover,
   :is(
     .calc-badge,
     .quality-badge,
@@ -1063,13 +1063,13 @@ html body .form-card-action.bravo-op-header-action:hover {
     .lab-step-locked-tag,
     .lab-wizard-count,
     .rm-code
-  ):hover {
+  ):not(#bravo-badge-a):not(#bravo-badge-b):hover {
   transform: var(--ds-hover-lift) !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.rm-status-pill, .currency-badge, .unit-badge):hover::before,
-  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):hover::before,
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b):hover::before,
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b):hover::before,
   :is(
     .calc-badge,
     .quality-badge,
@@ -1099,14 +1099,14 @@ html body .form-card-action.bravo-op-header-action:hover {
     .lab-step-locked-tag,
     .lab-wizard-count,
     .rm-code
-  ):hover::before {
+  ):not(#bravo-badge-a):not(#bravo-badge-b):hover::before {
     opacity: 1 !important;
     animation: var(--ds-fx-shine) !important;
   }
 }
 @media print {
-  :is(.rm-status-pill, .currency-badge, .unit-badge),
-  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile),
+  :is(.rm-status-pill, .currency-badge, .unit-badge):not(#bravo-badge-a):not(#bravo-badge-b),
+  :is(.btn, .rm-action-btn, .action-menu-trigger, .bravo-chip, .bravo-section-link, .hdr-action-btn, .hdr-io-btn, .btn-icon, .icon-btn, .modal-close, .toast-close, .hdr-search-btn, .bravo-color-tile, .bravo-color-family-tile):not(#bravo-badge-a):not(#bravo-badge-b),
   :is(
     .calc-badge,
     .quality-badge,
@@ -1136,7 +1136,7 @@ html body .form-card-action.bravo-op-header-action:hover {
     .lab-step-locked-tag,
     .lab-wizard-count,
     .rm-code
-  ) {
+  ):not(#bravo-badge-a):not(#bravo-badge-b) {
     animation: none !important;
     transform: none !important;
   }
@@ -1215,22 +1215,22 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
    لازم تكون بعد المجموعة العامة (اللي بتدي currentColor) عشان تفضل
    تفوز عليها، وإلا الشارة تطلع بيضاء على بيضاء (زي كود المواد الخام).
    ============================================================ */
-:is(.calc-badge) { --bu-c: var(--chip-bg, var(--sc, var(--fsf-c-7c3aed))); }
-:is(.quality-badge) { --bu-c: var(--qc, var(--fsf-c-7c3aed)); }
-:is(.sup-pill) { --bu-c: var(--pill-c, currentColor); }
-:is(.dtp-time-chip) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
-:is(.bravo-ing-unit-pill) { --bu-c: var(--ing-accent, var(--sc, currentColor)); }
-:is(.bravo-badge) { --bu-c: var(--sc, currentColor); }
-:is(.ing-head-pill, .ing-num-badge, .wm-step-badge, .bravo-fm-count-badge) { --bu-c: var(--fsf-c-7c3aed); }
-:is(.lab-wizard-count) { --bu-c: var(--fsf-c-f59e0b); }
-:is(.rm-code) { --bu-c: var(--sc, var(--pill-bg, var(--fsf-c-2563eb))); }
+:is(.calc-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--chip-bg, var(--sc, var(--fsf-c-7c3aed))); }
+:is(.quality-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--qc, var(--fsf-c-7c3aed)); }
+:is(.sup-pill):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--pill-c, currentColor); }
+:is(.dtp-time-chip):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
+:is(.bravo-ing-unit-pill):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ing-accent, var(--sc, currentColor)); }
+:is(.bravo-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, currentColor); }
+:is(.ing-head-pill, .ing-num-badge, .wm-step-badge, .bravo-fm-count-badge):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--fsf-c-7c3aed); }
+:is(.lab-wizard-count):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--fsf-c-f59e0b); }
+:is(.rm-code):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--pill-bg, var(--fsf-c-2563eb))); }
 /* شارات نافذة تفاصيل العبوة: الحالة دلالية، والباقي لون القسم (--sc).
    الشكل/اللمعة/الظل كلها من المصدر الموحّد — هنا بس اللون الدلالي. */
-:is(.pkg-type, .pkg-code, .pkg-cat) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
-:is(.pkg-status) { --bu-c: var(--ds-tone-ok); }
-:is(.pkg-status[data-tone='ok']) { --bu-c: var(--ds-tone-ok); }
-:is(.pkg-status[data-tone='low']) { --bu-c: var(--ds-tone-low); }
-:is(.pkg-status[data-tone='out']) { --bu-c: var(--ds-tone-out); }
+:is(.pkg-type, .pkg-code, .pkg-cat):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--sc, var(--fsf-c-2563eb)); }
+:is(.pkg-status):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-ok); }
+:is(.pkg-status[data-tone='ok']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-ok); }
+:is(.pkg-status[data-tone='low']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-low); }
+:is(.pkg-status[data-tone='out']):not(#bravo-badge-a):not(#bravo-badge-b) { --bu-c: var(--ds-tone-out); }
 
 /* الموبايل: عنوان كارت الفورم ياخد السطر كامل قبل عدّاد الإكمال/Actions —
    بدل ما ينكمش لعرض حرف واحد ويتكتب عموديًا. */

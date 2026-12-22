@@ -8,7 +8,6 @@ import { eq, and, or, isNull, isNotNull } from 'drizzle-orm';
 import { cancelInvoice, SalesError } from '@/lib/sales-service';
 import { InventoryError } from '@/lib/inventory-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,7 +76,7 @@ async function readDetail(
       .leftJoin(customers, identity ? and(eq(invoices.customerId, customers.id), or(eq(customers.organizationId, identity.organizationId), isNull(customers.organizationId))) : eq(invoices.customerId, customers.id))
       .where(and(eq(invoices.id, id), identity ? or(eq(invoices.organizationId, identity.organizationId), isNull(invoices.organizationId)) : undefined));
 
-    if (!invoice || sectionGuardFails(invoice.section, requestedSection(_request))) {
+    if (!invoice) {
       return NextResponse.json(
         { success: false, error: 'الفاتورة غير موجودة' },
         { status: 404 }
@@ -126,18 +125,15 @@ export async function PUT(
     const body = await request.json();
 
     const [existing] = await db
-      .select({ id: invoices.id, status: invoices.status, section: invoices.section })
+      .select({ id: invoices.id, status: invoices.status })
       .from(invoices)
       .where(eq(invoices.id, id));
 
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+    if (!existing) {
       return NextResponse.json(
         { success: false, error: 'الفاتورة غير موجودة' },
         { status: 404 }
       );
-    }
-    if (isSectionMove(existing.section, body.section)) {
-      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
     if (body.status === 'cancelled') {
@@ -199,10 +195,6 @@ export async function DELETE(
     const refundMethodParam = new URL(request.url).searchParams.get('refundMethod');
     const refundMethod =
       refundMethodParam === 'cash' || refundMethodParam === 'credit' ? refundMethodParam : undefined;
-    const [existing] = await db.select({ section: invoices.section }).from(invoices).where(eq(invoices.id, id));
-    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'الفاتورة غير موجودة' }, { status: 404 });
-    }
     const result = await db.transaction(async (tx) => {
       const cancelled = await cancelInvoice(tx, id, { refundMethod });
       await recordAudit(tx, {

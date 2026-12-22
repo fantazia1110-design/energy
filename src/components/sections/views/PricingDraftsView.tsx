@@ -750,11 +750,11 @@ export default function PricingDraftsView({ sectionId, navigation, active = true
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h2 className="form-card-head-title">
+                      <h2 className="form-card-head-title truncate">
                         {g.name}
                         {g.code && <span className="pdv-auto-15">({g.code})</span>}
                       </h2>
-                      <p className="form-card-head-sub">
+                      <p className="form-card-head-sub truncate">
                         {g.category || 'بدون قسم'} · {formatNumber(total, 0)} نسخة ·{' '}
                         <span className="pd-chip pd-chip-time pdv-auto-16" style={{ ['--pdv-dyn-14' as string]: TIME_TONE.bg, ['--pdv-dyn-15' as string]: TIME_TONE.border, ['--pdv-dyn-16' as string]: TIME_TONE.color, ['--pdv-dyn-17' as string]: `0 var(--px-6) var(--px-14) -10px ${TIME_TONE.ring}` }}>
                           آخر نشاط {timeAgo(g.lastAt, now)}

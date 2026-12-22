@@ -43,7 +43,6 @@ import { useSearchParams } from 'next/navigation';
 import { formatNumber, formatDate } from '@/lib/utils';
 import { WH_COLORS } from '@/design/palette/screens/inventory';
 import { CardShell } from '@/design/primitives/Card';
-import { MoneyAmount } from '@/design/primitives/Text';
 import EmptyState from '@/design/primitives/feedback/EmptyState';
 
 /* ============================================================
@@ -689,7 +688,7 @@ export default function WarehousesView({
           <StatCard label="المستودعات" value={formatNumber(totals.count, 0)} icon={<Warehouse size={20} />} index={0} />
           <StatCard label="الأصناف" value={formatNumber(totals.items)} icon={<Boxes size={20} />} index={1} />
           <StatCard label="إجمالي الكميات" value={formatNumber(totals.qty)} icon={<Package size={20} />} index={2} />
-          <StatCard label="قيمة المخزون" value={<MoneyAmount plain value={totals.value} />} icon={<FlaskConical size={20} />} index={3} />
+          <StatCard label="قيمة المخزون" value={formatNumber(totals.value)} icon={<FlaskConical size={20} />} index={3} />
         </StatRow>
       )}
 
@@ -765,7 +764,7 @@ export default function WarehousesView({
                           <Warehouse size={22} />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold flex flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
+                          <p className="font-bold truncate flex items-center gap-2">
                             {displayName(w.name)}
                             {w.isDefault && (
                               <span className="inline-flex items-center gap-1 text-xs text-[color:var(--c-amber-600)]">
@@ -790,7 +789,7 @@ export default function WarehousesView({
                       </div>
                       <div>
                         <p className="text-xs text-[var(--text-muted)]">القيمة</p>
-                        <p className="font-bold"><MoneyAmount plain value={parseFloat(w.stats?.totalValue || '0')} /></p>
+                        <p className="font-bold">{formatNumber(parseFloat(w.stats?.totalValue || '0'))}</p>
                       </div>
                     </div>
 
@@ -936,7 +935,7 @@ export default function WarehousesView({
       >
         <DataTable
           variant="plain"
-          wrapperClassName="table-container"
+          wrapperClassName="table-container overflow-x-auto"
           data={stockLoading ? [] : viewStock}
           keyExtractor={(s) => s.id}
           emptyRow={
@@ -958,9 +957,9 @@ export default function WarehousesView({
               ),
             },
             { key: 'type', header: 'النوع', render: (s) => <StatusBadge label={itemTypeLabel(s.itemType)} tone={itemTypeTone(s.itemType)} /> },
-            { key: 'quantity', header: 'الكمية', className: 'font-bold', render: (s) => <span className="rm-measure-cell"><span className="num-text">{formatNumber(parseFloat(s.quantity))}</span><span className="unit-badge">{s.unit}</span></span> },
-            { key: 'reserved', header: 'المحجوز', render: (s) => <span className="rm-measure-cell"><span className="num-text">{formatNumber(parseFloat(s.reservedQuantity))}</span><span className="unit-badge">{s.unit}</span></span> },
-            { key: 'available', header: 'المتاح', render: (s) => <span className="rm-measure-cell"><span className="num-text">{formatNumber(parseFloat(s.available))}</span><span className="unit-badge">{s.unit}</span></span> },
+            { key: 'quantity', header: 'الكمية', className: 'font-bold', render: (s) => <>{formatNumber(parseFloat(s.quantity))} {s.unit}</> },
+            { key: 'reserved', header: 'المحجوز', render: (s) => <>{formatNumber(parseFloat(s.reservedQuantity))} {s.unit}</> },
+            { key: 'available', header: 'المتاح', render: (s) => <>{formatNumber(parseFloat(s.available))} {s.unit}</> },
             { key: 'location', header: 'الموقع', render: (s) => s.location || '—' },
           ]}
         />
@@ -1009,7 +1008,7 @@ export default function WarehousesView({
         {transferFrom && (
           <DataTable
             variant="plain"
-            wrapperClassName="table-container mb-4"
+            wrapperClassName="table-container overflow-x-auto mb-4"
             data={sourceStock}
             keyExtractor={(s) => s.id}
             emptyRow={<TR><TD colSpan={4} className="text-center">لا توجد أصناف في المستودع المصدر</TD></TR>}
@@ -1025,7 +1024,7 @@ export default function WarehousesView({
                 ),
               },
               { key: 'type', header: 'النوع', render: (s) => <StatusBadge label={itemTypeLabel(s.itemType)} tone={itemTypeTone(s.itemType)} /> },
-              { key: 'available', header: 'المتاح', render: (s) => <span className="rm-measure-cell"><span className="num-text">{formatNumber(parseFloat(s.available))}</span><span className="unit-badge">{s.unit}</span></span> },
+              { key: 'available', header: 'المتاح', render: (s) => <>{formatNumber(parseFloat(s.available))} {s.unit}</> },
               {
                 key: 'transferQty',
                 header: 'كمية التحويل',
@@ -1091,7 +1090,7 @@ export default function WarehousesView({
         {countWarehouse && (
           <DataTable
             variant="plain"
-            wrapperClassName="table-container mb-4"
+            wrapperClassName="table-container overflow-x-auto mb-4"
             data={countStock}
             keyExtractor={(s) => s.id}
             emptyRow={<TR><TD colSpan={5} className="text-center">لا توجد أصناف في هذا المستودع</TD></TR>}
@@ -1107,7 +1106,7 @@ export default function WarehousesView({
                 ),
               },
               { key: 'type', header: 'النوع', render: (s) => <StatusBadge label={itemTypeLabel(s.itemType)} tone={itemTypeTone(s.itemType)} /> },
-              { key: 'system', header: 'الرصيد الدفتري', render: (s) => <span className="rm-measure-cell"><span className="num-text">{formatNumber(parseFloat(s.quantity) || 0)}</span><span className="unit-badge">{s.unit}</span></span> },
+              { key: 'system', header: 'الرصيد الدفتري', render: (s) => <>{formatNumber(parseFloat(s.quantity) || 0)} {s.unit}</> },
               {
                 key: 'counted',
                 header: 'الكمية المجرودة',

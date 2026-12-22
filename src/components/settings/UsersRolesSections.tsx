@@ -157,8 +157,8 @@ export function UsersSection() {
               <TBody>
                 {(rows ?? []).map((u) => (
                   <TR key={u.id}>
-                    <TD className="break-words">{nameOf(u)}</TD>
-                    <TD className="break-all" dir="ltr">{u.email}</TD>
+                    <TD>{nameOf(u)}</TD>
+                    <TD>{u.email}</TD>
                     <TD>{ROLE_LABELS[u.role] ?? u.role}</TD>
                     <TD>{u.isActive ? 'فعّال' : 'معطّل'}</TD>
                     <TD className="rm-col-actions">
@@ -212,7 +212,7 @@ export function UsersSection() {
               <div className="space-y-2">
                 {PERMISSION_MODULES.map((m) => (
                   <div key={m.key} className="flex flex-wrap items-center gap-3">
-                    <span className="w-full font-semibold sm:w-40">{m.label}</span>
+                    <span className="w-40">{m.label}</span>
                     {PERMISSION_ACTIONS.map((a) => {
                       const p = `${m.key}:${a}` as Permission;
                       const fromRole = ROLE_PRESETS[draft.role]?.includes(p);
@@ -241,26 +241,15 @@ export function UsersSection() {
 export function RolesSection() {
   const toast = useToast();
   const [enforce, setEnforce] = useState(false);
-  /* التبديل مقفول حتى تنجح القراءة: الافتراضي المعروض (مطفأ) عكس
-     الافتراضي الفعلي (مفعّل ما لم يُحفظ false)، والضغط قبل التحميل
-     كان يكتب قيمة لم يخترها المستخدم فوق المحفوظة. */
-  const [enforceLoaded, setEnforceLoaded] = useState(false);
 
   useEffect(() => {
     void fetch('/api/settings?key=security.enforce', { cache: 'no-store' })
-      .then(async (r) => {
-        const j = (await r.json().catch(() => null)) as
-          | { success?: boolean; values?: Record<string, unknown> }
-          | null;
-        if (!r.ok || !j?.success) return;
-        setEnforce(j.values?.['security.enforce'] !== false);
-        setEnforceLoaded(true);
-      })
+      .then((r) => r.json())
+      .then((j: { values?: Record<string, unknown> }) => setEnforce(j?.values?.['security.enforce'] === true))
       .catch(() => undefined);
   }, []);
 
   const toggleEnforce = async (on: boolean) => {
-    if (!enforceLoaded) return;
     const res = await putSetting('security.enforce', on);
     const json = res ? ((await res.json().catch(() => null)) as { success?: boolean; error?: string } | null) : null;
     if (!res || !res.ok || !json?.success) {
@@ -279,7 +268,6 @@ export function RolesSection() {
           <Checkbox
             label="فرض الصلاحيات على كل الصفحات والـ API (المدير لا يتأثر ويقدر يوقفه)"
             checked={enforce}
-            disabled={!enforceLoaded}
             onChange={(v) => void toggleEnforce(v)}
           />
         </div>

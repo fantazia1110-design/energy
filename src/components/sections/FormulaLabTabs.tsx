@@ -41,7 +41,7 @@ export default function FormulaLabTabs({
     </div>
   );
   return (
-    <div className="formula-lab-workspace">
+    <div>
       {visited.lab && <div className="pricing-tab-panel" hidden={tab !== 'lab'} inert={tab !== 'lab'}>
         <FormulaLabView openFormula={openFormula} sectionId={sectionId} navigation={navigation} active={tab === 'lab'} />
       </div>}

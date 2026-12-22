@@ -3,7 +3,7 @@
 import { ButtonLink } from '@/design/primitives/Button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CreditCard, Hash, ListOrdered, Mail, MapPin, Phone, Save, StickyNote, ToggleLeft, User, X } from 'lucide-react';
+import { ArrowRight, CreditCard, Hash, Mail, MapPin, Phone, Save, StickyNote, ToggleLeft, User, X } from 'lucide-react';
 import PageHeader from '@/components/shell/PageHeader';
 import { FormFooter } from '@/design/primitives/Card';
 import { FormPage, FormProgress } from '@/design/system/FormPage';
@@ -21,7 +21,6 @@ import { moduleCssVars, MODULE_COLORS } from '@/config/sections';
 import type { SectionId } from '@/config/sections';
 import { CUSF_COLORS } from '@/design/palette/screens/customers';
 import { CardShell } from '@/design/primitives/Card';
-import { usePriceLists, PRICE_KIND_LABELS } from './PriceListsView';
 
 const SC = MODULE_COLORS.customers.main;
 const SC_LIGHT = MODULE_COLORS.customers.light;
@@ -33,7 +32,6 @@ interface CustomerForm {
   email: string;
   address: string;
   creditLimit: string;
-  priceListId: string;
   notes: string;
   isActive: boolean;
 }
@@ -45,7 +43,6 @@ const emptyForm: CustomerForm = {
   email: '',
   address: '',
   creditLimit: '0',
-  priceListId: '',
   notes: '',
   isActive: true,
 };
@@ -63,7 +60,6 @@ export default function CustomerFormView({
   const [form, setForm] = useState<CustomerForm>(emptyForm);
   const creating = !id;
   const [selectedSection, setSelectedSection] = useState<SectionId | ''>(sectionId ?? '');
-  const { lists: priceLists } = usePriceLists(sectionId ?? selectedSection ?? undefined);
   const [loading, setLoading] = useState(!creating);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -84,11 +80,9 @@ export default function CustomerFormView({
             email: String(d.email ?? ''),
             address: String(d.address ?? ''),
             creditLimit: String(d.creditLimit ?? '0'),
-            priceListId: String(d.priceListId ?? ''),
             notes: String(d.notes ?? ''),
             isActive: d.isActive !== false,
           });
-          if (d.section) setSelectedSection(d.section as SectionId);
           setError('');
         } else if (!cancelled) {
           setError(json?.error || 'العميل غير موجود');
@@ -131,7 +125,6 @@ export default function CustomerFormView({
           email: form.email || undefined,
           address: form.address || undefined,
           creditLimit: toApiNumber(form.creditLimit),
-          priceListId: form.priceListId || null,
           notes: form.notes || undefined,
           isActive: form.isActive,
         }),
@@ -229,24 +222,6 @@ export default function CustomerFormView({
                   badge="currency"
                   placeholder="0.00"
                   accent={SC}
-                />
-              </Field>
-              <Field label={<><FieldIcon><ListOrdered size={15} /></FieldIcon>قائمة أسعار العميل</>} htmlFor="priceListId">
-                <Select
-                  ariaLabel="قائمة أسعار العميل"
-                  options={[
-                    { value: '', label: 'بدون قائمة خاصة — الافتراضية' },
-                    ...priceLists
-                      .filter((l) => l.isActive)
-                      .map((l) => ({
-                        value: l.id,
-                        label: `${l.name?.ar ?? ''} — ${PRICE_KIND_LABELS[l.kind]}${l.isDefault ? ' (افتراضية)' : ''}`,
-                      })),
-                  ]}
-                  value={form.priceListId}
-                  onChange={(v) => set('priceListId', v)}
-                  searchable
-                  searchPlaceholder="ابحث باسم القائمة..."
                 />
               </Field>
               {!creating && <Field label={<><FieldIcon><ToggleLeft size={15} /></FieldIcon>الحالة</>} htmlFor="isActive">

@@ -42,13 +42,13 @@ html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save, .rm-action-btn.btn-
   height: var(--btn-h-lg) !important;
 }
 
-/* استدارة موحدة:  يرفع الأولوية فوق قاعدة --ds-badge-radius القديمة التي تشمل الأزرار */
-html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .btn-sm, .btn-lg) {
+/* استدارة موحدة: :not(#_) يرفع الأولوية فوق قاعدة --ds-badge-radius القديمة التي تشمل الأزرار */
+html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .btn-sm, .btn-lg):not(#_):not(#__):not(#___) {
   border-radius: var(--btn-radius) !important;
 }
 
 /* رمز العملة كنص صغير بجانب الرقم (CurrencyBadge variant="text") */
-html body .currency-badge.currency-badge--text {
+html body .currency-badge.currency-badge--text:not(#_):not(#__):not(#___) {
   background: var(--ds-color-transparent) !important;
   box-shadow: none !important;
   border: 0 !important;
@@ -62,36 +62,36 @@ html body .currency-badge.currency-badge--text {
 html body .currency-badge.currency-badge--text .currency-badge-label { color: inherit !important; }
 
 /* أزرار تذييل النماذج (حفظ/إلغاء/رجوع متجاورة) — كلها lg بنفس الارتفاع */
-html body .form-actions :is(.btn, .rm-action-btn) {
+html body .form-actions :is(.btn, .rm-action-btn):not(#_):not(#__):not(#___) {
   min-height: var(--btn-h-lg) !important;
   height: var(--btn-h-lg) !important;
 }
 
 /* ── src/design/style-controls.css ─────────────────────────────────────────────── */
 /* ضوابط الشكل (لوحة التحكم): كل قاعدة مشروطة بسمة على <html> — بدون السمة لا يتغير شيء. */
-html[data-fw="light"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn) { font-weight: 600 !important; }
-html[data-fw="bold"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn,td,.input) { font-weight: 800 !important; }
-html[data-bw] body :is(.card,.input,.btn,.table,.modal,.badge,.chip,select,textarea) { border-width: var(--ctl-bw) !important; border-style: solid; }
-html[data-icon] body :is(.btn,.nav-item,.card-header,.input-wrap,th,td,.rm-action-btn) svg { zoom: var(--ctl-icon); }
-html[data-dis] body :is(button,.btn,input,select,textarea):disabled { opacity: var(--ctl-dis) !important; }
+html[data-fw="light"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn):not(#_):not(#__) { font-weight: 600 !important; }
+html[data-fw="bold"] body :is(h1,h2,h3,h4,.card-header,.input-label,th,.btn,td,.input):not(#_):not(#__) { font-weight: 800 !important; }
+html[data-bw] body :is(.card,.input,.btn,.table,.modal,.badge,.chip,select,textarea):not(#_):not(#__) { border-width: var(--ctl-bw) !important; border-style: solid; }
+html[data-icon] body :is(.btn,.nav-item,.card-header,.input-wrap,th,td,.rm-action-btn) svg:not(#_):not(#__) { zoom: var(--ctl-icon); }
+html[data-dis] body :is(button,.btn,input,select,textarea):disabled:not(#_):not(#__) { opacity: var(--ctl-dis) !important; }
 
 /* توحيد ارتفاع حقول الفورم (توكن --field-h) — يستثني حقول الجداول وحقول البحث والـtextarea */
-html body .measure-field:not(td *):not(th *) { min-height: var(--field-h); }
-html body .input-label.si-formula-lab-25 { font-size: var(--fs-r105) !important; font-weight: 800 !important; }
+html body .measure-field:not(td *):not(th *):not(#_):not(#__) { min-height: var(--field-h); }
+html body .input-label.si-formula-lab-25:not(#_):not(#__) { font-size: var(--fs-r105) !important; font-weight: 800 !important; }
 
 /* ── src/design/section-gap.css ─────────────────────────────────────────────── */
 /* فجوة رأسية موحدة بين البطاقات/الأقسام داخل الفورم (توكن --sizing-section-gap = 1.5rem).
    تغطي البطاقات المتجاورة مباشرة تحت <form> بدون حاوية space-y. */
-html body form > .card:not(:first-child),
-html body form > .grid:not(:first-child) { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
-html body form > .grid.gap-5 { gap: var(--sizing-section-gap, 1.5rem) !important; }
+html body form > .card:not(:first-child):not(#_):not(#__),
+html body form > .grid:not(:first-child):not(#_):not(#__) { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
+html body form > .grid.gap-5:not(#_):not(#__) { gap: var(--sizing-section-gap, 1.5rem) !important; }
 
 /* بطاقات متراصة في حاوية عادية (الإعدادات: المستخدمون/الأدوار/الإشعارات/التصميم...) — نفس التوكن.
    الحاويات grid/flex مستثناة لأن لها gap خاص بها. */
-html body main div:not([class*="grid"]):not([class*="flex"]):not([class*="space-y"]) > .card + .card { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
+html body main div:not([class*="grid"]):not([class*="flex"]):not([class*="space-y"]) > .card + .card:not(#_):not(#__) { margin-top: var(--sizing-section-gap, 1.5rem) !important; }
 
 /* أزرار رأس الصفحة تلتف على الهاتف بدل ما تتجاوز حافة الشاشة (فاتورة: رجوع/طباعة/إلغاء) */
-html body .page-header-actions > .flex-wrap {
+html body .page-header-actions > .flex-wrap:not(#_):not(#__) {
   max-width: 100% !important;
   min-width: 0 !important;
 }
@@ -100,19 +100,19 @@ html body .page-header-actions > .flex-wrap {
    1) أزرار رأس الصفحة: نفس الاستدارة في كل الصفحات (زر الرجوع كان 24px والباقي 10px)،
       ولا تنقطع نصوصها (رجوع للمواد كان مقطوع 7px على 390)، وعلى الموبايل كلها 44px
       (كانت 54 / 50 / 44 حسب الصنف). على الديسكتوب الارتفاع كما هو. */
-html body :is(.page-header, .page-header-actions) :is(button, a) {
+html body :is(.page-header, .page-header-actions) :is(button, a):not(#_):not(#__):not(#___):not(#____) {
   border-radius: var(--btn-radius) !important;
   min-width: max-content;
   white-space: nowrap;
 }
 /* 2) عنوان الصفحة: نفس الوزن في كل الصفحات (معمل التركيبات كان 700 والباقي 950) */
-html body .page-title { font-weight: 950 !important; }
+html body .page-title:not(#_):not(#__):not(#___):not(#____) { font-weight: 950 !important; }
 /* 3) رؤوس الجداول: نفس حجم الخط في الجداول داخل النماذج والتقارير وقوائم الصفحات
       (كانت 17.6px في الفواتير/المشتريات/المبيعات/التقارير و13.6px في القوائم)،
       وعلى الموبايل تلتف بدل ما تُقص. */
-html body table th { font-size: 0.85rem !important; }
+html body table th:not(#_):not(#__):not(#___):not(#____) { font-size: 0.85rem !important; }
 @media (max-width: 767px) {
-  html body table th {
+  html body table th:not(#_):not(#__):not(#___):not(#____) {
     white-space: normal !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
@@ -125,23 +125,23 @@ html body table th { font-size: 0.85rem !important; }
 /* 4) ارتفاع خانة البحث والأزرار في الهيدر: من header-row.css (--hdr-control-h) */
 @media (max-width: 767px) {
   /* 5) بطاقة معلومات معمل التركيبات: نفس حشو بطاقات القوائم على الموبايل (كانت 24px مقابل 16.8px) */
-  html body [data-section="formula-lab"] .formula-lab-info-card .card-body {
+  html body [data-section="formula-lab"] .formula-lab-info-card .card-body:not(#_):not(#__):not(#___):not(#____) {
     padding: calc(1.05rem * var(--density)) !important;
   }
 }
 
 /* كروت اللوحة الأربعة (آخر التركيبات/المنتجات/الأكثر مبيعا/التصنيع) بنفس الحجم والارتفاع */
-html body .two-col-layout.dash-equal-grid {
+html body .two-col-layout.dash-equal-grid:not(#_):not(#__):not(#___):not(#____) {
   grid-auto-rows: 1fr !important;
   align-items: stretch !important;
 }
-html body .two-col-layout.dash-equal-grid > * {
+html body .two-col-layout.dash-equal-grid:not(#_):not(#__):not(#___):not(#____) > * {
   height: 100% !important;
 }
 
 /* زر .btn-outline خلفيته من لون القسم (--sc) لكن ظله/هافره كان بياخد الأزرق الثابت من لون الموقع.
    دلوقتي ظل الزر وهافره وفوكسه كلها من نفس لون الزر (--sc). الأحمر/الإلغاء مستثنيين. */
-html body .btn-outline:not(.btn-cancel):not(.btn-danger):not(.btn-del-confirm) {
+html body .btn-outline:not(.btn-cancel):not(.btn-danger):not(.btn-del-confirm):not(#_):not(#__):not(#___):not(#____) {
   --btn-c: var(--sc, var(--primary)) !important;
   --bu-c: var(--sc, var(--primary)) !important;
   --btn-own: var(--sc, var(--primary)) !important;
@@ -162,68 +162,68 @@ html body .btn-outline:not(.btn-cancel):not(.btn-danger):not(.btn-del-confirm) {
 html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-save,
               .btn-copy-solid, .btn-violet-solid, .btn-icon, .icon-btn,
               .rm-action-btn, .hdr-action-btn, .hdr-io-btn, .btn-back,
-              .bravo-section-link) {
+              .bravo-section-link):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--btn-c, var(--sc, var(--primary))) !important;
 }
 /* الأساسي: لونه من --btn-c (نفس ما يرسمه) وليس أزرق ثابت */
-html body .btn-primary {
+html body .btn-primary:not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--btn-c, var(--btn-primary, var(--p-2563eb))) !important;
 }
 /* الدلالي: أحمر للحذف/الإلغاء فقط */
-html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid, .btn-cancel) {
+html body :is(.btn-danger, .btn-red-solid, .btn-red, .btn-danger-solid, .btn-cancel):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--btn-danger, var(--error, var(--p-dc2626))) !important;
 }
-html body .btn-ghost {
+html body .btn-ghost:not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--ds-color-slate-500, var(--p-64748b)) !important;
 }
 /* الشفاف/المحايد: رمادي، لا أزرق */
-html body :is(.btn-neutral, .btn-dark-ghost) {
+html body :is(.btn-neutral, .btn-dark-ghost):not(#bravo-badge-a):not(#bravo-badge-b) {
   --bu-c: var(--ds-color-slate-500, var(--p-64748b)) !important;
 }
 
 /* الزر الحدودي: الخلفية + الظل + الهافر من تعبير واحد (كان الظل أزرق #2563eb
    بينما الخلفية لون القسم — أهم «أزرق شارد» في البرنامج) */
-html body .btn-outline {
+html body .btn-outline:not(#bravo-badge-a):not(#bravo-badge-b) {
   --btn-c: var(--sc, var(--btn-save-fallback, var(--btn-primary, var(--p-2563eb)))) !important;
   --bu-c: var(--btn-c) !important;
 }
 /* أيقونة الزر: لون الزر نفسه (كانت أزرق ثابت في زر النسخ) */
-html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-copy-solid, .btn-violet-solid) svg:first-child {
+html body :is(.btn, .btn-outline, .btn-secondary, .btn-success, .btn-copy-solid, .btn-violet-solid) svg:first-child:not(#bravo-badge-a):not(#bravo-badge-b) {
   color: var(--btn-c, var(--sc, var(--primary))) !important;
 }
-html body :is(.btn-danger, .btn-red-solid, .btn-cancel) svg:first-child {
+html body :is(.btn-danger, .btn-red-solid, .btn-cancel) svg:first-child:not(#bravo-badge-a):not(#bravo-badge-b) {
   color: var(--btn-danger, var(--error, var(--p-dc2626))) !important;
 }
 
 /* --btn-own هو ما تستخدمه design-overrides في hover/active/focus-visible:
    نجعله يساوي لون الزر نفسه بدل لون القسم */
-html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn) {
+html body :is(.btn, .rm-action-btn, .hdr-action-btn, .hdr-io-btn):not(#bravo-badge-a):not(#bravo-badge-b) {
   --btn-own: var(--bu-c) !important;
 }
 
 /* زر النسخ: كان توهجه rgba(37,99,235) وأيقونته #2563eb — بقى لون القسم */
-html body .btn-copy-solid {
+html body .btn-copy-solid:not(#bravo-badge-a):not(#bravo-badge-b) {
   box-shadow: 0 4px 12px -3px color-mix(in srgb, var(--bu-c) 45%, var(--ds-color-transparent)) !important;
 }
-html body .btn-copy-solid:hover:not(:disabled) {
+html body .btn-copy-solid:not(#bravo-badge-a):not(#bravo-badge-b):hover:not(:disabled) {
   box-shadow: 0 6px 14px -3px color-mix(in srgb, var(--bu-c) 50%, var(--ds-color-transparent)) !important;
 }
 
 /* ---------- 2) سلّم الأحجام: أزرار الصفوف والأيقونات على نفس السلّم ---------- */
 /* أزرار صفوف الجداول كانت 24–30px بينما السلّم sm = 36/34/30 */
-html body :is(table, .rm-table, .rm-table-card, .table) :is(.rm-action-btn, .btn) {
+html body :is(table, .rm-table, .rm-table-card, .table) :is(.rm-action-btn, .btn):not(#bravo-badge-a):not(#bravo-badge-b) {
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   border-radius: var(--btn-radius) !important;
 }
 /* أزرار الأيقونات المربعة (منتقي التاريخ) كانت زواياها 0 */
-html body :is(.dtp-iconbtn, .btn-icon, .icon-btn) {
+html body :is(.dtp-iconbtn, .btn-icon, .icon-btn):not(#bravo-badge-a):not(#bravo-badge-b) {
   border-radius: var(--btn-radius) !important;
 }
 
 /* ---------- 3) الحقول وصناديق البحث: شكل واحد وتأثير بلون القسم ---------- */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input) {
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b) {
   border-radius: var(--field-radius, calc(0.75rem * var(--ds-radius-scale, 1))) !important;
   border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 30%, var(--border, var(--p-e2e8f0))) !important;
   background-color: var(--ds-input-bg, var(--p-ffffff)) !important;
@@ -233,15 +233,15 @@ html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-selec
 }
 /* hover: حدود بلون القسم أوضح + ظل خفيف بلونه */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):hover {
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):hover {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 55%, var(--border, var(--p-e2e8f0))) !important;
   box-shadow: 0 2px 8px -4px color-mix(in srgb, var(--sc, var(--primary)) 45%, var(--ds-color-transparent)) !important;
 }
 /* focus: حلقة لون القسم، لا أبيض ولا أسود ولا بنفسجي */
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):focus,
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):focus,
 html body :is(.input, .field-addon, .measure-field, .select-trigger, .unit-select-trigger,
-              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):focus-visible,
+              .hdr-search-input, .dtp-input, textarea.input, .lab-search-input):not(#bravo-badge-a):not(#bravo-badge-b):focus-visible,
 html body .field-addon:focus-within {
   border-color: var(--sc, var(--primary)) !important;
   outline: 2px solid var(--sc, var(--primary)) !important;
@@ -257,7 +257,7 @@ html body :is(.input, .select-trigger, .hdr-search-input, textarea.input)[aria-d
   opacity: 0.7 !important;
 }
 /* البحث في الهيدر: نفس الحقل بلا استثناءات (كان حدوده/تركيزه لون أزرق ثابت) */
-html body .hdr-search-input {
+html body .hdr-search-input:not(#bravo-badge-a):not(#bravo-badge-b) {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 30%, var(--border, var(--p-e2e8f0))) !important;
   box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-0-85) !important;
 }
@@ -269,59 +269,60 @@ html body .hdr-search-input {
    حجم أرقام موحّد، شكل الحالة الفاضية، وأزرار الصفوف بلون القسم.
    مش مطبّق (قرار مفتوح): توحيد --rs-table-natural-w والـ zoom بين الأقسام.
    ============================================================ */
-html body .bravo-data-table thead th {
+html body .bravo-data-table thead th:not(#_):not(#__):not(#___) {
   height: 44px;
   font-weight: 800 !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__) {
   padding-block: 8px !important;
   font-weight: 600;
   border-bottom: 1px solid var(--border, var(--p-e2e9f3)) !important;
 }
-html body .bravo-data-table tbody tr {
+html body .bravo-data-table tbody tr:not(#_):not(#__) {
   transition: background-color var(--ds-transition-fast, 0.15s ease);
 }
-html body .bravo-data-table tbody tr:hover {
+html body .bravo-data-table tbody tr:not(#_):not(#__):hover {
   background: var(--surface-hover, color-mix(in srgb, var(--sc, var(--primary)) 6%, var(--p-fff)));
   box-shadow: inset 3px 0 0 var(--sc, var(--primary));
 }
-html body .bravo-data-table :is(.rm-measure-number, .rm-price-num, .rm-money) {
+html body .bravo-data-table :is(.rm-measure-number, .rm-price-num, .rm-money):not(#_):not(#__) {
   font-size: 0.95rem !important;
   font-weight: 700 !important;
 }
-html body .empty-state { padding: 48px 16px; text-align: center; }
-html body .empty-state :is(.empty-state-subtitle, h3) {
+html body .empty-state:not(#_):not(#__) { padding: 48px 16px; text-align: center; }
+html body .empty-state :is(.empty-state-subtitle, h3):not(#_):not(#__) {
   color: var(--ds-theme-text-primary, var(--text-primary));
   font-weight: 800;
 }
 
 /* ---- توحيد الزوم: كل الجداول بنفس الزوم (نفس حجم الخط وارتفاع الصف)، والجدول العريض يتحرك بسكرول أفقي بدل التصغير ---- */
-html body #bravo-workspace.app-shell .main-content .table-container:has(> .bravo-data-table) {
+html body #bravo-workspace.app-shell .main-content .table-container:has(> .bravo-data-table):not(#_):not(#__) {
   overflow-x: hidden !important;
   overflow-y: visible !important;
 }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table:not(#_):not(#__):not(#___) {
   --rs-fit-zoom: var(--table-unified-zoom, 0.9) !important;
   zoom: var(--rs-fit-zoom) !important;
   width: calc(100cqw / var(--rs-fit-zoom)) !important;
   min-width: 0 !important;
   max-width: calc(100cqw / var(--rs-fit-zoom)) !important;
+  table-layout: auto !important;
 }
 
 /* ارتفاع صف واحد + أزرار صفوف بحجم واحد */
-html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table tbody td:not(#_):not(#__):not(#___) {
   height: 64px !important;
 }
 
 /* خلية القياس (رقم + وحدة): جنب بعض بدل فوق بعض، عشان ارتفاع الصف يفضل واحد في المواد الخام والمخزون */
-html body .bravo-data-table .rm-measure-cell {
+html body .bravo-data-table .rm-measure-cell:not(#_):not(#__):not(#___) {
   flex-direction: row !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
 }
 /* رقم + شارة وحدة في سطر واحد (المخزون) */
-html body .bravo-data-table tbody td > span.font-medium {
+html body .bravo-data-table tbody td > span.font-medium:not(#_):not(#__):not(#___) {
   display: inline-flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -329,22 +330,22 @@ html body .bravo-data-table tbody td > span.font-medium {
   gap: 6px;
   white-space: nowrap !important;
 }
-html body .bravo-data-table tbody td .unit-badge {
+html body .bravo-data-table tbody td .unit-badge:not(#_):not(#__):not(#___) {
   max-width: none !important;
   flex-shrink: 0;
 }
 
 /* ---- بدون سكرول أفقي: الخلايا تلف النص وتتضغط ---- */
-html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th,td) {
+html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(th,td):not(#_):not(#__):not(#___) {
   white-space: normal !important;
   padding-inline: 8.8px !important;
   min-width: 0 !important;
   overflow-wrap: anywhere;
 }
-html body .bravo-data-table tbody td { height: auto !important; min-height: 64px; }
+html body .bravo-data-table tbody td:not(#_):not(#__):not(#___) { height: auto !important; min-height: 64px; }
 
 /* ---- أزرار الإجراءات: أيقونة فوق والاسم تحت، زرين جنب بعض وزرين تحتهم (شبكة 2×2) ---- */
-html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn) {
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn):not(#_):not(#__):not(#___) {
   display: grid !important;
   grid-template-columns: repeat(2, 52px) !important;
   gap: 4px !important;
@@ -360,14 +361,14 @@ html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,spa
    أيقونة فوق والاسم تحت، نص أبيض بخط 800، زوايا 0.7rem، حجم على قد المحتوى.
    لا يمس أزرار الهيدر ولا النماذج (.form-actions) ولا أزرار الحفظ.
    ============================================================ */
-html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg), html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
+html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____), html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg):not(#_):not(#__):not(#___):not(#____) {
   aspect-ratio: 1 / 1;
 }
-html body .form-actions .rm-action-btn {
+html body .form-actions .rm-action-btn:not(#_):not(#__):not(#___):not(#____) {
   min-height: var(--btn-h-lg) !important;
   height: var(--btn-h-lg) !important;
 }
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) svg:first-child {
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) svg:first-child:not(#_):not(#__):not(#___):not(#____) {
   width: 16px !important;
   height: 16px !important;
   padding: 0 !important;
@@ -376,16 +377,16 @@ html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) svg:first
   box-shadow: none !important;
   color: inherit !important;
 }
-html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) span {
+html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) span:not(#_):not(#__):not(#___):not(#____) {
   white-space: nowrap !important;
   font-size: inherit !important;
 }
 
 /* 3 أزرار: الثلاثة جنب بعض في صف واحد (2 = جنب بعض، 4 = 2×2) */
-html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:nth-child(3):last-child) {
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:nth-child(3):last-child):not(#_):not(#__):not(#___):not(#____) {
   grid-template-columns: repeat(3, 52px) !important;
 }
-html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:only-child) {
+html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,span):has(> .rm-action-btn:only-child):not(#_):not(#__):not(#___):not(#____) {
   grid-template-columns: 52px !important;
 }
 
@@ -400,7 +401,7 @@ html body table :is(td, th) :is(input:not([type="checkbox"]):not([type="radio"])
    دفعة (أ): توحيد البحث والـ select وحقل التاريخ وكروت الإحصاء وعناوين الصفحات
    ============================================================ */
 /* بحث داخل الصفحة: نفس شكل .hdr-search-input (حدود 2px، حشو، خط) */
-html body input.input:is([placeholder*="بحث"], [placeholder*="ابحث"]) {
+html body input.input:is([placeholder*="بحث"], [placeholder*="ابحث"]):not(#_):not(#__):not(#___) {
   height: var(--field-h, 3rem) !important;
   padding-block: 0 !important;
   padding-inline: calc(1.25rem * var(--density, 1)) !important;
@@ -410,56 +411,56 @@ html body input.input:is([placeholder*="بحث"], [placeholder*="ابحث"]) {
   border: 2px solid var(--border, var(--p-e2e8f0)) !important;
   border-radius: var(--r-control, calc(0.875rem * var(--ds-radius-scale, 1))) !important;
 }
-html[dir="ltr"] body input.input:is([placeholder*="بحث"], [placeholder*="ابحث"]) {
+html[dir="ltr"] body input.input:is([placeholder*="بحث"], [placeholder*="ابحث"]):not(#_):not(#__):not(#___) {
   padding-right: calc(1.25rem * var(--density, 1)) !important;
   padding-left: calc(2.5rem * var(--density, 1)) !important;
 }
 /* select: نفس زوايا الحقول، وارتفاع واحد */
-html body .select-trigger {
+html body .select-trigger:not(#_):not(#__):not(#___) {
   border-radius: var(--r-control, calc(0.875rem * var(--ds-radius-scale, 1))) !important;
 }
-html body [data-section="formula-lab"] .select-trigger {
+html body [data-section="formula-lab"] .select-trigger:not(#_):not(#__):not(#___) {
   height: var(--field-h, 3rem) !important;
   min-height: var(--field-h, 3rem) !important;
   padding-block: 0 !important;
 }
 /* كارت الإحصاء: الزوايا فقط — الظل (الراحة والهوفر) ملك 05-motion.css
    عشان يشتق من لون القسم، وما يقفلش تأثير المرور بـ !important. */
-html body .bravo-stat-card {
+html body .bravo-stat-card:not(#_):not(#__):not(#___) {
   /* --ds-stat-radius اتشال من هنا (B64): قيمته = التوكن نفسه، فالتعريف كان تكرارًا */
   border-radius: var(--ds-radius) !important;
 }
 /* حقل التاريخ */
-html body .dtp-capsule {
+html body .dtp-capsule:not(#_):not(#__):not(#___) {
   height: var(--field-h, 3rem) !important;
   min-height: var(--field-h, 3rem) !important;
 }
-html body .dtp-input {
+html body .dtp-input:not(#_):not(#__):not(#___) {
   padding-inline: calc(0.875rem * var(--density, 1)) !important;
 }
-html body .dtp-iconbtn {
+html body .dtp-iconbtn:not(#_):not(#__):not(#___) {
   border-radius: var(--btn-radius, 10px) !important;
 }
 /* عنوان الصفحة */
-html body main h1.text-2xl { font-weight: 950 !important; }
+html body main h1.text-2xl:not(#_):not(#__):not(#___) { font-weight: 950 !important; }
 /* لوحة القسم: 3 كروت، الأخير ياخد العرض كله لو العدد فردي (صفوف بنفس الارتفاع) */
-html body .two-col-layout.dash-equal-grid > :last-child:nth-child(odd) {
+html body .two-col-layout.dash-equal-grid > :last-child:nth-child(odd):not(#_):not(#__):not(#___):not(#____) {
   grid-column: 1 / -1 !important;
 }
 
 /* جداول بنود النماذج (فاتورة/بيع/شراء جديد): نفس معيار الجداول (خلية 8px، خط 0.85rem، رأس 800) */
-html body main table:not(.bravo-data-table) thead th { font-weight: 800 !important; }
-html body main table:not(.bravo-data-table) tbody td {
+html body main table:not(.bravo-data-table) thead th:not(#_):not(#__):not(#___) { font-weight: 800 !important; }
+html body main table:not(.bravo-data-table) tbody td:not(#_):not(#__):not(#___) {
   padding-block: 8px !important;
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 /* الزر العائم: أصغر وفي الهامش، والمحتوى محجوز له مكان فلا يغطي أول عمود في الجداول */
-html body .bravo-scroll-fab { left: 0.5rem !important; }
-html body .bravo-scroll-fab > button { width: 2.75rem !important; height: 2.75rem !important; }
+html body .bravo-scroll-fab:not(#_):not(#__):not(#___) { left: 0.5rem !important; }
+html body .bravo-scroll-fab > button:not(#_):not(#__):not(#___) { width: 2.75rem !important; height: 2.75rem !important; }
 @media (min-width: 1025px) {
-  html body main { padding-left: 3.5rem !important; }
+  html body main:not(#_):not(#__):not(#___) { padding-left: 3.5rem !important; }
 }
 
 /* صفحة نظام التصميم: عيّنات الألوان */
@@ -476,46 +477,46 @@ html body .bravo-scroll-fab > button { width: 2.75rem !important; height: 2.75re
 .dsr-top-end { border-start-start-radius: 0; border-start-end-radius: var(--r-card); border-end-start-radius: 0; border-end-end-radius: 0; }
 
 /* ===== تطبيع الاستدارة: كل عائلة عناصر على مقياس النظام (14 / 24 / 10 / pill) ===== */
-html body :is(.form-tab, .form-tabs, .view-mode-toggle, .sup-stat, .tab, .si-formula-lab-3, .si-formula-lab-4, .si-formula-lab-11, .fcd-act, tr.bravo-dt-row, tr.rm-manual-row, tr.bravo-inv-row, tr.rm-row) {
+html body :is(.form-tab, .form-tabs, .view-mode-toggle, .sup-stat, .tab, .si-formula-lab-3, .si-formula-lab-4, .si-formula-lab-11, .fcd-act, tr.bravo-dt-row, tr.rm-manual-row, tr.bravo-inv-row, tr.rm-row):not(#_):not(#__):not(#___) {
   border-radius: var(--r-control) !important;
 }
-html body :is(.bravo-table-card, .bravo-cat-card, .card-header, .empty-state-icon, .bravo-data-table-head, .bravo-cat-card__avatar) {
+html body :is(.bravo-table-card, .bravo-cat-card, .card-header, .empty-state-icon, .bravo-data-table-head, .bravo-cat-card__avatar):not(#_):not(#__):not(#___) {
   border-radius: var(--r-card) !important;
 }
-html body :is(.field-3d-icon, .sup-stat-icon, .bravo-cat-card__swatch, .form-card-head-icon, .cmr-auto-33, .qm-head-icon) {
+html body :is(.field-3d-icon, .sup-stat-icon, .bravo-cat-card__swatch, .form-card-head-icon, .cmr-auto-33, .qm-head-icon):not(#_):not(#__):not(#___) {
   border-radius: var(--r-chip) !important;
 }
-html body :is(.bravo-analytics-bar, .h-2, .form-tab-state, .quality-badge-icon) {
+html body :is(.bravo-analytics-bar, .h-2, .form-tab-state, .quality-badge-icon):not(#_):not(#__):not(#___) {
   border-radius: var(--r-pill) !important;
 }
-html body :is(.rm-action-btn, a.rm-action-btn, button.rm-action-btn) {
+html body :is(.rm-action-btn, a.rm-action-btn, button.rm-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   border-radius: var(--btn-radius) !important;
 }
-html body .bravo-table-card :is(td, th) { border-radius: 0 !important; }
-html body td.rm-col-actions { font-size: inherit !important; }
+html body .bravo-table-card :is(td, th):not(#_):not(#__):not(#___) { border-radius: 0 !important; }
+html body td.rm-col-actions:not(#_):not(#__):not(#___) { font-size: inherit !important; }
 
-html body table :is(th, td) { border-radius: 0 !important; }
+html body table :is(th, td):not(#_):not(#__):not(#___) { border-radius: 0 !important; }
 
 /* ===== توحيد المقاسات: أزرار الهيدر + كل حقول الإدخال على مقياس واحد ===== */
-html body :is(.page-header, .page-header-actions, .hdr-actions, .page-head) :is(.btn, .hdr-action-btn, .hdr-io-btn) {
+html body :is(.page-header, .page-header-actions, .hdr-actions, .page-head) :is(.btn, .hdr-action-btn, .hdr-io-btn):not(#_):not(#__):not(#___):not(#____) {
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
   border-radius: var(--btn-radius) !important;
 }
-html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .select-trigger, .dtp-input, .dtp-capsule, textarea.input):not(td *) {
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .select-trigger, .dtp-input, .dtp-capsule, textarea.input):not(#_):not(#__):not(#___):not(td *) {
   height: var(--field-h, 3rem) !important;
   min-height: var(--field-h, 3rem) !important;
   border-radius: var(--r-control) !important;
 }
-html body textarea { height: auto !important; }
+html body textarea:not(#_):not(#__) { height: auto !important; }
 
 /* أزرار الهيدر وحقل البحث في الهيدر: نفس مقاس باقي الأزرار والحقول (48) */
-html body :is(.page-header, .page-header-actions) :is(button, a.btn, a.btn-back, .hdr-action-btn) {
+html body :is(.page-header, .page-header-actions) :is(button, a.btn, a.btn-back, .hdr-action-btn):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
   border-radius: var(--btn-radius) !important;
 }
-html body .hdr-search-input {
+html body .hdr-search-input:not(#_):not(#__):not(#___):not(#____):not(#_____) {
   height: var(--field-h, 3rem) !important;
   min-height: var(--field-h, 3rem) !important;
   border-radius: var(--r-control) !important;
@@ -535,7 +536,7 @@ html body .hdr-search-input {
 .pos-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* أزرار فوتر الفورم بنفس مقاس أزرار الهيدر في القوايم (48) — مقاس واحد لكل الأزرار */
-html body :is(.form-actions, .card-footer, .form-footer) :is(.hdr-action-btn, .btn, button) {
+html body :is(.form-actions, .card-footer, .form-footer) :is(.hdr-action-btn, .btn, button):not(#_):not(#__):not(#___):not(#____):not(#_____) {
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
   border-radius: var(--btn-radius) !important;
@@ -610,7 +611,7 @@ html body :is(.form-actions, .card-footer, .form-footer) :is(.hdr-action-btn, .b
 .rmv-stat-label { font-size: 10px; font-weight: 800; color: var(--text-muted); }
 .rmv-stat-value { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rmv-card-actions { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
-html body .rmv-card-actions .rm-action-btn {
+html body .rmv-card-actions .rm-action-btn:not(#_):not(#__):not(#___) {
   flex: 1 1 0 !important;
   min-width: 0 !important;
   width: auto !important;
@@ -631,15 +632,15 @@ html body .rmv-card-actions .rm-action-btn {
   line-height: 1 !important;
   box-shadow: none !important;
 }
-html body .rmv-card-actions .rm-action-btn svg { width: 14px !important; height: 14px !important; }
-html body .rmv-card-actions .rm-action-btn:hover { background: var(--sc, var(--p-3b82f6)) !important; color: var(--p-fff) !important; }
+html body .rmv-card-actions .rm-action-btn svg:not(#_):not(#__) { width: 14px !important; height: 14px !important; }
+html body .rmv-card-actions .rm-action-btn:hover:not(#_):not(#__) { background: var(--sc, var(--p-3b82f6)) !important; color: var(--p-fff) !important; }
 .rmv-name, .rmv-code, .rmv-chips { text-align: start; }
 
 /* ===== كروت التركيبات: صفوف الشبكة بمقاس واحد على الديسكتوب فقط =====
    على الموبايل الكارت بيطول طبيعي — توحيد الصفوف هناك بيخلي كل الكروت بطول أطول كارت. */
 @media (min-width: 1024px) {
-  html body .grid:has(> .fcd-card) { grid-auto-rows: 1fr; }
-  html body .fcd-card { height: 100%; }
+  html body .grid:has(> .fcd-card):not(#_):not(#__) { grid-auto-rows: 1fr; }
+  html body .fcd-card:not(#_):not(#__) { height: 100%; }
 }
 
 /* ── src/design/money.css ─────────────────────────────────────────────── */
@@ -647,7 +648,7 @@ html body .rmv-card-actions .rm-action-btn:hover { background: var(--sc, var(--p
    المبلغ الموحّد: الرقم ورمز العملة الصغير بجانبه على سطر واحد، في كل الصفحات والجداول والكروت.
    المصدر الوحيد لتخطيط .money / .rm-money (يُحمَّل بعد قواعد الجداول القديمة).
    ============================================================ */
-html body :is(.money, .rm-money) {
+html body :is(.money, .rm-money):not(#_):not(#__):not(#___) {
   display: inline-flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -657,20 +658,20 @@ html body :is(.money, .rm-money) {
   white-space: nowrap !important;
   direction: ltr;
 }
-html body :is(.money, .rm-money) > .num-text,
-html body :is(.money, .rm-money) > .money-number {
+html body :is(.money, .rm-money) > .num-text:not(#_):not(#__):not(#___),
+html body :is(.money, .rm-money) > .money-number:not(#_):not(#__):not(#___) {
   display: inline !important;
   width: auto !important;
 }
 /* رمز العملة النصي يجي بعد الرقم */
-html body :is(.money, .rm-money) > .currency-badge--text {
+html body :is(.money, .rm-money) > .currency-badge--text:not(#_):not(#__):not(#___) {
   order: 1 !important;
   display: inline !important;
 }
 
 /* حجم رمز العملة النصي: يتغير من هنا فقط */
 :root { --money-symbol-size: .95em; }
-html body .currency-badge.currency-badge--text {
+html body .currency-badge.currency-badge--text:not(#_):not(#__):not(#___) {
   font-size: var(--money-symbol-size) !important;
   opacity: .8;
 }
@@ -682,7 +683,7 @@ html body .currency-badge.currency-badge--text {
    الوضع section: كل الإشعارات بلون القسم الحالي (--section-color).
    يُحمَّل آخر ملف CSS. الإعداد من المفتاح display.notification_color.
    ============================================================ */
-html body .toast-container.toast-mode-section .toast-item {
+html body .toast-container.toast-mode-section .toast-item:not(#_):not(#__) {
   background: var(--section-color, var(--ds-color-blue-600)) !important;
   box-shadow: 0 20px 50px -10px color-mix(in srgb, var(--section-color, var(--ds-color-blue-600)) 45%, var(--ds-color-transparent)) !important;
 }
@@ -690,7 +691,7 @@ html body .toast-container.toast-mode-section .toast-item {
 
 /* زر الجرس في الهيدر: بلون القسم/الصفحة دائمًا (افتراضي، مو إعداد).
    --bell-color يجي من لون الهيدر (SectionHeaderBar) وإلا --section-color. */
-html body .notification-bell-btn {
+html body .notification-bell-btn:not(#_):not(#__):not(#___) {
   --bell-c: var(--bell-color, var(--section-color, var(--ds-color-blue-600)));
   background: var(--bell-c) !important;
   border-color: var(--bell-c) !important;
@@ -701,16 +702,16 @@ html body .notification-bell-btn {
 /* ── src/design/design-system-card.css ─────────────────────────────────────────────── */
 /* شكل البطاقة المختار من «التصميم المركزي» (الإعدادات). يقرأ فقط رموز cards.css
    (--card-bg / --card-bar-h / --card-shadow) وأعلام data-card-style؛ لا يعرّف رموزًا جديدة للقيم. */
-html[data-card-style='flat'] body .card,
-html[data-card-style='glass'] body .card {
+html[data-card-style='flat'] body .card:not(#_):not(#__):not(#___),
+html[data-card-style='glass'] body .card:not(#_):not(#__):not(#___) {
   border-left: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
   border-right: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
   border-bottom: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
 }
-html[data-card-style='flat'] body .card {
+html[data-card-style='flat'] body .card:not(#_):not(#__):not(#___) {
   border-top: var(--card-border-ds, 0 solid var(--ds-color-transparent)) !important;
 }
-html[data-card-style='glass'] body .card {
+html[data-card-style='glass'] body .card:not(#_):not(#__):not(#___) {
   backdrop-filter: blur(10px);
 }
 
@@ -939,20 +940,20 @@ html[data-card-style='glass'] body .card {
 }
 
 /* md — الافتراضي */
-html body .btn {
+html body .btn:not(#_):not(#__) {
   --btn-chip: var(--btn-chip-md);
 }
 /* lg */
-html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save) {
+html body :is(.btn-lg, .btn-primary:not(.btn-sm), .btn-save):not(#_):not(#__) {
   --btn-chip: var(--btn-chip-lg);
   gap: var(--btn-gap-lg) !important;
 }
 /* sm */
-html body :is(.btn-sm, .table td .btn) {
+html body :is(.btn-sm, .table td .btn):not(#_):not(#__) {
   --btn-chip: var(--btn-chip-sm);
 }
 
-html body .btn svg:first-child {
+html body .btn svg:first-child:not(#_):not(#__) {
   width: var(--btn-chip) !important;
   height: var(--btn-chip) !important;
   padding: calc(var(--btn-chip) * 0.25) !important;
@@ -964,7 +965,7 @@ html body .btn svg:first-child {
    .rm-action-btn (أزرار الصفوف والكروت): نفس الدائرة البيضاء كأزرار .btn والهيدر،
    في بداية الزر، بنفس مقاسات السلّم: صف الجدول = sm (36px/24px)، الكارت = md (48px/32px).
    ============================================================ */
-html body .rm-action-btn {
+html body .rm-action-btn:not(#_):not(#__):not(#___) {
   --btn-chip: var(--btn-chip-md);
   flex-direction: row !important;
   gap: var(--btn-gap-md) !important;
@@ -972,14 +973,14 @@ html body .rm-action-btn {
   align-items: center !important;
   justify-content: center !important;
 }
-html body :is(table .rm-action-btn, td .rm-action-btn, .rm-table .rm-action-btn, .rm-table-card .rm-action-btn, .table td .rm-action-btn) {
+html body :is(table .rm-action-btn, td .rm-action-btn, .rm-table .rm-action-btn, .rm-table-card .rm-action-btn, .table td .rm-action-btn):not(#_):not(#__):not(#___) {
   --btn-chip: var(--btn-chip-sm);
   gap: var(--btn-gap-sm) !important;
   padding-inline: calc(0.375rem * var(--density)) !important;
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
 }
-html body .rm-action-btn svg:first-child {
+html body .rm-action-btn svg:first-child:not(#_):not(#__):not(#___) {
   width: var(--btn-chip) !important;
   height: var(--btn-chip) !important;
   padding: calc(var(--btn-chip) * 0.25) !important;
@@ -990,14 +991,14 @@ html body .rm-action-btn svg:first-child {
   box-shadow: 0 4px 8px -2px var(--ds-shadow-icon-lift) !important;
   flex-shrink: 0 !important;
 }
-html body :is(.rm-action-btn.btn-cancel, .rm-action-btn.btn-danger) svg:first-child {
+html body :is(.rm-action-btn.btn-cancel, .rm-action-btn.btn-danger) svg:first-child:not(#_):not(#__):not(#___) {
   color: var(--error, var(--ds-color-red-600)) !important;
 }
 
 /* ارتفاع أزرار الصفوف: سلّم sm حتى لو قاعدة الجدول بخصوصية أعلى */
-html body :is(.table, .data-table) :is(.table, .data-table) td .rm-action-btn,
-html body td.rm-col-actions .rm-action-btn,
-html body td:has(> div > .rm-action-btn) .rm-action-btn {
+html body :is(.table, .data-table) :is(.table, .data-table) td .rm-action-btn:not(#_):not(#__):not(#___),
+html body td.rm-col-actions .rm-action-btn:not(#_):not(#__):not(#___),
+html body td:has(> div > .rm-action-btn) .rm-action-btn:not(#_):not(#__):not(#___) {
   min-height: var(--btn-h-sm) !important;
   height: var(--btn-h-sm) !important;
   padding-block: 0 !important;

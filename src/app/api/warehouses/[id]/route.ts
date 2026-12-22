@@ -9,7 +9,7 @@ import {
   updateWarehouse,
   WarehouseError,
 } from '@/lib/warehouse-service';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { parseSectionValue } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,9 +29,6 @@ async function readDetail(
   try {
     const { id } = await params;
     const warehouse = await getWarehouseById(database, id, identity?.organizationId);
-    if (sectionGuardFails((warehouse as { section?: string | null })?.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'المستودع غير موجود' }, { status: 404 });
-    }
     const stock = await getWarehouseStock(database, id, identity?.organizationId);
     return NextResponse.json({ success: true, data: { warehouse, stock } });
   } catch (error) {
@@ -53,17 +50,11 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await request.json();
-    // قسم المستودع ثابت: الشاشة ترسل قسمها الحالي دائمًا، فلا ننقل مستودعًا
-    // مشتركًا/من قسم آخر إليها — نحتفظ بقسمه الأصلي كما هو.
-    const current = await getWarehouseById(db, id).catch(() => null);
-    if (!current || sectionGuardFails((current as { section?: string | null }).section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'المستودع غير موجود' }, { status: 404 });
-    }
     const updated = await updateWarehouse(db, id, {
       code: body.code,
       name: body.name,
       type: body.type,
-      section: undefined,
+      section: body.section !== undefined ? parseSectionValue(body.section) : undefined,
       address: body.address,
       manager: body.manager,
       phone: body.phone,
@@ -85,15 +76,11 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const current = await getWarehouseById(db, id).catch(() => null);
-    if (!current || sectionGuardFails((current as { section?: string | null }).section, requestedSection(request))) {
-      return NextResponse.json({ success: false, error: 'المستودع غير موجود' }, { status: 404 });
-    }
     await updateWarehouse(db, id, { isActive: false, isDefault: false });
     return NextResponse.json({ success: true, message: 'تم تعطيل المستودع' });
   } catch (error) {

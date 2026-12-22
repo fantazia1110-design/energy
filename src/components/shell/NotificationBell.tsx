@@ -132,7 +132,9 @@ export default function NotificationBell({ className, color }: { className?: str
     };
   }, [open]);
 
-  const unread = signedIn ? items.filter((i) => !seen.has(i.id)).length : 0;
+  if (!signedIn) return null;
+
+  const unread = items.filter((i) => !seen.has(i.id)).length;
 
   const toggle = () => {
     const next = !open;
@@ -178,9 +180,7 @@ export default function NotificationBell({ className, color }: { className?: str
         <CardShell role="dialog"
           style={{ position: 'absolute', insetInlineEnd: 0, top: '110%', width: 320, maxHeight: 380, overflowY: 'auto', zIndex: 60 }}>
           <div className="card-body" style={{ padding: 8 }}>
-            {!signedIn ? (
-              <div style={{ padding: 12, textAlign: 'center', opacity: 0.7 }}>سجّل الدخول لعرض الإشعارات</div>
-            ) : items.length === 0 ? (
+            {items.length === 0 ? (
               <div style={{ padding: 12, textAlign: 'center', opacity: 0.7 }}>لا توجد إشعارات</div>
             ) : (
               items.map((i) => (

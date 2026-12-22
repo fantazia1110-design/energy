@@ -146,10 +146,6 @@ function firstDiff(a, b) {
 const args = process.argv.slice(2);
 
 if (args.includes('--build')) {
-  /* v3 (2026-12-22): الملفات المركزية العشرة هي المصدر نفسه — sources في المانيفست
-     أسماء الطبقات قبل الدمج للتوثيق فقط، وإعادة البناء منها ستمسح التعديلات. */
-  console.log('css-system v3: الملفات المركزية العشرة هي المصدر — عدّل داخلها مباشرة تحت بانر الطبقة الأصلية. لا إعادة بناء.');
-  process.exit(0);
   for (const { layer, css } of buildAll()) {
     writeFileSync(outPath(layer.file), css, 'utf8');
     console.log(`✓ ${layer.file}  (${layer.sources.length} مصدرًا)`);

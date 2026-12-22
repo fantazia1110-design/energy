@@ -1,0 +1,239 @@
+/* ════════════════════════════════════════════════════════════════════════
+   نظام الأزرار المركزي الموحّد — قالب واحد لكل الأزرار
+   الشكل والتأثيرات من أزرار «جيم كنترول» (.btn-3d):
+   حد فاتح، ظل سفلي صلب + ظل ناعم، لمعة علوية، مسح لمعان عند المرور،
+   رفع عند المرور، وضغطة نازلة عند النقر.
+   - أي زر جديد (<button> أو .btn) يأخذ القالب تلقائياً من هنا.
+   - أزرار الإجراءات (rm-action-btn / data-table-action / *-action-btn)
+     لها شكلها المنفصل كما هي، ولا تدخل هذا القالب.
+   - التبويبات والكروت والشرائح والمفاتيح والتنقل ليست أزرار أوامر، مستثناة.
+   - اللون: لون القسم الفرعي الحالي (--sc) أو لون الزر الدلالي، كما هو.
+   النطاق الحالي: قسم المنظفات فقط، بانتظار اعتماد المستخدم قبل التعميم
+   وحذف أشكال الأزرار اليدوية من باقي الملفات.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(.bravo-stat-card):not(.bravo-quick-action)
+  :not(nav button):not(aside button) {
+  --btn-tone: var(--hdr-accent, var(--ui-action-tone, var(--btn-own, var(--btn-c, var(--sc, var(--primary, #2563eb))))));
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 22%) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--btn-tone) 80%, white),
+    var(--btn-tone) 55%,
+    color-mix(in srgb, var(--btn-tone) 78%, black)) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow:
+    0 5px 0 -1px rgb(0 0 0 / 35%),
+    0 14px 26px -10px rgb(0 0 0 / 45%),
+    inset 0 2px 2px rgb(255 255 255 / 45%),
+    inset 0 -4px 7px rgb(0 0 0 / 30%) !important;
+  text-shadow: none !important;
+  filter: none;
+  transition: transform .16s cubic-bezier(.34, 1.56, .64, 1), filter .16s, box-shadow .16s !important;
+}
+
+/* لمعة علوية ثابتة */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button)::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  pointer-events: none;
+  inset: 3% 6% 54%;
+  border-radius: 999px;
+  background: linear-gradient(rgb(255 255 255 / 42%), rgb(255 255 255 / 0%)) !important;
+  z-index: 0;
+}
+
+/* مسح لمعان عند المرور */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button)::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 38%) 50%, transparent 70%) !important;
+  transform: translateX(130%);
+  transition: transform .55s ease;
+  z-index: 0;
+}
+
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* الأيقونة نظيفة بلا دائرة/مربع داخل الزر، بظل خفيف كما في جيم كنترول */
+html[data-main-section="detergents"] body :is(.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn, .frm-btn,
+      .form-card-action, .posv-primary, .posv-secondary, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action])
+  :is(.hdr-solid-icon, .hdr-mini-icon):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________) {
+  width: auto !important; height: auto !important; min-width: 0 !important;
+  flex: 0 0 auto !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important;
+  color: #fff !important;
+}
+html[data-main-section="detergents"] body :is(.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn, .frm-btn,
+      .form-card-action, .posv-primary, .posv-secondary, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________) {
+  width: 20px !important; height: 20px !important; min-width: 20px !important;
+  flex: 0 0 20px !important; padding: 0 !important;
+  background: transparent !important; border-radius: 0 !important;
+  box-shadow: none !important; color: #fff !important; stroke: currentColor !important;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 40%)) !important;
+}
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(.btn, .hdr-action-btn) .hdr-shine { display: none !important; }
+
+/* المرور: رفع + إضاءة + مسح اللمعة */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button):hover:not(:disabled) {
+  filter: brightness(1.1) !important;
+  transform: translateY(-2px) !important;
+  box-shadow:
+    0 7px 0 -1px rgb(0 0 0 / 35%),
+    0 20px 34px -12px rgb(0 0 0 / 50%),
+    inset 0 2px 2px rgb(255 255 255 / 50%),
+    inset 0 -4px 7px rgb(0 0 0 / 30%) !important;
+}
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button):hover:not(:disabled)::after {
+  transform: translateX(-130%);
+}
+
+/* الضغطة: نزول وانكماش خفيف */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, a.btn, .hdr-action-btn, .btn-back, .cc-btn, .bravo-add-btn,
+      .sq-add-btn, .frm-btn, .pp-sugg-btn, .hdr-io-btn, .hdr-search-btn,
+      .notification-bell-btn, .form-card-action, .lab-step-guide-toggle,
+      .posv-primary, .posv-secondary, .pp-pres-bar-btn, .hw-btn)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([role="switch"]):not([aria-pressed])
+  :not(.quality-btn):not(.lab-wizard-step-btn):not(.bravo-lab-step-btn)
+  :not([class*="-chip"]):not(.bravo-chip):not(.select-trigger)
+  :not(.modal-close):not(.dtp-iconbtn):not([class*="card"])
+  :not(nav button):not(aside button):active:not(:disabled) {
+  transform: translateY(3px) scale(.98) !important;
+  box-shadow:
+    0 1px 0 -1px rgb(0 0 0 / 35%),
+    0 6px 14px -8px rgb(0 0 0 / 45%),
+    inset 0 2px 5px rgb(0 0 0 / 30%),
+    inset 0 -2px 4px rgb(255 255 255 / 18%) !important;
+}
+
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, .hdr-action-btn, .btn-back)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([class*="card"]):disabled {
+  filter: grayscale(.4) !important;
+  transform: none !important;
+  opacity: .55 !important;
+  cursor: not-allowed !important;
+}
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(button, .btn, .hdr-action-btn, .btn-back)
+  :not(.rm-action-btn):not([data-table-action]):not([class*="-action-btn"])
+  :not([role="tab"]):not([class*="card"]):focus-visible {
+  outline: 2px solid var(--btn-tone, var(--sc, #2563eb)) !important;
+  outline-offset: 2px !important;
+}
+
+/* الألوان الدلالية كما هي: حذف/إلغاء أحمر، نجاح أخضر، تحذير كهرماني */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(.btn-danger, .btn-cancel, .btn-red-solid, .btn-danger-solid,
+      .btn-del-confirm, .hdr-action-btn--danger, .is-danger)
+  :not(.rm-action-btn):not([data-table-action]) { --btn-tone: #dc2626; }
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  .btn-success:not(.rm-action-btn):not([data-table-action]) { --btn-tone: #16a34a; }
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(.btn-warning, .is-warning):not(.rm-action-btn) { --btn-tone: #d97706; }
+
+/* الشفاف/المحايد يبقى فاتحاً بنفس القالب: سطح أبيض ونص بلون القسم */
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(.btn-outline, .btn-ghost, .btn-light, .btn-secondary, .btn-neutral)
+  :not(.rm-action-btn):not([data-table-action]):not(.btn-cancel):not(.btn-danger) {
+  background: linear-gradient(145deg, #ffffff, color-mix(in srgb, var(--btn-tone) 8%, white)) !important;
+  border-color: color-mix(in srgb, var(--btn-tone) 45%, white) !important;
+  color: var(--btn-tone) !important;
+  box-shadow:
+    0 5px 0 -1px color-mix(in srgb, var(--btn-tone) 35%, black),
+    0 14px 26px -10px rgb(0 0 0 / 30%),
+    inset 0 2px 2px rgb(255 255 255 / 80%),
+    inset 0 -4px 7px color-mix(in srgb, var(--btn-tone) 14%, transparent) !important;
+}
+:is(html[data-main-section="detergents"], [data-main-section="detergents"])
+  :is(.btn-outline, .btn-ghost, .btn-light, .btn-secondary, .btn-neutral)
+  :not(.rm-action-btn):not([data-table-action]) svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#____________):not(#_____________):not(#______________):not(#_______________):not(#________________):not(#_________________):not(#__________________):not(#___________________):not(#____________________):not(#_____________________):not(#______________________):not(#_______________________) {
+  color: var(--btn-tone) !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(html[data-main-section="detergents"], [data-main-section="detergents"])
+    :is(button, .btn, .hdr-action-btn, .btn-back)
+    :not(.rm-action-btn):not([data-table-action]) {
+    transition: none !important;
+  }
+}

@@ -39,7 +39,6 @@ import {
   getUnits,
   initUnits,
   saveUnits,
-  syncUnitsToDb,
   unitById,
   DEFAULT_UNITS,
   UNIT_CATEGORY_LABELS,
@@ -147,6 +146,27 @@ function Chips({
   );
 }
 
+/** يحفظ نسخة مبسّطة من الوحدات المحلية في قاعدة البيانات لتظهر في كل شاشات البرنامج */
+async function syncUnitsToDb(local: MeasurementUnit[], deleteMissing = false): Promise<void> {
+  try {
+    const payload = local.map((u) => ({
+      id: u.id,
+      name: u.name,
+      symbol: u.symbol,
+      type: u.category,
+      isBase: u.isBase,
+      conversionFactor: effectiveFactor(u),
+    }));
+    await fetch('/api/units/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ units: payload, deleteMissing }),
+    });
+  } catch {
+    /* فشل الاتصال — يبقى الحفظ محلياً ولا نعطّل الواجهة */
+  }
+}
+
 export default function UnitsManagerView() {
   const toast = useToast();
   const [units, setUnits] = useState<MeasurementUnit[]>([]);
@@ -161,33 +181,9 @@ export default function UnitsManagerView() {
   const [overId, setOverId] = useState<string | null>(null);
   const [dragPointer, setDragPointer] = useState<number | null>(null);
   const overRef = useRef<{ id: string; lower: boolean } | null>(null);
-  /* لا إضافة/حفظ قبل تحميل الوحدات المحفوظة — القائمة تبدأ فارغة،
-     وحفظ وحدة واحدة قبل التحميل يمسح كل الوحدات المحفوظة. */
-  const [loaded, setLoaded] = useState(false);
-  const loadedRef = useRef(false);
-  const guardLoaded = (): boolean => {
-    if (loadedRef.current) return true;
-    toast.warning('جارٍ التحميل', 'انتظر تحميل الوحدات المحفوظة قبل التعديل.');
-    return false;
-  };
-  /* مزامنة الخادم: الفشل يُنبَّه ولا يمر صامتًا خلف رسالة نجاح */
-  const syncOrWarn = (list: MeasurementUnit[], deleteMissing = false) => {
-    void syncUnitsToDb(list, deleteMissing).then((res) => {
-      if (!res) {
-        toast.warning(
-          'حُفظ محليًا فقط',
-          'تعذّرت مزامنة الوحدات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
-        );
-      }
-    });
-  };
 
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      setUnits(initUnits());
-      loadedRef.current = true;
-      setLoaded(true);
-    }, 0);
+    const id = window.setTimeout(() => setUnits(initUnits()), 0);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -195,7 +191,7 @@ export default function UnitsManagerView() {
 
   /** إعادة ترتيب بالسحب — يُدرج قبل/بعد الهدف حسب نصف الصف المخطوف */
   const reorder = (drag: string, target: string, after: boolean) => {
-    if (!guardLoaded() || drag === target) return;
+    if (drag === target) return;
     const di = units.findIndex((u) => u.id === drag);
     const ti = units.findIndex((u) => u.id === target);
     if (di < 0 || ti < 0) return;
@@ -203,9 +199,9 @@ export default function UnitsManagerView() {
     const [it] = next.splice(di, 1);
     const ni = next.findIndex((u) => u.id === target);
     next.splice(ni + (after ? 1 : 0), 0, it);
-    const saved = saveUnits(next);
+    saveUnits(next);
     refresh();
-    syncOrWarn(saved);
+    void syncUnitsToDb(next);
   };
 
   /** بدء السحب بالفأرة/اللمس عبر Pointer Events (أكثر موثوقية من HTML5 DnD) */
@@ -284,7 +280,6 @@ export default function UnitsManagerView() {
   }, [units, search, catFilter]);
 
   const openAdd = () => {
-    if (!guardLoaded()) return;
     const d = emptyDraft();
     const base = baseUnitOf('weight');
     d.contentUnitId = base ? base.id : '';
@@ -296,7 +291,6 @@ export default function UnitsManagerView() {
   };
 
   const openEdit = (u: MeasurementUnit) => {
-    if (!guardLoaded()) return;
     const d = draftFromUnit(u);
     if (u.hasContent && !u.contentUnitId) d.relationMode = 'factor';
     if (!d.perUnitUnitId) d.perUnitUnitId = baseUnitOf('weight')?.id ?? '';
@@ -312,25 +306,11 @@ export default function UnitsManagerView() {
     setModalOpen(true);
   };
 
-  /* تعيين أساسية جديدة (وحدة جديدة، أو نقل لفئة أخرى) يحتاج معاملها مقابل
-     الأساسية الحالية في الفئة، وإلا تُعاد معايرة الباقي على معامل 1 خطأً.
-     تعديل وحدة قائمة في فئتها معاملها معروف من القائمة المحفوظة. */
-  const editingUnit = editingId ? units.find((u) => u.id === editingId) : undefined;
-  const currentBase = units.find((u) => u.category === form.category && u.isBase && u.id !== editingId);
-  const needsBaseFactor =
-    form.relationMode === 'base' &&
-    !!currentBase &&
-    (!editingUnit || editingUnit.category !== form.category);
-
   const preview = useMemo(() => {
     const out: { main: string; sub?: string } = { main: '' };
     if (!form.name.trim() && !form.symbol.trim()) return out;
     if (form.relationMode === 'base') {
-      const f = parseLocalizedNumber(form.factor);
-      out.main =
-        needsBaseFactor && Number.isFinite(f) && f > 0 && currentBase
-          ? `1 ${form.symbol || form.name} = ${f} ${currentBase.symbol} — وستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`
-          : `ستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`;
+      out.main = `ستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`;
       return out;
     }
     if (form.relationMode === 'factor') {
@@ -353,7 +333,7 @@ export default function UnitsManagerView() {
         ? c.symbol !== c.name
           ? `1 ${form.symbol || form.name} ${verb} ${q} ${c.symbol} (${c.name})`
           : `1 ${form.symbol || form.name} ${verb} ${q} ${c.symbol}`
-        : `1 ${form.symbol || form.name} ${verb} ${q} —`;
+        : `1 ${form.symbol || form.name} ${verb} ${q} â€”`;
     }
     if (form.perUnit) {
       const w = parseLocalizedNumber(form.perUnitQty);
@@ -370,26 +350,15 @@ export default function UnitsManagerView() {
       }
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, units, editingId]);
+  }, [form]);
 
   const save = () => {
-    if (!guardLoaded()) return;
     if (!form.name.trim()) {
       toast.warning('اسم مطلوب', 'أدخل اسم الوحدة.');
       return;
     }
     if (!form.symbol.trim()) {
       toast.warning('رمز مطلوب', 'أدخل رمز الوحدة.');
-      return;
-    }
-    /* الأساسية الحالية لا تُلغى ولا تُنقل لفئة أخرى من هنا — وإلا اختار
-       الحفظ أساسية عشوائية من ترتيب القائمة. عيّن أخرى أساسية أولًا. */
-    if (editingUnit?.isBase && (form.relationMode !== 'base' || form.category !== editingUnit.category)) {
-      toast.warning(
-        'الوحدة الأساسية مطلوبة',
-        'لا يمكن إلغاء الأساسية الحالية أو نقلها لفئة أخرى — عيّن وحدة أخرى كأساسية في فئتها أولاً.',
-      );
       return;
     }
     const symbolDup = units.find((u) => u.symbol.trim() === form.symbol.trim() && u.id !== editingId);
@@ -404,20 +373,7 @@ export default function UnitsManagerView() {
     let contentUnitId: string | undefined;
 
     if (form.relationMode === 'base') {
-      if (needsBaseFactor) {
-        const f = parseLocalizedNumber(form.factor);
-        if (!Number.isFinite(f) || f <= 0) {
-          toast.warning(
-            'معامل مطلوب',
-            `أدخل معامل هذه الوحدة مقابل الأساسية الحالية (${currentBase?.symbol ?? ''}) قبل تعيينها أساسية.`,
-          );
-          return;
-        }
-        /* المعامل الواصل محسوب مقابل الأساسية القديمة — به تُعاد معايرة الباقي */
-        factor = f;
-      } else {
-        factor = 1;
-      }
+      factor = 1;
     } else if (form.relationMode === 'factor') {
       const f = parseLocalizedNumber(form.factor);
       if (!Number.isFinite(f) || f <= 0) {
@@ -492,20 +448,15 @@ export default function UnitsManagerView() {
     } else {
       cleaned.push(next);
     }
-    if (next.isBase) {
-      for (const u of cleaned) {
-        if (u.id !== next.id && u.category === next.category) u.isBase = false;
-      }
-    }
-    const saved = saveUnits(cleaned);
+    saveUnits(cleaned);
     refresh();
-    syncOrWarn(saved);
+    void syncUnitsToDb(cleaned);
     setModalOpen(false);
     toast.success(editingId ? 'تم تعديل الوحدة' : 'تمت إضافة الوحدة', `${next.name} (${next.symbol})`);
   };
 
   const remove = () => {
-    if (!deleteTarget || !guardLoaded()) return;
+    if (!deleteTarget) return;
     const next = units
       .filter((u) => u.id !== deleteTarget.id)
       .map((u) =>
@@ -513,19 +464,18 @@ export default function UnitsManagerView() {
           ? { ...u, hasContent: false as const, contentUnitId: undefined, contentQuantity: undefined }
           : u,
       );
-    const saved = saveUnits(next);
+    saveUnits(next);
     refresh();
-    syncOrWarn(saved, true);
+    void syncUnitsToDb(next, true);
     setDeleteTarget(null);
     toast.success('تم حذف الوحدة', `حُذفت وحدة «${deleteTarget.name}» بنجاح.`);
   };
 
   const resetAll = () => {
-    if (!guardLoaded()) return;
     const next = DEFAULT_UNITS.map((u) => ({ ...u }));
-    const saved = saveUnits(next, { rescaleBaseChange: false });
+    saveUnits(next);
     refresh();
-    syncOrWarn(saved, true);
+    void syncUnitsToDb(next, true);
     setConfirmReset(false);
     toast.success('تمت الاستعادة', 'عادت الوحدات إلى القيم الافتراضية.');
   };
@@ -547,7 +497,6 @@ export default function UnitsManagerView() {
               className="um-auto-6"
               
               onClick={() => setConfirmReset(true)}
-              disabled={!loaded}
             >
               <RotateCcw size={16} />
               استعادة الافتراضية
@@ -556,7 +505,7 @@ export default function UnitsManagerView() {
               bare
               className="um-auto-7"
               onClick={openAdd}
-              disabled={!loaded}
+              
             >
               <Plus size={16} />
               إضافة وحدة
@@ -719,7 +668,7 @@ export default function UnitsManagerView() {
                             dir="ltr"
                             
                           >
-                            {formatFactor(effectiveFactor(u))}
+                            {effectiveFactor(u)}
                           </span>
                         </TD>
                 <TD  className="rm-col-actions um-auto-13">
@@ -774,7 +723,7 @@ export default function UnitsManagerView() {
           <Info size={15}   className="um-auto-20" />
           <span>
             رتّب الوحدات بسهم الأعلى/الأسفل حسب ما يناسب شاشاتك، والمعامل الفعلي يُحسب حتى حالة الاحتواء — مثال: «علبة تحتوي
-            12 قطعة» معاملها 12. كل التغييرات تُحفظ فوراً محلياً وتظهر في كل شاشات البرنامج.
+            12 قطعة» معاملها 12. كل التغييرات تُحفظ تلقائياً محلياً وتظهر في كل شاشات البرنامج.
           </span>
         </div>
       </CardShell>
@@ -860,32 +809,16 @@ export default function UnitsManagerView() {
           <div className="sm:col-span-2 form-group-divider" />
 
           {form.relationMode === 'base' && (
-            <>
-              <div
-                className="sm:col-span-2 dsr-control p-5 border-2 flex items-start gap-3 font-bold um-auto-26"
-                
-              >
-                <Ruler size={18} className="shrink-0 mt-0.5" />
-                <p>
-                  هذه الوحدة ستصبح المرجع الأساسي لفئة «{UNIT_CATEGORY_LABELS[form.category]}»، وسيُحسب الجميع بالنسبة
-                  لها. إن وُجدت أساسية أخرى في الفئة نفسها ستتوقف عن كونها أساسية.
-                </p>
-              </div>
-              {needsBaseFactor && currentBase && (
-                <>
-                  <Field label="معامل التحويل للأساسية الحالية" htmlFor="fld-unitsmanagerview-0">
-                    <NumberField id="fld-unitsmanagerview-0" placeholder="مثال: 0.5" value={form.factor} onChange={(v) => setForm({ ...form, factor: v })} />
-                  </Field>
-                  <p className="text-sm font-bold pb-2 um-auto-27" >
-                    1 {form.symbol || 'الوحدة'} ={' '}
-                    <span className="font-black um-auto-20" >
-                      {form.factor || '…'}
-                    </span>{' '}
-                    × {currentBase.symbol} — وبه تُعاد معايرة بقية وحدات الفئة
-                  </p>
-                </>
-              )}
-            </>
+            <div
+              className="sm:col-span-2 dsr-control p-5 border-2 flex items-start gap-3 font-bold um-auto-26"
+              
+            >
+              <Ruler size={18} className="shrink-0 mt-0.5" />
+              <p>
+                هذه الوحدة ستصبح المرجع الأساسي لفئة «{UNIT_CATEGORY_LABELS[form.category]}»، وسيُحسب الجميع بالنسبة
+                لها. إن وُجدت أساسية أخرى في الفئة نفسها ستتوقف عن كونها أساسية تلقائياً.
+              </p>
+            </div>
           )}
 
           {form.relationMode === 'factor' && (
@@ -896,7 +829,7 @@ export default function UnitsManagerView() {
               <p className="text-sm font-bold pb-2 um-auto-27" >
                 1 {form.symbol || 'الوحدة'} ={' '}
                 <span className="font-black um-auto-20" >
-                  {form.factor || '…'}
+                  {form.factor || 'â€¦'}
                 </span>{' '}
                 × {baseUnitOf(form.category)?.symbol || 'الأساسية'}
               </p>
@@ -916,7 +849,7 @@ export default function UnitsManagerView() {
                     .filter((u) => u.id !== editingId)
                     .map((u) => ({
                       value: u.id,
-                      label: `${u.name} (${u.symbol}) — ${UNIT_CATEGORY_LABELS[u.category]}`,
+                      label: `${u.name} (${u.symbol}) â€” ${UNIT_CATEGORY_LABELS[u.category]}`,
                     }))}
                   value={form.contentUnitId}
                   onChange={(v) => setForm({ ...form, contentUnitId: v })}
@@ -978,7 +911,7 @@ export default function UnitsManagerView() {
                         className="sm:col-span-2 font-bold text-center mt-3 um-auto-31"
                         
                       >
-                        هو وزن القطعة الواحدة داخل العبوة ({c.name})، ويُحسب إجمالي العبوة = عددها × هذا
+                        هو وزن القطعة الواحدة داخل العبوة ({c.name})، ويُحسب إجمالي العبوة تلقائياً = عددها × هذا
                         الوزن.
                       </p>
                     );
@@ -1023,7 +956,7 @@ export default function UnitsManagerView() {
 
           <p className="sm:col-span-2 font-bold um-auto-36" >
             كل وحدة من فئة: وزن (كجم/جم/طن)، حجم (لتر/مل)، أو عدد (قطعة/علبة/كرتونة). وحدة العدد يمكن ربطها بمحتوى
-            (مثال: العلبة تحتوي 12 قطعة أو 25 كجم) أو بوزنٍ لكل عبوة، ويُحسب إجمالي الوزن.
+            (مثال: العلبة تحتوي 12 قطعة أو 25 كجم) أو بوزنٍ لكل عبوة، ويُحسب إجمالي الوزن تلقائياً.
           </p>
         </div>
       </Modal>
@@ -1034,11 +967,11 @@ export default function UnitsManagerView() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={remove}
         title="حذف وحدة قياس"
-        headline={`«${deleteTarget?.name}» (${deleteTarget?.symbol})`}
+        headline={`آ«${deleteTarget?.name}آ» (${deleteTarget?.symbol})`}
         effect={
           deleteTarget?.isBase
-            ? 'هيختفي نهائيًا، وسيتم اختيار وحدة أساسية أخرى في فئتها.'
-            : 'ستُحذف نهائيًا ولن تظهر في أي شاشة بعد الآن. الوحدات المرتبطة بها كمحتوى ستُفصل.'
+            ? 'هيختفي نهائيًا، وسيتم اختيار وحدة أساسية أخرى تلقائيًا في فئتها.'
+            : 'ستُحذف نهائيًا ولن تظهر في أي شاشة بعد الآن. الوحدات المرتبطة بها كمحتوى ستُفصل تلقائيًا.'
         }
         warning="الإجراء ده ما بيتترجعش."
       />

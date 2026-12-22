@@ -3,7 +3,6 @@ import { db } from '@/db';
 import { rawMaterials, rawMaterialPrices, suppliers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,10 +13,6 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const [guardRow] = await db.select({ section: rawMaterials.section }).from(rawMaterials).where(eq(rawMaterials.id, id)).limit(1);
-    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
-      return NextResponse.json({ success: false, error: 'المادة الخام غير موجودة' }, { status: 404 });
-    }
 
     const rows = await db
       .select({
@@ -67,7 +62,7 @@ export async function POST(
       .from(rawMaterials)
       .where(eq(rawMaterials.id, id));
 
-    if (!material || sectionGuardFails(material.section, requestedSection(request))) {
+    if (!material) {
       return NextResponse.json(
         { success: false, error: 'المادة الخام غير موجودة' },
         { status: 404 }

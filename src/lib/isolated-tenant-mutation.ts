@@ -7,7 +7,6 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { auditLogs, users, customers, suppliers, products, rawMaterials, categories, units, warehouses, formulas, packaging } from '@/db/schema';
 import { checkLoginOrigin } from '@/lib/auth';
 import { hasPermission } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
 import { requirementFor } from '@/lib/permission-routes';
 import { pilotDependencies } from '@/lib/tenant-pilot-server';
 import { withTenantDrizzle, type TenantIdentity } from '@/saas/tenant-drizzle.mjs';
@@ -21,7 +20,7 @@ class RejectedResponse extends Error {
 /** Explicitly migrated writes only; an error response rolls the transaction back. */
 export async function isolatedTenantMutation(
   request: NextRequest,
-  path: '/api/customers' | '/api/suppliers' | '/api/raw-materials' | '/api/products' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/warehouses' | '/api/warehouse-sections' | '/api/price-lists' | '/api/purchase-orders' | '/api/goods-receipts' | '/api/purchase-returns' | '/api/cheques' | '/api/eta/documents',
+  path: '/api/customers' | '/api/suppliers' | '/api/raw-materials' | '/api/products' | '/api/formulas' | '/api/invoices' | '/api/expenses' | '/api/warehouses' | '/api/purchase-orders' | '/api/goods-receipts',
   entityId: string | null,
   handler: (request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) => Promise<NextResponse>,
   legacyDatabase: NodePgDatabase,
@@ -45,10 +44,9 @@ export async function isolatedTenantMutation(
   }
   try {
     const result = await withTenantDrizzle(pilotDependencies(), token, async (database, identity) => {
-      const [user] = await database.select({ role: users.role, roleKey: users.roleKey, permissions: users.permissions, active: users.isActive })
+      const [user] = await database.select({ role: users.role, permissions: users.permissions, active: users.isActive })
         .from(users).where(and(eq(users.id, identity.userId), eq(users.organizationId, identity.organizationId))).limit(1);
-      const custom = user ? await loadCustomRolePermissions(database, user.roleKey, identity.organizationId) : undefined;
-      if (!user || !user.active || !requirement.anyOf.some((permission) => hasPermission(user.role, user.permissions, permission, custom))) return { allowed: false as const };
+      if (!user || !user.active || !requirement.anyOf.some((permission) => hasPermission(user.role, user.permissions, permission))) return { allowed: false as const };
       const response = await database.transaction(async (tx) => {
         // Lock and check target ownership before invoking legacy update/delete handlers.
         // Null ownership is retained only for compatibility with old tenant data.
@@ -169,7 +167,7 @@ export async function isolatedTenantMutation(
         await tx.insert(auditLogs).values({
           organizationId: identity.organizationId, userId: identity.userId,
           action: request.method === 'POST' ? path === '/api/invoices' ? 'sell' : path === '/api/goods-receipts' ? 'receive' : 'create' : request.method === 'PUT' ? 'update' : path === '/api/formulas' ? 'archive' : 'delete',
-          entityType: ({ '/api/customers': 'customer', '/api/suppliers': 'supplier', '/api/raw-materials': 'raw_material', '/api/products': 'product', '/api/formulas': 'formula', '/api/invoices': 'invoice', '/api/expenses': 'expense', '/api/warehouses': 'warehouse', '/api/warehouse-sections': 'warehouse', '/api/price-lists': 'price_list', '/api/purchase-orders': 'purchase_order', '/api/goods-receipts': 'goods_receipt', '/api/purchase-returns': 'purchase_return', '/api/cheques': 'cheque', '/api/eta/documents': 'eta_document' } as const)[path], entityId: id,
+          entityType: ({ '/api/customers': 'customer', '/api/suppliers': 'supplier', '/api/raw-materials': 'raw_material', '/api/products': 'product', '/api/formulas': 'formula', '/api/invoices': 'invoice', '/api/expenses': 'expense', '/api/warehouses': 'warehouse', '/api/purchase-orders': 'purchase_order', '/api/goods-receipts': 'goods_receipt' } as const)[path], entityId: id,
         });
         return response;
       });
