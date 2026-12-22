@@ -11,6 +11,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/barcode-service';
 import { dec, sub } from '@/lib/decimal';
 import { moveStock, InventoryError } from '@/lib/inventory-service';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,11 +80,14 @@ async function readDetail(
       .leftJoin(warehouses, identity ? and(eq(products.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(products.warehouseId, warehouses.id))
       .where(and(eq(products.id, id), identity ? or(eq(products.organizationId, identity.organizationId), isNull(products.organizationId)) : undefined));
 
-    if (!product) {
+    if (!product || sectionGuardFails(product.section, requestedSection(_request))) {
       return NextResponse.json(
         { success: false, error: 'المنتج غير موجود' },
         { status: 404 }
       );
+    }
+    if (invalidSectionParam(_request)) {
+      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
     }
 
     return NextResponse.json({ success: true, data: product });
@@ -121,15 +125,18 @@ async function updateOne(
     }
 
     const [existing] = await database
-      .select({ id: products.id, currentQuantity: products.currentQuantity, organizationId: products.organizationId })
+      .select({ id: products.id, section: products.section, currentQuantity: products.currentQuantity, organizationId: products.organizationId })
       .from(products)
       .where(eq(products.id, id));
 
-    if (!existing) {
+    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المنتج غير موجود' },
         { status: 404 }
       );
+    }
+    if (isSectionMove(existing.section, body.section)) {
+      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
     const {
@@ -279,6 +286,10 @@ async function deleteOne(
 ) {
   try {
     const { id } = await params;
+    const [existing] = await database.select({ section: products.section }).from(products).where(eq(products.id, id));
+    if (!existing || sectionGuardFails(existing.section, requestedSection(_request))) {
+      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
+    }
 
     const [updated] = await database
       .update(products)

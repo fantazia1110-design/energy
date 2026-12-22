@@ -4,6 +4,7 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { getEtaDocument } from '@/lib/eta-service';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ async function readDetail(
   try {
     const { id } = await params;
     const data = await getEtaDocument(database, id, identity?.organizationId);
-    if (!data) {
+    if (!data || sectionGuardFails((data as { section?: string | null }).section, requestedSection(_request))) {
       return NextResponse.json({ success: false, error: 'مستند الفاتورة الإلكترونية غير موجود' }, { status: 404 });
     }
     return NextResponse.json({ success: true, data });

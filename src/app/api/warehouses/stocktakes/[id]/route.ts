@@ -3,6 +3,7 @@ import { db } from '@/db';
 import { stocktakes, warehouses } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getStocktakeLines, WarehouseError } from '@/lib/warehouse-service';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,13 +22,14 @@ export async function GET(
         notes: stocktakes.notes,
         warehouseId: stocktakes.warehouseId,
         warehouseName: warehouses.name,
+        section: stocktakes.section,
       })
       .from(stocktakes)
       .leftJoin(warehouses, eq(stocktakes.warehouseId, warehouses.id))
       .where(eq(stocktakes.id, id))
       .limit(1);
 
-    if (!head) {
+    if (!head || sectionGuardFails(head.section, requestedSection(_request))) {
       return NextResponse.json({ success: false, error: 'الجرد غير موجود' }, { status: 404 });
     }
     const lines = await getStocktakeLines(db, id);

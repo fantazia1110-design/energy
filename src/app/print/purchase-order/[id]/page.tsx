@@ -10,6 +10,8 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
+import { headers } from 'next/headers';
+import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations } from '@/db/schema';
@@ -26,6 +28,8 @@ export const dynamic = 'force-dynamic';
  */
 export default async function PurchaseOrderPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const session = await getSessionFromRequest(await headers());
+  if (!session) notFound();
 
   let po: Awaited<ReturnType<typeof getPurchaseOrder>>;
   try {
@@ -34,7 +38,8 @@ export default async function PurchaseOrderPrintPage({ params }: { params: Promi
     notFound();
   }
 
-  const org = await getOrganizationProfile(po.organizationId ?? null);
+  if (po.organizationId && po.organizationId !== session.organizationId) notFound();
+  const org = await getOrganizationProfile(session.organizationId);
 
   return (
     <>

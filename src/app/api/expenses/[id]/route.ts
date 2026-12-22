@@ -7,6 +7,7 @@ import { categories, expenses, paymentMethodEnum } from '@/db/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { journalEntries } from '@/db/schema';
 import { getExpenseAccountRef, methodAccountKey, postEntry, reverseEntryBySource } from '@/lib/accounting-service';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,11 +26,11 @@ export async function DELETE(
       );
     }
 
-    const [existing] = await db.select({ id: expenses.id })
+    const [existing] = await db.select({ id: expenses.id, section: expenses.section })
       .from(expenses)
       .where(eq(expenses.id, id));
 
-    if (!existing) {
+    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المصروف غير موجود' },
         { status: 404 }
@@ -96,7 +97,7 @@ async function readDetail(_request: NextRequest, { params }: { params: Promise<{
     .from(expenses)
     .leftJoin(categories, identity ? and(eq(expenses.categoryId, categories.id), or(eq(categories.organizationId, identity.organizationId), isNull(categories.organizationId))) : eq(expenses.categoryId, categories.id))
     .where(and(eq(expenses.id, id), identity ? or(eq(expenses.organizationId, identity.organizationId), isNull(expenses.organizationId)) : undefined));
-  if (!row) return NextResponse.json({ success: false, error: 'المصروف غير موجود' }, { status: 404 });
+  if (!row || sectionGuardFails(row.section, requestedSection(_request))) return NextResponse.json({ success: false, error: 'المصروف غير موجود' }, { status: 404 });
   return NextResponse.json({ success: true, data: row });
 }
 
@@ -107,7 +108,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (!UUID.test(id)) return NextResponse.json({ success: false, error: 'معرّف المصروف غير صالح' }, { status: 400 });
     const body = await request.json();
     const [existing] = await db.select({ id: expenses.id, section: expenses.section }).from(expenses).where(eq(expenses.id, id));
-    if (!existing) return NextResponse.json({ success: false, error: 'المصروف غير موجود' }, { status: 404 });
+    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) return NextResponse.json({ success: false, error: 'المصروف غير موجود' }, { status: 404 });
+    if (isSectionMove(existing.section, body.section)) return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
 
     const amount = Number(body.amount);
     if (!Number.isFinite(amount) || amount <= 0) {

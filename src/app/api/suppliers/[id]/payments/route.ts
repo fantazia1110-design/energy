@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { supplierPayments } from '@/db/schema';
+import { supplierPayments, suppliers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { createSupplierPayment, PurchaseError } from '@/lib/purchasing-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: suppliers.section }).from(suppliers).where(eq(suppliers.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
+      return NextResponse.json({ success: false, error: 'المورد غير موجود' }, { status: 404 });
+    }
     const rows = await db
       .select()
       .from(supplierPayments)
@@ -35,6 +40,10 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: suppliers.section }).from(suppliers).where(eq(suppliers.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'المورد غير موجود' }, { status: 404 });
+    }
     const body = await request.json();
 
     // D1: مفتاح منع التكرار (اختياري للتوافق، إلزامي عمليًا).

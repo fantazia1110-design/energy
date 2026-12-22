@@ -4,6 +4,7 @@ import { productPackaging, packagingItems, products } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { dec, gt, toFixed } from '@/lib/decimal';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
+      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
+    }
     const rows = await db
       .select({
         id: productPackaging.id,
@@ -66,8 +71,8 @@ export async function POST(
       );
     }
 
-    const [product] = await db.select({ id: products.id }).from(products).where(eq(products.id, id));
-    if (!product) {
+    const [product] = await db.select({ id: products.id, section: products.section }).from(products).where(eq(products.id, id));
+    if (!product || sectionGuardFails(product.section, requestedSection(request))) {
       return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
     }
 
@@ -145,6 +150,10 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
+    }
     const packagingItemId =
       request.nextUrl.searchParams.get('packagingItemId') ||
       ((await request.json().catch(() => ({}))) as { packagingItemId?: string }).packagingItemId;

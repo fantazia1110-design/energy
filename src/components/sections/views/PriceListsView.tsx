@@ -408,7 +408,7 @@ export default function PriceListsView({ sectionId }: { sectionId?: SectionId })
         }
       />
 
-      <FormCard title="قوائم الأسعار" subtitle="القائمة الافتراضية تُستخدم عند عدم اختيار قائمة أو تعيين قائمة للعميل" icon={ListOrdered}>
+      <FormCard title="القوائم المسجلة" subtitle="القائمة الافتراضية تُستخدم عند عدم اختيار قائمة أو تعيين قائمة للعميل" icon={ListOrdered}>
         <DataTable
           autoPaginate={false}
           data={lists}

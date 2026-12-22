@@ -1,0 +1,890 @@
+{
+ "_comment": "BRAVO acceptance-audit route inventory. Derived from src/app/**/page.tsx + src/config/navigation.ts + SettingsView sections + ReportsView types. {id} resolved at runtime from list-page links or BRAVO_AUDIT_ID_<KIND> env / --id kind=value.",
+ "sections": [
+  "detergents",
+  "cosmetics",
+  "perfumes"
+ ],
+ "sectionNames": {
+  "detergents": "المنظفات",
+  "cosmetics": "مستحضرات التجميل",
+  "perfumes": "العطور"
+ },
+ "sectionRoutes": [
+  {
+   "path": "",
+   "name": "الرئيسية للقسم"
+  },
+  {
+   "path": "/suppliers",
+   "name": "الموردون"
+  },
+  {
+   "path": "/suppliers/new",
+   "name": "مورد جديد"
+  },
+  {
+   "path": "/suppliers/{id}",
+   "name": "تفاصيل مورد",
+   "idKind": "suppliers"
+  },
+  {
+   "path": "/suppliers/{id}/edit",
+   "name": "تعديل مورد",
+   "idKind": "suppliers"
+  },
+  {
+   "path": "/suppliers/{id}/materials",
+   "name": "خامات مورد",
+   "idKind": "suppliers"
+  },
+  {
+   "path": "/purchases",
+   "name": "المشتريات"
+  },
+  {
+   "path": "/purchases/new",
+   "name": "أمر شراء جديد"
+  },
+  {
+   "path": "/purchases/receipts",
+   "name": "أذون الاستلام"
+  },
+  {
+   "path": "/purchases/accounts",
+   "name": "حسابات الموردين"
+  },
+  {
+   "path": "/purchases/report",
+   "name": "تقرير المشتريات"
+  },
+  {
+   "path": "/purchases/returns",
+   "name": "مرتجعات الشراء"
+  },
+  {
+   "path": "/raw-materials",
+   "name": "الخامات"
+  },
+  {
+   "path": "/raw-materials/new",
+   "name": "خامة جديدة"
+  },
+  {
+   "path": "/raw-materials/prices",
+   "name": "أسعار الخامات"
+  },
+  {
+   "path": "/raw-materials/{id}",
+   "name": "تفاصيل خامة",
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/raw-materials/{id}/edit",
+   "name": "تعديل خامة",
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/raw-materials/{id}/prices",
+   "name": "أسعار خامة",
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/packaging",
+   "name": "العبوات والتغليف"
+  },
+  {
+   "path": "/packaging/new",
+   "name": "عبوة جديدة"
+  },
+  {
+   "path": "/formulas",
+   "name": "التركيبات"
+  },
+  {
+   "path": "/formulas/new",
+   "name": "تركيبة جديدة"
+  },
+  {
+   "path": "/formulas/categories",
+   "name": "أقسام التركيبات"
+  },
+  {
+   "path": "/formulas/qualities",
+   "name": "إدارة الجودات"
+  },
+  {
+   "path": "/formulas/{id}",
+   "name": "تفاصيل تركيبة",
+   "idKind": "formulas"
+  },
+  {
+   "path": "/formulas/{id}/edit",
+   "name": "تعديل تركيبة",
+   "idKind": "formulas"
+  },
+  {
+   "path": "/formulas/{id}/versions",
+   "name": "إصدارات تركيبة",
+   "idKind": "formulas"
+  },
+  {
+   "path": "/formula-lab",
+   "name": "تكلفة وتسعير الطلبية"
+  },
+  {
+   "path": "/formula-lab/drafts",
+   "name": "مسودات التسعير"
+  },
+  {
+   "path": "/formula-lab/filter-designs",
+   "name": "معرض فلتر الأقسام"
+  },
+  {
+   "path": "/products",
+   "name": "المنتجات"
+  },
+  {
+   "path": "/products/new",
+   "name": "منتج جديد"
+  },
+  {
+   "path": "/products/{id}",
+   "name": "تفاصيل منتج",
+   "idKind": "products"
+  },
+  {
+   "path": "/products/{id}/edit",
+   "name": "تعديل منتج",
+   "idKind": "products"
+  },
+  {
+   "path": "/production",
+   "name": "التصنيع"
+  },
+  {
+   "path": "/production/new",
+   "name": "أمر تصنيع جديد"
+  },
+  {
+   "path": "/production/{id}",
+   "name": "تفاصيل تصنيع",
+   "idKind": "production"
+  },
+  {
+   "path": "/production/{id}/edit",
+   "name": "تعديل تصنيع",
+   "idKind": "production"
+  },
+  {
+   "path": "/inventory",
+   "name": "المخزن (مركز الأقسام)"
+  },
+  {
+   "path": "/inventory?view=balances",
+   "name": "المخزون (الأرصدة)"
+  },
+  {
+   "path": "/inventory/add",
+   "name": "إضافة للمخزون"
+  },
+  {
+   "path": "/inventory/movements",
+   "name": "حركات المخزون"
+  },
+  {
+   "path": "/inventory/lots",
+   "name": "اللوتات والصلاحية"
+  },
+  {
+   "path": "/warehouses",
+   "name": "المستودعات"
+  },
+  {
+   "path": "/warehouses?tab=warehouses",
+   "name": "تاب المستودعات"
+  },
+  {
+   "path": "/warehouses?tab=transfers",
+   "name": "تاب التحويلات"
+  },
+  {
+   "path": "/warehouses?tab=stocktakes",
+   "name": "تاب الجرد"
+  },
+  {
+   "path": "/pos",
+   "name": "الكاشير POS"
+  },
+  {
+   "path": "/invoices",
+   "name": "الفواتير"
+  },
+  {
+   "path": "/invoices?tab=price-lists",
+   "name": "قوائم الأسعار"
+  },
+  {
+   "path": "/invoices?tab=eta",
+   "name": "الفاتورة الإلكترونية"
+  },
+  {
+   "path": "/invoices/new",
+   "name": "فاتورة جديدة"
+  },
+  {
+   "path": "/invoices/{id}",
+   "name": "تفاصيل فاتورة",
+   "idKind": "invoices"
+  },
+  {
+   "path": "/sales",
+   "name": "المبيعات"
+  },
+  {
+   "path": "/sales/new",
+   "name": "بيع جديد"
+  },
+  {
+   "path": "/customers",
+   "name": "العملاء"
+  },
+  {
+   "path": "/customers?new=1",
+   "name": "إضافة عميل (حالة)"
+  },
+  {
+   "path": "/customers/new",
+   "name": "عميل جديد"
+  },
+  {
+   "path": "/customers/{id}",
+   "name": "تفاصيل عميل",
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/edit",
+   "name": "تعديل عميل",
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/payment",
+   "name": "دفعة عميل",
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/statement",
+   "name": "كشف حساب عميل",
+   "idKind": "customers"
+  },
+  {
+   "path": "/debts",
+   "name": "المديونيات"
+  },
+  {
+   "path": "/debts/collect",
+   "name": "التحصيل"
+  },
+  {
+   "path": "/cheques",
+   "name": "الشيكات"
+  },
+  {
+   "path": "/debts/{id}/collect",
+   "name": "تحصيل مديونية",
+   "idKind": "debts"
+  },
+  {
+   "path": "/expenses",
+   "name": "المصروفات"
+  },
+  {
+   "path": "/expenses/new",
+   "name": "مصروف جديد"
+  },
+  {
+   "path": "/expenses/{id}/edit",
+   "name": "تعديل مصروف",
+   "idKind": "expenses"
+  },
+  {
+   "path": "/reports",
+   "name": "التقارير"
+  },
+  {
+   "path": "/academy",
+   "name": "الكورسات والكتب"
+  },
+  {
+   "path": "/academy/{id}",
+   "name": "تفاصيل كورس",
+   "idKind": "academy"
+  },
+  {
+   "path": "/books",
+   "name": "الكتب"
+  },
+  {
+   "path": "/accounting",
+   "name": "الحسابات"
+  },
+  {
+   "path": "/accounting/accounts",
+   "name": "شجرة الحسابات"
+  },
+  {
+   "path": "/accounting/journal",
+   "name": "القيود اليومية"
+  },
+  {
+   "path": "/accounting/ledger",
+   "name": "دفتر الأستاذ"
+  },
+  {
+   "path": "/accounting/trial-balance",
+   "name": "ميزان المراجعة"
+  },
+  {
+   "path": "/accounting/income-statement",
+   "name": "قائمة الدخل"
+  },
+  {
+   "path": "/accounting/balance-sheet",
+   "name": "الميزانية العمومية"
+  },
+  {
+   "path": "/accounting/aging",
+   "name": "أعمار الديون"
+  },
+  {
+   "path": "/settings",
+   "name": "إعدادات القسم"
+  }
+ ],
+ "globalRoutes": [
+  {
+   "path": "/",
+   "name": "الرئيسية"
+  },
+  {
+   "path": "/login",
+   "name": "تسجيل الدخول",
+   "auth": false
+  },
+  {
+   "path": "/platform/login",
+   "name": "دخول المنصة",
+   "auth": false
+  },
+  {
+   "path": "/platform",
+   "name": "المنصة"
+  },
+  {
+   "path": "/forbidden",
+   "name": "ممنوع",
+   "auth": false
+  },
+  {
+   "path": "/design-system",
+   "name": "نظام التصميم"
+  },
+  {
+   "path": "/templates",
+   "name": "القوالب"
+  },
+  {
+   "path": "/detergents/settings/control",
+   "name": "مركز تحكم المنظفات"
+  },
+  {
+   "path": "/print/invoice/{id}",
+   "name": "طباعة فاتورة",
+   "idKind": "invoices"
+  },
+  {
+   "path": "/print/production-shortage/{id}",
+   "name": "طباعة نواقص تصنيع",
+   "idKind": "production"
+  },
+  {
+   "path": "/print/purchase-order/{id}",
+   "name": "طباعة أمر شراء",
+   "idKind": "purchases"
+  },
+  {
+   "path": "/academy",
+   "name": "بدون قسم: /academy",
+   "legacy": true
+  },
+  {
+   "path": "/accounting",
+   "name": "بدون قسم: /accounting",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/accounts",
+   "name": "بدون قسم: /accounting/accounts",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/aging",
+   "name": "بدون قسم: /accounting/aging",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/balance-sheet",
+   "name": "بدون قسم: /accounting/balance-sheet",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/income-statement",
+   "name": "بدون قسم: /accounting/income-statement",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/journal",
+   "name": "بدون قسم: /accounting/journal",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/ledger",
+   "name": "بدون قسم: /accounting/ledger",
+   "legacy": true
+  },
+  {
+   "path": "/accounting/trial-balance",
+   "name": "بدون قسم: /accounting/trial-balance",
+   "legacy": true
+  },
+  {
+   "path": "/books",
+   "name": "بدون قسم: /books",
+   "legacy": true
+  },
+  {
+   "path": "/customers",
+   "name": "بدون قسم: /customers",
+   "legacy": true
+  },
+  {
+   "path": "/customers/new",
+   "name": "بدون قسم: /customers/new",
+   "legacy": true
+  },
+  {
+   "path": "/debts",
+   "name": "بدون قسم: /debts",
+   "legacy": true
+  },
+  {
+   "path": "/debts/collect",
+   "name": "بدون قسم: /debts/collect",
+   "legacy": true
+  },
+  {
+   "path": "/expenses",
+   "name": "بدون قسم: /expenses",
+   "legacy": true
+  },
+  {
+   "path": "/expenses/new",
+   "name": "بدون قسم: /expenses/new",
+   "legacy": true
+  },
+  {
+   "path": "/formula-lab",
+   "name": "بدون قسم: /formula-lab",
+   "legacy": true
+  },
+  {
+   "path": "/formula-lab/drafts",
+   "name": "بدون قسم: /formula-lab/drafts",
+   "legacy": true
+  },
+  {
+   "path": "/formulas",
+   "name": "بدون قسم: /formulas",
+   "legacy": true
+  },
+  {
+   "path": "/formulas/categories",
+   "name": "بدون قسم: /formulas/categories",
+   "legacy": true
+  },
+  {
+   "path": "/formulas/new",
+   "name": "بدون قسم: /formulas/new",
+   "legacy": true
+  },
+  {
+   "path": "/formulas/qualities",
+   "name": "بدون قسم: /formulas/qualities",
+   "legacy": true
+  },
+  {
+   "path": "/inventory",
+   "name": "بدون قسم: /inventory",
+   "legacy": true
+  },
+  {
+   "path": "/inventory/add",
+   "name": "بدون قسم: /inventory/add",
+   "legacy": true
+  },
+  {
+   "path": "/inventory/movements",
+   "name": "بدون قسم: /inventory/movements",
+   "legacy": true
+  },
+  {
+   "path": "/invoices",
+   "name": "بدون قسم: /invoices",
+   "legacy": true
+  },
+  {
+   "path": "/invoices/new",
+   "name": "بدون قسم: /invoices/new",
+   "legacy": true
+  },
+  {
+   "path": "/packaging",
+   "name": "بدون قسم: /packaging",
+   "legacy": true
+  },
+  {
+   "path": "/packaging/new",
+   "name": "بدون قسم: /packaging/new",
+   "legacy": true
+  },
+  {
+   "path": "/pos",
+   "name": "بدون قسم: /pos",
+   "legacy": true
+  },
+  {
+   "path": "/production",
+   "name": "بدون قسم: /production",
+   "legacy": true
+  },
+  {
+   "path": "/production/new",
+   "name": "بدون قسم: /production/new",
+   "legacy": true
+  },
+  {
+   "path": "/products",
+   "name": "بدون قسم: /products",
+   "legacy": true
+  },
+  {
+   "path": "/products/new",
+   "name": "بدون قسم: /products/new",
+   "legacy": true
+  },
+  {
+   "path": "/purchases",
+   "name": "بدون قسم: /purchases",
+   "legacy": true
+  },
+  {
+   "path": "/purchases/accounts",
+   "name": "بدون قسم: /purchases/accounts",
+   "legacy": true
+  },
+  {
+   "path": "/purchases/new",
+   "name": "بدون قسم: /purchases/new",
+   "legacy": true
+  },
+  {
+   "path": "/purchases/receipts",
+   "name": "بدون قسم: /purchases/receipts",
+   "legacy": true
+  },
+  {
+   "path": "/purchases/report",
+   "name": "بدون قسم: /purchases/report",
+   "legacy": true
+  },
+  {
+   "path": "/raw-materials",
+   "name": "بدون قسم: /raw-materials",
+   "legacy": true
+  },
+  {
+   "path": "/raw-materials/new",
+   "name": "بدون قسم: /raw-materials/new",
+   "legacy": true
+  },
+  {
+   "path": "/raw-materials/prices",
+   "name": "بدون قسم: /raw-materials/prices",
+   "legacy": true
+  },
+  {
+   "path": "/reports",
+   "name": "بدون قسم: /reports",
+   "legacy": true
+  },
+  {
+   "path": "/sales",
+   "name": "بدون قسم: /sales",
+   "legacy": true
+  },
+  {
+   "path": "/sales/new",
+   "name": "بدون قسم: /sales/new",
+   "legacy": true
+  },
+  {
+   "path": "/settings",
+   "name": "بدون قسم: /settings",
+   "legacy": true
+  },
+  {
+   "path": "/suppliers",
+   "name": "بدون قسم: /suppliers",
+   "legacy": true
+  },
+  {
+   "path": "/suppliers/new",
+   "name": "بدون قسم: /suppliers/new",
+   "legacy": true
+  },
+  {
+   "path": "/warehouses",
+   "name": "بدون قسم: /warehouses",
+   "legacy": true
+  },
+  {
+   "path": "/cheques",
+   "name": "بدون قسم: /cheques",
+   "legacy": true
+  },
+  {
+   "path": "/inventory/lots",
+   "name": "بدون قسم: /inventory/lots",
+   "legacy": true
+  },
+  {
+   "path": "/purchases/returns",
+   "name": "بدون قسم: /purchases/returns",
+   "legacy": true
+  },
+  {
+   "path": "/invoices?tab=price-lists",
+   "name": "بدون قسم: قوائم الأسعار",
+   "legacy": true
+  },
+  {
+   "path": "/invoices?tab=eta",
+   "name": "بدون قسم: الفاتورة الإلكترونية",
+   "legacy": true
+  },
+  {
+   "path": "/academy/{id}",
+   "name": "بدون قسم: /academy/{id}",
+   "legacy": true,
+   "idKind": "academy"
+  },
+  {
+   "path": "/customers/{id}",
+   "name": "بدون قسم: /customers/{id}",
+   "legacy": true,
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/edit",
+   "name": "بدون قسم: /customers/{id}/edit",
+   "legacy": true,
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/payment",
+   "name": "بدون قسم: /customers/{id}/payment",
+   "legacy": true,
+   "idKind": "customers"
+  },
+  {
+   "path": "/customers/{id}/statement",
+   "name": "بدون قسم: /customers/{id}/statement",
+   "legacy": true,
+   "idKind": "customers"
+  },
+  {
+   "path": "/debts/{id}/collect",
+   "name": "بدون قسم: /debts/{id}/collect",
+   "legacy": true,
+   "idKind": "debts"
+  },
+  {
+   "path": "/formulas/{id}",
+   "name": "بدون قسم: /formulas/{id}",
+   "legacy": true,
+   "idKind": "formulas"
+  },
+  {
+   "path": "/formulas/{id}/edit",
+   "name": "بدون قسم: /formulas/{id}/edit",
+   "legacy": true,
+   "idKind": "formulas"
+  },
+  {
+   "path": "/formulas/{id}/versions",
+   "name": "بدون قسم: /formulas/{id}/versions",
+   "legacy": true,
+   "idKind": "formulas"
+  },
+  {
+   "path": "/invoices/{id}",
+   "name": "بدون قسم: /invoices/{id}",
+   "legacy": true,
+   "idKind": "invoices"
+  },
+  {
+   "path": "/production/{id}",
+   "name": "بدون قسم: /production/{id}",
+   "legacy": true,
+   "idKind": "production"
+  },
+  {
+   "path": "/production/{id}/edit",
+   "name": "بدون قسم: /production/{id}/edit",
+   "legacy": true,
+   "idKind": "production"
+  },
+  {
+   "path": "/products/{id}",
+   "name": "بدون قسم: /products/{id}",
+   "legacy": true,
+   "idKind": "products"
+  },
+  {
+   "path": "/products/{id}/edit",
+   "name": "بدون قسم: /products/{id}/edit",
+   "legacy": true,
+   "idKind": "products"
+  },
+  {
+   "path": "/raw-materials/{id}",
+   "name": "بدون قسم: /raw-materials/{id}",
+   "legacy": true,
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/raw-materials/{id}/edit",
+   "name": "بدون قسم: /raw-materials/{id}/edit",
+   "legacy": true,
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/raw-materials/{id}/prices",
+   "name": "بدون قسم: /raw-materials/{id}/prices",
+   "legacy": true,
+   "idKind": "raw-materials"
+  },
+  {
+   "path": "/suppliers/{id}",
+   "name": "بدون قسم: /suppliers/{id}",
+   "legacy": true,
+   "idKind": "suppliers"
+  },
+  {
+   "path": "/suppliers/{id}/edit",
+   "name": "بدون قسم: /suppliers/{id}/edit",
+   "legacy": true,
+   "idKind": "suppliers"
+  },
+  {
+   "path": "/suppliers/{id}/materials",
+   "name": "بدون قسم: /suppliers/{id}/materials",
+   "legacy": true,
+   "idKind": "suppliers"
+  }
+ ],
+ "settingsSections": [
+  {
+   "id": "control",
+   "title": "مركز التحكم"
+  },
+  {
+   "id": "organization",
+   "title": "بيانات المؤسسة"
+  },
+  {
+   "id": "users",
+   "title": "المستخدمون"
+  },
+  {
+   "id": "roles",
+   "title": "الأدوار والصلاحيات"
+  },
+  {
+   "id": "categories",
+   "title": "التصنيفات"
+  },
+  {
+   "id": "units",
+   "title": "وحدات القياس"
+  },
+  {
+   "id": "currencies",
+   "title": "العملات"
+  },
+  {
+   "id": "numbers",
+   "title": "شكل الأرقام"
+  },
+  {
+   "id": "raw-materials",
+   "title": "أسماء المواد الخام"
+  },
+  {
+   "id": "invoice",
+   "title": "إعدادات الفواتير"
+  },
+  {
+   "id": "tax",
+   "title": "الضرائب"
+  },
+  {
+   "id": "accounting-mode",
+   "title": "الوضع المحاسبي"
+  },
+  {
+   "id": "notifications",
+   "title": "الإشعارات"
+  },
+  {
+   "id": "language",
+   "title": "اللغة"
+  },
+  {
+   "id": "audit",
+   "title": "سجل التدقيق"
+  }
+ ],
+ "reportTypes": [
+  "summary",
+  "sales",
+  "customers",
+  "inventory",
+  "production",
+  "costs",
+  "profit"
+ ],
+ "idDiscoveryList": {
+  "suppliers": "/suppliers",
+  "customers": "/customers",
+  "debts": "/debts",
+  "expenses": "/expenses",
+  "formulas": "/formulas",
+  "invoices": "/invoices",
+  "production": "/production",
+  "products": "/products",
+  "raw-materials": "/raw-materials",
+  "academy": "/academy",
+  "purchases": "/purchases"
+ }
+}

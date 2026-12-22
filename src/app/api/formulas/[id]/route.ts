@@ -4,7 +4,7 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { parseSectionValue } from '@/lib/api-section';
+import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 import {
   archiveFormula,
   FormulaError,
@@ -22,6 +22,11 @@ async function assertOrgOwnsFormula(id: string, organizationId: string, database
   const [row] = await database.select({ organizationId: formulas.organizationId }).from(formulas).where(eq(formulas.id, id)).limit(1);
   if (!row) return false;
   return row.organizationId == null || row.organizationId === organizationId;
+}
+
+async function formulaSection(id: string, database: NodePgDatabase): Promise<string | null | undefined> {
+  const [row] = await database.select({ section: formulas.section }).from(formulas).where(eq(formulas.id, id)).limit(1);
+  return row?.section;
 }
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +51,9 @@ async function readDetail(
   try {
     const { id } = await params;
     if (session && !(await assertOrgOwnsFormula(id, session.organizationId, database))) {
+      return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
+    }
+    if (sectionGuardFails(await formulaSection(id, database), requestedSection(_request))) {
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
     const formula = await getFormulaDetails(database, id, identity?.organizationId);
@@ -89,6 +97,13 @@ async function updateOne(
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
     const body = await request.json();
+    const existingSection = await formulaSection(id, database);
+    if (sectionGuardFails(existingSection, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
+    }
+    if (isSectionMove(existingSection, body.section)) {
+      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
+    }
     const section = parseSectionValue(body.section);
     if (!section) {
       return NextResponse.json(
@@ -163,6 +178,9 @@ async function deleteOne(
   try {
     const { id } = await params;
     if (!(await assertOrgOwnsFormula(id, session.organizationId, database))) {
+      return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
+    }
+    if (sectionGuardFails(await formulaSection(id, database), requestedSection(request))) {
       return NextResponse.json({ success: false, error: 'التركيبة غير موجودة' }, { status: 404 });
     }
     const result = await database.transaction(async (tx) => {

@@ -5,6 +5,7 @@ import {eq} from 'drizzle-orm';
 import { buildBatchPlan, computeProductionPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: productionBatches.section }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'أمر التصنيع غير موجود' }, { status: 404 });
+    }
     const override = request.nextUrl.searchParams.get('quantity');
     /* basis=completion: خطة الإتمام نفسها (فعلي+هالك، بلا هالك معمل مخطط)
        حتى يطابق «المخطط» المعروض بجوار الاستهلاك الفعلي ما سيُسجَّل انحرافه. */

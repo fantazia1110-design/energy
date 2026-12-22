@@ -105,7 +105,8 @@ export function initUnits(): MeasurementUnit[] {
     const raw = localStorage.getItem(UNITS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as MeasurementUnit[];
-      if (Array.isArray(parsed) && parsed.length) {
+      /* قائمة محفوظة فارغة = المستخدم حذف كل الوحدات؛ لا نُعيد الافتراضية */
+      if (Array.isArray(parsed)) {
         units = parsed.map(sanitizeUnit);
         // ضمان وجود أساسية واحدة على الأقل لكل فئة
         for (const cat of UNIT_CATEGORY_ORDER) {
@@ -187,7 +188,10 @@ export function saveUnits(
          (تعديل/حذف الأساسية)، وإلا من قيمتها الواصلة (وحدة جديدة كأساسية
          معاملها الواصل محسوب مقابل القديمة). */
       const prevSelf = previous.find((u) => u.id === base.id);
-      const divisor = prevSelf ? effectiveFactorOf(prevSelf, previous) : base.factor;
+      /* وحدة نُقلت من فئة أخرى: معاملها القديم محسوب مقابل أساسية فئتها
+         السابقة فلا يصلح مقسومًا هنا — معاملها الواصل هو المقسوم. */
+      const divisor =
+        prevSelf && prevSelf.category === cat ? effectiveFactorOf(prevSelf, previous) : base.factor;
       if (Number.isFinite(divisor) && divisor > 0 && divisor !== 1) {
         for (const u of inCat) {
           if (u.id === base.id) continue;
@@ -262,7 +266,12 @@ export async function syncUnitsToDb(
       body: JSON.stringify({ units: payload, deleteMissing }),
     });
     if (!res.ok) return null;
-    return (await res.json().catch(() => null)) as { data?: Array<{ id: string; symbol: string }> } | null;
+    const json = (await res.json().catch(() => null)) as
+      | { success?: boolean; failed?: unknown[]; data?: Array<{ id: string; symbol: string }> }
+      | null;
+    /* نجاح جزئي (failed[]) يُعامل كفشل حتى يُنبَّه المستخدم بدل الصمت */
+    if (!json || json.success === false || (Array.isArray(json.failed) && json.failed.length > 0)) return null;
+    return json;
   } catch {
     return null;
   }

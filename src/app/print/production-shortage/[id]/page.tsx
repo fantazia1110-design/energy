@@ -10,6 +10,8 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
+import { headers } from 'next/headers';
+import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations, productionBatches } from '@/db/schema';
@@ -36,6 +38,10 @@ export default async function ProductionShortagePrintPage({
   searchParams: Promise<{quantity?: string; kind?: string}>;
 }) {
   const { id } = await params;
+  const session = await getSessionFromRequest(await headers());
+  if (!session) notFound();
+  const [guardBatch] = await db.select({ organizationId: productionBatches.organizationId }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
+  if (!guardBatch || (guardBatch.organizationId && guardBatch.organizationId !== session.organizationId)) notFound();
   const query = await searchParams;
   const kind = ['raw_material','packaging'].includes(query.kind || '') ? query.kind : undefined;
 
@@ -53,7 +59,7 @@ export default async function ProductionShortagePrintPage({
     .limit(1);
   if (!batch) notFound();
 
-  const org = await getOrganizationProfile(batch.organizationId ?? null);
+  const org = await getOrganizationProfile(session.organizationId);
 
   const toRow = (line: (typeof plan.requirements)[number], mode: 'short' | 'extra'): ShortageRow => ({
     kind: line.kind,

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { BarcodeError, deleteProductBarcode, setPrimaryBarcode } from '@/lib/barcode-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { products } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +15,10 @@ export async function PATCH(
 ) {
   try {
     const { id: productId, barcodeId } = await params;
+    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, productId)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
+    }
     const updated = await db.transaction(async (tx) => {
       const row = await setPrimaryBarcode(tx, productId, barcodeId);
       await recordAudit(tx, {
@@ -51,6 +58,10 @@ export async function DELETE(
 ) {
   try {
     const { id: productId, barcodeId } = await params;
+    const [guardRow] = await db.select({ section: products.section }).from(products).where(eq(products.id, productId)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'المنتج غير موجود' }, { status: 404 });
+    }
     const result = await db.transaction(async (tx) => {
       const deleted = await deleteProductBarcode(tx, productId, barcodeId);
       await recordAudit(tx, {

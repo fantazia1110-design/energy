@@ -5,6 +5,9 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { ChequeError, transitionCheque } from '@/lib/cheques-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { cheques } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +25,10 @@ async function transition(
 ) {
   try {
     const body = await request.json();
+    const [guardRow] = await database.select({ section: cheques.section }).from(cheques).where(eq(cheques.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'الشيك غير موجود' }, { status: 404 });
+    }
     const cheque = await database.transaction(async (tx) => {
       const updated = await transitionCheque(tx, id, {
         action: body.action,

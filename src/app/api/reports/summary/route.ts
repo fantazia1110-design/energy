@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { invoices, invoiceItems, products, expenses, customers, salesReturns, salesReturnItems } from '@/db/schema';
-import { eq, and, gte, lte, inArray, sql, type SQL } from 'drizzle-orm';
+import { eq, and, gte, lte, inArray, or, isNull, sql, type SQL, type Column } from 'drizzle-orm';
 import { parseSectionValue } from '@/lib/api-section';
 import { add, dec, mul, sub, div, toFixed, gt, type Dec } from '@/lib/decimal';
+import { getSessionFromRequest } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,13 @@ function startOfMonth(date: Date) {
 
 export async function GET(request: NextRequest) {
   try {
+    // ملخص مالي: جلسة مطلوبة ونطاق المؤسسة على كل استعلام (صفوف قديمة بلا مؤسسة تبقى ظاهرة).
+    const session = await getSessionFromRequest(request.headers);
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'غير مصرح' }, { status: 401 });
+    }
+    const orgId = session.organizationId;
+    const orgScope = (col: Column) => or(eq(col, orgId), isNull(col))!;
     const searchParams = request.nextUrl.searchParams;
     const section = parseSectionValue(searchParams.get('section'));
     // قسم مكتوب وغير صالح لا يعني «كل الأقسام» — وإلا ظهرت أرقام شاملة كأنها أرقام القسم.
@@ -51,6 +59,7 @@ export async function GET(request: NextRequest) {
     // Phase 1d D9: الإيرادات المحققة تستبعد draft/cancelled؛ المرتجعات تُطرح من الصافي.
     // (invoice.profit لا يُعتمد هنا قبل إثباته — D8-Proof.)
     const invoiceConditions: SQL[] = [
+      orgScope(invoices.organizationId),
       inArray(invoices.status, ['confirmed', 'paid', 'partially_paid']),
       gte(invoices.invoiceDate, from),
       lte(invoices.invoiceDate, toEnd),
@@ -58,6 +67,7 @@ export async function GET(request: NextRequest) {
     if (section) invoiceConditions.push(eq(invoices.section, section));
 
     const expenseConditions: SQL[] = [
+      orgScope(expenses.organizationId),
       gte(expenses.expenseDate, from),
       lte(expenses.expenseDate, toEnd),
     ];
@@ -68,11 +78,11 @@ export async function GET(request: NextRequest) {
       db
         .select({ count: sql<number>`count(*)` })
         .from(customers)
-        .where(section ? and(eq(customers.isActive, true), eq(customers.section, section)) : eq(customers.isActive, true)),
+        .where(section ? and(eq(customers.isActive, true), eq(customers.section, section), orgScope(customers.organizationId)) : and(eq(customers.isActive, true), orgScope(customers.organizationId))),
     ]);
 
     // Phase 1d D9: مرتجعات نفس الفترة (تُطرح من صافي المبيعات).
-    const returnConditions: SQL[] = [eq(salesReturns.status, 'confirmed'), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)];
+    const returnConditions: SQL[] = [orgScope(salesReturns.organizationId), eq(salesReturns.status, 'confirmed'), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)];
     if (section) returnConditions.push(eq(salesReturns.section, section));
 
     const invoicesList = await db.select({ id: invoices.id, invoiceDate: invoices.invoiceDate, total: invoices.total, profit: invoices.profit, costTotal: invoices.costTotal }).from(invoices).where(and(...invoiceConditions));
@@ -127,7 +137,7 @@ export async function GET(request: NextRequest) {
               productName: products.name,
             })
             .from(invoiceItems)
-            .leftJoin(products, eq(invoiceItems.productId, products.id))
+            .leftJoin(products, and(eq(invoiceItems.productId, products.id), orgScope(products.organizationId)))
             .where(inArray(invoiceItems.invoiceId, invoiceIds))
         : [];
 
@@ -176,6 +186,7 @@ export async function GET(request: NextRequest) {
     }
 
     const monthlyConditions: SQL[] = [
+      orgScope(invoices.organizationId),
       inArray(invoices.status, ['confirmed', 'paid', 'partially_paid']),
       gte(invoices.invoiceDate, months[0].from),
     ];
@@ -185,7 +196,7 @@ export async function GET(request: NextRequest) {
       .from(invoices)
       .where(and(...monthlyConditions));
 
-    const monthlyExpenseConditions: SQL[] = [gte(expenses.expenseDate, months[0].from)];
+    const monthlyExpenseConditions: SQL[] = [orgScope(expenses.organizationId), gte(expenses.expenseDate, months[0].from)];
     if (section) monthlyExpenseConditions.push(eq(expenses.section, section));
     const monthlyExpenses = await db
       .select({ expenseDate: expenses.expenseDate, amount: expenses.amount })
@@ -197,6 +208,7 @@ export async function GET(request: NextRequest) {
       .from(salesReturns)
       .where(
         and(
+          orgScope(salesReturns.organizationId),
           eq(salesReturns.status, 'confirmed'),
           gte(salesReturns.returnDate, months[0].from),
           section ? eq(salesReturns.section, section) : undefined,

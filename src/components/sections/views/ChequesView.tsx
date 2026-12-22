@@ -363,7 +363,7 @@ export default function ChequesView({ sectionId }: { sectionId?: SectionId }) {
         <StatCard label="شيكات مرتدة" value={formatNumber(totals.bouncedCount)} icon={<XCircle size={20} />} index={3} />
       </StatRow>
 
-      <FormCard title="الشيكات" subtitle="رصيد الطرف يتحرك عند الإصدار أو الاستلام ويعود عند الارتداد أو الإلغاء، والبنك عند الصرف أو التحصيل" icon={Landmark}>
+      <FormCard title="سجل الشيكات" subtitle="رصيد الطرف يتحرك عند الإصدار أو الاستلام ويعود عند الارتداد أو الإلغاء، والبنك عند الصرف أو التحصيل" icon={Landmark}>
         <div className="form-grid-2">
           <Field label={<><FieldIcon><Search size={15} /></FieldIcon>بحث برقم الشيك أو البنك أو الطرف</>} htmlFor="chequeSearch">
             <TextField bare id="chequeSearch" value={search} onChange={setSearch} />

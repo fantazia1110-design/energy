@@ -372,7 +372,7 @@ export default function PurchaseReturnsView({
       </StatRow>
 
       <FormCard
-        title="مرتجعات الشراء"
+        title={embedded ? 'مرتجعات الشراء' : 'سجل المرتجعات'}
         subtitle="المرتجع يعكس المخزون بتكلفة الاستلام الأصلية ورصيد المورد أو الاسترداد النقدي"
         icon={RotateCcw}
         actions={embedded ? newButton : undefined}

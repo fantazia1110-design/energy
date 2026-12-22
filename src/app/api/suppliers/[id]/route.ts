@@ -6,6 +6,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { suppliers, rawMaterials } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, isNull } from 'drizzle-orm';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,7 @@ async function readDetail(
       .from(suppliers)
       .where(and(eq(suppliers.id, id), identity ? or(eq(suppliers.organizationId, identity.organizationId), isNull(suppliers.organizationId)) : undefined));
 
-    if (!supplier) {
+    if (!supplier || sectionGuardFails(supplier.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }
@@ -85,11 +86,14 @@ async function updateOne(
       .from(suppliers)
       .where(eq(suppliers.id, id));
 
-    if (!existing) {
+    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }
       );
+    }
+    if (isSectionMove(existing.section, body.section)) {
+      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
     // رصيد المورد لا يُعدَّل مباشرة — يتغير فقط بالاستلام والدفعات (حركة وقيد).
@@ -183,7 +187,7 @@ async function deleteOne(
       .from(suppliers)
       .where(eq(suppliers.id, id));
 
-    if (!existing) {
+    if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المورد غير موجود' },
         { status: 404 }

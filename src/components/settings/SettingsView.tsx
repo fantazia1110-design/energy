@@ -180,17 +180,20 @@ const DEFAULT_UI_SETTINGS: { uiLanguage: UiLanguage; dateFormat: string } = {
 };
 type UiSettings = typeof DEFAULT_UI_SETTINGS;
 
-/** قراءة صامتة لإعداد واحد — أي فشل يعني الرجوع للقيم الافتراضية. */
-async function fetchSetting<T>(key: string): Promise<T | null> {
+/**
+ * قراءة إعداد واحد مع تمييز «فشل القراءة» عن «لا قيمة محفوظة»:
+ * الحفظ بعد فشل قراءة كان يمسح القيم المحفوظة بالقيم الافتراضية المعروضة.
+ */
+async function fetchSetting<T>(key: string): Promise<{ ok: boolean; value: T | null }> {
   try {
     const res = await fetch(`/api/settings?key=${encodeURIComponent(key)}`, { cache: 'no-store' });
-    const json = await res.json().catch(() => null) as
+    const json = (await res.json().catch(() => null)) as
       | { success?: boolean; values?: Record<string, unknown> }
       | null;
-    if (!res.ok || !json?.success) return null;
-    return (json.values?.[key] ?? null) as T | null;
+    if (!res.ok || !json?.success) return { ok: false, value: null };
+    return { ok: true, value: (json.values?.[key] ?? null) as T | null };
   } catch {
-    return null;
+    return { ok: false, value: null };
   }
 }
 
@@ -509,22 +512,53 @@ export default function SettingsView() {
   const [savingLanguage, setSavingLanguage] = useState(false);
   const [savingLogo, setSavingLogo] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  /* الحفظ مقفول حتى تنتهي قراءة القيم المحفوظة بنجاح — الشاشة تبدأ
+     بالقيم الافتراضية، وحفظها قبل التحميل يمسح بيانات المؤسسة/اللغة. */
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [settingsLoadFailed, setSettingsLoadFailed] = useState(false);
+  const settingsLoadedRef = useRef(false);
+  /* حقول عدّلها المستخدم أثناء التحميل لا تدهسها قيم الخادم عند وصولها */
+  const dirtyOrgKeysRef = useRef<Set<keyof OrgProfile>>(new Set());
+  const dirtyLanguageRef = useRef(false);
+  const setOrgField = (key: keyof OrgProfile, value: string) => {
+    dirtyOrgKeysRef.current.add(key);
+    setOrgData((prev) => ({ ...prev, [key]: value }));
+  };
+  const guardSettingsLoaded = (): boolean => {
+    if (settingsLoadedRef.current) return true;
+    toast.warning(
+      settingsLoadFailed ? 'تعذّر تحميل الإعدادات' : 'جارٍ التحميل',
+      settingsLoadFailed
+        ? 'فشلت قراءة الإعدادات المحفوظة — أعد تحميل الصفحة قبل الحفظ حتى لا تُمسح القيم الحالية.'
+        : 'انتظر تحميل الإعدادات المحفوظة قبل الحفظ.',
+    );
+    return false;
+  };
 
   // تحميل صامت للإعدادات المحفوظة — أي فشل يُبقي القيم الافتراضية
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [storedOrg, storedLogo, storedUi] = await Promise.all([
+      const [orgRes, logoRes, uiRes] = await Promise.all([
         fetchSetting<Partial<OrgProfile>>('organization.profile'),
         fetchSetting<string>('organization.logo'),
         fetchSetting<Partial<UiSettings>>('ui.language'),
       ]);
       if (cancelled) return;
+      if (!orgRes.ok || !logoRes.ok || !uiRes.ok) {
+        /* قراءة فاشلة: لا نعتمد الافتراضية ولا نسمح بالحفظ فوق المحفوظ */
+        setSettingsLoadFailed(true);
+        return;
+      }
+      const storedOrg = orgRes.value;
+      const storedLogo = logoRes.value;
+      const storedUi = uiRes.value;
 
       if (storedOrg && typeof storedOrg === 'object' && !Array.isArray(storedOrg)) {
         setOrgData((prev) => {
           const next = { ...prev };
           for (const key of Object.keys(next) as (keyof OrgProfile)[]) {
+            if (dirtyOrgKeysRef.current.has(key)) continue;
             const value = storedOrg[key];
             if (typeof value === 'string') next[key] = value;
           }
@@ -544,15 +578,19 @@ export default function SettingsView() {
       const savedDateFormat = ['dmy', 'ymd', 'long'].includes(rawDate)
         ? rawDate
         : legacyDates[rawDate] ?? DEFAULT_UI_SETTINGS.dateFormat;
-      setUiLanguage(savedLanguage);
-      setDateFormat(savedDateFormat);
-      applyUiLanguage(savedLanguage);
+      if (!dirtyLanguageRef.current) {
+        setUiLanguage(savedLanguage);
+        setDateFormat(savedDateFormat);
+        applyUiLanguage(savedLanguage);
+      }
+      settingsLoadedRef.current = true;
+      setSettingsLoaded(true);
     })();
     return () => { cancelled = true; };
   }, []);
 
   const saveOrganization = async () => {
-    if (savingOrg) return;
+    if (savingOrg || !guardSettingsLoaded()) return;
     setSavingOrg(true);
     try {
       const result = await saveSetting('organization.profile', orgData);
@@ -563,7 +601,18 @@ export default function SettingsView() {
       /* عملة المؤسسة هي عملة البرنامج: تطبيقها فعليًا (إعادة معايرة + عرض
          في كل الشاشات) لا مجرد حفظ نص في ملف المؤسسة. */
       if (orgData.currency && orgData.currency.toUpperCase() !== getProgramCurrencyCode().toUpperCase()) {
-        setBaseCurrency(orgData.currency);
+        const applied = setBaseCurrency(orgData.currency, (ok) => {
+          if (!ok) {
+            toast.warning(
+              'حُفظ محليًا فقط',
+              'تعذّرت مزامنة العملات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
+            );
+          }
+        });
+        if (!applied) {
+          toast.warning('تعذر تعيين العملة', 'سعر صرف العملة المختارة غير صالح — حدّث أسعار العملات أولاً.');
+          return;
+        }
       }
       toast.success('تم الحفظ', 'تم حفظ بيانات المؤسسة بنجاح');
     } finally {
@@ -572,7 +621,7 @@ export default function SettingsView() {
   };
 
   const saveLanguage = async () => {
-    if (savingLanguage) return;
+    if (savingLanguage || !guardSettingsLoaded()) return;
     setSavingLanguage(true);
     try {
       const value: UiSettings = { uiLanguage, dateFormat };
@@ -590,6 +639,7 @@ export default function SettingsView() {
   };
 
   const persistLogo = async (file: File) => {
+    if (!guardSettingsLoaded()) return;
     if (!['image/png', 'image/jpeg'].includes(file.type)) {
       toast.error('صورة غير صالحة', 'يرجى اختيار ملف PNG أو JPG');
       return;
@@ -622,7 +672,7 @@ export default function SettingsView() {
   };
 
   const removeLogo = async () => {
-    if (savingLogo) return;
+    if (savingLogo || !guardSettingsLoaded()) return;
     setSavingLogo(true);
     try {
       const result = await saveSetting('organization.logo', null);
@@ -700,41 +750,41 @@ export default function SettingsView() {
                     <TextField bare id="fld-settingsview-1"
                       type="text"
                       value={orgData.name}
-                      onChange={(v) => setOrgData({ ...orgData, name: v })}
+                      onChange={(v) => setOrgField('name', v)}
                     />
                   </Field>
                   <Field label={<><FieldIcon><MapPin size={15} /></FieldIcon>العنوان</>} htmlFor="fld-settingsview-2" className="sm:col-span-2">
                     <TextField bare id="fld-settingsview-2"
                       type="text"
                       value={orgData.address}
-                      onChange={(v) => setOrgData({ ...orgData, address: v })}
+                      onChange={(v) => setOrgField('address', v)}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Phone size={15} /></FieldIcon>رقم الهاتف</>} htmlFor="fld-settingsview-3">
                     <TextField bare id="fld-settingsview-3"
                       type="tel"
                       value={orgData.phone}
-                      onChange={(v) => setOrgData({ ...orgData, phone: v })}
+                      onChange={(v) => setOrgField('phone', v)}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Mail size={15} /></FieldIcon>البريد الإلكتروني</>} htmlFor="fld-settingsview-4">
                     <TextField bare id="fld-settingsview-4"
                       type="email"
                       value={orgData.email}
-                      onChange={(v) => setOrgData({ ...orgData, email: v })}
+                      onChange={(v) => setOrgField('email', v)}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Hash size={15} /></FieldIcon>الرقم الضريبي</>} htmlFor="fld-settingsview-5">
                     <TextField bare id="fld-settingsview-5"
                       type="text"
                       value={orgData.taxNumber}
-                      onChange={(v) => setOrgData({ ...orgData, taxNumber: v })}
+                      onChange={(v) => setOrgField('taxNumber', v)}
                     />
                   </Field>
                   <Field label={<><FieldIcon><Coins size={15} /></FieldIcon>العملة</>} htmlFor="fld-settingsview-6">
                     <Select
                       value={orgData.currency}
-                      onChange={(value) => setOrgData({ ...orgData, currency: value })}
+                      onChange={(value) => setOrgField('currency', value)}
                       options={currencyChoices.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` }))}
                       placeholder="اختر العملة"
                     />
@@ -779,7 +829,7 @@ export default function SettingsView() {
                     {logoDataUrl && (
                       <div className="mt-3 flex flex-wrap items-center gap-3">
                         <Img src={logoDataUrl} alt="شعار المؤسسة" className="h-16 w-16 dsr-chip object-contain" />
-                        <Button variant="danger" size="sm" bare type="button" onClick={removeLogo} disabled={savingLogo}>
+                        <Button variant="danger" size="sm" bare type="button" onClick={removeLogo} disabled={savingLogo || !settingsLoaded}>
                           إزالة الشعار
                         </Button>
                       </div>
@@ -788,7 +838,7 @@ export default function SettingsView() {
                 </div>
               </div>
               <div className="card-footer">
-                <Button variant="save" bare type="button"  onClick={saveOrganization} disabled={savingOrg}>
+                <Button variant="save" bare type="button"  onClick={saveOrganization} disabled={savingOrg || !settingsLoaded}>
                   <Save size={18} />
                   حفظ التغييرات
                 </Button>
@@ -821,7 +871,7 @@ export default function SettingsView() {
                 <Field label="لغة الواجهة">
                   <Select
                     value={uiLanguage}
-                    onChange={(v) => setUiLanguage(isUiLanguage(v) ? v : 'ar')}
+                    onChange={(v) => { dirtyLanguageRef.current = true; setUiLanguage(isUiLanguage(v) ? v : 'ar'); }}
                     options={[
                       { value: 'ar', label: 'العربية' },
                       { value: 'en', label: 'English' },
@@ -834,7 +884,7 @@ export default function SettingsView() {
                 <Field label="تنسيق التاريخ">
                   <Select
                     value={dateFormat}
-                    onChange={(v) => setDateFormat(v || 'dmy')}
+                    onChange={(v) => { dirtyLanguageRef.current = true; setDateFormat(v || 'dmy'); }}
                     options={[
                       { value: 'dmy', label: 'يوم/شهر/سنة (DD/MM/YYYY)' },
                       { value: 'ymd', label: 'سنة-شهر-يوم (YYYY-MM-DD)' },
@@ -859,7 +909,7 @@ export default function SettingsView() {
                 </Field>
               </div>
               <div className="card-footer">
-                <Button variant="save" bare type="button"  onClick={saveLanguage} disabled={savingLanguage}>
+                <Button variant="save" bare type="button"  onClick={saveLanguage} disabled={savingLanguage || !settingsLoaded}>
                   <Save size={18} />
                   حفظ التغييرات
                 </Button>

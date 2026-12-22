@@ -31,6 +31,7 @@ import { normalizeCoaNumber, normalizeQualityResult } from '@/lib/production-wip
 import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -128,7 +129,7 @@ async function readDetail(
         identity ? isNotNull(products.id) : undefined,
         identity ? or(isNull(productionBatches.formulaVersionId), isNotNull(formulas.id)) : undefined));
 
-    if (!batch) {
+    if (!batch || sectionGuardFails(batch.section, requestedSection(_request))) {
       return NextResponse.json(
         { success: false, error: 'دفعة التصنيع غير موجودة' },
         { status: 404 }
@@ -153,6 +154,13 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
+    const [guardRow] = await db.select({ section: productionBatches.section }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'دفعة التصنيع غير موجودة' }, { status: 404 });
+    }
+    if (isSectionMove(guardRow.section, body.section)) {
+      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
+    }
 
     const action: 'start' | 'complete' | 'cancel' | 'pause' | 'resume' | 'wip_stage' | 'update' =
       body.action === 'start' || body.status === 'in_progress'
@@ -547,7 +555,7 @@ export async function DELETE(
     const permanent=request.nextUrl.searchParams.get('mode')==='delete';
     const result = await db.transaction(async (tx) => {
       const [owned]=await tx.select().from(productionBatches).where(eq(productionBatches.id,id)).for('update').limit(1);
-      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId))throw new ProductionError('الطلبية غير موجودة',{status:404});
+      if(!owned || (owned.organizationId && owned.organizationId!==session.organizationId) || sectionGuardFails(owned.section, requestedSection(request)))throw new ProductionError('الطلبية غير موجودة',{status:404});
       const cancelled = permanent?await deleteUntouchedDraft(tx,id):await cancelBatch(tx, id);
       await recordAudit(tx, {
         action: permanent?'delete':'cancel',

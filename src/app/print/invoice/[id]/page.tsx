@@ -10,11 +10,13 @@ export function generateStaticParams() {
 }
 
 import { getOrganizationProfile } from '@/lib/organization-profile';
+import { headers } from 'next/headers';
+import { getSessionFromRequest } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { invoices, invoiceItems, customers, products, organizations, settings } from '@/db/schema';
 import { INVOICE_PRINT_SETTING_KEY, normalizeInvoicePrintSettings } from '@/lib/invoice-print-settings';
-import { eq } from 'drizzle-orm';
+import { eq, and, or, isNull } from 'drizzle-orm';
 import { formatMoneyLean, formatNumber } from '@/lib/display-format';
 import { formatDate, formatDateTime } from '@/lib/utils';
 import { getLocalizedName } from '@/lib/localization';
@@ -48,10 +50,15 @@ const SECTION_LABELS: Record<string, string> = {
 /* فاتورة المبيعات — تُطبع بألوان قسم الفواتير (هوية الفورم) بدون أي عناصر تفاعلية */
 export default async function InvoicePrintPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // طباعة = بيانات مالية: جلسة مطلوبة، والفاتورة من مؤسسة الجلسة فقط (أو قديمة بلا مؤسسة).
+  const session = await getSessionFromRequest(await headers());
+  if (!session) notFound();
+  const orgId = session.organizationId;
 
   const [invoice] = await db
     .select({
       id: invoices.id,
+      organizationId: invoices.organizationId,
       invoiceNumber: invoices.invoiceNumber,
       section: invoices.section,
       customerId: invoices.customerId,
@@ -70,8 +77,8 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
       customerAddress: customers.address,
     })
     .from(invoices)
-    .leftJoin(customers, eq(invoices.customerId, customers.id))
-    .where(eq(invoices.id, id));
+    .leftJoin(customers, and(eq(invoices.customerId, customers.id), or(eq(customers.organizationId, orgId), isNull(customers.organizationId))))
+    .where(and(eq(invoices.id, id), or(eq(invoices.organizationId, orgId), isNull(invoices.organizationId))));
 
   if (!invoice) notFound();
 
@@ -87,11 +94,11 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
       productCode: products.code,
     })
     .from(invoiceItems)
-    .leftJoin(products, eq(invoiceItems.productId, products.id))
+    .leftJoin(products, and(eq(invoiceItems.productId, products.id), or(eq(products.organizationId, orgId), isNull(products.organizationId))))
     .where(eq(invoiceItems.invoiceId, id));
 
-  const org = await getOrganizationProfile();
-  const [printSettingRow] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, INVOICE_PRINT_SETTING_KEY)).limit(1);
+  const org = await getOrganizationProfile(orgId);
+  const [printSettingRow] = await db.select({ value: settings.value }).from(settings).where(and(eq(settings.key, INVOICE_PRINT_SETTING_KEY), or(eq(settings.organizationId, orgId), isNull(settings.organizationId)))).limit(1);
   const printSettings = normalizeInvoicePrintSettings(printSettingRow?.value);
 
   const orgName = org?.name?.ar || org?.name?.en || 'برافو';

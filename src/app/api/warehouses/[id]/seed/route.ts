@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { seedWarehouseStock, WarehouseError } from '@/lib/warehouse-service';
+import { warehouses } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +13,10 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
+    const [guardRow] = await db.select({ section: warehouses.section }).from(warehouses).where(eq(warehouses.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(_request))) {
+      return NextResponse.json({ success: false, error: 'المستودع غير موجود' }, { status: 404 });
+    }
     const result = await seedWarehouseStock(db, id);
     return NextResponse.json({
       success: true,

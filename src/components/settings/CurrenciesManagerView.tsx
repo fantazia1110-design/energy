@@ -78,21 +78,14 @@ function emptyDraft(): CurrencyDraft {
   return { code: '', nameAr: '', nameEn: '', symbol: '', rate: '', isDefault: false, isActive: true };
 }
 
-/* القيمة المعروضة:
-   - لو عملة البرنامج هي الجنيه المصري (EGP): تُعرض القيمة مباشرة (مثل الدولار 52.06، الريال 13.82) لتجنب الكسور الصغيرة جداً.
-   - لو عملة البرنامج أي عملة أخرى (مثل ر.س): تُعرض نسبة "كم تساوي عملة البرنامج في كل عملة" (1 ÷ السعر المحفوظ) فيظهر الريال = 1.00، الجنيه = 13.82، الدولار = 0.27. */
-function displayedRate(c: CurrencyOption, list: CurrencyOption[]): number {
-  const isEgpProgram = list.find((x) => x.isDefault)?.code === 'EGP';
+/* القيمة المعروضة هي السعر المخزّن نفسه دائمًا: «قيمة 1 وحدة مقابل عملة
+   البرنامج» — تُعاد معايرته عند تغيير الأساسية، فلا قلب إضافي عند العرض
+   (كان الجدول يعرض مقلوب السعر لو الأساسية غير الجنيه، فيختلف عن حقل
+   التعديل وبطاقة العملة المميزة ويُفسد أي تصحيح يدوي). */
+function displayedRate(c: CurrencyOption, _list?: CurrencyOption[]): number {
+  if (c.isDefault) return 1;
   const cRate = parseLocalizedNumber(c.rate || '1');
-  if (!Number.isFinite(cRate) || cRate <= 0) return NaN;
-
-  if (isEgpProgram) {
-    return cRate;
-  }
-
-  const programRate = parseLocalizedNumber(list.find((x) => x.isDefault)?.rate || '1');
-  if (!Number.isFinite(programRate) || programRate <= 0) return NaN;
-  return c.isDefault ? 1 : programRate / cRate;
+  return Number.isFinite(cRate) && cRate > 0 ? cRate : NaN;
 }
 
 function draftFromCurrency(c: CurrencyOption): CurrencyDraft {
@@ -158,9 +151,29 @@ export default function CurrenciesManagerView() {
   const [overId, setOverId] = useState<string | null>(null);
   const overRef = useRef<{ id: string; lower: boolean } | null>(null);
   const updatingRatesRef = useRef(false);
+  /* لا حفظ/حذف/ترتيب قبل تحميل القائمة المحفوظة — القائمة الابتدائية
+     افتراضية، والحفظ بها يمسح عملات المستخدم المحفوظة. */
+  const [loaded, setLoaded] = useState(false);
+  const loadedRef = useRef(false);
+  const guardLoaded = (): boolean => {
+    if (loadedRef.current) return true;
+    toast.warning('جارٍ التحميل', 'انتظر تحميل العملات المحفوظة قبل التعديل.');
+    return false;
+  };
+  /* مزامنة الخادم: الفشل يُنبَّه ولا يمر صامتًا خلف رسالة نجاح */
+  const syncOrWarn = (list: CurrencyOption[], deleteMissing = false) => {
+    void syncCurrenciesToDb(list, deleteMissing).then((ok) => {
+      if (!ok) {
+        toast.warning(
+          'حُفظ محليًا فقط',
+          'تعذّرت مزامنة العملات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
+        );
+      }
+    });
+  };
 
   const reorder = (drag: string, target: string, after: boolean) => {
-    if (drag === target) return;
+    if (!guardLoaded() || drag === target) return;
     const di = currencies.findIndex((c) => c.id === drag);
     const ti = currencies.findIndex((c) => c.id === target);
     if (di < 0 || ti < 0) return;
@@ -171,7 +184,7 @@ export default function CurrenciesManagerView() {
     const resourced = next.map((c, i) => ({ ...c, sortOrder: i }));
     saveCurrencies(resourced);
     setCurrencies(resourced);
-    void syncCurrenciesToDb(resourced);
+    syncOrWarn(resourced);
   };
 
   const startDrag = (e: React.PointerEvent<HTMLButtonElement>, id: string) => {
@@ -235,6 +248,8 @@ export default function CurrenciesManagerView() {
     Promise.resolve().then(() => {
       setCurrencies(list);
       setProgramCode(pc);
+      loadedRef.current = true;
+      setLoaded(true);
       void updateRates(true, list, pc);
     });
     /* تحديث تلقائي فوري لحظة فتح الشاشة + تجديد دوري كل دقيقة */
@@ -300,12 +315,14 @@ export default function CurrenciesManagerView() {
   }, [currencies, search, typeFilter, sortBy]);
 
   const openAdd = () => {
+    if (!guardLoaded()) return;
     setForm(emptyDraft());
     setEditingId(null);
     setModalOpen(true);
   };
 
   const openEdit = (c: CurrencyOption) => {
+    if (!guardLoaded()) return;
     setForm(draftFromCurrency(c));
     setEditingId(c.id);
     setModalOpen(true);
@@ -317,6 +334,7 @@ export default function CurrenciesManagerView() {
   };
 
   const save = () => {
+    if (!guardLoaded()) return;
     const code = form.code.trim().toUpperCase();
     if (!code) {
       toast.warning('الكود مطلوب', 'أدخل كود العملة (مثال: EGP).');
@@ -408,13 +426,13 @@ export default function CurrenciesManagerView() {
     }
     saveCurrencies(cleaned);
     setCurrencies(refresh());
-    void syncCurrenciesToDb(cleaned);
+    syncOrWarn(cleaned);
     closeModal();
     toast.success(editingId ? 'تم تعديل العملة' : 'تمت إضافة العملة', `${code} (${form.symbol})`);
   };
 
   const remove = () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !guardLoaded()) return;
     if (deleteTarget.isDefault) {
       toast.warning('لا يمكن الحذف', 'لا يمكن حذف عملة البرنامج الأساسية. اختر عملة أخرى كأساسية أولاً.');
       setDeleteTarget(null);
@@ -423,15 +441,22 @@ export default function CurrenciesManagerView() {
     const next = currencies.filter((c) => c.id !== deleteTarget.id);
     saveCurrencies(next);
     setCurrencies(refresh());
-    void syncCurrenciesToDb(next, true);
+    syncOrWarn(next, true);
     setDeleteTarget(null);
     toast.success('تم حذف العملة', `حُذفت عملة «${deleteTarget.code}» بنجاح.`);
   };
 
   const makeDefault = (c: CurrencyOption) => {
-    if (c.isDefault) return;
+    if (c.isDefault || !guardLoaded()) return;
     /* مسار مركزي واحد: إعادة معايرة الأسعار على أساس العملة المختارة + حفظ + مزامنة */
-    const next = setBaseCurrency(c.code);
+    const next = setBaseCurrency(c.code, (ok) => {
+      if (!ok) {
+        toast.warning(
+          'حُفظ محليًا فقط',
+          'تعذّرت مزامنة العملات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
+        );
+      }
+    });
     if (!next) {
       toast.warning('تعذر التعيين', 'سعر صرف هذه العملة غير صالح — حدّث الأسعار أولاً.');
       return;
@@ -444,12 +469,13 @@ export default function CurrenciesManagerView() {
   };
 
   const resetAll = () => {
+    if (!guardLoaded()) return;
     const next = DEFAULT_CURRENCIES.map((c) => ({ ...c }));
     saveCurrencies(next);
     setProgramCurrencyCode('EGP');
     setProgramCode('EGP');
     setCurrencies([...next]);
-    void syncCurrenciesToDb(next, true);
+    syncOrWarn(next, true);
     setConfirmReset(false);
     toast.success('تمت الاستعادة', 'عادت العملات إلى القيم الافتراضية.');
   };
@@ -504,7 +530,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
     setProgramCurrencyCode(base);
     setProgramCode(base);
     setCurrencies([...next]);
-    void syncCurrenciesToDb(next);
+    syncOrWarn(next);
 
     const now = formatDateTime(new Date());
     setLastUpdated(now);
@@ -559,7 +585,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       {/* بطاقة العملة الثانوية المميزة — بنفس تصميم بطاقة التركيبات (FRM-002) */}
 
 {/* بطاقات إحصائيات سريعة — مطابقة لشكل قسم وحدات القياس */}
-      {currencies.length > 1 && <FeaturedCurrenciesCard currencies={currencies} baseCode={programCode || 'EGP'} onSelectCode={setProgramCode} onReorder={(next) => { saveCurrencies(next); setCurrencies(refresh()); void syncCurrenciesToDb(next); }} />}
+      {currencies.length > 1 && <FeaturedCurrenciesCard currencies={currencies} baseCode={programCode || 'EGP'} onSelectCode={setProgramCode} onReorder={(next) => { if (!guardLoaded()) return; saveCurrencies(next); setCurrencies(refresh()); syncOrWarn(next); }} />}
 
             <StatRow>
         <StatCard label="إجمالي العملات" value={stats.total} icon={<Coins size={20} />} index={0} />
@@ -602,6 +628,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
               className="cmr-auto-14"
               
               onClick={() => setConfirmReset(true)}
+              disabled={!loaded}
             >
               <RotateCcw size={15} />
               استعادة الافتراضية
@@ -611,7 +638,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
               className="cmr-auto-14"
               
               onClick={() => updateRates()}
-              disabled={updatingRates}
+              disabled={updatingRates || !loaded}
             >
               <RefreshCw size={15} className={updatingRates ? 'animate-spin' : ''} />
               تحديث الأسعار الآن
@@ -620,6 +647,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
               bare
               className="cmr-auto-15"
               onClick={openAdd}
+              disabled={!loaded}
               
             >
               <Plus size={15} />

@@ -161,9 +161,33 @@ export default function UnitsManagerView() {
   const [overId, setOverId] = useState<string | null>(null);
   const [dragPointer, setDragPointer] = useState<number | null>(null);
   const overRef = useRef<{ id: string; lower: boolean } | null>(null);
+  /* لا إضافة/حفظ قبل تحميل الوحدات المحفوظة — القائمة تبدأ فارغة،
+     وحفظ وحدة واحدة قبل التحميل يمسح كل الوحدات المحفوظة. */
+  const [loaded, setLoaded] = useState(false);
+  const loadedRef = useRef(false);
+  const guardLoaded = (): boolean => {
+    if (loadedRef.current) return true;
+    toast.warning('جارٍ التحميل', 'انتظر تحميل الوحدات المحفوظة قبل التعديل.');
+    return false;
+  };
+  /* مزامنة الخادم: الفشل يُنبَّه ولا يمر صامتًا خلف رسالة نجاح */
+  const syncOrWarn = (list: MeasurementUnit[], deleteMissing = false) => {
+    void syncUnitsToDb(list, deleteMissing).then((res) => {
+      if (!res) {
+        toast.warning(
+          'حُفظ محليًا فقط',
+          'تعذّرت مزامنة الوحدات مع الخادم — تحقق من الاتصال وتسجيل الدخول، وستبقى القيم على هذا الجهاز.',
+        );
+      }
+    });
+  };
 
   useEffect(() => {
-    const id = window.setTimeout(() => setUnits(initUnits()), 0);
+    const id = window.setTimeout(() => {
+      setUnits(initUnits());
+      loadedRef.current = true;
+      setLoaded(true);
+    }, 0);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -171,7 +195,7 @@ export default function UnitsManagerView() {
 
   /** إعادة ترتيب بالسحب — يُدرج قبل/بعد الهدف حسب نصف الصف المخطوف */
   const reorder = (drag: string, target: string, after: boolean) => {
-    if (drag === target) return;
+    if (!guardLoaded() || drag === target) return;
     const di = units.findIndex((u) => u.id === drag);
     const ti = units.findIndex((u) => u.id === target);
     if (di < 0 || ti < 0) return;
@@ -181,7 +205,7 @@ export default function UnitsManagerView() {
     next.splice(ni + (after ? 1 : 0), 0, it);
     const saved = saveUnits(next);
     refresh();
-    void syncUnitsToDb(saved);
+    syncOrWarn(saved);
   };
 
   /** بدء السحب بالفأرة/اللمس عبر Pointer Events (أكثر موثوقية من HTML5 DnD) */
@@ -260,6 +284,7 @@ export default function UnitsManagerView() {
   }, [units, search, catFilter]);
 
   const openAdd = () => {
+    if (!guardLoaded()) return;
     const d = emptyDraft();
     const base = baseUnitOf('weight');
     d.contentUnitId = base ? base.id : '';
@@ -271,6 +296,7 @@ export default function UnitsManagerView() {
   };
 
   const openEdit = (u: MeasurementUnit) => {
+    if (!guardLoaded()) return;
     const d = draftFromUnit(u);
     if (u.hasContent && !u.contentUnitId) d.relationMode = 'factor';
     if (!d.perUnitUnitId) d.perUnitUnitId = baseUnitOf('weight')?.id ?? '';
@@ -286,11 +312,25 @@ export default function UnitsManagerView() {
     setModalOpen(true);
   };
 
+  /* تعيين أساسية جديدة (وحدة جديدة، أو نقل لفئة أخرى) يحتاج معاملها مقابل
+     الأساسية الحالية في الفئة، وإلا تُعاد معايرة الباقي على معامل 1 خطأً.
+     تعديل وحدة قائمة في فئتها معاملها معروف من القائمة المحفوظة. */
+  const editingUnit = editingId ? units.find((u) => u.id === editingId) : undefined;
+  const currentBase = units.find((u) => u.category === form.category && u.isBase && u.id !== editingId);
+  const needsBaseFactor =
+    form.relationMode === 'base' &&
+    !!currentBase &&
+    (!editingUnit || editingUnit.category !== form.category);
+
   const preview = useMemo(() => {
     const out: { main: string; sub?: string } = { main: '' };
     if (!form.name.trim() && !form.symbol.trim()) return out;
     if (form.relationMode === 'base') {
-      out.main = `ستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`;
+      const f = parseLocalizedNumber(form.factor);
+      out.main =
+        needsBaseFactor && Number.isFinite(f) && f > 0 && currentBase
+          ? `1 ${form.symbol || form.name} = ${f} ${currentBase.symbol} — وستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`
+          : `ستصبح الأساسية في فئة ${UNIT_CATEGORY_LABELS[form.category]}`;
       return out;
     }
     if (form.relationMode === 'factor') {
@@ -330,15 +370,26 @@ export default function UnitsManagerView() {
       }
     }
     return out;
-  }, [form]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, units, editingId]);
 
   const save = () => {
+    if (!guardLoaded()) return;
     if (!form.name.trim()) {
       toast.warning('اسم مطلوب', 'أدخل اسم الوحدة.');
       return;
     }
     if (!form.symbol.trim()) {
       toast.warning('رمز مطلوب', 'أدخل رمز الوحدة.');
+      return;
+    }
+    /* الأساسية الحالية لا تُلغى ولا تُنقل لفئة أخرى من هنا — وإلا اختار
+       الحفظ أساسية عشوائية من ترتيب القائمة. عيّن أخرى أساسية أولًا. */
+    if (editingUnit?.isBase && (form.relationMode !== 'base' || form.category !== editingUnit.category)) {
+      toast.warning(
+        'الوحدة الأساسية مطلوبة',
+        'لا يمكن إلغاء الأساسية الحالية أو نقلها لفئة أخرى — عيّن وحدة أخرى كأساسية في فئتها أولاً.',
+      );
       return;
     }
     const symbolDup = units.find((u) => u.symbol.trim() === form.symbol.trim() && u.id !== editingId);
@@ -353,7 +404,20 @@ export default function UnitsManagerView() {
     let contentUnitId: string | undefined;
 
     if (form.relationMode === 'base') {
-      factor = 1;
+      if (needsBaseFactor) {
+        const f = parseLocalizedNumber(form.factor);
+        if (!Number.isFinite(f) || f <= 0) {
+          toast.warning(
+            'معامل مطلوب',
+            `أدخل معامل هذه الوحدة مقابل الأساسية الحالية (${currentBase?.symbol ?? ''}) قبل تعيينها أساسية.`,
+          );
+          return;
+        }
+        /* المعامل الواصل محسوب مقابل الأساسية القديمة — به تُعاد معايرة الباقي */
+        factor = f;
+      } else {
+        factor = 1;
+      }
     } else if (form.relationMode === 'factor') {
       const f = parseLocalizedNumber(form.factor);
       if (!Number.isFinite(f) || f <= 0) {
@@ -435,13 +499,13 @@ export default function UnitsManagerView() {
     }
     const saved = saveUnits(cleaned);
     refresh();
-    void syncUnitsToDb(saved);
+    syncOrWarn(saved);
     setModalOpen(false);
     toast.success(editingId ? 'تم تعديل الوحدة' : 'تمت إضافة الوحدة', `${next.name} (${next.symbol})`);
   };
 
   const remove = () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !guardLoaded()) return;
     const next = units
       .filter((u) => u.id !== deleteTarget.id)
       .map((u) =>
@@ -451,16 +515,17 @@ export default function UnitsManagerView() {
       );
     const saved = saveUnits(next);
     refresh();
-    void syncUnitsToDb(saved, true);
+    syncOrWarn(saved, true);
     setDeleteTarget(null);
     toast.success('تم حذف الوحدة', `حُذفت وحدة «${deleteTarget.name}» بنجاح.`);
   };
 
   const resetAll = () => {
+    if (!guardLoaded()) return;
     const next = DEFAULT_UNITS.map((u) => ({ ...u }));
     const saved = saveUnits(next, { rescaleBaseChange: false });
     refresh();
-    void syncUnitsToDb(saved, true);
+    syncOrWarn(saved, true);
     setConfirmReset(false);
     toast.success('تمت الاستعادة', 'عادت الوحدات إلى القيم الافتراضية.');
   };
@@ -482,6 +547,7 @@ export default function UnitsManagerView() {
               className="um-auto-6"
               
               onClick={() => setConfirmReset(true)}
+              disabled={!loaded}
             >
               <RotateCcw size={16} />
               استعادة الافتراضية
@@ -490,7 +556,7 @@ export default function UnitsManagerView() {
               bare
               className="um-auto-7"
               onClick={openAdd}
-              
+              disabled={!loaded}
             >
               <Plus size={16} />
               إضافة وحدة
@@ -794,16 +860,32 @@ export default function UnitsManagerView() {
           <div className="sm:col-span-2 form-group-divider" />
 
           {form.relationMode === 'base' && (
-            <div
-              className="sm:col-span-2 dsr-control p-5 border-2 flex items-start gap-3 font-bold um-auto-26"
-              
-            >
-              <Ruler size={18} className="shrink-0 mt-0.5" />
-              <p>
-                هذه الوحدة ستصبح المرجع الأساسي لفئة «{UNIT_CATEGORY_LABELS[form.category]}»، وسيُحسب الجميع بالنسبة
-                لها. إن وُجدت أساسية أخرى في الفئة نفسها ستتوقف عن كونها أساسية.
-              </p>
-            </div>
+            <>
+              <div
+                className="sm:col-span-2 dsr-control p-5 border-2 flex items-start gap-3 font-bold um-auto-26"
+                
+              >
+                <Ruler size={18} className="shrink-0 mt-0.5" />
+                <p>
+                  هذه الوحدة ستصبح المرجع الأساسي لفئة «{UNIT_CATEGORY_LABELS[form.category]}»، وسيُحسب الجميع بالنسبة
+                  لها. إن وُجدت أساسية أخرى في الفئة نفسها ستتوقف عن كونها أساسية.
+                </p>
+              </div>
+              {needsBaseFactor && currentBase && (
+                <>
+                  <Field label="معامل التحويل للأساسية الحالية" htmlFor="fld-unitsmanagerview-0">
+                    <NumberField id="fld-unitsmanagerview-0" placeholder="مثال: 0.5" value={form.factor} onChange={(v) => setForm({ ...form, factor: v })} />
+                  </Field>
+                  <p className="text-sm font-bold pb-2 um-auto-27" >
+                    1 {form.symbol || 'الوحدة'} ={' '}
+                    <span className="font-black um-auto-20" >
+                      {form.factor || '…'}
+                    </span>{' '}
+                    × {currentBase.symbol} — وبه تُعاد معايرة بقية وحدات الفئة
+                  </p>
+                </>
+              )}
+            </>
           )}
 
           {form.relationMode === 'factor' && (

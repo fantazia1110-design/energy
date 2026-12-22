@@ -9,6 +9,7 @@ import { rawMaterials, rawMaterialPrices, formulaIngredients, formulaVersions, f
 import { eq, desc, and, ilike, sql, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 // هذه الواجهة تحتاج قاعدة بيانات وقت التشغيل ولا يمكن توليدها مسبقاً وقت البناء
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ async function readDetail(
 
     const [material] = await database.select({
       id: rawMaterials.id,
+      section: rawMaterials.section,
       code: rawMaterials.code,
       name: rawMaterials.name,
       scientificName: rawMaterials.scientificName,
@@ -73,7 +75,7 @@ async function readDetail(
     .leftJoin(warehouses, identity ? and(eq(rawMaterials.warehouseId, warehouses.id), or(eq(warehouses.organizationId, identity.organizationId), isNull(warehouses.organizationId))) : eq(rawMaterials.warehouseId, warehouses.id))
     .where(and(eq(rawMaterials.id, id), identity ? or(eq(rawMaterials.organizationId, identity.organizationId), isNull(rawMaterials.organizationId)) : undefined));
 
-    if (!material) {
+    if (!material || sectionGuardFails(material.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المادة الخام غير موجودة' },
         { status: 404 }
@@ -180,11 +182,14 @@ async function updateOne(
       .from(rawMaterials)
       .where(eq(rawMaterials.id, id));
 
-    if (!existingMaterial) {
+    if (!existingMaterial || sectionGuardFails(existingMaterial.section, requestedSection(request))) {
       return NextResponse.json(
         { success: false, error: 'المادة الخام غير موجودة' },
         { status: 404 }
       );
+    }
+    if (isSectionMove(existingMaterial.section, body.section)) {
+      return NextResponse.json({ success: false, error: SECTION_MOVE_ERROR }, { status: 400 });
     }
 
     // التحقق من عدم تكرار الكود أو الاسم في نفس القسم (باستثناء المادة نفسها)
@@ -308,9 +313,9 @@ async function deleteOne(
   try {
     const { id } = await params;
 
-    if (identity) {
-      const [existing] = await database.select({ id: rawMaterials.id }).from(rawMaterials).where(eq(rawMaterials.id, id)).limit(1);
-      if (!existing) return NextResponse.json({ success: false, error: 'المادة الخام غير موجودة' }, { status: 404 });
+    {
+      const [existing] = await database.select({ id: rawMaterials.id, section: rawMaterials.section }).from(rawMaterials).where(eq(rawMaterials.id, id)).limit(1);
+      if (!existing || sectionGuardFails(existing.section, requestedSection(request))) return NextResponse.json({ success: false, error: 'المادة الخام غير موجودة' }, { status: 404 });
     }
 
     // التحقق من وجود المادة في تركيبات

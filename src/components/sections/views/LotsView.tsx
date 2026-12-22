@@ -174,8 +174,7 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
 
       <CardShell className="card-body mb-4">
         <div className="flex items-center gap-3 flex-wrap">
-          <Search size={18} className="text-[color:var(--c-slate-400)]" />
-          <div className="max-w-xs w-full">
+          <div className="min-w-[var(--p-px-150)] flex-1">
             <Select
               placeholder="كل الأنواع"
               options={[
@@ -188,7 +187,7 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
               onChange={setFilterType}
             />
           </div>
-          <div className="max-w-xs w-full">
+          <div className="min-w-[var(--p-px-150)] flex-1">
             <Select
               placeholder="كل حالات الصلاحية"
               options={[
@@ -203,7 +202,7 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
               onChange={setFilterAlert}
             />
           </div>
-          <div className="max-w-xs w-full">
+          <div className="min-w-[var(--p-px-150)] flex-1">
             <Select
               placeholder="اللوتات النشطة"
               options={[

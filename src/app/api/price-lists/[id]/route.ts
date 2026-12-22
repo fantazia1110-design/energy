@@ -6,6 +6,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { priceLists, priceListItems, products } from '@/db/schema';
 import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { parsePriceListInput } from '@/lib/price-list-input';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,15 +23,19 @@ async function updateOne(request: NextRequest, id: string, database: NodePgDatab
     const input = parsed.value;
 
     const updated = await database.transaction(async (tx) => {
-      const [existing] = await tx.select({ id: priceLists.id }).from(priceLists)
+      const [existing] = await tx.select({ id: priceLists.id, section: priceLists.section }).from(priceLists)
         .where(eq(priceLists.id, id)).for('update').limit(1);
-      if (!existing) throw Object.assign(new Error('قائمة الأسعار غير موجودة'), { status: 404 });
+      if (!existing || sectionGuardFails(existing.section, requestedSection(request))) throw Object.assign(new Error('قائمة الأسعار غير موجودة'), { status: 404 });
+      if (isSectionMove(existing.section, input.section)) throw Object.assign(new Error(SECTION_MOVE_ERROR), { status: 400 });
       if (input.items.length) {
         const productIds = [...new Set(input.items.map((i) => i.productId))];
-        const found = await tx.select({ id: products.id }).from(products)
+        const found = await tx.select({ id: products.id, section: products.section }).from(products)
           .where(inArray(products.id, productIds));
         if (found.length !== productIds.length) {
           throw Object.assign(new Error('أحد منتجات قائمة الأسعار غير موجود'), { status: 400 });
+        }
+        if (existing.section && found.some((p) => p.section && p.section !== existing.section)) {
+          throw Object.assign(new Error('أحد المنتجات من قسم آخر غير قسم قائمة الأسعار'), { status: 400 });
         }
       }
       if (input.isDefault) {
@@ -77,6 +82,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const { id } = await params;
   return isolatedTenantMutation(request, '/api/price-lists', id, async (_req, database) => {
     try {
+      const [existing] = await database.select({ section: priceLists.section }).from(priceLists).where(eq(priceLists.id, id)).limit(1);
+      if (!existing || sectionGuardFails(existing.section, requestedSection(request))) {
+        return NextResponse.json({ success: false, error: 'قائمة الأسعار غير موجودة' }, { status: 404 });
+      }
       const [updated] = await database.update(priceLists)
         .set({ isActive: false, isDefault: false, updatedAt: new Date() })
         .where(eq(priceLists.id, id)).returning();

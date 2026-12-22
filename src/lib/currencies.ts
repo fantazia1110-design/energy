@@ -92,11 +92,10 @@ export function refresh(): CurrencyOption[] {
     if (!raw) return [...DEFAULT_CURRENCIES];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULT_CURRENCIES];
-    const stored = parsed.map(normalizeCurrency);
-    const storedCodes = new Set(stored.map((c) => c.code.toUpperCase()));
-    const missing = DEFAULT_CURRENCIES.filter((d) => !storedCodes.has(d.code.toUpperCase()));
-    if (missing.length === 0) return stored;
-    return [...stored, ...missing].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    /* القائمة المحفوظة هي الحقيقة: عملة افتراضية حذفها المستخدم لا ترجع
+       عند كل تحميل. الافتراضية تُزرع فقط عند غياب أي قائمة محفوظة أصلًا
+       (أو قائمة فارغة تالفة — الأساسية لا تُحذف من الواجهة). */
+    return parsed.map(normalizeCurrency);
   } catch {
     return [...DEFAULT_CURRENCIES];
   }
@@ -122,7 +121,10 @@ export function saveCurrencies(list: CurrencyOption[]): void {
  * 51 مقابل الجنيه ← يصبح الجنيه 1/51 مقابل الدولار)، لا بتركها كما هي.
  * يُرجع القائمة الجديدة، أو null لو العملة غير موجودة/سعرها غير صالح.
  */
-export function setBaseCurrency(code: string): CurrencyOption[] | null {
+export function setBaseCurrency(
+  code: string,
+  onSynced?: (ok: boolean) => void,
+): CurrencyOption[] | null {
   if (typeof window === 'undefined') return null;
   const targetCode = String(code || '').trim().toUpperCase();
   const list = refresh();
@@ -142,7 +144,8 @@ export function setBaseCurrency(code: string): CurrencyOption[] | null {
   });
   saveCurrencies(next);
   setProgramCurrencyCode(target.code);
-  void syncCurrenciesToDb(next);
+  /* نتيجة المزامنة تُبلَّغ للمستدعي ليعرض تنبيهًا بدل الفشل الصامت */
+  void syncCurrenciesToDb(next).then((ok) => onSynced?.(ok));
   return next;
 }
 
@@ -166,7 +169,12 @@ export async function syncCurrenciesToDb(list: CurrencyOption[], deleteMissing =
       headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
       body: JSON.stringify({ currencies: payload, deleteMissing }),
     });
-    return res.ok;
+    if (!res.ok) return false;
+    /* نجاح جزئي (failed[]) ليس نجاحًا: المستدعي لازم يعرف ويُنبّه */
+    const json = (await res.json().catch(() => null)) as
+      | { success?: boolean; failed?: unknown[] }
+      | null;
+    return json?.success !== false && !(Array.isArray(json?.failed) && json.failed.length > 0);
   } catch {
     /* فشل الاتصال — يبقى الحفظ محلياً */
     return false;
@@ -242,7 +250,9 @@ export function convertCurrency(
   const from = String(fromCode || '').trim().toUpperCase();
   const to = String(toCode || '').trim().toUpperCase();
   if (!from || !to) throw new Error('عملة غير محددة.');
-  if (from === to) return Number(amount);
+  const amtCheck = typeof amount === 'string' ? Number(String(amount).replace(/[,٬]/g, '')) : Number(amount);
+  if (!Number.isFinite(amtCheck)) throw new Error('المبلغ غير صالح.');
+  if (from === to) return amtCheck;
   const list = refresh();
   const f = list.find((c) => c.code.toUpperCase() === from);
   const t = list.find((c) => c.code.toUpperCase() === to);

@@ -8,6 +8,7 @@ import { InventoryError } from '@/lib/inventory-service';
 import { UnitConversionError } from '@/lib/units-server';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
 import { shortageQuantityString, decToDbString } from '@/lib/costing-integrity';
+import { requestedSection, sectionGuardFails } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,10 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
+    const [guardRow] = await db.select({ section: productionBatches.section }).from(productionBatches).where(eq(productionBatches.id, id)).limit(1);
+    if (!guardRow || sectionGuardFails(guardRow.section, requestedSection(request))) {
+      return NextResponse.json({ success: false, error: 'أمر التصنيع غير موجود' }, { status: 404 });
+    }
 
     const plan = await db.transaction(async (tx) => buildBatchPlan(tx, id));
     if (plan.shortages.length === 0) {
