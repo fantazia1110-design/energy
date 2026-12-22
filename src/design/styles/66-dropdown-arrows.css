@@ -174,29 +174,29 @@ body .modal .unit-select-trigger .unit-select-chevron.open {
 body .modal .select-trigger .select-value,
 #bravo-workspace .unit-select-trigger .unit-select-value,
 body .modal .unit-select-trigger .unit-select-value {
-  color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
-  -webkit-text-fill-color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
+  color: color-mix(in srgb, var(--sc, var(--p-2563eb)) 68%, var(--bravo-ink)) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sc, var(--p-2563eb)) 68%, var(--bravo-ink)) !important;
   opacity: 1 !important;
 }
 #bravo-workspace .select-trigger .select-placeholder,
 body .modal .select-trigger .select-placeholder {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: var(--bravo-muted) !important;
+  -webkit-text-fill-color: var(--bravo-muted) !important;
   opacity: 1 !important;
 }
 #bravo-workspace .select-trigger .select-chevron,
 body .modal .select-trigger .select-chevron,
 #bravo-workspace .unit-select-trigger .unit-select-chevron,
 body .modal .unit-select-trigger .unit-select-chevron {
-  color: color-mix(in srgb, var(--sc, #2563eb) 68%, #0f172a) !important;
+  color: color-mix(in srgb, var(--sc, var(--p-2563eb)) 68%, var(--bravo-ink)) !important;
   opacity: 1 !important;
 }
 html body .unit-select-trigger .unit-select-value{
-  color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;
-  -webkit-text-fill-color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;opacity:1 !important;
+  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 68%,var(--bravo-ink)) !important;
+  -webkit-text-fill-color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 68%,var(--bravo-ink)) !important;opacity:1 !important;
 }
 html body .unit-select-trigger .unit-select-chevron{
-  color:color-mix(in srgb,var(--sc,#2563eb) 68%,#0f172a) !important;opacity:1 !important;
+  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 68%,var(--bravo-ink)) !important;opacity:1 !important;
 }
 
 /* 66b — سهم select الأصلي يتبع اتجاه الحاوية نفسها مش اتجاه الصفحة:

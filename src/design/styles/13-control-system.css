@@ -1725,13 +1725,13 @@ html[data-mobile-bar='off'] .bottom-nav {
 /* إصلاح لقطة: مفاتيح وسلايدرات وكروت مدمجة أنيقة */
 .cc-card { padding: 0.75rem; }
 .cc-row { padding: 0.55rem 0.7rem; }
-button.cc-switch { width: 46px !important; height: 26px !important; min-width: 46px; padding: 0 !important; flex: none; box-shadow: inset 0 2px 5px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.15); }
-button.cc-switch::after { width: 20px; height: 20px; top: 2px; inset-inline-start: 3px; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+button.cc-switch { width: 46px !important; height: 26px !important; min-width: 46px; padding: 0 !important; flex: none; box-shadow: inset 0 2px 5px var(--p-rgba-0-0-0-25), 0 2px 6px var(--p-rgba-0-0-0-15); }
+button.cc-switch::after { width: 20px; height: 20px; top: 2px; inset-inline-start: 3px; box-shadow: 0 2px 5px var(--p-rgba-0-0-0-3); }
 html[dir='rtl'] button.cc-switch[aria-checked='true']::after { transform: translateX(-20px); }
 html[dir='ltr'] button.cc-switch[aria-checked='true']::after { transform: translateX(20px); }
 .cc-row input[type='range'] { -webkit-appearance: none; appearance: none; width: min(220px, 42vw); height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--ct-accent), color-mix(in srgb, var(--ct-accent) 35%, transparent)); outline: none; cursor: pointer; }
-.cc-row input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
-.cc-row input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.cc-row input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--bravo-surface); border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px var(--p-rgba-0-0-0-25); }
+.cc-row input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--bravo-surface); border: 3px solid var(--ct-accent); box-shadow: 0 3px 8px var(--p-rgba-0-0-0-25); }
 .cc-font-picker { margin-bottom: 0.6rem; }
 .cc-font-picker .cc-row { border: 0; background: transparent; padding: 0.25rem; }
 .cc-font-preview { font-size: 0.85rem; }

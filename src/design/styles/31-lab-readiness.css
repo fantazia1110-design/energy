@@ -53,29 +53,29 @@ html body .lab-readiness li.lab-requirement-item > .bravo-badge {
 
 /* Guide controls: a darker section-tinted surface, without the washed-out glow. */
 html body [data-section='formula-lab'] .lab-step-guide-toggle {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 94%,black),color-mix(in srgb,var(--sc) 85%,black)) !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 94%,var(--ds-color-black)),color-mix(in srgb,var(--sc) 85%,var(--ds-color-black))) !important;
   color:var(--ds-color-white) !important;
   -webkit-text-fill-color:currentColor !important;
-  border:1px solid color-mix(in srgb,var(--sc) 65%,white) !important;
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / 16%),0 2px 4px rgb(0 0 0 / 12%) !important;
+  border:1px solid color-mix(in srgb,var(--sc) 65%,var(--ds-color-white)) !important;
+  box-shadow:inset 0 1px 0 var(--p-rgba-255-255-255-16),0 2px 4px var(--p-rgba-0-0-0-0-12) !important;
   filter:none !important;
   text-shadow:none !important;
 }
 html body [data-section='formula-lab'] .lab-step-guide-toggle:is(:hover,:focus-visible) {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 90%,black),color-mix(in srgb,var(--sc) 80%,black)) !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 90%,var(--ds-color-black)),color-mix(in srgb,var(--sc) 80%,var(--ds-color-black))) !important;
   filter:none !important;
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / 16%),0 2px 4px rgb(0 0 0 / 12%) !important;
+  box-shadow:inset 0 1px 0 var(--p-rgba-255-255-255-16),0 2px 4px var(--p-rgba-0-0-0-0-12) !important;
 }
 html body [data-section='formula-lab'] .lab-step-guide-toggle::before,
 html body [data-section='formula-lab'] .lab-step-guide-toggle::after { display:none !important; content:none !important; }
 
 .lab-guide-control { display:contents; }
 html body [data-section='formula-lab'] .lab-guide-control button {
-  background:color-mix(in srgb,var(--hdr-accent,var(--sc)) 88%,black) !important;
-  color:white !important;
-  -webkit-text-fill-color:white !important;
-  border:1px solid rgb(255 255 255 / 30%) !important;
-  box-shadow:0 2px 4px rgb(0 0 0 / 15%) !important;
+  background:color-mix(in srgb,var(--hdr-accent,var(--sc)) 88%,var(--ds-color-black)) !important;
+  color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:var(--ds-color-white) !important;
+  border:1px solid var(--p-rgba-255-255-255-3) !important;
+  box-shadow:0 2px 4px var(--p-rgba-0-0-0-15) !important;
   filter:none !important;
   text-shadow:none !important;
 }

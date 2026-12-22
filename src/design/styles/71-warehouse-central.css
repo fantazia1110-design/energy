@@ -4,17 +4,17 @@
    مقروءة مع الأبيض، ونص كامل موسّط بلا قص ولا تداخل.
    المنسّق يستورد الملف بعد 70 في layout.tsx. */
 :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]){
-  --wh-identity:var(--wh-color,var(--module-color,var(--sc,#2563eb)));
-  --wh-deep:color-mix(in srgb,var(--wh-identity) 76%,#000);
-  --wh-deeper:color-mix(in srgb,var(--wh-identity) 60%,#000);
-  --wh-ink:color-mix(in srgb,var(--wh-identity) 70%,#0f172a);
+  --wh-identity:var(--wh-color,var(--module-color,var(--sc,var(--p-2563eb))));
+  --wh-deep:color-mix(in srgb,var(--wh-identity) 76%,var(--ds-color-black));
+  --wh-deeper:color-mix(in srgb,var(--wh-identity) 60%,var(--ds-color-black));
+  --wh-ink:color-mix(in srgb,var(--wh-identity) 70%,var(--bravo-ink));
 }
 
 /* زر الأعمدة بلون القسم الفرعي نفسه (--wh-color قبل --sc):
    69 كان بياخد --sc بس فيضيع لون قسم المخزن المخصص. */
 html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .dt-columns-btn{
   background:linear-gradient(135deg,var(--wh-deep),var(--wh-deeper)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.35 !important;
 }
 html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .dt-columns-menu{
@@ -22,7 +22,7 @@ html body :is([data-section="inventory"],[data-section="warehouses"],[data-secti
   max-width:min(320px,calc(100vw - 24px)) !important;box-sizing:border-box !important;
 }
 html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .dt-columns-item.is-shown .dt-columns-check{
-  background:var(--wh-deep) !important;color:#fff !important;
+  background:var(--wh-deep) !important;color:var(--ds-color-white) !important;
 }
 html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) .dt-columns-reset{
   color:var(--wh-ink) !important;
@@ -83,8 +83,8 @@ html body :is([data-section="inventory"],[data-section="warehouses"],[data-secti
   text-overflow:clip !important;text-align:center !important;line-height:1.3 !important;
 }
 html body .warehouse-section-tabs .form-tab.active{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--wh-color,#3b82f6) 78%,#000),color-mix(in srgb,var(--wh-color,#3b82f6) 58%,#000)) !important;
-  color:#fff !important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--wh-color,var(--p-3b82f6)) 78%,var(--ds-color-black)),color-mix(in srgb,var(--wh-color,var(--p-3b82f6)) 58%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;
 }
 @media (max-width:767px){
   html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) :is(.page-tabs,.warehouse-section-tabs) .form-tab{
@@ -101,25 +101,25 @@ html body .warehouse-section-tabs .form-tab.active{
 /* هب أقسام المخزن: أزرار الفتح والإضافة والحفظ بدرجات مقروءة
    (الذهبي/الفيروزي/السماوي/الأخضر كانت فاتحة على الأبيض). */
 html body .warehouse-hub-open{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--hub-a,#2563eb) 76%,#000),color-mix(in srgb,var(--hub-b,#1d4ed8) 82%,#000)) !important;
-  color:#fff !important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--hub-a,var(--p-2563eb)) 76%,var(--ds-color-black)),color-mix(in srgb,var(--hub-b,var(--p-1d4ed8)) 82%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;
 }
 html body .warehouse-hub-add small,
 html body .warehouse-hub-form-actions button[type="submit"],
 html body .warehouse-section-actions a.active{
-  background:linear-gradient(135deg,#b45309,#b91c1c) !important;color:#fff !important;
+  background:linear-gradient(135deg,var(--p-b45309),var(--p-b91c1c)) !important;color:var(--ds-color-white) !important;
 }
-html body .warehouse-hub-tools button{color:#1e293b !important;border-color:#cbd5e1 !important}
-html body .warehouse-hub-form :is(input,select){color:#0f172a !important;max-width:100% !important;box-sizing:border-box !important}
+html body .warehouse-hub-tools button{color:var(--p-1e293b) !important;border-color:var(--p-cbd5e1) !important}
+html body .warehouse-hub-form :is(input,select){color:var(--bravo-ink) !important;max-width:100% !important;box-sizing:border-box !important}
 
 /* بطاقة العبوة: الاسم كامل بلا قص بسطرين، الكود أبيض كامل لا 70%،
    والوسوم تلتف داخل البطاقة بدل الفيض. */
 html body [data-section="packaging"] .si-pkgv-9{
   display:block !important;-webkit-line-clamp:unset !important;
-  overflow:visible !important;overflow-wrap:anywhere !important;color:#fff !important;
+  overflow:visible !important;overflow-wrap:anywhere !important;color:var(--ds-color-white) !important;
 }
 html body [data-section="packaging"] .si-pkgv-10{
-  color:#fff !important;opacity:.94 !important;
+  color:var(--ds-color-white) !important;opacity:.94 !important;
   overflow-wrap:anywhere !important;white-space:normal !important;
 }
 html body [data-section="packaging"] .sup-pills{max-width:100% !important}
@@ -137,20 +137,20 @@ html body [data-section="raw-materials"] .rmv-name{
 html body [data-section="raw-materials"] :is(.rmv-code,.rmv-chip){
   white-space:normal !important;overflow-wrap:anywhere !important;max-width:100% !important;
 }
-html body [data-section="raw-materials"] .rmv-stat-label{color:#475569 !important}
+html body [data-section="raw-materials"] .rmv-stat-label{color:var(--bravo-muted) !important}
 html body [data-section="raw-materials"] .rmv-card-actions .rm-action-btn{
-  background:#dbeafe !important;color:#1d4ed8 !important;
+  background:var(--p-dbeafe) !important;color:var(--p-1d4ed8) !important;
   white-space:normal !important;overflow-wrap:anywhere !important;height:auto !important;min-height:36px !important;
 }
 html body [data-section="raw-materials"] .rmv-card-actions .rm-action-btn:hover{
-  background:#1d4ed8 !important;color:#fff !important;
+  background:var(--p-1d4ed8) !important;color:var(--ds-color-white) !important;
 }
 
 /* تفاصيل المنتج: pdv-auto-25/26 كانا بقيم لون غير صالحة (color: sc)
    فرقم الخطوة أبيض على أبيض؛ سماوي المنتجات بدرجة مقروءة. */
-html body [data-section="products"] .pdv-auto-25{color:#0e7490 !important;overflow-wrap:anywhere !important}
+html body [data-section="products"] .pdv-auto-25{color:var(--p-0e7490) !important;overflow-wrap:anywhere !important}
 html body [data-section="products"] .pdv-auto-26{
-  background:linear-gradient(135deg,#0e7490,#155e75) !important;color:#fff !important;
+  background:linear-gradient(135deg,var(--p-0e7490),var(--p-155e75)) !important;color:var(--ds-color-white) !important;
 }
 html body [data-section="products"] .bravo-hero-card :is(h1,p){overflow-wrap:anywhere !important}
 

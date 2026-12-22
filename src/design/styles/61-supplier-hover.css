@@ -67,7 +67,7 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
   html:not([data-hover='off']):not([data-design-hover='off']):not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled) {
     transform: translate3d(0,-2px,0) !important;
     filter: brightness(1.045);
-    box-shadow: 0 9px 18px -8px var(--btn-c, rgb(15 23 42 / .55)) !important;
+    box-shadow: 0 9px 18px -8px var(--btn-c, var(--p-rgba-15-23-42-0-55)) !important;
   }
   html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled) > svg {
     transform: scale(1.06) !important;
@@ -78,10 +78,10 @@ html body #bravo-workspace.app-shell .main-content .bravo-sup-card:active { tran
 html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):active:not(:disabled) {
   transform: translate3d(0,0,0) scale(.985) !important;
   filter: brightness(.98);
-  box-shadow: inset 0 2px 7px rgb(15 23 42 / .28) !important;
+  box-shadow: inset 0 2px 7px var(--p-rgba-15-23-42-0-28) !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--btn-c, #2563eb) 45%, white) !important;
+  outline: 3px solid color-mix(in srgb, var(--btn-c, var(--p-2563eb)) 45%, var(--ds-color-white)) !important;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion:reduce) {

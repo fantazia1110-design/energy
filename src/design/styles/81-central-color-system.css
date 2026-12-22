@@ -1,9 +1,10 @@
-/* 81 — نظام الألوان المركزي الواحد.
-   القاعدة: نفس المكونات في كل مكان، سطح محايد واحد، ولون القسم الرئيسي
-   وحده يفرّق بين المنظفات/التجميل/العطور. ألوان الوحدات لا تصبغ الشاشة؛
-   تبقى فقط لزر الأعمدة/هوية القسم الفرعي (--module-color).
-   الألوان الدلالية محفوظة في دورها: نجاح أخضر، تحذير كهرماني، خطر أحمر،
-   ومكونات التركيبة بألوانها الأصلية داخل المعمل (68) لا تُمس هنا. */
+/* 81 — توكنز مركزية فقط + إصلاحات مقروئية ضيقة.
+   الشكل والألوان الأصلية للبرنامج محفوظة كما كانت: ألوان كل وحدة
+   وتدرجاتها وظلالها تأتي من طبقاتها الأصلية (62/68/76/77...) ولا
+   تُغسل هنا إلى أسطح محايدة، ولا يُعاد تعريف --sc/--btn-c/--pill-bg.
+   هذا الملف يعرّف فقط توكنز --bravo-* التي تشير إليها الطبقات
+   المُرمَّزة (نفس القيم الأصلية)، ويصلح عيوبًا مؤكدة فقط:
+   أبيض على أبيض، اسم المختار في التنقل السفلي، ونص زر الأعمدة. */
 :where(html,#bravo-workspace,.main-content){
   --bravo-accent:var(--section-color,#2563eb);
   --bravo-accent-deep:color-mix(in srgb,var(--bravo-accent) 72%,#000);
@@ -15,206 +16,20 @@
   --bravo-ink:#0f172a;
   --bravo-muted:#475569;
   --bravo-border:#e2e8f0;
-  --sc:var(--bravo-accent);
-  --sc-light:var(--bravo-accent-tint);
-  --sc-soft:var(--bravo-accent-line);
-  --btn-c:var(--bravo-accent-deep);
-  --bu-c:var(--bravo-accent-deep);
-  --pill-bg:var(--bravo-accent-tint);
 }
-/* الأسطح المشتركة محايدة: لا كارت بلون وحدة مختلف عن جاره */
-html body #bravo-workspace .main-content :is(
-  .bravo-stat-card,.sup-stat,.card,.form-card,.table-container,.rm-table-card,
-  .warehouse-section-card,.hub-card,.section-card,.dashboard-card){
-  background:var(--bravo-surface) !important;
-  background-image:none !important;
-  color:var(--bravo-ink) !important;
-  border:1px solid var(--bravo-border) !important;
-  box-shadow:0 8px 24px -18px color-mix(in srgb,var(--bravo-accent) 55%,transparent) !important;
+/* أبيض على أبيض: عناوين الجداول العادية مقروءة (نفس إصلاح 80) */
+html body #bravo-workspace.app-shell .main-content
+  table.table th:not(.bravo-data-table-head){
+  color:var(--text-primary,var(--p-1f2937)) !important;
+  -webkit-text-fill-color:currentColor !important;
 }
-html body #bravo-workspace .main-content :is(.bravo-stat-card,.sup-stat) :is(
-  .bravo-stat-card-value,.bravo-stat-card-heading,.sup-stat-value){
-  color:var(--bravo-ink) !important;-webkit-text-fill-color:var(--bravo-ink) !important;
+/* التنقل السفلي: اسم/أيقونة المختار مقروءة على تدرجه الأصلي (76/77) —
+   لون النص فقط، الخلفية الأصلية لا تُمس */
+html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
+  :is(.bottom-nav-label,.bottom-nav-icon){
+  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
 }
-html body #bravo-workspace .main-content :is(.bravo-stat-card,.sup-stat) :is(
-  .bravo-stat-card-subtitle,.sup-stat-label){
-  color:var(--bravo-muted) !important;-webkit-text-fill-color:var(--bravo-muted) !important;
-}
-html body #bravo-workspace .main-content :is(
-  .bravo-stat-card-icon,.page-header-icon,.empty-state-icon,.form-card-head-icon,
-  .field-3d-icon,.nav-item-icon,.bottom-nav-icon){
-  background:var(--bravo-accent-tint) !important;background-image:none !important;
-  color:var(--bravo-accent-deep) !important;border:1px solid var(--bravo-accent-line) !important;
-  box-shadow:none !important;
-}
-html body #bravo-workspace .main-content :is(
-  .bravo-stat-card-icon,.page-header-icon,.empty-state-icon,.form-card-head-icon,
-  .field-3d-icon,.nav-item-icon,.bottom-nav-icon) svg{color:currentColor !important}
-/* الهيدر ورؤوس النماذج/النوافذ: أبيض واحد، العنوان حبر، واللون لمسة فقط */
-html body :is(.page-header,[data-section-header-bar],.form-card-head,.modal-header){
-  background:var(--bravo-surface) !important;background-image:none !important;
-  color:var(--bravo-ink) !important;border-color:var(--bravo-border) !important;
-}
-html body :is(.page-header,[data-section-header-bar],.form-card-head,.modal-header)
-  :is(h1,h2,h3,.page-title,.form-card-title,.modal-title){
-  color:var(--bravo-ink) !important;-webkit-text-fill-color:var(--bravo-ink) !important;
-}
-html body :is(.page-header,[data-section-header-bar],.form-card-head,.modal-header)
-  :is(p,.page-subtitle,.form-card-subtitle,.modal-subtitle){
-  color:var(--bravo-muted) !important;-webkit-text-fill-color:var(--bravo-muted) !important;
-}
-/* الأزرار: إجراء رئيسي واحد بلون القسم العميق، والباقي محايد */
-html body :is(.btn-primary,.btn-save,.posv-primary){
-  background:var(--bravo-accent-deep) !important;background-image:none !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
-  border:1px solid var(--bravo-accent-deep) !important;box-shadow:none !important;
-}
-html body :is(.hdr-action-btn,.btn-secondary,.btn-outline,.btn-ghost,.posv-secondary,.hdr-io-btn,.btn-back){
-  background:var(--bravo-surface) !important;background-image:none !important;
-  color:var(--bravo-ink) !important;-webkit-text-fill-color:var(--bravo-ink) !important;
-  border:1px solid var(--bravo-accent-line) !important;box-shadow:none !important;
-}
-html body :is(.hdr-action-btn,.btn-secondary,.btn-outline,.btn-ghost,.posv-secondary,.hdr-io-btn,.btn-back)
-  :is(svg,.hdr-solid-icon){color:var(--bravo-accent-deep) !important;background:transparent !important}
-html body :is(.hdr-action-btn,.btn-secondary,.btn-outline,.btn-ghost,.posv-secondary):hover{
-  background:var(--bravo-accent-tint) !important;
-}
-html body :is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger){
-  background:#fff !important;background-image:none !important;
-  color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important;
-  border:1px solid #fecaca !important;box-shadow:none !important;
-}
-html body :is(.btn-success){background:#166534 !important;background-image:none !important;color:#fff !important}
-/* التبويبات والشرائح: غير النشط محايد، النشط لون القسم فقط */
-html body :is(.form-tab,.page-tabs>button,.section-tabs>button,.inpage-tabs>button,
-  .bravo-tabs>button,.warehouse-section-tabs>button,.bravo-chip,.view-mode-toggle>button){
-  background:var(--bravo-surface) !important;background-image:none !important;
-  color:var(--bravo-muted) !important;-webkit-text-fill-color:var(--bravo-muted) !important;
-  border:1px solid var(--bravo-border) !important;box-shadow:none !important;
-}
-html body :is(.form-tab,.page-tabs>button,.section-tabs>button,.inpage-tabs>button,
-  .bravo-tabs>button,.warehouse-section-tabs>button,.bravo-chip,.view-mode-toggle>button)
-  :is(svg,.form-tab-icon,.form-tab-label){color:inherit !important;background:transparent !important}
-html body :is(.form-tab[aria-selected='true'],.form-tab.is-active,.form-tab.active,
-  .page-tabs>button.active,.section-tabs>button.active,.inpage-tabs>button.active,
-  .bravo-tabs>button.active,.warehouse-section-tabs>button.active,.bravo-chip.is-active,
-  .view-mode-toggle>button[aria-pressed='true']){
-  background:var(--bravo-accent-deep) !important;background-image:none !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
-  border-color:var(--bravo-accent-deep) !important;
-}
-/* الجداول: رأس واحد بلون القسم العميق، صفوف محايدة */
-html body #bravo-workspace .main-content :is(table.table,.bravo-data-table) thead th{
-  background:var(--bravo-accent-deep) !important;background-image:none !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:transparent !important;
-}
-html body #bravo-workspace .main-content :is(table.table,.bravo-data-table) tbody td{
-  color:var(--bravo-ink) !important;
-}
-html body #bravo-workspace .main-content :is(table.table,.bravo-data-table) tbody tr:nth-child(even) td{
-  background:var(--bravo-surface-soft) !important;
-}
-/* شارات غير دلالية محايدة؛ الحالة/النجاح/الخطر تحتفظ بمعناها */
-html body :is(.currency-badge,.unit-badge,.rm-code,.rm-code-badge,.pkg-code,.pkg-cat,.pkg-type){
-  background:var(--bravo-accent-tint) !important;background-image:none !important;
-  color:var(--bravo-accent-ink) !important;-webkit-text-fill-color:var(--bravo-accent-ink) !important;
-  border:1px solid var(--bravo-accent-line) !important;box-shadow:none !important;
-}
-/* التنقل: أيقونات محايدة، المختار لون القسم فقط */
-html body :is(.sidebar,.section-sidebar,.bottom-nav) :is(a,button){color:var(--bravo-muted) !important}
-html body :is(.sidebar,.section-sidebar,.bottom-nav) :is(.nav-item-icon,.bottom-nav-icon){
-  background:var(--bravo-surface-soft) !important;color:var(--bravo-muted) !important;
-  border:1px solid var(--bravo-border) !important;
-}
-html body :is(.sidebar,.section-sidebar,.bottom-nav) :is(a,button):is(.active,[aria-current='page']){
-  background:var(--bravo-accent-tint) !important;color:var(--bravo-accent-ink) !important;
-}
-html body :is(.sidebar,.section-sidebar,.bottom-nav) :is(a,button):is(.active,[aria-current='page'])
-  :is(.nav-item-icon,.bottom-nav-icon,.bottom-nav-label){
-  background:var(--bravo-accent-deep) !important;color:#fff !important;
-  -webkit-text-fill-color:#fff !important;border-color:var(--bravo-accent-deep) !important;
-}
-@media (max-width:767px){
-  html body .bottom-nav :is(a,button):is(.active,[aria-current='page']){
-    background:var(--bravo-accent-deep) !important;color:#fff !important;
-  }
-  html body .bottom-nav :is(a,button):is(.active,[aria-current='page']) .bottom-nav-label{
-    background:transparent !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
-  }
-  html body .bottom-nav :is(a,button):is(.active,[aria-current='page']) .bottom-nav-icon{
-    background:#fff !important;color:var(--bravo-accent-deep) !important;
-  }
-}
-/* حقول وقوائم: تركيز واختيار بلون القسم، بلا ألوان افتراضية */
-html body :is(input,select,textarea,.select-trigger,.unit-select-trigger):focus-visible{
-  border-color:var(--bravo-accent) !important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--bravo-accent) 22%,transparent) !important;
-}
-html body :is(.select-option,.dt-columns-item):is(:hover,.is-shown,[aria-selected='true']){
-  background:var(--bravo-accent-tint) !important;color:var(--bravo-ink) !important;
-}
-/* زر الأعمدة وحده بلون القسم الفرعي الأصلي، بدرجة مقروءة */
+/* زر الأعمدة: يبقى بتدرج لون القسم الفرعي الأصلي (62)، نصه أبيض مقروء */
 html body #bravo-workspace .main-content .dt-columns-btn{
-  background:color-mix(in srgb,var(--module-color,var(--bravo-accent)) 72%,#000) !important;
-  background-image:none !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
-  border:1px solid transparent !important;box-shadow:none !important;
-}
-/* تقوية النطاق المركزي ضد قواعد الوحدات الأقدم ذات الخصوصية الأعلى */
-html body #bravo-workspace .main-content :is(.hdr-action-btn,.hdr-action-btn--solid,.rm-action-btn){
-  background:var(--bravo-surface) !important;background-image:none !important;
-  color:var(--bravo-ink) !important;-webkit-text-fill-color:var(--bravo-ink) !important;
-  border:1px solid var(--bravo-accent-line) !important;box-shadow:none !important;
-}
-html body #bravo-workspace .main-content :is(.hdr-action-btn,.rm-action-btn)
-  :is(svg,.hdr-solid-icon,.hdr-mini-icon,.hdr-action-label){
-  background:transparent !important;color:var(--bravo-accent-deep) !important;
-  -webkit-text-fill-color:var(--bravo-accent-deep) !important;box-shadow:none !important;
-}
-html body #bravo-workspace .main-content .hdr-action-btn .hdr-action-label{
-  color:var(--bravo-ink) !important;-webkit-text-fill-color:var(--bravo-ink) !important;
-}
-html body #bravo-workspace :is(.notification-bell-btn,.hw-action-bell){
-  background:var(--bravo-accent-tint) !important;background-image:none !important;
-  color:var(--bravo-accent-deep) !important;border:1px solid var(--bravo-accent-line) !important;
-}
-html body #bravo-workspace :is(.sidebar,.section-sidebar,.bottom-nav)
-  :is(.nav-item-icon,.bottom-nav-icon,svg){
-  color:var(--bravo-muted) !important;
-}
-html body #bravo-workspace :is(.sidebar,.section-sidebar,.bottom-nav)
-  :is(a,button):is(.active,[aria-current='page']) :is(.nav-item-icon,.bottom-nav-icon,svg){
-  color:#fff !important;
-}
-@media (max-width:767px){
-  html body .bottom-nav :is(a,button):is(.active,[aria-current='page']){
-    background:var(--bravo-accent-deep) !important;background-image:none !important;
-  }
-}
-html body #bravo-workspace .bottom-nav :is(a,button):is(.active,[aria-current='page']){
-  background:var(--bravo-accent-deep) !important;background-image:none !important;color:#fff !important;
-}
-html body #bravo-workspace .bottom-nav :is(a,button):is(.active,[aria-current='page']) .bottom-nav-icon{
-  background:#fff !important;color:var(--bravo-accent-deep) !important;
-}
-html body #bravo-workspace :is(.sidebar,.section-sidebar) :is(.nav-item-icon,.sidebar-icon,.section-nav-icon){
-  background:var(--bravo-surface-soft) !important;background-image:none !important;
-  color:var(--bravo-muted) !important;border:1px solid var(--bravo-border) !important;box-shadow:none !important;
-}
-html body #bravo-workspace :is(.sidebar,.section-sidebar) :is(a,button):is(.active,[aria-current='page'])
-  :is(.nav-item-icon,.sidebar-icon,.section-nav-icon){
-  background:#fff !important;color:var(--bravo-accent-deep) !important;
-}
-html body #bravo-workspace .main-content :is(.view-col-thumb,.entity-thumb,.product-thumb){
-  background:var(--bravo-accent-tint) !important;background-image:none !important;
-  color:var(--bravo-accent-deep) !important;border:1px solid var(--bravo-accent-line) !important;
-}
-html body .bottom-nav{
-  --bravo-accent:var(--section-color,#2563eb);
-  --bravo-accent-deep:color-mix(in srgb,var(--bravo-accent) 72%,#000);
-}
-html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]{
-  background:var(--bravo-accent-deep) !important;background-image:none !important;color:#fff !important;
-}
-html body #bravo-workspace .bottom-nav > a.active[aria-current="page"] .bottom-nav-icon{
-  background:#fff !important;color:var(--bravo-accent-deep) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
 }

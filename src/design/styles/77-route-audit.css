@@ -71,31 +71,31 @@
 @media (max-width:767px){
   html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]{
     background:linear-gradient(135deg,
-      color-mix(in srgb,var(--nav-c,var(--section-color,#2563eb)) 82%,#000),
-      color-mix(in srgb,var(--nav-c,var(--section-color,#2563eb)) 64%,#000)) !important;
-    color:#fff !important;-webkit-text-fill-color:#fff !important;
-    box-shadow:inset 0 3px 0 rgba(255,255,255,.85) !important;
+      color-mix(in srgb,var(--nav-c,var(--section-color,var(--p-2563eb))) 82%,var(--ds-color-black)),
+      color-mix(in srgb,var(--nav-c,var(--section-color,var(--p-2563eb))) 64%,var(--ds-color-black))) !important;
+    color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
+    box-shadow:inset 0 3px 0 var(--p-rgba-255-255-255-85) !important;
     opacity:1 !important;
   }
   html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
     :is(.bottom-nav-label,.bottom-nav-icon){
-    color:#fff !important;-webkit-text-fill-color:#fff !important;
+    color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
     opacity:1 !important;
   }
   html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
     .bottom-nav-icon{
-    background:rgba(255,255,255,.22) !important;
-    border:1px solid rgba(255,255,255,.55) !important;
+    background:var(--p-rgba-255-255-255-22) !important;
+    border:1px solid var(--p-rgba-255-255-255-55) !important;
   }
   html body #bravo-workspace .bottom-nav > a.active[aria-current="page"]
     .bottom-nav-icon svg{
-    color:#fff !important;stroke:currentColor !important;opacity:1 !important;
+    color:var(--ds-color-white) !important;stroke:currentColor !important;opacity:1 !important;
   }
 }
 
 /* ── 3) بحث التركيبات: حدّ الغلاف فقط، والحقل بلا حدّ/ظل/خلفية ── */
 html body [data-section="formulas"] .page-header-search{
-  border:1.5px solid color-mix(in srgb,var(--sc,#7c3aed) 55%,#fff) !important;
+  border:1.5px solid color-mix(in srgb,var(--sc,var(--p-7c3aed)) 55%,var(--ds-color-white)) !important;
   box-shadow:none !important;box-sizing:border-box !important;
 }
 html body [data-section="formulas"] .page-header-search
@@ -105,8 +105,8 @@ html body [data-section="formulas"] .page-header-search
   min-width:0 !important;
 }
 html body [data-section="formulas"] .page-header-search:focus-within{
-  border-color:var(--sc,#7c3aed) !important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--sc,#7c3aed) 20%,transparent) !important;
+  border-color:var(--sc,var(--p-7c3aed)) !important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--sc,var(--p-7c3aed)) 20%,transparent) !important;
 }
 html body [data-section="formulas"] .page-header-search
   > input.hdr-search-input:focus-visible{
@@ -182,22 +182,22 @@ html body [data-section="formulas"] .bravo-stat-card
    .bravo-stat-card و th.bravo-data-table-head عبر المسارات. */
 html body #bravo-workspace .main-content .bravo-stat-card{
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,#2563eb) 80%,#000),
-    color-mix(in srgb,var(--sc,#2563eb) 64%,#000)) !important;
-  color:#fff !important;
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 80%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 64%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;
 }
 html body #bravo-workspace .main-content .bravo-stat-card
   :is(.bravo-stat-card-value,.bravo-stat-card-heading,
       .bravo-stat-card-subtitle){
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   opacity:1 !important;
 }
 html body #bravo-workspace .main-content
   :is(table.table,.bravo-data-table) th.bravo-data-table-head{
   background:linear-gradient(180deg,
-    color-mix(in srgb,var(--section-color,var(--sc,#2563eb)) 80%,#000),
-    color-mix(in srgb,var(--section-color,var(--sc,#2563eb)) 66%,#000)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+    color-mix(in srgb,var(--section-color,var(--sc,var(--p-2563eb))) 80%,var(--ds-color-black)),
+    color-mix(in srgb,var(--section-color,var(--sc,var(--p-2563eb))) 66%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
 }
 
 /* ── 7) وضع «كمبيوتر بمقاسات الهاتف»: تمرير بدل حشر/خروج ──

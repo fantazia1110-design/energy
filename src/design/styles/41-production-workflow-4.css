@@ -9,7 +9,7 @@ html body .prod-table .rm-status-pill {min-width:80px!important;justify-content:
   text-align: center;
   border: 1px solid color-mix(in srgb, var(--sc) 25%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--sc) 6%, white);
+  background: color-mix(in srgb, var(--sc) 6%, var(--ds-color-white));
 }
 .production-packaging-review p { margin: 0; }
 
@@ -20,12 +20,12 @@ html body .prod-table .rm-status-pill {min-width:80px!important;justify-content:
   padding: 18px;
   border: 1px solid color-mix(in srgb,var(--sc) 25%,transparent);
   border-radius: 12px;
-  background: color-mix(in srgb,var(--sc) 5%,white);
+  background: color-mix(in srgb,var(--sc) 5%,var(--ds-color-white));
 }
 .production-order-packaging > strong {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--sc);}
 .production-order-packaging p {margin:0;text-align:center;}
 .production-order-packaging-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;}
-.production-order-packaging-option {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid color-mix(in srgb,var(--sc) 20%,transparent);border-radius:10px;background:white;}
+.production-order-packaging-option {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid color-mix(in srgb,var(--sc) 20%,transparent);border-radius:10px;background:var(--ds-color-white);}
 
 .production-packaging-fields {
   grid-column: 1 / -1;
@@ -50,20 +50,20 @@ html body .prod-table .rm-status-pill {min-width:80px!important;justify-content:
 }
 
 /* Pricing: coherent hierarchy, operating costs and non-duplicated cost summary. */
-html body .prod-shell .production-cost-controls {display:grid!important;gap:18px!important;margin-block:0 24px!important;padding:22px!important;border:1px solid color-mix(in srgb,var(--sc) 22%,transparent)!important;border-radius:16px!important;background:color-mix(in srgb,var(--sc) 3%,white)!important;}
+html body .prod-shell .production-cost-controls {display:grid!important;gap:18px!important;margin-block:0 24px!important;padding:22px!important;border:1px solid color-mix(in srgb,var(--sc) 22%,transparent)!important;border-radius:16px!important;background:color-mix(in srgb,var(--sc) 3%,var(--ds-color-white))!important;}
 html body .prod-shell .production-pricing-section-head {display:flex!important;align-items:center!important;gap:12px!important;text-align:start!important;}
 html body .prod-shell .production-pricing-section-head :is(h3,p) {margin:0!important;line-height:1.8!important;font-size:var(--type-body)!important;font-weight:var(--type-strong)!important;}
-html body .prod-shell :is(.production-pricing-section-icon,.prod-price-tile-icon,.production-profit-icon) {display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;flex-shrink:0!important;border-radius:12px!important;background:color-mix(in srgb,var(--sc) 12%,white)!important;color:var(--sc)!important;}
+html body .prod-shell :is(.production-pricing-section-icon,.prod-price-tile-icon,.production-profit-icon) {display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;flex-shrink:0!important;border-radius:12px!important;background:color-mix(in srgb,var(--sc) 12%,var(--ds-color-white))!important;color:var(--sc)!important;}
 html body .prod-shell .production-operating-fields {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;}
 html body .prod-shell .production-cost-summary {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:0!important;padding:0!important;}
-html body .prod-shell .production-cost-summary > div {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;padding:18px 12px!important;min-width:0!important;border:1px solid color-mix(in srgb,var(--sc) 18%,transparent)!important;border-radius:12px!important;background:white!important;text-align:center!important;}
-html body .prod-shell .production-cost-summary > div[data-total="true"] {border:2px solid var(--sc)!important;background:color-mix(in srgb,var(--sc) 9%,white)!important;}
+html body .prod-shell .production-cost-summary > div {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;padding:18px 12px!important;min-width:0!important;border:1px solid color-mix(in srgb,var(--sc) 18%,transparent)!important;border-radius:12px!important;background:var(--ds-color-white)!important;text-align:center!important;}
+html body .prod-shell .production-cost-summary > div[data-total="true"] {border:2px solid var(--sc)!important;background:color-mix(in srgb,var(--sc) 9%,var(--ds-color-white))!important;}
 html body .prod-shell .production-cost-summary :is(dt,dd) {margin:0!important;font-size:var(--type-body)!important;font-weight:var(--type-strong)!important;line-height:1.7!important;}
 html body .prod-shell :is(.production-cost-summary,.prod-pricing) .money {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;direction:ltr!important;white-space:nowrap!important;}
 html body .prod-shell :is(.production-cost-summary,.prod-pricing) .money-number {order:0!important;font-size:var(--type-number)!important;font-weight:var(--type-strong)!important;line-height:1.6!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;}
 html body .prod-shell :is(.production-cost-summary,.prod-pricing) .currency-badge {order:1!important;font-size:var(--type-body)!important;font-weight:var(--type-strong)!important;line-height:1.5!important;}
 html body .prod-shell .prod-pricing {display:grid!important;gap:22px!important;}
-html body .prod-shell .prod-pricing-hero {display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;gap:20px!important;padding:24px!important;border-radius:16px!important;background:color-mix(in srgb,var(--sc) 9%,white)!important;border:1px solid color-mix(in srgb,var(--sc) 25%,transparent)!important;color:var(--ds-theme-text)!important;}
+html body .prod-shell .prod-pricing-hero {display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;gap:20px!important;padding:24px!important;border-radius:16px!important;background:color-mix(in srgb,var(--sc) 9%,var(--ds-color-white))!important;border:1px solid color-mix(in srgb,var(--sc) 25%,transparent)!important;color:var(--ds-theme-text)!important;}
 html body .prod-shell :is(.prod-pricing-hero-main,.prod-pricing-hero-pct) {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;min-width:0!important;}
 html body .prod-shell .prod-pricing-hero-num .money-number {font-size:var(--type-title)!important;}
 html body .prod-shell .prod-pricing-hero[data-tone="profit"] .prod-pricing-hero-num {color:var(--c-emerald-700)!important;}
@@ -71,12 +71,12 @@ html body .prod-shell .prod-pricing-hero[data-tone="loss"] .prod-pricing-hero-nu
 html body .prod-shell :is(.prod-pricing-hero-lb,.prod-pricing-hero-note,.prod-pricing-hero-pct-lb,.prod-pricing-hero-pct-sub,.prod-pricing-chip,.prod-price-tile-lb,.prod-price-tile-sub,.production-cost-note) {font-size:var(--type-body)!important;font-weight:var(--type-strong)!important;line-height:1.8!important;opacity:1!important;}
 html body .prod-shell .prod-pricing-hero-pct-v {font-size:var(--type-title)!important;font-weight:var(--type-strong)!important;}
 html body .prod-shell .prod-pricing-chips {grid-column:1 / -1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;width:100%!important;margin:0!important;}
-html body .prod-shell .prod-pricing-chip {display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:14px!important;border-radius:10px!important;background:white!important;}
+html body .prod-shell .prod-pricing-chip {display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:14px!important;border-radius:10px!important;background:var(--ds-color-white)!important;}
 html body .prod-shell .prod-pricing-groups.is-summary-only {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;}
-html body .prod-shell .prod-pricing-group-head {display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px!important;text-align:center!important;background:color-mix(in srgb,var(--sc) 8%,white)!important;color:var(--sc)!important;}
+html body .prod-shell .prod-pricing-group-head {display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:16px!important;text-align:center!important;background:color-mix(in srgb,var(--sc) 8%,var(--ds-color-white))!important;color:var(--sc)!important;}
 html body .prod-shell .prod-pricing-group-head :is(b,span) {font-size:var(--type-body)!important;font-weight:var(--type-strong)!important;line-height:1.8!important;}
 html body .prod-shell .prod-pricing-tiles {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;padding:16px!important;}
-html body .prod-shell .prod-price-tile {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-width:0!important;padding:20px 14px!important;border:1px solid color-mix(in srgb,var(--sc) 18%,transparent)!important;border-radius:12px!important;background:white!important;text-align:center!important;}
+html body .prod-shell .prod-price-tile {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-width:0!important;padding:20px 14px!important;border:1px solid color-mix(in srgb,var(--sc) 18%,transparent)!important;border-radius:12px!important;background:var(--ds-color-white)!important;text-align:center!important;}
 html body .prod-shell .prod-price-input {width:100%!important;max-width:260px!important;min-height:48px!important;text-align:center!important;font-size:var(--type-number)!important;font-weight:var(--type-strong)!important;border:2px solid var(--sc)!important;border-radius:10px!important;}
 @media(max-width:800px){
 html body .prod-shell .production-operating-fields {grid-template-columns:repeat(2,minmax(0,1fr))!important;}

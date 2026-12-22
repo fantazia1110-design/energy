@@ -10,9 +10,9 @@
     [data-section="debts"],[data-section="expenses"],[data-section="books"]){
   /* نص ثانوي/باهت بدرجة مقروءة على الأسطح الفاتحة (كان ‎#64748b‎
      على ‎#f1f5f9‎ ≈ 4.3:1 للنص الصغير) — مشتق من توكن النص نفسه */
-  --sys-text-3:color-mix(in srgb,var(--sys-text,#0f172a) 72%,var(--sys-surface,#fff));
-  --text-muted:color-mix(in srgb,var(--sys-text,#0f172a) 72%,var(--sys-surface,#fff));
-  --sc-deep:color-mix(in srgb,var(--sc,#2563eb) 76%,#000);
+  --sys-text-3:color-mix(in srgb,var(--sys-text,var(--bravo-ink)) 72%,var(--sys-surface,var(--ds-color-white)));
+  --text-muted:color-mix(in srgb,var(--sys-text,var(--bravo-ink)) 72%,var(--sys-surface,var(--ds-color-white)));
+  --sc-deep:color-mix(in srgb,var(--sc,var(--p-2563eb)) 76%,var(--ds-color-black));
   min-width:0;
 }
 :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
@@ -48,22 +48,22 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     :is(.form-tab.is-active,.form-tab.active,[role="tab"][aria-selected="true"]){
-  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,#2563eb) 62%,#000)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     :is(.form-tab.is-active,.form-tab.active,[role="tab"][aria-selected="true"]) *{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 
 /* ——— القوائم المنسدلة: زناد فاتح + نص وسهم عميقان، مكان السهم محجوز ——— */
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) .select-trigger{
   position:relative !important;padding-inline-end:48px !important;
-  background:var(--sys-surface,#fff) !important;
-  color:color-mix(in srgb,var(--sc,#2563eb) 62%,#0f172a) !important;
-  -webkit-text-fill-color:color-mix(in srgb,var(--sc,#2563eb) 62%,#0f172a) !important;
+  background:var(--sys-surface,var(--bravo-surface)) !important;
+  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--bravo-ink)) !important;
+  -webkit-text-fill-color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--bravo-ink)) !important;
   min-height:2.75rem !important;height:auto !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
@@ -74,13 +74,13 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) .select-trigger .select-placeholder{
-  color:#475569 !important;-webkit-text-fill-color:#475569 !important;
+  color:var(--bravo-muted) !important;-webkit-text-fill-color:var(--bravo-muted) !important;
 }
 /* .tinted-popup: تعريفها المركزي الوحيد في 75-central-popup-unify.css. */
 /* نص تلميح الحقول: كان لون قسم مخفف بالأبيض (شبه مختفي) */
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) :is(input,textarea)::placeholder{
-  color:color-mix(in srgb,var(--sc,#2563eb) 48%,#475569) !important;opacity:1 !important;
+  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 48%,var(--bravo-muted)) !important;opacity:1 !important;
 }
 
 /* ——— المفاتيح (Switch): مسار واضح في الحالتين + مقبض بحد وظل ———
@@ -88,7 +88,7 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) button[role="switch"],
 body .modal button[role="switch"]{
-  color:var(--sys-text,#0f172a) !important;-webkit-text-fill-color:var(--sys-text,#0f172a) !important;
+  color:var(--sys-text,var(--bravo-ink)) !important;-webkit-text-fill-color:var(--sys-text,var(--bravo-ink)) !important;
   min-height:2.75rem !important;height:auto !important;max-width:100% !important;
   white-space:normal !important;text-align:start !important;
 }
@@ -96,62 +96,62 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) button[role="switch"] > span:first-child,
 body .modal button[role="switch"] > span:first-child{
   flex:none !important;width:2.75rem !important;height:1.5rem !important;
-  border:1.5px solid color-mix(in srgb,var(--sc,#2563eb) 45%,#475569) !important;
+  border:1.5px solid color-mix(in srgb,var(--sc,var(--p-2563eb)) 45%,var(--bravo-muted)) !important;
   box-sizing:border-box !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     button[role="switch"][aria-checked="false"] > span:first-child,
 body .modal button[role="switch"][aria-checked="false"] > span:first-child{
-  background:#cbd5e1 !important;
+  background:var(--p-cbd5e1) !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     button[role="switch"][aria-checked="true"] > span:first-child,
 body .modal button[role="switch"][aria-checked="true"] > span:first-child{
-  background:linear-gradient(135deg,var(--sc-deep,#1d4ed8),color-mix(in srgb,var(--sc,#2563eb) 62%,#000)) !important;
+  background:linear-gradient(135deg,var(--sc-deep,var(--p-1d4ed8)),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     button[role="switch"] > span:first-child > span,
 body .modal button[role="switch"] > span:first-child > span{
-  background:#fff !important;border:1.5px solid rgba(15,23,42,.35) !important;
-  box-shadow:0 2px 6px rgba(15,23,42,.35) !important;box-sizing:border-box !important;
+  background:var(--bravo-surface) !important;border:1.5px solid var(--p-rgba-15-23-42-35) !important;
+  box-shadow:0 2px 6px var(--p-rgba-15-23-42-35) !important;box-sizing:border-box !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"]) button[role="switch"]:focus-visible,
 body .modal button[role="switch"]:focus-visible{
-  outline:2px solid var(--sc-deep,#1d4ed8) !important;outline-offset:2px !important;
+  outline:2px solid var(--sc-deep,var(--p-1d4ed8)) !important;outline-offset:2px !important;
 }
 
 /* ——— المنزلقات (مركز التحكم في الإعدادات): مسار ومقبض بلون القسم ——— */
 html body [data-section="settings"] input[type="range"]{
-  accent-color:var(--sc-deep,#334155) !important;min-height:2rem !important;
+  accent-color:var(--sc-deep,var(--p-334155)) !important;min-height:2rem !important;
   max-width:100% !important;cursor:pointer;
 }
 html body [data-section="settings"] input[type="range"]:focus-visible{
-  outline:2px solid var(--sc-deep,#334155) !important;outline-offset:3px !important;
+  outline:2px solid var(--sc-deep,var(--p-334155)) !important;outline-offset:3px !important;
 }
 html body [data-section="settings"] .cc-range::-webkit-slider-thumb{
-  background:#fff !important;border:3px solid var(--sc-deep,#334155) !important;
-  box-shadow:0 2px 8px rgba(15,23,42,.35) !important;
+  background:var(--bravo-surface) !important;border:3px solid var(--sc-deep,var(--p-334155)) !important;
+  box-shadow:0 2px 8px var(--p-rgba-15-23-42-35) !important;
 }
 html body [data-section="settings"] .cc-range::-moz-range-thumb{
-  background:#fff !important;border:3px solid var(--sc-deep,#334155) !important;
-  box-shadow:0 2px 8px rgba(15,23,42,.35) !important;
+  background:var(--bravo-surface) !important;border:3px solid var(--sc-deep,var(--p-334155)) !important;
+  box-shadow:0 2px 8px var(--p-rgba-15-23-42-35) !important;
 }
 
 /* ——— وضعا العرض (شكل الهاتف / شكل الكمبيوتر بمقاسات الهاتف) ———
    بطاقتا الاختيار: نص صريح مقروء في الوضعين، بلا قص، وعلامة صح واضحة */
 html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"] > button{
-  color:var(--sys-text,#0f172a) !important;-webkit-text-fill-color:var(--sys-text,#0f172a) !important;
-  background:var(--sys-surface,#fff) !important;
+  color:var(--sys-text,var(--bravo-ink)) !important;-webkit-text-fill-color:var(--sys-text,var(--bravo-ink)) !important;
+  background:var(--sys-surface,var(--bravo-surface)) !important;
   height:auto !important;min-height:0 !important;max-height:none !important;
   overflow:visible !important;white-space:normal !important;
 }
 html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"] > button[aria-checked="true"]{
-  background:color-mix(in srgb,var(--sc,#64748b) 14%,var(--sys-surface,#fff)) !important;
-  border-color:var(--sc-deep,#334155) !important;
+  background:color-mix(in srgb,var(--sc,var(--p-64748b)) 14%,var(--sys-surface,var(--bravo-surface))) !important;
+  border-color:var(--sc-deep,var(--p-334155)) !important;
 }
 html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"] > button > span:not(.dm-check) span{
   color:inherit !important;-webkit-text-fill-color:inherit !important;
@@ -159,11 +159,11 @@ html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"
   line-height:1.5 !important;
 }
 html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"] .dm-check{
-  background:var(--sc-deep,#334155) !important;color:#fff !important;
-  -webkit-text-fill-color:#fff !important;flex:none !important;
+  background:var(--sc-deep,var(--p-334155)) !important;color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:var(--ds-color-white) !important;flex:none !important;
 }
 html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"] > button:focus-visible{
-  outline:2px solid var(--sc-deep,#334155) !important;outline-offset:2px !important;
+  outline:2px solid var(--sc-deep,var(--p-334155)) !important;outline-offset:2px !important;
 }
 /* في وضع الكمبيوتر-بمقاسات-الهاتف التبويبات برضه كلها ظاهرة (لا سحب) */
 @media (max-width:767px){
@@ -189,8 +189,8 @@ html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"
 /* ——— بطاقات/شرائح الاختيار النشطة: أبيض على درجة عميقة من لون القسم ——— */
 html body :is([data-section="settings"],[data-section="academy"],[data-section="books"])
     .books-category-active{
-  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,#2563eb) 62%,#000)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
 }
 
 /* جداول الأقسام دي: النص يلتف جوه خليته، والأرقام/الأكواد سطر واحد */

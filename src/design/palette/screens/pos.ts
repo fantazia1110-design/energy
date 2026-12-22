@@ -2,15 +2,16 @@
  * عائلة ألوان «نقطة البيع» — شاشة الكاشير وأجزاؤها
  * ---------------------------------------------------------------------------
  * لوحة واحدة كانت في ملف مستقل، مجمَّعة هنا بدون أي تغيير في المفاتيح أو القيم.
- * المصدر الوحيد للقيم الخام: P المولَّد من توكنات --p-* في
- * src/design/styles/01-tokens.css — ممنوع كتابة hex هنا، ولا قاموس أسماء وسيط.
+ * الألوان المشتركة معرَّفة مرة واحدة في src/design/palette/shared.ts
+ * (SHARED_COLORS) وهذه الخرائط تشير إليها؛ القيم الخام من P المولَّد
+ * من توكنات --p-* في src/design/styles/01-tokens.css — ممنوع كتابة hex هنا.
  */
-import { P } from '../../system/palette';
+import { SHARED_COLORS } from '../shared';
 
 /* ═════════ posp-palette.ts ═════════ */
 /* POS view parts (PosView.parts.ts) — المصدر الوحيد لألوان src/components/sections/views/PosView.parts.ts */
 
 export const POSP_COLORS = {
-  black: P['000000'],
-  white: P['ffffff'],
+  black: SHARED_COLORS.black,
+  white: SHARED_COLORS.white,
 };

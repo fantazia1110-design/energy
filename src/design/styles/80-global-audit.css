@@ -113,6 +113,6 @@ html body #bravo-workspace.app-shell .main-content
 /* ── 5) عناوين الجداول العادية مقروءة (لا أبيض على أبيض) ── */
 html body #bravo-workspace.app-shell .main-content
   table.table th:not(.bravo-data-table-head){
-  color:var(--text-primary,#1f2937) !important;
+  color:var(--text-primary,var(--p-1f2937)) !important;
   -webkit-text-fill-color:currentColor !important;
 }

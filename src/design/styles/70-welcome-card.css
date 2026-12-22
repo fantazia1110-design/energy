@@ -11,11 +11,11 @@ html body #bravo-workspace.app-shell .main-content .hw-banner .hw-action{
   display:flex !important;flex-direction:column !important;
   gap:4px !important;width:auto !important;min-width:0 !important;height:58px !important;min-height:58px !important;max-height:58px !important;
   padding:6px 4px !important;border-radius:18px !important;overflow:hidden !important;
-  text-decoration:none !important;color:#fff !important;
+  text-decoration:none !important;color:var(--ds-color-white) !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner .hw-action>small{
   order:2 !important;width:100% !important;max-width:100% !important;text-align:center !important;
-  font-size:12px !important;line-height:1.25 !important;font-weight:800 !important;color:#fff !important;
+  font-size:12px !important;line-height:1.25 !important;font-weight:800 !important;color:var(--ds-color-white) !important;
   white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner .hw-action-bell{display:flex !important}
@@ -26,7 +26,7 @@ html body #bravo-workspace.app-shell .main-content .hw-banner :is(.hw-btn,.notif
   height:24px !important;min-height:24px !important;max-height:24px !important;
   flex:0 0 24px !important;aspect-ratio:1 !important;padding:0 !important;margin:0 !important;
   border-radius:0 !important;overflow:visible !important;
-  background:transparent !important;border:0 !important;color:#fff !important;
+  background:transparent !important;border:0 !important;color:var(--ds-color-white) !important;
   box-shadow:none !important;
   transform:none !important;animation:none !important;
 }
@@ -34,8 +34,8 @@ html body #bravo-workspace.app-shell .main-content .hw-banner :is(.hw-btn,.notif
   width:21px !important;min-width:21px !important;max-width:21px !important;
   height:21px !important;min-height:21px !important;max-height:21px !important;
   flex:0 0 21px !important;padding:0 !important;margin:0 !important;
-  border-radius:0 !important;background:transparent !important;color:#fff !important;stroke:currentColor !important;
-  box-shadow:none !important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28)) !important;transform:none !important;
+  border-radius:0 !important;background:transparent !important;color:var(--ds-color-white) !important;stroke:currentColor !important;
+  box-shadow:none !important;filter:drop-shadow(0 2px 3px var(--p-rgba-0-0-0-28)) !important;transform:none !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner .hw-action:hover :is(.hw-btn,.notification-bell-btn){
   background:transparent !important;transform:none !important;

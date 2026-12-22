@@ -7,10 +7,10 @@
 html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"]){
-  --com-deep:color-mix(in srgb,var(--sc,#2563eb) 70%,#000);
+  --com-deep:color-mix(in srgb,var(--sc,var(--p-2563eb)) 70%,var(--ds-color-black));
   --com-gradient:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,#2563eb) 82%,#000),
-    color-mix(in srgb,var(--sc,#2563eb) 66%,#000));
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 82%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 66%,var(--ds-color-black)));
 }
 
 /* ── تباين: نص بلون القسم على أبيض/فاتح يبقى نفس اللون بدرجة مقروءة ── */
@@ -27,26 +27,26 @@ html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.posv-add-mark,.posv-step.is-active,.form-card-head,.dt-columns-btn){
-  background:var(--com-gradient) !important;color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
+  background:var(--com-gradient) !important;color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:var(--ds-color-white) !important;
 }
 html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.hdr-action-btn--solid,.dbv-auto-15,.dbv-auto-16,.bravo-badge,.rm-status-pill){
-  box-shadow:inset 0 0 0 999px rgba(0,0,0,.16),0 8px 18px -12px rgba(15,23,42,.5) !important;
+  box-shadow:inset 0 0 0 999px var(--p-rgba-0-0-0-16),0 8px 18px -12px var(--p-rgba-15-23-42-5) !important;
 }
 html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   .form-card-head :is(span,small,p){
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
 }
 /* شارة اختيار تصنيف المصروف: الخلفية كانت قيمة غير صالحة فالصح الأبيض
    كان على شفاف؛ لون التصنيف نفسه يصلها الآن من الفيو، وهذا احتياطي القسم */
 html body [data-section="expenses"] .exf-auto-3{
-  background:var(--exf-dyn-9,var(--com-gradient)) !important;color:#fff !important;
+  background:var(--exf-dyn-9,var(--com-gradient)) !important;color:var(--ds-color-white) !important;
 }
 
 /* ── أزرار الإجراءات: صف واحد، متساوية، نص كامل يلتف داخل الزر ── */

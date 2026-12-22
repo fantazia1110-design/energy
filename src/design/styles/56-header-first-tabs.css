@@ -2,37 +2,37 @@
    التبويبات المركزية (47) ملونة بلون القسم نفسه. التبويبات هنا مرتبطة
    بالقسم فقط: الأرصدة / حركات المخزن / إضافة حركة / إدارة الأصناف. */
 html body .warehouse-section-tabs .form-tabs[data-tabs-template='standard'] {
-  background: linear-gradient(135deg, var(--wh-light, #eff6ff), #ffffff 75%) !important;
-  border: 1px solid color-mix(in srgb, var(--wh-color, #3b82f6) 28%, #ffffff) !important;
-  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--wh-color, #3b82f6) 55%, transparent) !important;
+  background: linear-gradient(135deg, var(--wh-light, var(--p-eff6ff)), var(--bravo-surface) 75%) !important;
+  border: 1px solid color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 28%, var(--ds-color-white)) !important;
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 55%, transparent) !important;
 }
 html body .warehouse-section-tabs .form-tab {
   position: relative !important; overflow: hidden !important;
-  color: color-mix(in srgb, var(--wh-color, #3b82f6) 78%, #0f172a) !important;
-  background: #ffffff !important;
-  border: 1px solid color-mix(in srgb, var(--wh-color, #3b82f6) 26%, #ffffff) !important;
+  color: color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 78%, var(--bravo-ink)) !important;
+  background: var(--bravo-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 26%, var(--ds-color-white)) !important;
   text-decoration: none !important;
   transition: transform .22s ease, box-shadow .22s ease, background .22s ease, color .22s ease !important;
 }
 html body .warehouse-section-tabs .form-tab::after {
   content: "" !important; position: absolute !important; inset: 0 !important;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%) !important;
+  background: linear-gradient(115deg, transparent 30%, var(--p-rgba-255-255-255-55) 50%, transparent 70%) !important;
   transform: translateX(120%) !important; transition: transform .6s ease !important; pointer-events: none !important;
 }
 html body .warehouse-section-tabs .form-tab:hover {
-  transform: translateY(-2px) !important; background: var(--wh-light, #eff6ff) !important;
-  box-shadow: 0 12px 20px -12px color-mix(in srgb, var(--wh-color, #3b82f6) 65%, transparent) !important;
+  transform: translateY(-2px) !important; background: var(--wh-light, var(--p-eff6ff)) !important;
+  box-shadow: 0 12px 20px -12px color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 65%, transparent) !important;
 }
 html body .warehouse-section-tabs .form-tab:hover::after { transform: translateX(-120%) !important; }
 html body .warehouse-section-tabs .form-tab:active { transform: translateY(0) scale(.98) !important; }
 html body .warehouse-section-tabs .form-tab.active {
-  color: #ffffff !important;
-  background: linear-gradient(135deg, var(--wh-color, #3b82f6), color-mix(in srgb, var(--wh-color, #3b82f6) 62%, #0f172a)) !important;
+  color: var(--ds-color-white) !important;
+  background: linear-gradient(135deg, var(--wh-color, var(--p-3b82f6)), color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 62%, var(--bravo-ink))) !important;
   border-color: transparent !important;
-  box-shadow: 0 12px 22px -12px color-mix(in srgb, var(--wh-color, #3b82f6) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.45) !important;
+  box-shadow: 0 12px 22px -12px color-mix(in srgb, var(--wh-color, var(--p-3b82f6)) 80%, transparent), inset 0 1px 0 var(--p-rgba-255-255-255-45) !important;
 }
 html body .warehouse-section-tabs .form-tab.active .form-tab-icon-shell {
-  background: rgba(255,255,255,.22) !important; color: #ffffff !important;
+  background: var(--p-rgba-255-255-255-22) !important; color: var(--ds-color-white) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html body .warehouse-section-tabs .form-tab { transition: none !important; }

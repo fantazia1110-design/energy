@@ -11,12 +11,12 @@
 /* ── السطح: تدرّج معمّق من لون القسم نفسه، لا لون جديد ── */
 html body .tinted-popup.select-popup{
   background:linear-gradient(180deg,
-    color-mix(in srgb,var(--sc,var(--ds-primary,#2563eb)) 80%,#000),
-    color-mix(in srgb,var(--sc,var(--ds-primary,#2563eb)) 66%,#000)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
-  border:2px solid color-mix(in srgb,var(--sc,var(--ds-primary,#2563eb)) 60%,#fff) !important;
-  border-top:3px solid color-mix(in srgb,var(--sc,var(--ds-primary,#2563eb)) 60%,#fff) !important;
-  box-shadow:0 18px 42px -12px color-mix(in srgb,var(--sc,var(--ds-primary,#2563eb)) 60%,transparent) !important;
+    color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 80%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 66%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
+  border:2px solid color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 60%,var(--ds-color-white)) !important;
+  border-top:3px solid color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 60%,var(--ds-color-white)) !important;
+  box-shadow:0 18px 42px -12px color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 60%,transparent) !important;
   direction:rtl !important;
   max-width:calc(100vw - 16px) !important;
   max-height:calc(100dvh - 24px) !important;
@@ -28,55 +28,55 @@ html body .tinted-popup.select-popup{
 
 /* ── بحث القائمة: نص وتلميح وأيقونة بيضاء على السطح المعمّق ── */
 html body .tinted-popup .select-search{
-  --select-search-bg:rgba(255,255,255,.12);
-  --select-search-ph:rgba(255,255,255,.78);
-  --select-search-line:rgba(255,255,255,.3);
-  --select-search-focus:rgba(255,255,255,.2);
+  --select-search-bg:var(--p-rgba-255-255-255-12);
+  --select-search-ph:var(--p-rgba-255-255-255-78);
+  --select-search-line:var(--p-rgba-255-255-255-3);
+  --select-search-focus:var(--p-rgba-255-255-255-2);
   background:var(--select-search-bg) !important;
   border-bottom:1px solid var(--select-search-line) !important;
 }
 html body .tinted-popup :is(.select-search-input,.select-search-icon){
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 html body .tinted-popup .select-search-input::placeholder{
-  color:rgba(255,255,255,.78) !important;opacity:1 !important;
+  color:var(--p-rgba-255-255-255-78) !important;opacity:1 !important;
 }
 
 /* ── الخيارات: نص كامل يلتف ولا يُقص، ارتفاع موحّد، حالات واضحة ── */
 html body .tinted-popup .select-option{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
   direction:rtl !important;text-align:right !important;justify-content:flex-start !important;
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
   overflow-wrap:anywhere !important;line-height:1.4 !important;
   height:auto !important;min-height:2.5rem !important;box-sizing:border-box !important;
-  border-bottom:1.5px solid rgba(255,255,255,.4) !important;
+  border-bottom:1.5px solid var(--p-rgba-255-255-255-4) !important;
 }
 html body .tinted-popup .select-option .select-option-label{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   text-align:right !important;white-space:normal !important;
   overflow:visible !important;text-overflow:clip !important;
   overflow-wrap:anywhere !important;line-height:1.4 !important;min-width:0 !important;
 }
 html body .tinted-popup .select-option > svg{
   margin-inline-start:auto !important;flex:none !important;
-  color:#fff !important;stroke:currentColor !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;stroke:currentColor !important;opacity:1 !important;
 }
 html body .tinted-popup .select-option:last-child{border-bottom:none !important}
 html body .tinted-popup .select-option:hover{
-  background:rgba(255,255,255,.22) !important;color:#fff !important;box-shadow:none !important;
+  background:var(--p-rgba-255-255-255-22) !important;color:var(--ds-color-white) !important;box-shadow:none !important;
 }
 html body .tinted-popup .select-option.selected{
-  background:rgba(0,0,0,.22) !important;color:#fff !important;
-  box-shadow:inset 3px 0 0 rgba(255,255,255,.85) !important;
+  background:var(--p-rgba-0-0-0-22) !important;color:var(--ds-color-white) !important;
+  box-shadow:inset 3px 0 0 var(--p-rgba-255-255-255-85) !important;
 }
 html body .tinted-popup .select-option:focus-visible{
-  outline:2px solid #fff !important;outline-offset:-2px !important;
+  outline:2px solid var(--ds-color-white) !important;outline-offset:-2px !important;
 }
 html body .tinted-popup .select-option:disabled{
-  color:rgba(255,255,255,.65) !important;-webkit-text-fill-color:rgba(255,255,255,.65) !important;
+  color:var(--p-rgba-255-255-255-65) !important;-webkit-text-fill-color:var(--p-rgba-255-255-255-65) !important;
 }
 html body .tinted-popup .select-empty{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
   white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.4 !important;
 }
 
@@ -93,7 +93,7 @@ html body .lab-tinted-popup :is(.select-option,.select-option-label,.select-empt
   height:auto !important;min-height:2.5rem !important;box-sizing:border-box !important;
 }
 html body .lab-tinted-popup .select-empty{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 
 /* ── كل بوب أب اختيار/تاريخ: لا يخرج عن الشاشة على الهاتف ── */

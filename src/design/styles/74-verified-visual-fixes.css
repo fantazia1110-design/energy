@@ -16,7 +16,7 @@
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,
     .posv-primary,.posv-secondary,.posv-tool,.posv-step)
   :is(.hdr-solid-icon,.hdr-mini-icon){
-  color:color-mix(in srgb,var(--reference-tone,var(--btn-c,var(--sc,#2563eb))) 72%,#000) !important;
+  color:color-mix(in srgb,var(--reference-tone,var(--btn-c,var(--sc,var(--p-2563eb)))) 72%,var(--ds-color-black)) !important;
   -webkit-text-fill-color:currentColor !important;
 }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,
@@ -24,14 +24,14 @@ html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,
     .posv-primary,.posv-secondary,.posv-tool,.posv-step)
   :is(.hdr-solid-icon,.hdr-mini-icon) svg{
-  color:color-mix(in srgb,var(--reference-tone,var(--btn-c,var(--sc,#2563eb))) 72%,#000) !important;
+  color:color-mix(in srgb,var(--reference-tone,var(--btn-c,var(--sc,var(--p-2563eb)))) 72%,var(--ds-color-black)) !important;
   stroke:currentColor !important;stroke-width:2.6 !important;
   filter:none !important;opacity:1 !important;
 }
 /* أزرار الخطر: رمز أحمر عميق على كبسولته البيضاء، لا لون القسم */
 html body :is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.posv-tool-danger)
   :is(svg:first-child,.hdr-solid-icon,.hdr-mini-icon){
-  color:color-mix(in srgb,var(--btn-danger,#dc2626) 78%,#000) !important;
+  color:color-mix(in srgb,var(--btn-danger,var(--p-dc2626)) 78%,var(--ds-color-black)) !important;
 }
 
 /* ── نقطة البيع: نصوص كاملة لا تنكسر الكلمة ولا تُقص حروفها ── */
@@ -57,8 +57,8 @@ html body [data-section="pos"] .posv-eyebrow{
     gap:6px !important;opacity:1 !important;min-height:60px !important;
   }
   html body #bravo-workspace [data-section="pos"] .posv-mobile-steps .posv-step.btn:not(.is-active){
-    background:color-mix(in srgb,var(--sc,#059669) 16%,#fff) !important;
-    color:color-mix(in srgb,var(--sc,#059669) 68%,#000) !important;
+    background:color-mix(in srgb,var(--sc,var(--p-059669)) 16%,var(--bravo-surface)) !important;
+    color:color-mix(in srgb,var(--sc,var(--p-059669)) 68%,var(--ds-color-black)) !important;
     -webkit-text-fill-color:currentColor !important;
   }
   html body #bravo-workspace.app-shell .main-content [data-section="pos"] .posv-mobile-steps > .posv-step.btn > .whitespace-nowrap{
@@ -84,10 +84,10 @@ html body #bravo-workspace :is([data-section="sales"],[data-section="purchases"]
     [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.select-trigger,.unit-select-trigger){
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,#2563eb) 84%,#000),
-    color-mix(in srgb,var(--sc,#2563eb) 68%,#000)) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
-  border-color:color-mix(in srgb,var(--sc,#2563eb) 55%,#fff) !important;
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 84%,var(--ds-color-black)),
+    color-mix(in srgb,var(--sc,var(--p-2563eb)) 68%,var(--ds-color-black))) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
+  border-color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 55%,var(--ds-color-white)) !important;
 }
 html body #bravo-workspace :is([data-section="sales"],[data-section="purchases"],
     [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
@@ -97,15 +97,15 @@ html body #bravo-workspace :is([data-section="sales"],[data-section="purchases"]
     [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
     [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   .unit-select-trigger .unit-select-value{
-  color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 html body #bravo-workspace :is([data-section="sales"],[data-section="purchases"],
     [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
     [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.select-trigger .select-chevron,.unit-select-trigger .unit-select-chevron){
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
-  background:rgba(255,255,255,.2) !important;
-  border:1px solid rgba(255,255,255,.55) !important;border-radius:999px !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
+  background:var(--p-rgba-255-255-255-2) !important;
+  border:1px solid var(--p-rgba-255-255-255-55) !important;border-radius:999px !important;
   padding:2px !important;box-sizing:border-box !important;opacity:1 !important;
 }
 
@@ -117,15 +117,15 @@ html body .bravo-stat-card .bravo-stat-card-icon{
   min-width:2.75rem !important;min-height:2.75rem !important;
   flex:0 0 2.75rem !important;padding:0 !important;
   display:flex !important;align-items:center !important;justify-content:center !important;
-  background:rgba(255,255,255,.2) !important;
-  border:1px solid rgba(255,255,255,.55) !important;
-  color:#fff !important;-webkit-text-fill-color:#fff !important;
+  background:var(--p-rgba-255-255-255-2) !important;
+  border:1px solid var(--p-rgba-255-255-255-55) !important;
+  color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   box-sizing:border-box !important;
 }
 html body .bravo-stat-card .bravo-stat-card-icon svg{
   width:1.375rem !important;height:1.375rem !important;
   min-width:1.375rem !important;min-height:1.375rem !important;
-  flex:none !important;color:#fff !important;stroke:currentColor !important;
+  flex:none !important;color:var(--ds-color-white) !important;stroke:currentColor !important;
   stroke-width:2.4 !important;filter:none !important;opacity:1 !important;
 }
 /* صف فيه كروت مبلغ (شارة عملة تحت الرقم) وكارت عدّ بلا شارة:
