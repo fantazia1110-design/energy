@@ -197,8 +197,8 @@ export default function Modal({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h2 className="form-card-head-title truncate" style={{ margin: 0 }}>{title}</h2>
-                  {subtitle && <p className="form-card-head-sub truncate" style={{ margin: 0 }}>{subtitle}</p>}
+                  <h2 className="form-card-head-title" style={{ margin: 0 }}>{title}</h2>
+                  {subtitle && <p className="form-card-head-sub" style={{ margin: 0 }}>{subtitle}</p>}
                 </div>
               </div>
               {showClose && (

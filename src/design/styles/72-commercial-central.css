@@ -116,7 +116,7 @@ html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.money-number,.num-text){
-  white-space:normal !important;overflow-wrap:anywhere !important;text-align:center !important;
+  white-space:normal !important;overflow-wrap:break-word !important;text-align:center !important;
   line-height:1.35 !important;
 }
 html body :is([data-section="sales"],[data-section="purchases"],
@@ -126,7 +126,7 @@ html body :is([data-section="sales"],[data-section="purchases"],
   height:auto !important;min-height:0 !important;max-height:none !important;
   width:fit-content !important;min-width:0 !important;max-width:100% !important;
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
-  overflow-wrap:anywhere !important;line-height:1.35 !important;text-align:center !important;
+  overflow-wrap:break-word !important;line-height:1.35 !important;text-align:center !important;
   box-sizing:border-box !important;flex-shrink:1 !important;
 }
 

@@ -47,7 +47,7 @@ html body .tinted-popup .select-option{
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
   direction:rtl !important;text-align:right !important;justify-content:flex-start !important;
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
-  overflow-wrap:anywhere !important;line-height:1.4 !important;
+  overflow-wrap:break-word !important;line-height:1.4 !important;
   height:auto !important;min-height:2.5rem !important;box-sizing:border-box !important;
   border-bottom:1.5px solid var(--p-rgba-255-255-255-4) !important;
 }
@@ -55,7 +55,7 @@ html body .tinted-popup .select-option .select-option-label{
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   text-align:right !important;white-space:normal !important;
   overflow:visible !important;text-overflow:clip !important;
-  overflow-wrap:anywhere !important;line-height:1.4 !important;min-width:0 !important;
+  overflow-wrap:break-word !important;line-height:1.4 !important;min-width:0 !important;
 }
 html body .tinted-popup .select-option > svg{
   margin-inline-start:auto !important;flex:none !important;
@@ -77,7 +77,7 @@ html body .tinted-popup .select-option:disabled{
 }
 html body .tinted-popup .select-empty{
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
-  white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.4 !important;
+  white-space:normal !important;overflow-wrap:break-word !important;line-height:1.4 !important;
 }
 
 /* ── نسخة المعمل: نفس الهندسة/القراءة، لون الجدول ومحاذاة الوسط كما هي ── */
@@ -89,7 +89,7 @@ html body .lab-tinted-popup.select-popup{
 }
 html body .lab-tinted-popup :is(.select-option,.select-option-label,.select-empty){
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
-  overflow-wrap:anywhere !important;line-height:1.4 !important;
+  overflow-wrap:break-word !important;line-height:1.4 !important;
   height:auto !important;min-height:2.5rem !important;box-sizing:border-box !important;
 }
 html body .lab-tinted-popup .select-empty{
