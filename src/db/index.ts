@@ -58,10 +58,29 @@ function dbNeedsSanitizing(): Promise<boolean> {
            والفشل يُسجَّل باسمه بدل ابتلاعه — ابتلاعه كان يترك أعمدة ناقصة
            (مثل suppliers.tax_number) فينكسر تحميل الموردين في الرئيسية. */
         const applyMigration = async (name: string, sqlText: string): Promise<void> => {
-          try {
-            await client.query(sqlText);
-          } catch (error) {
-            console.error(`[bravo] self-apply migration ${name} failed:`, error instanceof Error ? error.message : error);
+          /* كل جملة لوحدها: مستخدم الإنتاج ليس مالك الجداول القديمة،
+             فـ ALTER عليها يفشل — لو الدفعة كلها استعلام واحد تراجعت
+             كلها وضاعت حتى CREATE TABLE للجداول الجديدة (شيكات/لوطات)
+             والأعمدة القابلة للإضافة. الفشل يُسجَّل ولا يُسقط الباقي. */
+          const statements: string[] = [];
+          let current = '';
+          let inDollar = false;
+          for (const part of sqlText.split(/(?<=;)/)) {
+            current += part;
+            if ((part.match(/\$\$/g) ?? []).length % 2 === 1) inDollar = !inDollar;
+            if (!inDollar && part.trimEnd().endsWith(';')) {
+              statements.push(current);
+              current = '';
+            }
+          }
+          if (current.trim()) statements.push(current);
+          for (const statement of statements) {
+            if (!statement.trim()) continue;
+            try {
+              await client.query(statement);
+            } catch (error) {
+              console.error(`[bravo] self-apply migration ${name} statement failed:`, error instanceof Error ? error.message : error);
+            }
           }
         };
         /* هجرة 020 ذاتية التطبيق: أعمدة landed cost وضريبة المرتجع —

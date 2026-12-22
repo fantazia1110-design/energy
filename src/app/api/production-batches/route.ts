@@ -61,11 +61,21 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
     if (section) conditions.push(eq(productionBatches.section, section));
     if (status) conditions.push(sql`${productionBatches.status}::text = ${status}`);
     const wipStage = searchParams.get('wipStage');
-    if (wipStage && ['bulk', 'filling', 'quality_check', 'finished'].includes(wipStage)) {
+    const qualityResult = searchParams.get('qualityResult');
+    /* أعمدة WIP/الجودة (هجرة 024) قد لا توجد في قاعدة الإنتاج لأن
+       مستخدمها ليس مالك الجدول فلا يقدر على ALTER — لا تُسقط القائمة
+       والرئيسية كلها، بل اعرض القيم الافتراضية حتى تُضاف الأعمدة. */
+    const wipCols = await database.execute(sql`
+      select column_name from information_schema.columns
+      where table_name = 'production_batches'
+        and column_name in ('wip_stage','bulk_quantity','quality_result','coa_number','consumption_variance_cost')`);
+    const present = new Set((wipCols.rows as Array<{column_name:string}>).map(r => r.column_name));
+    const wipField = (col: string, field: unknown, fallback: string) =>
+      present.has(col) ? field : sql.raw(fallback);
+    if (wipStage && present.has('wip_stage') && ['bulk', 'filling', 'quality_check', 'finished'].includes(wipStage)) {
       conditions.push(eq(productionBatches.wipStage, wipStage));
     }
-    const qualityResult = searchParams.get('qualityResult');
-    if (qualityResult && ['passed', 'conditional', 'failed'].includes(qualityResult)) {
+    if (qualityResult && present.has('quality_result') && ['passed', 'conditional', 'failed'].includes(qualityResult)) {
       conditions.push(eq(productionBatches.qualityResult, qualityResult));
     }
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -88,11 +98,11 @@ async function readList(request: NextRequest, database: NodePgDatabase, identity
       totalCost: productionBatches.totalCost,
       costPerUnit: productionBatches.costPerUnit,
       notes: productionBatches.notes,
-      wipStage: productionBatches.wipStage,
-      bulkQuantity: productionBatches.bulkQuantity,
-      qualityResult: productionBatches.qualityResult,
-      coaNumber: productionBatches.coaNumber,
-      consumptionVarianceCost: productionBatches.consumptionVarianceCost,
+      wipStage: wipField('wip_stage', productionBatches.wipStage, `'bulk'::varchar`) as typeof productionBatches.wipStage,
+      bulkQuantity: wipField('bulk_quantity', productionBatches.bulkQuantity, `null::numeric`) as typeof productionBatches.bulkQuantity,
+      qualityResult: wipField('quality_result', productionBatches.qualityResult, `null::varchar`) as typeof productionBatches.qualityResult,
+      coaNumber: wipField('coa_number', productionBatches.coaNumber, `null::varchar`) as typeof productionBatches.coaNumber,
+      consumptionVarianceCost: wipField('consumption_variance_cost', productionBatches.consumptionVarianceCost, `null::numeric`) as typeof productionBatches.consumptionVarianceCost,
       createdAt: productionBatches.createdAt,
       productName: products.name,
       productCode: products.code,
