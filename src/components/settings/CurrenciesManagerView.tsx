@@ -45,6 +45,7 @@ import {formatFactor,
   currencyById,
   baseCurrencyOf,
   setProgramCurrencyCode,
+  setBaseCurrency,
   getProgramCurrencyCode,
   CurrencyOption,
   DEFAULT_CURRENCY_SYMBOL,
@@ -156,6 +157,7 @@ export default function CurrenciesManagerView() {
   const [dragPointer, setDragPointer] = useState<number | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const overRef = useRef<{ id: string; lower: boolean } | null>(null);
+  const updatingRatesRef = useRef(false);
 
   const reorder = (drag: string, target: string, after: boolean) => {
     if (drag === target) return;
@@ -335,7 +337,7 @@ export default function CurrenciesManagerView() {
         return;
       }
     }
-    const rateValue = form.isDefault ? '1' : form.rate;
+    const rateValue = form.isDefault ? '1' : String(parseLocalizedNumber(form.rate));
 
     const codeDup = currencies.find(
       (c) => c.code.trim().toLowerCase() === code.toLowerCase() && c.id !== editingId
@@ -345,10 +347,20 @@ export default function CurrenciesManagerView() {
       return;
     }
 
-    if (form.isDefault) {
-      const next = currencies.map((c) => ({ ...c }));
-      next.forEach((c) => (c.isDefault = c.id === editingId));
-      saveCurrencies(next);
+    const editingCurrent = editingId ? currencies.find((c) => c.id === editingId) : undefined;
+    if (editingCurrent?.isDefault && !form.isDefault) {
+      toast.warning('عملة البرنامج مطلوبة', 'لا يمكن إلغاء الأساسية الحالية — عيّن عملة أخرى كأساسية أولاً.');
+      return;
+    }
+    /* سعر العملة الجديدة/المعدّلة مقابل الأساسية الحالية — به تُعاد معايرة
+       بقية الأسعار لو أصبحت هي الأساسية، وإلا تبقى الأسعار على أساس قديم. */
+    const becomingDefault = form.isDefault && !editingCurrent?.isDefault;
+    const divisor = becomingDefault
+      ? parseLocalizedNumber(form.rate || editingCurrent?.rate || '')
+      : NaN;
+    if (becomingDefault && (!Number.isFinite(divisor) || divisor <= 0)) {
+      toast.warning('سعر صرف مطلوب', 'أدخل سعر هذه العملة مقابل عملة البرنامج الحالية قبل تعيينها أساسية.');
+      return;
     }
 
     const cleaned: CurrencyOption[] = currencies.map((c) => ({ ...c }));
@@ -387,6 +399,13 @@ export default function CurrenciesManagerView() {
       }
     }
 
+    if (becomingDefault) {
+      for (const c of cleaned) {
+        if (c.isDefault) continue;
+        const r = parseLocalizedNumber(c.rate || '1');
+        if (Number.isFinite(r) && r > 0) c.rate = String(r / divisor);
+      }
+    }
     saveCurrencies(cleaned);
     setCurrencies(refresh());
     void syncCurrenciesToDb(cleaned);
@@ -404,31 +423,21 @@ export default function CurrenciesManagerView() {
     const next = currencies.filter((c) => c.id !== deleteTarget.id);
     saveCurrencies(next);
     setCurrencies(refresh());
-    void syncCurrenciesToDb(next);
+    void syncCurrenciesToDb(next, true);
     setDeleteTarget(null);
     toast.success('تم حذف العملة', `حُذفت عملة «${deleteTarget.code}» بنجاح.`);
   };
 
   const makeDefault = (c: CurrencyOption) => {
     if (c.isDefault) return;
-    /* إعادة معايرة فورية: كل الأسعار تصبح على أساس العملة المختارة (سعرها = 1)
-       حتى لو فشل الاتصال لاحقًا تظل القيم صحيحة */
-    let oldBase = parseLocalizedNumber(currencies.find((x) => x.isDefault)?.rate || '1');
-    if (!Number.isFinite(oldBase) || oldBase <= 0) oldBase = 1;
-    const next = currencies.map((x) => {
-      const isDef = x.id === c.id;
-      const r = parseLocalizedNumber(x.rate || '1');
-      return {
-        ...x,
-        isDefault: isDef,
-        rate: isDef ? '1' : String(Number.isFinite(r) && r > 0 ? r / oldBase : r),
-      };
-    });
-    saveCurrencies(next);
-    setProgramCurrencyCode(c.code);
+    /* مسار مركزي واحد: إعادة معايرة الأسعار على أساس العملة المختارة + حفظ + مزامنة */
+    const next = setBaseCurrency(c.code);
+    if (!next) {
+      toast.warning('تعذر التعيين', 'سعر صرف هذه العملة غير صالح — حدّث الأسعار أولاً.');
+      return;
+    }
     setProgramCode(c.code);
     setCurrencies(next);
-    void syncCurrenciesToDb(next);
     toast.success('تم التعيين', `${c.code} أصبحت عملة البرنامج.`);
     /* إعادة حساب حقيقية فورية للأسعار على أساس العملة المختارة */
     void updateRates(true, next, c.code);
@@ -446,12 +455,13 @@ export default function CurrenciesManagerView() {
   };
 
 async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?: string) {
-    if (updatingRates) {
+    if (updatingRatesRef.current) {
       if (!silent) toast.info('جارٍ التحديث', 'التحديث قيد التنفيذ — انتظر لحظات وأعد المحاولة.');
       return;
     }
     const list = srcList ?? currencies;
     const base = srcBase ?? programCode;
+    updatingRatesRef.current = true;
     setUpdatingRates(true);
 
     /* الخطوة الوحيدة القابلة للفشل: جلب الأسعار من الخادم */
@@ -469,6 +479,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       reason = e instanceof Error ? e.message : 'unknown';
     }
     if (!rateMap) {
+      updatingRatesRef.current = false;
       setUpdatingRates(false);
       if (!silent) {
         toast.error('تعذّر التحديث', `فشل الاتصال بمزود الأسعار (${reason}). تحقق من الاتصال وحاول مجدداً.`);
@@ -476,7 +487,14 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       return;
     }
 
-    const next = list.map((c) => {
+    /* ادمج في القائمة الحالية لحظة التطبيق حتى لا تُدهس تعديلات أثناء الجلب،
+       ولا تُطبَّق أسعار محسوبة على أساس تغيّر أثناء الجلب. */
+    if (getProgramCurrencyCode() !== base) {
+      updatingRatesRef.current = false;
+      setUpdatingRates(false);
+      return;
+    }
+    const next = refresh().map((c) => {
       if (c.isDefault) return { ...c, rate: '1' };
       const factor = rateMap![c.code];
       if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) return c;
@@ -532,6 +550,7 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
       });
     }
 
+    updatingRatesRef.current = false;
     setUpdatingRates(false);
   };
 
@@ -900,13 +919,15 @@ async function updateRates(silent = false, srcList?: CurrencyOption[], srcBase?:
               dir="ltr"
               className="cmr-auto-29"
               placeholder="1"
-              value={form.isDefault ? '1' : form.rate}
-              disabled={form.isDefault}
+              value={form.isDefault && editingId && currencies.find((c) => c.id === editingId)?.isDefault ? '1' : form.rate}
+              disabled={form.isDefault && !!editingId && !!currencies.find((c) => c.id === editingId)?.isDefault}
               onChange={(v) => setForm({ ...form, rate: v })}
             />
             {form.isDefault && (
               <p className="text-xs font-bold text-center mt-1 cmr-auto-24" >
-                سعر عملة البرنامج ثابت = 1
+                {editingId && currencies.find((c) => c.id === editingId)?.isDefault
+                  ? 'سعر عملة البرنامج ثابت = 1'
+                  : 'أدخل سعرها مقابل عملة البرنامج الحالية — به تُعاد معايرة بقية الأسعار'}
               </p>
             )}
           </Field>

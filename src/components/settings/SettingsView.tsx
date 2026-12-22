@@ -3,7 +3,7 @@ import PageTabs from '@/design/primitives/PageTabs';
 
 import { Field, FieldIcon } from '@/design/system';
 import React, { useEffect, useRef, useState } from 'react';
-import { refresh as refreshCurrencies } from '@/lib/currencies';
+import { refresh as refreshCurrencies, getProgramCurrencyCode, setBaseCurrency } from '@/lib/currencies';
 import { moduleCssVars } from '@/config/sections';
 import { MoneyAmount } from '@/design/primitives/Text';
 import { Settings, Building, Users, Shield, Layers, Ruler, Coins, Bell, Globe, Receipt, Calculator, Hash, Save, FlaskConical, History, Palette, Building2, MapPin, Phone, Mail, Image as ImageIcon, Smartphone, MonitorSmartphone, Check } from 'lucide-react';
@@ -560,6 +560,11 @@ export default function SettingsView() {
         toast.error('تعذر الحفظ', result.error || 'تعذر حفظ بيانات المؤسسة');
         return;
       }
+      /* عملة المؤسسة هي عملة البرنامج: تطبيقها فعليًا (إعادة معايرة + عرض
+         في كل الشاشات) لا مجرد حفظ نص في ملف المؤسسة. */
+      if (orgData.currency && orgData.currency.toUpperCase() !== getProgramCurrencyCode().toUpperCase()) {
+        setBaseCurrency(orgData.currency);
+      }
       toast.success('تم الحفظ', 'تم حفظ بيانات المؤسسة بنجاح');
     } finally {
       setSavingOrg(false);
@@ -635,15 +640,20 @@ export default function SettingsView() {
   // قائمة العملة تُبنى من قسم العملات — نفس المصدر المستخدم في العرض
   const [currencyChoices, setCurrencyChoices] = useState<{ code: string; name: string }[]>([]);
   useEffect(() => {
-    const t = window.setTimeout(() => {
+    const load = () =>
       setCurrencyChoices(
         refreshCurrencies().map((c) => ({
           code: c.code,
           name: (c.name && (typeof c.name === 'string' ? c.name : c.name.ar)) || c.code,
         }))
       );
-    }, 0);
-    return () => window.clearTimeout(t);
+    const t = window.setTimeout(load, 0);
+    /* مزامنة الخادم/تعديل قسم العملات يحدّث القائمة والعدّاد فورًا */
+    window.addEventListener('bravo:currency-changed', load);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('bravo:currency-changed', load);
+    };
   }, []);
 
   const orgFields = [orgData.name, orgData.address, orgData.phone, orgData.email, orgData.taxNumber, orgData.currency];

@@ -45,15 +45,16 @@
 
 /* ── 2) الجداول: أعمدة مقروءة، عناوين وشارات لا تنكسر ── */
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th{
-  white-space:nowrap !important;word-break:normal !important;
-  overflow-wrap:normal !important;text-overflow:clip !important;
+  white-space:normal !important;word-break:normal !important;
+  overflow-wrap:break-word !important;text-overflow:clip !important;
+  line-height:1.4 !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table)
   :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge,.currency-badge,.unit-badge){
   display:inline-flex !important;align-items:center !important;justify-content:center !important;
   width:auto !important;max-width:none !important;height:auto !important;
-  white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important;
-  line-height:1.45 !important;
+  white-space:normal !important;word-break:normal !important;overflow-wrap:break-word !important;
+  line-height:1.45 !important;text-align:center !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table)
   td[data-field-role='identity']{

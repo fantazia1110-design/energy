@@ -1367,6 +1367,7 @@ export async function purchasesSummary(dbClient: DbClient, filters: { section?: 
       count: sql<number>`COUNT(*)::int`,
     })
     .from(purchaseOrders)
+    .where(filters.section ? eq(purchaseOrders.section, filters.section) : undefined)
     .groupBy(purchaseOrders.supplierId);
 
   const receivedMap = new Map(receivedRows.map((r) => [r.supplierId, r.total]));

@@ -30,12 +30,16 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const section = parseSectionValue(searchParams.get('section'));
+    // قسم مكتوب وغير صالح لا يعني «كل الأقسام» — وإلا ظهرت أرقام شاملة كأنها أرقام القسم.
+    if (searchParams.get('section') && !section) {
+      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
+    }
     const now = new Date();
     const from = searchParams.get('from')
       ? new Date(searchParams.get('from') as string)
       : startOfMonth(now);
     const to = searchParams.get('to') ? new Date(searchParams.get('to') as string) : now;
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) {
       return NextResponse.json(
         { success: false, error: 'نطاق التاريخ غير صالح' },
         { status: 400 }
@@ -83,17 +87,21 @@ export async function GET(request: NextRequest) {
   const totalCostD = expensesList.reduce<Dec>((sum, expense) => add(sum, dec(expense.amount || '0')), 0n);
   // COGS: تكلفة البضاعة المباعة المخزنة في الفواتير (costTotal) ناقص تكلفة المرتجعات المخزنة في بنود المرتجع.
   // لا يغيّر هذا السلوك التاريخي لـ totalCost (المصروفات) — يُضاف كعنصر مستقل.
-  const invoiceIdsForCogs = invoicesList.map((i) => i.id);
-  const returnCogsRows = invoiceIdsForCogs.length
-    ? await db
-        // Unit cost from the original invoice item: legacy return rows stored
-        // line-total cost in costAtTime, so qty x that double-counted.
-        .select({ costAtTime: sql<string>`coalesce(${invoiceItems.costAtTime}, ${salesReturnItems.costAtTime})`, quantity: salesReturnItems.quantity })
-        .from(salesReturnItems)
-        .innerJoin(salesReturns, eq(salesReturnItems.returnId, salesReturns.id))
-        .leftJoin(invoiceItems, eq(salesReturnItems.invoiceItemId, invoiceItems.id))
-        .where(and(eq(salesReturns.status, 'confirmed'), inArray(salesReturns.invoiceId, invoiceIdsForCogs), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)))
-    : [];
+  // نفس أساس returnsTotal: مرتجعات الفترة/القسم كلها، حتى لو فاتورتها الأصلية
+  // قبل الفترة — وإلا طُرحت إيرادات المرتجع دون تكلفته فانخفض الربح خطأً.
+  const returnCogsRows = await db
+    // Unit cost from the original invoice item: legacy return rows stored
+    // line-total cost in costAtTime, so qty x that double-counted.
+    .select({
+      costAtTime: sql<string>`coalesce(${invoiceItems.costAtTime}, ${salesReturnItems.costAtTime})`,
+      quantity: salesReturnItems.quantity,
+      productId: salesReturnItems.productId,
+      total: salesReturnItems.total,
+    })
+    .from(salesReturnItems)
+    .innerJoin(salesReturns, eq(salesReturnItems.returnId, salesReturns.id))
+    .leftJoin(invoiceItems, eq(salesReturnItems.invoiceItemId, invoiceItems.id))
+    .where(and(...returnConditions));
   const returnsCogsD = returnCogsRows.reduce<Dec>((sum, r) => add(sum, mul(dec(r.quantity || '0'), dec(r.costAtTime || '0'))), 0n);
   const invoicesCostD = invoicesList.reduce<Dec>((sum, i) => add(sum, dec(i.costTotal || '0')), 0n);
   const cogsRaw = sub(invoicesCostD, returnsCogsD);
@@ -140,7 +148,17 @@ export async function GET(request: NextRequest) {
       entry.revenue = add(entry.revenue, dec(row.total || '0'));
       productMap.set(row.productId, entry);
     }
+    // المرتجعات تنقص الكمية والإيراد من «الأكثر مبيعًا» كما تنقص صافي المبيعات.
+    for (const row of returnCogsRows) {
+      const entry = productMap.get(row.productId);
+      const quantity = Number(row.quantity || 0);
+      totalUnitsSold -= quantity;
+      if (!entry) continue;
+      entry.quantity -= quantity;
+      entry.revenue = sub(entry.revenue, dec(row.total || '0'));
+    }
     const topProducts = Array.from(productMap.values())
+      .filter((p) => p.quantity > 0 || p.revenue > 0n)
       .sort((a, b) => (a.revenue > b.revenue ? -1 : a.revenue < b.revenue ? 1 : 0))
       .slice(0, 10)
       .map((p) => ({ ...p, revenue: Number(toFixed(p.revenue, 4)) }));

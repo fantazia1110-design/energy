@@ -109,6 +109,7 @@ interface ReportSummary {
     totalCustomers: number;
     totalExpenses: number;
     totalUnitsSold: number;
+    cogsTotal?: number;
   };
   salesData: { month: string; sales: number; cost: number }[];
   topProducts: {
@@ -134,6 +135,7 @@ const emptySummary: ReportSummary = {
     totalCustomers: 0,
     totalExpenses: 0,
     totalUnitsSold: 0,
+    cogsTotal: 0,
   },
   salesData: [],
   topProducts: [],
@@ -154,8 +156,13 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
   const [draftDateRange, setDraftDateRange] = useState(dateRange);
   const [showStats, setShowStats] = useState(false);
   const [summary, setSummary] = useState<ReportSummary>(emptySummary);
+  const [summaryError, setSummaryError] = useState(false);
 
   const applyDateRange = () => {
+    if (draftDateRange.from > draftDateRange.to) {
+      toast.error('فترة غير صالحة', 'تاريخ البداية بعد تاريخ النهاية.');
+      return;
+    }
     setDateRange({ ...draftDateRange });
     toast.success('تطبيق الفترة', `تم تحديث التقارير من ${draftDateRange.from} إلى ${draftDateRange.to}`);
   };
@@ -178,10 +185,16 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
     fetch(`/api/reports/summary?${params.toString()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((json) => {
-        if (!cancelled && json?.success && json.data) setSummary(json.data);
+        if (cancelled) return;
+        if (json?.success && json.data) {
+          setSummary(json.data);
+          setSummaryError(false);
+        } else {
+          setSummaryError(true);
+        }
       })
       .catch(() => {
-        /* ignore */
+        if (!cancelled) setSummaryError(true);
       });
     return () => {
       cancelled = true;
@@ -247,12 +260,20 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
         </div>
       </CardShell>
 
+      {summaryError && (
+        <CardShell className="mb-6">
+          <div className="card-body text-center">
+            <p className="text-sm font-medium">تعذّر تحميل ملخص التقارير — الأرقام المعروضة قد لا تكون محدثة.</p>
+          </div>
+        </CardShell>
+      )}
+
       {/* إحصائيات الفترة */}
       {showStats && (
         <StatRow>
               {[
                 { label: 'إجمالي المبيعات', value: <MoneyAmount plain value={periodStats.totalSales} />, icon: <TrendingUp size={20} /> },
-                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost} />, icon: <TrendingDown size={20} /> },
+                { label: 'إجمالي التكاليف', value: <MoneyAmount plain value={periodStats.totalCost + (periodStats.cogsTotal ?? 0)} />, icon: <TrendingDown size={20} />, subtitle: `مصروفات ${formatNumber(periodStats.totalExpenses)} · تكلفة بضاعة ${formatNumber(periodStats.cogsTotal ?? 0)}` },
                 { label: 'صافي الربح', value: <MoneyAmount plain value={periodStats.grossProfit} />, icon: <Banknote size={20} />, subtitle: 'هامش الربح: ' + formatNumber(periodStats.profitMargin) + '%' },
                 { label: 'عدد الفواتير', value: formatNumber(periodStats.totalInvoices), icon: <FileText size={20} /> },
               ].map((s, i) => (
@@ -309,11 +330,11 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
                     <div
                       className="h-2 bg-[color:var(--c-green-500)] rounded rpv-auto-1"
                       
-                     style={{ ['--rpv-dyn-1' as string]: `${chartMax ? Math.min(100, (month.sales / chartMax) * 100) : 0}%` }} />
+                     style={{ ['--rpv-dyn-1' as string]: `${chartMax ? Math.min(100, Math.max(0, (month.sales / chartMax) * 100)) : 0}%` }} />
                     <div
                       className="h-2 bg-[color:var(--c-red-300)] rounded rpv-auto-2"
                       
-                     style={{ ['--rpv-dyn-2' as string]: `${chartMax ? Math.min(100, (month.cost / chartMax) * 100) : 0}%` }} />
+                     style={{ ['--rpv-dyn-2' as string]: `${chartMax ? Math.min(100, Math.max(0, (month.cost / chartMax) * 100)) : 0}%` }} />
                   </div>
                 </div>
               ))}
@@ -340,6 +361,7 @@ export default function ReportsView({ sectionId }: { sectionId?: SectionId }) {
             <StaticReportTable
               tableClassName="table"
               emptyMode="headers-only"
+              emptyRowText="لا توجد مبيعات في هذه الفترة"
               data={topProducts}
               keyExtractor={(_, i) => String(i)}
               columns={[

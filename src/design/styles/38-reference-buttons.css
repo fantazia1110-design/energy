@@ -26,8 +26,8 @@ html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-t
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):disabled { opacity:.5 !important; cursor:not-allowed !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner)::before,html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner)::after,html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) .hdr-shine { display:none !important; content:none !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) :is(.hdr-solid-icon,.hdr-mini-icon) {
-  width:28px !important; height:28px !important; min-width:28px !important;
-  flex:0 0 28px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; aspect-ratio:1 !important;
+  flex:0 0 28px !important; flex-shrink:0 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important;
   border:0 !important; border-radius:50% !important; padding:0 !important;
   background:var(--ds-color-white) !important; color:var(--reference-tone) !important; box-shadow:none !important;
 }

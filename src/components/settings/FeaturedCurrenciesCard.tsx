@@ -141,8 +141,9 @@ export default function FeaturedCurrenciesCard({
   const isEgp = code === 'EGP';
   const isBase = activeBaseCode === code;
 
-  /* حساب القيم ديناميكياً مع مراعاة ما إذا كانت عملة البرنامج الحالية هي EGP أو غيرها */
-  const displayRate = activeBaseCode === 'EGP' ? rate : (isBase ? 1 : (isEgp ? (1 / rate) : (usdRate> 0 && isUsd ? usdRate : rate)));
+  /* السعر المخزّن دائمًا «قيمة 1 وحدة مقابل عملة البرنامج» مهما كانت
+     الأساسية (تُعاد معايرته عند تغييرها) — لا قلب خاص للجنيه. */
+  const displayRate = isBase ? 1 : rate;
 
   /* سعر الدولار أمام العملة المختارة */
   const dollarVsCurrency = isUsd || rate <= 0 || usdRate <= 0 ? null : usdRate / rate;
@@ -256,7 +257,7 @@ export default function FeaturedCurrenciesCard({
                 {
                   icon: <CheckCircle2 size={14} />,
                   label: 'قيمة الدولار الواحد',
-                  value: activeBaseCode === 'EGP' ? `${formatFactor(usdRate)} EGP` : `${code === 'USD' ? '1.00' : formatFactor(rate)} ${code}`,
+                  value: activeBaseCode === 'EGP' ? `${formatFactor(usdRate)} EGP` : `${code === 'USD' ? '1.00' : formatFactor(dollarVsCurrency ?? 0)} ${code}`,
                   ltr: true,
                 },
               ].map((chip) => (

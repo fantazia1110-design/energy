@@ -175,7 +175,7 @@ html body [data-section="formula-lab"] .select-value{max-width:calc(100% - 40px)
   }
 }
 @media (max-width:767px){
-  html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code,.rm-code-badge,.currency-badge,.unit-badge){
+  html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code,.rm-code-badge):not(.currency-badge):not(.unit-badge){
     width:fit-content !important;min-width:0 !important;max-width:100% !important;flex-shrink:1 !important;
     white-space:normal !important;overflow-wrap:anywhere !important;box-sizing:border-box !important;
   }

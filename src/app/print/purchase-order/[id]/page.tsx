@@ -16,6 +16,7 @@ import { organizations } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { getPurchaseOrder } from '@/lib/purchasing-service';
 import PurchaseOrderDocument from '@/components/purchases/PurchaseOrderDocument';
+import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,9 @@ export default async function PurchaseOrderPrintPage({ params }: { params: Promi
   const org = await getOrganizationProfile(po.organizationId ?? null);
 
   return (
-    <PurchaseOrderDocument
+    <>
+      <PrintActions />
+      <PurchaseOrderDocument
       variant="page"
       po={{
         ...po,
@@ -44,6 +47,7 @@ export default async function PurchaseOrderPrintPage({ params }: { params: Promi
           ? { id: org.id, name: org.name, address: org.address ?? null, phone: org.phone ?? null, email: org.email ?? null, taxNumber: org.taxNumber ?? null }
           : null,
       }}
-    />
+      />
+    </>
   );
 }

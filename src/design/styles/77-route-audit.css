@@ -16,8 +16,7 @@
 @media (max-width:767px){
   html body #bravo-workspace.app-shell .main-content
     :is(table.table,.bravo-data-table)
-    :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge,
-        .currency-badge,.unit-badge){
+    :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge){
     white-space:normal !important;word-break:normal !important;
     overflow-wrap:normal !important;hyphens:none !important;
     line-height:1.45 !important;height:auto !important;
@@ -63,7 +62,7 @@
   }
   html body #bravo-workspace.app-shell .main-content
     table.table:not(.bravo-data-table) th{
-    font-size:.8rem !important;white-space:nowrap !important;
+    font-size:.8rem !important;white-space:normal !important;overflow-wrap:break-word !important;line-height:1.4 !important;
   }
 }
 

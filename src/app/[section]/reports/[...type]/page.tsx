@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return SECTION_IDS.map((section) => ({ section, type: ['summary'] }));
 }
 
-import { ReportDetailPage } from '@/sections/reports/pages';
+import { ReportDetailPage, ReportsListPage } from '@/sections/reports/pages';
 
 export default async function SectionReportDetailPage({
   params,
@@ -20,5 +20,8 @@ export default async function SectionReportDetailPage({
   params: Promise<{ section: SectionId; type: string[] }>;
 }) {
   const { section: sectionId, type } = await params;
-  return <ReportDetailPage sectionId={sectionId} type={type?.[0] ?? ''} />;
+  // «summary» هي صفحة التقارير نفسها (الملخص)، وأي مقاطع إضافية بعد نوع
+  // التقرير رابط غير صالح — لا نتجاهلها ونعرض تقريرًا لم يُطلب.
+  if (type?.length === 1 && type[0] === 'summary') return <ReportsListPage sectionId={sectionId} />;
+  return <ReportDetailPage sectionId={sectionId} type={type?.length === 1 ? type[0] : ''} />;
 }

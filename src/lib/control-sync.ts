@@ -30,6 +30,15 @@ async function push(policy: UiPolicy): Promise<void> {
   }
 }
 
+/** كتم صدى تطبيق سياسة الخادم: كتابتها محليًا لا تُعاد رفعها كأنها تعديل جديد. */
+export function suppressPolicyPush(ms = 1500): void {
+  suppressUntil = Date.now() + ms;
+  if (pushTimer && typeof window !== 'undefined') {
+    window.clearTimeout(pushTimer);
+    pushTimer = null;
+  }
+}
+
 /** جدولة مزامنة مؤجّلة (تجميع التعديلات المتتابعة في طلب واحد). */
 export function schedulePolicyPush(policy: UiPolicy): void {
   if (typeof window === 'undefined') return;

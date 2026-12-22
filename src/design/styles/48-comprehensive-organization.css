@@ -13,7 +13,7 @@ html body #bravo-workspace.app-shell .main-content :is(p,h1,h2,h3,h4,span,div,td
 }
 
 /* ===== كل الأزرار: أيقونة ونص جنب بعض، مقاس متناسق ===== */
-html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn) {
+html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn):not([class*="card"]):not(.quality-btn):not(.lab-wizard-step-btn) {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -31,7 +31,7 @@ html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='
 }
 /* أزرار الهوية المرجعية (38) أيقونتها ميدالية 28px بحشوة داخلية — تصغيرها هنا
    كان بيخلي الرسمة نفسها 5px. التصغير لباقي الأزرار العادية بس. */
-html body #bravo-workspace.app-shell .main-content :is(button,.btn):not(.btn):not(.hdr-action-btn):not(.btn-back):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger) > svg {
+html body #bravo-workspace.app-shell .main-content :is(button,.btn):not(.btn):not(.hdr-action-btn):not(.btn-back):not(.form-card-action):not(.lab-step-guide-toggle):not(.posv-primary):not(.posv-secondary):not(.pp-pres-bar-btn):not(.hw-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger) > svg {
   width: 17px !important; height: 17px !important; flex: 0 0 auto !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(button,.btn) > span {
@@ -146,9 +146,11 @@ html body #bravo-workspace.app-shell .main-content :is(.form-actions,.modal-acti
 html body :is(.modal,.dialog,[role='dialog']) {
   max-width: min(620px, 94vw) !important;
   max-height: 92dvh !important;
-  overflow-y: auto !important;
+  overflow: hidden !important;
   box-sizing: border-box !important;
 }
+html body .modal { display: flex !important; flex-direction: column !important; }
+html body .modal > :is(.modal-header,.modal-footer) { flex: 0 0 auto !important; position: relative !important; }
 /* كمبيوتر: نوافذ الجداول/النماذج العريضة ما تتزنقش في 620px فيتقص محتواها */
 @media (min-width: 768px) {
   html body :is(.modal,.dialog,[role='dialog']) {
@@ -156,7 +158,7 @@ html body :is(.modal,.dialog,[role='dialog']) {
   }
 }
 html body :is(.modal-body,.dialog-body) {
-  overflow-y: auto !important; max-height: calc(92dvh - 130px) !important;
+  overflow-y: auto !important; flex: 1 1 auto !important; min-height: 0 !important;
 }
 
 /* ===== قوائم منسدلة: متناسقة، خيارات واضحة ===== */

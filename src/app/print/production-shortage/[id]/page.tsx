@@ -15,10 +15,11 @@ import { db } from '@/db';
 import { organizations, productionBatches } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { buildBatchPlan } from '@/lib/production-service';
-import { toFixed, toNumber } from '@/lib/decimal';
+import { mul, toFixed, toNumber } from '@/lib/decimal';
 import ProductionShortageDocument, {
   type ShortageRow,
 } from '@/components/production/ProductionShortageDocument';
+import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,11 @@ export default async function ProductionShortagePrintPage({
     surplusQty: mode === 'extra' ? toFixed(line.surplusQty, 4) : '0',
     unit: line.stockUnitSymbol || '',
     unitPrice: toFixed(line.unitPrice, 4),
-    estimatedCost: toFixed(line.cost, 2),
+    // تكلفة الصرف على الكمية الناقصة فقط — line.cost تكلفة المطلوب كله.
+    estimatedCost:
+      mode === 'short'
+        ? toFixed(mul(line.requiredQty - line.available, line.unitPrice), 2)
+        : '0',
   });
 
   const shortages = plan.shortages.filter(line => !kind || line.kind === kind).map((line) => toRow(line, 'short'));
@@ -80,7 +85,9 @@ export default async function ProductionShortagePrintPage({
   const pieces = packagingLines.reduce((sum, line) => sum + toNumber(line.requiredQty), 0);
 
   return (
-    <ProductionShortageDocument
+    <>
+      <PrintActions />
+      <ProductionShortageDocument
       data={{
         batchNumber: plan.batchNumber,
         productName: plan.productName,
@@ -106,6 +113,7 @@ export default async function ProductionShortagePrintPage({
       }}
       shortages={shortages}
       surpluses={surpluses}
-    />
+      />
+    </>
   );
 }

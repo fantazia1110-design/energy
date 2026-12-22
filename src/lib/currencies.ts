@@ -1,4 +1,5 @@
 import { pushLocalSetting } from '@/lib/settings-sync';
+import { getCsrfToken } from '@/lib/client-csrf';
 import { DEFAULT_CURRENCY_CODE } from './currency-code';
 import { formatNumber, leanDecimals } from './number-format';
 
@@ -106,14 +107,50 @@ export function saveCurrencies(list: CurrencyOption[]): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     pushLocalSetting(STORAGE_KEY);
+    /* كل الشاشات (شارة العملة، القوائم) تتحدّث فورًا — مش بس عند تغيير الأساسية */
+    window.dispatchEvent(new Event('bravo:currency-changed'));
   } catch {
     /* local storage غير متاح */
   }
 }
 
+/**
+ * تعيين عملة البرنامج الأساسية من أي مكان (قسم العملات، بيانات المؤسسة،
+ * مركز التحكم) — مسار واحد مركزي:
+ * الأسعار مخزّنة «قيمة 1 وحدة مقابل الأساسية»، فعند تغيير الأساسية تُعاد
+ * معايرة كل الأسعار بقسمتها على سعر العملة الجديدة القديم (مثال: الدولار
+ * 51 مقابل الجنيه ← يصبح الجنيه 1/51 مقابل الدولار)، لا بتركها كما هي.
+ * يُرجع القائمة الجديدة، أو null لو العملة غير موجودة/سعرها غير صالح.
+ */
+export function setBaseCurrency(code: string): CurrencyOption[] | null {
+  if (typeof window === 'undefined') return null;
+  const targetCode = String(code || '').trim().toUpperCase();
+  const list = refresh();
+  const target = list.find((c) => c.code.toUpperCase() === targetCode);
+  if (!target) return null;
+  const divisor = Number(String(target.rate).replace(/[,٬]/g, ''));
+  if (!target.isDefault && (!Number.isFinite(divisor) || divisor <= 0)) return null;
+  const next = list.map((c) => {
+    const isDef = c.code.toUpperCase() === targetCode;
+    if (isDef) return { ...c, isDefault: true, isActive: true, rate: '1' };
+    const r = Number(String(c.rate).replace(/[,٬]/g, ''));
+    return {
+      ...c,
+      isDefault: false,
+      rate: target.isDefault || !Number.isFinite(r) || r <= 0 ? c.rate : String(r / divisor),
+    };
+  });
+  saveCurrencies(next);
+  setProgramCurrencyCode(target.code);
+  void syncCurrenciesToDb(next);
+  return next;
+}
+
 /* ── مزامنة مع قاعدة البيانات ── */
-export async function syncCurrenciesToDb(list: CurrencyOption[], deleteMissing = false): Promise<void> {
+export async function syncCurrenciesToDb(list: CurrencyOption[], deleteMissing = false): Promise<boolean> {
   try {
+    const csrf = await getCsrfToken();
+    if (!csrf) return false;
     const base = getProgramCurrencyCode();
     const payload = list.map((c) => ({
       code: c.code,
@@ -124,13 +161,15 @@ export async function syncCurrenciesToDb(list: CurrencyOption[], deleteMissing =
       isActive: c.isActive,
       sortOrder: c.sortOrder,
     }));
-    await fetch('/api/currencies/sync', {
+    const res = await fetch('/api/currencies/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf },
       body: JSON.stringify({ currencies: payload, deleteMissing }),
     });
+    return res.ok;
   } catch {
     /* فشل الاتصال — يبقى الحفظ محلياً */
+    return false;
   }
 }
 
@@ -254,7 +293,12 @@ export function refreshCurrencyRatesFromServer(): Promise<{ ok: boolean; updated
     }
     if (!rateMap) return { ok: false, updated: 0 };
     let updated = 0;
-    const next = list.map((c) => {
+    /* ادمج الأسعار في القائمة الحالية لحظة التطبيق — لا تدهس تعديل/حذف/ترتيب
+       عمله المستخدم أثناء جلب الأسعار من الشبكة. */
+    void list;
+    /* الأساسية اتغيّرت أثناء الجلب: الأسعار دي محسوبة على أساس قديم — لا تُطبَّق */
+    if (getProgramCurrencyCode() !== base) return { ok: false, updated: 0 };
+    const next = refresh().map((c) => {
       if (c.isDefault) return { ...c, rate: '1' };
       const factor = rateMap![c.code];
       if (typeof factor !== 'number' || !Number.isFinite(factor) || factor <= 0) return c;

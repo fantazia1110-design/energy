@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   applyThemeTokens, BUILTIN_THEMES, DEFAULT_THEME,
   loadThemesFromStorage, loadThemesFromServer, persistThemes, syncThemeToServer,
-  archiveForeignThemes, type ThemeTokens,
+  archiveForeignThemes, STORAGE_KEY as THEME_STORAGE_KEY, type ThemeTokens,
 } from '@/lib/design-tokens';
 import { applyColorSource, loadColorSource } from '@/lib/color-source';
 import { useApplyButtonScale } from '@/lib/button-scale';
@@ -15,7 +15,7 @@ import { useApplyStyleControls } from '@/lib/style-controls';
 import { useApplyDisplayMode } from '@/lib/display-mode';
 import {
   applyOverridesToDOM, buildOverridesCss, emptyOverrideStore,
-  loadOverridesFromStorage, loadOverridesFromServer, persistOverrides, syncOverridesToServer,
+  loadOverridesFromStorage, loadOverridesFromServer, persistOverrides, syncOverridesToServer, OVERRIDES_STORAGE_KEY,
   type LayeredVisualProps, type OverrideStore, type VisualKind,
 } from '@/lib/visual-control';
 
@@ -102,15 +102,18 @@ export function DesignProvider({ children }: { children: React.ReactNode }) {
     if (mq.addEventListener) mq.addEventListener('change', mqHandler);
     else mq.addListener(mqHandler);
     (async () => {
+      const themeBeforeFetch = window.localStorage.getItem(THEME_STORAGE_KEY);
+      const overridesBeforeFetch = window.localStorage.getItem(OVERRIDES_STORAGE_KEY);
       const server = await loadThemesFromServer();
-      if (server) {
+      /* تعديل محلي أثناء الجلب يغلب نسخة الخادم الأقدم ولا يُدهس بها */
+      if (server && window.localStorage.getItem(THEME_STORAGE_KEY) === themeBeforeFetch) {
         archiveForeignThemes(server.themes);
         setThemes(server.themes); setActiveId(server.activeId);
         applyThemeTokens(server.themes.find((t) => t.id === server.activeId) ?? DEFAULT_THEME);
         setUsingServerCopy(true);
       }
       const serverOverrides = await loadOverridesFromServer();
-      if (serverOverrides) {
+      if (serverOverrides && window.localStorage.getItem(OVERRIDES_STORAGE_KEY) === overridesBeforeFetch) {
         setOverrides(serverOverrides);
         setDraft(serverOverrides);
         applyOverridesToDOM(buildOverridesCss(serverOverrides));

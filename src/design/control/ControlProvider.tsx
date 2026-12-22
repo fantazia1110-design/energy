@@ -11,6 +11,7 @@ import {
   readChangeLog,
   readFontSelection,
   readPolicy,
+  POLICY_KEY,
   readSectionTheming,
   resetAllPolicy,
   resetEnginePolicy,
@@ -26,7 +27,8 @@ import type { EngineId, SettingState, UiPolicy } from '@/design/system/control/t
 import { DEFAULT_THEME_ID } from '@/design/system/control/themes';
 import { getNumberLocale, setNumberLocale } from '@/lib/number-format';
 import { DATE_FORMAT_EVENT } from '@/lib/display-format';
-import { fetchServerPolicy, initControlSync } from '@/lib/control-sync';
+import { getProgramCurrencyCode, setBaseCurrency } from '@/lib/currencies';
+import { fetchServerPolicy, initControlSync, schedulePolicyPush, suppressPolicyPush } from '@/lib/control-sync';
 import { initOfflineImages } from '@/lib/offline-images';
 
 interface ControlContextValue {
@@ -101,12 +103,23 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
     initOfflineImages();
     let cancelled = false;
     const id = window.setTimeout(() => {
+      const localBeforeFetch = window.localStorage.getItem(POLICY_KEY);
       void fetchServerPolicy().then((serverPolicy) => {
-        if (cancelled || !serverPolicy) return;
+        if (cancelled) return;
+        /* المستخدم عدّل أثناء جلب سياسة الخادم: تعديله الأحدث يغلب ولا
+           يُدهس بنسخة الخادم الأقدم (رفعه مجدول أصلًا من CONTROL_EVENT). */
+        if (window.localStorage.getItem(POLICY_KEY) !== localBeforeFetch) return;
+        if (!serverPolicy) {
+          /* لا نسخة على الخادم بعد: ارفع المحلية مرة (ترحيل أول) بدل ما
+             تفضل على جهاز واحد لحد التعديل الجاي. */
+          schedulePolicyPush(readPolicy());
+          return;
+        }
         /* ترحيل لمرة واحدة: سياسة قديمة على الخادم ممكن تكون بالثيم الافتراضي القديم
            (dark_luxury) — نصحّحها للافتراضي الجديد المطابق لهوية البرنامج مرة واحدة
            حتى ما تنقلبش شاشة المستخدم للداكن من غير ما يطلب. */
         const incoming = migrateIncomingPreset(serverPolicy);
+        suppressPolicyPush();
         writePolicy(incoming);
         applyPolicy(incoming);
         setPolicy(incoming);
@@ -176,6 +189,16 @@ export function ControlProvider({ children }: { children: React.ReactNode }) {
     if (getNumberLocale() === desired) return;
     setNumberLocale(desired);
     window.dispatchEvent(new Event(DATE_FORMAT_EVENT));
+  }, [policy]);
+
+  /* جسر العملة الأساسية: اختيارها في مركز التحكم يطبّق فعليًا على عملات
+     البرنامج (إعادة معايرة + عرض) — فقط عند تغييرها عن الافتراضي،
+     ولو العملة موجودة في قسم العملات. */
+  useEffect(() => {
+    if (!isOverridden(policy, 'currency_units', 'baseCurrency')) return;
+    const code = String(policy.currency_units?.baseCurrency?.value ?? '').toUpperCase();
+    if (!code || code === getProgramCurrencyCode().toUpperCase()) return;
+    setBaseCurrency(code);
   }, [policy]);
 
   const refreshLog = useCallback(() => setChangelog(readChangeLog()), []);

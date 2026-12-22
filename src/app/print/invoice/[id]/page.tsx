@@ -106,7 +106,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
   const tax = parseFloat(String(invoice.taxAmount)) || 0;
   const total = parseFloat(String(invoice.total)) || 0;
   const paid = parseFloat(String(invoice.paidAmount)) || 0;
-  const remaining = Math.max(0, parseFloat(String(invoice.remainingAmount)) || total - paid);
+  const remaining = Math.max(0, total - paid);
   const chip = statusChip(invoice.status as string);
   const customerLabel = invoice.customerName
     ? getLocalizedName(invoice.customerName)
@@ -248,8 +248,10 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
 
         @page { size: A4; margin: 13mm; }
         @media print {
+          /* بدونها يطبع المتصفح النص الفاتح على خلفية بيضاء (ترويسة الجدول والإجمالي) */
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           .po-screen { background: var(--pr-white); padding: 0; }
-          .po-toolbar { display: none !important; }
+          .po-toolbar, .bottom-nav, .bravo-scroll-fab, .toast-container { display: none !important; }
           .po-sheet { border: none; box-shadow: none; max-width: none; border-radius: 0; padding: 0; }
           .po-table thead { display: table-header-group; }
           .po-table tr, .po-sig, .po-totals .row.grand { break-inside: avoid; }
@@ -331,6 +333,9 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
             </TR>
           </THead>
           <TBody>
+            {items.length === 0 && (
+              <TR><TD className="num muted" colSpan={6}>لا توجد بنود في هذه الفاتورة</TD></TR>
+            )}
             {items.map((item, i) => {
               const qty = parseFloat(String(item.quantity)) || 0;
               const price = parseFloat(String(item.unitPrice)) || 0;
@@ -369,7 +374,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
             {tax > 0 && <div className="row"><span>الضريبة</span><b>{formatMoneyLean(tax)}</b></div>}
             <div className="row grand"><span>الإجمالي الكلي</span><b>{formatMoneyLean(total)}</b></div>
             {paid > 0 && <div className="row paid"><span>المدفوع</span><b>{formatMoneyLean(paid)}</b></div>}
-            {paid > 0 && (remaining <= 0
+            {(paid > 0 || remaining > 0) && (remaining <= 0
               ? <div className="row"><span className="remain-ok">مدفوعة بالكامل ✓</span><b>—</b></div>
               : <div className="row"><span>المتبقي</span><b className="remain-due">{formatMoneyLean(remaining)}</b></div>)}
           </div>

@@ -369,7 +369,7 @@
   padding: var(--ds-badge-pad);
   border-radius: var(--rad-pill);
   border: 1.5px solid color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 72%, var(--pnt-c-ffffff));
-  background: var(--sc, var(--pnt-c-0369a1));
+  background: color-mix(in srgb, var(--sc, var(--pnt-c-0369a1)) 70%, var(--ds-color-black, #000));
   color: var(--pnt-c-ffffff);
   font-size: var(--ds-badge-font-size);
   font-weight: 800;

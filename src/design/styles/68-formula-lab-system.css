@@ -614,7 +614,7 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pi
 /* أزرار درجة الجودة: شبكة كاملة، كل نص في سطره بلا ضغط أو قص أو صندوق متداخل */
 .formula-lab-workspace .quality-btn {
   display: grid !important; grid-template-columns: auto minmax(0,1fr) !important;
-  grid-template-areas: "head head" "medal name" "tagline tagline" "stars progress" !important;
+  grid-template-areas: "head head" "medal name" "tagline tagline" "stars stars" "progress progress" !important;
   align-items: center !important; align-content: center !important; justify-items: center !important;
   gap: .3rem .55rem !important; height: auto !important; min-height: 8.5rem !important;
   padding: .8rem .7rem !important; overflow: visible !important; text-align: center !important;
@@ -636,8 +636,8 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pi
   width: auto !important; height: auto !important; font-weight: 900 !important;
 }
 .formula-lab-workspace .quality-btn-tagline { grid-area: tagline !important; width: 100% !important; height: auto !important; }
-.formula-lab-workspace .quality-btn-stars { grid-area: stars !important; width: auto !important; height: auto !important; justify-self: end !important; }
-.formula-lab-workspace .quality-btn-progress { grid-area: progress !important; width: 100% !important; height: auto !important; justify-self: stretch !important; }
+.formula-lab-workspace .quality-btn-stars { grid-area: stars !important; width: auto !important; height: auto !important; justify-self: center !important; }
+.formula-lab-workspace .quality-btn-progress { grid-area: progress !important; position: relative !important; width: 100% !important; height: 1rem !important; min-height: 1rem !important; justify-self: stretch !important; }
 .formula-lab-workspace .quality-btn-selected {
   grid-column: 1 / -1 !important; background: var(--p-rgba-255-255-255-92) !important;
   color: var(--p-92400e) !important; -webkit-text-fill-color: var(--p-92400e) !important;
@@ -679,7 +679,7 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pi
 /* دفعة موديول A-2: خصوصية أعلى من طبقات النواة لعناصر الجودة/الوحدة داخل المعمل فقط */
 html body .formula-lab-workspace .quality-btn {
   display: grid !important; grid-template-columns: auto minmax(0,1fr) !important;
-  grid-template-areas: "head head" "medal name" "tagline tagline" "stars progress" !important;
+  grid-template-areas: "head head" "medal name" "tagline tagline" "stars stars" "progress progress" !important;
   height: auto !important; min-height: 8.5rem !important; max-height: none !important;
   align-items: center !important; align-content: center !important; justify-items: center !important;
   gap: .3rem .55rem !important; padding: .8rem .7rem !important; overflow: visible !important;
@@ -694,8 +694,8 @@ html body .formula-lab-workspace .quality-btn-head { grid-area: head !important;
 html body .formula-lab-workspace .quality-btn-medal { grid-area: medal !important; justify-self: end !important; }
 html body .formula-lab-workspace .quality-btn-name { grid-area: name !important; justify-self: start !important; text-align: start !important; }
 html body .formula-lab-workspace .quality-btn-tagline { grid-area: tagline !important; width: 100% !important; text-align: center !important; }
-html body .formula-lab-workspace .quality-btn-stars { grid-area: stars !important; justify-self: end !important; }
-html body .formula-lab-workspace .quality-btn-progress { grid-area: progress !important; width: 100% !important; justify-self: stretch !important; }
+html body .formula-lab-workspace .quality-btn-stars { grid-area: stars !important; justify-self: center !important; }
+html body .formula-lab-workspace .quality-btn-progress { grid-area: progress !important; position: relative !important; width: 100% !important; height: 1rem !important; min-height: 1rem !important; justify-self: stretch !important; }
 html body .formula-lab-workspace .quality-btn-selected { grid-column: 1 / -1 !important; }
 html body .formula-lab-workspace .unit-select-trigger {
   display: flex !important; align-items: center !important; justify-content: center !important;

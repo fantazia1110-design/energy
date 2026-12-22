@@ -337,14 +337,14 @@ html body .select-option:focus-visible {
     transform: none !important;
     translate: none !important;
     flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
     height: auto !important;
     margin: 0 !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
     overflow: visible !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: normal !important;
     line-height: 1.4 !important;
   }
   /* Line total: number on top, currency under it, centered in its cell. */
@@ -378,14 +378,15 @@ html body .select-option:focus-visible {
   }
   html body #bravo-workspace.app-shell .main-content [data-section="invoices"] .invoice-lines-table .money .currency-badge {
     order: 2 !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
     height: auto !important;
     margin: 0 auto !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
     overflow: visible !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: normal !important;
     line-height: 1.4 !important;
   }
 }

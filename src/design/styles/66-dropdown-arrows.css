@@ -211,3 +211,29 @@ html body [dir="rtl"] select:not(.input) {
   padding-inline-end: 2.75rem !important;
   background-position: left 0.55rem center !important;
 }
+
+/* 66c — زناد الوحدة مضغوط (لتر/كجم): السهم داخل التدفق بجانب النص
+   لا مطلق فوقه، فلا يتداخل مع النص مهما ضاق الصندوق الحاوي.
+   نفس الشكل والدائرة، والحجز المطلق يفضل للقوائم الواسعة فقط. */
+#bravo-workspace .unit-select-trigger,
+body .modal .unit-select-trigger {
+  padding-inline-end: 0.6rem !important;
+  gap: 0.35rem !important;
+  flex-wrap: nowrap !important;
+  min-width: max-content !important;
+}
+#bravo-workspace .unit-select-trigger .unit-select-value,
+body .modal .unit-select-trigger .unit-select-value {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+}
+#bravo-workspace .unit-select-trigger .unit-select-chevron,
+body .modal .unit-select-trigger .unit-select-chevron {
+  position: static !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+}
+#bravo-workspace .unit-select-trigger .unit-select-chevron.open,
+body .modal .unit-select-trigger .unit-select-chevron.open {
+  transform: rotate(180deg) !important;
+}

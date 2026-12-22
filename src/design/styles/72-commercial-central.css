@@ -122,7 +122,7 @@ html body :is([data-section="sales"],[data-section="purchases"],
 html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
-  :is(.bravo-badge,.badge,.rm-status-pill,.rm-code,.rm-code-badge,.currency-badge,.unit-badge){
+  :is(.bravo-badge,.badge,.rm-status-pill,.rm-code,.rm-code-badge):not(.currency-badge):not(.unit-badge){
   height:auto !important;min-height:0 !important;max-height:none !important;
   width:fit-content !important;min-width:0 !important;max-width:100% !important;
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;

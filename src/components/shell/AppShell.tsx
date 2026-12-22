@@ -36,6 +36,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   /* صفحة الدخول بلا غلاف: لا قائمة جانبية ولا تنقّل سفلي ولا أزرار عائمة */
   const isAuthPage = pathname === '/login' || pathname === '/platform/login';
   const isTemplates = pathname === '/templates';
+  /* مستندات الطباعة بلا غلاف: لا قائمة جانبية ولا تنقّل سفلي حول الورقة أو داخلها */
+  const isPrint = pathname.startsWith('/print/');
   const section = getSectionFromPathname(pathname);
   const design = useDesign();
   const { policy } = useControl();
@@ -96,9 +98,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const shellModuleKey = moduleKeyFromPathname(pathname);
   const shellSection = shellModuleKey ?? section?.id ?? 'dashboard';
-  if (isAuthPage) {
+  if (isAuthPage || isPrint) {
     return (
-      <div className="min-h-screen" style={vars as React.CSSProperties} data-section="login">
+      <div className="min-h-screen" style={vars as React.CSSProperties} data-section={isPrint ? 'print' : 'login'}>
         {children}
       </div>
     );

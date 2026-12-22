@@ -183,9 +183,9 @@ html body .modal .rm-money{
   html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
     table:is(.table,.bravo-data-table,.bravo-smart-table)
     :is(th,td):is([data-cell-kind="actions"],.rm-col-actions){
-    width:var(--bravo-actions-w) !important;
-    min-width:var(--bravo-actions-w) !important;
-    max-width:var(--bravo-actions-w) !important;
+    width:min(var(--bravo-actions-w),36%) !important;
+    min-width:0 !important;
+    max-width:36% !important;
     box-sizing:border-box !important;
   }
   /* أزرار متساوية في صف واحد، النص كامل يلفّ داخل زره بلا قص */

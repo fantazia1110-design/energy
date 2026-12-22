@@ -65,8 +65,9 @@ html body :is([data-section="inventory"],[data-section="warehouses"],[data-secti
   gap:3px !important;max-width:100% !important;
 }
 html body :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]) :is(.currency-badge,.unit-badge){
-  margin-inline:auto !important;max-width:100% !important;
-  white-space:normal !important;overflow-wrap:break-word !important;height:auto !important;
+  margin-inline:auto !important;flex:0 0 auto !important;
+  width:max-content !important;min-width:max-content !important;max-width:none !important;
+  white-space:nowrap !important;overflow-wrap:normal !important;word-break:normal !important;height:auto !important;
 }
 
 /* تبويبات المخزن/الخامات: الكل ظاهر جنب بعض بلا سحب، الاسم كامل موسّط،

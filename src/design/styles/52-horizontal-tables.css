@@ -3,13 +3,13 @@ html body #bravo-workspace.app-shell .main-content :is(.bravo-table-card,.table-
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) { width:100% !important;min-width:0 !important;max-width:100% !important;table-layout:auto !important;border-collapse:separate !important;border-spacing:0 !important;box-sizing:border-box !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(th,td) { padding:8px 6px !important;font-size:.84rem !important;line-height:1.5 !important;white-space:normal !important;overflow-wrap:break-word !important;overflow:visible !important;vertical-align:middle !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th { font-size:.82rem !important;font-weight:800 !important;text-align:center !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td * { max-width:100% !important;min-width:0 !important;text-overflow:clip !important;-webkit-line-clamp:none !important;line-clamp:none !important;box-sizing:border-box !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td *:not(.currency-badge):not(.unit-badge):not(.currency-badge-label):not(.unit-badge-content) { max-width:100% !important;min-width:0 !important;text-overflow:clip !important;-webkit-line-clamp:none !important;line-clamp:none !important;box-sizing:border-box !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind='actions'] { width:24% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-field-role='identity'] { width:19% !important;font-weight:800 !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) {align-items:center !important;justify-content:center !important;width:auto !important;max-width:100% !important;padding:2px 8px !important;overflow-wrap:break-word !important;line-height:1.45 !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) {align-items:center !important;justify-content:center !important;width:auto !important;max-width:100% !important;padding:2px 8px !important;overflow-wrap:break-word !important;line-height:1.45 !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .money { display:inline-flex !important;flex-direction:column-reverse !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-money { display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .currency-badge { display:flex !important;width:fit-content !important;max-width:100% !important;margin:2px auto 0 !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .currency-badge { display:inline-flex !important;flex:0 0 auto !important;width:max-content !important;min-width:max-content !important;max-width:none !important;white-space:nowrap !important;margin:2px auto 0 !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.money,.rm-money) .currency-badge { margin:0 auto !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-measure-cell { display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-measure-tags { display:inline-flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:center !important;gap:3px !important;max-width:100% !important; }
@@ -22,7 +22,7 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th { font-size:.72rem !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-table-card { padding:6px !important;margin-bottom:12px !important;border-radius:14px !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:.72rem !important;padding:4px 2px !important;min-height:40px !important;white-space:normal !important;overflow-wrap:break-word !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) { font-size:.7rem !important;padding:1px 6px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.7rem !important;padding:1px 6px !important; }
 }
 
 /* بطاقة إضافة قسم: عمودية فاخرة متناسقة مع باقي البطاقات */
@@ -47,7 +47,7 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind='actions'] { width:66px !important;max-width:66px !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(div,span):has(> .rm-action-btn) { grid-template-columns:1fr !important;gap:4px !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:.68rem !important;min-height:32px !important;padding:3px 2px !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) { font-size:.64rem !important;padding:1px 4px !important;overflow-wrap:break-word !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.64rem !important;padding:1px 4px !important;overflow-wrap:break-word !important; }
 }
 
 @media (max-width:767px){
@@ -58,11 +58,11 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 
 html body #bravo-workspace.app-shell .main-content .bravo-data-table .dt-cell-value { display:block !important;width:100% !important;max-width:100% !important;text-align:center !important;overflow-wrap:break-word !important;word-break:normal !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-field-role='identity'] .dt-cell-value { text-align:start !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) { display:inline-flex !important;height:auto !important;min-height:0 !important;white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.5 !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { display:inline-flex !important;height:auto !important;min-height:0 !important;white-space:normal !important;overflow-wrap:anywhere !important;line-height:1.5 !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td { overflow:hidden !important; }
 
 html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(th,td,.dt-cell-value) { min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:break-word !important;word-break:normal !important;height:auto !important;max-height:none !important; }
-html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(.bravo-badge,.rm-status-pill,.currency-badge,.unit-badge,.rm-code-badge) { min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere !important;height:auto !important; }
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table :is(.bravo-badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { min-width:0 !important;max-width:100% !important;white-space:normal !important;overflow-wrap:anywhere !important;height:auto !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn) { display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important;width:100% !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn:only-child) { grid-template-columns:1fr !important; }
@@ -76,12 +76,12 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 
 @media (max-width:767px){
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.money-number,.num-text,.rm-measure-number) { font-size:.62rem !important;letter-spacing:-.04em !important;white-space:nowrap !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) {box-sizing:border-box !important;word-break:break-all !important;text-align:center !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) {box-sizing:border-box !important;word-break:break-all !important;text-align:center !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(th,td) { padding:5px 1px !important; }
 }
 
 @media (max-width:767px){
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge) { display:flex !important;flex-wrap:wrap !important;justify-content:center !important;width:fit-content !important;max-width:100% !important;margin-inline:auto !important;overflow:visible !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { display:flex !important;flex-wrap:wrap !important;justify-content:center !important;width:fit-content !important;max-width:100% !important;margin-inline:auto !important;overflow:visible !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:.66rem !important; }
 }
 

@@ -88,7 +88,9 @@ html body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-
 /* هاتف: أعمدة الجدول الذكي ثابتة النسب، فالشارة الطويلة تلتف عند حدود
    الكلمات داخل خليتها بدل ما تفيض على العمود اللي جنبها */
 @media (max-width: 767px) {
-  html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-code, .sup-pill, .pkg-status, span.badge) {
+  /* الالتفاف للشارات الطويلة (حالة/تصنيف) فقط — العملة/الوحدة رمز قصير
+     يفضل على مقاسه كاملًا ولا يُضغط. */
+  html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge, .rm-status-pill, .rm-code, .sup-pill, .pkg-status, span.badge):not(.currency-badge):not(.unit-badge) {
     width: fit-content !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -140,12 +142,46 @@ html body :is(.bravo-badge, .rm-status-pill, .currency-badge, .unit-badge, .rm-c
   transform: none !important;
   transition: none !important;
 }
+/* شارة العملة/الوحدة رمز قصير ذرّي: لا تنكمش ولا تلتف ولا تُضغط داخل
+   عمود ضيق أو كارت إحصاء — الحاوية/العمود هو اللي يتمدد أو يمرّر. */
+html body .bravo-badge:is(.currency-badge, .unit-badge) {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+/* نفس العقد داخل مساحة العمل والجداول، بمحدّد أقوى من طبقات الجداول
+   اللاحقة التي كانت تصغّر الحشو/الخط وتُلغي الحد الأدنى للارتفاع فتظهر
+   الشارة مضغوطة في الهاتف والكمبيوتر. الحجم يتبع مقياس الشارات من
+   الإعدادات (--ds-badge-size-scale)، ووضع «نص عادي» مستثنى تمامًا. */
+html:not([data-currency-display='plain']) body #bravo-workspace.app-shell .main-content .bravo-badge.currency-badge,
+html:not([data-unit-display='plain']) body #bravo-workspace.app-shell .main-content .bravo-badge.unit-badge,
+html:not([data-currency-display='plain']) body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-table, .bravo-smart-table) td .bravo-badge.currency-badge,
+html:not([data-unit-display='plain']) body #bravo-workspace.app-shell .main-content :is(table.table, .bravo-data-table, .bravo-smart-table) td .bravo-badge.unit-badge {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: calc(var(--badge-unified-min-height) * var(--ds-badge-size-scale, 1)) !important;
+  padding: calc(var(--badge-unified-py) * var(--ds-badge-size-scale, 1)) calc(var(--badge-unified-px) * var(--ds-badge-size-scale, 1)) !important;
+  font-size: calc(var(--badge-unified-font-size) * var(--ds-badge-size-scale, 1)) !important;
+  line-height: 1.45 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
 html body .bravo-badge :is(.currency-badge-label, .unit-badge-content) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 0.35rem !important;
-  max-width: 100% !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  max-width: none !important;
   color: inherit !important;
   font-size: inherit !important;
   line-height: inherit !important;

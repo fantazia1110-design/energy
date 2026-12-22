@@ -39,6 +39,7 @@ import {
   getUnits,
   initUnits,
   saveUnits,
+  syncUnitsToDb,
   unitById,
   DEFAULT_UNITS,
   UNIT_CATEGORY_LABELS,
@@ -146,27 +147,6 @@ function Chips({
   );
 }
 
-/** يحفظ نسخة مبسّطة من الوحدات المحلية في قاعدة البيانات لتظهر في كل شاشات البرنامج */
-async function syncUnitsToDb(local: MeasurementUnit[], deleteMissing = false): Promise<void> {
-  try {
-    const payload = local.map((u) => ({
-      id: u.id,
-      name: u.name,
-      symbol: u.symbol,
-      type: u.category,
-      isBase: u.isBase,
-      conversionFactor: effectiveFactor(u),
-    }));
-    await fetch('/api/units/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ units: payload, deleteMissing }),
-    });
-  } catch {
-    /* فشل الاتصال — يبقى الحفظ محلياً ولا نعطّل الواجهة */
-  }
-}
-
 export default function UnitsManagerView() {
   const toast = useToast();
   const [units, setUnits] = useState<MeasurementUnit[]>([]);
@@ -199,9 +179,9 @@ export default function UnitsManagerView() {
     const [it] = next.splice(di, 1);
     const ni = next.findIndex((u) => u.id === target);
     next.splice(ni + (after ? 1 : 0), 0, it);
-    saveUnits(next);
+    const saved = saveUnits(next);
     refresh();
-    void syncUnitsToDb(next);
+    void syncUnitsToDb(saved);
   };
 
   /** بدء السحب بالفأرة/اللمس عبر Pointer Events (أكثر موثوقية من HTML5 DnD) */
@@ -333,7 +313,7 @@ export default function UnitsManagerView() {
         ? c.symbol !== c.name
           ? `1 ${form.symbol || form.name} ${verb} ${q} ${c.symbol} (${c.name})`
           : `1 ${form.symbol || form.name} ${verb} ${q} ${c.symbol}`
-        : `1 ${form.symbol || form.name} ${verb} ${q} â€”`;
+        : `1 ${form.symbol || form.name} ${verb} ${q} —`;
     }
     if (form.perUnit) {
       const w = parseLocalizedNumber(form.perUnitQty);
@@ -448,9 +428,14 @@ export default function UnitsManagerView() {
     } else {
       cleaned.push(next);
     }
-    saveUnits(cleaned);
+    if (next.isBase) {
+      for (const u of cleaned) {
+        if (u.id !== next.id && u.category === next.category) u.isBase = false;
+      }
+    }
+    const saved = saveUnits(cleaned);
     refresh();
-    void syncUnitsToDb(cleaned);
+    void syncUnitsToDb(saved);
     setModalOpen(false);
     toast.success(editingId ? 'تم تعديل الوحدة' : 'تمت إضافة الوحدة', `${next.name} (${next.symbol})`);
   };
@@ -464,18 +449,18 @@ export default function UnitsManagerView() {
           ? { ...u, hasContent: false as const, contentUnitId: undefined, contentQuantity: undefined }
           : u,
       );
-    saveUnits(next);
+    const saved = saveUnits(next);
     refresh();
-    void syncUnitsToDb(next, true);
+    void syncUnitsToDb(saved, true);
     setDeleteTarget(null);
     toast.success('تم حذف الوحدة', `حُذفت وحدة «${deleteTarget.name}» بنجاح.`);
   };
 
   const resetAll = () => {
     const next = DEFAULT_UNITS.map((u) => ({ ...u }));
-    saveUnits(next);
+    const saved = saveUnits(next, { rescaleBaseChange: false });
     refresh();
-    void syncUnitsToDb(next, true);
+    void syncUnitsToDb(saved, true);
     setConfirmReset(false);
     toast.success('تمت الاستعادة', 'عادت الوحدات إلى القيم الافتراضية.');
   };
@@ -668,7 +653,7 @@ export default function UnitsManagerView() {
                             dir="ltr"
                             
                           >
-                            {effectiveFactor(u)}
+                            {formatFactor(effectiveFactor(u))}
                           </span>
                         </TD>
                 <TD  className="rm-col-actions um-auto-13">
@@ -829,7 +814,7 @@ export default function UnitsManagerView() {
               <p className="text-sm font-bold pb-2 um-auto-27" >
                 1 {form.symbol || 'الوحدة'} ={' '}
                 <span className="font-black um-auto-20" >
-                  {form.factor || 'â€¦'}
+                  {form.factor || '…'}
                 </span>{' '}
                 × {baseUnitOf(form.category)?.symbol || 'الأساسية'}
               </p>
@@ -849,7 +834,7 @@ export default function UnitsManagerView() {
                     .filter((u) => u.id !== editingId)
                     .map((u) => ({
                       value: u.id,
-                      label: `${u.name} (${u.symbol}) â€” ${UNIT_CATEGORY_LABELS[u.category]}`,
+                      label: `${u.name} (${u.symbol}) — ${UNIT_CATEGORY_LABELS[u.category]}`,
                     }))}
                   value={form.contentUnitId}
                   onChange={(v) => setForm({ ...form, contentUnitId: v })}
@@ -967,7 +952,7 @@ export default function UnitsManagerView() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={remove}
         title="حذف وحدة قياس"
-        headline={`آ«${deleteTarget?.name}آ» (${deleteTarget?.symbol})`}
+        headline={`«${deleteTarget?.name}» (${deleteTarget?.symbol})`}
         effect={
           deleteTarget?.isBase
             ? 'هيختفي نهائيًا، وسيتم اختيار وحدة أساسية أخرى في فئتها.'

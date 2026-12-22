@@ -7,7 +7,11 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
-    const section = parseSectionValue(request.nextUrl.searchParams.get('section'));
+    const sectionParam = request.nextUrl.searchParams.get('section');
+    const section = parseSectionValue(sectionParam);
+    if (sectionParam && !section) {
+      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
+    }
     const data = await purchasesSummary(db, { section });
     return NextResponse.json({ success: true, data });
   } catch (error) {
