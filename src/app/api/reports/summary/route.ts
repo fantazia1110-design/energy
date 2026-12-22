@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
     if (section) expenseConditions.push(eq(expenses.section, section));
 
     const [expensesList, customerCount] = await Promise.all([
-      db.select().from(expenses).where(and(...expenseConditions)),
+      db.select({ id: expenses.id, amount: expenses.amount, description: expenses.description, expenseDate: expenses.expenseDate }).from(expenses).where(and(...expenseConditions)),
       db
         .select({ count: sql<number>`count(*)` })
         .from(customers)
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
     const returnConditions: SQL[] = [eq(salesReturns.status, 'confirmed'), gte(salesReturns.returnDate, from), lte(salesReturns.returnDate, toEnd)];
     if (section) returnConditions.push(eq(salesReturns.section, section));
 
-    const invoicesList = await db.select().from(invoices).where(and(...invoiceConditions));
+    const invoicesList = await db.select({ id: invoices.id, invoiceDate: invoices.invoiceDate, total: invoices.total, profit: invoices.profit, costTotal: invoices.costTotal }).from(invoices).where(and(...invoiceConditions));
   const returnsList = await db
     .select({ returnDate: salesReturns.returnDate, total: salesReturns.total })
     .from(salesReturns)
