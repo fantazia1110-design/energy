@@ -617,7 +617,19 @@ export async function listLotsWithAlerts(database: DbExecutor, filters: ListLots
   if (filters.itemType) conditions.push(eq(stockLots.itemType, filters.itemType));
   if (filters.itemId) conditions.push(eq(stockLots.itemId, filters.itemId));
   if (filters.warehouseId) conditions.push(eq(stockLots.warehouseId, filters.warehouseId));
-  if (filters.section) conditions.push(eq(stockLots.section, filters.section));
+  if (filters.section) {
+    // لوت بلا قسم (عبوات مشتركة/صنف مشترك) يظهر في القسم، ولوت قديم بلا
+    // قسم لصنف من قسم آخر لا يظهر — القسم يُشتق من الصنف عند غيابه.
+    const sec = filters.section;
+    conditions.push(or(
+      eq(stockLots.section, sec),
+      and(isNull(stockLots.section), or(
+        eq(stockLots.itemType, 'packaging'),
+        and(eq(stockLots.itemType, 'raw_material'), or(isNull(rawMaterials.section), eq(rawMaterials.section, sec))),
+        and(eq(stockLots.itemType, 'product'), or(isNull(products.section), eq(products.section, sec))),
+      )),
+    )!);
+  }
   if (filters.status) conditions.push(eq(stockLots.status, filters.status));
   else if (!filters.includeDepleted) conditions.push(eq(stockLots.status, 'active'));
   if (!filters.includeDepleted) conditions.push(gtSql(stockLots.quantity, '0'));

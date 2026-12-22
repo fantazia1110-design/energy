@@ -138,8 +138,20 @@ export default function LotsView({ sectionId }: { sectionId?: SectionId }) {
     });
   }, [lots, search, filterType, filterAlert]);
 
-  if (loading && lots.length === 0) return <div role="status">جاري تحميل اللوتات...</div>;
-  if (error) return <ErrorState description="تعذر تحميل اللوتات والصلاحية." onRetry={() => setAttempt((n) => n + 1)} />;
+  if ((loading && lots.length === 0) || error) {
+    return (
+      <div data-section="inventory" style={moduleCssVars('inventory')}>
+        <StandardTemplate
+          icon={<Layers />}
+          title="اللوتات والصلاحية"
+          subtitle="دفعات الاستلام والتصنيع مرتبة بالأقرب انتهاءً أولاً — نفس ترتيب الصرف في التصنيع"
+        />
+        {error
+          ? <ErrorState description="تعذر تحميل اللوتات والصلاحية." onRetry={() => setAttempt((n) => n + 1)} />
+          : <div role="status">جاري تحميل اللوتات...</div>}
+      </div>
+    );
+  }
 
   return (
     <div data-section="inventory" style={moduleCssVars('inventory')}>

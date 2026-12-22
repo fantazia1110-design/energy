@@ -6,7 +6,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { priceLists, priceListItems, products } from '@/db/schema';
 import { and, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { parsePriceListInput } from '@/lib/price-list-input';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ async function updateOne(request: NextRequest, id: string, database: NodePgDatab
     const input = parsed.value;
 
     const updated = await database.transaction(async (tx) => {
-      const [existing] = await tx.select({ id: priceLists.id, section: priceLists.section }).from(priceLists)
+      const [existing] = await tx.select({ id: priceLists.id, section: priceLists.section, organizationId: priceLists.organizationId }).from(priceLists)
         .where(eq(priceLists.id, id)).for('update').limit(1);
       if (!existing || sectionGuardFails(existing.section, requestedSection(request))) throw Object.assign(new Error('قائمة الأسعار غير موجودة'), { status: 404 });
       if (isSectionMove(existing.section, input.section)) throw Object.assign(new Error(SECTION_MOVE_ERROR), { status: 400 });
@@ -43,6 +43,7 @@ async function updateOne(request: NextRequest, id: string, database: NodePgDatab
           eq(priceLists.kind, input.kind),
           input.section ? eq(priceLists.section, input.section) : isNull(priceLists.section),
           eq(priceLists.isDefault, true),
+          existing.organizationId ? eq(priceLists.organizationId, existing.organizationId) : isNull(priceLists.organizationId),
           ne(priceLists.id, id),
         ));
       }

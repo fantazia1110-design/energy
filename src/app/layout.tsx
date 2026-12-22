@@ -4,133 +4,31 @@ import type { Metadata, Viewport } from 'next';
    2) tokens.css  : توكنات النظام الدلالية --sys-* / --ui-*
    أي ملف بعد كده بيقرأ منهم بس. الحارس design-guard بيمنع أي قيمة خام برّاهم. */
 /* ═══════════════════════════════════════════════════════════════════════════
-   BRAVO CSS SYSTEM v2 — نظام ستايل واحد مبني على طبقات مرقّمة.
+   BRAVO CSS SYSTEM v3 — نظام ستايل واحد في 10 ملفات مركزية.
    ---------------------------------------------------------------------------
-   كل طبقة ملف شامل واحد، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
+   10 ملفات مركزية، وترتيب الاستيراد هو ترتيب الشلال نفسه (لا يُعاد ترتيبه).
    المصادر القديمة (70 ملفًا) اندمجت داخل الطبقات بنفس ترتيب قواعدها حرفيًا —
    الإثبات: `npm run css:system:compare` (مقارنة نص القواعد قبل/بعد = متطابق).
    السجل والترتيب الرسمي: scripts/css-system.manifest.json
    التحقق: `npm run css:system:check` (الطبقات + الترتيب + منع التحرير العشوائي).
 
-   01 التوكنات والأساس   02 الخطوط            03 نواة الواجهة
-   04 تجاوزات التطبيق    05 الحركة             06 شاشات البيانات
-   07 المكوّنات والألوان 08 شاشات التركيبات    09 الأجزاء الموحّدة
-   10 الاستجابة          11 التوحيد النهائي     12 الهاتف
-   13 نظام النماذج والأزرار والتحكم المركزي (آخر الشلال)
+   01 التوكنات والخطوط   02-03 النواة والتجاوزات  04-06 الحركة والمكوّنات والشاشات
+   07 الاستجابة والهاتف   08 التحكم وشاشات الأقسام 09 الإنتاج والتدقيق
+   10 النظام المركزي والتدقيق النهائي (آخر الشلال)
    ═══════════════════════════════════════════════════════════════════════════ */
+/* 10 ملفات CSS مركزية فقط — ترتيب الاستيراد = ترتيب الشلال، لا يُعاد ترتيبه.
+   كل ملف مدمج من طبقاته الأصلية بنفس القواعد حرفيًا (بانر باسم كل طبقة داخله).
+   السجل: scripts/css-system.manifest.json · التحقق: npm run css:system:check */
 import '../design/styles/01-tokens.css';
-import '../design/styles/01-tokens-2.css';
-import '../design/styles/01-tokens-3.css';
-import '../design/styles/02-fonts.css';
-import '../design/styles/03-kernel.css';
-import '../design/styles/03-kernel-2.css';
-import '../design/styles/03-kernel-3.css';
-import '../design/styles/03-kernel-4.css';
-import '../design/styles/03-kernel-5.css';
-import '../design/styles/03-kernel-6.css';
-import '../design/styles/03-kernel-7.css';
-import '../design/styles/03-kernel-8.css';
-import '../design/styles/03-kernel-9.css';
-import '../design/styles/03-kernel-10.css';
-import '../design/styles/04-app-overrides.css';
-import '../design/styles/05-motion.css';
-import '../design/styles/05-motion-2.css';
-import '../design/styles/06-data-views.css';
-import '../design/styles/06-data-views-2.css';
-import '../design/styles/06-data-views-3.css';
-import '../design/styles/07-components.css';
-import '../design/styles/07-components-2.css';
-import '../design/styles/07-components-3.css';
-import '../design/styles/07-components-4.css';
-import '../design/styles/07-components-5.css';
-import '../design/styles/07-components-6.css';
-import '../design/styles/07-components-7.css';
-import '../design/styles/08-screens.css';
-import '../design/styles/08-screens-2.css';
-import '../design/styles/08-screens-3.css';
-import '../design/styles/09-parts.css';
-import '../design/styles/09-parts-2.css';
-import '../design/styles/09-parts-3.css';
-import '../design/styles/10-responsive.css';
-import '../design/styles/10-responsive-2.css';
-import '../design/styles/10-responsive-3.css';
-import '../design/styles/11-final-unification.css';
-import '../design/styles/12-phone.css';
-import '../design/styles/13-control-system.css';
-/* كونسول لون القسم — آخر طبقة: توحيد الهيدر والأزرار والإحصائيات والنوافذ والقوائم */
-import '../design/styles/14-section-console.css';
-import '../design/styles/15-responsive-tables.css';
-import '../design/styles/16-unified-badges.css';
-import '../design/styles/17-mobile-workspace.css';
-import '../design/styles/18-point-of-sale.css';
-import '../design/styles/19-form-layout.css';
-import '../design/styles/20-formula-picker.css';
-import '../design/styles/22-amber-actions.css';
-import '../design/styles/23-search-controls.css';
-import '../design/styles/24-unified-surfaces.css';
-import '../design/styles/25-table-balance.css';
-import '../design/styles/26-table-measures.css';
-import '../design/styles/27-professional-tabs.css';
-import '../design/styles/28-icon-depth.css';
-import '../design/styles/29-standard-tabs.css';
-import '../design/styles/30-lab-requirements.css';
-import '../design/styles/31-lab-readiness.css';
-import '../design/styles/32-standard-headers.css';
-import '../design/styles/33-category-strip.css';
-import '../design/styles/34-modal-close.css';
-import '../design/styles/35-header-icon-contract.css';
-import '../design/styles/36-semantic-actions.css';
-import '../design/styles/37-table-actions.css';
-import '../design/styles/38-reference-buttons.css';
-import '../design/styles/39-colored-tab-edges.css';
-import '../design/styles/40-production-table.css';
-import '../design/styles/41-production-workflow.css';
-import '../design/styles/41-production-workflow-2.css';
-import '../design/styles/41-production-workflow-3.css';
-import '../design/styles/41-production-workflow-4.css';
-import '../design/styles/41-production-workflow-5.css';
-import '../design/styles/41-production-workflow-6.css';
-import '../design/styles/41-production-workflow-7.css';
-import '../design/styles/42-form-motion.css';
-import '../design/styles/21-typography.css';
-import '../design/styles/43-no-truncation.css';
-import '../design/styles/44-audit-fixes.css';
-import '../design/styles/45-compact-header.css';
-import '../design/styles/46-organized-tables.css';
-import '../design/styles/47-compact-tabs.css';
-import '../design/styles/48-comprehensive-organization.css';
-import '../design/styles/49-action-buttons-wide.css';
-import '../design/styles/50-segmented-toggle.css';
-import '../design/styles/51-warehouse-hub.css';
-import '../design/styles/52-horizontal-tables.css';
-import '../design/styles/53-smart-tables.css';
-import '../design/styles/54-section-home.css';
-import '../design/styles/55-table-polish.css';
-import '../design/styles/56-header-first-tabs.css';
-import '../design/styles/57-stable-images-notifications.css';
-import '../design/styles/58-desktop-performance.css';
-import '../design/styles/59-inpage-tabs.css';
-import '../design/styles/60-compact-actions.css';
-import '../design/styles/61-supplier-hover.css';
-import '../design/styles/62-columns-subsection-color.css';
-import '../design/styles/63-phone-like-desktop.css';
-import '../design/styles/65-qa-fixes.css';
-import '../design/styles/66-dropdown-arrows.css';
-import '../design/styles/68-formula-lab-system.css';
-import '../design/styles/69-central-batch3.css';
-import '../design/styles/70-welcome-card.css';
-import '../design/styles/71-warehouse-central.css';
-import '../design/styles/72-commercial-central.css';
-import '../design/styles/73-accounts-settings-central.css';
-import '../design/styles/74-verified-visual-fixes.css';
-import '../design/styles/75-central-popup-unify.css';
-import '../design/styles/76-visual-audit.css';
-import '../design/styles/77-route-audit.css';
-import '../design/styles/78-detergents-audit.css';
-import '../design/styles/79-sections-audit.css';
-import '../design/styles/80-global-audit.css';
-import '../design/styles/81-central-color-system.css';
-import '../design/styles/82-subsection-audit.css';
+import '../design/styles/02-kernel.css';
+import '../design/styles/03-kernel-overrides.css';
+import '../design/styles/04-motion-data.css';
+import '../design/styles/05-components.css';
+import '../design/styles/06-screens-parts.css';
+import '../design/styles/07-responsive-phone.css';
+import '../design/styles/08-control-screens.css';
+import '../design/styles/09-production-audit.css';
+import '../design/styles/10-central-audit.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

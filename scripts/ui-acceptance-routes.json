@@ -359,6 +359,26 @@
   {
    "path": "/settings",
    "name": "إعدادات القسم"
+  },
+  {
+   "path": "/invoices?tab=sales",
+   "name": "المبيعات (تاب الفواتير)"
+  },
+  {
+   "path": "/inventory?view=section&kind=raw_material",
+   "name": "مخزن الخامات"
+  },
+  {
+   "path": "/inventory?view=section&kind=packaging",
+   "name": "مخزن العبوات والتغليف"
+  },
+  {
+   "path": "/inventory?view=section&kind=product",
+   "name": "مخزن المنتجات"
+  },
+  {
+   "path": "/inventory?view=balances&filter=low",
+   "name": "تنبيهات المخزون المنخفض"
   }
  ],
  "globalRoutes": [
@@ -801,6 +821,66 @@
    "name": "بدون قسم: /suppliers/{id}/materials",
    "legacy": true,
    "idKind": "suppliers"
+  },
+  {
+   "path": "/invoices?tab=sales",
+   "name": "بدون قسم: المبيعات (تاب الفواتير)",
+   "legacy": true
+  },
+  {
+   "path": "/inventory?view=section&kind=raw_material",
+   "name": "بدون قسم: مخزن الخامات",
+   "legacy": true
+  },
+  {
+   "path": "/inventory?view=section&kind=packaging",
+   "name": "بدون قسم: مخزن العبوات والتغليف",
+   "legacy": true
+  },
+  {
+   "path": "/inventory?view=section&kind=product",
+   "name": "بدون قسم: مخزن المنتجات",
+   "legacy": true
+  },
+  {
+   "path": "/inventory?view=balances&filter=low",
+   "name": "بدون قسم: تنبيهات المخزون المنخفض",
+   "legacy": true
+  },
+  {
+   "path": "/reports/summary",
+   "name": "بدون قسم: تقرير summary",
+   "legacy": true
+  },
+  {
+   "path": "/reports/sales",
+   "name": "بدون قسم: تقرير sales",
+   "legacy": true
+  },
+  {
+   "path": "/reports/customers",
+   "name": "بدون قسم: تقرير customers",
+   "legacy": true
+  },
+  {
+   "path": "/reports/inventory",
+   "name": "بدون قسم: تقرير inventory",
+   "legacy": true
+  },
+  {
+   "path": "/reports/production",
+   "name": "بدون قسم: تقرير production",
+   "legacy": true
+  },
+  {
+   "path": "/reports/costs",
+   "name": "بدون قسم: تقرير costs",
+   "legacy": true
+  },
+  {
+   "path": "/reports/profit",
+   "name": "بدون قسم: تقرير profit",
+   "legacy": true
   }
  ],
  "settingsSections": [

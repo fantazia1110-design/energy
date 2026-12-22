@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
 import { units } from '@/db/schema';
-import { eq, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { requireUserPermission } from '@/lib/user-admin-guard';
 
 export const dynamic = 'force-dynamic';
@@ -48,14 +48,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, data: [], message: 'لا توجد وحدات للحفظ' });
     }
 
-    /* أساسية واحدة لكل نوع: أول معلّمة في النوع تغلب والباقي يُلغى،
-       حتى لو وصلت القائمة بأكثر من أساسية من أي شاشة. */
-    const baseSeen = new Set<string>();
-    for (const u of list) {
-      const type = toUnitType(String(u.type || 'piece'));
-      if (u.isBase && !baseSeen.has(type)) baseSeen.add(type);
-      else u.isBase = false;
-    }
+    /* أساسية واحدة لكل نوع: **آخر** معلّمة في النوع تغلب — نفس قاعدة
+       saveUnits في العميل (تعيين أساسية جديدة يضيفها/يحرّكها بعد القديمة)،
+       فلا تُرفض في الخادم أساسية اختارها المستخدم فعلًا. */
+    const lastBaseIndex = new Map<string, number>();
+    list.forEach((u: Record<string, unknown>, i: number) => {
+      if (u.isBase) lastBaseIndex.set(toUnitType(String(u.type || 'piece')), i);
+    });
+    list.forEach((u: Record<string, unknown>, i: number) => {
+      u.isBase = lastBaseIndex.get(toUnitType(String(u.type || 'piece'))) === i;
+    });
 
     const existingRows = await db
       .select()
@@ -66,11 +68,21 @@ export async function POST(request: NextRequest) {
     const keptIds = new Set<string>();
     const upserted: Array<{ id: string; symbol: string }> = [];
     const failed: Array<{ symbol: string; error: string }> = [];
+    const seenSymbols = new Set<string>();
+    const baseUpserts: Array<{ id: string; type: UnitTypeValue }> = [];
 
     for (const u of list) {
       const symbol = String(u.symbol || '').trim().slice(0, 20);
       const nm = String(u.name || '').trim();
-      if (!symbol || !nm) continue;
+      if (!symbol || !nm) {
+        failed.push({ symbol: symbol || '?', error: 'رمز أو اسم الوحدة مفقود' });
+        continue;
+      }
+      if (seenSymbols.has(symbol)) {
+        failed.push({ symbol, error: 'رمز وحدة مكرر في نفس المزامنة' });
+        continue;
+      }
+      seenSymbols.add(symbol);
 
       try {
         const type = toUnitType(String(u.type || 'piece'));
@@ -135,6 +147,7 @@ export async function POST(request: NextRequest) {
           keptIds.add(newId);
           upserted.push({ id: newId, symbol });
         }
+        if (isBase) baseUpserts.push({ id: upserted[upserted.length - 1].id, type });
       } catch (itemError) {
         console.error(`Error syncing unit ${symbol}:`, itemError);
         failed.push({
@@ -142,6 +155,22 @@ export async function POST(request: NextRequest) {
           error: itemError instanceof Error ? itemError.message : 'unknown error',
         });
       }
+    }
+
+    /* أساسية جديدة تُلغي أي أساسية قديمة من نفس النوع في القاعدة حتى
+       لو لم تكن في قائمة هذه المزامنة الجزئية — وإلا يبقى نوع بأساسيتين. */
+    for (const b of baseUpserts) {
+      await db
+        .update(units)
+        .set({ isBase: false })
+        .where(
+          and(
+            ne(units.id, b.id),
+            eq(units.type, b.type),
+            eq(units.isBase, true),
+            or(eq(units.organizationId, organizationId), isNull(units.organizationId)),
+          ),
+        );
     }
 
     // حذف وحدات DB غير الموجودة في القائمة المحلية وغير المستخدمة في سجلات أخرى

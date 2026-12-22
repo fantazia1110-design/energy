@@ -4,7 +4,9 @@ import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
 import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { parseSectionValue } from '@/lib/api-section';
+import { parseSectionValue, requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { goodsReceipts } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { PurchaseError } from '@/lib/purchasing-service';
 import { createPurchaseReturn, listPurchaseReturns } from '@/lib/purchase-returns-service';
 import { InventoryError } from '@/lib/inventory-service';
@@ -40,6 +42,15 @@ export async function POST(request: NextRequest) {
 async function createOne(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const body = await request.json();
+    // إذن استلام من قسم آخر لا يُرتجع من صفحة هذا القسم.
+    const wanted = requestedSection(request) ?? parseSectionValue(body.section);
+    if (wanted && body.receiptId) {
+      const [receipt] = await database.select({ section: goodsReceipts.section })
+        .from(goodsReceipts).where(eq(goodsReceipts.id, body.receiptId)).limit(1);
+      if (receipt && sectionGuardFails(receipt.section, wanted)) {
+        return NextResponse.json({ success: false, error: 'إذن الاستلام غير موجود' }, { status: 404 });
+      }
+    }
     const result = await database.transaction(async (tx) => {
       const created = await createPurchaseReturn(tx, {
         receiptId: body.receiptId,

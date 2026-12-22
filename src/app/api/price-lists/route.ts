@@ -54,10 +54,14 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
 
     const created = await database.transaction(async (tx) => {
       if (input.items.length) {
-        const found = await tx.select({ id: products.id }).from(products)
-          .where(inArray(products.id, [...new Set(input.items.map((i) => i.productId))]));
-        if (found.length !== new Set(input.items.map((i) => i.productId)).size) {
+        const productIds = [...new Set(input.items.map((i) => i.productId))];
+        const found = await tx.select({ id: products.id, section: products.section }).from(products)
+          .where(inArray(products.id, productIds));
+        if (found.length !== productIds.length) {
           throw Object.assign(new Error('أحد منتجات قائمة الأسعار غير موجود'), { status: 400 });
+        }
+        if (input.section && found.some((prod) => prod.section && prod.section !== input.section)) {
+          throw Object.assign(new Error('أحد المنتجات من قسم آخر غير قسم قائمة الأسعار'), { status: 400 });
         }
       }
       // افتراضية واحدة لكل (نوع، قسم): إلغاء افتراضية القوائم المماثلة أولاً.
@@ -66,6 +70,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
           eq(priceLists.kind, input.kind),
           input.section ? eq(priceLists.section, input.section) : isNull(priceLists.section),
           eq(priceLists.isDefault, true),
+          identity ? eq(priceLists.organizationId, identity.organizationId) : isNull(priceLists.organizationId),
         ));
       }
       const now = new Date();

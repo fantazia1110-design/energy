@@ -133,7 +133,10 @@ export default function EtaDocumentsView({ sectionId }: { sectionId?: SectionId 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : '';
+      const params = new URLSearchParams();
+      if (statusFilter) params.set('status', statusFilter);
+      if (sectionId) params.set('section', sectionId);
+      const query = params.toString() ? `?${params.toString()}` : '';
       const res = await fetch(`/api/eta/documents${query}`, { cache: 'no-store' });
       const json = await res.json();
       if (json?.success && Array.isArray(json.data)) {
@@ -151,7 +154,7 @@ export default function EtaDocumentsView({ sectionId }: { sectionId?: SectionId 
     }
     // toast ثابت من المزوّد المركزي
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter]);
+  }, [statusFilter, sectionId]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -232,6 +235,7 @@ export default function EtaDocumentsView({ sectionId }: { sectionId?: SectionId 
           invoiceId,
           documentType,
           taxpayerActivityCode: activityCode.trim(),
+          section: sectionId ?? null,
         }),
       });
       const json = await res.json();

@@ -60,6 +60,8 @@ export async function POST(request: NextRequest) {
     const keptIds = new Set<string>();
     const upserted: Array<{ id: string; code: string }> = [];
     const failed: Array<{ code: string; error: string }> = [];
+    const seenCodes = new Set<string>();
+    let defaultUpserted = false;
 
     for (const [index, c] of list.entries()) {
       const code = String(c.code || '').trim().slice(0, 10);
@@ -67,7 +69,16 @@ export async function POST(request: NextRequest) {
         c.name && typeof c.name === 'object'
           ? c.name
           : { ar: String(c.name || c.code || '') };
-      if (!code || !nm.ar) continue;
+      if (!code || !nm.ar) {
+        /* عنصر تالف لا يمر صامتًا كأنه حُفظ */
+        failed.push({ code: code || '?', error: 'كود أو اسم العملة مفقود' });
+        continue;
+      }
+      if (seenCodes.has(code.toLowerCase())) {
+        failed.push({ code, error: 'كود عملة مكرر في نفس المزامنة' });
+        continue;
+      }
+      seenCodes.add(code.toLowerCase());
 
       try {
         // رمز آمن لترميز WIN1256: الرموز غير المدعومة (₺, ₹ ...) تُطبَّع لكود العملة
@@ -119,6 +130,7 @@ export async function POST(request: NextRequest) {
         }
 
         if (isDefault) {
+          defaultUpserted = true;
           const selfId = upserted[upserted.length - 1].id;
           await db
             .update(currencies)
@@ -144,7 +156,11 @@ export async function POST(request: NextRequest) {
     if (deleteMissing) {
       for (const row of existingRows) {
         if (keptIds.has(row.id)) continue;
-        if (row.isDefault) continue;
+        /* الأساسية القديمة المحذوفة من القائمة (استعادة افتراضية بعد
+           تعيين عملة مخصصة) تُحذف فعلًا ما دامت أساسية جديدة حُفظت —
+           كانت تُستثنى دائمًا فترجع في قاعدة البيانات. ولو فشل حفظ
+           الأساسية الجديدة تُبقى القديمة حتى لا تبقى القاعدة بلا أساسية. */
+        if (row.isDefault && !defaultUpserted) continue;
         const stillRelevant = list.some(
           (c: { code?: string }) =>
             String(c.code || '').trim().toLowerCase() === String(row.code).trim().toLowerCase()

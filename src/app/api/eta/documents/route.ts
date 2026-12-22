@@ -6,6 +6,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { EtaError, createEtaDocument, listEtaDocuments } from '@/lib/eta-service';
 import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { parseSectionValue, requestedSection, invalidSectionParam } from '@/lib/api-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,11 @@ export async function GET(request: NextRequest) {
 async function readList(request: NextRequest, database: NodePgDatabase, identity: Readonly<TenantIdentity> | null) {
   try {
     const sp = request.nextUrl.searchParams;
+    if (invalidSectionParam(request)) {
+      return NextResponse.json({ success: false, error: 'القسم غير صالح' }, { status: 400 });
+    }
     const data = await listEtaDocuments(database, {
+      section: parseSectionValue(sp.get('section')),
       ...(identity && { organizationId: identity.organizationId }),
       invoiceId: sp.get('invoice'),
       status: sp.get('status'),
@@ -49,6 +54,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
         lineOverrides: body.lineOverrides,
         organizationId: identity ? identity.organizationId : body.organizationId,
         createdBy: identity ? identity.userId : body.createdBy,
+        section: requestedSection(request) ?? parseSectionValue(body.section),
       });
       if (!identity) await recordAudit(tx, {
         userId: body.createdBy ?? null,

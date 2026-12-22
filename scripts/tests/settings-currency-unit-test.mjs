@@ -135,5 +135,41 @@ check('units view requires base factor for new base', um.includes('needsBaseFact
 check('units view blocks demoting current base', um.includes('لا يمكن إلغاء الأساسية الحالية'));
 check('currency table shows stored rate (no inverse flip)', !cmr.includes('programRate / cRate'));
 
+/* حذف الأساسية نفسها: أول وحدة باقية تصبح أساسية وتُعاد معايرة الباقي عليها */
+store.clear();
+UNITS.initUnits();
+const afterDeleteBase = UNITS.saveUnits(UNITS.getUnits().filter((u) => u.id !== 'kg'));
+check('deleting kg makes g base', afterDeleteBase.find((u) => u.id === 'g').isBase === true);
+check('ton recalibrated to 1000000 g', near(afterDeleteBase.find((u) => u.id === 'ton').factor, 1000000), String(afterDeleteBase.find((u) => u.id === 'ton').factor));
+check('exactly one weight base after delete', afterDeleteBase.filter((u) => u.category === 'weight' && u.isBase).length === 1);
+
+/* إعادة تعيين نفس الأساسية لا تغيّر الأسعار (لا معايرة مزدوجة) */
+CUR.saveCurrencies(CUR.DEFAULT_CURRENCIES.map((c) => ({ ...c })));
+CUR.setProgramCurrencyCode('EGP');
+const sameBase = CUR.setBaseCurrency('EGP');
+check('re-selecting same base keeps USD rate', near(Number(sameBase.find((c) => c.code === 'USD').rate), 51.8269));
+check('unknown base currency rejected', CUR.setBaseCurrency('XXX') === null);
+
+/* 4/5) بقية أقسام الإعدادات الخمسة عشر: حرّاس تحميل + صدق المزامنة (فحص ثابت) */
+const tax = read('src/components/settings/TaxInvoiceSettingsSections.tsx');
+const notif = read('src/components/settings/NotificationSettingsSection.tsx');
+const users = read('src/components/settings/UsersRolesSections.tsx');
+const acct = read('src/components/settings/AccountingModeSection.tsx');
+const fx = read('src/design/control/FxStudio.tsx');
+const curApi = read('src/app/api/currencies/sync/route.ts');
+const unitApi = read('src/app/api/units/sync/route.ts');
+check('tax/invoice guard save-before-load', tax.includes('useLoadedGuard') && tax.includes('disabled={!loaded || saving}'));
+check('tax/invoice distinguish read failure', tax.includes('if (!ok) return'));
+check('notifications guard save-before-load', notif.includes('loadedRef') && notif.includes('disabled={!loaded || saving}'));
+check('roles enforce locked until load', users.includes('enforceLoaded') && users.includes('disabled={!enforceLoaded}'));
+check('accounting mode locked on read failure', acct.includes('!json?.success') && acct.includes('json?.success) throw'));
+check('fx studio reports sync failure honestly', fx.includes('const synced = await syncCurrenciesToDb(list)') && fx.includes('على هذا الجهاز فقط'));
+check('fx studio uses fresh base currency', fx.includes('const baseCode = getProgramCurrencyCode()'));
+check('currency sync deletes former default when new default saved', curApi.includes('row.isDefault && !defaultUpserted'));
+check('currency sync reports invalid/duplicate items', curApi.includes('كود عملة مكرر') && curApi.includes('كود أو اسم العملة مفقود'));
+check('unit sync last base wins like client', unitApi.includes('lastBaseIndex'));
+check('unit sync clears stale bases of same type', unitApi.includes('baseUpserts') && unitApi.includes('ne(units.id, b.id)'));
+check('unit sync reports invalid/duplicate items', unitApi.includes('رمز وحدة مكرر') && unitApi.includes('رمز أو اسم الوحدة مفقود'));
+
 console.log(`\nsettings-currency-unit: ${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

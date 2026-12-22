@@ -160,6 +160,7 @@ export async function createCheque(tx: DbExecutor, params: CreateChequeParams) {
 
   const now = new Date();
   let partyName: string;
+  let partySection: string | null = null;
   let supplierId: string | null = null;
   let customerId: string | null = null;
 
@@ -172,6 +173,10 @@ export async function createCheque(tx: DbExecutor, params: CreateChequeParams) {
     if (params.organizationId && supplier.organizationId && supplier.organizationId !== params.organizationId) {
       throw new ChequeError('المورد غير موجود', { status: 404 });
     }
+    if (params.section && supplier.section && supplier.section !== params.section) {
+      throw new ChequeError('المورد غير موجود', { status: 404 });
+    }
+    partySection = supplier.section ?? null;
     if (gt(amount, dec(supplier.balance))) {
       throw new ChequeError('مبلغ الشيك يتجاوز رصيد المورد المستحق', {
         balance: toFixed(dec(supplier.balance), 2),
@@ -188,6 +193,10 @@ export async function createCheque(tx: DbExecutor, params: CreateChequeParams) {
     if (params.organizationId && customer.organizationId && customer.organizationId !== params.organizationId) {
       throw new ChequeError('العميل غير موجود', { status: 404 });
     }
+    if (params.section && customer.section && customer.section !== params.section) {
+      throw new ChequeError('العميل غير موجود', { status: 404 });
+    }
+    partySection = customer.section ?? null;
     if (gt(amount, dec(customer.balance))) {
       throw new ChequeError('مبلغ الشيك يتجاوز رصيد العميل المستحق', {
         balance: toFixed(dec(customer.balance), 2),
@@ -204,7 +213,8 @@ export async function createCheque(tx: DbExecutor, params: CreateChequeParams) {
     [created] = await tx.insert(cheques).values({
       id: chequeId,
       organizationId: params.organizationId || null,
-      section: params.section || null,
+      // بلا قسم صريح: قسم الشيك هو قسم طرفه، فلا يظهر في كل الأقسام.
+      section: params.section || partySection,
       direction: params.direction,
       status: params.direction,
       chequeNumber,
@@ -252,7 +262,7 @@ export async function createCheque(tx: DbExecutor, params: CreateChequeParams) {
     sourceId: chequeId,
     description: `${EVENT_LABEL[params.direction].create} ${chequeNumber} — ${partyName}`,
     date: now,
-    section: params.section ?? null,
+    section: params.section || partySection,
     organizationId: params.organizationId || null,
     createdBy: params.createdBy || null,
     lines: chequeJournalLines({ direction: params.direction, event: 'create', amount, supplierId, customerId }),

@@ -2,7 +2,7 @@
  * خدمة المشتريات والاستلام — أوامر الشراء، الاستلام (GRN)، تحديث المخزون
  * وسجل الأسعار ومتوسط التكلفة، حساب المورد ومدفوعاته. كل الحركات في معاملة واحدة.
  */
-import { eq, and, desc, sql, inArray, or, isNull } from 'drizzle-orm';
+import { eq, and, desc, sql, inArray, or, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import {
   purchaseOrders,
@@ -1326,9 +1326,12 @@ export async function getSupplierAccount(dbClient: DbClient, supplierId: string)
  * نُجمّع كل جدول على حدة (GROUP BY) ثم ندمج في JS — تفادياً لعدم موثوقية
  * الاستعلامات الفرعية المترابطة في هذه النسخة من Drizzle.
  */
-export async function purchasesSummary(dbClient: DbClient, filters: { section?: string | null } = {}) {
+export async function purchasesSummary(dbClient: DbClient, filters: { section?: string | null; organizationId?: string | null } = {}) {
   // فلتر القسم: بدونه تختلط أقسام البرنامج في تقرير المشتريات وبطاقات الإحصائيات.
-  const supplierConditions = [eq(suppliers.isActive, true)];
+  // ونطاق المؤسسة على كل استعلام (صفوف قديمة بلا مؤسسة تبقى ظاهرة كالمعتاد).
+  const orgScope = (col: typeof suppliers.organizationId | typeof goodsReceipts.organizationId | typeof supplierPayments.organizationId | typeof purchaseOrders.organizationId) =>
+    filters.organizationId ? or(eq(col, filters.organizationId), isNull(col))! : undefined;
+  const supplierConditions: SQL[] = [eq(suppliers.isActive, true), ...(orgScope(suppliers.organizationId) ? [orgScope(suppliers.organizationId)!] : [])];
   if (filters.section) supplierConditions.push(eq(suppliers.section, filters.section));
 
   const supplierRows = await dbClient
@@ -1341,7 +1344,7 @@ export async function purchasesSummary(dbClient: DbClient, filters: { section?: 
     .where(and(...supplierConditions))
     .orderBy(desc(suppliers.createdAt));
 
-  const receiptConditions = [eq(goodsReceipts.status, 'posted')];
+  const receiptConditions: SQL[] = [eq(goodsReceipts.status, 'posted'), ...(orgScope(goodsReceipts.organizationId) ? [orgScope(goodsReceipts.organizationId)!] : [])];
   if (filters.section) receiptConditions.push(eq(goodsReceipts.section, filters.section));
 
   const receivedRows = await dbClient
@@ -1359,6 +1362,7 @@ export async function purchasesSummary(dbClient: DbClient, filters: { section?: 
       total: sql<string>`COALESCE(SUM(${supplierPayments.amount}), 0)`,
     })
     .from(supplierPayments)
+    .where(orgScope(supplierPayments.organizationId))
     .groupBy(supplierPayments.supplierId);
 
   const orderRows = await dbClient
@@ -1367,7 +1371,10 @@ export async function purchasesSummary(dbClient: DbClient, filters: { section?: 
       count: sql<number>`COUNT(*)::int`,
     })
     .from(purchaseOrders)
-    .where(filters.section ? eq(purchaseOrders.section, filters.section) : undefined)
+    .where(and(
+      filters.section ? eq(purchaseOrders.section, filters.section) : undefined,
+      orgScope(purchaseOrders.organizationId),
+    ))
     .groupBy(purchaseOrders.supplierId);
 
   const receivedMap = new Map(receivedRows.map((r) => [r.supplierId, r.total]));

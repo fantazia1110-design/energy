@@ -8,17 +8,10 @@
   "src/components/shell/TemplatesSidebar.tsx",
   "src/design/screens/views.css",
   "src/design/styles/01-tokens.css",
-  "src/design/styles/02-fonts.css",
-  "src/design/styles/03-kernel.css",
-  "src/design/styles/04-app-overrides.css",
-  "src/design/styles/05-motion.css",
-  "src/design/styles/06-data-views.css",
-  "src/design/styles/07-components.css",
-  "src/design/styles/08-screens.css",
-  "src/design/styles/09-parts.css",
-  "src/design/styles/10-responsive.css",
-  "src/design/styles/11-final-unification.css",
-  "src/design/styles/12-phone.css",
-  "src/design/styles/13-control-system.css",
-  "src/design/styles/14-section-console.css"
+  "src/design/styles/02-kernel.css",
+  "src/design/styles/03-kernel-overrides.css",
+  "src/design/styles/04-motion-data.css",
+  "src/design/styles/06-screens-parts.css",
+  "src/design/styles/07-responsive-phone.css",
+  "src/design/styles/08-control-screens.css"
 ]

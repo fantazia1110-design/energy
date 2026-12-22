@@ -37,10 +37,15 @@ export default function AccountingModeSection() {
     (async () => {
       try {
         const res = await fetch('/api/settings?key=accounting_mode', { cache: 'no-store' });
-        const json = (await res.json()) as { values?: Record<string, unknown> };
-        if (alive) setMode(json?.values?.accounting_mode === 'full' ? 'full' : 'simple');
+        const json = (await res.json().catch(() => null)) as
+          | { success?: boolean; values?: Record<string, unknown> }
+          | null;
+        /* فشل القراءة لا يعني «مبسط»: الاختيار يفضل مقفولًا بدل كتابة
+           وضع لم يُقرأ فوق المحفوظ. */
+        if (!res.ok || !json?.success) return;
+        if (alive) setMode(json.values?.accounting_mode === 'full' ? 'full' : 'simple');
       } catch {
-        /* الافتراضي مبسط */
+        return;
       }
       if (alive) setLoading(false);
     })();
@@ -54,7 +59,8 @@ export default function AccountingModeSection() {
     setSaving(next);
     try {
       const res = await putSetting('accounting_mode', next);
-      if (!res || !res.ok) throw new Error('فشل الحفظ');
+      const json = res ? ((await res.json().catch(() => null)) as { success?: boolean } | null) : null;
+      if (!res || !res.ok || !json?.success) throw new Error('فشل الحفظ');
       setMode(next);
       window.location.reload();
       toast.success?.(next === 'full' ? 'تم تفعيل الوضع المحاسبي' : 'تم الرجوع للوضع المبسط');

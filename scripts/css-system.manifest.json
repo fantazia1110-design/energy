@@ -1,162 +1,179 @@
 {
-  "version": 2,
-  "note": "BRAVO CSS SYSTEM — مصدر الحقيقة لترتيب الشلال. كل ملف في outDir مُولَّد آليًا من sources بترتيبها هنا. لا تُحرّر ملفات outDir يدويًا: عدّل المصدر أو المانيفست ثم شغّل npm run css:system:build.",
+  "version": 3,
+  "note": "BRAVO CSS SYSTEM — مصدر الحقيقة لترتيب الشلال. 10 ملفات مركزية في outDir، كل ملف مدمج من طبقاته الأصلية (sources = أسماء الطبقات قبل الدمج 2026-12-22، للتوثيق فقط) بنفس ترتيب القواعد حرفيًا. التحرير يكون داخل الملف المركزي مباشرة تحت بانر الطبقة الأصلية — لا تنشئ ملف طبقة جديدًا.",
   "entry": "src/app/layout.tsx",
   "outDir": "src/design/styles",
   "layers": [
     {
       "file": "01-tokens.css",
-      "title": "التوكنات والأساس (ألوان · مقاييس · مسافات · ظلال · تدرجات)",
+      "title": "التوكنات والخطوط",
       "sources": [
-        "src/design/system/palette.css",
-        "src/design/system/scale.css",
-        "src/design/system/tokens.css",
-        "src/design/system/ui-parts.css",
-        "src/design/spacing.css",
-        "src/design/radius-controls.css",
-        "src/design/cards.css",
-        "src/design/gradients.css",
-        "src/design/tokens.css",
-        "src/design/foundations.css"
+        "src/design/styles/01-tokens.css",
+        "src/design/styles/01-tokens-2.css",
+        "src/design/styles/01-tokens-3.css",
+        "src/design/styles/02-fonts.css"
       ]
     },
     {
-      "file": "02-fonts.css",
-      "title": "الخطوط (عربي · إنجليزي · فرنسي)",
+      "file": "02-kernel.css",
+      "title": "نواة الواجهة (الجزء الأول)",
       "sources": [
-        "src/design/fonts/arabic.css",
-        "src/design/fonts/english.css",
-        "src/design/fonts/french.css"
+        "src/design/styles/03-kernel.css",
+        "src/design/styles/03-kernel-2.css",
+        "src/design/styles/03-kernel-3.css",
+        "src/design/styles/03-kernel-4.css",
+        "src/design/styles/03-kernel-5.css"
       ]
     },
     {
-      "file": "03-kernel.css",
-      "title": "نواة الواجهة: تيبوغرافيا · أزرار · كروت · جداول · طبقات · حالات · نماذج · أقسام",
+      "file": "03-kernel-overrides.css",
+      "title": "نواة الواجهة وتجاوزات التطبيق",
       "sources": [
-        "src/app/globals/01-theme-tokens.css",
-        "src/app/globals/02-typography-buttons-cards.css",
-        "src/app/globals/03-toasts-badges.css",
-        "src/app/globals/04-tables-stats-shell.css",
-        "src/app/globals/05-overlays-cards.css",
-        "src/app/globals/06-states-utilities.css",
-        "src/app/globals/07-layout-spacing-colors.css",
-        "src/app/globals/08-forms-dropdowns-details.css",
-        "src/app/globals/09-suppliers-formulas.css",
-        "src/app/globals/10-raw-materials-lab.css",
-        "src/app/globals/11-pricing.css",
-        "src/app/globals/12-hover-unified.css",
-        "src/app/globals/13-pricing-result-sidebar.css",
-        "src/app/globals/14-raw-materials-fixes.css",
-        "src/app/globals/15-template-gallery-fields.css",
-        "src/app/globals/16-form-tinted-quality.css",
-        "src/app/globals/legacy-formula-lab.css",
-        "src/app/globals/17-pricing-wizard.css",
-        "src/app/globals/18-responsive-scrollbars.css",
-        "src/app/globals/19-purchases-notes.css"
+        "src/design/styles/03-kernel-6.css",
+        "src/design/styles/03-kernel-7.css",
+        "src/design/styles/03-kernel-8.css",
+        "src/design/styles/03-kernel-9.css",
+        "src/design/styles/03-kernel-10.css",
+        "src/design/styles/04-app-overrides.css"
       ]
     },
     {
-      "file": "04-app-overrides.css",
-      "title": "تجاوزات التطبيق العامة",
+      "file": "04-motion-data.css",
+      "title": "الحركة وشاشات البيانات والمكوّنات",
       "sources": [
-        "src/app/design-overrides.css"
+        "src/design/styles/05-motion.css",
+        "src/design/styles/05-motion-2.css",
+        "src/design/styles/06-data-views.css",
+        "src/design/styles/06-data-views-2.css",
+        "src/design/styles/06-data-views-3.css",
+        "src/design/styles/07-components.css"
       ]
     },
     {
-      "file": "05-motion.css",
-      "title": "محرك الحركة (مرور · وقوف · انتقالات)",
+      "file": "05-components.css",
+      "title": "المكوّنات",
       "sources": [
-        "src/design/motion/motion-01.css"
+        "src/design/styles/07-components-2.css",
+        "src/design/styles/07-components-3.css",
+        "src/design/styles/07-components-4.css",
+        "src/design/styles/07-components-5.css",
+        "src/design/styles/07-components-6.css"
       ]
     },
     {
-      "file": "06-data-views.css",
-      "title": "شاشات البيانات: الجداول · الإنتاج · التعبئة",
+      "file": "06-screens-parts.css",
+      "title": "الشاشات والأجزاء الموحّدة",
       "sources": [
-        "src/app/tables.css",
-        "src/app/production.css",
-        "src/app/packaging.css"
+        "src/design/styles/07-components-7.css",
+        "src/design/styles/08-screens.css",
+        "src/design/styles/08-screens-2.css",
+        "src/design/styles/08-screens-3.css",
+        "src/design/styles/09-parts.css",
+        "src/design/styles/09-parts-2.css"
       ]
     },
     {
-      "file": "07-components.css",
-      "title": "المكوّنات وألوان الأقسام",
+      "file": "07-responsive-phone.css",
+      "title": "الاستجابة والهاتف",
       "sources": [
-        "src/design/components/components-01.css",
-        "src/design/palette/palette-01.css",
-        "src/design/palette/palette-07.css"
+        "src/design/styles/09-parts-3.css",
+        "src/design/styles/10-responsive.css",
+        "src/design/styles/10-responsive-2.css",
+        "src/design/styles/10-responsive-3.css",
+        "src/design/styles/11-final-unification.css",
+        "src/design/styles/12-phone.css"
       ]
     },
     {
-      "file": "08-screens.css",
-      "title": "شاشات التركيبات والتصنيفات (المعمل · الجداول · النموذج · التفاصيل · المعرض)",
+      "file": "08-control-screens.css",
+      "title": "نظام التحكم وشاشات الأقسام",
       "sources": [
-        "src/design/screens/formula-lab.css",
-        "src/design/screens/formula-tables.css",
-        "src/design/screens/formula-form.css",
-        "src/design/screens/formula-detail.css",
-        "src/design/screens/category-filter-gallery.css"
+        "src/design/styles/13-control-system.css",
+        "src/design/styles/14-section-console.css",
+        "src/design/styles/15-responsive-tables.css",
+        "src/design/styles/16-unified-badges.css",
+        "src/design/styles/17-mobile-workspace.css",
+        "src/design/styles/18-point-of-sale.css",
+        "src/design/styles/19-form-layout.css",
+        "src/design/styles/20-formula-picker.css",
+        "src/design/styles/22-amber-actions.css",
+        "src/design/styles/23-search-controls.css",
+        "src/design/styles/24-unified-surfaces.css",
+        "src/design/styles/25-table-balance.css",
+        "src/design/styles/26-table-measures.css",
+        "src/design/styles/27-professional-tabs.css",
+        "src/design/styles/28-icon-depth.css",
+        "src/design/styles/29-standard-tabs.css",
+        "src/design/styles/30-lab-requirements.css",
+        "src/design/styles/31-lab-readiness.css",
+        "src/design/styles/32-standard-headers.css",
+        "src/design/styles/33-category-strip.css",
+        "src/design/styles/34-modal-close.css",
+        "src/design/styles/35-header-icon-contract.css",
+        "src/design/styles/36-semantic-actions.css",
+        "src/design/styles/37-table-actions.css",
+        "src/design/styles/38-reference-buttons.css",
+        "src/design/styles/39-colored-tab-edges.css",
+        "src/design/styles/40-production-table.css",
+        "src/design/styles/41-production-workflow.css"
       ]
     },
     {
-      "file": "09-parts.css",
-      "title": "الأجزاء الموحّدة: القوائم · أسطح النماذج · الشارات · العملات · الأرقام · التمرير",
+      "file": "09-production-audit.css",
+      "title": "الإنتاج والتدقيق",
       "sources": [
-        "src/design/dropdown-unified.css",
-        "src/design/extracted.css",
-        "src/design/form-surface.css",
-        "src/design/badge-unified.css",
-        "src/design/currency-gleam.css",
-        "src/design/numbers.css",
-        "src/design/scrollbar-unified.css"
+        "src/design/styles/41-production-workflow-2.css",
+        "src/design/styles/41-production-workflow-3.css",
+        "src/design/styles/41-production-workflow-4.css",
+        "src/design/styles/41-production-workflow-5.css",
+        "src/design/styles/41-production-workflow-6.css",
+        "src/design/styles/41-production-workflow-7.css",
+        "src/design/styles/42-form-motion.css",
+        "src/design/styles/21-typography.css",
+        "src/design/styles/43-no-truncation.css",
+        "src/design/styles/44-audit-fixes.css",
+        "src/design/styles/45-compact-header.css",
+        "src/design/styles/46-organized-tables.css",
+        "src/design/styles/47-compact-tabs.css",
+        "src/design/styles/48-comprehensive-organization.css",
+        "src/design/styles/49-action-buttons-wide.css",
+        "src/design/styles/50-segmented-toggle.css",
+        "src/design/styles/51-warehouse-hub.css",
+        "src/design/styles/52-horizontal-tables.css",
+        "src/design/styles/53-smart-tables.css",
+        "src/design/styles/54-section-home.css",
+        "src/design/styles/55-table-polish.css",
+        "src/design/styles/56-header-first-tabs.css",
+        "src/design/styles/57-stable-images-notifications.css",
+        "src/design/styles/58-desktop-performance.css",
+        "src/design/styles/59-inpage-tabs.css",
+        "src/design/styles/60-compact-actions.css",
+        "src/design/styles/61-supplier-hover.css",
+        "src/design/styles/62-columns-subsection-color.css",
+        "src/design/styles/63-phone-like-desktop.css",
+        "src/design/styles/65-qa-fixes.css",
+        "src/design/styles/66-dropdown-arrows.css"
       ]
     },
     {
-      "file": "10-responsive.css",
-      "title": "الاستجابة لكل المقاسات",
+      "file": "10-central-audit.css",
+      "title": "النظام المركزي والتدقيق النهائي",
       "sources": [
-        "src/app/responsive/responsive-01.css"
-      ]
-    },
-    {
-      "file": "11-final-unification.css",
-      "title": "التوحيد النهائي (مقاييس الأزرار · الحقول · البطاقات · الثيمات)",
-      "sources": [
-        "src/design/button-scale.css",
-        "src/design/style-controls.css",
-        "src/design/section-gap.css",
-        "src/design/button-field-own-colour.css",
-        "src/design/tables-standard.css",
-        "src/design/unify-batch-a.css",
-        "src/design/money.css",
-        "src/design/notifications.css",
-        "src/design/design-system-card.css",
-        "src/design/theme-cards.css",
-        "src/design/button-icon.css"
-      ]
-    },
-    {
-      "file": "12-phone.css",
-      "title": "واجهة الهاتف",
-      "sources": [
-        "src/design/mobile/phone-ui.css"
-      ]
-    },
-    {
-      "file": "13-control-system.css",
-      "title": "نظام النماذج والأزرار وشاشة التحكم المركزي (آخر الشلال)",
-      "sources": [
-        "src/design/system/form-system.css",
-        "src/design/system/buttons-unified.css",
-        "src/design/system/control/control.css",
-        "src/design/system/control/bridge.css"
-      ]
-    },
-    {
-      "file": "14-section-console.css",
-      "title": "كونسول لون القسم: هيدر · أزرار · إحصائيات · تبويبات · جداول · نوافذ · منسدلة (آخر الشلال)",
-      "sources": [
-        "(طبقة مصدر مباشر — كُتبت يدويًا كنظام واحد، لا تُبنى من ملفات قديمة)"
+        "src/design/styles/68-formula-lab-system.css",
+        "src/design/styles/69-central-batch3.css",
+        "src/design/styles/70-welcome-card.css",
+        "src/design/styles/71-warehouse-central.css",
+        "src/design/styles/72-commercial-central.css",
+        "src/design/styles/73-accounts-settings-central.css",
+        "src/design/styles/74-verified-visual-fixes.css",
+        "src/design/styles/75-central-popup-unify.css",
+        "src/design/styles/76-visual-audit.css",
+        "src/design/styles/77-route-audit.css",
+        "src/design/styles/78-detergents-audit.css",
+        "src/design/styles/79-sections-audit.css",
+        "src/design/styles/80-global-audit.css",
+        "src/design/styles/81-central-color-system.css",
+        "src/design/styles/82-subsection-audit.css"
       ]
     }
   ],

@@ -68,6 +68,8 @@ export interface CreateEtaDocumentParams {
   lineOverrides?: Record<string, EtaLineOverride>;
   organizationId?: string | null;
   createdBy?: string | null;
+  /** قسم الصفحة الطالبة: فاتورة من قسم آخر تُخفى كأنها غير موجودة. */
+  section?: string | null;
 }
 
 const str = (v: unknown): string | null =>
@@ -99,6 +101,9 @@ export async function buildEtaDocumentForInvoice(tx: DbExecutor, params: CreateE
   const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, params.invoiceId)).limit(1);
   if (!invoice) throw new EtaError('الفاتورة غير موجودة', { status: 404 });
   if (params.organizationId && invoice.organizationId && invoice.organizationId !== params.organizationId) {
+    throw new EtaError('الفاتورة غير موجودة', { status: 404 });
+  }
+  if (params.section && invoice.section && invoice.section !== params.section) {
     throw new EtaError('الفاتورة غير موجودة', { status: 404 });
   }
   if (invoice.status === 'cancelled') throw new EtaError('لا يمكن بناء مستند ETA لفاتورة ملغاة');
@@ -197,7 +202,7 @@ export async function buildEtaDocumentForInvoice(tx: DbExecutor, params: CreateE
     };
   });
 
-  return buildEtaDocument({
+  const built = buildEtaDocument({
     issuer,
     receiver,
     documentType: params.documentType || 'I',
@@ -207,10 +212,11 @@ export async function buildEtaDocumentForInvoice(tx: DbExecutor, params: CreateE
     extraDiscountAmount: invoice.discountAmount ?? '0',
     lines,
   });
+  return { ...built, invoiceSection: invoice.section ?? null };
 }
 
 export async function createEtaDocument(tx: DbExecutor, params: CreateEtaDocumentParams) {
-  const { payload, validation } = await buildEtaDocumentForInvoice(tx, params);
+  const { payload, validation, invoiceSection } = await buildEtaDocumentForInvoice(tx, params);
   const documentType = String(payload.documentType || 'I');
   const internalId = String(payload.internalID || '');
   const organizationId = params.organizationId || null;
@@ -218,6 +224,8 @@ export async function createEtaDocument(tx: DbExecutor, params: CreateEtaDocumen
   const now = new Date();
   const values = {
     organizationId,
+    // قسم المستند هو قسم فاتورته دائمًا — كان يبقى NULL فيظهر في كل الأقسام.
+    section: invoiceSection,
     invoiceId: params.invoiceId,
     documentType,
     documentTypeVersion: String(payload.documentTypeVersion || '1.0'),
@@ -246,6 +254,9 @@ export async function createEtaDocument(tx: DbExecutor, params: CreateEtaDocumen
     ))
     .limit(1);
   if (existing) {
+    if (existing.invoiceId && existing.invoiceId !== params.invoiceId) {
+      throw new EtaError('يوجد مستند ETA بنفس الرقم الداخلي لفاتورة أخرى', { status: 409 });
+    }
     if (!['draft', 'ready'].includes(existing.status)) {
       throw new EtaError('يوجد مستند ETA بنفس الرقم الداخلي وقد تجاوز مرحلة البناء', { status: 409 });
     }
@@ -260,22 +271,31 @@ export async function createEtaDocument(tx: DbExecutor, params: CreateEtaDocumen
 
 export async function listEtaDocuments(
   dbClient: DbClient,
-  filters: { invoiceId?: string | null; status?: string | null; limit?: number; organizationId?: string } = {}
+  filters: { invoiceId?: string | null; status?: string | null; limit?: number; organizationId?: string; section?: string | null } = {}
 ) {
   const conditions = [];
+  if (filters.section) {
+    // مستندات قديمة بلا قسم: قسمها هو قسم فاتورتها، لا «كل الأقسام».
+    conditions.push(sql`(coalesce(${etaDocuments.section}, ${invoices.section}) = ${filters.section} or coalesce(${etaDocuments.section}, ${invoices.section}) is null)`);
+  }
   if (filters.organizationId) {
     conditions.push(or(eq(etaDocuments.organizationId, filters.organizationId), isNull(etaDocuments.organizationId))!);
   }
   if (filters.invoiceId) conditions.push(eq(etaDocuments.invoiceId, filters.invoiceId));
   if (filters.status) conditions.push(eq(etaDocuments.status, filters.status));
-  return dbClient.select().from(etaDocuments)
+  const rows = await dbClient.select({ doc: etaDocuments, invoiceSection: invoices.section })
+    .from(etaDocuments)
+    .leftJoin(invoices, eq(etaDocuments.invoiceId, invoices.id))
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(desc(etaDocuments.createdAt))
     .limit(Math.min(500, filters.limit || 100));
+  return rows.map((r) => ({ ...r.doc, section: r.doc.section ?? r.invoiceSection ?? null }));
 }
 
 export async function getEtaDocument(dbClient: DbClient, id: string, organizationId?: string) {
-  const [row] = await dbClient.select().from(etaDocuments)
+  const [joined] = await dbClient.select({ doc: etaDocuments, invoiceSection: invoices.section })
+    .from(etaDocuments)
+    .leftJoin(invoices, eq(etaDocuments.invoiceId, invoices.id))
     .where(and(
       eq(etaDocuments.id, id),
       organizationId
@@ -283,5 +303,5 @@ export async function getEtaDocument(dbClient: DbClient, id: string, organizatio
         : undefined
     ))
     .limit(1);
-  return row ?? null;
+  return joined ? { ...joined.doc, section: joined.doc.section ?? joined.invoiceSection ?? null } : null;
 }
