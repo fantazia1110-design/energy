@@ -1,0 +1,118 @@
+/* 80 — تدقيق الإعدادات/التقارير/العام/القديم (مركزي فقط، نفس هوية كل قسم).
+   يُستورد بعد 77 في layout (الاستيراد مسؤولية الدمج — هذا الملف وحده هنا).
+   عيوب مُتحقَّقة بالصور هاتف 390 على السيرفر المحلي:
+   1) فلتر الشيكات: 3 حقول في form-grid-2 = الثالث يتيم نصف صف،
+      وعنوان البحث الطويل يُقصّ (truncate) فيزحف على جاره.
+   2) تقارير: «الفترة/إلى» يتيمة والحقلان مكدّسان بعرض كامل،
+      وكروت التقارير نصّها كلمةً كلمة بجانب الأيقونة.
+   3) تبويبات الصفحة (فواتير/قوائم أسعار/فاتورة إلكترونية + معمل):
+      عروض غير متساوية واحتمال يتيم 3+1 على الهاتف.
+   4) خطوات المعمل: نص الخطوة/الحالة لا يُقصّ ولا يزحف على الموصل.
+   5) جداول عادية (قوالب/نظام تصميم): عناوين أعمدة بيضاء على أبيض. */
+
+/* ── 1) لا يتيم في شبكة الحقول + عنوان كامل لا يُقصّ ولا يتداخل ── */
+html body #bravo-workspace.app-shell .main-content
+  :is(.form-grid-2,.form-grid) > :last-child:nth-child(odd):not(:only-child){
+  grid-column:1 / -1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .input-group > .input-label{
+  display:flex !important;align-items:center !important;gap:6px !important;
+  min-width:0 !important;max-width:100% !important;height:auto !important;
+  white-space:normal !important;line-height:1.5 !important;
+}
+html body #bravo-workspace.app-shell .main-content .input-group > .input-label
+  :is(.truncate,span){
+  min-width:0 !important;white-space:normal !important;
+  overflow:visible !important;text-overflow:clip !important;
+  overflow-wrap:break-word !important;word-break:normal !important;
+}
+html body #bravo-workspace.app-shell .main-content .input-group > .input-label
+  .field-3d-icon{flex:0 0 auto !important;}
+
+/* ── 2) التقارير: فلتر تاريخ متساوٍ وكروت مقروءة ── */
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content .reports-date-row{
+    display:grid !important;grid-template-columns:1fr auto 1fr !important;
+    align-items:center !important;gap:8px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .reports-date-row > :first-child{
+    grid-column:1 / -1 !important;justify-content:center !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .reports-date-row > *{
+    min-width:0 !important;width:auto !important;max-width:100% !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .reports-date-row > :last-child{
+    grid-column:1 / -1 !important;width:100% !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .report-card-grid .lift-card .card-body > div{
+    flex-direction:column !important;align-items:center !important;
+    text-align:center !important;gap:8px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .report-card-grid .lift-card
+    :is(h3,p){
+    white-space:normal !important;overflow-wrap:break-word !important;
+    word-break:normal !important;line-height:1.55 !important;
+  }
+}
+
+/* ── 3) تبويبات الصفحة: أزواج متساوية، والفردي الأخير بعرض كامل ── */
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content .page-tabs{
+    display:flex !important;flex-wrap:wrap !important;gap:6px !important;
+    overflow:visible !important;max-width:100% !important;box-sizing:border-box !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .page-tabs > :is(button,a){
+    flex:1 1 calc(50% - 3px) !important;min-width:0 !important;max-width:none !important;
+    white-space:normal !important;line-height:1.4 !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .page-tabs .form-tab-label{
+    white-space:normal !important;overflow:visible !important;
+    text-overflow:clip !important;overflow-wrap:break-word !important;
+    word-break:normal !important;
+  }
+}
+@media (min-width:768px){
+  html body #bravo-workspace.app-shell .main-content .page-tabs > :is(button,a){
+    flex:1 1 0 !important;min-width:0 !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .page-tabs .form-tab-label{
+    white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+  }
+}
+
+/* ── 4) خطوات المعمل: كل خطوة كاملة النص، بلا قص ولا زحف ── */
+html body #bravo-workspace.app-shell .main-content .lab-wizard-steps{
+  max-width:100% !important;box-sizing:border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content .lab-wizard-step-item{
+  min-width:0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .lab-wizard-step-btn{
+  min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content
+  :is(.lab-wizard-step-text,.lab-wizard-step-status){
+  min-width:0 !important;white-space:normal !important;
+  overflow:visible !important;text-overflow:clip !important;
+  overflow-wrap:break-word !important;word-break:normal !important;
+  line-height:1.45 !important;
+}
+@media (max-width:767px){
+  html body #bravo-workspace.app-shell .main-content .lab-wizard-steps{
+    flex-wrap:wrap !important;row-gap:8px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .lab-wizard-step-item{
+    flex:1 1 calc(50% - 4px) !important;
+  }
+  html body #bravo-workspace.app-shell .main-content
+    .lab-wizard-step-item:last-child:nth-child(odd){
+    flex-basis:100% !important;
+  }
+}
+
+/* ── 5) عناوين الجداول العادية مقروءة (لا أبيض على أبيض) ── */
+html body #bravo-workspace.app-shell .main-content
+  table.table th:not(.bravo-data-table-head){
+  color:var(--text-primary,#1f2937) !important;
+  -webkit-text-fill-color:currentColor !important;
+}

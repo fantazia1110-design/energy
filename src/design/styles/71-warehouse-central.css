@@ -4,7 +4,7 @@
    مقروءة مع الأبيض، ونص كامل موسّط بلا قص ولا تداخل.
    المنسّق يستورد الملف بعد 70 في layout.tsx. */
 :is([data-section="inventory"],[data-section="warehouses"],[data-section="raw-materials"],[data-section="packaging"],[data-section="products"]){
-  --wh-identity:var(--wh-color,var(--sc,#2563eb));
+  --wh-identity:var(--wh-color,var(--module-color,var(--sc,#2563eb)));
   --wh-deep:color-mix(in srgb,var(--wh-identity) 76%,#000);
   --wh-deeper:color-mix(in srgb,var(--wh-identity) 60%,#000);
   --wh-ink:color-mix(in srgb,var(--wh-identity) 70%,#0f172a);

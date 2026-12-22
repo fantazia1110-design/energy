@@ -1,0 +1,31 @@
+/* 79 — تدقيق قسمَي مستحضرات التجميل والعطور: إصلاحات مركزية فقط.
+   العيب المؤكد قياسًا: أبيض على كهرماني العطور (#d97706) تباينه 3.19
+   (< 4.5) في عنوان الشريط الجانبي والتنقل النشط وشريحة الفلتر النشطة
+   «الكل» (تقرير bravo-batch2-verify-perfumes). الحل: تعميق درجة لون
+   القسم نفسه على الأسطح الحاملة لنص أبيض، بنفس الهوية الكهرمانية،
+   دون تغيير أي لون آخر. التجميل (بنفسجي #7c3aed) سليم قياسًا فلا
+   يُمسّ. يُستورد بعد 77/78 في layout (ينسّقه المسؤول). */
+
+[data-section="perfumes"] .sidebar-brand-subtitle,
+[data-section="perfumes"] .sidebar .nav-item.active,
+[data-section="perfumes"] .sidebar .nav-item.active .w-full{
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--section-color,#d97706) 74%,#000),
+    color-mix(in srgb,var(--section-color,#d97706) 62%,#000)) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+}
+
+/* شريحة/تاب الفلتر النشط بلون القسم داخل المحتوى (مثل «الكل») */
+[data-section="perfumes"] .main-content
+  :is(.dsr-chip.active,.filter-chip.active,.tab-btn.active,
+      [aria-pressed="true"],[aria-selected="true"]){
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--section-color,#d97706) 74%,#000),
+    color-mix(in srgb,var(--section-color,#d97706) 62%,#000)) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+}
+[data-section="perfumes"] .main-content
+  :is(.dsr-chip.active,.filter-chip.active,.tab-btn.active,
+      [aria-pressed="true"],[aria-selected="true"]) *{
+  color:#fff !important;-webkit-text-fill-color:#fff !important;
+}

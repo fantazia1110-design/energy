@@ -182,7 +182,17 @@ export function moduleCssVars(
 ): Record<string, string> {
   const c = module ? MODULE_COLORS[module] : undefined;
   return {
-    ...(c ? { '--sc': c.main, '--sc-light': c.light, '--sc-soft': c.soft } : {}),
+    /* نظام الألوان المركزي: المكونات المشتركة كلها بلون القسم الرئيسي
+       (--section-color) فقط، فلا تتجمع ألوان الوحدات المختلفة في شاشة واحدة.
+       لون الوحدة الأصلي محفوظ باسم مستقل لزر الأعمدة/هوية القسم الفرعي. */
+    ...(c ? {
+      '--module-color': c.main,
+      '--module-color-light': c.light,
+      '--module-color-soft': c.soft,
+      '--sc': 'var(--section-color)',
+      '--sc-light': 'var(--section-color-light)',
+      '--sc-soft': 'var(--section-color-border)',
+    } : {}),
     ...(extra || {}),
   };
 }

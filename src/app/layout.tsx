@@ -126,6 +126,10 @@ import '../design/styles/74-verified-visual-fixes.css';
 import '../design/styles/75-central-popup-unify.css';
 import '../design/styles/76-visual-audit.css';
 import '../design/styles/77-route-audit.css';
+import '../design/styles/78-detergents-audit.css';
+import '../design/styles/79-sections-audit.css';
+import '../design/styles/80-global-audit.css';
+import '../design/styles/81-central-color-system.css';
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
 import AppShell from '@/components/shell/AppShell';

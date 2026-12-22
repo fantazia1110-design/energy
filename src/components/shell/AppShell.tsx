@@ -77,10 +77,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const designMod = moduleKey ? design.active.modules[moduleKey] : undefined;
     const base = sectionCssVars(section);
     const mod = moduleKey ? moduleCssVars(moduleKey) : {};
-    const finalMod = designMod ? { '--sc': designMod.main, '--sc-light': designMod.light, '--sc-soft': designMod.soft } : mod;
-    const resolved = finalMod['--sc'] ? { ...base, ...finalMod } : { ...base, ...sectionModuleVars(section) };
-    /* --sc-on: لون نص مقروء فوق لون القسم (للأزرار المصبوغة لون القسم) */
-    const scOn = pickOnColor((finalMod['--sc'] as string) || resolved['--sc'] as string);
+    const moduleVars = designMod
+      ? { '--module-color': designMod.main, '--module-color-light': designMod.light, '--module-color-soft': designMod.soft }
+      : mod;
+    /* المكونات المشتركة بلون القسم الرئيسي وحده في كل الصفحات؛
+       لون الوحدة لا يصبغ الشاشة كلها ويبقى لزر الأعمدة فقط. */
+    const resolved = { ...base, ...sectionModuleVars(section), ...moduleVars };
+    const scOn = pickOnColor(resolved['--sc'] as string);
     return { ...resolved, '--sc-on': scOn };
   }, [section, pathname, design.active]);
 
