@@ -58,7 +58,7 @@ html body [data-section="pos"] .posv-eyebrow{
   }
   html body #bravo-workspace [data-section="pos"] .posv-mobile-steps .posv-step.btn:not(.is-active){
     background:color-mix(in srgb,var(--sc,var(--p-059669)) 16%,var(--bravo-surface)) !important;
-    color:color-mix(in srgb,var(--sc,var(--p-059669)) 68%,var(--ds-color-black)) !important;
+    color:var(--sc,var(--p-059669)) !important;
     -webkit-text-fill-color:currentColor !important;
   }
   html body #bravo-workspace.app-shell .main-content [data-section="pos"] .posv-mobile-steps > .posv-step.btn > .whitespace-nowrap{
@@ -84,8 +84,8 @@ html body #bravo-workspace :is([data-section="sales"],[data-section="purchases"]
     [data-section="invoices"],[data-section="debts"],[data-section="expenses"])
   :is(.select-trigger,.unit-select-trigger){
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 84%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 68%,var(--ds-color-black))) !important;
+    var(--sc,var(--p-2563eb)),
+    var(--sc,var(--p-2563eb))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   border-color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 55%,var(--ds-color-white)) !important;
 }

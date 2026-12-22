@@ -21,7 +21,7 @@
     background:linear-gradient(135deg,
       color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 88%,var(--bravo-surface)),
       var(--sc,var(--section-color,var(--p-2563eb))) 45%,
-      color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 70%,var(--ds-color-black))) !important;
+      var(--sc,var(--section-color,var(--p-2563eb)))) !important;
     border-color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
   }
   html body .bottom-nav :is(a,button).active .bottom-nav-label,
@@ -149,7 +149,7 @@ html body .page-header .view-mode-toggle > button{
   gap:6px !important;min-height:38px !important;padding:6px 10px !important;
   border:0 !important;border-radius:10px !important;box-shadow:none !important;
   background:transparent !important;
-  color:color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 78%,var(--ds-color-black)) !important;
+  color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
   -webkit-text-fill-color:currentColor !important;
   font-size:.88rem !important;font-weight:800 !important;white-space:nowrap !important;
 }
@@ -224,7 +224,7 @@ html body .page-header .page-header-view-controls > .view-mode-toggle{
   width:100% !important;max-width:none !important;margin:0 !important;
 }
 html body #bravo-workspace.app-shell .page-header .view-mode-toggle > button:not(.active){
-  color:color-mix(in srgb,var(--sc,var(--section-color,var(--p-2563eb))) 80%,var(--ds-color-black)) !important;
+  color:var(--sc,var(--section-color,var(--p-2563eb))) !important;
   -webkit-text-fill-color:currentColor !important;
 }
 html body .page-header .page-header-search input{

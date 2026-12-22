@@ -11,8 +11,8 @@
 /* ── السطح: تدرّج معمّق من لون القسم نفسه، لا لون جديد ── */
 html body .tinted-popup.select-popup{
   background:linear-gradient(180deg,
-    color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 80%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 66%,var(--ds-color-black))) !important;
+    var(--sc,var(--ds-primary,var(--p-2563eb))),
+    var(--sc,var(--ds-primary,var(--p-2563eb)))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   border:2px solid color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 60%,var(--ds-color-white)) !important;
   border-top:3px solid color-mix(in srgb,var(--sc,var(--ds-primary,var(--p-2563eb))) 60%,var(--ds-color-white)) !important;

@@ -48,8 +48,8 @@ html body #bravo-workspace.app-shell .main-content
 html body [data-section="production"] .production-entry-steps > :is(a,button),
 html body .production-shortage-modal th{
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 80%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 64%,var(--ds-color-black))) !important;
+    var(--sc,var(--p-2563eb)),
+    var(--sc,var(--p-2563eb))) !important;
   color:var(--ds-color-white) !important;
 }
 html body .production-shortage-modal th{
@@ -57,11 +57,11 @@ html body .production-shortage-modal th{
 }
 html body .production-picker-modal .production-picker-icon{
   background:linear-gradient(140deg,
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 82%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 64%,var(--ds-color-black))) !important;
+    var(--sc,var(--p-2563eb)),
+    var(--sc,var(--p-2563eb))) !important;
 }
 html body [data-section="production"] .prod-batch-code{
-  color:color-mix(in srgb,var(--sc,var(--p-2563eb)) 72%,var(--ds-color-black)) !important;
+  color:var(--sc,var(--p-2563eb)) !important;
 }
 
 /* أزرار تذييل النوافذ متساوية الارتفاع */
@@ -81,8 +81,8 @@ html body .modal .select-trigger,
 html body #bravo-workspace .unit-select-trigger,
 html body .modal .unit-select-trigger{
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 82%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 66%,var(--ds-color-black))) !important;
+    var(--sc,var(--p-2563eb)),
+    var(--sc,var(--p-2563eb))) !important;
 }
 html body #bravo-workspace :is(.select-trigger,.unit-select-trigger)
   :is(.select-value,.unit-select-value,.select-chevron,.unit-select-chevron),
@@ -140,4 +140,142 @@ html body .modal-footer > :is(button,.btn,.hdr-action-btn){
 /* العملة تحت الرقم في جداول النوافذ أيضًا */
 html body .modal .rm-money{
   display:inline-flex !important;flex-direction:column !important;align-items:center !important;
+}
+
+/* ── عمود إجراءات الجدول على الكمبيوتر: عرض كافٍ بعدد الأزرار ──
+   76-10 كان بيحشر العمود في 15% تحت table-layout:fixed فيتضغط
+   النص. هنا العرض ثابت بالبكسل حسب أكبر عدد أزرار في أي صف،
+   والأزرار متساوية في صف واحد ونصها كامل، وباقي الأعمدة تلفّ
+   بدل التمرير الجانبي. الشكل والألوان كما هي بلا أي تغيير. */
+@media (min-width:768px){
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table){
+    --bravo-actions-w:316px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(4)){
+    --bravo-actions-w:412px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(5)){
+    --bravo-actions-w:500px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(2)):not(:has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(3))){
+    --bravo-actions-w:220px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):only-child):not(:has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(2))){
+    --bravo-actions-w:136px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table)
+    :is(th,td):is([data-cell-kind="actions"],.rm-col-actions){
+    width:var(--bravo-actions-w) !important;
+    min-width:var(--bravo-actions-w) !important;
+    max-width:var(--bravo-actions-w) !important;
+    box-sizing:border-box !important;
+  }
+  /* أزرار متساوية في صف واحد، النص كامل يلفّ داخل زره بلا قص */
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table)
+    td:is([data-cell-kind="actions"],.rm-col-actions)
+    :is(.rm-action-btn,[data-table-action],.btn){
+    flex:1 1 0 !important;min-width:0 !important;max-width:none !important;
+    white-space:normal !important;overflow:visible !important;
+    text-overflow:clip !important;
+  }
+}
+/* كمبيوتر أضيق: نفس النسب بمقاس أصغر سنة حتى لا تنحشر بقية الأعمدة */
+@media (min-width:768px) and (max-width:1100px){
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table){
+    --bravo-actions-w:284px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(4)){
+    --bravo-actions-w:368px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(5)){
+    --bravo-actions-w:448px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(2)):not(:has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(3))){
+    --bravo-actions-w:200px;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content
+    table:is(.table,.bravo-data-table,.bravo-smart-table):has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):only-child):not(:has(
+      td:is([data-cell-kind="actions"],.rm-col-actions)
+      :is(.rm-action-btn,[data-table-action],.btn):nth-child(2))){
+    --bravo-actions-w:124px;
+  }
+}
+
+/* ── «إلغاء» الرجوع/الإغلاق ليس خطرًا: إطار بلون القسم الفرعي ──
+   الدلالة الأصلية: btn-cancel صنف قالب أحمر مُعاد استخدامه للحذف
+   والخطر (تأكيد الحذف بأيقونة سلة، إزالة صورة، إلغاء طلبية/شيك/
+   أمر شراء داخل الجدول بنوع danger صريح) — كل دول يفضلوا أحمر
+   كما هم. اللي هنا فقط إلغاء النموذج/النافذة (رجوع بلا تنفيذ):
+   زر تذييل النموذج aria-label="إلغاء"، وbtn-cancel مع outline،
+   وزر إلغاء نافذة التأكيد (بلا أيقونة سلة). اللون هو --sc نفسه
+   بلا أي درجة جديدة، والشكل والحجم والأيقونة كما هي. */
+html body :is(#bravo-workspace,.modal)
+  :is(.hdr-action-btn[aria-label="إلغاء"]:not(.hdr-action-btn--danger),
+      .btn-cancel.btn-outline,
+      .modal-footer .btn-cancel:not(:has(svg.lucide-trash-2))){
+  --reference-tone:var(--sc,var(--p-2563eb)) !important;
+  --btn-c:var(--sc,var(--p-2563eb)) !important;
+  --btn-own:var(--sc,var(--p-2563eb)) !important;
+  --hdr-accent:var(--sc,var(--p-2563eb)) !important;
+  background:var(--ds-color-white) !important;
+  color:var(--sc,var(--p-2563eb)) !important;
+  -webkit-text-fill-color:currentColor !important;
+  border:1.5px solid var(--sc,var(--p-2563eb)) !important;
+}
+html body :is(#bravo-workspace,.modal)
+  :is(.hdr-action-btn[aria-label="إلغاء"]:not(.hdr-action-btn--danger),
+      .btn-cancel.btn-outline,
+      .modal-footer .btn-cancel:not(:has(svg.lucide-trash-2)))
+  :is(.hdr-solid-icon,.hdr-mini-icon){
+  background:var(--ds-color-white) !important;
+  color:var(--sc,var(--p-2563eb)) !important;
+  border:1px solid var(--sc,var(--p-2563eb)) !important;
+}
+html body :is(#bravo-workspace,.modal)
+  :is(.hdr-action-btn[aria-label="إلغاء"]:not(.hdr-action-btn--danger),
+      .btn-cancel.btn-outline,
+      .modal-footer .btn-cancel:not(:has(svg.lucide-trash-2))) svg{
+  color:var(--sc,var(--p-2563eb)) !important;
+  stroke:currentColor !important;
+}
+html body :is(#bravo-workspace,.modal)
+  :is(.hdr-action-btn[aria-label="إلغاء"]:not(.hdr-action-btn--danger),
+      .btn-cancel.btn-outline,
+      .modal-footer .btn-cancel:not(:has(svg.lucide-trash-2))):hover:not(:disabled){
+  background:var(--sc,var(--p-2563eb)) !important;
+  color:var(--ds-color-white) !important;
+  -webkit-text-fill-color:currentColor !important;
 }

@@ -7,10 +7,10 @@
 html body :is([data-section="sales"],[data-section="purchases"],
   [data-section="suppliers"],[data-section="customers"],[data-section="pos"],
   [data-section="invoices"],[data-section="debts"],[data-section="expenses"]){
-  --com-deep:color-mix(in srgb,var(--sc,var(--p-2563eb)) 70%,var(--ds-color-black));
+  --com-deep:var(--sc,var(--p-2563eb));
   --com-gradient:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 82%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-2563eb)) 66%,var(--ds-color-black)));
+    var(--sc,var(--p-2563eb)),
+    var(--sc,var(--p-2563eb)));
 }
 
 /* ── تباين: نص بلون القسم على أبيض/فاتح يبقى نفس اللون بدرجة مقروءة ── */

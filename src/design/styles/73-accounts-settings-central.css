@@ -12,7 +12,7 @@
      على ‎#f1f5f9‎ ≈ 4.3:1 للنص الصغير) — مشتق من توكن النص نفسه */
   --sys-text-3:color-mix(in srgb,var(--sys-text,var(--bravo-ink)) 72%,var(--sys-surface,var(--ds-color-white)));
   --text-muted:color-mix(in srgb,var(--sys-text,var(--bravo-ink)) 72%,var(--sys-surface,var(--ds-color-white)));
-  --sc-deep:color-mix(in srgb,var(--sc,var(--p-2563eb)) 76%,var(--ds-color-black));
+  --sc-deep:var(--sc,var(--p-2563eb));
   min-width:0;
 }
 :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
@@ -48,7 +48,7 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     :is(.form-tab.is-active,.form-tab.active,[role="tab"][aria-selected="true"]){
-  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
+  background:linear-gradient(135deg,var(--sc-deep),var(--sc,var(--p-2563eb))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
@@ -109,7 +109,7 @@ html body :is([data-section="settings"],[data-section="reports"],[data-section="
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
     button[role="switch"][aria-checked="true"] > span:first-child,
 body .modal button[role="switch"][aria-checked="true"] > span:first-child{
-  background:linear-gradient(135deg,var(--sc-deep,var(--p-1d4ed8)),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
+  background:linear-gradient(135deg,var(--sc-deep,var(--p-1d4ed8)),var(--sc,var(--p-2563eb))) !important;
 }
 html body :is([data-section="settings"],[data-section="reports"],[data-section="academy"],
     [data-section="debts"],[data-section="expenses"],[data-section="books"])
@@ -189,7 +189,7 @@ html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"
 /* ——— بطاقات/شرائح الاختيار النشطة: أبيض على درجة عميقة من لون القسم ——— */
 html body :is([data-section="settings"],[data-section="academy"],[data-section="books"])
     .books-category-active{
-  background:linear-gradient(135deg,var(--sc-deep),color-mix(in srgb,var(--sc,var(--p-2563eb)) 62%,var(--ds-color-black))) !important;
+  background:linear-gradient(135deg,var(--sc-deep),var(--sc,var(--p-2563eb))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
 }
 

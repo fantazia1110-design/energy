@@ -20,8 +20,8 @@
   :is(.dsr-chip.active,.filter-chip.active,.tab-btn.active,
       [aria-pressed="true"],[aria-selected="true"]){
   background:linear-gradient(135deg,
-    color-mix(in srgb,var(--sc,var(--p-d97706)) 74%,var(--ds-color-black)),
-    color-mix(in srgb,var(--sc,var(--p-d97706)) 62%,var(--ds-color-black))) !important;
+    var(--sc,var(--p-d97706)),
+    var(--sc,var(--p-d97706))) !important;
   color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
 }
 [data-section="perfumes"] .main-content
