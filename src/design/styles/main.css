@@ -52909,3 +52909,107 @@ html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, t
   padding: 2px 8px !important;
   white-space: nowrap !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٢٠ — القاتل الحقيقي للنصوص الطولية: قاعدة سطح المكتب القديمة
+   (html[data-bravo-display-mode] + .dt-scroll-region > table...)
+   بخصوصية (1,7,3) كانت تفرض table-layout:fixed وmin-width:0 فتنعصر
+   الأعمدة مهما فعلنا، وقاعدة 46102 تفرض الالتفاف على جداول الملاءمة.
+   هنا نهزمهما بخصوصية أعلى: تخطيط تلقائي، أعمدة بمقاس محتواها،
+   سطر واحد للرؤوس والخلايا، وسكرول جداول ملوّن مباشرة بـ--sc
+   ══════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table {
+    table-layout: auto !important;
+    width: 100% !important;
+    min-width: 720px !important;
+    max-width: none !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table :is(th, td) {
+    min-width: max-content !important;
+    max-width: none !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    overflow: visible !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table td[data-field-role='identity'] {
+    white-space: normal !important;
+    min-width: 200px !important;
+    width: auto !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table td[data-field-role='identity'] .dt-cell-value {
+    white-space: normal !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table td[colspan] {
+    white-space: normal !important;
+    min-width: 0 !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table :is(.bravo-badge, .rm-status-pill, .rm-code-badge, .badge) {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    min-width: max-content !important;
+    max-width: none !important;
+  }
+  /* وضع الكروت (records) على الهاتف يبقى كما هو بعيدًا عن كل ما سبق */
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view='records'] > table.table.bravo-data-table.bravo-smart-table {
+    min-width: 0 !important;
+  }
+  html[data-bravo-display-mode] body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view='records'] > table.table.bravo-data-table.bravo-smart-table :is(th, td) {
+    white-space: normal !important;
+    min-width: 0 !important;
+  }
+}
+/* بقية الجداول (بلا وضع عرض): تخطيط تلقائي وبلا سقف عرض للخلايا */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) {
+  table-layout: auto !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td) {
+  max-width: none !important;
+}
+/* سكرول حاويات الجداول: نفس مقبض البرنامج الملوّن بـ--sc مباشرة */
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container) {
+  scrollbar-width: auto !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar {
+  width: 14px !important;
+  height: 14px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 12%, transparent) !important;
+  border-radius: 999px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--sc, var(--primary)) 80%, #ffffff),
+    var(--sc, var(--primary)) 52%,
+    color-mix(in srgb, var(--sc, var(--primary)) 82%, #0f172a)) !important;
+  border: 3px solid transparent !important;
+  border-radius: 999px !important;
+  background-clip: padding-box !important;
+  min-height: 36px !important;
+  min-width: 36px !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--sc, var(--primary)) 68%, #ffffff),
+      color-mix(in srgb, var(--sc, var(--primary)) 86%, #0f172a) 52%,
+      color-mix(in srgb, var(--sc, var(--primary)) 84%, #020617)) !important;
+    border-width: 2px !important;
+  }
+}
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--sc, var(--primary)) 68%, #ffffff),
+    color-mix(in srgb, var(--sc, var(--primary)) 86%, #0f172a) 52%,
+    color-mix(in srgb, var(--sc, var(--primary)) 84%, #020617)) !important;
+  border-width: 2px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-corner {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 12%, transparent) !important;
+}
