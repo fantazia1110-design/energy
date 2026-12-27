@@ -20048,7 +20048,7 @@ export function ProductionDetailView({
               </FormCard>
               <FormCard title="4 · الاستهلاك الفعلي والانحراف" subtitle="اترك الخانة فارغة إذا استُهلك المخطط بالضبط" icon={Scale} className="execution-card">
                 {(completionPlan ?? savedPlan) ? <div className="execution-fields grid">
-                  {(completionPlan ?? savedPlan)!.requirements.map(line => {
+                  {((completionPlan ?? savedPlan)?.requirements ?? []).map(line => {
                     const key = `${line.kind}:${line.id}`;
                     const entered = actualConsumption[key];
                     const variance = entered !== undefined && entered.trim() !== '' ? Number(entered) - Number(line.requiredQty) : null;

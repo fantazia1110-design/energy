@@ -29,7 +29,24 @@ SEC.forEach(function(section){
     D.formulas.push({id:'frm-'+String(D.formulas.length+1).padStart(3,'0'),section:section,code:'DEMO-F-'+(i+1),name:{ar:'تركيبة تجريبية - '+p.name.ar},categoryName:p.categoryName,status:'draft',baseBatchSize:'100',unitSymbol:'kg',currentVersion:1,ingredientsCount:0,createdAt:iso(i),isActive:true});
   });
 });
+
+/* مكونات وخطوات للتركيبات التجريبية — بدونها ترفض hydrateOneFromDb إدراجها في المخزن */
+D.formulas.forEach(function(f){
+  var mats=D['raw-materials'].filter(function(x){return x.section===f.section}).slice(0,3);
+  var qs=[38,27,12],ps=[22,34,18];
+  f.ingredients=mats.map(function(m2,j){return {id:'ing-'+f.id+'-'+j,rawMaterialId:m2.id,materialName:m2.name,unitSymbol:'kg',quantity:qs[j]||10,percentage:qs[j]||10,materialPrice:ps[j]||20,notes:''}});
+  f.steps=[{id:'st1',stepNumber:1,title:{ar:'التحضير والخلط'},description:{ar:'تُخلط المكونات تدريجياً مع التقليب المستمر حتى التجانس التام.'},duration:15,temperature:25},{id:'st2',stepNumber:2,title:{ar:'المعاينة والتعبئة'},description:{ar:'تُعاين اللزوجة وقيمة الـpH ثم تُعبّأ في العبوات النهائية.'},duration:10,temperature:25}];
+  f.ingredientsCount=f.ingredients.length;
+  f.products=[f.name];
+});
 [['EGP','جنيه مصري','ج.م',1],['USD','دولار أمريكي','$',50],['SAR','ريال سعودي','ر.س',13.3],['EUR','يورو','€',54]].forEach(function(c,i){D.currencies.push({id:uid(),code:c[0],name:c[1],symbol:c[2],rate:String(c[3]),isBase:i===0,isActive:true,sortOrder:i})});
+
+/* DEMO-LESSONS: دروس أكاديمية تجريبية (نفس معرّفات demoParams) */
+D.lessons=[
+ {id:'demo-1',title:{ar:'صناعة سائل غسيل الأطباق من الصفر'},introduction:{ar:'نتعلم خطوة بخطوة تركيبة سائل أطباق اقتصادية ثابتة الرغوة ومناسبة للأسواق.'},materialsDescription:{ar:'سلفونيك 70% — صودا كاوية — بيتاين — جلسرين — ماء منزوع الأملاح — عطر ليمون.'},manufacturingSteps:{ar:'١) ذوّب الصودا في الماء بحذر. ٢) أضف السلفونيك ببطء مع التقليب. ٣) أضف البيتاين والجلسرين. ٤) اترك الخليط يرتاح ٢٤ ساعة ثم عاين اللزوجة والـpH.'},commonMistakes:{ar:'إضافة الصودا للماء الساخن جداً، أو عدم ترك وقت التعادل الكامل قبل التعبئة.'},safetyInstructions:{ar:'ارتدِ قفازات ونظارة عند التعامل مع الصودا الكاوية، وأضف الصودا إلى الماء لا العكس.'},tips:{ar:'اللزوجة الجيدة تأتي من نسبة الملح المدروسة — جرّب على عينة صغيرة أولاً.'},targetPh:'7.0 – 7.5',temperature:'25°C',mixingTime:'15 دقيقة',videoUrl:'',categoryId:'cat-basics',categoryName:{ar:'أساسيات المنظفات'},isFree:true,isPublished:true,sortOrder:1,createdAt:iso(30),updatedAt:iso(2)},
+ {id:'demo-2',title:{ar:'الصابون السائل الشفاف: سرّ الشفافية'},introduction:{ar:'لماذا يبقى الصابون الشفاف صافياً؟ فهم دور الجلسرين والكحول في منع التعكّر.'},materialsDescription:{ar:'زيت جوز الهند — صودا كاوية — جلسرين — سكر — ماء مقطر.'},manufacturingSteps:{ar:'١) تحضير محلول الصودا. ٢) إضافة الزيوت على درجة حرارة مضبوطة. ٣) إضافة الجلسرين تدريجياً. ٤) الصبّ في قوالب والانتظار حتى التصلّب الكامل.'},commonMistakes:{ar:'التقليب العنيف الذي يدخل فقاعات هواء، أو استعمال ماء عادي غني بالأملاح.'},safetyInstructions:{ar:'التفاعل طارد للحرارة — حضّر محلول الصودا في مكان جيد التهوية.'},tips:{ar:'الشفافية تتحسن مع نقاء الماء وغياب الشوائب المعدنية.'},targetPh:'9 – 10',temperature:'40°C',mixingTime:'10 دقائق',videoUrl:'',categoryId:'cat-soap',categoryName:{ar:'الصابون'},isFree:false,isPublished:true,sortOrder:2,createdAt:iso(20),updatedAt:iso(1)},
+ {id:'demo-3',title:{ar:'ضبط الـpH والثباتية في التركيبات'},introduction:{ar:'قياس الـpH بدقة وأسباب انحرافه مع الوقت وكيفية تثبيته بمخازن حاجزة (buffers).'},materialsDescription:{ar:'شرائط/جهاز قياس pH — سترات الصوديوم — حمض الستريك — عينات من التركيبة.'},manufacturingSteps:{ar:'١) عاين الـpH بعد التعادل الكامل. ٢) اضبط بحمض الستريك أو الصودا المخففة قطرة قطرة. ٣) أعد القياس بعد ٤٨ ساعة للتأكد من الثبات.'},commonMistakes:{ar:'الضبط قبل اكتمال التفاعل، فينحرف الـpH لاحقاً داخل العبوة.'},safetyInstructions:{ar:'جرّب الضبط على عينة مخبرية صغيرة قبل التشغيل الكامل.'},tips:{ar:'سجّل كل تعديل — سجلّ الضبط هو مرجعك عند أي انحراف لاحق.'},targetPh:'حسب المنتج',temperature:'25°C',mixingTime:'قياس متكرر',videoUrl:'',categoryId:'cat-basics',categoryName:{ar:'أساسيات المنظفات'},isFree:true,isPublished:true,sortOrder:3,createdAt:iso(12),updatedAt:iso(0)}
+];
 function page(arr,q){var lim=Number(q.get('limit')||50),pg=Number(q.get('page')||1);var sec=q.get('section');var rows=arr.filter(function(r){return !sec||!r.section||r.section===sec});var s=(q.get('search')||'').trim();if(s)rows=rows.filter(function(r){return JSON.stringify(r).indexOf(s)>-1});var tot=rows.length;return {success:true,data:rows.slice((pg-1)*lim,pg*lim),pagination:{page:pg,limit:lim,total:tot,totalPages:Math.ceil(tot/lim)}}}
 ['detergents'].forEach(function(s2){D.warehouses.push({id:uid(),code:'WH-2'+s2.slice(0,2),name:{ar:'مخزن التعبئة والتغليف'},type:'branch',section:s2,address:'الجيزة',manager:'أحمد',phone:'01000000001',notes:'',isDefault:false,isActive:true,createdAt:iso(60)})});
 (function(){var b=D.invoices.filter(function(r){return r.status==='partially_paid'})[0];if(b){var c=JSON.parse(JSON.stringify(b));c.id='demo-partial';c.items=c.items||[];D.invoices.push(c)}})();
@@ -48,7 +65,13 @@ SEC.forEach(function(sp){
   }
 });
 /* DEMO-DERIVED: قوايم مشتقة محتاجة في صفحات التفاصيل */
-D.invoices.forEach(function(i){ i.items = i.items || []; i.payments = i.payments || []; });
+D.invoices.forEach(function(i,ix){
+  if(!i.items||!i.items.length){
+    var pool=D.products.filter(function(x){return x.section===i.section});
+    i.items=[0,1].map(function(j){var pr2=pool[(ix+j)%Math.max(1,pool.length)];var qty2=2+j,price2=Number((pr2&&pr2.retailPrice)||50);return {id:'it-'+i.id+'-'+j,productId:pr2?pr2.id:null,productName:pr2?pr2.name:{ar:'منتج'},quantity:qty2,unitPrice:price2,discount:0,total:qty2*price2}});
+  }
+  i.payments = i.payments || [];
+});
 D.customers.forEach(function(c){
   c.invoices = D.invoices.filter(function(i){return i.customerId===c.id});
   c.payments = [];
@@ -87,6 +110,15 @@ if(res==='production-batches'&&parts.length===2&&(m==='PUT'||m==='PATCH')){
   return Promise.resolve(J({success:true,data:prec||pba,message:pba.action==='start'?'تم بدء التصنيع وحجز المواد':pba.action==='complete'?'تم إكمال الدفعة واستهلاك المواد':'تم الحفظ'}));
 }
 if(res==='expenses'&&parts.length===1&&m==='GET'){var epage=page(D.expenses,url.searchParams);epage.summary={totalAmount:D.expenses.filter(function(x){var sec=url.searchParams.get('section');return !sec||x.section===sec}).reduce(function(n,x){return n+Number(x.amount)},0)};return Promise.resolve(J(epage));}
+if(res==='production-batches'&&parts.length===3&&parts[2]==='availability'&&m==='GET'){
+  var avb=D['production-batches'].filter(function(x){return x.id===parts[1]})[0];
+  if(!avb)return Promise.resolve(J({success:false,error:'غير موجود'}));
+  var avmats=D['raw-materials'].filter(function(x){return x.section===avb.section}).slice(0,3);
+  var avq=[12,8,5];
+  var avreqs=avmats.map(function(mm,j){var rq=avq[j]||5,pr=Number(mm.currentPrice)||20,av=Number(mm.currentQuantity)||100;return {kind:'raw_material',id:mm.id,name:(mm.name&&mm.name.ar)||mm.name||'مادة',code:mm.code||null,requiredQty:String(rq),available:String(av),surplusQty:String(Math.max(0,av-rq)),unitPrice:String(pr),cost:String(rq*pr),sufficient:av>=rq,optional:false,unit:'kg'}});
+  var avraw=avreqs.reduce(function(s3,r3){return s3+Number(r3.cost)},0);
+  return Promise.resolve(J({success:true,data:{status:'ready',productName:(avb.productName&&avb.productName.ar)||'منتج',productImage:null,formulaName:'تركيبة تجريبية',plannedQuantity:String(avb.plannedQuantity),rawMaterialsCost:String(avraw),packagingCost:'150',batchQuantity:String(avb.plannedQuantity),scale:'1',unit:avb.unit||'kg',totalCost:String(avraw+150),requirements:avreqs,shortages:[],surpluses:[],excludedPackagingIds:[],excludedPackaging:[],reservedPackagingIds:[],reservedPackaging:[]}}));
+}
 if(D[res]&&parts.length<=2){
  if(m==='GET'){if(parts.length===2){var f=D[res].filter(function(r){return r.id===parts[1]})[0];return Promise.resolve(f?J({success:true,data:f}):J({success:false,error:'غير موجود'},404))}
   if(res==='units'||res==='categories'||res==='warehouses'||res==='currencies')return Promise.resolve(J({success:true,data:D[res].filter(function(r){var sc=url.searchParams.get('section');return !sc||!r.section||r.section===sc})}));
@@ -104,6 +136,12 @@ if(res==='settings'&&(m==='PUT'||m==='POST')){var sb={};try{sb=JSON.parse(o.body
   if(sb.key==='accounting_mode'){ACCMODE=(sb.value==='full'?'full':'simple');try{localStorage.setItem('bravo_demo_accounting_mode',ACCMODE)}catch(e){}}
   return Promise.resolve(J({ok:true,success:true,values:{accounting_mode:ACCMODE}}));}
 if(m!=='GET'&&!(m==='POST'&&(path.indexOf('accounting/journal')===0||path.indexOf('accounting/opening')===0)))return Promise.resolve(J({ok:true,success:true}));
+
+if(res==='academy'&&parts[1]==='lessons'){
+  if(parts.length===2&&m==='GET'){var lm2=url.searchParams.get('manage')==='1';var lrows=D.lessons.filter(function(l){return lm2||l.isPublished});return Promise.resolve(J({success:true,data:lrows}))}
+  if(parts.length===3&&m==='GET'){var lf2=D.lessons.filter(function(l){return l.id===parts[2]})[0];return Promise.resolve(lf2?J({success:true,data:lf2}):J({success:false,error:'الدرس غير موجود'},404))}
+  return Promise.resolve(J({success:true,data:{id:parts[2]||uid(),title:{ar:'درس تجريبي'},isPublished:true}}));
+}
 /* DEMO-404: كيانات مفيهاش داتا في المعاينة ترجع غير موجود بدل سجل فاضي */
 if(parts.length>=2&&['production','debts','academy'].indexOf(res)>-1)return Promise.resolve(J({success:false,error:'غير موجود'},404));
 if(res==='settings'){var k=(new URL(p,location.origin)).searchParams.get('key');var vv={};if(k==='accounting_mode')vv.accounting_mode=ACCMODE;return Promise.resolve(J({ok:true,values:vv}));}

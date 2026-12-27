@@ -51720,3 +51720,113 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
 .fcd-d3 .fcd-content :is(.fcd-status, .fcd-quality) svg { width: 14px; height: 14px; flex: 0 0 14px; }
 .fcd-d3 .fcd-content .fcd-code { font-family: var(--font-code, inherit); direction: ltr; border-style: solid !important; }
 .fcd-d3 .fcd-content:not(#a):not(#b) :is(.fcd-status, .fcd-quality) > * > :is(.quality-badge-icon, .rm-status-pill-icon) { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
+
+/* ════════════════════════════════════════════════════════════════
+   إصلاحات تصميمية مركزية (2026-12-27) — تُحمَّل أخيراً فتتقدّم على قواعد أقدم
+   1) المال في الجداول: رقم + رمز عملة في سطر واحد (لا كبسولة تحت الرقم)
+   2) أزرار إجراءات الجداول: لا تنكمش ولا يلتفّ نصّها + عمود بعرض كافٍ
+   3) كبسولات الحالة: لا تتمدد بعرض العمود
+   4) بلاطات الصور البديلة: مظهر موحّد (جداول / POS / عناصر الإنتاج)
+   5) أرقام الهواتف والرموز في الجداول لا تنكسر
+   6) جوال: حدّ أدنى لعرض الجدول داخل منطقة التمرير (ما لم يعمل وضع البطاقات)
+   ════════════════════════════════════════════════════════════════ */
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money,.rm-money,.rm-measure-cell) {
+  flex-direction: row !important;
+  align-items: baseline !important;
+}
+html body .bravo-data-table .currency-badge--text {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html body .bravo-data-table :is(th,td)[data-column-key="actions"] {
+  width: 16rem !important;
+  min-width: 16rem !important;
+}
+html body .bravo-data-table td[data-cell-kind="actions"] :is(.rm-action-btn,[data-table-action]) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: max-content !important;
+  white-space: nowrap !important;
+}
+html body .bravo-data-table td[data-cell-kind="actions"] :is(.rm-action-btn,[data-table-action]) * {
+  white-space: nowrap !important;
+}
+html body .bravo-data-table .rm-status-pill {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+}
+html body .view-col-emoji {
+  font-size: 1.5rem !important;
+  font-family: "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif !important;
+}
+html body .posv-product-fallback {
+  background: color-mix(in srgb, var(--sc) 10%, var(--ds-color-white)) !important;
+  border: 1px solid color-mix(in srgb, var(--sc) 22%, transparent) !important;
+  border-radius: 1rem !important;
+  padding: .8rem 1.4rem !important;
+}
+html body span.prod-item-media {
+  background: color-mix(in srgb, var(--sc, var(--ds-color-slate-500)) 12%, transparent) !important;
+  border-radius: .5rem !important;
+  color: var(--sc, var(--ds-color-slate-500)) !important;
+}
+html body .bravo-data-table td :is([dir="ltr"],.ltr-num,.phone-num) {
+  white-space: nowrap !important;
+}
+html body .dt-scroll-region {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 640px) {
+  html:not([data-table-mode="cards"]) body .bravo-data-table { min-width: 720px; }
+}
+
+/* ═══ إصلاحات مركزية — جولة ٢ (تجاوز قواعد الجداول الشاملة القديمة ذات الأولوية الأعلى) ═══ */
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.money,.rm-money,.rm-measure-cell) {
+  flex-direction: row !important;
+  align-items: baseline !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money,.rm-money,.rm-measure-cell) {
+  flex-direction: row !important;
+  align-items: baseline !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind="actions"] :is(.rm-action-btn,[data-table-action]):not(.bravo-badge):not(.rm-status-pill):not(.currency-badge) {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  width: auto !important;
+  white-space: nowrap !important;
+}
+html body .bravo-data-table :is(th,td)[data-column-key="actions"] {
+  width: 17.5rem !important;
+  min-width: 17.5rem !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .dt-cell-value.phone-num {
+  white-space: nowrap !important;
+}
+
+/* ═══ إصلاحات مركزية — جولة ٣: قصّ نص القوائم المنسدلة داخل حدودها ═══ */
+html body .select-trigger {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html body .select-trigger :is(.select-value, .select-placeholder) {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html body .select-trigger > svg {
+  flex: 0 0 auto !important;
+}
+html body #bravo-workspace.app-shell .main-content .select-trigger :is(.select-value, .select-placeholder) {
+  white-space: nowrap !important;
+}
+/* قيم بطاقات التفاصيل الرقمية تُحاذى مع بداية السطر (يمين في RTL) لا يسار الخلية */
+[dir="rtl"] .card-body .num-text {
+  text-align: right !important;
+}

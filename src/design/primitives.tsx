@@ -8655,7 +8655,10 @@ export function DataTable<T>({
             {visibleData.map((item, idx) => {
               const rowKey = keyExtractor(item, idx);
               const rowContent = [
-                ...essential.map((col, colIdx) => (
+                ...essential.map((col, colIdx) => {
+                  const renderedCell = cellValue(col, item, idx);
+                  const numericCell = typeof renderedCell === 'string' && /^\+?\d[\d\s-]{5,}\d$/.test(renderedCell.trim());
+                  return (
                   <td
                     key={col.key}
                     data-column-key={col.key}
@@ -8665,9 +8668,10 @@ export function DataTable<T>({
                     data-cell-kind={isActions(col) ? 'actions' : undefined}
                     className={`px-4 py-3 border-b border-[var(--border)] ${col.className || ''}${col.cellAlign ? cellAlignClass(col.cellAlign) : alignClass(col.align)}`}
                   >
-                    <div className="dt-cell-value">{colIdx === 0 ? expandIndicator(rowKey) : null}{cellValue(col, item, idx)}</div>
+                    <div className={`dt-cell-value${numericCell ? ' phone-num' : ''}`} {...(numericCell ? { dir: 'ltr' as const } : {})}>{colIdx === 0 ? expandIndicator(rowKey) : null}{renderedCell}</div>
                   </td>
-                )),
+                  );
+                }),
               ];
               const mainRow = RowWrapper
                 ? <RowWrapper key={rowKey} item={item}>{rowContent}</RowWrapper>
