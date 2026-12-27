@@ -51910,14 +51910,14 @@ html body #bravo-workspace.app-shell .main-content .page-header .page-header-ico
 }
 /* حركات الدخول فورية: بلا تأخير ومدة قصيرة — لا ظهور متقطع بعد التبديل بين الصفحات */
 html body #bravo-workspace.app-shell .main-content .animate-slide-up {
-  animation-duration: 0.22s !important;
-  animation-delay: 0s !important;
+  animation-duration: 0.55s !important;
+  animation-fill-mode: backwards !important;
 }
 html body #bravo-workspace.app-shell .main-content tbody tr {
-  animation: none !important;
+  animation: ppUp 0.3s ease backwards !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner {
-  animation-duration: 0.3s !important;
+  animation-duration: 0.45s !important;
 }
 
 /* ═══ جولة ٧: حركات دخول بلا إخفاء — العنصر مرئي دائماً مهما حدث للحركة.
@@ -52058,4 +52058,55 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
 /* إعادة تأكيد: رؤوس الصفحات مملوءة بلون القسم */
 html body #bravo-workspace.app-shell .main-content .page-header.page-header {
   background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٠ — تأثيرات وحركات تعمل فعلًا: دخول واضح متدرج (بلا opacity صفر
+   في البداية أبدًا، فالعنصر مرئي دائمًا) + pulse الناقص + رفع عند الوقوف
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes slide-up {
+  from { transform: translateY(26px) scale(0.97); }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes slide-in-right {
+  from { transform: translateY(24px) scale(0.97); }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes fade-in {
+  from { transform: translateY(16px); }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes scale-in {
+  from { transform: scale(0.88); }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes hw-in {
+  from { transform: translateY(22px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ppUp {
+  from { transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modal-appear {
+  from { transform: scale(0.94) translateY(-18px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+/* رفع بطاقات الإحصاءات عند الوقوف عليها + تعميق ظل الكروت (قابل للإطفاء من الإعدادات) */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px -16px color-mix(in srgb, var(--sc, var(--primary)) 55%, transparent) !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .card {
+  transition: box-shadow 0.25s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .card:hover {
+  box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent) !important;
 }
