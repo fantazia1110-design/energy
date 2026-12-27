@@ -52839,3 +52839,73 @@ html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, t
     min-width: 0 !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٨ — من لقطة الموردين: أيقونات كروت .sup-stat إيموجي ملوّنة
+   داخل بلاطات squircle، ورؤوس الجداول وخلاياها في سطر واحد دائمًا
+   (لا كسر منتصف كلمة أبدًا)، وتكبير إيموجي صورة الخلية وشارة العملة
+   ══════════════════════════════════════════════════════════════════ */
+/* بلاطة أيقونة كروت الإحصاء المدمجة (.sup-stat) */
+html body #bravo-workspace.app-shell .main-content .sup-stat .sup-stat-icon.sup-stat-icon {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  color: #fff !important;
+  padding: 0 !important;
+  flex: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .sup-stat .sup-stat-icon.sup-stat-icon .icon-emoji {
+  font-size: calc(1rem * 1.55);
+  filter: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .sup-stat .sup-stat-icon.sup-stat-icon svg {
+  color: #fff !important;
+  filter: none !important;
+}
+/* رؤوس الجداول: سطر واحد دائمًا بلا أي كسر — بأقصى خصوصية ممكنة */
+html body #bravo-workspace.app-shell .main-content table.bravo-data-table.bravo-data-table thead tr th,
+html body #bravo-workspace.app-shell .main-content table.table.table thead tr th,
+html body #bravo-workspace.app-shell .main-content table.data-table thead tr th,
+html body #bravo-workspace.app-shell .main-content table thead tr th {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+/* خلايا البيانات: سطر واحد أيضًا — الاسم والتفاصيل الممتدة فقط تلتف */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td {
+  white-space: nowrap !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td:is([data-field-role='identity'], [colspan]) {
+  white-space: normal !important;
+}
+/* أزرار إجراءات الصف: لا تتمدد مع الصف — حجمها ثابت ومتوسطة */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td[data-cell-kind='actions'] .dt-cell-value {
+  align-items: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td .rm-action-btn {
+  align-self: center !important;
+  flex: none !important;
+}
+/* إيموجي صورة الخلية: أكبر داخل بلاطة squircle واضحة */
+html body #bravo-workspace.app-shell .main-content table .view-col-thumb.view-col-thumb {
+  border-radius: 30% !important;
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 32%, transparent) !important;
+  box-shadow: 0 6px 12px -6px rgba(15, 23, 42, 0.35) !important;
+}
+html body #bravo-workspace.app-shell .main-content table .view-col-emoji.view-col-emoji {
+  font-size: calc(1rem * 1.9) !important;
+}
+/* شارة العملة داخل الخلايا: مقروءة ولا تُقصّ */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td .currency-badge {
+  font-size: calc(1rem * 0.74) !important;
+  padding: 2px 8px !important;
+  white-space: nowrap !important;
+}

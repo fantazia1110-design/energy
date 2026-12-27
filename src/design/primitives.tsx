@@ -3454,7 +3454,7 @@ export function CardStat({
       }
     >
       <span className="sup-stat-head">
-        {icon ? <span className="sup-stat-icon">{icon}</span> : null}
+        {icon ? <span className="sup-stat-icon">{(() => { const e = resolve3DIcon(icon); return e ? <span className="icon-emoji" aria-hidden="true">{e}</span> : icon; })()}</span> : null}
         <span className="sup-stat-label">{label}</span>
       </span>
       <span suppressHydrationWarning className="sup-stat-amount">
