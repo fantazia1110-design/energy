@@ -3371,3 +3371,24 @@ html body :is(#bravo-workspace,.modal)
 .sidebar:not(.tsb) .nav-row-pair > .nav-item:hover ~ .nav-caret.is-open {
   color: var(--section-color) !important;
 }
+
+/* ═══ إصلاح Floating Depth: نصّ العنصر النشط + توسيط أسهم النزلة ═══
+   1) قاعدة العطور (سطر 2833 أعلاه): تلوّن خلفية غلاف النص .w-full للعنصر
+      النشط بتدرّج كهرماني غامق. كانت مختفية تحت خلفية العنصر الكاملة
+      القديمة، وبعد البطاقات البيضاء ظهرت كشريط غامق حول النص وفوقه.
+      نلغي الخلفية وملء النص داخل نطاق السايد بار الجديد فقط —
+      الكارت الأبيض والأيقونة النشطة كما هما بالضبط.
+   2) أسهم النزلة .nav-caret تلتصق بأعلى الصف (قاعدة stretch قديمة
+      بمحتوى علوي)؛ نوسّطها عموديًا داخل صفّها. */
+.sidebar:not(.tsb) .sidebar-nav .nav-item.active .w-full {
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--hov-c-1a1240) !important;
+}
+.sidebar:not(.tsb) .nav-row-pair > .nav-caret {
+  align-self: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
