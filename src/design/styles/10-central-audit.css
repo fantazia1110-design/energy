@@ -3509,3 +3509,163 @@ html body .page-header .view-mode-toggle {
   box-shadow: inset 0 2px 6px color-mix(in srgb, var(--ds-color-black) 10%, transparent),
     0 6px 14px -10px color-mix(in srgb, var(--ds-color-black) 25%, transparent) !important;
 }
+
+/* ═══ الصفحة الرئيسية للأقسام — إعادة بناء مركزية ═══
+   الرئيسية العامة للأقسام (overview/dashboard داخل ‎.sp-page‎)
+   بتنسيق وبنية مركزيين من طبقة واحدة هنا، بنفس محتواها
+   وبياناتها الحقيقية بالكامل، وبنفس لمسات الاختيار ١
+   (عمق زجاجي، لمعات علوية، ظلال ملوّنة بلون القسم، كبسولات):
+   غلاف صورة القسم، شبكة «الأقسام الرئيسية»، لوحة التحليلات
+   (كروت إحصائية وكروت نماذج وأشرطة ترتيب وروابط تقارير)،
+   الإجراءات السريعة، وكروت القوائم أسفل الرئيسية.
+   النطاقات محصورة في جذور الرئيسية فقط (.sp-auto-5 للغلاف،
+   .areas، .bravo-analytics، .qa-strip-grid، .dash-equal-grid،
+   ‎.sp-auto-11‎) فلا تمسّ أي صفحة داخلية، ولا تغيير في أي
+   تخطيط أو أعمدة أو ارتفاعات — أسطح وظلال ولمعان واستدارة فقط.
+   هيدر الترحيب (.hw-*) مُغطّى أصلًا بطبقة الاختيار ١ أعلاه. */
+
+/* غلاف صورة القسم */
+html body .sp-page .sp-auto-5 {
+  border-radius: 24px !important;
+  box-shadow: 0 22px 44px -18px color-mix(in srgb, var(--sp-c) 50%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 55%, transparent),
+    inset 0 -3px 8px color-mix(in srgb, var(--ds-color-black) 12%, transparent) !important;
+}
+html body .sp-page .sp-auto-5 .sp-auto-8 {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 45%, transparent),
+    0 12px 26px -8px color-mix(in srgb, var(--ds-color-black) 38%, transparent) !important;
+}
+
+/* شبكة الأقسام الرئيسية: عنوان بخط ملوّن + بطاقات بعمق ولمعة على الأيقونة */
+html body .sp-page .areas-title {
+  position: relative;
+  padding-bottom: 12px;
+}
+html body .sp-page .areas-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sp-cl), var(--sp-c));
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--sp-c) 65%, transparent);
+}
+html body .sp-page .area-card {
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 70%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 6%, transparent),
+    0 10px 22px -12px color-mix(in srgb, var(--ds-color-black) 28%, transparent) !important;
+}
+html body .sp-page .area-card:hover {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 75%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 6%, transparent),
+    0 18px 34px -12px color-mix(in srgb, var(--ds-color-black) 36%, transparent) !important;
+}
+html body .sp-page .area-ico {
+  position: relative;
+}
+html body .sp-page .area-ico::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) rotate(-14deg);
+  width: 44%;
+  height: 52%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--ds-color-white) 38%, transparent), transparent 70%);
+}
+
+/* لوحة التحليلات: كروت الإحصائيات بعمق ولمعة أيقونة */
+html body .sp-page .bravo-analytics .bravo-stat-card {
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 70%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 5%, transparent),
+    0 12px 24px -14px color-mix(in srgb, var(--ds-color-black) 30%, transparent) !important;
+}
+html body .sp-page .bravo-analytics .bravo-stat-card-icon {
+  position: relative;
+  box-shadow: inset 0 2px 2px color-mix(in srgb, var(--ds-color-white) 60%, transparent),
+    inset 0 -3px 5px color-mix(in srgb, var(--ds-color-black) 12%, transparent),
+    0 8px 16px -8px color-mix(in srgb, var(--sc) 55%, transparent) !important;
+}
+html body .sp-page .bravo-analytics .bravo-stat-card-icon::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 6px;
+  width: 48%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--ds-color-white) 78%, transparent), transparent 70%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* كروت النماذج في الرئيسية (تحليلات + إجراءات سريعة + قوائم) */
+html body .sp-page :is(.bravo-analytics, .dash-equal-grid) .card,
+html body .sp-page .sp-auto-11.card {
+  border-radius: 24px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 70%, transparent),
+    inset 0 -3px 8px color-mix(in srgb, var(--ds-color-black) 5%, transparent),
+    0 16px 32px -16px color-mix(in srgb, var(--ds-color-black) 28%, transparent) !important;
+}
+html body .sp-page :is(.bravo-analytics, .dash-equal-grid) .form-card-head-icon,
+html body .sp-page .sp-auto-11 .form-card-head-icon {
+  position: relative;
+  box-shadow: inset 0 2px 2px color-mix(in srgb, var(--ds-color-white) 60%, transparent),
+    inset 0 -3px 5px color-mix(in srgb, var(--ds-color-black) 14%, transparent),
+    0 8px 16px -8px color-mix(in srgb, var(--sp-c) 50%, transparent) !important;
+}
+html body .sp-page :is(.bravo-analytics, .dash-equal-grid) .form-card-head-icon::after,
+html body .sp-page .sp-auto-11 .form-card-head-icon::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 6px;
+  width: 48%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--ds-color-white) 78%, transparent), transparent 70%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* أشرطة ترتيب الأكثر مبيعًا وروابط التقارير */
+html body .sp-page .bravo-analytics-rank-track {
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ds-color-black) 18%, transparent) !important;
+}
+html body .sp-page .bravo-analytics-rank-fill {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 45%, transparent) !important;
+}
+html body .sp-page .bravo-analytics-links a {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 55%, transparent),
+    0 6px 14px -8px color-mix(in srgb, var(--ds-color-black) 28%, transparent);
+}
+
+/* الإجراءات السريعة: كبسولات ملونة بعمق */
+html body .sp-page .qa-strip-grid .bravo-quick-action {
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 50%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 14%, transparent),
+    0 12px 22px -12px color-mix(in srgb, var(--qa-color) 65%, transparent) !important;
+}
+html body .sp-page .qa-strip-grid .bravo-quick-action:hover {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 55%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 14%, transparent),
+    0 18px 30px -12px color-mix(in srgb, var(--qa-color) 70%, transparent) !important;
+}
+html body .sp-page .qa-strip-grid .bravo-quick-action-icon {
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ds-color-white) 45%, transparent),
+    inset 0 -2px 4px color-mix(in srgb, var(--ds-color-black) 10%, transparent) !important;
+}
