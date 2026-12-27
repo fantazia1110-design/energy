@@ -51838,3 +51838,51 @@ html body #bravo-workspace.app-shell .main-content .bravo-stat-card :is(.bravo-s
   -webkit-text-fill-color: currentColor !important;
 }
 .hw-action-bell { overflow: visible !important; }
+
+/* ═══ إصلاحات الهيدرات والحركات — جولة ٥ ═══ */
+/* ١) هيدر الصفحة ثابت بلا حركة دخول متدرجة عند كل تنقّل */
+html body .page-header .animate-slide-up,
+html body .page-header-identity,
+html body .page-header-actions,
+html body .page-header-search {
+  animation: none !important;
+}
+/* ٢) تقليل الحركة: صفر تأخير أيضاً (لا اختفاء انتظار) — من الإعدادات أو نظام التشغيل */
+html[data-reduce="on"] *,
+html[data-reduce="on"] *::before,
+html[data-reduce="on"] *::after {
+  animation-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0s !important; }
+}
+/* ٣) رؤوس الجداول لاصقة أعلى منطقة التمرير (ديسكتوب) */
+@media (min-width: 768px) {
+  html body #bravo-workspace.app-shell .main-content .dt-scroll-region {
+    max-height: calc(100dvh - 205px) !important;
+    overflow-y: auto !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .bravo-data-table thead th {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 6;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.10);
+  }
+}
+@media (min-width: 768px) {
+  html body #bravo-workspace.app-shell .main-content .bravo-table-card .dt-scroll-region.dt-fit-viewport[data-table-view] {
+    max-height: calc(100dvh - 205px) !important;
+    overflow-y: auto !important;
+  }
+}
+/* تقليل الحركة يهزم سلّم التأخير المتدرج العام (nth-child) أيضاً */
+html[data-reduce="on"] body #bravo-workspace.app-shell .main-content *,
+html[data-reduce="on"] body #bravo-workspace.app-shell .main-content *::before,
+html[data-reduce="on"] body #bravo-workspace.app-shell .main-content *::after {
+  animation-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #bravo-workspace.app-shell .main-content *,
+  html body #bravo-workspace.app-shell .main-content *::before,
+  html body #bravo-workspace.app-shell .main-content *::after { animation-delay: 0s !important; }
+}

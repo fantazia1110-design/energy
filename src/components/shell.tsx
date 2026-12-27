@@ -1701,7 +1701,7 @@ export function QuickActionLink({ action, index, sectionColor }: { action: { lab
     <Link href={action.href}
       className="bravo-quick-action group relative flex flex-col items-center justify-center overflow-hidden animate-slide-up spp-auto-1"
       style={{
-        ['--spp-dyn-1' as string]: `${0.6 + index * 0.1}s`,
+        ['--spp-dyn-1' as string]: `${0.15 + Math.min(index, 4) * 0.07}s`,
         ['--qa-color' as string]: sc,
         ['--qa-color-light' as string]: `color-mix(in srgb, ${sc} 78%, var(--ds-color-white))`,
         ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${sc} 28%, transparent)`,

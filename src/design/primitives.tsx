@@ -941,7 +941,7 @@ function ButtonPrimitive({
       const isDanger = headerVariant === 'danger';
       const accent = isDanger ? P['dc2626'] : color;
       const compactStyle: React.CSSProperties = {
-        animationDelay: `${0.05 + index * 0.06}s`,
+        animationDelay: `${0.05 + Math.min(index, 6) * 0.06}s`,
         animationFillMode: 'backwards',
         padding: iconOnly ? 'var(--p-rem-0-5)' : 'var(--p-rem-0-5) var(--p-rem-0-95)',
         fontSize: 'var(--p-rem-0-88)',
@@ -999,7 +999,7 @@ function ButtonPrimitive({
       'data-amber-action': isAmberAction(color) ? 'true' : undefined,
       className: 'hdr-action-btn hdr-action-btn--solid group relative flex items-center gap-2 p-2 dsr-control overflow-hidden animate-slide-up shrink-0',
       style: {
-        animationDelay: `${0.1 + index * 0.1}s`,
+        animationDelay: `${0.1 + Math.min(index, 5) * 0.07}s`,
         animationFillMode: 'backwards' as const,
         background: gradient ? `linear-gradient(145deg, ${colorLight}, ${color})` : color,
         border: 'var(--p-px-1-5) solid var(--p-rgba-255-255-255-0-45)',
@@ -1487,7 +1487,7 @@ export function StatCard({
     <div
       className={`bravo-stat-card group relative flex items-center overflow-hidden animate-slide-up ${className}`}
       style={{
-        animationDelay: `${0.1 + (delay || index) * 0.1}s`,
+        animationDelay: `${0.1 + Math.min(delay || index, 4) * 0.08}s`,
         animationFillMode: 'backwards' as const,
         cursor: 'pointer',
         ...statVars,
@@ -2877,7 +2877,7 @@ export function HeaderImportExport({
         ariaExpanded={open}
         onClick={() => setOpen((o) => !o)}
         style={{
-          animationDelay: `${0.1 + index * 0.1}s`,
+          animationDelay: `${0.1 + Math.min(index, 5) * 0.07}s`,
           animationFillMode: 'backwards',
           background: gradient ? headerGradient(colorLight, color) : color,
           border: 'var(--px-1-5) solid var(--hie-white-45)',
@@ -3473,7 +3473,7 @@ export function SupplierCard({
       className="bravo-sup-card sup-card animate-slide-up"
       data-selected={selected ? 'true' : 'false'}
       style={{
-        animationDelay: `${0.05 + index * 0.06}s`,
+        animationDelay: `${0.05 + Math.min(index, 6) * 0.06}s`,
         animationFillMode: 'backwards' as const,
         position: 'relative',
         overflow: 'hidden',

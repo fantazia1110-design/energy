@@ -10809,7 +10809,7 @@ function FormulaCard({
       selectionControl={selectionControl}
       className="animate-slide-up"
       selected={selected}
-      animationDelay={`${0.05 + index * 0.06}s`}
+      animationDelay={`${0.05 + Math.min(index, 6) * 0.06}s`}
     />
   );
 }
