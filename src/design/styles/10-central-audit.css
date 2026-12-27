@@ -3742,3 +3742,141 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
     gap: 4px !important;
   }
 }
+
+/* ═══ لوحة التحليلات: إعادة تصميم كاملة ═══
+   تغيير نهائي لشكل لوحة تحليلات الرئيسية بنفس بياناتها:
+   كروت الإحصائيات من كتل ملوّنة صمّاء بنص أبيض إلى كروت فاتحة
+   مرتفعة (بلاطة أيقونة متدرّجة بلون القسم في الأعلى، رقم غامق
+   كبير بشارة عملة ملوّنة بجانبه، عنوان غامق، ووصف سفلي بخط
+   فاصل)، وترويسات كروت النماذج من شريط ملوّن كامل إلى شريط
+   خفيف ونص غامق، وجدول المبيعات برأس خفيف وصفوف متمركزة
+   وملاحظة كشريط سفلي، وكروت الأكثر مبيعًا بأسطح فاتحة.
+   النطاق .sp-page .bravo-analytics فقط، والبيانات كما هي. */
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid {
+  align-items: start !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  text-align: start !important;
+  gap: 12px !important;
+  padding: 18px !important;
+  min-height: 0 !important;
+  background: linear-gradient(180deg, var(--ds-color-white), color-mix(in srgb, var(--sc) 6%, var(--ds-color-white))) !important;
+  border: 1px solid color-mix(in srgb, var(--sc) 25%, transparent) !important;
+  color: var(--ds-ink-strong) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 80%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--sc) 45%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card:hover {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 85%, transparent),
+    0 22px 38px -18px color-mix(in srgb, var(--sc) 55%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-icon {
+  align-self: flex-start !important;
+  margin: 0 !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 68%, var(--ds-color-white)), var(--sc)) !important;
+  border: 1px solid color-mix(in srgb, var(--ds-color-white) 45%, transparent) !important;
+  color: var(--ds-color-white) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-body {
+  align-items: flex-start !important;
+  text-align: start !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
+  gap: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-value {
+  color: var(--ds-ink-strong) !important;
+  margin-top: 10px;
+  min-height: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-heading {
+  color: var(--ds-ink-strong) !important;
+  font-size: .95rem !important;
+  font-weight: 800;
+  margin-top: 6px;
+  min-height: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-subtitle {
+  color: var(--text-secondary) !important;
+  margin-top: auto !important;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--sc) 18%, transparent);
+  text-align: start;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) .currency-badge {
+  order: 1 !important;
+  margin: 0 !important;
+  flex: none !important;
+  background: color-mix(in srgb, var(--sc) 14%, transparent) !important;
+  color: color-mix(in srgb, var(--sc) 68%, var(--ds-ink-strong)) !important;
+  border-radius: 999px !important;
+  padding: 1px 8px !important;
+  font-weight: 800;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .card {
+  background: linear-gradient(180deg, var(--ds-color-white), color-mix(in srgb, var(--sc) 4%, var(--ds-color-white))) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--sc) 13%, transparent), color-mix(in srgb, var(--sc) 5%, transparent)) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--sc) 24%, transparent) !important;
+  border-start-start-radius: 24px;
+  border-start-end-radius: 24px;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head-title {
+  color: var(--ds-ink-strong) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head-sub {
+  color: var(--text-secondary) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head-icon {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 68%, var(--ds-color-white)), var(--sc)) !important;
+  border: 1px solid color-mix(in srgb, var(--ds-color-white) 45%, transparent) !important;
+  color: var(--ds-color-white) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head-icon svg {
+  color: var(--ds-color-white) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table thead th {
+  background: color-mix(in srgb, var(--sc) 12%, transparent) !important;
+  color: color-mix(in srgb, var(--sc) 66%, var(--ds-ink-strong)) !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--sc) 38%, transparent) !important;
+  font-weight: 800;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table tbody td {
+  color: var(--ds-ink-strong);
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--sc) 4%, transparent);
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-note {
+  background: color-mix(in srgb, var(--sc) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc) 18%, transparent);
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-note b {
+  color: var(--ds-ink-strong);
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-rank li {
+  background: linear-gradient(180deg, var(--ds-color-white), color-mix(in srgb, var(--sc) 4%, var(--ds-color-white))) !important;
+  border-color: color-mix(in srgb, var(--sc) 20%, transparent) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 70%, transparent),
+    0 8px 18px -12px color-mix(in srgb, var(--ds-color-black) 25%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-rank-fill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 70%, var(--ds-color-white)), var(--sc)) !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-links a {
+  background: color-mix(in srgb, var(--sc) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--sc) 28%, transparent) !important;
+  color: color-mix(in srgb, var(--sc) 70%, var(--ds-ink-strong)) !important;
+  font-weight: 800;
+  padding: 8px 16px !important;
+}
