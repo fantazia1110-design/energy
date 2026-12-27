@@ -9097,6 +9097,7 @@ export function StaticReportTable<T>({
 }) {
   if (data.length === 0 && emptyMode === 'placeholder') return <EmptyState title={emptyTitle} />;
   return (
+    <div className="table-container dt-scroll-region" tabIndex={0} role="region" aria-label="جدول التقرير">
     <table className={tableClassName}>
       {caption ? <caption>{caption}</caption> : null}
       <thead>
@@ -9142,5 +9143,6 @@ export function StaticReportTable<T>({
         <tfoot>{footer}</tfoot>
       ) : null}
     </table>
+    </div>
   );
 }

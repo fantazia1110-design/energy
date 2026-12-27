@@ -52776,3 +52776,66 @@ html:root:root body .category-strip-rail::-webkit-scrollbar-thumb {
 html body #bravo-workspace.app-shell > .sidebar.sidebar .sidebar-nav {
   --u-scroll-track: color-mix(in srgb, var(--section-color, var(--sc, var(--primary, #2563eb))) 12%, transparent);
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٧ — سكرول الجداول والنصوص: إعادة التمرير الأفقي لحاويات
+   الجداول (كانت ملغاة)، وحدّ أدنى لعرض الجدول داخلها، ومنع كسر
+   الكلمات حرفيًا (overflow-wrap طبيعي) مع حدود دنيا للأعمدة —
+   فالنص يلتف كلمة كاملة أو يتمرر أفقيًا بدل أن يظهر طوليًا
+   ══════════════════════════════════════════════════════════════════ */
+/* حاويات الجداول تمرّر أفقيًا وعموديًا من جديد */
+html body #bravo-workspace.app-shell .main-content :is(.table-container, .dt-scroll-region) {
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+/* الجدول داخل حاوية التمرير لا ينضغط أقل من عرض قراءة مريح */
+html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container) :is(table.bravo-data-table, table.table.table, table.data-table, table) {
+  width: 100% !important;
+  min-width: 720px !important;
+  max-width: none !important;
+}
+/* وضع الكروت على الهاتف (records) يبقى بعرض الحاوية كاملًا */
+html body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view='records'] table.bravo-data-table.table {
+  min-width: 0 !important;
+}
+/* النصوص لا تتكسر حرفيًا أبدًا — اللف عند حدود الكلمات فقط */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td) {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) thead th {
+  white-space: nowrap !important;
+}
+/* حدود دنيا مريحة للأعمدة المعروفة بدورها */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td)[data-field-role='identity'] {
+  min-width: 200px !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td)[data-field-role='code'] {
+  min-width: 96px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td)[data-field-role='status'] {
+  min-width: 116px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td)[data-field-role='category'] {
+  min-width: 124px !important;
+}
+/* الشارات لا تتكسر حروفها هي الأخرى */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td :is(.rm-status-pill, .currency-badge, .unit-badge, .badge, .bravo-badge, .rm-code-badge) {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+/* صفوف التفاصيل الممتدة على كل الأعمدة تلتف بحرية */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) td[colspan] {
+  white-space: normal !important;
+}
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container) :is(table.bravo-data-table, table.table.table, table.data-table, table) {
+    min-width: 640px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-scroll-region[data-table-view='records'] table.bravo-data-table.table {
+    min-width: 0 !important;
+  }
+}
