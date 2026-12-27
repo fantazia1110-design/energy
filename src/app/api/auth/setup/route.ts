@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { organizations, users } from '@/db/schema';
-import { hashPassword } from '@/lib/password';
-import { createSession, SESSION_REMEMBER_TTL_MS } from '@/lib/session';
-import { checkLoginOrigin, serializeSessionCookie } from '@/lib/auth';
-
+import { hashPassword } from '@/lib/server';
+import { createSession, SESSION_REMEMBER_TTL_MS } from '@/lib/server';
+import { checkLoginOrigin, serializeSessionCookie } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 /** هل البرنامج بحاجة لإنشاء أول مدير؟ (لا يوجد أي مستخدم فعّال بكلمة سر) */

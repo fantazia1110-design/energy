@@ -1,5 +1,5 @@
-import { parseLabNumber } from './section-lab-estimate.mjs';
-const sections = new Set(['detergents', 'cosmetics', 'perfumes']);
+import { parseLabNumber } from './section-loaders.mjs';
+const sections = new Set(['detergents']);
 export function customerCreatePayload(form, section) {
   if (!sections.has(section)) throw new Error('اختر القسم');
   const name = typeof form.nameAr === 'string' ? form.nameAr.trim() : '';

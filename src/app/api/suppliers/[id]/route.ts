@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { suppliers, rawMaterials } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, isNull } from 'drizzle-orm';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

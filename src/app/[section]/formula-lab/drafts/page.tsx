@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import FormulaLabTabs from '@/components/sections/FormulaLabTabs';
+import { FormulaLabTabs } from '@/components/sections/shared';
 
 /** تسعير الطلبية ومسوداته في صفحة واحدة بتابين — نفس الشاشتين بنفس الوظائف */
 export default async function Page({ params }: { params: Promise<{ section: SectionId }> }) {

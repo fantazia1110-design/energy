@@ -1,4 +1,4 @@
-import { ProductsListPage } from '@/sections/products/pages';
+import { ProductsListPage } from '@/sections/pages';
 
 /** قائمة المنتجات - خارج نطاق الأقسام الثلاثة */
 export default function ProductsPage() {

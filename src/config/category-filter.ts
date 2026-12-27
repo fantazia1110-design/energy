@@ -18,12 +18,6 @@ export interface FilterCategory {
 
 export const FILTER_CATEGORIES: FilterCategory[] = [
   { id: 'all', label: 'الكل', count: 6, image: '/images/category-filters/all.svg', tone: 'all' },
-  { id: 'perfumes', label: 'العطور', count: 1, image: '/images/category-filters/perfumes.svg', tone: 'perfumes' },
-  { id: 'men', label: 'عطور رجالي', count: 1, image: '/images/category-filters/men.svg', tone: 'men' },
-  { id: 'women', label: 'عطور حريمي', count: 1, image: '/images/category-filters/women.svg', tone: 'women' },
-  { id: 'niche', label: 'عطور نيش', count: 1, image: '/images/category-filters/niche.svg', tone: 'niche' },
-  { id: 'oud', label: 'دهن العود', count: 1, image: '/images/category-filters/oud.svg', tone: 'oud' },
-  { id: 'musk', label: 'المسك', count: 1, image: '/images/category-filters/musk.svg', tone: 'musk' },
 ];
 
 export interface FilterDesignDef {

@@ -1,4 +1,4 @@
-import {loadRawMaterialList, loadProductList} from './section-insights-loader.mjs';
+import {loadRawMaterialList, loadProductList} from './section-loaders.mjs';
 const number = value => value == null || typeof value === 'boolean' || (typeof value === 'string' && !value.trim()) || !Number.isFinite(Number(value)) ? null : Number(value);
 const name = value => typeof value === 'string' ? value : value?.ar || value?.en || 'بدون اسم';
 export async function loadInventoryList(section, options = {}) {

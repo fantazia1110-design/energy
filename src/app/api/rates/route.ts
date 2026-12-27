@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_CURRENCY_CODE } from "@/lib/currencies";
+import { DEFAULT_CURRENCY_CODE } from '@/lib/currency';
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

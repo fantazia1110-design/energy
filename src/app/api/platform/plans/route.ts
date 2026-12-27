@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkLoginOrigin } from '@/lib/auth';
-import { platformPool, platformSession } from '@/lib/platform-server';
+import { checkLoginOrigin } from '@/lib/server';
+import { platformPool, platformSession } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 const privateHeaders = { 'Cache-Control': 'no-store' };

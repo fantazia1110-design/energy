@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { accounts } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
-import { AccountingError, buildTree, ensureChart } from '@/lib/accounting-service';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
+import { AccountingError, buildTree, ensureChart } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

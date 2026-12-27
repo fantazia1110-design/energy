@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { validateEtaDocument } from '@/lib/eta-core';
+import { validateEtaDocument } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

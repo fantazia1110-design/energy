@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import {
-  listStocktakes,
-  countStocktakes,
-  createStocktake,
-  WarehouseError,
-} from '@/lib/warehouse-service';
-import { parseSectionValue } from '@/lib/api-section';
+import { listStocktakes, countStocktakes, createStocktake, WarehouseError } from '@/lib/server';
+import { parseSectionValue } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { platformPool, platformSession } from '@/lib/platform-server';
+import { platformPool, platformSession } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
 /** Change seats only. Billing and plan changes are intentionally not implemented here. */
 export async function PATCH(request: NextRequest) {
-  const { checkLoginOrigin } = await import('@/lib/auth');
+  const { checkLoginOrigin } = await import('@/lib/server');
   const { changeSeatLimit, SeatAllocationError } = await import('@/saas/seat-service.mjs');
   if (!checkLoginOrigin(request.headers) || request.headers.get('x-bravo-platform-request') !== '1') return NextResponse.json({ success: false }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   try {
@@ -41,8 +41,8 @@ export async function PATCH(request: NextRequest) {
 
 /** Provisioning is staged only; target URLs come from trusted server configuration. */
 export async function POST(request: NextRequest) {
-  const { checkLoginOrigin } = await import('@/lib/auth');
-  const { resolvePlatformTarget } = await import('@/lib/platform-targets');
+  const { checkLoginOrigin } = await import('@/lib/server');
+  const { resolvePlatformTarget } = await import('@/lib/server');
   const { prepareTenant, ProvisionTenantError } = await import('@/saas/provision-tenant.mjs');
   const { stageTenantAdmin, OnboardingError } = await import('@/saas/tenant-onboarding.mjs');
   const headers = { 'Cache-Control': 'no-store' };

@@ -16,27 +16,16 @@ import type { Metadata, Viewport } from 'next';
    07 الاستجابة والهاتف   08 التحكم وشاشات الأقسام 09 الإنتاج والتدقيق
    10 النظام المركزي والتدقيق النهائي (آخر الشلال)
    ═══════════════════════════════════════════════════════════════════════════ */
-/* 10 ملفات CSS مركزية فقط — ترتيب الاستيراد = ترتيب الشلال، لا يُعاد ترتيبه.
-   كل ملف مدمج من طبقاته الأصلية بنفس القواعد حرفيًا (بانر باسم كل طبقة داخله).
-   السجل: scripts/css-system.manifest.json · التحقق: npm run css:system:check */
-import '../design/styles/01-tokens.css';
-import '../design/styles/02-kernel.css';
-import '../design/styles/03-kernel-overrides.css';
-import '../design/styles/04-motion-data.css';
-import '../design/styles/05-components.css';
-import '../design/styles/06-screens-parts.css';
-import '../design/styles/07-responsive-phone.css';
-import '../design/styles/08-control-screens.css';
-import '../design/styles/09-production-audit.css';
-import '../design/styles/10-central-audit.css';
+/* ملف CSS مركزي واحد فقط: src/design/styles/main.css (ترتيب الشلال داخل الملف محفوظ ببانرات: 01…10 + views). */
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
-import AppShell from '@/components/shell/AppShell';
-import { SettingsProvider } from '@/components/providers/SettingsProvider';
-import { DesignProvider } from '@/components/providers/DesignProvider';
-import { ControlProvider } from '@/design/control/ControlProvider';
-import ToastProvider from '@/design/primitives/feedback/Toast';
-import ClientVersionSync from '@/components/providers/ClientVersionSync';
+import '../design/styles/main.css';
+import { AppShell } from '@/components/shell';
+import { SettingsProvider } from '@/components/providers';
+import { DesignProvider } from '@/components/providers';
+import { ControlProvider } from '@/design/control';
+import { ToastProvider } from '@/design/primitives';
+import { ClientVersionSync } from '@/components/providers';
 
 export const metadata: Metadata = {
   title: 'BRAVO FORMULA & FACTORY | نظام إدارة التركيبات والتصنيع',
@@ -66,10 +55,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const staticDemo = process.env.STATIC_EXPORT === 'true';
+  /**
+   * وضع المعاينة الحيّة (BRAVO_DEMO_MODE=1): نفس التطبيق الحقيقي شغّال بالكامل
+   * (تنقل RSC، تبويبات، نوافذ، فلاتر) مع بيانات تجريبية تتقاطع في المتصفح
+   * عبر demo-mock.js — فبدون قاعدة بيانات وفي نفس الوقت شغّال زيODO.
+   * التصدير الثابت (STATIC_EXPORT) بيشغّل نفسMock تلقائيًا.
+   */
+  const demoMode = staticDemo || process.env.BRAVO_DEMO_MODE === '1';
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   return (
     <html lang="ar" dir="rtl" data-section-theming="on" data-bravo-display-mode="desktop-phone" suppressHydrationWarning>
-      {staticDemo && <head>
+      {demoMode && <head>
         {/* The existing workspace scale is applied twice; 0.922 × 0.922 ≈ 85%. Phones stay unchanged. */}
         <style>{'@media (min-width: 1025px) { :root { --rs-zoom: 0.922; } }'}</style>
         <script src={`${basePath}/demo-mock.js`} />

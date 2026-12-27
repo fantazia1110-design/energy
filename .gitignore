@@ -180,3 +180,6 @@ playwright/.cache/
 # Generated at desktop build from scripts/ (single source, do not commit copies)
 /desktop-resources/db/migrations/
 /desktop-resources/db/seed.mjs
+
+# Arena agent workspace (session notes/screenshots — local only)
+/.arena/

@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import type { SectionId } from '@/config/sections';
-import { RawMaterialFormPage } from '@/sections/raw-materials/pages';
+import { RawMaterialFormPage } from '@/sections/pages';
 
 export default function SectionEditRawMaterialPage() {
   const sectionId = useParams().section as SectionId;

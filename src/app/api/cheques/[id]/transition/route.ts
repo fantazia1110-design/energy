@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { ChequeError, transitionCheque } from '@/lib/cheques-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { ChequeError, transitionCheque } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
 import { cheques } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

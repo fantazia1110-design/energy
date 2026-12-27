@@ -1,4 +1,4 @@
-import { ProductionFormPage } from '@/sections/production/pages';
+import { ProductionFormPage } from '@/sections/pages';
 
 export default function NewProductionOrderPage() {
   return <ProductionFormPage />;

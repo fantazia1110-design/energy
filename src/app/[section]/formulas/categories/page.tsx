@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { CategoryManagerPage } from '@/sections/formulas/pages';
+import { CategoryManagerPage } from '@/sections/pages';
 
 /** صفحة إدارة التصنيفات (أقسام التركيبات) داخل القسم */
 export default async function SectionCategoriesPage({ params }: { params: Promise<{ section: SectionId }> }) {

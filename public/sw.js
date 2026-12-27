@@ -1,12 +1,20 @@
 /* Only cache the fixed public install icons; never cache ERP/user images or API responses.
  * Legacy bravo-images-* caches are deliberately not deleted: they could contain
  * the only local copy of an image. They are not read by this worker. */
-const PUBLIC_CACHE = 'bravo-public-icons-v2';
+const PUBLIC_CACHE = 'bravo-public-icons-v3';
 const PUBLIC_ICONS = new Set(['/pwa-icons/bravo-180.png', '/pwa-icons/bravo-192.png', '/pwa-icons/bravo-512.png']);
 let iconsOffline = true;
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  // Purge superseded icon caches so a stale worker can never resurrect them.
+  // Legacy bravo-images-* caches are deliberately preserved (see header note).
+  const names = await caches.keys();
+  await Promise.all(names
+    .filter(name => name.startsWith('bravo-public-icons-') && name !== PUBLIC_CACHE)
+    .map(name => caches.delete(name)));
+  await self.clients.claim();
+})()));
 
 function publicIconUrl(input) {
   try {

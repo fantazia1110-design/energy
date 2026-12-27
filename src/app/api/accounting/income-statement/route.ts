@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { sql } from 'drizzle-orm';
-import { getSessionFromRequest } from '@/lib/auth';
-import { incomeStatementTotals } from '@/lib/costing-integrity';
-import { toFixed } from '@/lib/decimal';
+import { getSessionFromRequest } from '@/lib/server';
+import { incomeStatementTotals } from '@/lib/core';
+import { toFixed } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

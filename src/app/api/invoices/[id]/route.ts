@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { invoices, invoiceItems, invoicePayments, customers, products } from '@/db/schema';
 import { eq, and, or, isNull, isNotNull } from 'drizzle-orm';
-import { cancelInvoice, SalesError } from '@/lib/sales-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { cancelInvoice, SalesError } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

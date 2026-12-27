@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { categories, expenses, paymentMethodEnum } from '@/db/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { journalEntries } from '@/db/schema';
-import { getExpenseAccountRef, methodAccountKey, postEntry, reverseEntryBySource } from '@/lib/accounting-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { getExpenseAccountRef, methodAccountKey, postEntry, reverseEntryBySource } from '@/lib/server';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

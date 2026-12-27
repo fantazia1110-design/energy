@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { RawMaterialFormPage } from '@/sections/raw-materials/pages';
+import { RawMaterialFormPage } from '@/sections/pages';
 
 export default function EditRawMaterialPage() {
   const params = useParams();

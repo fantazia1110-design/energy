@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { methodAccountKey, postEntry } from '@/lib/accounting-service';
+import { methodAccountKey, postEntry } from '@/lib/server';
 import { db } from '@/db';
 import { customers, invoices, payments, customerAccountMovements } from '@/db/schema';
 import { eq, and, gt, asc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/server';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

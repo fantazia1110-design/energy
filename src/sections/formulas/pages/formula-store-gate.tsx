@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { getFormula, hydrateOneFromDb } from '@/lib/formula-store';
+import { getFormula, hydrateOneFromDb } from '@/lib/formula';
 import type { SectionId } from '@/config/sections';
 
 /**

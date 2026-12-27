@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import {
-  addProductBarcode,
-  BarcodeError,
-  listProductBarcodes,
-} from '@/lib/barcode-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { addProductBarcode, BarcodeError, listProductBarcodes } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
 import { products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

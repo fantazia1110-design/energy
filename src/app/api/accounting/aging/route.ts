@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { sql } from 'drizzle-orm';
-import { getSessionFromRequest } from '@/lib/auth';
-import { getSupplierAging } from '@/lib/accounting-aging';
+import { getSessionFromRequest } from '@/lib/server';
+import { getSupplierAging } from '@/lib/accounting';
 
 export const dynamic = 'force-dynamic';
 

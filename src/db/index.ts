@@ -1,6 +1,6 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client, Pool, type PoolClient } from "pg";
-import { toDbSafe } from "@/lib/encoding";
+import { toDbSafe } from '@/lib/core';
 import { assertLegacyDatabaseAllowed } from "@/saas/legacy-db-guard.mjs";
 
 const globalForDb = globalThis as typeof globalThis & {

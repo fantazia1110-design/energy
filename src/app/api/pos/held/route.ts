@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { holdSale, listHeldSales, PosError } from '@/lib/pos-service';
+import { holdSale, listHeldSales, PosError } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

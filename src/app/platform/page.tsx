@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import Select from '@/design/primitives/field/Select';
+import { Select } from '@/design/primitives';
 
 type Tenant = { id: string; slug: string; name: string; status: string; subscription_status: string | null; seats_used: number; seat_limit: number | null };
 type Plan = { id: string; code: string; name: string; billing_interval: string; seat_limit: number; price: string; currency: string; active: boolean };

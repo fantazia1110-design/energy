@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
 import { units } from '@/db/schema';
 import { and, eq, isNull, ne, or, sql } from 'drizzle-orm';
-import { requireUserPermission } from '@/lib/user-admin-guard';
+import { requireUserPermission } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

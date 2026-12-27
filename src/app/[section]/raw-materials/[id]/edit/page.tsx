@@ -1,5 +1,5 @@
 import View from './view';
-import { demoParams } from '@/lib/demo-static-params';
+import { demoParams } from '@/lib/server';
 import { SECTION_IDS } from '@/config/sections';
 
 /**

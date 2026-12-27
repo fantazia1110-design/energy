@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { seedWarehouseStock, WarehouseError } from '@/lib/warehouse-service';
+import { seedWarehouseStock, WarehouseError } from '@/lib/server';
 import { warehouses } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

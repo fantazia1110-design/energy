@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { books } from '@/db/schema';
 import { and, eq, sql } from 'drizzle-orm';
-import { fail, UUID_RE } from '@/lib/academy-api';
+import { fail, UUID_RE } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

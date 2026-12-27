@@ -1,5 +1,4 @@
-import { allDemoParams } from '@/lib/demo-static-params';
-
+import { allDemoParams } from '@/lib/server';
 /**
  * معرّفات السجلات الحقيقية تأتي من قاعدة البيانات (UUID) ولا يمكن حصرها وقت البناء،
  * فتُقبل هنا. التصدير الثابت يبقى يبني المعرّفات التجريبية فقط من generateStaticParams.
@@ -10,7 +9,7 @@ export function generateStaticParams() {
   return allDemoParams('customers');
 }
 
-import { CustomerStatementViewPage } from '@/sections/customers/pages';
+import { CustomerStatementViewPage } from '@/sections/pages';
 
 export default async function CustomerStatementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

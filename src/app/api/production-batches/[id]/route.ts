@@ -1,37 +1,20 @@
-import {getSessionFromRequest,checkMutationOriginAndCsrf} from '@/lib/auth';
-import {OPERATING_COST_FIELDS} from '@/lib/production-costs';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
+import { OPERATING_COST_FIELDS } from '@/lib/production';
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { productionBatches, products, formulaVersions, formulas, warehouses } from '@/db/schema';
 import { eq, and, or, isNull, isNotNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import {
-  advanceWipStage,
-  assertCoaNumberAvailable,
-  cancelBatch,
-  deleteUntouchedDraft,
-  buildBatchPlan,
-  completeBatch,
-  computeProductionPlan,
-  validateProductionPieceSpec,
-  derivePlanStatus,
-  pauseBatch,
-  ProductionError,
-  resumeBatch,
-  serializePlan,
-  serializePlanResponse,
-  startBatch,
-  type CompleteBatchParams,
-} from '@/lib/production-service';
-import { dec, toFixed, add, div } from '@/lib/decimal';
-import { normalizeCoaNumber, normalizeQualityResult } from '@/lib/production-wip';
-import { InventoryError } from '@/lib/inventory-service';
-import { UnitConversionError } from '@/lib/units-server';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { advanceWipStage, assertCoaNumberAvailable, cancelBatch, deleteUntouchedDraft, buildBatchPlan, completeBatch, computeProductionPlan, validateProductionPieceSpec, derivePlanStatus, pauseBatch, ProductionError, resumeBatch, serializePlan, serializePlanResponse, startBatch, type CompleteBatchParams } from '@/lib/server';
+import { dec, toFixed, add, div } from '@/lib/core';
+import { normalizeCoaNumber, normalizeQualityResult } from '@/lib/production';
+import { InventoryError } from '@/lib/server';
+import { UnitConversionError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -9,7 +9,7 @@ export function generateStaticParams() {
   return [{ type: ['summary'] }];
 }
 
-import { ReportDetailPage, ReportsListPage } from '@/sections/reports/pages';
+import { ReportDetailPage, ReportsListPage } from '@/sections/pages';
 
 export default async function ReportsDetailPage({
   params,

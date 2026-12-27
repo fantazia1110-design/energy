@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { purchasesSummary } from '@/lib/purchasing-service';
-import { parseSectionValue } from '@/lib/api-section';
-import { getSessionFromRequest } from '@/lib/auth';
-
+import { purchasesSummary } from '@/lib/server';
+import { parseSectionValue } from '@/lib/core';
+import { getSessionFromRequest } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {

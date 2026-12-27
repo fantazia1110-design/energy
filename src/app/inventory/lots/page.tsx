@@ -1,4 +1,4 @@
-import { InventoryLotsViewPage } from '@/sections/inventory/pages';
+import { InventoryLotsViewPage } from '@/sections/pages';
 
 export default function InventoryLotsPage() {
   return <InventoryLotsViewPage />;

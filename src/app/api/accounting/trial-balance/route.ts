@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { sql } from 'drizzle-orm';
-import { getSessionFromRequest } from '@/lib/auth';
-
+import { getSessionFromRequest } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 /** ميزان المراجعة: مجموع مدين/دائن لكل حساب مرحّل حتى تاريخ، مع تحقق التوازن. */

@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { rawMaterials, rawMaterialPrices, categories, suppliers, units, warehouses } from '@/db/schema';
 import { eq, desc, ilike, or, and, sql, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { parseSectionValue } from '@/lib/api-section';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { moveStock } from '@/lib/inventory-service';
-import { toFixed } from '@/lib/decimal';
-import { openingUnitCost } from '@/lib/costing-integrity';
+import { parseSectionValue } from '@/lib/core';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { moveStock } from '@/lib/server';
+import { toFixed } from '@/lib/core';
+import { openingUnitCost } from '@/lib/core';
 
 // هذه الواجهة تحتاج قاعدة بيانات وقت التشغيل ولا يمكن توليدها مسبقاً وقت البناء
 export const dynamic = 'force-dynamic';
@@ -183,7 +183,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
 
     if (!section) {
       return NextResponse.json(
-        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { success: false, error: 'القسم مطلوب (detergents فقط)' },
         { status: 400 }
       );
     }

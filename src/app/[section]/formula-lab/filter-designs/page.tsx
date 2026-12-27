@@ -1,9 +1,9 @@
 import type { SectionId } from '@/config/sections';
-import { ButtonLink } from '@/design/primitives/Button';
+import { ButtonLink } from '@/design/primitives';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
-import SectionFilterGallery from '@/components/formula/SectionFilterGallery';
-import PageHeader from '@/components/shell/PageHeader';
-import { CardShell } from '@/design/primitives/Card';
+import { SectionFilterGallery } from '@/components/formula';
+import { PageHeader } from '@/components/shell';
+import { CardShell } from '@/design/primitives';
 
 /** معرض تصاميم فلتر الأقسام داخل القسم — نفس الشاشة في الأقسام التلاتة */
 export default async function SectionFilterDesignsPage({ params }: { params: Promise<{ section: SectionId }> }) {

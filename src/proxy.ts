@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { DEFAULT_POLICY_VALUES } from '@/design/system/control/runtime-defaults';
+import { DEFAULT_POLICY_VALUES } from '@/design/system';
 import { localClientMode, localClientConflict, localClientBlockedPath } from '@/saas/local-client-policy.mjs';
 
-const SECTION_PREFIXES = ['/detergents', '/cosmetics', '/perfumes'];
+const SECTION_PREFIXES = ['/detergents'];
 
 /* ============================================================
  * حد طلبات API — security_backup.apiRateLimitPerMin (افتراضي 240/دقيقة)

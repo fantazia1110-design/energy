@@ -1,5 +1,5 @@
 'use client';
-import { Img } from '@/design/primitives/Image';
+import { Img } from '@/design/primitives';
 
 import { Beaker, ChevronLeft, FlaskConical, Package, Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -16,26 +16,6 @@ const sections = [
     colorLight: PG_COLORS.blue500,
     details: 'منظفات للأسطح، الأطباق، الملابس، الأرضيات والحمامات. تركيبات فعالة بصيغ آمنة للبيئة.',
     route: '/detergents',
-  },
-  {
-    id: 'cosmetics',
-    name: 'مستحضرات التجميل',
-    description: 'منتجات تجميلية عالية الجودة بتركيبات طبيعية',
-    image: '/icons/real-cosmetics.jpg',
-    color: PG_COLORS.violet600,
-    colorLight: PG_COLORS.violet500,
-    details: 'كريمات، سيرومات، ماسكات، أحمر شفاه ومستحضرات عناية بالبشرة. تركيبات طبيعية وآمنة.',
-    route: '/cosmetics',
-  },
-  {
-    id: 'perfumes',
-    name: 'العطور',
-    description: 'عطور فاخرة بتركيبات فرانكو-عربية فريدة',
-    image: '/icons/real-perfumes.jpg',
-    color: PG_COLORS.amber600,
-    colorLight: PG_COLORS.amber400,
-    details: 'عطور رجالية ونسائية، بخرات، معطرات جو. تركيبات فرانكو-عربية فريدة ومميزة.',
-    route: '/perfumes',
   },
 ];
 

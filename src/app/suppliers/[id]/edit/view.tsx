@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { SupplierFormPage } from '@/sections/suppliers/pages';
+import { SupplierFormPage } from '@/sections/pages';
 
 export default function EditSupplierPage() {
   const params = useParams();

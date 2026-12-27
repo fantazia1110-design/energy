@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { invoices, packaging, products, rawMaterials, users } from '@/db/schema';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { hasPermission } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
+import { isolatedTenantRead } from '@/lib/server';
+import { hasPermission } from '@/lib/core';
+import { loadCustomRolePermissions } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { getSessionFromRequest } from '@/lib/auth';
-import { getLocalizedName } from '@/lib/localization';
+import { getSessionFromRequest } from '@/lib/server';
+import { getLocalizedName } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

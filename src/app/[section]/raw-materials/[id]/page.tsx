@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { demoParams } from '@/lib/demo-static-params';
+import { demoParams } from '@/lib/server';
 import { SECTION_IDS } from '@/config/sections';
 
 /**
@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return SECTION_IDS.flatMap((section) => demoParams(section, 'raw-materials').map((p) => ({ section, ...p })));
 }
 
-import { RawMaterialDetailsPage } from '@/sections/raw-materials/pages';
+import { RawMaterialDetailsPage } from '@/sections/pages';
 
 export default async function SectionRawMaterialDetailsPage({ params }: { params: Promise<{ section: SectionId }> }) {
   const { section: sectionId } = await params;

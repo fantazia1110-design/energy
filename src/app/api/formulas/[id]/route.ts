@@ -1,19 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
-import {
-  archiveFormula,
-  FormulaError,
-  getFormulaDetails,
-  updateFormula,
-  type FormulaInput,
-} from '@/lib/formula-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
+import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
+import { archiveFormula, FormulaError, getFormulaDetails, updateFormula, type FormulaInput } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
 import { db as _db } from '@/db';
 import { formulas } from '@/db/schema';
 import { eq } from 'drizzle-orm';
@@ -107,7 +101,7 @@ async function updateOne(
     const section = parseSectionValue(body.section);
     if (!section) {
       return NextResponse.json(
-        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { success: false, error: 'القسم مطلوب (detergents فقط)' },
         { status: 400 }
       );
     }

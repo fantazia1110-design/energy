@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { rawMaterials, units } from '@/db/schema';
-import { convertLabQuantity } from '@/lib/section-lab-estimate.mjs';
-import { parseSectionValue } from '@/lib/api-section';
-import { claim, complete, IdempotencyConflictError } from '@/lib/idempotency';
-import { createFormula, FormulaError } from '@/lib/formula-service';
+import { convertLabQuantity } from '@/lib/section-loaders.mjs';
+import { parseSectionValue } from '@/lib/core';
+import { claim, complete, IdempotencyConflictError } from '@/lib/server';
+import { createFormula, FormulaError } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

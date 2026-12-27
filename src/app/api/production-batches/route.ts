@@ -1,16 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { productionBatches, products, formulaVersions, formulas, units } from '@/db/schema';
 import { eq, desc, sql, and, or, isNull, isNotNull, gte, lte, type SQL } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { createBatch, ProductionError, serializePlanResponse } from '@/lib/production-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { UnitConversionError } from '@/lib/units-server';
+import { parseSectionValue } from '@/lib/core';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { createBatch, ProductionError, serializePlanResponse } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { UnitConversionError } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
 
     if (!section) {
       return NextResponse.json(
-        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { success: false, error: 'القسم مطلوب (detergents فقط)' },
         { status: 400 }
       );
     }
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
 
     const now = new Date();
     const year = now.getFullYear();
-    const prefixMap: Record<string, string> = { detergents: 'DET', cosmetics: 'COS', perfumes: 'PRF' };
+    const prefixMap: Record<string, string> = { detergents: 'DET' };
     const prefix = prefixMap[section] || 'BAT';
 
     // لا يوجد unique constraint على batch_number في المخطط الحالي (ولا يمكن تعديل

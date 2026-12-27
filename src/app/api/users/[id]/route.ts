@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { users, userSessions } from '@/db/schema';
-import { hashPassword } from '@/lib/password';
-import { isPermission, ROLE_PRESETS } from '@/lib/permissions';
-import { requireUserPermission } from '@/lib/user-admin-guard';
+import { hashPassword } from '@/lib/server';
+import { isPermission, ROLE_PRESETS } from '@/lib/core';
+import { requireUserPermission } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

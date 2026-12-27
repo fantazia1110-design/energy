@@ -1,5 +1,0 @@
-/* تبويبات القسم تبدل المحتوى في نفس الصفحة: إخفاء هيدر المحتوى المدمج المكرر */
-html body #bravo-workspace.app-shell .main-content .wh-embedded .page-header { display:none !important; }
-html body #bravo-workspace.app-shell .main-content .wh-embedded { animation:whTabIn .28s ease both; }
-@keyframes whTabIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce) { html body #bravo-workspace.app-shell .main-content .wh-embedded { animation:none !important; } }

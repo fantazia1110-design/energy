@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { invoices, invoiceItems, products, expenses, customers, salesReturns, salesReturnItems } from '@/db/schema';
 import { eq, and, gte, lte, inArray, or, isNull, sql, type SQL, type Column } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { add, dec, mul, sub, div, toFixed, gt, type Dec } from '@/lib/decimal';
-import { getSessionFromRequest } from '@/lib/auth';
-
+import { parseSectionValue } from '@/lib/core';
+import { add, dec, mul, sub, div, toFixed, gt, type Dec } from '@/lib/core';
+import { getSessionFromRequest } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 const monthNames = [

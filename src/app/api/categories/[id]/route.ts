@@ -10,7 +10,7 @@ import {
   books,
 } from '@/db/schema';
 import { eq, ilike, sql, and } from 'drizzle-orm';
-import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { parseSectionValue, requestedSection, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -12,12 +12,12 @@ import {
   roles,
 } from '@/db/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
-import { requireUserPermission } from '@/lib/user-admin-guard';
-import { isPermission, type Permission } from '@/lib/permissions';
-import { buildDefaultPolicy } from '@/design/system/control/policy';
-import { DEFAULT_CURRENCY_CODE } from '@/lib/currency-code';
-import { sanitizeCurrencySymbol } from '@/lib/currency-symbol';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
+import { requireUserPermission } from '@/lib/server';
+import { isPermission, type Permission } from '@/lib/core';
+import { buildDefaultPolicy } from '@/design/system';
+import { DEFAULT_CURRENCY_CODE } from '@/lib/currency';
+import { sanitizeCurrencySymbol } from '@/lib/currency';
 
 export const dynamic = 'force-dynamic';
 

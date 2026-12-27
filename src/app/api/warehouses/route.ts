@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import {
-  listWarehouses,
-  createWarehouse,
-  WarehouseError,
-} from '@/lib/warehouse-service';
-import { parseSectionValue } from '@/lib/api-section';
+import { listWarehouses, createWarehouse, WarehouseError } from '@/lib/server';
+import { parseSectionValue } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

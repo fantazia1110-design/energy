@@ -2,4 +2,4 @@
  * حالة تحميل فورية أثناء التنقّل — بتظهر لحظة الضغط على أي رابط
  * بدل تجميد الشاشة القديمة لحد ما بيانات الصفحة تجهز.
  */
-export { default } from '@/components/shell/RouteLoading';
+export { RouteLoading as default } from '@/components/shell';

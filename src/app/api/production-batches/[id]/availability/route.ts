@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import {productionBatches} from '@/db/schema';
 import {eq} from 'drizzle-orm';
-import { buildBatchPlan, computeProductionPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { UnitConversionError } from '@/lib/units-server';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { buildBatchPlan, computeProductionPlan, ProductionError, serializePlanResponse } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { UnitConversionError } from '@/lib/server';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

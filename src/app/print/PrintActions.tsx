@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Printer } from 'lucide-react';
-import { Button } from '@/design/primitives/Button';
+import { Button } from '@/design/primitives';
 
 /**
  * أزرار شريط أدوات الطباعة الموحّدة لكل مستندات /print (فاتورة مبيعات،

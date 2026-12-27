@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { analyzeSnapshot } from '@/lib/backup-analysis';
-import { validateBackupRoot } from '@/lib/backup-store';
+import { analyzeSnapshot } from '@/lib/server';
+import { validateBackupRoot } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

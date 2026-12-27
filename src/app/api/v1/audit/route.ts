@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { desc } from 'drizzle-orm';
 import { db } from '@/db';
 import { centralAuditLogs } from '@/db/schema';
-import { getSessionFromRequest } from '@/lib/auth';
-import { requireUserPermission } from '@/lib/user-admin-guard';
+import { getSessionFromRequest } from '@/lib/server';
+import { requireUserPermission } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { accounts, journalEntries, journalLines } from '@/db/schema';
 import { and, eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm';
-import { getSessionFromRequest } from '@/lib/auth';
-import { ensureChart } from '@/lib/accounting-service';
+import { getSessionFromRequest } from '@/lib/server';
+import { ensureChart } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
