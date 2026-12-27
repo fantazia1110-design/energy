@@ -76,15 +76,23 @@ D.customers.forEach(function(c){
   c.invoices = D.invoices.filter(function(i){return i.customerId===c.id});
   c.payments = [];
 });
+D.debts=D.customers.map(function(c,ci){
+  var invs=c.invoices||[];
+  var tot=invs.reduce(function(s2,i){return s2+(Number(i.total)||Number(i.grandTotal)||Number(i.subtotal)||0)},0);
+  var rem=invs.reduce(function(s2,i){var t2=Number(i.total)||Number(i.grandTotal)||Number(i.subtotal)||0;var pd=Number(i.paidAmount)||Number(i.paid)||0;return s2+Math.max(0,t2-pd)},0);
+  return {id:c.id,section:c.section,customer:(c.name&&c.name.ar)||'عميل',phone:c.phone||'',totalDebt:tot,remainingDebt:rem,oldestInvoice:invs.length?(invs[invs.length-1].invoiceDate||''):'' ,invoicesCount:invs.length,creditLimit:Number(c.creditLimit)||5000,status:ci%4===0&&rem>0?'warning':'normal'};
+});
 D['raw-materials'].forEach(function(m){ m.relatedFormulas = m.relatedFormulas || []; });
 D.products.forEach(function(pr){ pr.relatedFormulas = pr.relatedFormulas || []; });
 window.__DEMO=D;
 window.fetch=function(i,o){var u=typeof i==='string'?i:(i&&i.url)||'';var p=u.replace(location.origin,'');
 if(p.indexOf('/api/')>-1){var m=((o&&o.method)||(i&&i.method)||'GET').toUpperCase();var url=new URL(p,location.origin);var path=url.pathname.replace(/^.*\/api\//,'').replace(/\/$/,'');var parts=path.split('/');var res=parts[0];
 // Static preview is read-only: never claim that a write has been persisted.
-if(m!=='GET' && m!=='HEAD')return Promise.resolve(J({success:false,error:'المعاينة الثابتة للعرض فقط ولا تحفظ البيانات'},503));
+if(m!=='GET' && m!=='HEAD' && path!=='auth/logout')return Promise.resolve(J({success:false,error:'المعاينة الثابتة للعرض فقط ولا تحفظ البيانات'},503));
+if(path==='auth/logout')return Promise.resolve(J({success:true}));
 // Match the no-session preview: avoid showing a live notification control.
-if(path==='auth/session'||path==='notifications')return Promise.resolve(J({success:false,error:'لا توجد جلسة'},401));
+if(path==='auth/session')return Promise.resolve(J({success:false,error:'لا توجد جلسة'},401));
+if(path==='notifications')return Promise.resolve(J({success:true,data:[{id:'ntf-1',kind:'low_stock',title:'مخزون منخفض',body:'صودا كاوية وصلت إلى حد الطلب',href:'/detergents/raw-materials'},{id:'ntf-2',kind:'overdue_debt',title:'دين متأخر',body:'يوجد عميل لديه رصيد مستحق متأخر',href:'/detergents/debts'}]}));
 if(path==='auth/csrf')return Promise.resolve(J({success:true,data:{csrfToken:'demo-csrf-token'}}));
 if(path.indexOf('auth/can')===0)return Promise.resolve(J({allowed:true,status:200}));
 if(path.indexOf('auth/')===0)return Promise.resolve(J({user:{id:1,name:'معاينة',role:(function(){try{return new URLSearchParams(location.search).get('demoRole')||sessionStorage.getItem('bravo_demo_role')||'admin'}catch(e){return 'admin'}})()},authenticated:true,allowed:true}));
@@ -118,6 +126,12 @@ if(res==='production-batches'&&parts.length===3&&parts[2]==='availability'&&m===
   var avreqs=avmats.map(function(mm,j){var rq=avq[j]||5,pr=Number(mm.currentPrice)||20,av=Number(mm.currentQuantity)||100;return {kind:'raw_material',id:mm.id,name:(mm.name&&mm.name.ar)||mm.name||'مادة',code:mm.code||null,requiredQty:String(rq),available:String(av),surplusQty:String(Math.max(0,av-rq)),unitPrice:String(pr),cost:String(rq*pr),sufficient:av>=rq,optional:false,unit:'kg'}});
   var avraw=avreqs.reduce(function(s3,r3){return s3+Number(r3.cost)},0);
   return Promise.resolve(J({success:true,data:{status:'ready',productName:(avb.productName&&avb.productName.ar)||'منتج',productImage:null,formulaName:'تركيبة تجريبية',plannedQuantity:String(avb.plannedQuantity),rawMaterialsCost:String(avraw),packagingCost:'150',batchQuantity:String(avb.plannedQuantity),scale:'1',unit:avb.unit||'kg',totalCost:String(avraw+150),requirements:avreqs,shortages:[],surpluses:[],excludedPackagingIds:[],excludedPackaging:[],reservedPackagingIds:[],reservedPackaging:[]}}));
+}
+if(res==='purchases'&&parts.length===2&&parts[1]==='summary'&&m==='GET'){
+  var psec=url.searchParams.get('section');
+  var psup=D.suppliers.filter(function(x){return !psec||x.section===psec});
+  var prows=psup.map(function(s2,i){var rec=(3+(i%5))*4200,pd=Math.round(rec*0.62);return {supplierId:s2.id,supplierName:(s2.name&&s2.name.ar)||'مورد',balance:String(rec-pd),totalReceived:String(rec),totalPaid:String(pd),ordersCount:2+(i%4)}});
+  return Promise.resolve(J({success:true,data:prows}));
 }
 if(D[res]&&parts.length<=2){
  if(m==='GET'){if(parts.length===2){var f=D[res].filter(function(r){return r.id===parts[1]})[0];return Promise.resolve(f?J({success:true,data:f}):J({success:false,error:'غير موجود'},404))}

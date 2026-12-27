@@ -1219,6 +1219,8 @@ export function NotificationBell({ className, color }: { className?: string; col
   const prevIds = useRef<Set<string> | null>(null);
   const prefsRef = useRef(prefs);
   const box = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelPos, setPanelPos] = useState<{ top: number; left: number } | null>(null);
 
   useEffect(() => {
     prefsRef.current = prefs;
@@ -1271,16 +1273,23 @@ export function NotificationBell({ className, color }: { className?: string; col
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (box.current?.contains(t) || panelRef.current?.contains(t)) return;
+      setOpen(false);
     };
+    const onScroll = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { capture: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('resize', onScroll);
     };
   }, [open]);
 
@@ -1290,6 +1299,12 @@ export function NotificationBell({ className, color }: { className?: string; col
     const next = !open;
     setOpen(next);
     if (!next) return;
+    const rect = box.current?.getBoundingClientRect();
+    if (rect) {
+      const width = Math.min(320, window.innerWidth - 16);
+      const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+      setPanelPos({ top: rect.bottom + 6, left });
+    }
     const all = new Set([...seen, ...items.map((i) => i.id)]);
     setSeen(all);
     try {
@@ -1326,9 +1341,10 @@ export function NotificationBell({ className, color }: { className?: string; col
           </span>
         )}
       </Button>
-      {open && (
+      {open && panelPos && createPortal(
+        <div ref={panelRef} style={{ position: 'fixed', top: panelPos.top, left: panelPos.left, width: 320, maxWidth: 'calc(100vw - 16px)', zIndex: 300 }}>
         <CardShell role="dialog"
-          style={{ position: 'absolute', insetInlineEnd: 0, top: '110%', width: 320, maxHeight: 380, overflowY: 'auto', zIndex: 60 }}>
+          style={{ width: '100%', maxHeight: 380, overflowY: 'auto' }}>
           <div className="card-body" style={{ padding: 8 }}>
             {!signedIn ? (
               <div style={{ padding: 12, textAlign: 'center', opacity: 0.7 }}>سجّل الدخول لعرض الإشعارات</div>
@@ -1344,6 +1360,8 @@ export function NotificationBell({ className, color }: { className?: string; col
             )}
           </div>
         </CardShell>
+        </div>,
+        document.body,
       )}
     </div>
   );

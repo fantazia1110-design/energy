@@ -51830,3 +51830,11 @@ html body #bravo-workspace.app-shell .main-content .select-trigger :is(.select-v
 [dir="rtl"] .card-body .num-text {
   text-align: right !important;
 }
+
+/* ═══ إصلاحات مركزية — جولة ٤ (لوحة التحكم):
+   حشو نص بطاقات الإحصائيات يتبع لون النص دائماً — أبيض على البطاقات المملوءة،
+   وداكن على بطاقات اللوحة الفاتحة (كان الحشو أبيض ثابتاً فيختفي النص) ═══ */
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card :is(.bravo-stat-card-value, .bravo-stat-card-heading, .bravo-stat-card-subtitle) {
+  -webkit-text-fill-color: currentColor !important;
+}
+.hw-action-bell { overflow: visible !important; }
