@@ -52453,3 +52453,209 @@ html body #bravo-workspace.app-shell .main-content .bravo-table-card .table-cont
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٥ — تحسين الأيقونات وشكلها وخلفياتها: بلاطات squircle
+   بخلفية بيضاء شفافة مسطّحة وحدّ ناعم وظل أرضي محايد تحت البلاطة
+   فقط — بلا لمعة ولا فقاعات ولا توهج على الأيقونة الملوّنة نفسها،
+   وقتل فقاعات ::after القديمة في التحليلات ورؤوس الصفحات
+   ══════════════════════════════════════════════════════════════════ */
+/* قتل اللمعات الشبحية القديمة على كل بلاطات الأيقونات */
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon.form-card-head-icon, .bravo-stat-card-icon.bravo-stat-card-icon, .page-header-icon.page-header-icon, .empty-state-icon.empty-state-icon, .hdr-solid-icon.hdr-solid-icon)::before,
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon.form-card-head-icon, .bravo-stat-card-icon.bravo-stat-card-icon, .page-header-icon.page-header-icon, .empty-state-icon.empty-state-icon, .hdr-solid-icon.hdr-solid-icon)::after {
+  content: none !important;
+  display: none !important;
+}
+/* الأيقونة الملوّنة نفسها: بلا أي فلتر أو تأثير إطلاقًا */
+html body #bravo-workspace.app-shell .main-content .icon-emoji {
+  filter: none !important;
+  line-height: 1 !important;
+}
+/* ── بلاطة أيقونة كارت الإحصاء: squircle بخلفية مسطّحة ── */
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card .bravo-stat-card-icon.bravo-stat-card-icon {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
+  flex: 0 0 52px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  color: #fff !important;
+  padding: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card .bravo-stat-card-icon.bravo-stat-card-icon .icon-emoji {
+  font-size: calc(1rem * 2.05);
+}
+/* ── بلاطة أيقونة رأس الكارت ── */
+html body #bravo-workspace.app-shell .main-content .form-card-head .form-card-head-icon.form-card-head-icon {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  min-height: 46px !important;
+  flex: 0 0 46px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  color: #fff !important;
+  padding: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-card-head .form-card-head-icon.form-card-head-icon .icon-emoji {
+  font-size: calc(1rem * 1.7);
+}
+/* ── بلاطة أيقونة رأس الصفحة ── */
+html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon {
+  width: 60px !important;
+  height: 60px !important;
+  min-width: 60px !important;
+  min-height: 60px !important;
+  flex: 0 0 60px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  color: #fff !important;
+  padding: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon .icon-emoji {
+  font-size: calc(1rem * 2.3);
+}
+html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon:hover {
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+html body #bravo-workspace.app-shell .main-content .hdr-solid-icon.hdr-solid-icon {
+  border-radius: 30% !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+}
+/* ── بلاطة أيقونة الإجراءات السريعة: نفس العائلة على البلاطة الملوّنة ── */
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action .bravo-quick-action-icon.bravo-quick-action-icon {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  flex: 0 0 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+  padding: 0 !important;
+  filter: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action .bravo-quick-action-icon.bravo-quick-action-icon .icon-emoji {
+  font-size: calc(1rem * 2.1);
+  filter: none !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover .bravo-quick-action-icon.bravo-quick-action-icon {
+  background: rgba(255, 255, 255, 0.38) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  transform: none !important;
+  filter: none !important;
+}
+/* ── بلاطة أيقونة الحالة الفارغة ── */
+html body #bravo-workspace.app-shell .main-content .empty-state-icon.empty-state-icon {
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 30% !important;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 13%, transparent) !important;
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 35%, transparent) !important;
+  box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.35) !important;
+  padding: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .empty-state-icon.empty-state-icon .icon-emoji {
+  font-size: calc(1rem * 2.6);
+}
+/* ── بلاطات أيقونات القائمة الجانبية (صور 3D جاهزة): خلفية ملوّنة خفيفة ── */
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item .nav-item-icon.nav-3d.nav-3d {
+  width: 44px !important;
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 9%, transparent) !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease !important;
+}
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item .nav-item-icon.nav-3d.nav-3d img {
+  width: 36px !important;
+  height: 36px !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace .sidebar .sidebar-nav .nav-item:hover .nav-item-icon.nav-3d.nav-3d {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 17%, transparent) !important;
+}
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item[aria-current="page"] .nav-item-icon.nav-3d.nav-3d {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 22%, transparent) !important;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 50%, transparent) !important;
+}
+/* ── صندوق أيقونة كروت اللوحة الخام (شبكة ٤): زوايا squircle موحّدة وظل أرضي ── */
+html body #bravo-workspace.app-shell .main-content .grid.grid-cols-4 > .card.card-body > div > div:first-child {
+  border-radius: 30% !important;
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
+}
+html body #bravo-workspace.app-shell .main-content .grid.grid-cols-4 > .card.card-body > div > div:first-child svg {
+  filter: none !important;
+}
+/* ── الهاتف: بلاطات أصغر بنفس الشكل ── */
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content .bravo-stat-card .bravo-stat-card-icon.bravo-stat-card-icon {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex-basis: 44px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .bravo-stat-card .bravo-stat-card-icon.bravo-stat-card-icon .icon-emoji {
+    font-size: calc(1rem * 1.7);
+  }
+  html body #bravo-workspace.app-shell .main-content .form-card-head .form-card-head-icon.form-card-head-icon {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    flex-basis: 40px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .form-card-head .form-card-head-icon.form-card-head-icon .icon-emoji {
+    font-size: calc(1rem * 1.45);
+  }
+  html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+    flex-basis: 50px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon .icon-emoji {
+    font-size: calc(1rem * 1.95);
+  }
+  html body #bravo-workspace.app-shell .main-content .bravo-quick-action .bravo-quick-action-icon.bravo-quick-action-icon {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    flex-basis: 48px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .bravo-quick-action .bravo-quick-action-icon.bravo-quick-action-icon .icon-emoji {
+    font-size: calc(1rem * 1.8);
+  }
+}
