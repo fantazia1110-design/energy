@@ -169,3 +169,42 @@ export async function renewSessionIfNeeded(sessionId: string): Promise<boolean> 
 export async function revokeSession(sessionId: string): Promise<void> {
   await db.update(userSessions).set({ revokedAt: new Date() }).where(eq(userSessions.id, sessionId));
 }
+
+/**
+ * وضع المعاينة التجريبي بدون تسجيل دخول (BRAVO_DEMO_NO_LOGIN=1):
+ * عند غياب جلسة صالحة يُنشئ جلسة حقيقية واحدة لمستخدم الديمو
+ * (BRAVO_DEMO_EMAIL أو admin@bravo.local افتراضيًا) ويعيد استخدامها،
+ * فتعمل القراءة والكتابة وفحص CSRF بنفس مسارات الجلسة العادية تمامًا.
+ * مقيّد ببيئة معاينة E2B ومُغلق في أوضاع SaaS والتوجيه المعزول،
+ * ويفشل مغلقًا (null) عندما لا يوجد مستخدم ديمو نشط مرتبط بمنظمة.
+ */
+let demoNoLoginSessionCache: Promise<SessionRecord | null> | null = null;
+
+export function demoNoLoginEnabled(): boolean {
+  return (
+    process.env.BRAVO_DEMO_NO_LOGIN === '1' &&
+    !!process.env.E2B_SANDBOX &&
+    process.env.BRAVO_SAAS_MODE !== '1' &&
+    process.env.BRAVO_TENANT_ROUTING_REQUIRED !== '1'
+  );
+}
+
+export function getDemoNoLoginSession(): Promise<SessionRecord | null> {
+  if (!demoNoLoginEnabled()) return Promise.resolve(null);
+  if (!demoNoLoginSessionCache) {
+    demoNoLoginSessionCache = (async (): Promise<SessionRecord | null> => {
+      const email = (process.env.BRAVO_DEMO_EMAIL || 'admin@bravo.local').trim().toLowerCase();
+      const [u] = await db
+        .select({ id: users.id, organizationId: users.organizationId, isActive: users.isActive })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
+      if (!u || !u.isActive || !u.organizationId) return null;
+      const { rawToken } = await createSession(u.id, u.organizationId, { userAgent: 'bravo-demo-no-login-preview' });
+      return verifySession(rawToken);
+    })().catch(() => null);
+    // الفشل لا يُخزَّن — تتم إعادة المحاولة في الطلب التالي (مثلًا بعد زرع الديمو).
+    void demoNoLoginSessionCache.then((s) => { if (!s) demoNoLoginSessionCache = null; });
+  }
+  return demoNoLoginSessionCache;
+}
