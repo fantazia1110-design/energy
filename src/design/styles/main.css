@@ -52190,3 +52190,41 @@ html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-conten
   background-position: -85% 0 !important;
   transform: translateY(1px) scale(0.985);
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٢ — أيقونات 3D مضيئة: فقاعات لامعة بإضاءة علوية وتوهج ملوّن
+   على أسطح الرؤوس الملوّنة، وتوهج يتبع شكل أيقونات البلاطات والقائمة
+   ══════════════════════════════════════════════════════════════════ */
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon, .bravo-stat-card-icon, .page-header-icon) {
+  background:
+    radial-gradient(circle at 32% 16%, rgba(255, 255, 255, 0.75), transparent 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.8) 58%, rgba(255, 255, 255, 0.62)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 5px rgba(15, 23, 42, 0.15),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 8px 18px -8px rgba(15, 23, 42, 0.45),
+    0 0 16px color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent) !important;
+  color: color-mix(in srgb, var(--sc, var(--primary)) 78%, var(--ds-color-black)) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon, .bravo-stat-card-icon, .page-header-icon) svg {
+  color: color-mix(in srgb, var(--sc, var(--primary)) 78%, var(--ds-color-black)) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sc, var(--primary)) 78%, var(--ds-color-black)) !important;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25));
+}
+/* أيقونات بلاطات الإجراءات السريعة: توهج ملوّن يتبع شكل الأيقونة نفسها */
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action-icon {
+  filter: drop-shadow(0 10px 12px color-mix(in srgb, var(--qa-color, var(--sc, var(--primary))) 38%, transparent));
+}
+/* أيقونات القائمة الجانبية والسفلية: إضاءة أفتح وتوهج أقوى عند الوقوف/التفعيل */
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item .nav-item-icon.nav-3d img,
+html body #bravo-workspace .bottom-nav img.icon3d {
+  filter: brightness(1.06) drop-shadow(0 8px 14px color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent)) !important;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item:hover .nav-item-icon.nav-3d img,
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item[aria-current="page"] .nav-item-icon.nav-3d img {
+  transform: scale(1.1);
+  filter: brightness(1.1) drop-shadow(0 10px 18px color-mix(in srgb, var(--sc, var(--primary)) 60%, transparent)) !important;
+}
