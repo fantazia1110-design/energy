@@ -52000,3 +52000,62 @@ html body #bravo-workspace.app-shell .main-content .sp-page :is(.bravo-analytics
   border-color: rgba(255, 255, 255, 0.4) !important;
   color: var(--ds-color-white) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٩ — الهيدرات بلون أساسي واضح: ملء كامل بتدرج لون القسم
+   (قاعدة اللوحة القديمة كانت تلطّف رؤوس الكروت إلى ١٣٪ والجداول إلى ١٢٪)
+   ══════════════════════════════════════════════════════════════════ */
+/* خلفية هيدر الكارت — عامة + نسخة لوحة أقوى من قاعدة التلطيف (51095) */
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-title,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head .form-card-head-title {
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-sub,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head .form-card-head-sub {
+  color: rgba(255, 255, 255, 0.88) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-icon,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head .form-card-head-icon {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: var(--ds-color-white) !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-icon svg,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head .form-card-head-icon svg {
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+}
+/* أزرار إجراءات الهيدر: زجاجية موحدة فوق اللون الأساسي */
+html body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-actions :is(a, button),
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .form-card-head.form-card-head .form-card-head-actions :is(a, button) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+  box-shadow: none !important;
+}
+/* رؤوس الجداول الحقيقية — عامة + نسخة لوحة تتفوق على تلطيف ١٢٪ */
+html body #bravo-workspace.app-shell .main-content table.table.table thead th,
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table.table thead th {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+/* رأس جدول أداء المبيعات القائم على div */
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-clean-row.is-head.is-head {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+}
+/* إعادة تأكيد: رؤوس الصفحات مملوءة بلون القسم */
+html body #bravo-workspace.app-shell .main-content .page-header.page-header {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+}
