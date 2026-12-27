@@ -2,6 +2,7 @@
 /* ═══ prim المركزي — ملفات مدموجة في primitives.tsx (بانر باسم كل ملف أصلي). ═══ */
 
 import { AlertTriangle, ArrowRight, ArrowUpDown, Award, Barcode, Boxes, Building2, Calendar, CalendarDays, Check, CheckCircle, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock, Coins, Crown, DollarSign, Download, Droplets, Edit, Eye, FlaskConical, Hash, Image as ImageIcon, Info, Layers, Layers3, LayoutGrid, List, Loader2, type LucideIcon, Mail, MapPin, Medal, MoreVertical, Package, Pencil, Percent, Phone, Printer, RefreshCw, RotateCcw, Ruler, Scale, Search, Smile, Square, StickyNote, Store, Tag, Trash2, Truck, Upload, UserRound, Wallet, Weight, X, XCircle } from 'lucide-react';
+import { Archive, ArrowDownLeft, ArrowDownRight, ArrowLeftRight, ArrowUpRight, Banknote, BarChart3, Beaker, Bell, BookOpen, BookText, Building, Calculator, CalendarClock, ClipboardList, CreditCard, Factory, FileBarChart2, FileCheck2, FileEdit, FileSpreadsheet, FileText, Filter, Globe, Globe2, GraduationCap, History, Home, Hourglass, Landmark, ListChecks, ListOrdered, ListTree, LockKeyhole, LogOut, Megaphone, MonitorSmartphone, PackageCheck, Palette, PercentCircle, Play, PlayCircle, Plus, PlusCircle, Receipt, ReceiptText, Save, ScanBarcode, SearchX, Settings, Sheet, Shield, ShieldAlert, ShieldCheck, ShoppingBag, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Star, Tags, Target, TrendingDown, TrendingUp, UnlockKeyhole, User, UserPlus, Users, Warehouse, Zap } from 'lucide-react';
 import { type CardCtx, type FieldSchema, type FieldValue, type ProductData, type TableActionKind, categoryColorFor, registerFieldLayout, tableActionKind } from '@/design/primitives-utils';
 import { CONTROL_EVENT, P, fieldIconFor, labelHasIcon, policyPageSize, readPolicy } from '@/design/system';
 import Link from 'next/link';
@@ -1336,6 +1337,46 @@ export function ButtonLink({
  * كل المؤثرات (الشكل، الحواف، لمعة الوقوف، الرفع، التوهّج) في المصدر المركزي
  * الوحيد: src/design/form-surface.css — لا تضف أي قاعدة شكل هنا أو في globals.
  */
+/* أيقونات ملوّنة معبّرة (إيموجي) بديلة لأيقونات الخط في الرؤوس والبطاقات —
+   الحلّ بمرجع المكوّن نفسه فيعمل في نسخة الإنتاج المصغّرة. */
+const ICON_3D_MAP = new Map<unknown, string>([
+  [TrendingUp, '📈'], [TrendingDown, '📉'], [BarChart3, '📊'], [FileBarChart2, '📑'],
+  [Banknote, '💵'], [DollarSign, '💵'], [Wallet, '👛'], [CreditCard, '💳'], [Coins, '🪙'],
+  [Receipt, '🧾'], [ReceiptText, '🧾'], [Calculator, '🧮'],
+  [Package, '📦'], [PackageCheck, '📬'], [Boxes, '🗄️'], [Warehouse, '🏬'], [Archive, '🗃️'],
+  [Truck, '🚚'], [ShoppingCart, '🛒'], [ShoppingBag, '🛍️'], [Store, '🏪'],
+  [Barcode, '📇'], [ScanBarcode, '📇'], [Tag, '🏷️'], [Tags, '🏷️'],
+  [Users, '👥'], [User, '👤'], [UserRound, '👤'], [UserPlus, '🙋'],
+  [Factory, '🏭'], [FlaskConical, '⚗️'], [Beaker, '🧪'], [Droplets, '💧'],
+  [FileText, '📄'], [FileCheck2, '✅'], [FileEdit, '📝'], [FileSpreadsheet, '📗'], [Sheet, '📃'], [StickyNote, '🗒️'],
+  [Scale, '⚖️'], [Ruler, '📐'], [Weight, '🏋️'],
+  [Award, '🏆'], [Medal, '🏅'], [Crown, '👑'], [Star, '⭐'], [Sparkles, '✨'], [Zap, '⚡'], [Target, '🎯'],
+  [Bell, '🔔'], [Mail, '📧'], [Phone, '📞'], [Smartphone, '📱'], [MonitorSmartphone, '💻'],
+  [Settings, '⚙️'], [SlidersHorizontal, '🎛️'],
+  [Shield, '🛡️'], [ShieldCheck, '🔒'], [ShieldAlert, '⚠️'], [LockKeyhole, '🔐'], [UnlockKeyhole, '🔓'], [Eye, '👁️'],
+  [Calendar, '📅'], [CalendarDays, '📆'], [CalendarClock, '🗓️'], [Clock, '🕐'], [Hourglass, '⏳'], [History, '📜'],
+  [Home, '🏠'], [Globe, '🌐'], [Globe2, '🌍'], [MapPin, '📍'],
+  [Building2, '🏢'], [Building, '🏬'], [Landmark, '🏛️'],
+  [BookOpen, '📖'], [BookText, '📘'], [GraduationCap, '🎓'],
+  [ClipboardList, '📋'], [List, '📋'], [ListChecks, '☑️'], [ListOrdered, '🔢'], [ListTree, '🌲'],
+  [Layers, '🗂️'], [LayoutGrid, '🧱'],
+  [Search, '🔍'], [SearchX, '🔎'], [Printer, '🖨️'], [Save, '💾'], [RefreshCw, '🔄'], [Megaphone, '📣'], [Palette, '🎨'],
+  [Edit, '✏️'], [Pencil, '🖊️'], [Trash2, '🗑️'],
+  [CheckCircle, '✅'], [CircleCheck, '✅'], [CheckCircle2, '✅'], [CheckSquare, '☑️'], [Check, '✔️'],
+  [XCircle, '❌'], [AlertTriangle, '⚠️'], [CircleAlert, '⚠️'], [Info, 'ℹ️'], [Smile, '😊'],
+  [Plus, '➕'], [PlusCircle, '➕'], [Download, '⬇️'], [Upload, '⬆️'],
+  [ArrowRight, '➡️'], [ArrowUpRight, '↗️'], [ArrowDownRight, '↘️'], [ArrowDownLeft, '↙️'], [ArrowLeftRight, '🔀'],
+  [LogOut, '🚪'], [Hash, '🔢'], [Percent, '%'], [PercentCircle, '%'],
+  [Play, '▶️'], [PlayCircle, '▶️'], [RotateCcw, '↩️'], [Filter, '🔽'],
+]);
+export function resolve3DIcon(icon: unknown): string | null {
+  if (!icon) return null;
+  if (React.isValidElement(icon)) {
+    return ICON_3D_MAP.get((icon as React.ReactElement).type) ?? null;
+  }
+  return ICON_3D_MAP.get(icon) ?? null;
+}
+
 export function FormCard({
   title,
   subtitle,
@@ -1383,6 +1424,8 @@ export function FormCard({
             {icon && (
               <div className="form-card-head-icon">
                 {(() => {
+                  const emoji = resolve3DIcon(icon);
+                  if (emoji) return <span className="icon-emoji" aria-hidden="true">{emoji}</span>;
                   const Icon = icon;
                   return <Icon size={20} strokeWidth={2.3} className="text-[color:var(--sys-surface)]" />;
                 })()}
@@ -1523,7 +1566,7 @@ export function StatCard({
           </div>
         )}
       </div>
-      <div className="bravo-stat-card-icon">{icon}</div>
+      <div className="bravo-stat-card-icon">{(() => { const e = resolve3DIcon(icon); return e ? <span className="icon-emoji" aria-hidden="true">{e}</span> : icon; })()}</div>
     </div>
   );
 }

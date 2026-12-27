@@ -14,7 +14,7 @@ import { FALLBACK_SECTION_COLOR, MODULE_COLORS, SECTIONS, type SectionId, getSec
 import { SECTION_TEMPLATES } from '@/config/templates';
 import { useControl } from '@/design/control';
 import { SBR_COLORS, SHELL_COLORS } from '@/design/palette/screens/core';
-import { Button, ButtonLink, CardShell, CountText, EntityDetailsModal, ErrorState, FormCard, HeaderActionButton, HeaderImportExport, Img, MoneyAmount, NumberText, PageTabs, PercentText, Select, Skeleton, SkeletonText, StatCard, StatRow, StatusBadge, TBody, TD, TH, THead, TR, Table, TextField, toDetailsData, useToast } from '@/design/primitives';
+import { Button, ButtonLink, CardShell, CountText, EntityDetailsModal, ErrorState, FormCard, HeaderActionButton, HeaderImportExport, Img, MoneyAmount, NumberText, PageTabs, PercentText, resolve3DIcon, Select, Skeleton, SkeletonText, StatCard, StatRow, StatusBadge, TBody, TD, TH, THead, TR, Table, TextField, toDetailsData, useToast } from '@/design/primitives';
 import { CONTROL_EVENT, ICON_3D, getSectionTheme, policyBool, sectionIdFromPathname } from '@/design/system';
 import { getCsrfToken } from '@/lib/core';
 import { detailSurface } from '@/lib/core';
@@ -1551,6 +1551,7 @@ export function PageHeader({
 }) {
   const headerRef=useHeaderActionsLayout();
   const { sc, scLight } = resolveHeaderColors(color, colorLight);
+  const emojiIcon = resolve3DIcon(icon);
   return (
     <>
     <div ref={headerRef} data-header-template="standard" className={`page-header${className ? ` ${className}` : ''}`}>
@@ -1560,13 +1561,15 @@ export function PageHeader({
             className="page-header-icon w-12 h-12 dsr-control flex items-center justify-center shadow-sm shrink-0"
             sc={sc}
             scLight={scLight}
-            icon={React.isValidElement(icon)
-              ? React.cloneElement(icon as React.ReactElement<{ size?: number | string; className?: string; style?: React.CSSProperties }>, {
-                  size: 28,
-                  className: 'text-white',
-                  style: { color: 'var(--sc-on, #fff)' },
-                })
-              : icon}
+            icon={emojiIcon
+              ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span>
+              : React.isValidElement(icon)
+                ? React.cloneElement(icon as React.ReactElement<{ size?: number | string; className?: string; style?: React.CSSProperties }>, {
+                    size: 28,
+                    className: 'text-white',
+                    style: { color: 'var(--sc-on, #fff)' },
+                  })
+                : icon}
           />
         )}
         <div className="page-header-copy min-w-0">
@@ -1698,6 +1701,7 @@ export function SectionAreasGrid({ sectionId }: { sectionId: SectionId }) {
 /* لون الإجراء السريع = لون القسم فقط (مفيش لون لكل إجراء). */
 export function QuickActionLink({ action, index, sectionColor }: { action: { label: string; href: string; icon: React.ReactNode }; index: number; sectionColor: string; }) {
   const sc = sectionColor || 'var(--sc)';
+  const emojiIcon = resolve3DIcon(action.icon);
   return (
     <Link href={action.href}
       className="bravo-quick-action group relative flex flex-col items-center justify-center overflow-hidden animate-slide-up spp-auto-1"
@@ -1708,7 +1712,7 @@ export function QuickActionLink({ action, index, sectionColor }: { action: { lab
         ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${sc} 28%, transparent)`,
         ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${sc} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${sc} 35%, transparent)`,
       }}>
-      <div className="bravo-quick-action-icon">{action.icon}</div>
+      <div className="bravo-quick-action-icon">{emojiIcon ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span> : action.icon}</div>
       <span className="bravo-quick-action-label">{action.label}</span>
     </Link>
   );
@@ -1945,9 +1949,12 @@ export function SectionHeaderBar({
   gradientButtons = false,
 }: SectionHeaderBarProps) {
   const headerRef=useHeaderActionsLayout();
-  const headerIcon = React.isValidElement(icon)
-    ? icon
-    : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
+  const emojiIcon = resolve3DIcon(icon);
+  const headerIcon = emojiIcon
+    ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span>
+    : React.isValidElement(icon)
+      ? icon
+      : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
 
   return (
     <>

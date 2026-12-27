@@ -52228,3 +52228,42 @@ html body #bravo-workspace .sidebar .sidebar-nav .nav-item[aria-current="page"] 
   transform: scale(1.1);
   filter: brightness(1.1) drop-shadow(0 10px 18px color-mix(in srgb, var(--sc, var(--primary)) 60%, transparent)) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٣ — أيقونات معبّرة ملوّنة بلا فقاعات ولا إضاءة ولا توهج:
+   الإيموجي الملوّن نفسه هو الأيقونة، والخلفيات والتأثيرات عليها مُلغاة
+   ══════════════════════════════════════════════════════════════════ */
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon, .bravo-stat-card-icon, .page-header-icon) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.form-card-head-icon, .bravo-stat-card-icon, .page-header-icon) svg {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  filter: none !important;
+}
+.icon-emoji { display: inline-flex; line-height: 1; }
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card-icon .icon-emoji { font-size: calc(1rem * 2); }
+html body #bravo-workspace.app-shell .main-content .form-card-head-icon .icon-emoji { font-size: calc(1rem * 1.7); }
+html body #bravo-workspace.app-shell .main-content .page-header-icon .icon-emoji { font-size: calc(1rem * 2.4); }
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action-icon .icon-emoji { font-size: calc(1rem * 2.3); }
+/* إلغاء حركات الأيقونات نفسها عند الوقوف — تبقى تأثيرات الأسطح كما هي */
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover .bravo-stat-card-icon,
+html body #bravo-workspace.app-shell .main-content .bravo-form-surface:hover .form-card-head-icon,
+html body #bravo-workspace.app-shell .main-content .bravo-form-surface:focus-within .form-card-head-icon,
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover .bravo-quick-action-icon {
+  transform: none !important;
+}
+/* إزالة توهج جولة ١٢ عن أيقونات البلاطات والقائمة الجانبية */
+html body #bravo-workspace.app-shell .main-content .bravo-quick-action-icon { filter: none !important; }
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item .nav-item-icon.nav-3d img,
+html body #bravo-workspace .bottom-nav img.icon3d {
+  filter: drop-shadow(0 4px 6px var(--p-rgba-0-0-0-35)) !important;
+}
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item:hover .nav-item-icon.nav-3d img,
+html body #bravo-workspace .sidebar .sidebar-nav .nav-item[aria-current="page"] .nav-item-icon.nav-3d img {
+  transform: none !important;
+  filter: drop-shadow(0 4px 6px var(--p-rgba-0-0-0-35)) !important;
+}
