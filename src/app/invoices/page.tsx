@@ -1,13 +1,11 @@
-import { SalesInvoicesTabs, type SalesInvoicesTab } from '@/components/sections/shared';
+import { Suspense } from 'react';
+import { InvoicesTabsClient } from './InvoicesTabsClient';
 
 /** الفواتير والمبيعات وقوائم الأسعار والفاتورة الإلكترونية في صفحة واحدة بتابات */
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>;
-}) {
-  const { tab } = await searchParams;
-  const initialTab: SalesInvoicesTab =
-    tab === 'eta' || tab === 'price-lists' || tab === 'sales' ? tab : 'invoices';
-  return <SalesInvoicesTabs initialTab={initialTab} />;
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <InvoicesTabsClient />
+    </Suspense>
+  );
 }

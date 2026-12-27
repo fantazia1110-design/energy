@@ -1,0 +1,11 @@
+{
+  "src/app/print/PrintActions.tsx": 1,
+  "src/app/print/invoice/[id]/page.tsx": 1,
+  "src/components/production.tsx": 1,
+  "src/components/products/ProductBarcodesPanel.tsx": 1,
+  "src/components/purchases.tsx": 3,
+  "src/components/sections/views.tsx": 1,
+  "src/design/styles/main.css": 330,
+  "src/lib/core.ts": 3,
+  "src/lib/pricing.ts": 11
+}
