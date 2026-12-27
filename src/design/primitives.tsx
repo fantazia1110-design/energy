@@ -1372,7 +1372,17 @@ const ICON_3D_MAP = new Map<unknown, string>([
 export function resolve3DIcon(icon: unknown): string | null {
   if (!icon) return null;
   if (React.isValidElement(icon)) {
-    return ICON_3D_MAP.get((icon as React.ReactElement).type) ?? null;
+    const el = icon as React.ReactElement<{ def?: { icon?: unknown }; icon?: unknown }>;
+    const direct = ICON_3D_MAP.get(el.type);
+    if (direct) return direct;
+    /* غلافات مثل <StatIcon def={...} /> و<... icon={Truck} />: نفكّكها للمكوّن الأصلي */
+    const defIcon = el.props?.def?.icon;
+    if (defIcon) {
+      const mapped = ICON_3D_MAP.get(defIcon);
+      if (mapped) return mapped;
+    }
+    if (el.props?.icon) return resolve3DIcon(el.props.icon);
+    return null;
   }
   return ICON_3D_MAP.get(icon) ?? null;
 }
