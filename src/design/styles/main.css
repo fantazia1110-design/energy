@@ -52110,3 +52110,83 @@ html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-conten
 html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .card:hover {
   box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١١ — تأثيرات المرور والوقوف واللمعان تعمل دائمًا:
+   انتقالات صريحة المدة لا تحجبها قواعد تقليل حركة نظام التشغيل،
+   والبوابة الوحيدة هي مفتاح إيقاف الوقوف الرئيسي من الإعدادات.
+   ══════════════════════════════════════════════════════════════════ */
+/* لمعة رؤوس الكروت: مرور ضوئي عند الوقوف أو التركيز */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface > .form-card-head::after {
+  display: block !important;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.16) 38%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.16) 62%, transparent 75%) !important;
+  transition: transform 0.85s ease !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface > .form-card-head:hover::after,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface:focus-within > .form-card-head::after {
+  transform: translateX(230%) skewX(-20deg) !important;
+}
+/* رفع أسطح النماذج عند الوقوف (نفس قيم النظام، دون بوابات التقليل) */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface {
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface:hover:not(:focus-within) {
+  transform: perspective(1600px) translateZ(5px) translateY(-3px);
+}
+/* لمعة بطاقات الإحصاءات: إحياء بعد إخفاء تقليل الحركة + مرور كامل */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card::after {
+  display: block !important;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%) !important;
+  transition: transform 0.7s ease, opacity 0.25s ease !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover::after,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card:active::after {
+  transform: translateX(130%) !important;
+  opacity: 1 !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover {
+  transform: translateY(-5px) !important;
+}
+/* بلاطات الإجراءات السريعة: رفع + لمعة مرور + تكبير الأيقونة */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:active {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--sc, var(--primary)) 50%, transparent) !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.7s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover::after,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:active::after {
+  transform: translateX(130%);
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action .bravo-quick-action-icon {
+  transition: transform 0.25s ease;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover .bravo-quick-action-icon {
+  transform: scale(1.1);
+}
+/* لمعة مرور الأزرار الأساسية عبر الخلفية */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid) {
+  background-image: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%) !important;
+  background-size: 260% 100% !important;
+  background-position: 125% 0 !important;
+  transition: background-position 0.7s ease, transform 0.2s ease, box-shadow 0.25s ease !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):hover {
+  background-position: -85% 0 !important;
+  transform: translateY(-1px);
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):active {
+  background-position: -85% 0 !important;
+  transform: translateY(1px) scale(0.985);
+}
