@@ -52659,3 +52659,120 @@ html body #bravo-workspace.app-shell .main-content .grid.grid-cols-4 > .card.car
     font-size: calc(1rem * 1.8);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٦ — سكرول موحّد فاخر ملوّن في البرنامج كله بشكل واحد:
+   مقبض عريض بتدرج لون القسم (--sc) أو لون الفورم داخل قناة ملوّنة
+   خفيفة بنفس اللون — يقرأ --sc المحلي من كل عنصر فيتلوّن تلقائيًا
+   حسب القسم أو الفورم، مع بقاء استثناءات الإخفاء الأصلية كما هي
+   ══════════════════════════════════════════════════════════════════ */
+/* هندسة موحّدة أكبر وأفخم: قناة 14px ومقبض مرئي 8px (10px عند الوقوف) */
+:root {
+  --u-scroll-size: 14px;
+  --u-scroll-inset: 3px;
+  --u-scroll-inset-hover: 2px;
+  --u-scroll-min: 36px;
+  --u-scroll-radius: 999px;
+}
+/* ألوان العنصر على العنصر نفسه: المقبض بلون القسم/الفورم والمسار تدرّجًا خفيفًا منه */
+html:root:root body,
+html:root:root body * {
+  --u-scroll-thumb: var(--sc, var(--primary, #2563eb));
+  --u-scroll-thumb-hover: color-mix(in srgb, var(--u-scroll-thumb) 86%, #0f172a);
+  --u-scroll-track: color-mix(in srgb, var(--sc, var(--primary, #2563eb)) 11%, transparent);
+}
+/* فايرفوكس: نفس الألوان (العرض thin هو أقصى ما تتيحه المنصة) */
+@supports not selector(::-webkit-scrollbar) {
+  html:root:root,
+  html:root:root * {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--u-scroll-thumb) var(--u-scroll-track) !important;
+  }
+}
+/* المقاس الموحّد لكل السكرولات */
+html:root:root::-webkit-scrollbar,
+html:root:root body *::-webkit-scrollbar {
+  width: var(--u-scroll-size) !important;
+  height: var(--u-scroll-size) !important;
+}
+/* القناة: لون خفيف من لون القسم/الفورم نفسه */
+html:root:root::-webkit-scrollbar-track,
+html:root:root body *::-webkit-scrollbar-track {
+  background: var(--u-scroll-track) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: var(--u-scroll-radius) !important;
+}
+/* المقبض: تدرج فاخر من نفس اللون — فاتح من أعلى لغامق من أسفل */
+html:root:root::-webkit-scrollbar-thumb,
+html:root:root body *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--u-scroll-thumb) 80%, #ffffff),
+    var(--u-scroll-thumb) 52%,
+    color-mix(in srgb, var(--u-scroll-thumb) 82%, #0f172a)) !important;
+  border: var(--u-scroll-inset) solid transparent !important;
+  border-radius: var(--u-scroll-radius) !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+  min-width: var(--u-scroll-min) !important;
+  min-height: var(--u-scroll-min) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:root:root::-webkit-scrollbar-thumb:hover,
+  html:root:root body *::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--u-scroll-thumb-hover) 76%, #ffffff),
+      var(--u-scroll-thumb-hover) 52%,
+      color-mix(in srgb, var(--u-scroll-thumb-hover) 84%, #020617)) !important;
+    border-width: var(--u-scroll-inset-hover) !important;
+  }
+}
+html:root:root::-webkit-scrollbar-thumb:active,
+html:root:root body *::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--u-scroll-thumb-hover) 76%, #ffffff),
+    var(--u-scroll-thumb-hover) 52%,
+    color-mix(in srgb, var(--u-scroll-thumb-hover) 84%, #020617)) !important;
+  border-width: var(--u-scroll-inset-hover) !important;
+}
+/* الزاوية بين المحورين بنفس صبغة المسار + بلا أسهم في أي مكان */
+html:root:root::-webkit-scrollbar-corner,
+html:root:root body *::-webkit-scrollbar-corner {
+  background: var(--u-scroll-track) !important;
+}
+html:root:root::-webkit-scrollbar-button,
+html:root:root body *::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+/* استثناءات الإخفاء الأصلية تبقى مخفية: أشرطة التبويب والشرائح */
+html:root:root body :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body, .form-tabs[data-tabs-template='standard'], .production-source-tabs, .formula-workspace-tabs) {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+}
+html:root:root body :is(.purch-table-wrap, .tabs, .purchase-flush-table .modal-body, .form-tabs[data-tabs-template='standard'], .production-source-tabs, .formula-workspace-tabs)::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+/* شريط شرائح التصنيفات: قناة أرفع تناسب الشرائح */
+html:root:root body .category-strip-rail::-webkit-scrollbar {
+  height: 10px !important;
+}
+html:root:root body .category-strip-rail::-webkit-scrollbar-thumb {
+  border-width: 2px !important;
+}
+/* اللمس الخشن: قناة أخف حتى لا تسرق مساحة من المحتوى */
+@media (pointer: coarse) {
+  :root {
+    --u-scroll-size: 10px;
+    --u-scroll-inset: 2px;
+    --u-scroll-inset-hover: 2px;
+    --u-scroll-min: 28px;
+  }
+}
+/* مسار سكرول القائمة الجانبية من لون القسم الرئيسي كالمقبض تمامًا */
+html body #bravo-workspace.app-shell > .sidebar.sidebar .sidebar-nav {
+  --u-scroll-track: color-mix(in srgb, var(--section-color, var(--sc, var(--primary, #2563eb))) 12%, transparent);
+}
