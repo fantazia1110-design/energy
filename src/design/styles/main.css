@@ -51919,3 +51919,45 @@ html body #bravo-workspace.app-shell .main-content tbody tr {
 html body #bravo-workspace.app-shell .main-content .hw-banner {
   animation-duration: 0.3s !important;
 }
+
+/* ═══ جولة ٧: حركات دخول بلا إخفاء — العنصر مرئي دائماً مهما حدث للحركة.
+   إعادة تعريف الإطارات: الإزاحة تبقى، والبداية بلا opacity صفر أبداً،
+   فلا يمكن أن يعلق أي عنصر شفافاً إذا توقفت/تأخرت الحركة في المتصفح. ═══ */
+@keyframes slide-up {
+  from { transform: translateY(12px) scale(0.99); }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes slide-in-right {
+  from { transform: translateY(12px) scale(0.99); }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes rotate-in {
+  from { transform: rotate(-10deg) scale(0.9); }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+@keyframes scale-in {
+  from { transform: scale(0.85); }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes fade-in {
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes modal-appear {
+  from { transform: scale(0.94) translateY(-14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes bounce-in {
+  0% { transform: scale(0.6); }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes hw-in {
+  from { transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ppUp {
+  from { transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
