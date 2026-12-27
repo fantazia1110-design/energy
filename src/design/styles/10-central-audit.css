@@ -3450,3 +3450,62 @@ html body #bravo-workspace.app-shell .main-content .hw-banner .hw-section {
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 45%, transparent),
     0 6px 14px -6px color-mix(in srgb, var(--ds-color-black) 35%, transparent) !important;
 }
+
+/* ═══ هيدرات الصفحات — نفس تأثيرات الاختيار ١ في الكل ═══
+   تعميم لمسة هيدر الترحيب (الكلاسيكي المنظّم) على كل هيدرات
+   الصفحات: ‎.page-header‎ المشترك بين PageHeader وSectionHeaderBar.
+   كبسولة كاملة لأزرار الهيدر، عمق زجاجي بإعادة تعريف ظلّي
+   --ds-shadow-header* بإضاءات داخلية (نفس متغيرات 04-motion-data)،
+   لمعة علوية على بلاطة أيقونة الهيدر (.page-header-icon) وعلى
+   بلاطة الأيقونة المصغّرة (.hdr-solid-icon)، وعمق حوض لبحث
+   ومبدّل العرض. أسطح وظلال واستدارة فقط — لا تغيير في أي
+   مقاس أو تخطيط، والنطاق محصور في ‎.page-header‎. */
+html body .page-header .hdr-action-btn {
+  --ds-shadow-header-soft: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 55%, transparent),
+    inset 0 -2px 5px color-mix(in srgb, var(--ds-color-black) 10%, transparent),
+    0 10px 20px -10px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--section-color, var(--p-2563eb)))) 55%, transparent);
+  --ds-shadow-header: inset 0 1px 0 color-mix(in srgb, var(--ds-color-white) 60%, transparent),
+    inset 0 -2px 5px color-mix(in srgb, var(--ds-color-black) 12%, transparent),
+    0 14px 26px -10px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--section-color, var(--p-2563eb)))) 60%, transparent);
+}
+html body .page-header .page-header-actions :is(.hdr-action-btn,.hdr-io-btn,.btn-back,.btn) {
+  border-radius: 999px !important;
+}
+html body .page-header .page-header-icon {
+  box-shadow: 0 12px 22px -10px color-mix(in srgb, var(--sc, var(--section-color, var(--p-2563eb))) 60%, transparent),
+    inset 0 2px 2px color-mix(in srgb, var(--ds-color-white) 60%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 16%, transparent) !important;
+}
+html body .page-header .page-header-icon:hover {
+  box-shadow: 0 16px 28px -10px color-mix(in srgb, var(--sc, var(--section-color, var(--p-2563eb))) 65%, transparent),
+    inset 0 2px 2px color-mix(in srgb, var(--ds-color-white) 65%, transparent),
+    inset 0 -3px 6px color-mix(in srgb, var(--ds-color-black) 16%, transparent) !important;
+}
+html body .page-header .page-header-icon::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 7px;
+  width: 48%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    color-mix(in srgb, var(--ds-color-white) 78%, transparent), transparent 70%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 3;
+}
+html body .page-header .hdr-solid-icon {
+  box-shadow: inset 0 2px 2px color-mix(in srgb, var(--ds-color-white) 65%, transparent),
+    inset 0 -2px 4px color-mix(in srgb, var(--ds-color-black) 14%, transparent),
+    0 6px 12px -6px color-mix(in srgb, var(--hdr-accent, var(--sc, var(--section-color, var(--p-2563eb)))) 60%, transparent) !important;
+}
+html body .page-header .page-header-search {
+  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--ds-color-black) 10%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--ds-color-white) 60%, transparent),
+    0 6px 14px -10px color-mix(in srgb, var(--ds-color-black) 25%, transparent) !important;
+}
+html body .page-header .view-mode-toggle {
+  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--ds-color-black) 10%, transparent),
+    0 6px 14px -10px color-mix(in srgb, var(--ds-color-black) 25%, transparent) !important;
+}
