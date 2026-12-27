@@ -3669,3 +3669,76 @@ html body .sp-page .qa-strip-grid .bravo-quick-action-icon {
   box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ds-color-white) 45%, transparent),
     inset 0 -2px 4px color-mix(in srgb, var(--ds-color-black) 10%, transparent) !important;
 }
+
+/* ═══ تنظيم لوحة التحليلات في الرئيسية: عملة بجانب الرقم ═══
+   المبالغ في كروت الإحصائيات وجدول أداء المبيعات كانت تكدّس
+   شارة العملة تحت الرقم (قواعد 09-production-audit للجداول
+   وكروت الإحصاء) فطالت الصفوف والكروت وبانت مفككة، وكارت
+   «الأكثر مبيعًا» كان يتمدد لطول كارت الجدول فيبدو فارغًا.
+   داخل نطاق الرئيسية فقط (.sp-page .bravo-analytics):
+   العملة والرقم في صف واحد، عناوين الكروت بارتفاع موحّد
+   سطرين كحد أدنى فتتساوى الصفوف، والشبكة تبدأ من الأعلى
+   بدل التمديد الفارغ، وخلايا الجدول أفقية ومتمركزة. */
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid {
+  align-items: start !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) .currency-badge {
+  order: -1 !important;
+  margin: 0 !important;
+  flex: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) .money-number {
+  order: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-value {
+  min-height: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-heading {
+  min-height: 2.9em;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-subtitle {
+  display: block !important;
+  margin: 2px 0 0 !important;
+  text-align: center;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table :is(th,td) {
+  padding: 10px 12px !important;
+  vertical-align: middle;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table td {
+  text-align: center;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table :is(th,td):first-child {
+  text-align: start;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-rank-track {
+  height: 8px !important;
+}
+@media (max-width: 640px) {
+  html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics table.table :is(th,td) {
+    padding-inline: 6px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) {
+    gap: 4px !important;
+  }
+}
