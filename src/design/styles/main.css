@@ -52267,3 +52267,189 @@ html body #bravo-workspace .sidebar .sidebar-nav .nav-item[aria-current="page"] 
   transform: none !important;
   filter: drop-shadow(0 4px 6px var(--p-rgba-0-0-0-35)) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ١٤ — إصلاح كل الجداول وشكلها: إطار مدوّر ملوّن، توسيط كل
+   المحتوى، صفوف مخططة واضحة، ومرور/وقوف قوي (تلوين + خط سفلي +
+   شريط جانبي بلون القسم) — يلغي قاعدة «إلغاء تلوين الصف» القديمة
+   ══════════════════════════════════════════════════════════════════ */
+/* ── الإطار الخارجي للجدول: زوايا مدوّرة وحدّ وظل بلون القسم ── */
+html body #bravo-workspace.app-shell .main-content :is(.bravo-table-card, .rm-table-card) {
+  border: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 30%, transparent) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.28) !important;
+  background: var(--sys-surface, #fff) !important;
+  overflow: hidden !important;
+}
+html body #bravo-workspace.app-shell .main-content .table-container {
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 24%, transparent) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.22) !important;
+  background: var(--sys-surface, #fff) !important;
+}
+/* ── الجدول نفسه ── */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: var(--sys-surface, #fff) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+/* ── التوسيط الشامل: رؤوس وخلايا وكل ما داخلها ── */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: calc(11px * var(--density, 1)) calc(14px * var(--density, 1)) !important;
+  font-size: calc(1rem * 0.92) !important;
+  font-weight: 800 !important;
+  line-height: 1.55 !important;
+  color: var(--text-primary, #0f172a) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--sc, var(--primary)) 16%, transparent) !important;
+  overflow-wrap: break-word !important;
+  transition: background-color 0.25s ease !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) :is(.dt-cell-value, .rm-measure-cell, .rm-measure-tags, .money, .rm-money, .flex, .items-center) {
+  justify-content: center !important;
+  text-align: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) td[data-field-role='identity'] .dt-cell-value {
+  justify-content: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) input:not([type="checkbox"]):not([type="radio"]),
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) select,
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) textarea {
+  text-align: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) input[type="checkbox"] {
+  accent-color: var(--sc, var(--primary)) !important;
+  width: 18px !important;
+  height: 18px !important;
+  cursor: pointer !important;
+  vertical-align: middle !important;
+}
+/* ── رأس الجدول: لون القسم كاملًا + نص أبيض عريض متوسّط + ثبات عند التمرير ── */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: calc(1rem * 0.94) !important;
+  font-weight: 900 !important;
+  padding: calc(12px * var(--density, 1)) calc(14px * var(--density, 1)) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.4) !important;
+  transition: filter 0.25s ease !important;
+}
+html:not([data-sticky-head="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th:first-child { border-top-right-radius: 16px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th:last-child { border-top-left-radius: 16px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th input[type="checkbox"] {
+  accent-color: #fff !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th:hover {
+    filter: brightness(1.14) !important;
+  }
+}
+/* ── صفوف مخططة واضحة (تُحترم الصفوف الملوّنة يدويًا وصفوف المواد الخام) ── */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:nth-child(even):not([class*="bg-"]):not(.rm-row):not([data-selected="true"]) td {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 7%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:last-child td { border-bottom: none !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:last-child td:first-child { border-bottom-right-radius: 16px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:last-child td:last-child { border-bottom-left-radius: 16px !important; }
+/* ── المرور والوقوف على الصف: تلوين كامل + خط سفلي + شريطان جانبيان بلون القسم ── */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):hover td,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):focus-within td {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 15%, transparent) !important;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--sc, var(--primary)) 50%, transparent) !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):hover td:first-child,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):focus-within td:first-child {
+  box-shadow: inset -4px 0 0 var(--sc, var(--primary)), inset 0 -3px 0 color-mix(in srgb, var(--sc, var(--primary)) 50%, transparent) !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):hover td:last-child,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):focus-within td:last-child {
+  box-shadow: inset 4px 0 0 var(--sc, var(--primary)), inset 0 -3px 0 color-mix(in srgb, var(--sc, var(--primary)) 50%, transparent) !important;
+}
+/* أزرار إجراءات الصف الواقف عليه: رفع خفيف واضح */
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):hover .rm-action-btn,
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr:not(.rm-row):focus-within .rm-action-btn {
+  transform: translateY(-2px) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr .rm-action-btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease !important;
+}
+/* الصف المحدّد يبقى مميّزًا حتى عند الوقوف عليه */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr[data-selected="true"] td {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 20%, transparent) !important;
+}
+/* ── تذييل الجدول (الإجماليات): نفس ملء الرأس ── */
+html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tfoot :is(th, td) {
+  background: linear-gradient(135deg, var(--sc, var(--primary)), color-mix(in srgb, var(--sc, var(--primary)) 74%, var(--ds-color-black))) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 900 !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.4) !important;
+  border-bottom: none !important;
+}
+/* ── الجدول الشريطي في لوحة التحليلات: توسيط الكل + مرور واضح ── */
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-clean-row > span {
+  text-align: center !important;
+}
+html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-analytics-clean-row:not(.is-head):not(.is-total):hover {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 13%, transparent) !important;
+}
+/* ── ترقيم الصفحات: صف واحد متوسّط بالكامل + رفع عند المرور ── */
+html body #bravo-workspace.app-shell .main-content .table-pagination {
+  display: flex !important;
+  justify-content: center !important;
+}
+html body #bravo-workspace.app-shell .main-content .table-pagination > * {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: calc(8px * var(--density, 1)) !important;
+  width: 100% !important;
+}
+html body #bravo-workspace.app-shell .main-content .table-pagination button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .table-pagination button:hover:not([aria-current='page']):not(:disabled) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.4) !important;
+  }
+}
+html body #bravo-workspace.app-shell .main-content .table-pagination button:active:not(:disabled) {
+  transform: translateY(0) scale(0.95) !important;
+}
+/* ── الهاتف: حشو وخط أخف مع بقاء التوسيط والملء ── */
+@media (max-width: 767px) {
+  html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) :is(th, td) {
+    padding: calc(9px * var(--density, 1)) calc(8px * var(--density, 1)) !important;
+    font-size: calc(1rem * 0.82) !important;
+  }
+  html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) thead th {
+    font-size: calc(1rem * 0.8) !important;
+    padding: calc(10px * var(--density, 1)) calc(8px * var(--density, 1)) !important;
+  }
+}
+
+/* تصحيحات جولة ١٤: احترام وضع جدول المواد الخام الخاص والحاويات الداخلية */
+html body #bravo-workspace.app-shell [data-section="raw-materials"] .rm-table-card table.table.table {
+  border-collapse: collapse !important;
+}
+html body #bravo-workspace.app-shell [data-section="raw-materials"] .rm-table-card .table-container {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-table-card .table-container {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
