@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { readServerPolicy } from '@/lib/control-policy-server';
-import { DEFAULT_POLICY_VALUES } from '@/design/system/control/runtime-defaults';
+import { readServerPolicy } from '@/lib/server';
+import { DEFAULT_POLICY_VALUES } from '@/design/system';
 
 export const dynamic = 'force-dynamic';
 

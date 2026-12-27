@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { stocktakes, warehouses } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { getStocktakeLines, WarehouseError } from '@/lib/warehouse-service';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { getStocktakeLines, WarehouseError } from '@/lib/server';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

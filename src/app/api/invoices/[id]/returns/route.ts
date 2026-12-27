@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { salesReturns, salesReturnItems, invoices } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
-import { createReturn, SalesError, type CreateReturnParams } from '@/lib/sales-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
-import { toFixed } from '@/lib/decimal';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { createReturn, SalesError, type CreateReturnParams } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/server';
+import { toFixed } from '@/lib/core';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
-import { verifyPassword, SemaphoreFullError } from '@/lib/password';
-import { createSession, SESSION_REMEMBER_TTL_MS } from '@/lib/session';
-import { sessionTtlHoursOnServer } from '@/lib/control-policy-server';
-import { checkLoginAllowed, recordLoginAttempt } from '@/lib/rate-limit';
-import { checkLoginOrigin, serializeSessionCookie } from '@/lib/auth';
-
+import { verifyPassword, SemaphoreFullError } from '@/lib/server';
+import { createSession, SESSION_REMEMBER_TTL_MS } from '@/lib/server';
+import { sessionTtlHoursOnServer } from '@/lib/server';
+import { checkLoginAllowed, recordLoginAttempt } from '@/lib/core';
+import { checkLoginOrigin, serializeSessionCookie } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {

@@ -1,6 +1,5 @@
 import View from './view';
-import { allDemoParams } from '@/lib/demo-static-params';
-
+import { allDemoParams } from '@/lib/server';
 /**
  * معرّفات السجلات الحقيقية تأتي من قاعدة البيانات (UUID) ولا يمكن حصرها وقت البناء،
  * فتُقبل هنا. التصدير الثابت يبقى يبني المعرّفات التجريبية فقط من generateStaticParams.

@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { SupplierFormPage } from '@/sections/suppliers/pages';
+import { SupplierFormPage } from '@/sections/pages';
 
 export default async function SectionSuppliersNewPage({ params }: { params: Promise<{ section: SectionId }> }) {
   const { section: sectionId } = await params;

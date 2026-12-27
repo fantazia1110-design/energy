@@ -9,15 +9,15 @@ export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
 }
 
-import { getOrganizationProfile } from '@/lib/organization-profile';
+import { getOrganizationProfile } from '@/lib/server';
 import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
+import { getSessionFromRequest } from '@/lib/server';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { getPurchaseOrder } from '@/lib/purchasing-service';
-import PurchaseOrderDocument from '@/components/purchases/PurchaseOrderDocument';
+import { getPurchaseOrder } from '@/lib/server';
+import { PurchaseOrderDocument } from '@/components/purchases';
 import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';

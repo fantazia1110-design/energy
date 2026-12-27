@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
-import { parseSectionValue } from '@/lib/api-section';
-import {
-  listGoodsReceipts,
-  receiveGoods,
-  validateTenantReceipt,
-  PurchaseError,
-  type ReceiveGoodsParams,
-} from '@/lib/purchasing-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { parseSectionValue } from '@/lib/core';
+import { listGoodsReceipts, receiveGoods, validateTenantReceipt, PurchaseError, type ReceiveGoodsParams } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { inventoryMovements, products, rawMaterials, warehouses } from '@/db/schema';
-import { parseSectionValue } from '@/lib/api-section';
-import { moveStock, InventoryError, type MoveStockParams } from '@/lib/inventory-service';
-import { toNumber, dec, sub, lt } from '@/lib/decimal';
+import { parseSectionValue } from '@/lib/core';
+import { moveStock, InventoryError, type MoveStockParams } from '@/lib/server';
+import { toNumber, dec, sub, lt } from '@/lib/core';
 import { eq, desc, and, or, isNull, count, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 

@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import SalesInvoicesTabs from '@/components/sections/SalesInvoicesTabs';
+import { SalesInvoicesTabs } from '@/components/sections/shared';
 
 /** الفواتير والمبيعات في صفحة واحدة بتابين — نفس الشاشتين بنفس الوظائف */
 export default async function Page({ params }: { params: Promise<{ section: SectionId }> }) {

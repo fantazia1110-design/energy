@@ -3,7 +3,7 @@ import { db } from '@/db';
 import { rawMaterials, rawMaterialPrices, suppliers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

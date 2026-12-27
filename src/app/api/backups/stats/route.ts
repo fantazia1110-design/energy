@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getStats, validateBackupRoot } from '@/lib/backup-store';
+import { getStats, validateBackupRoot } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

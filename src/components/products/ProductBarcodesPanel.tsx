@@ -2,19 +2,19 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Barcode, Download, Plus, Printer, RefreshCw, Star, Trash2, X } from 'lucide-react';
-import { FormCard as FormCard } from '@/design/primitives/Card';
-import { Field as Field } from '@/design/primitives/field/Field';
-import Select from '@/design/primitives/field/Select';
-import { TextField, Checkbox } from '@/design/primitives/Field';
-import { Button } from '@/design/primitives/Button';
-import Modal from '@/design/primitives/overlay/Modal';
-import { HeaderActionButton as HeaderActionButton } from '@/design/primitives/Button';
-import { useToast } from '@/design/primitives/feedback/Toast';
+import { FormCard } from '@/design/primitives';
+import { Field } from '@/design/primitives';
+import { Select } from '@/design/primitives';
+import { TextField, Checkbox } from '@/design/primitives';
+import { Button } from '@/design/primitives';
+import { Modal } from '@/design/primitives';
+import { HeaderActionButton } from '@/design/primitives';
+import { useToast } from '@/design/primitives';
 import { MODULE_COLORS } from '@/config/sections';
-import { formatMoneyLean } from '@/lib/display-format';
-import { downloadBarcodeSvg, renderBarcodeSvg } from '@/lib/barcode';
-import type { BarcodeType } from '@/lib/barcode-service';
-import { PBP_COLORS } from '@/design/palette/screens/production';
+import { formatMoneyLean } from '@/lib/core';
+import { downloadBarcodeSvg, renderBarcodeSvg } from '@/lib/core';
+import type { BarcodeType } from '@/lib/server';
+import { PBP_COLORS } from '@/design/palette/screens/core';
 
 interface BarcodeRow {
   id: string;

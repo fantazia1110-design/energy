@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { FormulasListPage } from '@/sections/formulas/pages';
+import { FormulasListPage } from '@/sections/pages';
 
 /** صفحة التركيبات داخل القسم */
 export default async function SectionFormulasPage({ params }: { params: Promise<{ section: SectionId }> }) {

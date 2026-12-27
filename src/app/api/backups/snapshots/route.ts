@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { listSnapshots, listCommitBackups, validateBackupRoot } from '@/lib/backup-store';
+import { listSnapshots, listCommitBackups, validateBackupRoot } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

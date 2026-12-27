@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 import type { SectionId } from '@/config/sections';
 
-import { ExpenseFormPage } from '@/sections/expenses/pages';
+import { ExpenseFormPage } from '@/sections/pages';
 
 export default function SectionNewExpensePage() {
   const sectionId = useParams().section as SectionId;

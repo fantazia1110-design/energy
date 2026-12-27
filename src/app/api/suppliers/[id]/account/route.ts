@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { getSupplierAccount, PurchaseError } from '@/lib/purchasing-service';
+import { getSupplierAccount, PurchaseError } from '@/lib/server';
 import { suppliers } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

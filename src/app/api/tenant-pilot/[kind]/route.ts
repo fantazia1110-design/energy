@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { users, rawMaterials, products } from '@/db/schema';
-import { requirementFor } from '@/lib/permission-routes';
-import { hasPermission } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
-import { pilotDependencies } from '@/lib/tenant-pilot-server';
+import { requirementFor } from '@/lib/core';
+import { hasPermission } from '@/lib/core';
+import { loadCustomRolePermissions } from '@/lib/server';
+import { pilotDependencies } from '@/lib/server';
 import { withTenantDrizzle } from '@/saas/tenant-drizzle.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { kind } = await params;
   if (kind !== 'raw-materials' && kind !== 'products') return reply({ success: false }, 404);
   const section = request.nextUrl.searchParams.get('section');
-  if (section !== 'detergents' && section !== 'cosmetics' && section !== 'perfumes') return reply({ success: false, error: 'قسم غير صالح' }, 400);
+  if (section !== 'detergents') return reply({ success: false, error: 'قسم غير صالح' }, 400);
   const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!token) return reply({ success: false }, 401);
   const requirement = requirementFor(`/api/${kind}`, 'GET');

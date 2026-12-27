@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
-import { getSessionFromRequest } from '@/lib/auth';
-import { effectivePermissions } from '@/lib/permissions';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
-import { isEnforcementOn } from '@/lib/security-settings';
+import { getSessionFromRequest } from '@/lib/server';
+import { effectivePermissions } from '@/lib/core';
+import { loadCustomRolePermissions } from '@/lib/server';
+import { isEnforcementOn } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

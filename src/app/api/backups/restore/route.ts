@@ -4,9 +4,9 @@ import { join, dirname } from 'node:path';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
-import { makeSafetySnapshot, listSnapshots, readEntry, BACKUP_ROOT, validateBackupRoot } from '@/lib/backup-store';
-import { validateManifest, verifyBufferSha256 } from '@/lib/backup-guard';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
+import { makeSafetySnapshot, listSnapshots, readEntry, BACKUP_ROOT__backupstore as BACKUP_ROOT, validateBackupRoot } from '@/lib/server';
+import { validateManifest, verifyBufferSha256 } from '@/lib/backup';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

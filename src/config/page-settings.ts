@@ -28,7 +28,7 @@ export interface PageSetting {
 }
 
 /** مسارات المحاسبة: الجذر + الأقسام الثلاثة الملوّنة (بنفس اقتصاد الحسابات) */
-const SECTION_ROOTS = ['', '/cosmetics', '/detergents', '/perfumes'] as const;
+const SECTION_ROOTS = ['', '/detergents'] as const;
 
 const pathsFor = (suffix: string) => SECTION_ROOTS.map((root) => `${root}/accounting${suffix}`);
 

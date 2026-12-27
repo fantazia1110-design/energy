@@ -3,7 +3,7 @@
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LayoutGrid } from 'lucide-react';
-import PageHeader from '@/components/shell/PageHeader';
+import { PageHeader } from '@/components/shell';
 import { TemplateBlockView } from '@/design/blocks';
 import { SECTION_TEMPLATES, SHARED_COMPONENTS } from '@/config/templates';
 import { sectionColor, sectionStyleVars } from '@/config/sections';

@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { settings } from '@/db/schema';
 import { and, eq, isNull, or, type SQL } from 'drizzle-orm';
-import { requireUserPermission } from '@/lib/user-admin-guard';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
-
+import { requireUserPermission } from '@/lib/server';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 // قراءة الإعدادات (key/value) — تُستخدم لافتراضي الضريبة وغيره

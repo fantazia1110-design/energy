@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { ProductionListPage } from '@/sections/production/pages';
+import { ProductionListPage } from '@/sections/pages';
 
 /** صفحة التصنيع داخل القسم */
 export default async function SectionProductionPage({ params }: { params: Promise<{ section: SectionId }> }) {

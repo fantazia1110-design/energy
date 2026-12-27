@@ -9,19 +9,19 @@ export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
 }
 
-import { getOrganizationProfile } from '@/lib/organization-profile';
+import { getOrganizationProfile } from '@/lib/server';
 import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
+import { getSessionFromRequest } from '@/lib/server';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { invoices, invoiceItems, customers, products, organizations, settings } from '@/db/schema';
-import { INVOICE_PRINT_SETTING_KEY, normalizeInvoicePrintSettings } from '@/lib/invoice-print-settings';
+import { INVOICE_PRINT_SETTING_KEY, normalizeInvoicePrintSettings } from '@/lib/core';
 import { eq, and, or, isNull } from 'drizzle-orm';
-import { formatMoneyLean, formatNumber } from '@/lib/display-format';
-import { formatDate, formatDateTime } from '@/lib/utils';
-import { getLocalizedName } from '@/lib/localization';
+import { formatMoneyLean, formatNumber } from '@/lib/core';
+import { formatDate, formatDateTime } from '@/lib/core';
+import { getLocalizedName } from '@/lib/core';
 import PrintActions from '@/app/print/PrintActions';
-import { Table, THead, TBody, TR, TH, TD } from '@/design/primitives/Table';
+import { Table, THead, TBody, TR, TH, TD } from '@/design/primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,8 +43,6 @@ function statusChip(status: string): { label: string; tone: 'green' | 'amber' | 
 
 const SECTION_LABELS: Record<string, string> = {
   detergents: 'قسم المنظفات',
-  cosmetics: 'قسم التجميل',
-  perfumes: 'قسم العطور',
 };
 
 /* فاتورة المبيعات — تُطبع بألوان قسم الفواتير (هوية الفورم) بدون أي عناصر تفاعلية */

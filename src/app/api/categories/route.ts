@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { categories } from '@/db/schema';
 import { and, eq, isNull, or, sql, type SQL } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { ensureDefaultExpenseCategories } from '@/lib/expense-category-defaults';
+import { parseSectionValue } from '@/lib/core';
+import { ensureDefaultExpenseCategories } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
 const VALID_TYPES = ['raw_material', 'product', 'formula', 'lesson', 'expense'];
 
-// GET /api/categories?type=raw_material&section=perfumes
+// GET /api/categories?type=raw_material&section=detergents
 export async function GET(request: NextRequest) {
   return isolatedTenantRead(request, '/api/categories', readList, db);
 }

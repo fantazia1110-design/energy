@@ -3,8 +3,8 @@ import { db } from '@/db';
 import { productPackaging, packagingItems, products } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { dec, gt, toFixed } from '@/lib/decimal';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { dec, gt, toFixed } from '@/lib/core';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Droplets, FlaskConical, Sparkles } from 'lucide-react';
+import { Droplets } from 'lucide-react';
 import {
   DEFAULT_PAGE_RECIPES,
   type PageKind,
@@ -9,11 +9,11 @@ import {
 import { SECTION_PALETTE } from '@/design/palette/screens/core';
 
 /**
- * المصدر الموحّد الوحيد لتعريف أقسام النظام الثلاثة
+ * المصدر الموحّد الوحيد لتعريف قسم النظام الوحيد (المنظفات)
  * أي مكوّن يحتاج بيانات قسم يجب أن يقرأها من هنا فقط
  *
  * ── قاعدة إلزامية: لا تعرّف لون قسم في أي مكان آخر ──
- *   · globals.css          → لا --detergents / --cosmetics / --perfumes
+ *   · globals.css          → لا متغيرات لون خاصة بقسم بعينه
  *   · globals.css          → بل يستعمل var(--section-color*) عبر AppShell
  *   · ملفات Views          → تقرأ SECTIONS[id].color أو var(--sc)
  *   · ملفات التوثيق (docs) → تشير إلى هذا الملف ولا تكرّر القيم
@@ -22,7 +22,7 @@ import { SECTION_PALETTE } from '@/design/palette/screens/core';
  *   src/design/palette/shared.ts فقط، فيسري على كل شيء.
  */
 
-export type SectionId = 'detergents' | 'cosmetics' | 'perfumes';
+export type SectionId = 'detergents';
 
 export interface SectionDef {
   id: SectionId;
@@ -38,7 +38,7 @@ export interface SectionDef {
   pageRecipes: PageRecipeSet;
 }
 
-export const SECTION_IDS: SectionId[] = ['detergents', 'cosmetics', 'perfumes'];
+export const SECTION_IDS: SectionId[] = ['detergents'];
 
 export const SECTIONS: Record<SectionId, SectionDef> = {
   detergents: {
@@ -50,28 +50,6 @@ export const SECTIONS: Record<SectionId, SectionDef> = {
     color: SECTION_PALETTE.sections.detergents.color,
     colorLight: SECTION_PALETTE.sections.detergents.colorLight,
     icon: Droplets,
-    pageRecipes: DEFAULT_PAGE_RECIPES,
-  },
-  cosmetics: {
-    id: 'cosmetics',
-    name: 'مستحضرات التجميل',
-    description: 'منتجات تجميلية عالية الجودة بتركيبات طبيعية',
-    basePath: '/cosmetics',
-    image: '/icons/real-cosmetics.jpg',
-    color: SECTION_PALETTE.sections.cosmetics.color,
-    colorLight: SECTION_PALETTE.sections.cosmetics.colorLight,
-    icon: Sparkles,
-    pageRecipes: DEFAULT_PAGE_RECIPES,
-  },
-  perfumes: {
-    id: 'perfumes',
-    name: 'العطور',
-    description: 'عطور فاخرة بتركيبات فرانكو-عربية فريدة',
-    basePath: '/perfumes',
-    image: '/icons/real-perfumes.jpg',
-    color: SECTION_PALETTE.sections.perfumes.color,
-    colorLight: SECTION_PALETTE.sections.perfumes.colorLight,
-    icon: FlaskConical,
     pageRecipes: DEFAULT_PAGE_RECIPES,
   },
 };

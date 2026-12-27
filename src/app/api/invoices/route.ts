@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { invoices, customers } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, isNull, type SQL } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { createSale, SalesError, type CreateSaleParams } from '@/lib/sales-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { parseSectionValue } from '@/lib/core';
+import { createSale, SalesError, type CreateSaleParams } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
 import { createHash } from 'node:crypto';
-import { IdempotencyConflictError, IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
+import { IdempotencyConflictError, IdempotencyScope, claim, complete, isValidKey } from '@/lib/server';
 
 function saleRequestHash(params: CreateSaleParams): string {
   const canonical = JSON.stringify(params, (_key, value: unknown) =>
@@ -123,7 +123,7 @@ async function createOne(request: NextRequest, database: NodePgDatabase, identit
     const section = parseSectionValue(body.section);
     if (!section) {
       return NextResponse.json(
-        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { success: false, error: 'القسم مطلوب (detergents فقط)' },
         { status: 400 }
       );
     }

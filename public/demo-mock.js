@@ -1,6 +1,6 @@
 /* DEMO MODE: بيانات تجريبية في المتصفح فقط — مفيش سيرفر ولا داتابيز. التعديلات بتعيش في الذاكرة لحد ما الصفحة تتحدث. */
 (function(){
-var POSSHIFT=null,POSHIST=[];var of=window.fetch;var SEC=['detergents','cosmetics','perfumes'];var seq=1;var ACCMODE=(function(){try{return localStorage.getItem('bravo_demo_accounting_mode')==='simple'?'simple':'full'}catch(e){return 'full'}})();var ACCBAL={ar:8450,ap:6120};
+var POSSHIFT=null,POSHIST=[];var of=window.fetch;var SEC=['detergents'];var seq=1;var ACCMODE=(function(){try{return localStorage.getItem('bravo_demo_accounting_mode')==='simple'?'simple':'full'}catch(e){return 'full'}})();var ACCBAL={ar:8450,ap:6120};
 function uid(){return '00000000-0000-4000-8000-'+('000000000000'+(seq++)).slice(-12)}
 function J(o,s){return new Response(JSON.stringify(o),{status:s||200,headers:{'Content-Type':'application/json'}})}
 function iso(d){return new Date(Date.now()-d*864e5).toISOString()}
@@ -8,7 +8,7 @@ var NAMES_C=['شركة النور للتجارة','مصنع الأمل','سوب�
 var NAMES_S=['الشركة المصرية للكيماويات','مصنع العبوات الحديثة','المتحدة للخامات','النصر للتوريدات','العربية للعطور الخام','دلتا بلاستيك','مؤسسة الصفا','الأهرام للتغليف'];
 var NAMES_M=['صودا كاوية','سلفونيك','SLES 70%','بيتايين','ملح صناعي','جلسرين','عطر ليمون','عطر لافندر','ملون أزرق','ملون أخضر','مثبت','مادة حافظة','كحول إيثيلي','زيت جوز الهند','حمض ستريك','ماء مقطر','مكثف','معطر خام','كلور مركز','مضاد رغوة'];
 var NAMES_P=['منظف أرضيات 1 لتر','صابون سائل 500 مل','سائل أطباق ليمون','مطهر لافندر 2 لتر','منعم أقمشة','مزيل دهون','كلور 4 لتر','شامبو سيارات','سائل غسيل أوتوماتيك','معطر جو','جل استحمام','كريم أيدي','عطر رجالي 100 مل','عطر نسائي 50 مل','ملمع زجاج'];
-var PN={perfumes:['عطر عود ملكي 100مل','عطر مسك أبيض 50مل','عطر عنبر شرقي 100مل','بخاخ جسم فانيلا','عطر ورد طائفي 50مل','دهن عود 12مل','معطر شعر مسك','عطر رجالي سبورت 100مل'],cosmetics:['كريم مرطب للوجه 50مل','سيروم فيتامين سي 30مل','غسول وجه لطيف 200مل','واقي شمس SPF50','ماسك طين للبشرة','أحمر شفاه مات','ماسكارا مكثفة','كريم يد بالشيا']};var MN={perfumes:['زيت عود خام','مسك أبيض خام','عنبر طبيعي','كحول عطري','مثبت عطر','ماء ورد','زيت صندل','فانيليا'],cosmetics:['زبدة الشيا','زيت جوز الهند','جليسرين نباتي','فيتامين سي','حمض الهيالورونيك','زيت اللوز','شمع النحل','مستخلص الصبار']};
+var PN={};var MN={};
 var D={units:[],categories:[],warehouses:[],customers:[],suppliers:[],'raw-materials':[],products:[],invoices:[],expenses:[],currencies:[]};
 [['كيلوجرام','kg','weight',1],['جرام','g','weight',0.001],['لتر','L','volume',1],['مللتر','ml','volume',0.001],['قطعة','pcs','count',1]].forEach(function(u,i){D.units.push({id:uid(),name:{ar:u[0]},symbol:u[1],type:u[2],baseUnit:null,conversionFactor:String(u[3]),isBase:u[3]===1,createdAt:iso(100)})});
 SEC.forEach(function(s){['خامات أساسية','عبوات','منتجات نهائية','مصروفات تشغيل'].forEach(function(n,i){D.categories.push({id:uid(),parentId:null,name:{ar:n},description:{},type:['raw_material','packaging','product','expense'][i],section:s,icon:'📦',color:'#6d28d9',sortOrder:i,isActive:true,createdAt:iso(90)})});
@@ -26,12 +26,12 @@ SEC.forEach(function(s){['خامات أساسية','عبوات','منتجات ن
 D.formulas=[];
 SEC.forEach(function(section){
   D.products.filter(function(p){return p.section===section}).forEach(function(p,i){
-    D.formulas.push({section:section,code:'DEMO-F-'+(i+1),name:{ar:'تركيبة تجريبية - '+p.name.ar},categoryName:p.categoryName,status:'draft',baseBatchSize:'100',unitSymbol:'kg',currentVersion:1,ingredientsCount:0,createdAt:iso(i),isActive:true});
+    D.formulas.push({id:'frm-'+String(D.formulas.length+1).padStart(3,'0'),section:section,code:'DEMO-F-'+(i+1),name:{ar:'تركيبة تجريبية - '+p.name.ar},categoryName:p.categoryName,status:'draft',baseBatchSize:'100',unitSymbol:'kg',currentVersion:1,ingredientsCount:0,createdAt:iso(i),isActive:true});
   });
 });
 [['EGP','جنيه مصري','ج.م',1],['USD','دولار أمريكي','$',50],['SAR','ريال سعودي','ر.س',13.3],['EUR','يورو','€',54]].forEach(function(c,i){D.currencies.push({id:uid(),code:c[0],name:c[1],symbol:c[2],rate:String(c[3]),isBase:i===0,isActive:true,sortOrder:i})});
 function page(arr,q){var lim=Number(q.get('limit')||50),pg=Number(q.get('page')||1);var sec=q.get('section');var rows=arr.filter(function(r){return !sec||!r.section||r.section===sec});var s=(q.get('search')||'').trim();if(s)rows=rows.filter(function(r){return JSON.stringify(r).indexOf(s)>-1});var tot=rows.length;return {success:true,data:rows.slice((pg-1)*lim,pg*lim),pagination:{page:pg,limit:lim,total:tot,totalPages:Math.ceil(tot/lim)}}}
-['detergents','perfumes','cosmetics'].forEach(function(s2){D.warehouses.push({id:uid(),code:'WH-2'+s2.slice(0,2),name:{ar:'مخزن التعبئة والتغليف'},type:'branch',section:s2,address:'الجيزة',manager:'أحمد',phone:'01000000001',notes:'',isDefault:false,isActive:true,createdAt:iso(60)})});
+['detergents'].forEach(function(s2){D.warehouses.push({id:uid(),code:'WH-2'+s2.slice(0,2),name:{ar:'مخزن التعبئة والتغليف'},type:'branch',section:s2,address:'الجيزة',manager:'أحمد',phone:'01000000001',notes:'',isDefault:false,isActive:true,createdAt:iso(60)})});
 (function(){var b=D.invoices.filter(function(r){return r.status==='partially_paid'})[0];if(b){var c=JSON.parse(JSON.stringify(b));c.id='demo-partial';c.items=c.items||[];D.invoices.push(c)}})();
 /* DEMO-PRODUCTION: دفعات تصنيع تجريبية لكل قسم */
 D['production-batches']=[];
@@ -91,7 +91,7 @@ if(D[res]&&parts.length<=2){
  if(m==='GET'){if(parts.length===2){var f=D[res].filter(function(r){return r.id===parts[1]})[0];return Promise.resolve(f?J({success:true,data:f}):J({success:false,error:'غير موجود'},404))}
   if(res==='units'||res==='categories'||res==='warehouses'||res==='currencies')return Promise.resolve(J({success:true,data:D[res].filter(function(r){var sc=url.searchParams.get('section');return !sc||!r.section||r.section===sc})}));
   return Promise.resolve(J(page(D[res],url.searchParams)))}
- if(m==='POST'){var b={};try{b=JSON.parse(o.body)}catch(e){}b.id=uid();b.createdAt=iso(0);if(res==='invoices'){b.invoiceNumber=b.invoiceNumber||('INV-'+String(b.section||'cosmetics').slice(0,1).toUpperCase()+(2001+D.invoices.length));b.status=b.status||'paid'}D[res].unshift(b);if(res==='invoices'&&POSSHIFT){var tv=Number(b.total||0);POSSHIFT.invoicesCount++;POSSHIFT.salesTotal+=tv;if((b.paymentMethod||'cash')==='cash')POSSHIFT.cashSales+=tv;else POSSHIFT.creditTotal+=tv}return Promise.resolve(J({success:true,data:b}))}
+ if(m==='POST'){var b={};try{b=JSON.parse(o.body)}catch(e){}b.id=uid();b.createdAt=iso(0);if(res==='invoices'){b.invoiceNumber=b.invoiceNumber||('INV-'+String(b.section||'detergents').slice(0,1).toUpperCase()+(2001+D.invoices.length));b.status=b.status||'paid'}D[res].unshift(b);if(res==='invoices'&&POSSHIFT){var tv=Number(b.total||0);POSSHIFT.invoicesCount++;POSSHIFT.salesTotal+=tv;if((b.paymentMethod||'cash')==='cash')POSSHIFT.cashSales+=tv;else POSSHIFT.creditTotal+=tv}return Promise.resolve(J({success:true,data:b}))}
  if(m==='PUT'||m==='PATCH'){var b2={};try{b2=JSON.parse(o.body)}catch(e){}var ix=D[res].findIndex(function(r){return r.id===parts[1]});if(ix>-1)Object.assign(D[res][ix],b2);return Promise.resolve(J({success:true,data:D[res][ix]||b2}))}
  if(m==='DELETE'){D[res]=D[res].filter(function(r){return r.id!==parts[1]});return Promise.resolve(J({success:true}))}
 }

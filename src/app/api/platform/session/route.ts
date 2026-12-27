@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { platformSession } from '@/lib/platform-server';
+import { platformSession } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {

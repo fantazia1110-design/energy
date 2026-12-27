@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { demoParams } from '@/lib/demo-static-params';
+import { demoParams } from '@/lib/server';
 import { SECTION_IDS } from '@/config/sections';
 
 /**
@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return SECTION_IDS.map((section) => ({ section, type: ['summary'] }));
 }
 
-import { ReportDetailPage, ReportsListPage } from '@/sections/reports/pages';
+import { ReportDetailPage, ReportsListPage } from '@/sections/pages';
 
 export default async function SectionReportDetailPage({
   params,

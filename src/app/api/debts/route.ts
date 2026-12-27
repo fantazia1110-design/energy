@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { customers, invoices, payments } from '@/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { getLocalizedName } from '@/lib/localization';
+import { parseSectionValue } from '@/lib/core';
+import { getLocalizedName } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

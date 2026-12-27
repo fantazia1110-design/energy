@@ -1,6 +1,6 @@
 import { Hash, Package } from 'lucide-react';
-import FieldIcon from '@/design/primitives/field/FieldIcon';
-import type { FieldSchema } from '@/design/form/schema';
+import { FieldIcon } from '@/design/primitives';
+import type { FieldSchema } from '@/design/primitives-utils';
 
 export const RAW_MATERIAL_PILOT_FIELD_NAMES = ['code', 'functionAr'] as const;
 

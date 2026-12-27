@@ -3,8 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '@/db';
 import { currencies } from '@/db/schema';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
-import { sanitizeCurrencySymbol } from '@/lib/currency-symbol';
-import { requireUserPermission } from '@/lib/user-admin-guard';
+import { sanitizeCurrencySymbol } from '@/lib/currency';
+import { requireUserPermission } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

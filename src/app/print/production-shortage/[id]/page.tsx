@@ -9,18 +9,16 @@ export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
 }
 
-import { getOrganizationProfile } from '@/lib/organization-profile';
+import { getOrganizationProfile } from '@/lib/server';
 import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/auth';
+import { getSessionFromRequest } from '@/lib/server';
 import { notFound } from 'next/navigation';
 import { db } from '@/db';
 import { organizations, productionBatches } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { buildBatchPlan } from '@/lib/production-service';
-import { mul, toFixed, toNumber } from '@/lib/decimal';
-import ProductionShortageDocument, {
-  type ShortageRow,
-} from '@/components/production/ProductionShortageDocument';
+import { buildBatchPlan } from '@/lib/server';
+import { mul, toFixed, toNumber } from '@/lib/core';
+import { ProductionShortageDocument, type ShortageRow } from '@/components/production';
 import PrintActions from '@/app/print/PrintActions';
 
 export const dynamic = 'force-dynamic';

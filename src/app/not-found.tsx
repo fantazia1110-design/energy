@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import EmptyState from '@/design/primitives/feedback/EmptyState';
-import { CardShell } from '@/design/primitives/Card';
+import { EmptyState } from '@/design/primitives';
+import { CardShell } from '@/design/primitives';
 import { SECTION_IDS, SECTIONS } from '@/config/sections';
 
 /**

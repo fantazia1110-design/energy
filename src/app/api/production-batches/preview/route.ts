@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { dec, gt } from '@/lib/decimal';
-import { previewBatchPlan, ProductionError, serializePlanResponse } from '@/lib/production-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { UnitConversionError } from '@/lib/units-server';
+import { dec, gt } from '@/lib/core';
+import { previewBatchPlan, ProductionError, serializePlanResponse } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { UnitConversionError } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

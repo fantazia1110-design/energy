@@ -1,17 +1,17 @@
 import { hasDirectRawStockUpdate } from '@/lib/raw-material-update-policy.mjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
-import { isolatedTenantMutation } from '@/lib/isolated-tenant-mutation';
+import { isolatedTenantRead } from '@/lib/server';
+import { isolatedTenantMutation } from '@/lib/server';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { products, categories, formulas, units, warehouses, packaging } from '@/db/schema';
 import { eq, and, or, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/barcode-service';
-import { dec, sub } from '@/lib/decimal';
-import { moveStock, InventoryError } from '@/lib/inventory-service';
-import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/api-section';
+import { BarcodeError, syncPrimaryBarcodeValue } from '@/lib/server';
+import { dec, sub } from '@/lib/core';
+import { moveStock, InventoryError } from '@/lib/server';
+import { requestedSection, invalidSectionParam, sectionGuardFails, isSectionMove, SECTION_MOVE_ERROR } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,4 +1,4 @@
-import { PurchasesPageView } from '@/sections/purchases/pages';
+import { PurchasesPageView } from '@/sections/pages';
 
 export default function PurchasesPage() {
   return <PurchasesPageView />;

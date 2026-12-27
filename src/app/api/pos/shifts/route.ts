@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import {
-  closeShift,
-  getOpenShift,
-  getShiftStats,
-  listShifts,
-  openShift,
-  PosError,
-} from '@/lib/pos-service';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { closeShift, getOpenShift, getShiftStats, listShifts, openShift, PosError } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +25,7 @@ export async function GET(request: NextRequest) {
     const section = request.nextUrl.searchParams.get('section');
     if (!section) {
       return NextResponse.json(
-        { success: false, error: 'القسم مطلوب (detergents أو cosmetics أو perfumes)' },
+        { success: false, error: 'القسم مطلوب (detergents فقط)' },
         { status: 400 }
       );
     }

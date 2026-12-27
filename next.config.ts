@@ -35,11 +35,6 @@ const baseConfig: NextConfig = {
     // substring and strips its own server/async-storage runtime from standalone.
     '*': ['image-search/**', '.reorder-backup-v2/**', '**/*.zip', 'desktop-resources/pg/**', 'desktop-resources/node/**', 'desktop-resources/db.backup-*/**', 'desktop-resources/db/*.dump'],
   },
-  // Staged company creation needs only the schema and SQL migrations at runtime,
-  // not embedded binaries, backup files, or live data.
-  outputFileTracingIncludes: {
-    '/api/platform/tenants': ['./desktop-resources/db/schema.sql', './scripts/migrations/*.sql'],
-  },
   output: 'standalone',
   turbopack: {},
   /**

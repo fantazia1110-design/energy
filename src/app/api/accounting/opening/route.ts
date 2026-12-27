@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/auth';
-import { AccountingError } from '@/lib/accounting-service';
-import { postOpeningBalances, previewOpeningBalances } from '@/lib/accounting-opening';
+import { getSessionFromRequest, checkMutationOriginAndCsrf } from '@/lib/server';
+import { AccountingError } from '@/lib/server';
+import { postOpeningBalances, previewOpeningBalances } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

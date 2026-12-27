@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { rawMaterials, packagingItems, productionBatches } from '@/db/schema';
 import { eq, inArray } from 'drizzle-orm';
-import { buildBatchPlan, ProductionError } from '@/lib/production-service';
-import { createPurchaseOrdersFromShortages, PurchaseError } from '@/lib/purchasing-service';
-import { InventoryError } from '@/lib/inventory-service';
-import { UnitConversionError } from '@/lib/units-server';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { shortageQuantityString, decToDbString } from '@/lib/costing-integrity';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { buildBatchPlan, ProductionError } from '@/lib/server';
+import { createPurchaseOrdersFromShortages, PurchaseError } from '@/lib/server';
+import { InventoryError } from '@/lib/server';
+import { UnitConversionError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { shortageQuantityString, decToDbString } from '@/lib/core';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

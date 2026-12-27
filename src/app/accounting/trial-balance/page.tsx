@@ -1,6 +1,6 @@
 'use client';
 
-import TrialBalanceView from '@/components/sections/views/TrialBalanceView';
+import { TrialBalanceView } from '@/components/sections/views';
 
 export default function Page() {
   return <TrialBalanceView />;

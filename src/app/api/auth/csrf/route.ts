@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionFromRequest } from '@/lib/auth';
-
+import { getSessionFromRequest } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {

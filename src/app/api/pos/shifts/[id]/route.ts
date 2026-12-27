@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { getShiftReport, PosError } from '@/lib/pos-service';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { getShiftReport, PosError } from '@/lib/server';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

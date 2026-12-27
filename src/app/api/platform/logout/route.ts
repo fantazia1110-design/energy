@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkLoginOrigin, parseCookies } from '@/lib/auth';
-import { clearPlatformCookie, PLATFORM_COOKIE, platformPool } from '@/lib/platform-server';
+import { checkLoginOrigin, parseCookies } from '@/lib/server';
+import { clearPlatformCookie, PLATFORM_COOKIE, platformPool } from '@/lib/server';
 import { revokePlatformSession } from '@/saas/platform-auth.mjs';
 export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {

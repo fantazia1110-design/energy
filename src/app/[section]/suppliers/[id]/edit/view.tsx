@@ -2,7 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import type { SectionId } from '@/config/sections';
-import { SupplierFormPage } from '@/sections/suppliers/pages';
+import { SupplierFormPage } from '@/sections/pages';
 
 export default function SectionSuppliersIdEditPage() {
   const sectionId = useParams().section as SectionId;

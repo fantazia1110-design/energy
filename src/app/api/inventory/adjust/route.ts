@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { rawMaterials, packagingItems, products } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import { moveStock, InventoryError } from '@/lib/inventory-service';
-import { dec, gt, toFixed } from '@/lib/decimal';
-import { movingAverageCost, openingUnitCost } from '@/lib/costing-integrity';
+import { moveStock, InventoryError } from '@/lib/server';
+import { dec, gt, toFixed } from '@/lib/core';
+import { movingAverageCost, openingUnitCost } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

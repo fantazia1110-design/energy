@@ -3,10 +3,10 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LogIn, UserPlus } from 'lucide-react';
-import { Button } from '@/design/primitives/Button';
-import { TextField } from '@/design/primitives/Field';
-import { Checkbox } from '@/design/primitives/field/ChoiceFields';
-import { useToast } from '@/design/primitives/feedback/Toast';
+import { Button } from '@/design/primitives';
+import { TextField } from '@/design/primitives';
+import { Checkbox } from '@/design/primitives';
+import { useToast } from '@/design/primitives';
 
 /** وجهة آمنة بعد الدخول: مسار داخلي فقط (يمنع redirect لموقع خارجي). */
 function safeNext(raw: string | null): string {

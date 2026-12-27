@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
-import { loadCustomRolePermissions } from '@/lib/custom-role';
-import { checkMutationOriginAndCsrf, getSessionFromRequest } from '@/lib/auth';
-import { hasPermission } from '@/lib/permissions';
-import { isKnownApiFamily, requirementFor } from '@/lib/permission-routes';
-import { isEnforcementOn } from '@/lib/security-settings';
+import { loadCustomRolePermissions } from '@/lib/server';
+import { checkMutationOriginAndCsrf, getSessionFromRequest } from '@/lib/server';
+import { hasPermission } from '@/lib/core';
+import { isKnownApiFamily, requirementFor } from '@/lib/core';
+import { isEnforcementOn } from '@/lib/server';
 import { localClientMode } from '@/saas/local-client-policy.mjs';
 
 export const dynamic = 'force-dynamic';

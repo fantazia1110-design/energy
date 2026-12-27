@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { platformSession } from '@/lib/platform-server';
-import { platformTargetNames } from '@/lib/platform-targets';
+import { platformSession } from '@/lib/server';
+import { platformTargetNames } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {

@@ -1,5 +1,5 @@
 import type { SectionId } from '@/config/sections';
-import { demoParams } from '@/lib/demo-static-params';
+import { demoParams } from '@/lib/server';
 import { SECTION_IDS } from '@/config/sections';
 
 /**
@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return SECTION_IDS.flatMap((section) => demoParams(section, 'formulas').map((p) => ({ section, ...p })));
 }
 
-import { FormulaFormPage } from '@/sections/formulas/pages';
+import { FormulaFormPage } from '@/sections/pages';
 
 /** تعديل تركيبة - القسم */
 export default async function SectionEditFormulaPage({ params }: { params: Promise<{ section: SectionId; id: string }> }) {

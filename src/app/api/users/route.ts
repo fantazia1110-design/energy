@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
-import { hashPassword } from '@/lib/password';
-import { isPermission, ROLE_PRESETS } from '@/lib/permissions';
-import { requireUserPermission } from '@/lib/user-admin-guard';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { hashPassword } from '@/lib/server';
+import { isPermission, ROLE_PRESETS } from '@/lib/core';
+import { requireUserPermission } from '@/lib/server';
+import { isolatedTenantRead } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

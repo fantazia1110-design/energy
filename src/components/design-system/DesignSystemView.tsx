@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { Palette, Plus, Save, Trash2, Search, Package, Users, Receipt, Settings, X } from 'lucide-react';
 import { Button, Alert, PageHeader, Tabs } from '@/design/system';
-import { StatusBadge } from '@/design/primitives/Badge';
-import { Field } from '@/design/primitives/field/Field';
+import { StatusBadge } from '@/design/primitives';
+import { Field } from '@/design/primitives';
 
 /* ============================================================
    ورقة نظام التصميم — صفحة واحدة بتعرض النظام كله:

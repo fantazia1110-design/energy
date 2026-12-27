@@ -1,4 +1,4 @@
-import { ExpensesListPage } from '@/sections/expenses/pages';
+import { ExpensesListPage } from '@/sections/pages';
 
 /** قائمة المصروفات - خارج نطاق الأقسام الثلاثة */
 export default function ExpensesPage() {

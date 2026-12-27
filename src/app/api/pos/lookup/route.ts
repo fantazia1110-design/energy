@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { products } from '@/db/schema';
 import { and, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
-import { parseSectionValue } from '@/lib/api-section';
-import { dec, sub, toFixed, gt } from '@/lib/decimal';
+import { parseSectionValue } from '@/lib/core';
+import { dec, sub, toFixed, gt } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

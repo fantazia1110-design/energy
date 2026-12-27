@@ -1,4 +1,4 @@
-import SalesInvoicesTabs, { type SalesInvoicesTab } from '@/components/sections/SalesInvoicesTabs';
+import { SalesInvoicesTabs, type SalesInvoicesTab } from '@/components/sections/shared';
 
 /** الفواتير والمبيعات وقوائم الأسعار والفاتورة الإلكترونية في صفحة واحدة بتابات */
 export default async function Page({

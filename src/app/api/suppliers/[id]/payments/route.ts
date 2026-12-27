@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { supplierPayments, suppliers } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
-import { createSupplierPayment, PurchaseError } from '@/lib/purchasing-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
-import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/idempotency';
-import { requestedSection, sectionGuardFails } from '@/lib/api-section';
+import { createSupplierPayment, PurchaseError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
+import { IdempotencyScope, claim, complete, isValidKey } from '@/lib/server';
+import { requestedSection, sectionGuardFails } from '@/lib/core';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { DebtsCollectPage as DebtsCollectPageView } from '@/sections/debts/pages';
+import { DebtsCollectPage as DebtsCollectPageView } from '@/sections/pages';
 
 export default function DebtsCollectPage() {
   return <DebtsCollectPageView />;

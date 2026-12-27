@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { books, categories } from '@/db/schema';
 import { desc, eq } from 'drizzle-orm';
-import { canManageAcademy, MANAGE_FORBIDDEN, fail, optLocalized, optText, optUuid, parseBookBody, safeUrl } from '@/lib/academy-api';
+import { canManageAcademy, MANAGE_FORBIDDEN, fail, optLocalized, optText, optUuid, parseBookBody, safeUrl } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

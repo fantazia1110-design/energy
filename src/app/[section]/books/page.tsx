@@ -1,6 +1,6 @@
 'use client';
 
-import { BooksPage } from '@/sections/books/pages';
+import { BooksPage } from '@/sections/pages';
 
 export default function SectionBooksPage() {
   return <BooksPage />;

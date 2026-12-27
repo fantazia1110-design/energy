@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionFromRequest, checkMutationOriginAndCsrf, serializeClearCookie } from '@/lib/auth';
-import { revokeSession } from '@/lib/session';
+import { getSessionFromRequest, checkMutationOriginAndCsrf, serializeClearCookie } from '@/lib/server';
+import { revokeSession } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

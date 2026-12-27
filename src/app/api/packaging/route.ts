@@ -1,16 +1,16 @@
-import { CONTAINER_PACKAGING_TYPES, isContainerPackagingType } from '@/lib/packaging-types';
+import { CONTAINER_PACKAGING_TYPES, isContainerPackagingType } from '@/lib/core';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { isolatedTenantRead } from '@/lib/isolated-tenant-read';
+import { isolatedTenantRead } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TenantIdentity } from '@/saas/tenant-drizzle.mjs';
 import { packagingItems, units, warehouses } from '@/db/schema';
 import { eq, desc, sql, and, ilike, or, inArray, isNull, type SQL } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { dec, gt, toFixed } from '@/lib/decimal';
-import { openingUnitCost } from '@/lib/costing-integrity';
-import { moveStock, InventoryError } from '@/lib/inventory-service';
-import { recordAudit, requestAuditContext } from '@/lib/audit-service';
+import { dec, gt, toFixed } from '@/lib/core';
+import { openingUnitCost } from '@/lib/core';
+import { moveStock, InventoryError } from '@/lib/server';
+import { recordAudit, requestAuditContext } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 

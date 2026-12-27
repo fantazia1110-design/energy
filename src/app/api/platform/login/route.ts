@@ -1,7 +1,7 @@
 import { isIP } from 'node:net';
 import { NextRequest, NextResponse } from 'next/server';
-import { checkLoginOrigin } from '@/lib/auth';
-import { platformCookie, platformPool } from '@/lib/platform-server';
+import { checkLoginOrigin } from '@/lib/server';
+import { platformCookie, platformPool } from '@/lib/server';
 import { loginPlatformAdmin } from '@/saas/platform-auth.mjs';
 
 export const dynamic = 'force-dynamic';

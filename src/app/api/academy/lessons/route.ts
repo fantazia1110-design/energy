@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
 import { lessons, categories } from '@/db/schema';
 import { asc, desc, eq } from 'drizzle-orm';
-import { canManageAcademy, MANAGE_FORBIDDEN, fail } from '@/lib/academy-api';
-import { parseLessonBody } from '@/lib/academy-lesson-body';
-
+import { canManageAcademy, MANAGE_FORBIDDEN, fail } from '@/lib/server';
+import { parseLessonBody } from '@/lib/server';
 export const dynamic = 'force-dynamic';
 
 const columns = {
