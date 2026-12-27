@@ -1,4 +1,4 @@
-import { verifySession, type SessionRecord } from '@/lib/session';
+import { verifySession, getDemoNoLoginSession, type SessionRecord } from '@/lib/session';
 
 /**
  * Phase 0.1 — المصادقة والإعدادات.
@@ -141,7 +141,8 @@ export async function getSessionFromRequest(headers: Headers): Promise<SessionRe
     const session = await verifySession(raw);
     if (session) return session;
   }
-  return null;
+  // معاينة تجريبية بدون دخول: جلسة ديمو حقيقية عند تفعيل الوضع فقط — وإلا null كالسابق تمامًا.
+  return getDemoNoLoginSession();
 }
 
 export function checkLoginOrigin(headers: Headers): boolean {
