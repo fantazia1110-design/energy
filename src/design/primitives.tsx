@@ -1369,22 +1369,163 @@ const ICON_3D_MAP = new Map<unknown, string>([
   [LogOut, '🚪'], [Hash, '🔢'], [Percent, '%'], [PercentCircle, '%'],
   [Play, '▶️'], [PlayCircle, '▶️'], [RotateCcw, '↩️'], [Filter, '🔽'],
 ]);
-export function resolve3DIcon(icon: unknown): string | null {
+/* رموز Fluent Emoji ثلاثية الأبعاد (PNG في public/images/3d-emoji) — تُقدَّم على الإيموجي */
+const ICON_3D_PNG_MAP = new Map<unknown, string>([
+  [TrendingUp, 'chart-increasing'],
+  [TrendingDown, 'chart-decreasing'],
+  [BarChart3, 'bar-chart'],
+  [FileBarChart2, 'bar-chart'],
+  [Banknote, 'dollar-banknote'],
+  [DollarSign, 'dollar-banknote'],
+  [Wallet, 'purse'],
+  [CreditCard, 'credit-card'],
+  [Coins, 'coin'],
+  [Receipt, 'receipt'],
+  [ReceiptText, 'receipt'],
+  [Calculator, 'abacus'],
+  [Package, 'package'],
+  [PackageCheck, 'package'],
+  [Boxes, 'package'],
+  [Warehouse, 'department-store'],
+  [Archive, 'card-file-box'],
+  [Truck, 'delivery-truck'],
+  [ShoppingCart, 'shopping-cart'],
+  [ShoppingBag, 'shopping-bags'],
+  [Store, 'convenience-store'],
+  [Tag, 'label'],
+  [Tags, 'label'],
+  [Users, 'busts-in-silhouette'],
+  [User, 'bust-in-silhouette'],
+  [UserRound, 'bust-in-silhouette'],
+  [UserPlus, 'person-raising-hand'],
+  [Factory, 'factory'],
+  [FlaskConical, 'alembic'],
+  [Beaker, 'test-tube'],
+  [Droplets, 'droplet'],
+  [FileText, 'page-facing-up'],
+  [FileCheck2, 'check-mark-button'],
+  [FileEdit, 'memo'],
+  [FileSpreadsheet, 'green-book'],
+  [Sheet, 'page-with-curl'],
+  [StickyNote, 'spiral-notepad'],
+  [Scale, 'balance-scale'],
+  [Ruler, 'triangular-ruler'],
+  [Weight, 'person-lifting-weights'],
+  [Award, 'trophy'],
+  [Medal, 'sports-medal'],
+  [Crown, 'crown'],
+  [Star, 'star'],
+  [Sparkles, 'sparkles'],
+  [Zap, 'high-voltage'],
+  [Target, 'bullseye'],
+  [Bell, 'bell'],
+  [Mail, 'e-mail'],
+  [Phone, 'telephone-receiver'],
+  [Smartphone, 'mobile-phone'],
+  [MonitorSmartphone, 'laptop'],
+  [Settings, 'gear'],
+  [SlidersHorizontal, 'control-knobs'],
+  [Shield, 'shield'],
+  [ShieldCheck, 'locked'],
+  [ShieldAlert, 'warning'],
+  [LockKeyhole, 'locked'],
+  [UnlockKeyhole, 'unlocked'],
+  [Eye, 'eye'],
+  [Calendar, 'calendar'],
+  [CalendarDays, 'tear-off-calendar'],
+  [CalendarClock, 'spiral-calendar'],
+  [Clock, 'one-oclock'],
+  [Hourglass, 'hourglass-done'],
+  [History, 'scroll'],
+  [Home, 'house'],
+  [Globe, 'globe-with-meridians'],
+  [Globe2, 'globe-showing-europe-africa'],
+  [MapPin, 'pushpin'],
+  [Building2, 'office-building'],
+  [Building, 'department-store'],
+  [Landmark, 'classical-building'],
+  [BookOpen, 'open-book'],
+  [BookText, 'blue-book'],
+  [GraduationCap, 'graduation-cap'],
+  [ClipboardList, 'clipboard'],
+  [List, 'clipboard'],
+  [ListChecks, 'ballot-box-with-ballot'],
+  [ListOrdered, 'input-numbers'],
+  [ListTree, 'evergreen-tree'],
+  [Layers, 'card-index'],
+  [LayoutGrid, 'brick'],
+  [Search, 'magnifying-glass-tilted-left'],
+  [SearchX, 'magnifying-glass-tilted-right'],
+  [Printer, 'printer'],
+  [Save, 'floppy-disk'],
+  [RefreshCw, 'clockwise-vertical-arrows'],
+  [Megaphone, 'megaphone'],
+  [Palette, 'artist-palette'],
+  [Edit, 'pencil'],
+  [Pencil, 'pencil'],
+  [Trash2, 'wastebasket'],
+  [CheckCircle, 'check-mark-button'],
+  [CircleCheck, 'check-mark-button'],
+  [CheckCircle2, 'check-mark-button'],
+  [CheckSquare, 'ballot-box-with-ballot'],
+  [Check, 'check-mark'],
+  [XCircle, 'cross-mark'],
+  [AlertTriangle, 'warning'],
+  [CircleAlert, 'warning'],
+  [Info, 'information'],
+  [Smile, 'smiling-face-with-smiling-eyes'],
+  [Plus, 'plus'],
+  [PlusCircle, 'plus'],
+  [Download, 'down-arrow'],
+  [Upload, 'up-arrow'],
+  [ArrowRight, 'right-arrow'],
+  [ArrowUpRight, 'up-right-arrow'],
+  [ArrowDownRight, 'down-right-arrow'],
+  [ArrowDownLeft, 'down-left-arrow'],
+  [ArrowLeftRight, 'shuffle-tracks-button'],
+  [LogOut, 'door'],
+  [Hash, 'input-numbers'],
+  [Play, 'play-button'],
+  [PlayCircle, 'play-button'],
+  [RotateCcw, 'left-arrow-curving-right'],
+]);
+export type ResolvedIcon = { kind: 'img'; src: string } | { kind: 'emoji'; char: string };
+export function resolve3DIcon(icon: unknown): ResolvedIcon | null {
   if (!icon) return null;
   if (React.isValidElement(icon)) {
     const el = icon as React.ReactElement<{ def?: { icon?: unknown }; icon?: unknown }>;
-    const direct = ICON_3D_MAP.get(el.type);
-    if (direct) return direct;
+    const png = ICON_3D_PNG_MAP.get(el.type);
+    if (png) return { kind: 'img', src: `/images/3d-emoji/${png}.png` };
+    const directEmoji = ICON_3D_MAP.get(el.type);
+    if (directEmoji) return { kind: 'emoji', char: directEmoji };
     /* غلافات مثل <StatIcon def={...} /> و<... icon={Truck} />: نفكّكها للمكوّن الأصلي */
     const defIcon = el.props?.def?.icon;
     if (defIcon) {
-      const mapped = ICON_3D_MAP.get(defIcon);
-      if (mapped) return mapped;
+      const defPng = ICON_3D_PNG_MAP.get(defIcon);
+      if (defPng) return { kind: 'img', src: `/images/3d-emoji/${defPng}.png` };
+      const defEmoji = ICON_3D_MAP.get(defIcon);
+      if (defEmoji) return { kind: 'emoji', char: defEmoji };
     }
     if (el.props?.icon) return resolve3DIcon(el.props.icon);
     return null;
   }
-  return ICON_3D_MAP.get(icon) ?? null;
+  const png = ICON_3D_PNG_MAP.get(icon);
+  if (png) return { kind: 'img', src: `/images/3d-emoji/${png}.png` };
+  const emoji = ICON_3D_MAP.get(icon);
+  return emoji ? { kind: 'emoji', char: emoji } : null;
+}
+
+/** رسم الأيقونة المحلولة: صورة 3D أو إيموجي احتياطي — بحجم الحرف داخل أي سياق */
+export function Icon3DGlyph({ icon }: { icon: unknown }) {
+  const r = resolve3DIcon(icon);
+  if (!r) return null;
+  return (
+    <span className="icon-emoji" aria-hidden="true">
+      {r.kind === 'img'
+        ? <img className="icon-3d-img" src={r.src} alt="" loading="lazy" decoding="async" />
+        : r.char}
+    </span>
+  );
 }
 
 export function FormCard({
@@ -1434,8 +1575,7 @@ export function FormCard({
             {icon && (
               <div className="form-card-head-icon">
                 {(() => {
-                  const emoji = resolve3DIcon(icon);
-                  if (emoji) return <span className="icon-emoji" aria-hidden="true">{emoji}</span>;
+                  if (resolve3DIcon(icon)) return <Icon3DGlyph icon={icon} />;
                   const Icon = icon;
                   return <Icon size={20} strokeWidth={2.3} className="text-[color:var(--sys-surface)]" />;
                 })()}
@@ -1576,7 +1716,7 @@ export function StatCard({
           </div>
         )}
       </div>
-      <div className="bravo-stat-card-icon">{(() => { const e = resolve3DIcon(icon); return e ? <span className="icon-emoji" aria-hidden="true">{e}</span> : icon; })()}</div>
+      <div className="bravo-stat-card-icon">{resolve3DIcon(icon) ? <Icon3DGlyph icon={icon} /> : icon}</div>
     </div>
   );
 }
@@ -3464,7 +3604,7 @@ export function CardStat({
       }
     >
       <span className="sup-stat-head">
-        {icon ? <span className="sup-stat-icon">{(() => { const e = resolve3DIcon(icon); return e ? <span className="icon-emoji" aria-hidden="true">{e}</span> : icon; })()}</span> : null}
+        {icon ? <span className="sup-stat-icon">{resolve3DIcon(icon) ? <Icon3DGlyph icon={icon} /> : icon}</span> : null}
         <span className="sup-stat-label">{label}</span>
       </span>
       <span suppressHydrationWarning className="sup-stat-amount">

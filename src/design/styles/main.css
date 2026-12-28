@@ -53013,3 +53013,18 @@ html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table
 html body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-corner {
   background: color-mix(in srgb, var(--sc, var(--primary)) 12%, transparent) !important;
 }
+
+/* جولة ٢١ — رموز ثلاثية الأبعاد حقيقية (Fluent Emoji 3D PNG) داخل
+   البلاطات: حجمها من حجم حرف السياق نفسه، بلا أي فلتر على الرمز */
+.icon-3d-img {
+  width: 1.3em !important;
+  height: 1.3em !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: none !important;
+  pointer-events: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .icon-emoji {
+  align-items: center !important;
+  justify-content: center !important;
+}

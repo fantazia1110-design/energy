@@ -14,7 +14,7 @@ import { FALLBACK_SECTION_COLOR, MODULE_COLORS, SECTIONS, type SectionId, getSec
 import { SECTION_TEMPLATES } from '@/config/templates';
 import { useControl } from '@/design/control';
 import { SBR_COLORS, SHELL_COLORS } from '@/design/palette/screens/core';
-import { Button, ButtonLink, CardShell, CountText, EntityDetailsModal, ErrorState, FormCard, HeaderActionButton, HeaderImportExport, Img, MoneyAmount, NumberText, PageTabs, PercentText, resolve3DIcon, Select, Skeleton, SkeletonText, StatCard, StatRow, StatusBadge, TBody, TD, TH, THead, TR, Table, TextField, toDetailsData, useToast } from '@/design/primitives';
+import { Button, ButtonLink, CardShell, CountText, EntityDetailsModal, ErrorState, FormCard, HeaderActionButton, HeaderImportExport, Img, MoneyAmount, NumberText, PageTabs, PercentText, resolve3DIcon, Icon3DGlyph, Select, Skeleton, SkeletonText, StatCard, StatRow, StatusBadge, TBody, TD, TH, THead, TR, Table, TextField, toDetailsData, useToast } from '@/design/primitives';
 import { CONTROL_EVENT, ICON_3D, getSectionTheme, policyBool, sectionIdFromPathname } from '@/design/system';
 import { getCsrfToken } from '@/lib/core';
 import { detailSurface } from '@/lib/core';
@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٢٠</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٢١</p>
         </div>
       )}
     </>
@@ -1562,7 +1562,7 @@ export function PageHeader({
             sc={sc}
             scLight={scLight}
             icon={emojiIcon
-              ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span>
+              ? <Icon3DGlyph icon={icon} />
               : React.isValidElement(icon)
                 ? React.cloneElement(icon as React.ReactElement<{ size?: number | string; className?: string; style?: React.CSSProperties }>, {
                     size: 28,
@@ -1712,7 +1712,7 @@ export function QuickActionLink({ action, index, sectionColor }: { action: { lab
         ['--qa-idle-shadow' as string]: `0 var(--px-4) var(--px-14) -4px color-mix(in srgb, ${sc} 28%, transparent)`,
         ['--qa-hover-shadow' as string]: `0 0 var(--px-18) -4px color-mix(in srgb, ${sc} 45%, transparent), 0 var(--px-14) var(--px-28) -6px color-mix(in srgb, ${sc} 35%, transparent)`,
       }}>
-      <div className="bravo-quick-action-icon">{emojiIcon ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span> : action.icon}</div>
+      <div className="bravo-quick-action-icon">{emojiIcon ? <Icon3DGlyph icon={action.icon} /> : action.icon}</div>
       <span className="bravo-quick-action-label">{action.label}</span>
     </Link>
   );
@@ -1951,7 +1951,7 @@ export function SectionHeaderBar({
   const headerRef=useHeaderActionsLayout();
   const emojiIcon = resolve3DIcon(icon);
   const headerIcon = emojiIcon
-    ? <span className="icon-emoji" aria-hidden="true">{emojiIcon}</span>
+    ? <Icon3DGlyph icon={icon} />
     : React.isValidElement(icon)
       ? icon
       : React.createElement(icon as LucideIcon, { className: 'text-white', size: 28 });
