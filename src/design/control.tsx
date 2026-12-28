@@ -1832,7 +1832,7 @@ function DisplayModeSection() {
               role="radio"
               aria-checked={active}
               onClick={() => setMode(opt.value)}
-              className={active ? 'display-mode-option active' : 'display-mode-option'}
+              className={active ? 'display-mode-card active' : 'display-mode-card'}
               style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', width: '100%', textAlign: 'right' }}
             >
               <span className="display-mode-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none', width: '3rem', height: '3rem' }}>

@@ -53580,7 +53580,7 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 0.8rem;
 }
-.display-mode-option {
+.display-mode-card {
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -53594,16 +53594,16 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
   cursor: pointer;
   transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
-.display-mode-option:hover {
+.display-mode-card:hover {
   border-color: color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent);
   transform: translateY(-1px);
 }
-.display-mode-option.active {
+.display-mode-card.active {
   border-color: var(--sc, var(--primary));
   background: color-mix(in srgb, var(--sc, var(--primary)) 12%, transparent);
   box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--sc, var(--primary)) 55%, transparent);
 }
-.display-mode-option:focus-visible {
+.display-mode-card:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 70%, transparent);
   outline-offset: 2px;
 }
@@ -53672,4 +53672,21 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
 
 /* ═══ جولة ٣٠ — تحصين بطاقة وضع العرض: تأكيد شبكة الخيارات (تُبنى أساسًا بـ inline styles داخل العنصر حتى لا تنهار إن تأخر ملف CSS عن JS) ═══ */
 .display-mode-options { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
-.display-mode-option { min-width: 0; }
+.display-mode-card { min-width: 0; }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٣١ — السبب الحقيقي لانهيار بطاقة وضع العرض:
+   قاعدة عالمية تفرض على كل زر `display:inline-flex !important`
+   وتوسيطه وحشواته، وتُستثني منها صراحةً العناصر التي تحتوي اسم
+   كلاسها على «card». زرّنا كان اسمه display-mode-option فوقع تحت
+   القاعدة (وتغلبت !important حتى على الـ inline styles). الحل:
+   إعادة تسمية الكلاس إلى display-mode-card ليدخل في الاستثناء
+   الرسمي للبرنامج، مع تحصين صريح بأعلى خصوصية
+   ══════════════════════════════════════════════════════════════════ */
+html body #bravo-workspace.app-shell .main-content .display-mode-card {
+  display: flex !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: right !important;
+  height: auto !important;
+}
