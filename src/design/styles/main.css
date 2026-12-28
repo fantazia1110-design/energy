@@ -1808,7 +1808,7 @@ html body .card {
   --ds-fx-lift-filter: transform var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
   --ds-fx-transform: transform var(--ds-t-0p3) ease;
   --ds-fx-quick-filter: transform var(--ds-t-0p2) ease, box-shadow var(--ds-t-0p2) ease, filter var(--ds-t-0p2) ease;
-  --ds-fx-header: transform var(--ds-duration-fast) ease-out, box-shadow var(--ds-duration-fast) ease-out, border-color var(--ds-duration-fast) ease-out;
+  --ds-fx-header: transform var(--ds-duration-fast) ease-out;
   --ds-fx-lift-shadow: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out;
   --ds-fx-lift-shadow-filter: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, border-color var(--ds-t-0p3) ease-out, background-color var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
   --ds-fx-lift-filter-shadow: transform var(--ds-t-0p3) ease-out, box-shadow var(--ds-t-0p3) ease-out, filter var(--ds-t-0p3) ease-out;
@@ -4633,7 +4633,7 @@ a.btn:hover:not(:disabled) {
   height: 3rem;
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 3px 4px var(--06statesutilities-rgba-0-0-0-0-35));
+  filter: none;
 }
 .empty-state-icon:hover {
   scale: 1.07;
@@ -16710,10 +16710,10 @@ html body :is(.select-popup.select-popup, .dtp-popup.dtp-popup) {
    نرفع الخصوصية محليًا فقط لتثبيت البصمة الحركية دون لمس بقية الأزرار. */
 html body .hdr-action-btn.hdr-action-btn--solid,
 html body .hdr-action-btn.hdr-action-btn--compact {
-  transition-property: transform, box-shadow, border-color;
+  transition-property: transform;
   transition-duration: var(--ds-duration-fast);
   transition-timing-function: var(--ds-ease-out);
-  will-change: transform, box-shadow;
+  will-change: transform;
 }
 
 .hdr-action-btn--solid {
@@ -42820,7 +42820,9 @@ html body .form-tabs .form-tab:focus-visible {
 /* Embossed vector icons: consistent depth, not layout-shifting hover motion.
  * Lucide-only filter does not affect logos, photographs, flags or charts. */
 html body svg.lucide:not(.select-chevron):not(.unit-select-chevron) {
-  filter: drop-shadow(0 1px 0 color-mix(in srgb,var(--ds-color-white) 32%,transparent)) drop-shadow(0 2px 1px color-mix(in srgb,var(--ds-color-black) 23%,transparent)) !important;
+  /* جولة ٥٦: بلا فلتر على الأيقونات — رسم drop-shadow لكل أيقونة كان
+     يكلّف إعادة تنقيط عند كل تمرير/هافر ويسبب التهنيج */
+  filter: none !important;
   transform: none !important;
 }
 html body :is(.form-tab-icon-shell,.page-header-icon,.hdr-solid-icon,.nav-item-icon,.bottom-nav-icon,.field-3d-icon,.bravo-stat-card-icon) {
@@ -52252,7 +52254,7 @@ html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-conten
   transform: translateY(-2px) !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr .rm-action-btn {
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease !important;
+  transition: transform 0.25s ease !important;
 }
 /* الصف المحدّد يبقى مميّزًا حتى عند الوقوف عليه */
 html body #bravo-workspace.app-shell .main-content :is(table.bravo-data-table, table.table.table, table) tbody tr[data-selected="true"] td {
@@ -53635,7 +53637,7 @@ html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-check
 
 /* ═══ جولة ٤٠ — توحيد تأثيرات الأزرار كلها من الجذر: «رجوع» (btn-back) كان بلا رفع ولا ظل، والأساسي بظل ملوّن بلون الزر، وأزرار التوب أكشن بحركة مختلفة — فبدا كل زرار بمعاملة. دلوقتي عائلة أزرار الأفعال كلها (btn/btn-back/hdr-action/cc-btn/top-action/...) بتاخد نفس الانتقال والرفع والظل المحايد والضغط وحلقة التركيز في طبقة واحدة هنا وبنفس بوابات النظام (design-hover + تقليل الحركة). أزرار الجداول المصغّرة (rm-action/data-table-action) مستثناة كما كانت دائمًا. وبنفس الطبقة بنقتل قاعدة قديمة كانت تفرض الرفع على أزرار الهيدر حتى مع تفعيل تقليل الحركة/إيقاف الهوفر. ═══ */
 html[data-design-hover='on']:not([data-reduce='on']) body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) {
-  transition: transform var(--anim-ms, 180ms) var(--ds-ease-out, ease), box-shadow var(--anim-ms, 180ms) ease, border-color var(--anim-ms, 180ms) ease, background-color var(--anim-ms, 180ms) ease !important;
+  transition: transform var(--anim-ms, 180ms) var(--ds-ease-out, ease) !important;
 }
 html[data-design-hover='on']:not([data-reduce='on']) body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled) {
   transform: var(--ds-hover-lift, translateY(calc(-4px * var(--ds-hover-lift-scale, 1)))) !important;
@@ -53713,22 +53715,7 @@ html body #bravo-workspace.app-shell .main-content :is(.view-mode-toggle, .dt-vi
   min-height: var(--btn-h-md) !important;
 }
 
-/* ═══ جولة ٤٤ — رجوع التأثيرات الأصلية الغنية موحّدة على الكل: اللمعة المنزلقة عبر الخلفية اللي اتحذفت في ٤١ كانت بتدي الأزرار الأساسية/الهيدر شكل حلو، والغلط كان إنها على صنفين بس. رجعناها بنفس قيمها الأصلية بس على عيلة الأزرار كلها (بما فيها «رجوع»)، ورجّعنا شكل حبوب الهيدر الأصلي (999px) لأزرار صفحة الهيدر بس — توحيد المقاس (٤٣) وتوحيد باقي التأثيرات (رفع/ظل/أيقونة/ضغطة من الجولات ٤٠–٤٢) زي ما هي. ═══ */
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner),
-html:not([data-design-hover="off"]) body .modal :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) {
-  background-image: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%) !important;
-  background-size: 260% 100% !important;
-  background-position: 125% 0 !important;
-  transition: background-position 0.7s ease, transform 0.2s ease, box-shadow 0.25s ease !important;
-}
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover,
-html:not([data-design-hover="off"]) body .modal :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover {
-  background-position: -85% 0 !important;
-}
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):active,
-html:not([data-design-hover="off"]) body .modal :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):active {
-  background-position: -85% 0 !important;
-}
+/* جولة ٥٦: أُزيلت طبقة اللمعة المنزلقة عن عائلة الأزرار — تحريك background-position عند كل هوفر كان رسمًا متكررًا مسببًا للتهنيج؛ الرفع الموحد بالتحويل (transform) فقط. */
 html[data-shine="off"] body #bravo-workspace.app-shell .main-content :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover,
 html[data-shine="off"] body .modal :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover {
   background-position: 0 0 !important;

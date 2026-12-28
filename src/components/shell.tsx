@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٥</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٦</p>
         </div>
       )}
     </>
@@ -1472,7 +1472,7 @@ export function useHeaderActionsLayout() {
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);};
   const resize=new ResizeObserver(schedule);resize.observe(header);
-  const mutation=new MutationObserver(schedule);mutation.observe(header,{childList:true,subtree:true,characterData:true});
+  const mutation=new MutationObserver(schedule);mutation.observe(header,{childList:true,subtree:true});
   schedule();return()=>{cancelAnimationFrame(frame);resize.disconnect();mutation.disconnect();};
  },[]);
  return ref;
