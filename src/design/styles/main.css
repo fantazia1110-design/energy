@@ -1532,7 +1532,7 @@
   border-radius: 24px !important;
 }
 /* مصدر واحد لارتفاع كل تحكمات الهيدر: غيّر المتغير ده والصفحات كلها تتبعه */
-:root { --hdr-control-h: 40px; }
+:root { --hdr-control-h: var(--btn-h-md); }
 @media (max-width: 767px) { :root { --hdr-control-h: 44px; } }
 /* صف الهيدر: كل التحكمات بنفس الارتفاع ومحاذاة رأسية واحدة */
 html body .page-header .page-header-actions {
@@ -3820,20 +3820,20 @@ a.btn:hover:not(:disabled) {
 
 /* أزرار إجراءات المواد الخام: أيقونة + اسم، ملونة دائماً وتنط عند الوقوف */
 .rm-action-btn {
-  min-width: 50px;
-  padding: calc(0.45rem * var(--density)) calc(0.4rem * var(--density));
+  min-width: 0;
+  padding:0 12px;
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-r18);
+  gap: 6px;
   border-radius: calc(0.7rem * var(--ds-radius-scale, 1));
   color: var(--03toastsbadges-c-ffffff) !important;
   border: none;
   cursor: pointer;
   flex-shrink: 0;
   font-weight: 800;
-  font-size: var(--fs-r64);
+  font-size: var(--fs-r90);
   line-height: 1;
   transition: var(--ds-fx-lift-shadow-filter);
   position: relative;
@@ -3865,13 +3865,11 @@ a.btn:hover:not(:disabled) {
   pointer-events: none;
 }
 .rm-action-btn:hover {
-  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
   filter: none;
-  box-shadow: 0 8px 16px -4px var(--btn-c, var(--03toastsbadges-c-1e293b));
 }
 .rm-action-btn:hover svg {
-  transform: scale(1.1) rotate(6deg);
-  filter: drop-shadow(0 4px 8px var(--03toastsbadges-rgba-15-23-42-0-3));
+  transform: none !important;
+  filter: none !important;
 }
 .rm-action-btn svg {
   transition: var(--ds-fx-lift-filter);
@@ -3879,8 +3877,7 @@ a.btn:hover:not(:disabled) {
 }
 /* مسح اللمعان عبر الزر عند الوقوف */
 .rm-action-btn:hover::before {
-  opacity: 1;
-  transform: rotate(0deg) translateX(140%);
+  opacity: 0;
 }
 /* إضاءة خفيفة من أعلى عند الوقوف */
 .rm-action-btn:hover::after {
@@ -11489,8 +11486,8 @@ input[type="number"] {
 [data-section="raw-materials"] .rm-table-card .table td:nth-child(5) { width: 14% !important; min-width: 120px !important; }
 /* أزرار الإجراءات تبقى مقروءة حتى مع الأرقام الكبيرة */
 [data-section="raw-materials"] .rm-table-card .rm-action-btn {
-  padding: calc(0.22rem * var(--density)) calc(0.32rem * var(--density)) !important;
-  font-size: var(--fs-r67) !important;
+  padding:0 12px !important;
+  font-size:var(--fs-r90) !important;
   gap: calc(0.125rem * var(--density)) !important;
 }
 
@@ -18951,10 +18948,10 @@ html[data-density='expanded'] {
 .main-content .table.table.table.table .rm-action-btn,
 .table.table.table.table .rm-action-btn {
   flex-shrink: 0;
-  flex-direction: column;
+  flex-direction:row;
   align-items: center;
   justify-content: center;
-  font-size: var(--fs-r66);
+  font-size:var(--fs-r90);
   white-space: nowrap;
 }
 
@@ -19350,8 +19347,8 @@ html[data-table-mode='cards'] .bravo-data-table tbody td :is(.rm-status-pill, .c
 }
 /* الأزرار أكبر شوية مع المساحة الجديدة */
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn {
-  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
-  font-size: var(--fs-r72) !important;
+  padding:0 12px !important;
+  font-size:var(--fs-r90) !important;
 }
 [data-section="raw-materials"] .rm-table-card .table.table.table.table .rm-actions-cell .rm-action-btn svg {
   width: 16px !important;
@@ -19978,14 +19975,14 @@ background: var(--sc, var(--tbl-c-3b82f6)) !important;
   min-width: 0 !important;
   width: auto !important;
   display: inline-flex !important;
-  flex-direction: column !important;
+  flex-direction:row !important;
   align-items: center !important;
   justify-content: center !important;
   gap: var(--gap-r10) !important;
-  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
+  padding:0 12px !important;
   border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
   color: var(--tbl-c-ffffff) !important;
-  font-size: var(--fs-r72) !important;
+  font-size:var(--fs-r90) !important;
   font-weight: 800 !important;
   line-height: 1.1 !important;
   white-space: nowrap !important;
@@ -20029,14 +20026,14 @@ td:has(> div > .rm-action-btn) .rm-action-btn {
   min-width: 0 !important;
   width: auto !important;
   display: inline-flex !important;
-  flex-direction: column !important;
+  flex-direction:row !important;
   align-items: center !important;
   justify-content: center !important;
   gap: var(--gap-r10) !important;
-  padding: calc(0.38rem * var(--density)) calc(0.1rem * var(--density)) !important;
+  padding:0 12px !important;
   border-radius: calc(0.5rem * var(--ds-radius-scale, 1)) !important;
   color: var(--tbl-c-ffffff) !important;
-  font-size: var(--fs-r72) !important;
+  font-size:var(--fs-r90) !important;
   font-weight: 800 !important;
   line-height: 1.1 !important;
   white-space: nowrap !important;
@@ -34714,7 +34711,7 @@ html[data-screen-w] .bravo-data-table th {
 html[data-screen-w] [data-section] .rm-table-card .rm-action-btn,
 html[data-screen-w] .table .rm-action-btn,
 html[data-screen-w] .rm-action-btn {
-  font-size: max(var(--fs-px11), var(--sizing-small-font-size, 0.85rem)) !important;
+  font-size:var(--fs-r90) !important;
   min-width: max(52px, calc(var(--sizing-element-scale, 1) * 52px)) !important;
   padding-block: calc(var(--sizing-table-cell-py, 0.45rem) * 0.9) !important;
   line-height: 1.15 !important;
@@ -37592,12 +37589,12 @@ html body .rmv-card-actions .rm-action-btn {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  padding: 0 6px !important;
+  padding:0 12px !important;
   border: 0 !important;
   border-radius: var(--r-action) !important;
   background: var(--sc-soft, var(--p-e2e8f0)) !important;
   color: var(--sc, var(--p-3b82f6)) !important;
-  font-size: 11px !important;
+  font-size:var(--fs-r90) !important;
   font-weight: 800 !important;
   line-height: 1 !important;
   box-shadow: none !important;
@@ -38875,24 +38872,23 @@ html body :is(.modal-footer, .form-actions, .form-footer) :is(.hdr-action-btn, .
 
 
 /* ---------- 2b) أزرار الإجراءات (صفوف الجداول وكروت العناصر) ---------- */
-/* الشكل المعتمد في tables-standard.css: مربع 52×52، أيقونة فوق والاسم تحت.
-   المشكلة إن قواعد أقسام كانت بتغلبها فبعض الصفحات بتطلع 47 أو 51px.
-   هنا القاعدة واحدة بأعلى أولوية: نفس المقاس في كل قسم. */
+/* جولة ٤٧: أزرار الصفوف صفّ أفقي ٤٠px بعقد المعالج نفسه — أيقونة ونص
+   جنب بعض في كل الأقسام (كانت مربع ٥٢×٥٢ عمودي بقاعدة قديمة). */
 html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg),
 html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
-  flex-direction: column !important;
+  flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 0.15rem !important;
-  width: 52px !important;
-  min-width: 52px !important;
-  height: 52px !important;
-  min-height: 52px !important;
-  padding: 0.25rem 0.1rem !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding:0 12px !important;
   border-radius: var(--btn-radius) !important;
-  font-size: 0.72rem !important;
+  font-size: var(--fs-r90) !important;
   font-weight: var(--sys-fw-black) !important;
-  line-height: 1.1 !important;
+  line-height: 1 !important;
 }
 html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) > svg:first-child {
   width: 16px !important;
@@ -40539,9 +40535,9 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
   min-block-size: 44px !important;
   max-height: none !important;
   aspect-ratio: auto !important;
-  padding: 0.45rem 0.6rem !important;
+  padding:0 12px !important;
   overflow: visible !important;
-  font-size: var(--fs-r82) !important;
+  font-size:var(--fs-r90) !important;
 }
 html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn span {
   display: inline !important;
@@ -40676,7 +40672,7 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
   border-bottom: 1px solid var(--border);
 }
 .dt-view-controls .dt-view-mode {
-  min-height: 44px;
+  min-height: var(--btn-h-md);
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: 0.65rem;
@@ -40832,10 +40828,10 @@ html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-
  */
 :root {
   --badge-unified-radius: 999px;
-  --badge-unified-min-height: 26px;
-  --badge-unified-font-size: var(--fs-r78);
-  --badge-unified-py: 0.2rem;
-  --badge-unified-px: 0.65rem;
+  --badge-unified-min-height: 0px;
+  --badge-unified-font-size: calc(var(--fs-xs) * 1.04);
+  --badge-unified-py: 4px;
+  --badge-unified-px: 10px;
   --badge-unified-duration: 180ms;
   /* أفتح طرف في تدرّج الشارة: رفع صغير بالأبيض فقط حتى يفضل النص الأبيض
      فوق تباين AA ‏(≥4.5) حتى على أفتح نقطة في الخلفية */
@@ -42621,11 +42617,11 @@ html body #bravo-workspace .main-content table .rm-action-btn {
   height: 48px !important;
   min-height: 48px !important;
   max-height: 48px !important;
-  padding: 4px !important;
+  padding:0 12px !important;
   border-radius: 6px !important;
-  flex-direction: column !important;
+  flex-direction:row !important;
   gap: 3px !important;
-  font-size: 11px !important;
+  font-size:var(--fs-r90) !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
 }
@@ -43210,21 +43206,21 @@ html body .customer-action :is(svg,span) { color:inherit !important; }
 html body #bravo-workspace .main-content .bravo-data-table td[data-cell-kind='actions']:has(.customer-action:nth-child(4)) { min-width:240px !important; }
 
 /* ═══════════ طبقة أصلية: 37-table-actions.css ═══════════ */
-/* One table-action template. 48px square; icon above readable label.
+/* One table-action template (round 47): horizontal 40px row, icon beside label — same contract as wizard ingredient buttons.
  * Header/card actions are intentionally excluded. */
 html body table :is(.rm-action-btn,[data-table-action]) {
   --table-action-main:var(--p-7c3aed);
   --table-action-light:var(--p-a78bfa);
-  display:inline-flex !important; flex-direction:column !important;
+  display:inline-flex !important; flex-direction:row !important;
   align-items:center !important; justify-content:center !important;
-  width:48px !important; min-width:48px !important; max-width:48px !important;
-  height:48px !important; min-height:48px !important; max-height:48px !important;
-  flex:0 0 48px !important; padding:4px !important; gap:3px !important;
-  border:1px solid var(--p-rgba-255-255-255-35) !important; border-radius:6px !important;
+  width:auto !important; min-width:0 !important; max-width:none !important;
+  height:40px !important; min-height:40px !important; max-height:none !important;
+  flex:0 0 auto !important; padding:0 12px !important; gap:6px !important;
+  border:1px solid var(--p-rgba-255-255-255-35) !important; border-radius:var(--btn-radius) !important;
   background:linear-gradient(145deg,var(--table-action-light),var(--table-action-main)) !important;
   color:var(--ds-color-white) !important; -webkit-text-fill-color:currentColor !important;
   box-shadow:inset 0 1px 0 var(--p-rgba-255-255-255-22),0 2px 4px var(--p-rgba-0-0-0-0-12) !important;
-  font-size:11px !important; font-weight:700 !important; line-height:1.25 !important;
+  font-size:var(--fs-r90) !important; font-weight:800 !important; line-height:1 !important;
   text-align:center !important; text-decoration:none !important; white-space:nowrap !important;
   transform:none !important; filter:none !important; text-shadow:none !important;
 }
@@ -43239,7 +43235,7 @@ html body table :is(.rm-action-btn,[data-table-action]):focus-visible { outline:
 html body table :is(.rm-action-btn,[data-table-action]):disabled { opacity:.5 !important; cursor:not-allowed !important; }
 html body table :is(.table-actions,td[data-cell-kind='actions'] .dt-cell-value > div,.rm-actions-cell):has(.rm-action-btn) { display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center !important; justify-content:center !important; gap:8px !important; }
 
-html body .table-action {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px 2px!important;}
+html body .table-action {display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:0 12px!important;height:40px!important;min-height:40px!important;border-radius:var(--btn-radius)!important;font-size:var(--fs-r90)!important;line-height:1!important;}
 html body .table-action > svg {width:16px!important;height:16px!important;flex-shrink:0!important;}
 
 /* ═══════════ طبقة أصلية: 38-reference-buttons.css ═══════════ */
@@ -43256,15 +43252,14 @@ html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-t
   -webkit-text-fill-color:currentColor !important;
   box-shadow:0 3px 6px color-mix(in srgb,var(--reference-tone) 20%,transparent) !important;
   font-size:.85rem !important; font-weight:700 !important; line-height:1.4 !important;
-  text-shadow:none !important; filter:none !important; transform:none !important;
+  text-shadow:none !important; filter:none !important;
   transition:background .15s ease,box-shadow .15s ease !important;
 }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-danger,.btn-cancel,.hdr-action-btn--danger,.is-danger,.is-outline-danger) { --reference-tone:var(--p-dc2626) !important; color:var(--ds-color-white) !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):is(.btn-success) { --reference-tone:var(--p-16a34a) !important; color:var(--ds-color-white) !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled) {
   background:color-mix(in srgb,var(--reference-tone) 90%,var(--ds-color-black)) !important;
-  box-shadow:0 4px 9px color-mix(in srgb,var(--reference-tone) 28%,transparent) !important;
-  transform:none !important; filter:none !important;
+  filter:none !important;
 }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):active:not(:disabled) { box-shadow:inset 0 2px 3px var(--p-rgba-0-0-0-15) !important; }
 html body :is(.btn,.hdr-action-btn,.btn-back,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):focus-visible { outline:2px solid var(--reference-tone) !important; outline-offset:3px !important; }
@@ -45008,9 +45003,9 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
   min-width: 0 !important;
   height: auto !important;
   min-height: 38px !important;
-  padding: 5px 8px !important;
+  padding:0 12px !important;
   border-radius: 10px !important;
-  font-size: .84rem !important;
+  font-size:var(--fs-r90) !important;
   font-weight: 700 !important;
   line-height: 1.4 !important;
   white-space: normal !important;
@@ -45449,7 +45444,7 @@ html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  min-height: 40px !important;
+  min-height: var(--btn-h-md) !important;
   height: auto !important;
   padding: 7px 14px !important;
   font-size: .9rem !important;
@@ -45480,9 +45475,9 @@ html body #bravo-workspace.app-shell .main-content .rm-action-btn {
   max-width: none !important;
   height: var(--org-btn-h) !important;
   min-height: var(--org-btn-h) !important;
-  padding: 6px 8px !important;
+  padding:0 12px !important;
   border-radius: 11px !important;
-  font-size: .88rem !important;
+  font-size:var(--fs-r90) !important;
   font-weight: 750 !important;
   line-height: 1.4 !important;
   white-space: nowrap !important;
@@ -45739,13 +45734,13 @@ html body #bravo-workspace.app-shell .main-content :is(div,span):has(> .rm-actio
 /* الزر نفسه: واسع، أيقونة فوق ونص كامل تحتها */
 html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction:row !important;
   gap: 3px !important;
   flex: 1 1 auto !important;
   min-height: 54px !important;
-  padding: 7px 6px !important;
+  padding:0 12px !important;
   border-radius: 12px !important;
-  font-size: .92rem !important;
+  font-size:var(--fs-r90) !important;
   line-height: 1.4 !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) > svg {
@@ -45771,8 +45766,8 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
 /* هاتف ضيق: خط أصغر سنة عشان أطول اسم يفضل سطر كامل */
 @media (max-width: 420px) {
   html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
-    font-size: .88rem !important;
-    padding: 7px 4px !important;
+    font-size:var(--fs-r90) !important;
+    padding:0 12px !important;
   }
 }
 
@@ -45956,7 +45951,7 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td *:not(.currency-badge):not(.unit-badge):not(.currency-badge-label):not(.unit-badge-content) { max-width:100% !important;min-width:0 !important;text-overflow:clip !important;-webkit-line-clamp:none !important;line-clamp:none !important;box-sizing:border-box !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind='actions'] { width:24% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-field-role='identity'] { width:19% !important;font-weight:800 !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) {align-items:center !important;justify-content:center !important;width:auto !important;max-width:100% !important;padding:2px 8px !important;overflow-wrap:break-word !important;line-height:1.45 !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) {align-items:center !important;justify-content:center !important;width:auto !important;max-width:100% !important;padding:4px 10px !important;font-size:calc(var(--fs-xs) * 1.04) !important;overflow-wrap:break-word !important;line-height:1.45 !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .money { display:inline-flex !important;flex-direction:column-reverse !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-money { display:inline-flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .currency-badge { display:inline-flex !important;flex:0 0 auto !important;width:max-content !important;min-width:max-content !important;max-width:none !important;white-space:nowrap !important;margin:2px auto 0 !important; }
@@ -45971,8 +45966,8 @@ html body #bravo-workspace.app-shell .main-content .dt-view-controls { display:f
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(th,td) { padding:6px 4px !important;font-size:.74rem !important;line-height:1.45 !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th { font-size:.72rem !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-table-card { padding:6px !important;margin-bottom:12px !important;border-radius:14px !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:.72rem !important;padding:4px 2px !important;min-height:40px !important;white-space:normal !important;overflow-wrap:break-word !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.7rem !important;padding:1px 6px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:var(--fs-r90) !important;padding:0 12px !important;min-height:40px !important;white-space:normal !important;overflow-wrap:break-word !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:calc(var(--fs-xs) * 1.04) !important;padding:4px 10px !important; }
 }
 
 /* بطاقة إضافة قسم: عمودية فاخرة متناسقة مع باقي البطاقات */
@@ -45996,8 +45991,8 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-field-role='identity'] { max-width:88px !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind='actions'] { width:66px !important;max-width:66px !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(div,span):has(> .rm-action-btn) { grid-template-columns:1fr !important;gap:4px !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:.68rem !important;min-height:32px !important;padding:3px 2px !important; }
-html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.64rem !important;padding:1px 4px !important;overflow-wrap:break-word !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) .rm-action-btn { font-size:var(--fs-r90) !important;min-height:40px !important;padding:0 12px !important; }
+html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:calc(var(--fs-xs) * 1.04) !important;padding:4px 10px !important;overflow-wrap:break-word !important; }
 }
 
 @media (max-width:767px){
@@ -46019,7 +46014,7 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,spa
 
 @media (max-width:767px){
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(div,span):has(> .rm-action-btn) { grid-template-columns:1fr !important;gap:4px !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:.7rem !important;min-height:34px !important;padding:3px 2px !important;white-space:normal !important;overflow-wrap:break-word !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:var(--fs-r90) !important;min-height:34px !important;padding:0 12px !important;white-space:normal !important;overflow-wrap:break-word !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th:nth-child(2) { width:23% !important; }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) th:last-child { width:19% !important; }
 }
@@ -46032,7 +46027,7 @@ html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-t
 
 @media (max-width:767px){
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { display:flex !important;flex-wrap:wrap !important;justify-content:center !important;width:fit-content !important;max-width:100% !important;margin-inline:auto !important;overflow:visible !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:.66rem !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-btn { font-size:var(--fs-r90) !important; }
 }
 
 /* 52b — الرقم فوق والعملة/الوحدة تحته في كل مكان (جدول وبطاقة)، ونص الخلية محتوى كامل. */
@@ -46072,7 +46067,7 @@ html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-es
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-essential-role='identity'] .dt-cell-value { text-align:start !important;justify-content:flex-start !important;word-break:normal !important;overflow-wrap:normal !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table .dt-cell-value { display:block !important;width:100% !important;text-align:center !important;word-break:normal !important;overflow-wrap:normal !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money-number,.num-text,.rm-measure-number) { font-size:.86rem !important;letter-spacing:0 !important;white-space:nowrap !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.74rem !important;padding:3px 9px !important;white-space:nowrap !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:calc(var(--fs-xs) * 1.04) !important;padding:4px 10px !important;white-space:nowrap !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money,.rm-money,.rm-measure-cell) { display:inline-flex !important;flex-direction:column !important;align-items:center !important;gap:2px !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-measure-tags { display:inline-flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:3px !important; }
 }
@@ -46100,23 +46095,23 @@ html body #bravo-workspace.app-shell .main-content .bravo-smart-table th:last-ch
 
 @media (min-width:768px){
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(th,td) { padding:8px 5px !important;font-size:.82rem !important;max-width:150px !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { white-space:normal !important;word-break:normal !important;overflow-wrap:normal !important;font-size:.74rem !important;padding:3px 8px !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { white-space:normal !important;word-break:normal !important;overflow-wrap:normal !important;font-size:calc(var(--fs-xs) * 1.04) !important;padding:4px 10px !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-cell-kind='actions'] { min-width:236px !important;max-width:260px !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { font-size:.76rem !important;padding:6px 4px !important;white-space:nowrap !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { font-size:var(--fs-r90) !important;padding:0 12px !important;white-space:nowrap !important; }
 }
 
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { min-width:0 !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { min-width:0 !important;width:auto !important;max-width:100% !important;box-sizing:border-box !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-cell-kind='actions'] .dt-cell-value { width:100% !important;max-width:100% !important; }
 
 @media (min-width:768px){
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table { width:100% !important;max-width:100% !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(th,td) { max-width:118px !important; }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-cell-kind='actions'] { min-width:0 !important;width:196px !important;max-width:210px !important; }
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:.72rem !important;padding:3px 7px !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.bravo-badge,.badge,.rm-status-pill,.rm-code-badge):not(.currency-badge):not(.unit-badge) { font-size:calc(var(--fs-xs) * 1.04) !important;padding:4px 10px !important; }
 }
 
 @media (min-width:768px){
-html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { font-size:.68rem !important;padding:6px 1px !important; }
+html body #bravo-workspace.app-shell .main-content .bravo-smart-table .rm-action-btn { font-size:var(--fs-r90) !important;padding:0 12px !important; }
 }
 
 /* 53b — زر أعمدة ملون بهوية القسم + احتواء الخلايا: لا تداخل ولا خروج عن الخلية */
@@ -46560,12 +46555,12 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
 @media (max-width: 420px) {
   html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
     height: 38px !important; min-height: 38px !important; max-height: 38px !important;
-    font-size: .84rem !important; padding: 5px 5px !important; gap: 5px !important;
+    font-size:var(--fs-r90) !important; padding:0 12px !important; gap: 5px !important;
   }
 }
 /* تقوية أخيرة فوق طبقات الجداول الأقدم */
 html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
-  font-size:.88rem !important;padding:6px 8px !important;
+  font-size:var(--fs-r90) !important;padding:0 12px !important;
 }
 @media (min-width:768px){
  html body #bravo-workspace.app-shell .main-content .bravo-data-table td[data-cell-kind='actions'] {
@@ -46577,7 +46572,7 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
 }
 @media (max-width:420px){
  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) {
-  height:38px !important;min-height:38px !important;max-height:38px !important;font-size:.84rem !important;
+  height:38px !important;min-height:38px !important;max-height:38px !important;font-size:var(--fs-r90) !important;
  }
 }
 
@@ -46615,9 +46610,9 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
 }
 @media (max-width:520px){
   html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action])) { gap:6px !important; }
-  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) { height:38px !important;max-height:38px !important;font-size:.82rem !important;padding:5px 4px !important;gap:4px !important; }
-  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(4)) > :is(.rm-action-btn,[data-table-action]) { font-size:.76rem !important;padding-inline:3px !important; }
-  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) { font-size:.7rem !important;padding-inline:2px !important;gap:3px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]) { height:38px !important;max-height:38px !important;font-size:var(--fs-r90) !important;padding:0 12px !important;gap:4px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(4)) > :is(.rm-action-btn,[data-table-action]) { font-size:var(--fs-r90) !important;padding-inline:12px !important; }
+  html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) { font-size:var(--fs-r90) !important;padding-inline:12px !important;gap:3px !important; }
   html body #bravo-workspace.app-shell .main-content :is(div,span,td,footer):has(> :is(.rm-action-btn,[data-table-action]):nth-child(5)) > :is(.rm-action-btn,[data-table-action]) > svg { width:13px !important;height:13px !important; }
 }
 
@@ -46920,8 +46915,8 @@ html body [role="radiogroup"][aria-label="وضع العرض على الهاتف"
     width: 26px !important; height: 26px !important; max-width: 26px !important; object-fit: contain !important;
   }
   html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace .main-content :is(table.table,.bravo-data-table,.bravo-smart-table) :is(button,a.rm-action-btn) {
-    min-height: 34px !important; height: 34px !important; padding: 4px 8px !important;
-    font-size: 11.5px !important; white-space: nowrap !important; gap: 3px !important;
+    min-height: 34px !important; height: 34px !important; padding:0 12px !important;
+    font-size:var(--fs-r90) !important; white-space: nowrap !important; gap: 3px !important;
   }
   html[data-bravo-display-mode="desktop-phone"] body #bravo-workspace .main-content .dt-columns-btn {
     min-height: 32px !important; padding: 4px 10px !important; font-size: 11px !important;
@@ -48449,7 +48444,7 @@ html body [data-section="formula-lab"] .select-value{max-width:calc(100% - 40px)
   }
   html body #bravo-workspace.app-shell .main-content .bravo-smart-table td[data-cell-kind="actions"] .rm-action-btn{
     flex:1 1 auto !important;width:auto !important;min-width:max-content !important;max-width:none !important;
-    padding-inline:6px !important;font-size:.72rem !important;
+    padding-inline:12px !important;font-size:var(--fs-r90) !important;
   }
 }
 
@@ -53805,4 +53800,119 @@ html:is([data-reduce='on'], [data-design-hover='off']) body #bravo-workspace.app
 @media (prefers-reduced-motion: reduce) {
   html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn) { transition: none !important; }
   html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn):hover { transform: none !important; }
+}
+
+/* ═══ جولة ٤٧ — العقد المركزي الشامل (مقاس/مقياس/هوفر واحد لكل شيء):
+   القياس الفعلي بالمتصفح (جولة ٤٧) أظهر ثلاث مشاكل مركزية لا فردية:
+   (١) مقياس رسم مختلف لكل منطقة: الهيدر يصغّر بـ --rs-header-fit-zoom،
+       والجداول/النوافذ بمقاييس أخرى — نفس الزر يرسم بمقاس مختلف كلما تغيّر مكانه.
+       الحل: إلغاء معاملات الـfit كلها (يبقى --rs-zoom العام وحده)،
+       والنوافذ المنبثقة تأخذ نفس معامله الفعلي (مربّعه) فتطابق المحتوى.
+   (٢) ارتفاعات أزرار متناثرة رغم توكن واحد: الهيدر على --hdr-control-h (٤٠px)
+       والمحتوى على --btn-h-md‏ (٤٨px)، وأزرار الصفوف عمودية بـmin-height‏ ٥٢px
+       مقابل أفقية ٤٠px في المعالج. الحل: توكن هيدر = --btn-h-md، وأزرار الصفوف
+       كلها صف واحد ٤٠px بنفس الحشوة والخط ونصف القطر.
+   (٣) حقول بثلاثة ارتفاعات/أنصاف أقطار (٤٠/٤٤/٤٨ و ٠/١٢/١٤) وشارات بثلاثة
+       مقاسات لنفس الدور عبر السياقات. الحل: حقل واحد ٤٨px/نصف قطر ١٢px،
+       وشارة واحدة بمقاس التوكن المركزي في كل سياق.
+   الهوفر: الرفع الموحد (-٤px + ظل) يمتد لكل عائلة أزرار الصفوف والحبات
+   والبطاقات وبنفس البوابات، وتُطفأ حركة أيقونة زر الصف المنفردة (لا تتحرك
+   أيقونة أي زر في النظام — الرفع للزر كله فقط). ═══ */
+:root {
+  --hdr-control-h: var(--btn-h-md) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.page-header.page-header, .form-tabs, .bravo-data-table) {
+  --rs-header-fit-zoom: 1 !important;
+  --rs-tabs-fit-zoom: 1 !important;
+  --rs-fit-zoom: 1 !important;
+  zoom: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-data-table {
+  --rs-fit-zoom: 1 !important;
+  zoom: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .dt-fit-viewport .bravo-data-table {
+  --dt-fit-scale: 1 !important;
+  zoom: 1 !important;
+  width: 100% !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formulas"] .grid.grid-cols-1.lg\:grid-cols-2 {
+  --rs-formula-grid-fit-zoom: 1 !important;
+  zoom: 1 !important;
+}
+body > :is(
+  .modal-overlay,
+  .po-invoice-overlay,
+  .toast-container,
+  .select-popup,
+  .action-menu-popup,
+  .dropdown-menu,
+  [role="listbox"],
+  [role="menu"]
+) {
+  zoom: calc(var(--rs-zoom) * var(--rs-zoom)) !important;
+}
+body > :is(.modal-overlay, .po-invoice-overlay) {
+  height: calc(100dvh / (var(--rs-zoom) * var(--rs-zoom))) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn:not(.rm-action-btn-lg), .ing-action-btn, .dt-columns-btn) {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  min-width: 0 !important;
+  padding:0 12px !important;
+  gap: 6px !important;
+  border-radius: var(--btn-radius) !important;
+  font-size: var(--fs-r90) !important;
+  line-height: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sq-add-btn {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  border-radius: var(--btn-radius) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]), select, .select-trigger),
+body .modal-overlay :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]), select, .select-trigger) {
+  min-height: var(--btn-h-md) !important;
+  border-radius: 12px !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-badge, .quality-pill, .quality-badge, .calc-badge, .rm-status-pill, .sup-pill),
+body .modal-overlay :is(.bravo-badge, .quality-pill, .quality-badge, .calc-badge, .rm-status-pill, .sup-pill) {
+  padding: 4px 10px !important;
+  font-size: calc(var(--fs-xs) * 1.04) !important;
+  line-height: 1.45 !important;
+  border-radius: var(--rad-full) !important;
+  min-height: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content .status-choice {
+  min-height: 40px !important;
+  border-radius: var(--rad-full) !important;
+}
+html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .view-mode-toggle, .dt-view-mode):hover {
+  transform: var(--ds-hover-lift) !important;
+  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+}
+html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content .rm-action-btn:hover svg {
+  transform: none !important;
+  filter: none !important;
+}
+html:is([data-reduce='on'], [data-design-hover='off']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .view-mode-toggle, .dt-view-mode):hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .view-mode-toggle, .dt-view-mode) { transition: none !important; }
+  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .view-mode-toggle, .dt-view-mode):hover { transform: none !important; }
+}
+
+/* جولة ٤٧ — هوفر النوافذ المنبثقة: نفس رفع وظل أزرار المحتوى بالضبط
+   (النوافذ بوابات body فلا تصلها قواعد .main-content). */
+html[data-design-hover='on']:not([data-reduce='on']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover {
+  transform: var(--ds-hover-lift) !important;
+  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+}
+html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body .modal-overlay :is(button,.btn,a.btn,[role='button']) { transition: none !important; }
+  html body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover { transform: none !important; }
 }
