@@ -52114,21 +52114,7 @@ html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-conten
 html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-quick-action:hover .bravo-quick-action-icon {
   transform: scale(1.1);
 }
-/* لمعة مرور الأزرار الأساسية عبر الخلفية */
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid) {
-  background-image: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%) !important;
-  background-size: 260% 100% !important;
-  background-position: 125% 0 !important;
-  transition: background-position 0.7s ease, transform 0.2s ease, box-shadow 0.25s ease !important;
-}
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):hover {
-  background-position: -85% 0 !important;
-  transform: translateY(-1px);
-}
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):active {
-  background-position: -85% 0 !important;
-  transform: translateY(1px) scale(0.985);
-}
+/* جولة ٤١ — حُذفت قاعدة «لمعة الخلفية» الخاصة بـ (.btn-primary + .hdr-action-btn--solid) من المصدر: كانت بتدي نسخ/تعديل/حذف لمعة وانتقال مختلفين عن «رجوع»، وبخصوصية معرّف كانت بتغلب طبقة التوحيد. اللمعة الموحدة للعيلة كلها (::after من طبقة المرجع) تكفي — تأثير واحد لكل الأزرار. */
 
 /* ══════════════════════════════════════════════════════════════════
    جولة ١٢ — أيقونات 3D مضيئة: فقاعات لامعة بإضاءة علوية وتوهج ملوّن
@@ -53001,9 +52987,6 @@ html[data-shine="off"] body #bravo-workspace.app-shell .main-content :is(.bravo-
 html[data-shine="off"] body #bravo-workspace.app-shell .main-content .bravo-stat-card::before {
   display: none !important;
   animation: none !important;
-}
-html[data-shine="off"] body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):hover {
-  background-position: 0 0 !important;
 }
 html[data-shine="off"] body #bravo-workspace.app-shell .main-content table tbody tr td :is(a, button)::before {
   animation: none !important;

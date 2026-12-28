@@ -1034,7 +1034,7 @@ function ButtonPrimitive({
     const bareVariantCls: Record<string, string> = {
       primary: 'btn btn-primary', secondary: 'btn btn-secondary', tertiary: 'btn btn-secondary',
       outline: 'btn btn-outline', ghost: 'btn btn-ghost', danger: 'btn btn-danger', success: 'btn btn-success',
-      back: 'btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
+      back: 'btn btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
     };
     const bareCls = variant && bareVariantCls[variant as string]
       ? [bareVariantCls[variant as string], size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '', className].filter(Boolean).join(' ')
@@ -1316,7 +1316,7 @@ export function ButtonLink({
   const v: Record<string, string> = {
     primary: 'btn btn-primary', secondary: 'btn btn-secondary', outline: 'btn btn-outline',
     ghost: 'btn btn-ghost', danger: 'btn btn-danger', success: 'btn btn-success',
-    back: 'btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
+    back: 'btn btn-back', row: 'rm-action-btn', save: 'btn btn-primary btn-save', bar: 'pp-pres-bar-btn', hero: 'hw-btn',
   };
   const cls = [v[variant], size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '', className].filter(Boolean).join(' ');
   return <Link href={href} className={cls} data-table-action={variant === 'row' ? tableActionKind(rest.title, children) : undefined} {...rest}>{children}</Link>;
