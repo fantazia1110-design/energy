@@ -1838,6 +1838,7 @@ export function ControlCenter() {
             <span className="cc-chip">
               الثيم: {preset.nameAr} · {preset.mode === 'dark' ? 'داكن' : 'فاتح'}
             </span>
+            <span className="cc-chip">{activeCount} إعدادًا مفعّلًا الآن</span>
             {/* نفس أزرار البرنامج المركزية (Button) — نفس المقاس والظل والهوفر */}
             <Button variant="secondary" size="sm" icon={<RotateCcw size={15} aria-hidden />} onClick={() => resetEngine(engine)}>
               إعادة ضبط المحرك
@@ -1850,14 +1851,6 @@ export function ControlCenter() {
             </Button>
           </div>
         </header>
-
-        {/* ── مؤشرات سريعة (نفس كروت الإحصاء المركزية بلون القسم) ── */}
-        <StatRow>
-          <StatCard label="محركات الإعدادات" value={String(ENGINES.length)} subtitle="عشرة محركات مستقلة" icon={<SlidersHorizontal size={20} />} index={0} />
-          <StatCard label="إعداد قياسي" value={String(DEFAULT_SETTINGS_SPECS.length)} subtitle="قابل للتفعيل والتعطيل" icon={<SlidersHorizontal size={20} />} index={1} />
-          <StatCard label="قسمًا بهوية كاملة" value={String(SECTION_THEMES.length)} subtitle="لون + خلفية + هالة" icon={<Layers size={20} />} index={2} />
-          <StatCard label="إعدادًا مفعّلًا" value={String(activeCount)} subtitle="مطبّق الآن على الواجهة" icon={<Sparkles size={20} />} index={3} />
-        </StatRow>
 
         {/* ── التبويبات ── */}
         {/* نفس شريط التبويبات المركزي المستخدم في كل الصفحات */}

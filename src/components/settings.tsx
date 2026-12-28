@@ -5967,7 +5967,7 @@ export function SettingsView() {
         }))
       );
     const t = window.setTimeout(load, 0);
-    /* مزامنة الخادم/تعديل قسم العملات يحدّث القائمة والعدّاد فورًا */
+    /* مزامنة الخادم/تعديل قسم العملات يحدّث القائمة فورًا */
     window.addEventListener('bravo:currency-changed', load);
     return () => {
       window.clearTimeout(t);
@@ -5975,27 +5975,12 @@ export function SettingsView() {
     };
   }, []);
 
-  const orgFields = [orgData.name, orgData.address, orgData.phone, orgData.email, orgData.taxNumber, orgData.currency];
-  const orgFieldsCount = orgFields.length;
-  const filledOrgFields = orgFields.filter((v) => String(v || '').trim().length > 0).length;
-
   return (
     <div data-section="settings" className="form-tinted" style={moduleCssVars('settings')}>
       <PageHeader icon={<Settings />} title={t('settings.title')} subtitle="إدارة إعدادات النظام" />
       <div className="space-y-6">
-      <StatRow>
-        <StatCard label="أقسام الإعدادات" value={settingsSections.length} icon={<Layers size={20} />} index={0} />
-        <StatCard label="العملات المتاحة" value={currencyChoices.length} icon={<Coins size={20} />} index={1} />
-        <StatCard label="الملف التعريفي" subtitle="حقول مكتملة" value={`${filledOrgFields} / ${orgFieldsCount}`} icon={<Building size={20} />} index={2} />
-        <StatCard label="لغة الواجهة" value={uiLanguage === 'ar' ? 'العربية' : uiLanguage === 'en' ? 'English' : 'Français'} icon={<Globe size={20} />} index={3} />
-      </StatRow>
-
-        <DisplayModeSection />
-
-        {/* أقسام الإعدادات — صف أفقي كامل العرض فوق المحتوى */}
-        <CardShell>
-          <div className="card-body p-3">
-            <PageTabs
+        {/* أقسام الإعدادات — صف تبويبات خفيف بدون صندوق */}
+          <PageTabs
               dock={false}
               wrap
               ariaLabel="أقسام الإعدادات"
@@ -6003,12 +5988,16 @@ export function SettingsView() {
               tabs={settingsSections.map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
               onChange={(id) => setActiveSection(id as typeof activeSection)}
             />
-          </div>
-        </CardShell>
+
 
         {/* محتوى الإعدادات */}
         <div className="min-w-0">
-          {activeSection === 'control' && <ControlCenter />}
+          {activeSection === 'control' && (
+            <div className="space-y-6">
+              <DisplayModeSection />
+              <ControlCenter />
+            </div>
+          )}
 
           {activeSection === 'organization' && (
             <CardShell>
