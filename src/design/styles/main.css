@@ -5720,10 +5720,6 @@ a.btn:hover:not(:disabled) {
 .modal-overlay[data-tone="danger"] .modal-header:hover {
   filter: brightness(1.1);
 }
-.modal-overlay[data-tone="dark"] .modal-header:hover::after,
-.modal-overlay[data-tone="danger"] .modal-header:hover::after {
-  animation: var(--ds-fx-pill-shine);
-}
 /* أيقونة هيدر الحذف 3D: بيضاء بارزة بعلامة حمرا */
 .modal-title .del-head-icon {
   display: inline-flex;
@@ -12958,18 +12954,6 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
 .form-tinted.modal .modal-header > * {
   position: relative;
   z-index: 2;
-}
-.form-tinted.modal .modal-header:hover {
-  border-color: var(--p-rgba-255-255-255-0-9);
-  filter: brightness(1.08) saturate(1.1);
-  box-shadow:
-    inset 0 1px 0 var(--p-rgba-255-255-255-0-65),
-    inset 0 -2px 5px color-mix(in srgb, var(--sc, var(--ds-primary)) 55%, var(--ds-color-transparent)),
-    0 0 26px color-mix(in srgb, var(--sc, var(--ds-primary)) 55%, var(--ds-color-transparent));
-}
-.form-tinted.modal .modal-header:hover::after {
-  /* نفس لمعة هيدر الفورم بالحرف: نفس السرعة والاختفاء */
-  animation: var(--ds-fx-pill-shine);
 }
 /* حافة الهيدر وتوهّج الوقوف اتوحّدوا في form-surface.css */
 .form-tinted.modal .modal-footer {
@@ -31815,15 +31799,6 @@ background: var(--sc, var(--fsf-c-2563eb)) !important;
   overflow: hidden !important;
 }
 
-/* توهّج الوقوف على الهيدر — نفس القيمة لكل الفورمات */
-[data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head:hover {
-  border-color: var(--fsf-rgba-255-255-255-0-9) !important;
-  box-shadow:
-    inset 0 1px 0 var(--fsf-rgba-255-255-255-0-65),
-    inset 0 -3px 8px var(--fsf-rgba-0-0-0-0-18),
-    0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--ds-color-transparent)),
-    0 2px 0 color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 45%, var(--ds-color-transparent)) !important;
-}
 
 /* أيقونة هيدر الفورم 3D — شكل واحد في كل الأقسام */
 [data-section]:not([data-section="dashboard"]):not([data-section="formula-lab"]).form-tinted .card .form-card-head-icon {
@@ -31891,15 +31866,6 @@ background: var(--sc, var(--fsf-c-2563eb)) !important;
   z-index: 1;
 }
 .form-card-head > * { position: relative; z-index: 2; }
-.form-card-head:hover {
-  border-color: var(--fsf-rgba-255-255-255-0-9);
-  box-shadow:
-    inset 0 1px 0 var(--fsf-rgba-255-255-255-0-65),
-    0 0 26px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 55%, var(--ds-color-transparent));
-}
-.form-card-head:hover::after {
-  animation: var(--ds-fx-pill-shine);
-}
 .form-card-head-text {
   min-width: 0;
 }
@@ -31935,14 +31901,6 @@ background: color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 72%, var(--fsf-c-f
 .modal .form-card-head-icon svg {
   color: var(--sc, var(--fsf-c-2563eb));
   filter: drop-shadow(0 1px 1px var(--fsf-rgba-255-255-255-0-9));
-}
-.form-card-head:hover .form-card-head-icon {
-  transform: scale(1.1) rotate(6deg);
-  filter: brightness(1.1);
-  box-shadow:
-    inset 0 1.5px 0 var(--fsf-rgba-255-255-255-0-7),
-    inset 0 -2px 5px var(--fsf-rgba-0-0-0-0-28),
-    0 10px 20px -5px color-mix(in srgb, var(--sc, var(--fsf-c-2563eb)) 80%, var(--ds-color-transparent));
 }
 .form-card-head-title {
   margin: 0;
@@ -44455,17 +44413,6 @@ html body .prod-shell .production-canonical-pricing .pp-res-tile .currency-badge
  html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface {
   transition:transform .32s cubic-bezier(.2,.7,.3,1),box-shadow .32s ease,border-color .32s ease;
  }
- html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface:hover:not(:focus-within) {
-  transform:perspective(1600px) translateZ(5px) translateY(-3px);
-  box-shadow:0 16px 32px -14px color-mix(in srgb,var(--sc) 38%,transparent),0 0 0 1px color-mix(in srgb,var(--sc) 35%,transparent) !important;
- }
- html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']):not([data-shimmer='off']) body .bravo-form-surface:is(:hover,:focus-within) > .form-card-head::after {
-  animation:bravo-form-surface-shine 3s ease-in-out infinite;
- }
- html:not([data-reduce='on']):not([data-design-hover='off']):not([data-hover='off']) body .bravo-form-surface:is(:hover,:focus-within) > .form-card-head .form-card-head-icon {
-  transform:perspective(400px) translateZ(12px) rotateY(-8deg) scale(1.06);
-  transition:transform .32s ease;
- }
 }
 @keyframes bravo-form-surface-shine {
  0%,15%{transform:translateX(-135%) skewX(-20deg)}70%,100%{transform:translateX(230%) skewX(-20deg)}
@@ -44487,7 +44434,6 @@ html body .bravo-form-surface > .form-card-head::after {
 }
 html body .bravo-form-surface > .form-card-head > * { position:relative; z-index:2; }
 @media (hover:none) and (prefers-reduced-motion:no-preference){
-  html:not([data-reduce='on']):not([data-shimmer='off']) body .bravo-form-surface:focus-within > .form-card-head::after { animation:bravo-form-surface-shine 3s ease-in-out infinite; }
   html body :is(.hdr-action-btn,.btn):active { transform:translateY(1px) scale(.985); }
 }
 
@@ -52121,16 +52067,9 @@ html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-conten
   background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.16) 38%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.16) 62%, transparent 75%) !important;
   transition: transform 0.85s ease !important;
 }
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface > .form-card-head:hover::after,
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface:focus-within > .form-card-head::after {
-  transform: translateX(230%) skewX(-20deg) !important;
-}
 /* رفع أسطح النماذج عند الوقوف (نفس قيم النظام، دون بوابات التقليل) */
 html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface {
   transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.32s ease, border-color 0.32s ease;
-}
-html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-form-surface:hover:not(:focus-within) {
-  transform: perspective(1600px) translateZ(5px) translateY(-3px);
 }
 /* لمعة بطاقات الإحصاءات: إحياء بعد إخفاء تقليل الحركة + مرور كامل */
 html:not([data-design-hover="off"]) body #bravo-workspace.app-shell .main-content .bravo-stat-card::after {
