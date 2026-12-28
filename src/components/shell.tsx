@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٣</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٤</p>
         </div>
       )}
     </>
@@ -1325,8 +1325,8 @@ export function NotificationBell({ className, color }: { className?: string; col
             aria-label={`${unread} إشعار جديد`}
             style={{
               position: 'absolute',
-              top: 5,
-              insetInlineStart: 5,
+              top: 2,
+              insetInlineStart: 2,
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',

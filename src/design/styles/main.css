@@ -1539,15 +1539,16 @@ html body .page-header .page-header-actions {
   align-items: center !important;
   align-self: center !important;
 }
-/* جولة ٥٣: حواف موحدة كبسولة 999px لكل تحكمات الهيدر (أزرار، بحث،
-   مبدّل ومقاطعه، جرس) من نفس عقد الارتفاع الواحد — كانت 999/14/10. */
+/* جولة ٥٤: حواف مربعة موحدة 12px لكل تحكمات الهيدر (أزرار، بحث،
+   مبدّل ومقاطعه، جرس) من نفس عقد الارتفاع الواحد — طلب المستخدم
+   شكلًا مربعًا واضحًا بدل الكبسولة الكاملة في جولة ٥٣. */
 html body .page-header :is(
   .hdr-action-btn, .bravo-hdr-io-btn, .notification-bell-btn, .hdr-search-input,
   .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn,
   .page-header-search input, .view-mode-toggle button
 ) {
   height: var(--hdr-control-h) !important;
-  border-radius: 999px !important;
+  border-radius: 12px !important;
   min-height: var(--hdr-control-h) !important;
   max-height: var(--hdr-control-h) !important;
   box-sizing: border-box !important;
@@ -45542,9 +45543,8 @@ html body #bravo-workspace.app-shell .main-content :is(input,select,textarea) {
   box-sizing: border-box !important;
   max-width: 100% !important;
 }
-/* جولة ٥٣: حقل بحث الهيدر كبسولة 999px مثل كل تحكمات الهيدر (كان يأخذ
-   12px من قاعدة حقول النماذج العامة أعلاه) */
-html body #bravo-workspace.app-shell .main-content .page-header .page-header-search input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { border-radius: 999px !important; }
+/* جولة ٥٤: حقل بحث الهيدر بحواف مربعة 12px مثل كل تحكمات الهيدر */
+html body #bravo-workspace.app-shell .main-content .page-header .page-header-search input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { border-radius: 12px !important; }
 html body #bravo-workspace.app-shell .main-content textarea {
   min-height: 84px !important; resize: vertical !important;
 }
@@ -52393,7 +52393,7 @@ html body #bravo-workspace.app-shell .main-content .page-header .page-header-ico
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 999px !important;
+  border-radius: 12px !important;
   background: rgba(255, 255, 255, 0.24) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
   box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
@@ -53703,8 +53703,8 @@ html body #bravo-workspace.app-shell .main-content .notification-bell-btn {
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
   padding: 0 !important;
-  /* جولة ٥٣: الجرس كبسولة دائرية 999px مثل كل تحكمات الهيدر */
-  border-radius: 999px !important;
+  /* جولة ٥٤: الجرس بحواف مربعة 12px مثل كل تحكمات الهيدر */
+  border-radius: 12px !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(.view-mode-toggle, .dt-view-controls) {
   height: var(--btn-h-md) !important;
@@ -53739,7 +53739,8 @@ html[data-shine="off"] body .modal :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-bt
 }
 html[data-reduce="on"] body #bravo-workspace.app-shell .main-content :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) { transition: none !important; }
 html body #bravo-workspace.app-shell .main-content .page-header-actions :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg) {
-  border-radius: 999px !important;
+  /* جولة ٥٤: حواف مربعة 12px لأزرار الهيدر (كانت كبسولة 999px من جولة ٤٤) */
+  border-radius: 12px !important;
 }
 
 /* ═══ جولة ٤٦ — عقد مركزي للشارات والجرس وأزرار الصفوف: شارات الجودة والحاسبة وأزرار الحالة كانت بهوفر مختلف (رفع -١/-٢px وفلتر إضاءة وانتقال خاص) عن نظام الشارات الموحد، وزر الجرس برّه المحتوى الرئيسي بمقاس مختلف، وأزرار صفوف الجداول بحواف ١١px خارج توكن النظام. دلوقتي العيلة كلها على نفس انتقال/رفع/ظل نظام الشارات وبنفس بواباته (design-hover + تقليل الحركة)، ونفس حواف --btn-radius، وجرس بنفس مقاس الأزرار في كل مكان (عدا رصيف الترحيب المتخصص). ═══ */
