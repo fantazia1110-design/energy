@@ -53700,3 +53700,31 @@ html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-desc 
 html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-check {
   flex: none !important; width: 1.5rem !important; height: 1.5rem !important;
 }
+
+/* ═══ جولة ٤٠ — توحيد تأثيرات الأزرار كلها من الجذر: «رجوع» (btn-back) كان بلا رفع ولا ظل، والأساسي بظل ملوّن بلون الزر، وأزرار التوب أكشن بحركة مختلفة — فبدا كل زرار بمعاملة. دلوقتي عائلة أزرار الأفعال كلها (btn/btn-back/hdr-action/cc-btn/top-action/...) بتاخد نفس الانتقال والرفع والظل المحايد والضغط وحلقة التركيز في طبقة واحدة هنا وبنفس بوابات النظام (design-hover + تقليل الحركة). أزرار الجداول المصغّرة (rm-action/data-table-action) مستثناة كما كانت دائمًا. وبنفس الطبقة بنقتل قاعدة قديمة كانت تفرض الرفع على أزرار الهيدر حتى مع تفعيل تقليل الحركة/إيقاف الهوفر. ═══ */
+html[data-design-hover='on']:not([data-reduce='on']) body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) {
+  transition: transform var(--anim-ms, 180ms) var(--ds-ease-out, ease), box-shadow var(--anim-ms, 180ms) ease, border-color var(--anim-ms, 180ms) ease, background-color var(--anim-ms, 180ms) ease !important;
+}
+html[data-design-hover='on']:not([data-reduce='on']) body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled) {
+  transform: var(--ds-hover-lift, translateY(calc(-4px * var(--ds-hover-lift-scale, 1)))) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
+}
+html[data-design-hover='on']:not([data-reduce='on']) body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):active:not(:disabled) {
+  transform: translateY(0) scale(0.98) !important;
+}
+html body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ct-accent, var(--p-2563eb)) 60%, transparent) !important;
+  outline-offset: 2px !important;
+}
+html[data-reduce='on'] body #bravo-workspace :is(.hdr-action-btn,.hdr-io-btn):hover,
+html[data-design-hover='off'] body #bravo-workspace :is(.hdr-action-btn,.hdr-io-btn):hover {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner) {
+    transition: none !important;
+  }
+  html body :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle,.posv-primary,.posv-secondary,.pp-pres-bar-btn,.hw-btn,.bravo-top-action,.fd-top-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):hover:not(:disabled) {
+    transform: none !important;
+  }
+}
