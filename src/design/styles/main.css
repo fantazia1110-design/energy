@@ -53155,3 +53155,25 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
   height: 0 !important;
   display: none !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٢٤ — إصلاح انضغاط القوائم المنسدلة (Select):
+   المنبثقة كانت تأخذ عرض الزر حرفيًا فتنكسر الخيارات كلمةً كلمة
+   (المثال: الكثافة مضغوطة/مريحة/واسعة). الآن: حد أدنى للعرض،
+   والخيارات في سطر واحد لا تنكسر أبدًا — والمنبثقة تكبر بالمحتوى
+   بقياس حقيقي (nowrap يجعل scrollWidth = العرض الحقيقي)، وعند
+   الأسماء الطويلة جدًا تُقصّ النصوص بنقاط (…) بدل الالتفاف العمودي
+   ══════════════════════════════════════════════════════════════════ */
+.select-popup {
+  min-width: min(13.5rem, calc(100vw - 2rem)) !important;
+}
+.select-popup .select-option,
+.select-popup .select-option-label {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+.select-popup .select-option-label {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}

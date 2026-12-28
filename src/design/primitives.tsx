@@ -6400,7 +6400,7 @@ function CustomSelect({
     expandToContent: true,
     centerOnFlip: true,
     globalEscape: false,
-    getMinWidth: (r) => minPopupWidth ?? r.width,
+    getMinWidth: (r) => Math.max(minPopupWidth ?? 0, r.width, 200),
   });
   const listId = useId();
   const [vars, setVars] = useState<Record<string, string>>({});
@@ -6660,7 +6660,7 @@ export function UnitSelect({
     expandToContent: true,
     centerOnFlip: true,
     globalEscape: true,
-    getMinWidth: (r) => Math.max(r.width, 120),
+    getMinWidth: (r) => Math.max(r.width, 200),
   });
   const [vars, setVars] = useState<Record<string, string>>({});
   const [fromSettings, setFromSettings] = useState<UnitSelectOption[]>([]);
