@@ -34528,7 +34528,7 @@ html {
 @supports (font-size: 1rem) {
   body { font-size: var(--fs-body); line-height: var(--lh-body); }
 }
-.card, .product-card, .sup-card, .table-container { overflow-wrap: anywhere; }
+.card, .product-card, .sup-card, .table-container { overflow-wrap: break-word; }
 
 /* ---------- 14) منع Overflow أساسي ---------- */
 html, body { overflow-x: clip; }
@@ -53637,3 +53637,35 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
   background: var(--sc, var(--primary));
   color: #ffffff;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٢٩ — إصلاح تكدّس الحروف عموديًا:
+   `overflow-wrap` خاصية موروثة، وقاعدة `.card { overflow-wrap: anywhere }`
+   القديمة كانت تسرّب الكسر وسط الكلمة لكل نصوص البطاقات، فإذا ضاق
+   السطر (الشريط الجانبي / شبكة المواصفات / بطاقات الهاتف) انهار النص
+   حرفًا فوق حرف. أُصلحت القاعدة المصدرية إلى break-word (تكسر فقط
+   عند الضرورة القصوى لمنع الفيض)، والتسميات هنا محصّنة نهائيًا:
+   تلتف عند حدود الكلمات فقط ولا تنكسر وسط كلمة أبدًا
+   ══════════════════════════════════════════════════════════════════ */
+.card :is(
+  .settings-nav-label, .settings-nav-group-title,
+  .display-mode-title, .display-mode-desc,
+  .cc-row-name, .cc-row-hint, .cc-row-code,
+  .cc-engine-name, .cc-card-title, .cc-card-sub,
+  .cc-toolbar-name, .cc-toolbar-sub,
+  .form-card-head-title, .form-card-head-sub
+),
+.cc-card :is(
+  .display-mode-title, .display-mode-desc,
+  .cc-row-name, .cc-row-hint, .cc-row-code,
+  .cc-engine-name, .cc-card-title, .cc-card-sub
+),
+.cc-toolbar :is(.cc-toolbar-name, .cc-toolbar-sub),
+.settings-nav-item :is(.settings-nav-label) {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+.cc-row-name > span:first-child,
+.cc-row-label,
+.display-mode-texts,
+.settings-nav-label { min-width: 0; }
