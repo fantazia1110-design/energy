@@ -5526,20 +5526,30 @@ function DisplayModeSection() {
     <CardShell>
       <SettingsCardHead icon={Smartphone} title="وضع العرض على الهاتف" subtitle="اختر الشكل، ويتطبق فورًا على كل البرنامج ويتحفظ" />
       <div className="card-body">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="وضع العرض على الهاتف">
+        <div className="display-mode-options" role="radiogroup" aria-label="وضع العرض على الهاتف">
           {options.map((opt) => {
             const active = mode === opt.value;
             return (
-              <button key={opt.value} type="button" role="radio" aria-checked={active}
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
                 onClick={() => setMode(opt.value)}
-                className={`relative flex w-full flex-col items-center gap-2 rounded-2xl p-4 text-center border-2 transition-all ${active ? 'border-[var(--sc)] shadow-md' : 'border-[var(--border)] hover:border-[var(--sc)]'}`}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', ...(active ? { background: 'color-mix(in srgb, var(--sc) 12%, transparent)' } : {}) }}>
-                {active && <span className="dm-check absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full text-[color:var(--sys-surface)]" style={{ background: 'var(--sc)' }}><Check size={14} /></span>}
-                <span className="flex w-full flex-col items-center gap-2">
-                  <span style={{ color: 'var(--sc)' }}>{opt.icon}</span>
-                  <span className="block w-full text-sm font-extrabold leading-snug">{opt.title}</span>
-                  <span className="block w-full text-xs leading-relaxed text-[var(--text-muted)]">{opt.desc}</span>
+                className={active ? 'display-mode-option active' : 'display-mode-option'}
+              >
+                <span className="display-mode-icon" aria-hidden="true">
+                  <Icon3DGlyph icon={opt.icon} />
                 </span>
+                <span className="display-mode-texts">
+                  <span className="display-mode-title">{opt.title}</span>
+                  <span className="display-mode-desc">{opt.desc}</span>
+                </span>
+                {active && (
+                  <span className="display-mode-check" aria-hidden="true">
+                    <Check size={14} />
+                  </span>
+                )}
               </button>
             );
           })}

@@ -53573,3 +53573,67 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
 .cc-settings .cc-row:hover {
   border-color: color-mix(in srgb, var(--ct-accent, var(--primary)) 45%, transparent);
 }
+
+/* ═══ جولة ٢٧ — بطاقة «وضع العرض على الهاتف» بنفس لغة الإعدادات الجديدة: بلاطة أيقونة 3D ملوّنة + نصوص، وحالة نشطة بحدّ وتلوين القسم ═══ */
+.display-mode-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 0.8rem;
+}
+.display-mode-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 18%, transparent);
+  background: color-mix(in srgb, var(--sc, var(--primary)) 3%, transparent);
+  font-family:var(--sys-font);
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.display-mode-option:hover {
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 45%, transparent);
+  transform: translateY(-1px);
+}
+.display-mode-option.active {
+  border-color: var(--sc, var(--primary));
+  background: color-mix(in srgb, var(--sc, var(--primary)) 12%, transparent);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--sc, var(--primary)) 55%, transparent);
+}
+.display-mode-option:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 70%, transparent);
+  outline-offset: 2px;
+}
+.display-mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 16%, transparent);
+  font-size: calc(var(--type-control) * 1.55);
+  line-height: 1;
+}
+.display-mode-texts { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; flex: 1; }
+.display-mode-title { font-size: var(--type-control); font-weight: 800; line-height: 1.35; }
+.display-mode-desc {
+  font-size: var(--sys-fs-12);
+  color: color-mix(in srgb, var(--ct-text-2, #64748b) 90%, transparent);
+  line-height: 1.6;
+}
+.display-mode-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--sc, var(--primary));
+  color: #ffffff;
+}
