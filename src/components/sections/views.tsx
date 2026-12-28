@@ -7172,7 +7172,11 @@ export function cleanMethodLine(line: string): string {
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
    توسيع محلي للـ prop عند حدود العرض بدون لمس المكوّن المشترك. */
 type MoneyEditRowProps = Omit<React.ComponentProps<typeof IngEditRow>, 'costText'> & { costText: React.ReactNode };
-const MoneyIngEditRow = IngEditRow as unknown as React.ComponentType<MoneyEditRowProps>;
+/* غلاف كسول: لمسة IngEditRow عند تهيئة الوحدة كانت تنهار بـ TDZ في دورة الاستيراد (صفحة معرض فلتر الأقسام) — الوصول وقت الرندر فقط */
+function MoneyIngEditRow(props: MoneyEditRowProps) {
+  const Row = IngEditRow as unknown as React.ComponentType<MoneyEditRowProps>;
+  return <Row {...props} />;
+}
 
 const WarnStat__view = memo(function WarnStat__view({ label, value, c, cl, icon }: { label: string; value: string; c: string; cl: string; icon: React.ReactNode }) {
   const rgb = hexToRgb(c);
@@ -8560,7 +8564,11 @@ export const LabOrangePickBox = function LabOrangePickBox({ children }: { childr
 /* صف التعديل يستقبل التكلفة كنص، لكن العرض الموحّد للمبالغ يمرّ عبر MoneyAmount.
    توسيع محلي للـ prop عند حدود العرض بدون لمس المكوّن المشترك. */
 type MoneyEditRowProps__FormulaLabView = Omit<React.ComponentProps<typeof IngEditRow>, 'costText'> & { costText: React.ReactNode };
-const MoneyIngEditRow__FormulaLabView = IngEditRow as unknown as React.ComponentType<MoneyEditRowProps__FormulaLabView>;
+/* غلاف كسول — نفس إصلاح TDZ أعلاه */
+function MoneyIngEditRow__FormulaLabView(props: MoneyEditRowProps__FormulaLabView) {
+  const Row = IngEditRow as unknown as React.ComponentType<MoneyEditRowProps__FormulaLabView>;
+  return <Row {...props} />;
+}
 
 // عدّاد ثابت لتوليد معرّفات فريدة للمكونات (بديل نقي عن Date.now)
 let ingredientSeq__FormulaLabView = 0;
@@ -8601,7 +8609,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
   const [batchUnit, setBatchUnit] = useState('');
   const [formulaCategory, setFormulaCategory] = useState('');
   const [formulaStatus, setFormulaStatus] = useState<Formula['status'] | ''>('');
-  const [formulaCode, setFormulaCode] = useState('');
+  const [formulaCode, setFormulaCode] = useState(() => `FRM-${Math.floor(1000 + Math.random() * 9000)}`);
   /** درجة الجودة — مطلوبة قبل الحفظ/الانتقال لخطوة المكونات */
   const [formulaQuality, setFormulaQuality] = useState('');
   const [qualities, setQualities] = useState<QualityDef[]>(() => loadQualities());
@@ -8933,7 +8941,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
     !!formulaName.trim() &&
     !!formulaDescription.trim() &&
     batchSize > 0 &&
-    !!batchUnit &&
+    !!effectiveBatchUnit &&
     !!formulaCategory.trim() &&
     !!formulaCode.trim() &&
     !!formulaStatus &&
@@ -9396,7 +9404,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
     if (!formulaName.trim()) missing.push('اسم التركيبة');
     if (!formulaDescription.trim()) missing.push('الوصف');
     if (!(batchSize > 0)) missing.push('حجم الطلبية');
-    if (!batchUnit) missing.push('وحدة الطلبية');
+    if (!effectiveBatchUnit) missing.push('وحدة الطلبية');
     if (!formulaCategory.trim()) missing.push('القسم');
     if (!formulaCode.trim()) missing.push('الكود');
     if (!formulaStatus) missing.push('الحالة');
@@ -9514,7 +9522,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
       { label: 'اسم التركيبة مكتوب', met: !!formulaName.trim() },
       { label: 'وصف التركيبة مكتوب', met: !!formulaDescription.trim() },
       { label: 'حجم الطلبية أكبر من صفر', met: batchSize > 0 },
-      { label: 'وحدة الطلبية محددة', met: !!batchUnit },
+      { label: 'وحدة الطلبية محددة', met: !!effectiveBatchUnit },
       { label: 'القسم محدد', met: !!formulaCategory.trim() },
       { label: 'كود التركيبة مكتوب', met: !!formulaCode.trim() },
       { label: 'حالة التركيبة محددة', met: !!formulaStatus },
@@ -9564,7 +9572,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
     setBatchUnit('');
     setFormulaCategory('');
     setFormulaStatus('');
-    setFormulaCode('');
+    setFormulaCode(`FRM-${Math.floor(1000 + Math.random() * 9000)}`);
     setFormulaQuality('');
     setIngredients([]);
     setProductWeight('');
@@ -9590,7 +9598,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
     setBatchUnit('');
     setFormulaCategory('');
     setFormulaStatus('');
-    setFormulaCode('');
+    setFormulaCode(`FRM-${Math.floor(1000 + Math.random() * 9000)}`);
     setFormulaQuality('');
     setIngredients([]);
     setProductWeight('');
