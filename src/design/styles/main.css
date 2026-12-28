@@ -37321,14 +37321,9 @@ html body :is(.bravo-data-table tbody td, .sup-card, .bravo-pc-card) :is(div,spa
 }
 
 
-/* ============================================================
-   أزرار الإجراءات (صفوف الجداول والكروت): رجوع للتصميم الأصلي من أول commit (ab18806)
-   أيقونة فوق والاسم تحت، نص أبيض بخط 800، زوايا 0.7rem، حجم على قد المحتوى.
-   لا يمس أزرار الهيدر ولا النماذج (.form-actions) ولا أزرار الحفظ.
-   ============================================================ */
-html body #bravo-workspace.app-shell .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg), html body .rm-action-btn:not(.btn-save):not(.btn-primary):not(.btn-lg) {
-  aspect-ratio: 1 / 1;
-}
+/* جولة ٥٠: أُزيلت aspect-ratio:1/1 عن أزرار الصفوف — مع القاعدة العامة
+   (height:auto للزر <button>) كانت تحوّل زر «حذف» في البطاقات لمربع
+   بعرضه الكامل. العقد الحالي: صف أفقي ٤٠px من قاعدة التوحيد الرئيسية. */
 html body .form-actions .rm-action-btn {
   min-height: var(--btn-h-lg) !important;
   height: var(--btn-h-lg) !important;
@@ -45422,7 +45417,7 @@ html body #bravo-workspace.app-shell .main-content :is(p,h1,h2,h3,h4,span,div,td
 }
 
 /* ===== كل الأزرار: أيقونة ونص جنب بعض، مقاس متناسق ===== */
-html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn):not([class*="card"]):not(.quality-btn):not(.lab-wizard-step-btn):not(.view-mode-toggle>button) {
+html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn):not([class*="card"]):not(.quality-btn):not(.lab-wizard-step-btn):not(.rm-action-btn):not(.view-mode-toggle>button) {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -46691,15 +46686,6 @@ html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-tabl
   html body #bravo-workspace.app-shell .main-content .bravo-sup-card .sup-pill:hover {
     transform: none !important;
     filter: brightness(1.06);
-  }
-  html:not([data-hover='off']):not([data-design-hover='off']):not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled) {
-    transform: translate3d(0,-2px,0) !important;
-    filter: brightness(1.045);
-    box-shadow: 0 9px 18px -8px var(--btn-c, var(--p-rgba-15-23-42-0-55)) !important;
-  }
-  html body #bravo-workspace.app-shell .main-content :is(.rm-action-btn,[data-table-action]):hover:not(:disabled) > svg {
-    transform: scale(1.06) !important;
-    filter: none !important;
   }
 }
 html body #bravo-workspace.app-shell .main-content .bravo-sup-card:active { transform: translate3d(0,-2px,0) !important; }
