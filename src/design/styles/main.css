@@ -38294,7 +38294,7 @@ html body td:has(> div > .rm-action-btn) .rm-action-btn {
     height: 88px !important;
     object-fit: contain;
     margin-bottom: 1rem !important;
-    border-radius: 1.25rem !important;
+    border-radius: 12px !important;
   }
   .empty-state-icon svg,
   .empty-state-icon .empty-state-svg {
@@ -52447,8 +52447,10 @@ html body #bravo-workspace.app-shell .main-content .empty-state-icon.empty-state
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 30% !important;
-  background: color-mix(in srgb, var(--sc, var(--primary)) 13%, transparent) !important;
+  /* جولة ٥٥: بلاطة مربعة 12px بخلفية لون قسم صلبة — كانت 30% وشفافة 13%
+     فكانت الأيقونة البيضاء بالكاد تُرى على البطاقة البيضاء */
+  border-radius: 12px !important;
+  background: var(--sc-cn-solid, var(--sc, var(--primary))) !important;
   border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 35%, transparent) !important;
   box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.35) !important;
   padding: 0 !important;
