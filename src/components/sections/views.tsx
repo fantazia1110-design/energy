@@ -25247,7 +25247,7 @@ export function RawMaterialDetailsView({ sectionId }: { sectionId?: SectionId })
           <StatCard
             label="السعر الحالي"
             value={formatNumber(view.currentPrice)}
-            subtitle={<CurrencyBadge variant="text" size="sm" />}
+            subtitle={<CurrencyBadge size="sm" />}
            
            
             icon={<Tag size={24} />}
@@ -27433,7 +27433,7 @@ export function RawMaterialPricesView({ sectionId }: { sectionId?: SectionId }) 
                       <div  className="rmp-auto-6">
                         <span  lang="en" dir="ltr" className="rmp-auto-7 rm-measure-cell">
                           <Stable className="num-text">{formatNumber(parseFloat(p.price))}</Stable>
-                          <CurrencyBadge variant="text" size="sm" />
+                          <CurrencyBadge size="sm" />
                         </span>
                         <span
                           
@@ -28093,7 +28093,7 @@ render: (item: RawMaterial__RawMaterialPricesListView) => {
           {/* العملة على الناحية التانية — جنب وحدة القياس بمسافة */}
           <div className="rm-measure-tags">
             <UnitBadge symbol={item.unitSymbol} unitType={item.unitType} size="xs" />
-            <CurrencyBadge variant="text" size="xs" />
+            <CurrencyBadge size="xs" />
           </div>
         </div>
       ),
@@ -28464,7 +28464,7 @@ render: (item: RawMaterial__RawMaterialPricesListView) => {
                         <span className="rmv-stat-label">السعر</span>
                         <strong className="rmv-stat-value rm-measure-cell" lang="en" dir="ltr">
                           <span className="num-text">{formatSmartAmount(parseFloat(m.currentPrice))}</span>
-                          <CurrencyBadge variant="text" size="xs" />
+                          <CurrencyBadge size="xs" />
                         </strong>
                       </div>
                       <div className="rmv-stat">

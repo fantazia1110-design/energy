@@ -15,7 +15,7 @@ import { MODULE_COLORS, type SectionId, moduleCssVars } from '@/config/sections'
 import { QM_COLORS } from '@/design/palette/screens/core';
 import { DEFAULT_CURRENCY_SYMBOL, currencyFlagCountry, getProgramCurrencyCode, refresh as refreshCurrencies } from '@/lib/core';
 import { detailSurface } from '@/lib/core';
-import { currencySymbol, formatDate, formatPercent } from '@/lib/core';
+import { currencySymbol, formatDate, formatPercent, useCurrencyStyle } from '@/lib/core';
 import { processImageUpload } from '@/lib/core';
 import { UNIT_CATEGORY_LABELS, getUnits } from '@/lib/core';
 import { useNotificationColorMode } from '@/lib/core';
@@ -634,18 +634,21 @@ export function CurrencyBadge({
   size = 'md',
   className,
   accent,
-  variant = 'badge',
+  variant,
 }: {
   symbol?: string;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
   accent?: string;
-  /** badge = شارة لامعة بارزة؛ text = رمز عملة نصي صغير بجانب الرقم (.currency-badge--text). */
+  /** badge = شارة لامعة بارزة؛ text = رمز عملة نصي صغير بجانب الرقم (.currency-badge--text).
+    عند عدم التمرير: يأتي الشكل من إعداد «شكل عرض العملة» المركزي (currencyDisplay). */
   variant?: 'badge' | 'text';
 }) {
   const autoSymbol = useCurrencySymbol(symbol || currencySymbol());
   const badgeLang = React.useSyncExternalStore(subscribeBadgeLang, getBadgeLang, () => 'auto');
   const showCode = badgeLang === 'en' || badgeLang === 'fr';
+  const currencyStyle = useCurrencyStyle();
+  const effVariant = variant ?? currencyStyle;
   const display = symbol || (showCode ? getProgramCurrencyCode() : autoSymbol) || currencySymbol();
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const tone = useBadgeTone(accent, ref);
@@ -653,7 +656,7 @@ export function CurrencyBadge({
   return (
     <span
       ref={ref}
-      className={`bravo-badge currency-badge currency-badge-${size}${variant === 'text' ? ' currency-badge--text' : ''}${className ? ` ${className}` : ''}`}
+      className={`bravo-badge currency-badge currency-badge-${size}${effVariant === 'text' ? ' currency-badge--text' : ''}${className ? ` ${className}` : ''}`}
       data-badge-kind="currency"
       style={
         {
@@ -3199,14 +3202,14 @@ export interface MoneyAmountProps {
   /** لون صريح (يرث لون القسم لو اتسب) */
   accent?: string;
   className?: string;
-  /** الافتراضي: رمز عملة نصي صغير موحّد بجانب الرقم في كل البرنامج.
-   *  `plain={false}` فقط = الشارة اللامعة البارزة (للأرقام المميزة) */
+  /** الافتراضي: شكل العملة المركزي من الإعدادات (شارة/نص) على كل البرنامج.
+   *  `plain={false}` فقط = فرض الشارة اللامعة البارزة (للأرقام المميزة) */
   plain?: boolean;
 }
 
 /**
- * المبلغ الرسمي — الرقم + رمز العملة النصي الموحّد في كل البرنامج
- * (نفس شكل `formatMoney` النصي)؛ الشارة اللامعة بـ `plain={false}` فقط.
+ * المبلغ الرسمي — الرقم + رمز العملة بشكل الإعداد المركزي الموحّد
+ * في كل البرنامج؛ الشارة اللامعة تُفرض بـ `plain={false}` فقط.
  */
 export function MoneyAmount({
   value,
@@ -3224,7 +3227,7 @@ export function MoneyAmount({
   const shownDecimals = decimals ?? leanDecimals(safe);
   return (
     <span className={`money${className ? ` ${className}` : ''}`}>
-      <CurrencyBadge size={size} symbol={code ? currencySymbol(code) : undefined} accent={accent} variant={plain === false ? 'badge' : 'text'} />
+      <CurrencyBadge size={size} symbol={code ? currencySymbol(code) : undefined} accent={accent} variant={plain === false ? 'badge' : undefined} />
       <span className="money-number">{formatNumber__Text(safe, shownDecimals)}</span>
     </span>
   );
@@ -3293,7 +3296,7 @@ export function RMMoney({
   const safe = Number.isFinite(n) ? n : 0;
   return (
     <span className={`rm-money ${className || ''}`}>
-      <NumberText value={safe} decimals={leanDecimals(safe)} /> <CurrencyBadge size="xs" variant="text" />
+      <NumberText value={safe} decimals={leanDecimals(safe)} /> <CurrencyBadge size="xs" />
     </span>
   );
 }

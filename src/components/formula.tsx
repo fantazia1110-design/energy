@@ -604,7 +604,7 @@ const OperatingBox = memo(function OperatingBox({
           ) : (
             /* العملة جوه مربع المبلغ بس — بقالب شارات موحّد بلون الفئة */
             <span className="si-cost-entry-16 op-suffix" >
-              <CurrencyBadge variant="text" size="xs" accent={meta.c} />
+              <CurrencyBadge size="xs" accent={meta.c} />
             </span>
           )}
         </div>
@@ -1972,7 +1972,7 @@ export function CostMoney({
         onChange={onChange}
         placeholder={placeholder}
  style={{ ['--ct-dyn-19' as string]: `${Math.max(s.length, 1)}ch` }} />
-      <CurrencyBadge variant="text" size="sm" className="shrink-0" accent={accent} />
+      <CurrencyBadge size="sm" className="shrink-0" accent={accent} />
     </div>
   );
 }
