@@ -53669,3 +53669,7 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
 .cc-row-label,
 .display-mode-texts,
 .settings-nav-label { min-width: 0; }
+
+/* ═══ جولة ٣٠ — تحصين بطاقة وضع العرض: تأكيد شبكة الخيارات (تُبنى أساسًا بـ inline styles داخل العنصر حتى لا تنهار إن تأخر ملف CSS عن JS) ═══ */
+.display-mode-options { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.display-mode-option { min-width: 0; }

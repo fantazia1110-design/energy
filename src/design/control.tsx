@@ -1822,7 +1822,7 @@ function DisplayModeSection() {
         <span className="cc-chip">يُطبَّق فورًا على كل البرنامج ويُحفظ</span>
       </h2>
       <p className="cc-card-sub">اختر الشكل المناسب للهاتف — التبديل فوري وينعكس على كل الشاشات.</p>
-      <div className="display-mode-options" role="radiogroup" aria-label="وضع العرض على الهاتف">
+      <div className="display-mode-options" role="radiogroup" aria-label="وضع العرض على الهاتف" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(280px,100%),1fr))', gap: '0.8rem' }}>
         {options.map((opt) => {
           const active = mode === opt.value;
           return (
@@ -1833,16 +1833,17 @@ function DisplayModeSection() {
               aria-checked={active}
               onClick={() => setMode(opt.value)}
               className={active ? 'display-mode-option active' : 'display-mode-option'}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', width: '100%', textAlign: 'right' }}
             >
-              <span className="display-mode-icon" aria-hidden="true">
+              <span className="display-mode-icon" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none', width: '3rem', height: '3rem' }}>
                 <Icon3DGlyph icon={opt.icon} />
               </span>
-              <span className="display-mode-texts">
+              <span className="display-mode-texts" style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', minWidth: 0, flex: 1 }}>
                 <span className="display-mode-title">{opt.title}</span>
                 <span className="display-mode-desc">{opt.desc}</span>
               </span>
               {active && (
-                <span className="display-mode-check" aria-hidden="true">
+                <span className="display-mode-check" aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                   <Check size={14} />
                 </span>
               )}
