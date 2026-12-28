@@ -43063,6 +43063,16 @@ html body [data-header-template='standard'].page-header .page-header-actions :is
 /* An overflowing toolbar moves as a group, rather than leaving the primary action alone. */
 html body [data-header-template='standard'][data-header-actions-wrap='true'] > .page-header-actions { flex-basis:100% !important; width:100% !important; }
 
+/* جولة ٥١: الشريط ينكمش جنب الهوية (لا ينتقل تحتها فعليًا) ويلتف داخليًا
+   فيترك صفًا أخيرًا فيه زر أو اثنان وفراغًا كبيرًا بعده. الحل من نفس
+   حالة الـhook: نوزّع كل سطر لآخر العرض، وننقّل حقل البحث لآخر الترتيب
+   فيصبح آخر عنصر في الصف الثاني ويكبر (flex-grow) ليملأ الفراغ كاملًا —
+   فلا صف يتيم ولا فراغ. الموبايل (≤767) له شبكته الخاصة فلا يُمسّ. */
+@media (min-width:768px) {
+html body [data-header-template='standard'][data-header-actions-wrap='true'] > .page-header-actions { justify-content:space-between !important; }
+html body [data-header-template='standard'][data-header-actions-wrap='true'] .page-header-search { order:99 !important; max-width:none !important; }
+}
+
 /* Pricing-history keeps its established three-actions-per-row layout. */
 @media(max-width:767px) { html body .pd-page [data-header-template='standard'] > .page-header-actions { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
 
