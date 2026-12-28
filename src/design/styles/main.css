@@ -53752,3 +53752,29 @@ html body :is(.view-mode-toggle button, .notification-bell-btn):focus-visible {
 html:is([data-reduce='on'], [data-design-hover='off']) body :is(.view-mode-toggle button, .notification-bell-btn):hover { transform: none !important; }
 html:is([data-reduce='on'], [data-design-hover='off']) body :is(.view-mode-toggle button, .notification-bell-btn):hover svg { transform: none !important; }
 html:is([data-reduce='on'], [data-design-hover='off']) body :is(.view-mode-toggle button, .notification-bell-btn)::after { display: none !important; animation: none !important; }
+
+/* ═══ جولة ٤٣ — عقد الشكل الواحد: بعد توحيد التأثيرات (٤٠–٤٢) كان الشكل لسه بيختلف من سطح لسطح: أزرار الهيدر ٤٨px بحواف حبوب (999px)، وباقي الأزرار ٤٢px بحواف ١٠px — فباين إن مفيش نظام واحد. دلوقتي عيلة أزرار الأفعال كلها (btn/btn-back/hdr/cc-btn/form-card-action/...) ليها مقاس واحد من توكنات النظام (--btn-h-md + --btn-radius) وحشوة وخط واحد في كل الشاشات بما فيها الهيدر والنوافذ، وجرس الإشعارات مربع بنفس المقاس والحواف، وحاوية مبدّل العرض بنفس الارتفاع فالصف كله على خط واحد. أحجام btn-sm/btn-lg الصريحة مستثناة (سلّم مقاسات مقصود)، وأزرار الأرصفة والقوالب المتخصصة (hw/posv/pp-bar) محتفظة بهندستها — توحيدها في التأثيرات حصل في الجولات اللي فاتت. ═══ */
+html body #bravo-workspace.app-shell .main-content :is(.btn, .btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg),
+html body .modal :is(.btn, .btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg) {
+  height: auto !important;
+  min-height: var(--btn-h-md) !important;
+  max-height: none !important;
+  padding: 8px 14px !important;
+  border-radius: var(--btn-radius) !important;
+  gap: 8px !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+html body #bravo-workspace.app-shell .main-content .notification-bell-btn {
+  width: var(--btn-h-md) !important;
+  min-width: var(--btn-h-md) !important;
+  height: var(--btn-h-md) !important;
+  min-height: var(--btn-h-md) !important;
+  padding: 0 !important;
+  border-radius: var(--btn-radius) !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.view-mode-toggle, .dt-view-controls) {
+  height: var(--btn-h-md) !important;
+  min-height: var(--btn-h-md) !important;
+}
