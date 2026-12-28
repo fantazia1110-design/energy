@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/shell';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSectionFromPathname, moduleCssVars } from '@/config/sections';
-import { ControlCenter, FxStudio } from '@/design/control';
+import { BackupVerifyPanel, CentralAuditPanel, ControlCenter, FxStudio, OfflineConflictsPanel, RoleComposer, SeatCapPanel, SettingsChangeLog } from '@/design/control';
 import { BKV_COLORS } from '@/design/palette/screens/core';
 import { Button, CardShell, Checkbox, ColorInput, ColorPickerField, CountryFlag, DateTimePicker, DeleteConfirm, EmptyState, FileInput, HeaderActionButton, Img, Modal, MoneyAmount, NumberField, RangeInput, SearchField, Select, StatCard, StatRow, StatusBadge, Switch, TBody, TD, TH, THead, TR, Table, TablePagination, TextField, Textarea, Icon3DGlyph, useFocusTrap, useToast } from '@/design/primitives';
 import { Field, FieldIcon, P, PALETTE_USAGE, type PaletteKey } from '@/design/system';
@@ -5394,6 +5394,12 @@ const settingsSections: SettingsSection[] = [
     icon: <Bell size={24} />,
   },
   {
+    id: 'backup',
+    title: 'النسخ الاحتياطي',
+    description: 'نسخ احتياطي مشفّر واستعادة وسجل عمليات النسخ',
+    icon: <Archive size={24} />,
+  },
+  {
     id: 'language',
     title: 'اللغة',
     description: 'إعدادات اللغة والمنطقة',
@@ -5720,7 +5726,7 @@ const SETTINGS_GROUPS: { title: string; ids: string[] }[] = [
   { title: 'التحكم في الواجهة', ids: ['control', 'numbers', 'raw-materials', 'language'] },
   { title: 'المؤسسة والمستخدمون', ids: ['organization', 'users', 'roles', 'categories'] },
   { title: 'المالية والقياس', ids: ['units', 'currencies', 'invoice', 'tax', 'accounting-mode'] },
-  { title: 'النظام والسجل', ids: ['notifications', 'audit'] },
+  { title: 'النظام والسجل', ids: ['notifications', 'backup', 'audit'] },
 ];
 
 export function SettingsView() {
@@ -6100,10 +6106,12 @@ export function SettingsView() {
           {activeSection === 'accounting-mode' && <AccountingModeSection />}
           {activeSection === 'notifications' && <NotificationSettingsSection />}
 
+          {activeSection === 'backup' && (<><BackupVerifyPanel /><BackupHistoryView /></>)}
 
-          {activeSection === 'users' && <UsersSection />}
 
-          {activeSection === 'roles' && <RolesSection />}
+          {activeSection === 'users' && (<><UsersSection /><SeatCapPanel /></>)}
+
+          {activeSection === 'roles' && (<><RolesSection /><RoleComposer /></>)}
 
           {activeSection === 'tax' && <TaxSettingsSection />}
 
@@ -6170,9 +6178,9 @@ export function SettingsView() {
 
           {activeSection === 'raw-materials' && <MaterialNamesSection />}
 
-          {activeSection === 'audit' && <AuditLogsView />}
+          {activeSection === 'audit' && (<><AuditLogsView /><CentralAuditPanel /><OfflineConflictsPanel /><SettingsChangeLog /></>)}
 
-          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications', 'control'].includes(activeSection) && (
+          {!['organization', 'units', 'currencies', 'language', 'numbers', 'raw-materials', 'audit', 'categories', 'tax', 'invoice', 'users', 'roles', 'accounting-mode', 'notifications', 'backup', 'control'].includes(activeSection) && (
             <CardShell>
               <div className="card-body text-center py-12">
                 <Settings size={48} className="mx-auto text-[var(--text-muted)] mb-4" />

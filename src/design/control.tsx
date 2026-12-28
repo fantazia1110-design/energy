@@ -1,7 +1,7 @@
 'use client';
 /* ═══ control المركزي — ملفات مدموجة في control.tsx (بانر باسم كل ملف أصلي). ═══ */
 
-import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, Layers, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Smartphone, MonitorSmartphone, Sparkles, Table2, TrendingUp, UserPlus, Users, XCircle } from 'lucide-react';
+import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Smartphone, MonitorSmartphone, Sparkles, Table2, TrendingUp, UserPlus, Users, XCircle } from 'lucide-react';
 import { type DisplayMode, useDisplayMode } from '@/lib/core';
 import { PageTabs, Select, StatRow, Icon3DGlyph } from '@/design/primitives';
 import { ColorPickerField } from '@/design/primitives';
@@ -9,8 +9,6 @@ import { ALL_SECTION_THEMES, AR_FONTS, CONTROL_EVENT, type ChangeLogEntry, DEFAU
 import { useRouter } from 'next/navigation';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useDesign } from '@/components/providers';
-import { AuditLogsView } from '@/components/settings';
-import { BackupHistoryView } from '@/components/settings';
 import { BadgeSection } from '@/components/settings';
 import { ColorSourceSection } from '@/components/settings';
 import { ColorsSection } from '@/components/settings';
@@ -21,7 +19,6 @@ import { PopupSection } from '@/components/settings';
 import { ShapesSection } from '@/components/settings';
 import { StyleControlsSection } from '@/components/settings';
 import { TableSection } from '@/components/settings';
-import { RolesSection, UsersSection } from '@/components/settings';
 import { type ButtonScale, DEFAULT_BUTTON_SCALE, applyButtonScale, clampScale, loadButtonScale, saveButtonScale } from '@/lib/core';
 import { fetchServerPolicy, initControlSync, schedulePolicyPush, suppressPolicyPush } from '@/lib/core';
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currency';
@@ -1795,14 +1792,11 @@ export function SeatCapPanel() {
 }
 
 /* ═════════ src/design/control/ControlCenter.tsx (مدمج) ═════════ */
-type TabKey = 'engines' | 'motion' | 'users' | 'backup' | 'audit';
+type TabKey = 'engines' | 'motion';
 
 const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'engines', label: 'محركات الإعدادات (10)', icon: <SlidersHorizontal size={15} aria-hidden /> },
   { key: 'motion', label: 'الحركة واللمعان والخطوط', icon: <Sparkles size={15} aria-hidden /> },
-  { key: 'users', label: 'المستخدمون والمقاعد وRBAC', icon: <Users size={15} aria-hidden /> },
-  { key: 'backup', label: 'النسخ الاحتياطي المشفّر', icon: <Layers size={15} aria-hidden /> },
-  { key: 'audit', label: 'سجل التدقيق', icon: <History size={15} aria-hidden /> },
 ];
 
 /* وضع العرض على الهاتف — بطاقة داخل مركز التحكم بنفس بطاقات المحركات */
@@ -1853,17 +1847,15 @@ function DisplayModeSection() {
 }
 
 export function ControlCenter() {
-  const { policy, updateSetting, resetEngine, resetAll, changelog } = useControl();
+  const { policy, updateSetting, resetEngine, resetAll } = useControl();
   const [tab, setTab] = useState<TabKey>('engines');
   const [engine, setEngine] = useState<EngineId>('layout');
-  const [logVersion, setLogVersion] = useState(0);
 
   const activeCount = useMemo(
     () => DEFAULT_SETTINGS_SPECS.filter((s) => policy[s.engine]?.[s.key]?.enabled !== false).length,
     [policy],
   );
 
-  const localLog = useMemo(() => (logVersion >= 0 ? readChangeLog() : changelog), [changelog, logVersion]);
 
   const engineSpec = ENGINES.find((e) => e.id === engine) ?? ENGINES[0];
   const specs = settingsOfEngine(engine);
@@ -1978,81 +1970,6 @@ export function ControlCenter() {
         ) : null}
 
         {tab === 'motion' ? (<div className="cc-grid"><MotionStudio /><FontStudio /></div>) : null}
-        {/* ── 2) المستخدمون والمقاعد وRBAC ── */}
-        {tab === 'users' ? (
-          <div className="cc-grid">
-            <div className="cc-note">
-              سقف المقاعد المدفوعة وتقييد الأجهزة النشطة يُقرآن من محرك الأمان: الحد الأقصى للأجهزة لكل مستخدم ={' '}
-              <strong>{String(policy.security_backup?.maxDevicesPerUser?.value ?? 2)}</strong>، ومنع مشاركة الحساب ={' '}
-              <strong>{policy.security_backup?.preventAccountSharing?.value === true ? 'مفعّل' : 'متوقف'}</strong>.
-            </div>
-            <SeatCapPanel />
-            <UsersSection />
-            <RolesSection />
-            <RoleComposer />
-          </div>
-        ) : null}
-
-        {/* ── 3) النسخ الاحتياطي ── */}
-        {tab === 'backup' ? (
-          <div className="cc-grid">
-            <div className="cc-note">
-              تكرار النسخ التلقائي الحالي ={' '}
-              <strong>{String(policy.security_backup?.autoBackupFrequency?.value ?? 'daily')}</strong> · تشفير AES-256-GCM ={' '}
-              <strong>{policy.security_backup?.encryptBackupsAes256?.value === true ? 'مفعّل' : 'متوقف'}</strong>.
-            </div>
-            <BackupVerifyPanel />
-            <BackupHistoryView />
-          </div>
-        ) : null}
-
-        {/* ── 5) سجل التدقيق ── */}
-        {tab === 'audit' ? (
-          <div className="cc-grid">
-            <CentralAuditPanel />
-            <OfflineConflictsPanel />
-            <section className="cc-card">
-              <h2 className="cc-card-title">
-                <History size={16} aria-hidden /> تغييرات الإعدادات (قبل / بعد)
-              </h2>
-              <p className="cc-card-sub">
-                كل تعديل يُسجَّل فورًا بالقيمة القديمة والجديدة والمنفّذ والتوقيت، ويُعرض هنا كفروق مقروءة.
-              </p>
-              <div className="cc-log">
-                {localLog.length === 0 ? (
-                  <div className="cc-empty">لا توجد تغييرات مسجّلة بعد — عدّل أي إعداد وسيظهر هنا.</div>
-                ) : (
-                  localLog.slice(0, 60).map((entry) => (
-                    <div className="cc-log-row" key={entry.id}>
-                      <div>
-                        <div className="cc-row-name">{entry.labelAr}</div>
-                        <div className="cc-row-code">
-                          {entry.engine}.{entry.key} · {entry.actor}
-                        </div>
-                      </div>
-                      <div className="cc-diff" dir="ltr">
-                        <span className="cc-diff-old">{formatValue(entry.oldValue)}</span>
-                        <span aria-hidden>→</span>
-                        <span className="cc-diff-new">{formatValue(entry.newValue)}</span>
-                      </div>
-                      <div className="cc-log-time">{formatDateTime(entry.at)}</div>
-                      <div />
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="cc-section-head">
-                <h3>تحديث السجل</h3>
-                <button type="button" className="cc-btn" data-tone="ghost" onClick={() => setLogVersion((v) => v + 1)}>
-                  <RotateCcw size={14} aria-hidden /> إعادة القراءة
-                </button>
-              </div>
-            </section>
-
-            <AuditLogsView />
-          </div>
-        ) : null}
-
         <p className="cc-note cc-mt">
           تُحفظ كل القيم فورًا في المتصفح ثم تُزامَن مع الخادم — وتتطبق على كل الشاشات مباشرة.
         </p>
@@ -2061,12 +1978,56 @@ export function ControlCenter() {
   );
 }
 
+export function SettingsChangeLog() {
+  const [version, setVersion] = useState(0);
+  const entries = useMemo(() => readChangeLog(), [version]);
+  return (
+    <section className="cc-card">
+      <h2 className="cc-card-title">
+        <History size={16} aria-hidden /> تغييرات الإعدادات (قبل / بعد)
+      </h2>
+      <p className="cc-card-sub">
+        كل تعديل يُسجَّل فورًا بالقيمة القديمة والجديدة والمنفّذ والتوقيت، ويُعرض هنا كفروق مقروءة.
+      </p>
+      <div className="cc-log">
+        {entries.length === 0 ? (
+          <div className="cc-empty">لا توجد تغييرات مسجّلة بعد — عدّل أي إعداد وسيظهر هنا.</div>
+        ) : (
+          entries.slice(0, 60).map((entry) => (
+            <div className="cc-log-row" key={entry.id}>
+              <div>
+                <div className="cc-row-name">{entry.labelAr}</div>
+                <div className="cc-row-code">
+                  {entry.engine}.{entry.key} · {entry.actor}
+                </div>
+              </div>
+              <div className="cc-diff" dir="ltr">
+                <span className="cc-diff-old">{formatValue(entry.oldValue)}</span>
+                <span aria-hidden>→</span>
+                <span className="cc-diff-new">{formatValue(entry.newValue)}</span>
+              </div>
+              <div className="cc-log-time">{formatDateTime(entry.at)}</div>
+              <div />
+            </div>
+          ))
+        )}
+      </div>
+      <div className="cc-section-head">
+        <h3>تحديث السجل</h3>
+        <button type="button" className="cc-btn" data-tone="ghost" onClick={() => setVersion((v) => v + 1)}>
+          <RotateCcw size={14} aria-hidden /> إعادة القراءة
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /**
  * تعارض حدود المخزون أثناء العمل دون إنترنت
  * (`permissions_workflow.flagOfflineThresholdConflicts`).
  * يُسجَّل من شاشة المواد الخام لما تكون الشبكة فاصلة، ويُعرض هنا للمراجعة والمسح.
  */
-function OfflineConflictsPanel() {
+export function OfflineConflictsPanel() {
   const [rows, setRows] = React.useState<ThresholdConflict[]>([]);
   const [enabled, setEnabled] = React.useState(true);
 
