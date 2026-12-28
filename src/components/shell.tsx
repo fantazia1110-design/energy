@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥١</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٢</p>
         </div>
       )}
     </>
@@ -1327,15 +1327,18 @@ export function NotificationBell({ className, color }: { className?: string; col
               position: 'absolute',
               top: 2,
               insetInlineStart: 2,
-              minWidth: 18,
-              height: 18,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: 20,
+              height: 20,
               padding: '0 var(--px-4)',
-              borderRadius: 9,
+              borderRadius: 999,
               background: colorMode === 'section' ? 'var(--bell-color, var(--section-color, var(--ds-color-blue-600)))' : 'var(--danger, var(--ds-color-red-600))',
               color: 'var(--ds-color-white)',
-              fontSize: "var(--type-caption)",
-              lineHeight: 'var(--px-18)',
-              textAlign: 'center',
+              fontSize: 'var(--fs-xs)',
+              lineHeight: 1,
+              fontWeight: 700,
             }}
           >
             {unread > 99 ? '99+' : unread}
