@@ -2458,7 +2458,7 @@ export function FeaturedCurrenciesCard({
 
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)] hover:brightness-110 transition-all duration-[var(--ds-t-0p2)] [*]:cursor-text [*]:transition-all [*]:duration-[var(--ds-t-0p2)] [*]:hover:brightness-[1.08] fcc-auto-1">
           {/* العلم الكبير */}
-          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
+          <div className="relative flex-shrink-0">
             <div className="flex items-center justify-center fcc-auto-5">
               <CountryFlag code={code} size={92} rounded={false} title={code} />
             </div>

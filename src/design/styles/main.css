@@ -53774,3 +53774,35 @@ html[data-reduce="on"] body #bravo-workspace.app-shell .main-content :is(.btn,.b
 html body #bravo-workspace.app-shell .main-content .page-header-actions :is(.btn,.btn-back,.hdr-action-btn,.hdr-io-btn,.cc-btn,.form-card-action,.lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg) {
   border-radius: 999px !important;
 }
+
+/* ═══ جولة ٤٦ — عقد مركزي للشارات والجرس وأزرار الصفوف: شارات الجودة والحاسبة وأزرار الحالة كانت بهوفر مختلف (رفع -١/-٢px وفلتر إضاءة وانتقال خاص) عن نظام الشارات الموحد، وزر الجرس برّه المحتوى الرئيسي بمقاس مختلف، وأزرار صفوف الجداول بحواف ١١px خارج توكن النظام. دلوقتي العيلة كلها على نفس انتقال/رفع/ظل نظام الشارات وبنفس بواباته (design-hover + تقليل الحركة)، ونفس حواف --btn-radius، وجرس بنفس مقاس الأزرار في كل مكان (عدا رصيف الترحيب المتخصص). ═══ */
+html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn) {
+  transition: var(--ds-fx-badge) !important;
+}
+html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn):hover {
+  transform: var(--ds-hover-lift) !important;
+  filter: none !important;
+  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+}
+html body #bravo-workspace.app-shell .main-content .calc-badge {
+  padding: var(--ds-badge-pad) !important;
+  border-radius: var(--rad-full) !important;
+  font-size: var(--ds-badge-font-size) !important;
+  line-height: var(--ds-badge-line-height) !important;
+}
+html body #bravo-workspace.app-shell .main-content .rm-action-btn {
+  border-radius: var(--btn-radius) !important;
+}
+html body #bravo-workspace.app-shell .notification-bell-btn {
+  width: var(--btn-h-md) !important;
+  min-width: var(--btn-h-md) !important;
+  height: var(--btn-h-md) !important;
+  min-height: var(--btn-h-md) !important;
+  padding: 0 !important;
+  border-radius: var(--btn-radius) !important;
+}
+html:is([data-reduce='on'], [data-design-hover='off']) body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn):hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn) { transition: none !important; }
+  html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn):hover { transform: none !important; }
+}

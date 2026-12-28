@@ -6675,7 +6675,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
         <div   className="fd-auto-5" />
         <div   className="fd-auto-6" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
+          <div className="relative flex-shrink-0">
             {formula.image ? (
               <Img src={formula.image} alt={formula.name}
                 className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
@@ -6967,7 +6967,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               </div>
               {formula.image && (
                 <div className="group hidden sm:flex items-center justify-center p-6 m-0">
-                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain transition-all duration-[var(--ds-t-0p5)] group-hover:-translate-y-1 fd-av-6 fd-auto-48"   />
+                  <Img src={formula.image} alt={`${formula.name}`} className="w-44 h-44 lg:w-56 lg:h-56 object-contain fd-av-6 fd-auto-48"   />
                 </div>
               )}
             </div>
@@ -6975,44 +6975,44 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
 
           {/* التحذيرات والنصائح */}
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-7 fd-auto-23"
+            <div className="relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default fd-av-7 fd-auto-23"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-25"
+                <span className="grid place-items-center w-16 h-16 dsr-control fd-auto-25"
                   >
                   <AlertTriangle size={40} className="animate-warn fd-av-8 fd-icon-warn-lg" strokeWidth={2} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >التحذيرات</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl fd-auto-26" >التحذيرات</h3>
                 <div className="w-full space-y-2.5">
                   {formula.warnings.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد تحذيرات</p>
                   ) : formula.warnings.map((w, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] fd-av-9 fd-auto-27"
                       >
-                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-warn-sm" strokeWidth={2.2} />
+                      <AlertTriangle size={22} className="flex-shrink-0 mt-1 fd-icon-warn-sm" strokeWidth={2.2} />
                       <span>{w}</span>
                     </p>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="group relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default transition-all duration-[var(--ds-t-0p3)] fd-av-10 fd-auto-28"
+            <div className="relative overflow-hidden dsr-control p-5 sm:p-6 text-[color:var(--sys-surface)] cursor-default fd-av-10 fd-auto-28"
               >
               <div   className="fd-auto-24" />
               <div className="relative z-10 flex flex-col items-center gap-2.5 text-center">
-                <span className="grid place-items-center w-16 h-16 dsr-control transition-all duration-[var(--ds-t-0p3)] group-hover:rotate-[-10deg] group-hover:scale-125 group-hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_25%,transparent)] fd-auto-29"
+                <span className="grid place-items-center w-16 h-16 dsr-control fd-auto-29"
                   >
                   <Lightbulb size={40} className="animate-tip fd-av-11 fd-icon-tip" strokeWidth={1.8} strokeLinejoin="round" />
                 </span>
-                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl transition-all duration-[var(--ds-t-0p3)] group-hover:scale-110 group-hover:tracking-widest group-hover:text-[color:var(--c-yellow-100)] fd-auto-26" >النصائح</h3>
+                <h3 className="text-[color:var(--sys-surface)] font-black text-2xl fd-auto-26" >النصائح</h3>
                 <div className="w-full space-y-2.5">
                   {formula.tips.length === 0 ? (
                     <p className="text-center text-sm font-bold text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)]">لا توجد نصائح</p>
                   ) : formula.tips.map((t, i) => (
-                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] transition-all duration-[var(--ds-t-0p3)] hover:-translate-x-1 hover:scale-[1.02] hover:bg-[color:color-mix(in_srgb,var(--sys-surface)_20%,transparent)] fd-av-9 fd-auto-27"
+                    <p key={i} className="flex items-start gap-3 dsr-control p-3 text-right text-lg font-bold leading-relaxed text-[color:var(--sys-surface)] fd-av-9 fd-auto-27"
                       >
-                      <Lightbulb size={22} className="flex-shrink-0 mt-1 transition-transform duration-[var(--ds-t-0p3)] group-hover:rotate-12 group-hover:scale-125 fd-icon-tip" strokeWidth={2.2} />
+                      <Lightbulb size={22} className="flex-shrink-0 mt-1 fd-icon-tip" strokeWidth={2.2} />
                       <span>{t}</span>
                     </p>
                   ))}
@@ -7064,7 +7064,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                         <div   className="fd-auto-32" />
                         <div   className="fd-auto-33" />
                         <div className="relative z-10 flex items-center gap-4 p-4 sm:p-5">
-                          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
+                          <div className="relative flex-shrink-0">
                             {img ? (
                               <Img src={img} alt={p} className="w-24 h-24 sm:w-28 sm:h-28 object-contain fd-auto-48"   />
                             ) : (
@@ -7743,7 +7743,7 @@ const [tipText, setTipText] = useState<string>((existing?.tips || []).join('\n')
         <div   className="ff-auto-7" />
         <div   className="ff-auto-8" />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
+          <div className="relative flex-shrink-0">
             {image ? (
               <Img src={image} alt={name} className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />
             ) : (
@@ -25195,9 +25195,9 @@ export function RawMaterialDetailsView({ sectionId }: { sectionId?: SectionId })
       <div
  className="bravo-hero-card group relative dsr-control overflow-hidden mb-6 flex items-center rmd-auto-4"
  style={{ ['--rmd-dyn-2' as string]: view.isActive ? 'linear-gradient(135deg, var(--rmd-blue-700), var(--rmd-blue-600))' : 'linear-gradient(135deg, var(--rmd-red-600), var(--rmd-red-800))' }}>
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--ds-t-0p5)] group-hover:opacity-100 rmd-auto-5"   />
-        <div className="group-hover:scale-125 group-hover:rotate-12 rmd-auto-6"  />
-        <div className="group-hover:scale-110 rmd-auto-7"  />
+        <div className="pointer-events-none absolute inset-0 opacity-0 rmd-auto-5"   />
+        <div className="rmd-auto-6"  />
+        <div className="rmd-auto-7"  />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
           <div className="flex-1 min-w-[var(--p-px-200)]">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -25221,12 +25221,12 @@ export function RawMaterialDetailsView({ sectionId }: { sectionId?: SectionId })
                 {view.isActive ? '✓' : '✕'} {view.isActive ? 'نشط' : 'غير نشط'}
               </span>
             </div>
-            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow transition-all duration-[var(--ds-t-0p3)] origin-right hover:-translate-y-1 hover:scale-[1.04] rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
+            <h2 className="inline-block text-2xl md:text-4xl font-extrabold drop-shadow origin-right rmd-title-hover-shadow">{getLocalizedName(view.name)}</h2>
             {view.scientificName ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide transition-all duration-[var(--ds-t-0p3)] group-hover:text-[color:var(--sys-surface)] group-hover:-translate-y-0.5 rmd-sub-hover-shadow hover:text-[color:var(--sys-surface)]">{view.scientificName}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_90%,transparent)] text-sm md:text-base font-bold mt-1 tracking-wide rmd-sub-hover-shadow">{view.scientificName}</p>
             ) : null}
             {(view.description || view.functionText) ? (
-              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:text-[color:var(--sys-surface)] rmd-desc-hover-shadow group-hover:scale-[1.01] origin-right">{view.description || view.functionText}</p>
+              <p className="block text-[color:color-mix(in_srgb,var(--sys-surface)_95%,transparent)] text-base md:text-lg font-semibold mt-2 leading-relaxed drop-shadow rmd-desc-hover-shadow origin-right">{view.description || view.functionText}</p>
             ) : null}
           </div>
         </div>
@@ -30212,7 +30212,7 @@ export function SupplierDetailsView({ sectionId }: { sectionId?: SectionId }) {
         <div className="sd-auto-11" style={{ ['--sd-dyn-4' as string]: 'var(--sdt-white-10)' }} />
         <div className="sd-auto-12" style={{ ['--sd-dyn-5' as string]: 'var(--sdt-white-07)' }} />
         <div className="relative z-10 w-full flex flex-wrap items-center gap-5 text-[color:var(--sys-surface)]">
-          <div className="relative flex-shrink-0 transition-transform duration-[var(--ds-t-0p5)] group-hover:scale-110">
+          <div className="relative flex-shrink-0">
             {supplier.images && supplier.images[0] ? (
               <Img src={supplier.images[0]} alt={name}
  className="w-44 h-44 sm:w-52 sm:h-52 object-contain animate-float" />

@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٤٥</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٤٦</p>
         </div>
       )}
     </>
@@ -2724,7 +2724,7 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
                       className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-[var(--ds-t-0p3)] overflow-hidden group animate-slide-up secp-auto-1"
 
                      style={{ ['--secp-dyn-1' as string]: `${1.2 + index * 0.1}s`, ['--secp-dyn-2' as string]: 'var(--sp-red-100)' }}>
-                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 group-hover:scale-150 transition-transform duration-[var(--ds-t-0p5)] sp-auto-32" />
+                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 sp-auto-32" />
                       <div className="relative">
                         <div className="flex items-center justify-between mb-3">
                           <h3 className="sp-auto-33">{item.name}</h3>
