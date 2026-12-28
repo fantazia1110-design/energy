@@ -618,6 +618,8 @@ export function ColorField({
 }
 
 /** صف إعداد واحد: الاسم + الوصف + أداة التحكم. */
+const SPEC_TYPE_LABELS_AR: Record<string, string> = { boolean: 'مفتاح تشغيل', select: 'قائمة منسدلة', number: 'رقم', color: 'لون', text: 'نص' };
+
 export function SettingRow({
   spec,
   state,
@@ -687,7 +689,7 @@ export function SettingRow({
       <div className="cc-row-label">
         <div className="cc-row-name">
           <span>{spec.labelAr}</span>
-          <span className="cc-chip">{spec.type}</span>
+          <span className="cc-chip">{SPEC_TYPE_LABELS_AR[spec.type] ?? spec.type}</span>
         </div>
         {spec.hintAr ? <div className="cc-row-hint">{spec.hintAr}</div> : null}
         <div className="cc-row-code">
