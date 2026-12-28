@@ -6676,7 +6676,6 @@ textarea.lab-gold-input:focus-visible {
   background: var(--sc, var(--sf-c-7c3aed)) !important;
   border-color: var(--sf-rgba-255-255-255-0-9) !important;
   color: var(--sf-c-ffffff) !important;
-  filter: brightness(1.06);
   box-shadow: inset 0 1px 0 var(--sf-rgba-255-255-255-0-35), inset 0 -2px 6px var(--sf-rgba-0-0-0-0-18) !important;
 }
 
@@ -6752,18 +6751,7 @@ background: var(--sc, var(--sf-c-7c3aed));
   position: relative;
   z-index: 2;
 }
-[data-section="formulas"] .calc-card:hover {
-  transform: translateY(calc(-4px * var(--ds-hover-lift-scale, 1)));
-  border-color: color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 68%, var(--sf-c-ffffff));
-  background:
-    color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 14%, var(--sf-c-ffffff));
-  box-shadow:
-    inset 1px 0 0 var(--sf-rgba-255-255-255-0-7),
-    inset -1px 0 0 var(--sf-rgba-255-255-255-0-7),
-    inset 0 1px 0 var(--sf-rgba-255-255-255-0-85),
-    inset 0 14px 26px -16px color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 78%, var(--ds-color-transparent)),
-    0 30px 58px -22px color-mix(in srgb, var(--sc, var(--sf-c-7c3aed)) 75%, var(--ds-color-transparent));
-}
+/* جولة ٤٥ — حُذف هوفر كارت حاسبة الطلبية من المصدر (رفع + توهج بنفسجي): سطح فورم، والتأثيرات المنفصلة فيه كانت بتخالف نظام التأثير الواحد. */
 /* الشارة: نفس روح شارة البرنامج .rm-status-pill وبنفس النسب */
 [data-section="formulas"] .calc-badge {
   position: relative;
@@ -6801,17 +6789,7 @@ background: var(--chip-bg, var(--sc, var(--sf-c-7c3aed)));
   pointer-events: none;
 }
 [data-section="formulas"] .calc-badge > * { position: relative; z-index: 2; }
-[data-section="formulas"] .calc-badge:hover {
-  transform: translateY(calc(-3px * var(--ds-hover-lift-scale, 1))) scale(1.05);
-  filter: brightness(1.08) saturate(1.08);
-  box-shadow:
-    inset 0 1px 0 var(--sf-rgba-255-255-255-0-7),
-    0 0 var(--badge-glow-size) color-mix(in srgb, var(--chip-bg, var(--sc, var(--sf-c-7c3aed))) 55%, var(--ds-color-transparent)),
-    0 18px 34px -16px var(--sf-rgba-0-0-0-0-45);
-}
-[data-section="formulas"] .calc-badge:hover::after {
-  animation: var(--ds-fx-pill-shine);
-}
+/* جولة ٤٥ — حُذف هوفر شارة الحاسبة المنفصل (تكبير + فلتر إضاءة): الشارات هنا معلوماتية مش تفاعلية، وهوفرها من نظام الشارات الموحد برّه البطاقة دي. */
 /* نهاية كارت حاسبة كمية الطلبية */
 
 /* مربعات مكونات التركيبة: منع أي إطار/توهج داخلي عند التركيز */
@@ -13607,20 +13585,7 @@ background: color-mix(in srgb, var(--sc, var(--ds-primary)) 45%, var(--ds-color-
   border-top: 2px solid color-mix(in srgb, var(--sc, var(--ds-primary-light)) 32%, var(--p-ffffff)) !important;
   border-radius: var(--radius-2xl) !important;
 }
-/* الهوفر: الخلفية والظل بلون الفورم (--sc) */
-[data-section="formulas"] .calc-card.calc-card.calc-card.calc-card.calc-card.calc-card:hover {
-  border-color: color-mix(in srgb, var(--sc, var(--ds-primary-light)) 68%, var(--p-ffffff)) !important;
-  background:
-    color-mix(in srgb, var(--sc, var(--ds-primary-light)) 14%, var(--p-ffffff)) !important;
-  box-shadow:
-    inset 1px 0 0 var(--p-rgba-255-255-255-0-75),
-    inset -1px 0 0 var(--p-rgba-255-255-255-0-75),
-    inset 0 1px 0 var(--p-rgba-255-255-255-0-9),
-    inset 0 16px 30px -16px color-mix(in srgb, var(--sc, var(--ds-primary-light)) 85%, var(--ds-color-transparent)),
-    0 0 0 1px color-mix(in srgb, var(--sc, var(--ds-primary-light)) 22%, var(--ds-color-transparent)),
-    0 30px 62px -22px color-mix(in srgb, var(--sc, var(--ds-primary-light)) 78%, var(--ds-color-transparent)),
-    0 12px 28px -14px color-mix(in srgb, var(--sc, var(--ds-primary-light)) 45%, var(--ds-color-transparent)) !important;
-}
+/* جولة ٤٥ — حُذف هوفر الكارت المكرر الخصوصية من المصدر أيضًا: لا تغيير خلفية/حد/ظل عند المرور على أسطح الفورم. */
 
 /* ===== حقل البحث في ترويسة الأقسام =====
    كان بياخد نمط الحقول البنفسجي solids جوّه قسم المعمل، فبقى بنفسجي

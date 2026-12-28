@@ -6699,17 +6699,17 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
       </div>
 
       {/* حاسبة الطلبية: زيّد أو قّلل كمية الطلبية بحرية مع بقاء النسب ثابتة */}
-      <div         className="group card calc-card mb-6 overflow-hidden transition-all duration-[var(--ds-t-0p3)] group-hover:bg-[color-mix(in_srgb,var(--sc-soft)_8%,white)] fd-auto-39" >
+      <div         className="card calc-card mb-6 overflow-hidden fd-auto-39" >
         <div className="card-body p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
               {/* دائرة كاملة تحتضن رمز الدولار في المنتصف */}
-              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg transition-all duration-[var(--ds-t-0p3)] hover:scale-110 hover:rotate-12 fd-av-3 fd-auto-8" >
-                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4 transition-transform duration-[var(--ds-t-0p3)] group-hover:scale-125" />
+              <div className="w-14 h-14 shrink-0 dsr-pill flex items-center justify-center text-[color:var(--sys-surface)] shadow-lg fd-av-3 fd-auto-8" >
+                <DollarSign size={28} strokeWidth={2.6} className="fd-av-4" />
               </div>
               <div>
-                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2 transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:scale-[1.02] hover:text-[color:var(--c-slate-800)]">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
-                <p className="text-sm font-bold transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-0.5 hover:drop-shadow-sm fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
+                <h3 className="font-black text-xl text-[color:var(--c-slate-900)] flex items-center gap-2">حاسبة كمية الطلبية <span className="calc-badge fd-auto-40" >بنفس النسب</span></h3>
+                <p className="text-sm font-bold fd-auto-9" >أدخل كمية الطلبية المطلوبة وسيُعاد حساب كل المكوّنات تلقائياً بنفس النسب المئوية</p>
               </div>
             </div>
             <span className="calc-badge fd-auto-40" >المكوّنات تبقى
@@ -6724,7 +6724,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                 step={round2((totalWeight * 0.05) / gpuSel)}
                 value={effTargetUnit}
                 onChange={(v) => { const u = Number(v); const g = u * gpuSel; setComputedTargetWeight(g); setComputedTargetText(calcDisplay(round2(u))); }}
-                className="flex-1 transition-all duration-[var(--ds-t-0p3)] hover:scale-y-[1.06] hover:brightness-105 fd-auto-41"
+                className="flex-1 fd-auto-41"
                 
                />
               <span className="calc-badge shrink-0 fd-auto-40" >
@@ -6781,7 +6781,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
                   if (Number.isFinite(num)) setComputedTargetText(calcDisplay(Math.max(0, num)));
                 }}
                 placeholder="0.000"
-                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none transition-all duration-[var(--ds-t-0p3)] hover:-translate-y-1 hover:shadow-lg fd-auto-42"
+                className="w-32 dsr-control bg-[color:var(--sys-surface)] px-3 py-2 text-center font-black focus:outline-none fd-auto-42"
                 
                />
               <Select
@@ -6800,7 +6800,7 @@ const [targetOverride, setTargetOverride] = useState<{ grams: number; text: stri
               />
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t-2 border-dashed transition-colors duration-[var(--ds-t-0p3)] hover:border-solid hover:border-t-2 group-hover:border-[var(--sc-soft)] fd-auto-43"  >
+          <div className="mt-4 pt-3 border-t-2 border-dashed fd-auto-43"  >
             <div className="flex flex-wrap items-center justify-between gap-2 w-full fd-auto-44" >
               <span className="calc-badge fd-auto-40" >الحجم الأصلي: {materialsValid ? calcDisplay(round2(totalWeight / gpuSel)) : '—'} {effUnit} — التكلفة الأصلية: <Stable>{materialsValid ? <MoneyAmount plain value={rawCost} /> : '—'}</Stable></span>
               <span className="calc-badge fd-auto-40" >للطلبية الحالية: {materialsValid ? calcDisplay(round2(effTarget / gpuSel)) : '—'} {effUnit} ≈ <Stable>{materialsValid ? <MoneyAmount plain value={scaledRawCost} /> : '—'}</Stable></span>
