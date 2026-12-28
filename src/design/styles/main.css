@@ -33198,7 +33198,7 @@ background: var(--sc, var(--primary, var(--fsf-c-2563eb)));
   white-space: nowrap;
   direction: ltr;
 }
-:is(.money > .currency-badge) { order: -1; }
+:is(.money, .rm-money) > .currency-badge { order: -1; }
 :is(.money > *) { direction: rtl; }
 /* رقم المبلغ ووزن كل الأرقام انتقلوا للمصدر الوحيد: src/design/numbers.css */
 
@@ -50975,10 +50975,11 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
 }
 /* العملة النصية (--text) مستثناة: رمز صغير نثري بجانب الرقم بلا أي خلفية أو حشو */
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) .currency-badge:not(.currency-badge--text) {
-  order: 1 !important;
+  order: -1 !important;
   margin: 0 !important;
   flex: none !important;
-  /* جولة ٥٧: حُذف التخفيف الشفاف (14%) من شارات عملات المؤشرات —
+  /* جولة ٥٩: العملة على يسار الرقم — order:-1 زي القاعدة العامة (كانت 1 فتظهر يمين الرقم)
+     جولة ٥٧: حُذف التخفيف الشفاف (14%) من شارات عملات المؤشرات —
      الخلفية واللون يرجعان لعقد الشارة الصلب الموحد فتظهر
      الشارة ملوّنة بنص أبيض واضح بدل باهتة بلا لون */
 
