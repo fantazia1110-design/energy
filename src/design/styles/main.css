@@ -45438,7 +45438,7 @@ html body #bravo-workspace.app-shell .main-content :is(p,h1,h2,h3,h4,span,div,td
 }
 
 /* ===== كل الأزرار: أيقونة ونص جنب بعض، مقاس متناسق ===== */
-html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn):not([class*="card"]):not(.quality-btn):not(.lab-wizard-step-btn) {
+html body #bravo-workspace.app-shell .main-content :is(button,.btn,a.btn,[role='button']):not(.tab):not(.nav-item):not(.nav-sub-item):not(.modal-close):not(.toast-close):not(.switch):not(.toggle-switch):not(.dt-view-mode):not(.scroll-top-btn):not(.scroll-btn):not(.select-trigger):not(.unit-select-trigger):not(.sys-select-trigger):not(.notification-bell-btn):not(.hw-btn):not([class*="card"]):not(.quality-btn):not(.lab-wizard-step-btn):not(.view-mode-toggle>button) {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -53777,7 +53777,7 @@ html body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-b
 html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.quality-pill, .quality-badge, .calc-badge, .status-btn):hover {
   transform: var(--ds-hover-lift) !important;
   filter: none !important;
-  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
 }
 html body #bravo-workspace.app-shell .main-content .calc-badge {
   padding: var(--ds-badge-pad) !important;
@@ -53893,7 +53893,7 @@ html body #bravo-workspace.app-shell .main-content .status-choice {
 }
 html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .view-mode-toggle, .dt-view-mode):hover {
   transform: var(--ds-hover-lift) !important;
-  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
 }
 html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content .rm-action-btn:hover svg {
   transform: none !important;
@@ -53909,7 +53909,7 @@ html:is([data-reduce='on'], [data-design-hover='off']) body #bravo-workspace.app
    (النوافذ بوابات body فلا تصلها قواعد .main-content). */
 html[data-design-hover='on']:not([data-reduce='on']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover {
   transform: var(--ds-hover-lift) !important;
-  box-shadow: var(--bu-glow-hover, 0 12px 24px -10px color-mix(in srgb, var(--bu-c, var(--qc, var(--sc, var(--primary)))) 55%, transparent)) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
 }
 html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
