@@ -1,8 +1,9 @@
 'use client';
 /* ═══ control المركزي — ملفات مدموجة في control.tsx (بانر باسم كل ملف أصلي). ═══ */
 
-import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, Layers, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Sparkles, Table2, TrendingUp, UserPlus, Users, Wallet, XCircle } from 'lucide-react';
-import { PageTabs, Select, StatRow } from '@/design/primitives';
+import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, Layers, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Smartphone, MonitorSmartphone, Sparkles, Table2, TrendingUp, UserPlus, Users, Wallet, XCircle } from 'lucide-react';
+import { type DisplayMode, useDisplayMode } from '@/lib/core';
+import { PageTabs, Select, StatRow, Icon3DGlyph } from '@/design/primitives';
 import { ColorPickerField } from '@/design/primitives';
 import { ALL_SECTION_THEMES, AR_FONTS, CONTROL_EVENT, type ChangeLogEntry, DEFAULT_SETTINGS_SPECS, DEFAULT_THEME_ID, ENGINES, ENGINE_ACCENT_VARS, EN_FONTS, type EngineId, FR_FONTS, type FontSelection, NUM_FONTS, POLICY_KEY, SECTION_THEMES, type SettingSpec, type SettingState, THEME_BY_ID, UI_FONTS, type UiPolicy, applyFontSelection, applyPolicy, applySectionTheming, buildDefaultPolicy, countEngineSettings, isOverridden, isSectionNavigable, mergePolicy, policyDefaultViewMode, readChangeLog, readFontSelection, readPolicy, readSectionTheming, resetAllPolicy, resetEnginePolicy, setSetting, settingsOfEngine, studioFontsHref, toArabicIndic, writeFontSelection, writePolicy, writeSectionTheming } from '@/design/system';
 import { useRouter } from 'next/navigation';
@@ -1807,6 +1808,52 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'audit', label: 'سجل التدقيق', icon: <History size={15} aria-hidden /> },
 ];
 
+/* وضع العرض على الهاتف — بطاقة داخل مركز التحكم بنفس بطاقات المحركات */
+function DisplayModeSection() {
+  const [mode, setMode] = useDisplayMode();
+  const options: { value: DisplayMode; title: string; desc: string; icon: React.ReactNode }[] = [
+    { value: 'phone', title: 'شكل الهاتف', desc: 'التصميم المعتاد للهاتف: أعمدة أساسية وتفاصيل عند الضغط على الصف', icon: <Smartphone size={26} /> },
+    { value: 'desktop-phone', title: 'شكل الكمبيوتر بمقاسات الهاتف', desc: 'نفس ترتيب وشكل الكمبيوتر وكل الأعمدة، بمقاسات مريحة للهاتف', icon: <MonitorSmartphone size={26} /> },
+  ];
+  return (
+    <section className="cc-card" style={{ marginBottom: '1rem' }}>
+      <h2 className="cc-card-title">
+        <Smartphone size={16} aria-hidden /> وضع العرض على الهاتف
+        <span className="cc-chip">يُطبَّق فورًا على كل البرنامج ويُحفظ</span>
+      </h2>
+      <p className="cc-card-sub">اختر الشكل المناسب للهاتف — التبديل فوري وينعكس على كل الشاشات.</p>
+      <div className="display-mode-options" role="radiogroup" aria-label="وضع العرض على الهاتف">
+        {options.map((opt) => {
+          const active = mode === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setMode(opt.value)}
+              className={active ? 'display-mode-option active' : 'display-mode-option'}
+            >
+              <span className="display-mode-icon" aria-hidden="true">
+                <Icon3DGlyph icon={opt.icon} />
+              </span>
+              <span className="display-mode-texts">
+                <span className="display-mode-title">{opt.title}</span>
+                <span className="display-mode-desc">{opt.desc}</span>
+              </span>
+              {active && (
+                <span className="display-mode-check" aria-hidden="true">
+                  <Check size={14} />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function ControlCenter() {
   const { policy, updateSetting, resetEngine, resetAll, changelog } = useControl();
   const [tab, setTab] = useState<TabKey>('engines');
@@ -1852,6 +1899,8 @@ export function ControlCenter() {
             </Button>
           </div>
         </header>
+
+        <DisplayModeSection />
 
         {/* ── التبويبات ── */}
         {/* نفس شريط التبويبات المركزي المستخدم في كل الصفحات */}

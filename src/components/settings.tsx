@@ -3,7 +3,7 @@ import Link from 'next/link';
 import React from 'react';
 /* ═══ settings المركزي — ملفات مدموجة في settings.tsx (بانر باسم كل ملف أصلي). ═══ */
 
-import { AlertTriangle, Archive, Bell, BookOpen, Boxes, Building, Building2, Calculator, Check, CheckCircle, CheckCircle2, ChevronDown, ChevronLeft, Coins, Database, Download, Droplets, Eye, FileMinus2, FilePen, FileSymlink, FlaskConical, GitCommitHorizontal, Globe, Globe2, GraduationCap, GripVertical, HardDrive, Hash, History, Image as ImageIcon, Info, Layers, ListTree, Loader2, type LucideIcon, Mail, MapPin, MonitorSmartphone, Package, Palette, Pencil, Percent, Phone, PlayCircle, Plus, Receipt, RefreshCw, RotateCcw, Ruler, Save, Search, Settings, Shield, ShieldCheck, Smartphone, Star, Trash2, TrendingDown, TrendingUp, UserPlus, Users, Weight, X, XCircle } from 'lucide-react';
+import { AlertTriangle, Archive, Bell, BookOpen, Boxes, Building, Building2, Calculator, Check, CheckCircle, CheckCircle2, ChevronDown, ChevronLeft, Coins, Database, Download, Droplets, Eye, FileMinus2, FilePen, FileSymlink, FlaskConical, GitCommitHorizontal, Globe, Globe2, GraduationCap, GripVertical, HardDrive, Hash, History, Image as ImageIcon, Info, Layers, ListTree, Loader2, type LucideIcon, Mail, MapPin, Package, Palette, Pencil, Percent, Phone, PlayCircle, Plus, Receipt, RefreshCw, RotateCcw, Ruler, Save, Search, Settings, Shield, ShieldCheck, Star, Trash2, TrendingDown, TrendingUp, UserPlus, Users, Weight, X, XCircle } from 'lucide-react';
 import { useDesign, useSettings } from '@/components/providers';
 import { PageHeader } from '@/components/shell';
 import { usePathname } from 'next/navigation';
@@ -21,7 +21,6 @@ import { setCurrencyStyle, useCurrencyStyle } from '@/lib/core';
 import { applyDensity, loadDensity, saveDensity } from '@/lib/core';
 import { DEFAULT_THEME } from '@/lib/core';
 import { type DateFormatId, formatDateTime, formatNumber, setDateFormat as setGlobalDateFormat } from '@/lib/core';
-import { type DisplayMode, useDisplayMode } from '@/lib/core';
 import { applyFontScale, loadFontScale, saveFontScale } from '@/lib/core';
 import { type LocalizedText, createTopic, sendJson, useApiRows, useFormat, usePermissions, useTopics } from '@/lib/hooks';
 import { DEFAULT_INVOICE_PRINT_SETTINGS, INVOICE_PRINT_SETTING_KEY, type InvoicePrintSettings, normalizeInvoicePrintSettings } from '@/lib/core';
@@ -5516,49 +5515,6 @@ function OptionChips<T extends string | number>({
   );
 }
 
-function DisplayModeSection() {
-  const [mode, setMode] = useDisplayMode();
-  const options: { value: DisplayMode; title: string; desc: string; icon: React.ReactNode }[] = [
-    { value: 'phone', title: 'شكل الهاتف', desc: 'التصميم المعتاد للهاتف: أعمدة أساسية وتفاصيل عند الضغط على الصف', icon: <Smartphone size={26} /> },
-    { value: 'desktop-phone', title: 'شكل الكمبيوتر بمقاسات الهاتف', desc: 'نفس ترتيب وشكل الكمبيوتر وكل الأعمدة، بمقاسات مريحة للهاتف', icon: <MonitorSmartphone size={26} /> },
-  ];
-  return (
-    <CardShell>
-      <SettingsCardHead icon={Smartphone} title="وضع العرض على الهاتف" subtitle="اختر الشكل، ويتطبق فورًا على كل البرنامج ويتحفظ" />
-      <div className="card-body">
-        <div className="display-mode-options" role="radiogroup" aria-label="وضع العرض على الهاتف">
-          {options.map((opt) => {
-            const active = mode === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setMode(opt.value)}
-                className={active ? 'display-mode-option active' : 'display-mode-option'}
-              >
-                <span className="display-mode-icon" aria-hidden="true">
-                  <Icon3DGlyph icon={opt.icon} />
-                </span>
-                <span className="display-mode-texts">
-                  <span className="display-mode-title">{opt.title}</span>
-                  <span className="display-mode-desc">{opt.desc}</span>
-                </span>
-                {active && (
-                  <span className="display-mode-check" aria-hidden="true">
-                    <Check size={14} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </CardShell>
-  );
-}
-
 function NumbersFormatSection() {
   const { numberFormatConfig, updateNumberFormat } = useSettings();
   const cfg = numberFormatConfig;
@@ -6032,12 +5988,7 @@ export function SettingsView() {
 
           {/* محتوى الإعدادات */}
           <div className="settings-content min-w-0">
-          {activeSection === 'control' && (
-            <div className="space-y-6">
-              <DisplayModeSection />
-              <ControlCenter />
-            </div>
-          )}
+          {activeSection === 'control' && <ControlCenter />}
 
           {activeSection === 'organization' && (
             <CardShell>
