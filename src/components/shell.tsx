@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٣١</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٣٢</p>
         </div>
       )}
     </>
