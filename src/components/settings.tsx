@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/shell';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSectionFromPathname, moduleCssVars } from '@/config/sections';
-import { ControlCenter } from '@/design/control';
+import { ControlCenter, FxStudio } from '@/design/control';
 import { BKV_COLORS } from '@/design/palette/screens/core';
 import { Button, CardShell, Checkbox, ColorInput, ColorPickerField, CountryFlag, DateTimePicker, DeleteConfirm, EmptyState, FileInput, HeaderActionButton, Img, Modal, MoneyAmount, NumberField, RangeInput, SearchField, Select, StatCard, StatRow, StatusBadge, Switch, TBody, TD, TH, THead, TR, Table, TablePagination, TextField, Textarea, Icon3DGlyph, useFocusTrap, useToast } from '@/design/primitives';
 import { Field, FieldIcon, P, PALETTE_USAGE, type PaletteKey } from '@/design/system';
@@ -6111,7 +6111,7 @@ export function SettingsView() {
 
           {activeSection === 'units' && <UnitsManagerView />}
 
-          {activeSection === 'currencies' && <CurrenciesManagerView />}
+          {activeSection === 'currencies' && (<><CurrenciesManagerView /><FxStudio /></>)}
 
           {activeSection === 'language' && (
             <CardShell>

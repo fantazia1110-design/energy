@@ -1,7 +1,7 @@
 'use client';
 /* ═══ control المركزي — ملفات مدموجة في control.tsx (بانر باسم كل ملف أصلي). ═══ */
 
-import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, Layers, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Smartphone, MonitorSmartphone, Sparkles, Table2, TrendingUp, UserPlus, Users, Wallet, XCircle } from 'lucide-react';
+import { Armchair, ArrowLeftRight, BadgeCheck, BarChart3, Beaker, Blend, Boxes, Calculator, Check, CheckCircle2, Circle, Coins, DownloadCloud, Droplets, Factory, FlaskConical, GitBranch, Globe, GraduationCap, History, Image as ImageIcon, Layers, LayoutDashboard, type LucideIcon, PaintBucket, Palette, ReceiptText, RefreshCw, RotateCcw, Save, Scale, ScanBarcode, ServerCog, ShieldCheck, ShieldPlus, ShoppingCart, SlidersHorizontal, Smartphone, MonitorSmartphone, Sparkles, Table2, TrendingUp, UserPlus, Users, XCircle } from 'lucide-react';
 import { type DisplayMode, useDisplayMode } from '@/lib/core';
 import { PageTabs, Select, StatRow, Icon3DGlyph } from '@/design/primitives';
 import { ColorPickerField } from '@/design/primitives';
@@ -14,7 +14,6 @@ import { BackupHistoryView } from '@/components/settings';
 import { BadgeSection } from '@/components/settings';
 import { ColorSourceSection } from '@/components/settings';
 import { ColorsSection } from '@/components/settings';
-import { CurrenciesManagerView } from '@/components/settings';
 import { GlowSection } from '@/components/settings';
 import { HoverSection } from '@/components/settings';
 import { NavSection } from '@/components/settings';
@@ -22,7 +21,6 @@ import { PopupSection } from '@/components/settings';
 import { ShapesSection } from '@/components/settings';
 import { StyleControlsSection } from '@/components/settings';
 import { TableSection } from '@/components/settings';
-import { UnitsManagerView } from '@/components/settings';
 import { RolesSection, UsersSection } from '@/components/settings';
 import { type ButtonScale, DEFAULT_BUTTON_SCALE, applyButtonScale, clampScale, loadButtonScale, saveButtonScale } from '@/lib/core';
 import { fetchServerPolicy, initControlSync, schedulePolicyPush, suppressPolicyPush } from '@/lib/core';
@@ -1797,14 +1795,13 @@ export function SeatCapPanel() {
 }
 
 /* ═════════ src/design/control/ControlCenter.tsx (مدمج) ═════════ */
-type TabKey = 'engines' | 'motion' | 'users' | 'backup' | 'currency' | 'audit';
+type TabKey = 'engines' | 'motion' | 'users' | 'backup' | 'audit';
 
 const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
   { key: 'engines', label: 'محركات الإعدادات (10)', icon: <SlidersHorizontal size={15} aria-hidden /> },
   { key: 'motion', label: 'الحركة واللمعان والخطوط', icon: <Sparkles size={15} aria-hidden /> },
   { key: 'users', label: 'المستخدمون والمقاعد وRBAC', icon: <Users size={15} aria-hidden /> },
   { key: 'backup', label: 'النسخ الاحتياطي المشفّر', icon: <Layers size={15} aria-hidden /> },
-  { key: 'currency', label: 'العملات والدول والوحدات', icon: <Wallet size={15} aria-hidden /> },
   { key: 'audit', label: 'سجل التدقيق', icon: <History size={15} aria-hidden /> },
 ];
 
@@ -2006,20 +2003,6 @@ export function ControlCenter() {
             </div>
             <BackupVerifyPanel />
             <BackupHistoryView />
-          </div>
-        ) : null}
-
-        {/* ── 4) العملات والدول والوحدات ── */}
-        {tab === 'currency' ? (
-          <div className="cc-grid">
-            <div className="cc-note">
-              العملة الأساسية = <strong>{String(policy.currency_units?.baseCurrency?.value ?? 'EGP')}</strong> · الخانات
-              العشرية = <strong>{String(policy.currency_units?.moneyDecimals?.value ?? 2)}</strong> · تحديث الأسعار كل{' '}
-              <strong>{String(policy.currency_units?.fxRefreshHours?.value ?? 1)}</strong> ساعة.
-            </div>
-            <FxStudio />
-            <CurrenciesManagerView />
-            <UnitsManagerView />
           </div>
         ) : null}
 
