@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSectionFromPathname, moduleCssVars } from '@/config/sections';
 import { ControlCenter } from '@/design/control';
 import { BKV_COLORS } from '@/design/palette/screens/core';
-import { Button, CardShell, Checkbox, ColorInput, ColorPickerField, CountryFlag, DateTimePicker, DeleteConfirm, EmptyState, FileInput, HeaderActionButton, Img, Modal, MoneyAmount, NumberField, PageTabs, RangeInput, SearchField, Select, StatCard, StatRow, StatusBadge, Switch, TBody, TD, TH, THead, TR, Table, TablePagination, TextField, Textarea, useFocusTrap, useToast } from '@/design/primitives';
+import { Button, CardShell, Checkbox, ColorInput, ColorPickerField, CountryFlag, DateTimePicker, DeleteConfirm, EmptyState, FileInput, HeaderActionButton, Img, Modal, MoneyAmount, NumberField, RangeInput, SearchField, Select, StatCard, StatRow, StatusBadge, Switch, TBody, TD, TH, THead, TR, Table, TablePagination, TextField, Textarea, Icon3DGlyph, useFocusTrap, useToast } from '@/design/primitives';
 import { Field, FieldIcon, P, PALETTE_USAGE, type PaletteKey } from '@/design/system';
 import { type ButtonScale, applyButtonScale, saveButtonScale, formatFactor__currencies } from '@/lib/core';
 import { getCsrfToken, putSetting } from '@/lib/core';
@@ -5749,6 +5749,14 @@ function MaterialNamesSection() {
   );
 }
 
+/* مجموعات تنقّل الإعدادات — ترتيب واحد منطقي لكل الأقسام الخمسة عشر */
+const SETTINGS_GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'التحكم في الواجهة', ids: ['control', 'numbers', 'raw-materials', 'language'] },
+  { title: 'المؤسسة والمستخدمون', ids: ['organization', 'users', 'roles', 'categories'] },
+  { title: 'المالية والقياس', ids: ['units', 'currencies', 'invoice', 'tax', 'accounting-mode'] },
+  { title: 'النظام والسجل', ids: ['notifications', 'audit'] },
+];
+
 export function SettingsView() {
   const toast = useToast();
   const { numberLocale, setNumberLocale } = useSettings();
@@ -5979,19 +5987,41 @@ export function SettingsView() {
     <div data-section="settings" className="form-tinted" style={moduleCssVars('settings')}>
       <PageHeader icon={<Settings />} title={t('settings.title')} subtitle="إدارة إعدادات النظام" />
       <div className="space-y-6">
-        {/* أقسام الإعدادات — صف تبويبات خفيف بدون صندوق */}
-          <PageTabs
-              dock={false}
-              wrap
-              ariaLabel="أقسام الإعدادات"
-              active={activeSection}
-              tabs={settingsSections.map((section) => ({ key: section.id, label: section.title, icon: section.icon }))}
-              onChange={(id) => setActiveSection(id as typeof activeSection)}
-            />
+        <div className="settings-layout">
+          {/* ── تنقّل جانبي مجمّع لكل أقسام الإعدادات ── */}
+          <aside className="settings-rail" aria-label="أقسام الإعدادات">
+            <CardShell>
+              <div className="card-body settings-rail-body">
+                {SETTINGS_GROUPS.map((group) => (
+                  <div key={group.title} className="settings-nav-group">
+                    <div className="settings-nav-group-title">{group.title}</div>
+                    {group.ids.map((id) => {
+                      const section = settingsSections.find((item) => item.id === id);
+                      if (!section) return null;
+                      const isActive = activeSection === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={isActive ? 'settings-nav-item active' : 'settings-nav-item'}
+                          aria-current={isActive ? 'true' : undefined}
+                          onClick={() => setActiveSection(id as typeof activeSection)}
+                        >
+                          <span className="settings-nav-icon" aria-hidden="true">
+                            <Icon3DGlyph icon={section.icon} />
+                          </span>
+                          <span className="settings-nav-label">{section.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </CardShell>
+          </aside>
 
-
-        {/* محتوى الإعدادات */}
-        <div className="min-w-0">
+          {/* محتوى الإعدادات */}
+          <div className="settings-content min-w-0">
           {activeSection === 'control' && (
             <div className="space-y-6">
               <DisplayModeSection />
@@ -6194,6 +6224,7 @@ export function SettingsView() {
               </div>
             </CardShell>
           )}
+          </div>
         </div>
       </div>
     </div>

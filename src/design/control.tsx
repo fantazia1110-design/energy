@@ -1827,16 +1827,18 @@ export function ControlCenter() {
   return (
     <div className="cc-root">
       <div className="cc-shell">
-        {/* ── الترويسة ── */}
-        <header className="cc-header">
-          <div>
-            <span className="cc-eyebrow">
-              <Sparkles size={13} aria-hidden /> محرك التحكم المركزي
+        {/* ── شريط أدوات مركز التحكم ── */}
+        <header className="cc-toolbar">
+          <div className="cc-toolbar-title">
+            <span className="cc-toolbar-icon" aria-hidden="true">
+              <Sparkles size={18} />
             </span>
-            <h1 className="cc-title">مركز التحكم</h1>
-            <p className="cc-subtitle">كل إعدادات البرنامج من مكان واحد، وتتطبق فورًا على كل الشاشات.</p>
+            <div className="cc-toolbar-text">
+              <span className="cc-toolbar-name">مركز التحكم</span>
+              <span className="cc-toolbar-sub">محرك التحكم المركزي — كل إعدادات البرنامج من مكان واحد</span>
+            </div>
           </div>
-          <div className="cc-header-actions">
+          <div className="cc-toolbar-actions">
             <span className="cc-chip">
               الثيم: {preset.nameAr} · {preset.mode === 'dark' ? 'داكن' : 'فاتح'}
             </span>
@@ -1847,9 +1849,6 @@ export function ControlCenter() {
             </Button>
             <Button variant="danger" size="sm" icon={<RotateCcw size={15} aria-hidden />} onClick={() => resetAll()}>
               استعادة كل الافتراضيات
-            </Button>
-            <Button variant="secondary" size="sm" href="/settings" icon={<ArrowLeftRight size={15} aria-hidden />}>
-              الإعدادات الكلاسيكية
             </Button>
           </div>
         </header>
@@ -2022,8 +2021,7 @@ export function ControlCenter() {
         ) : null}
 
         <p className="cc-note cc-mt">
-          كل القيم محفوظة فورًا في localStorage (بدون وميض) ثم تُزامَن مع الخادم عند توفره. مصدر الحقيقة للأنواع
-          والافتراضيات: <span className="cc-color-code">src/design/system/control/specs.ts</span>.
+          تُحفظ كل القيم فورًا في المتصفح ثم تُزامَن مع الخادم — وتتطبق على كل الشاشات مباشرة.
         </p>
       </div>
     </div>

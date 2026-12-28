@@ -53440,3 +53440,136 @@ html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
   font-size: var(--sys-fs-12);
   padding-block: 0.12rem;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٢٦ — صفحة الإعدادات ومركز التحكم من جديد: تنقّل جانبي مجمّع
+   بأيقونات 3D بدل صف تبويبات ملتوي، شريط أدوات مدمج لمركز التحكم،
+   وشبكة بطاقات لمواصفات كل محرك بدل قائمة طويلة
+   ══════════════════════════════════════════════════════════════════ */
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(248px, 292px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.settings-content { min-width: 0; }
+.settings-rail { position: sticky; top: 1rem; min-width: 0; }
+.settings-rail-body { display: flex; flex-direction: column; gap: 1.05rem; padding: 0.95rem; }
+.settings-nav-group { display: flex; flex-direction: column; gap: 0.3rem; }
+.settings-nav-group-title {
+  font-size: var(--sys-fs-12);
+  font-weight: 800;
+  color: color-mix(in srgb, var(--ct-text-2, #64748b) 85%, transparent);
+  padding: 0 0.45rem 0.35rem;
+}
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.7rem;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family:var(--sys-font);
+  font-size: var(--type-control);
+  font-weight: 600;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.settings-nav-item:hover {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 8%, transparent);
+}
+.settings-nav-item.active {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 15%, transparent);
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 38%, transparent);
+  color: color-mix(in srgb, var(--sc, var(--primary)) 72%, #0f172a);
+  font-weight: 800;
+}
+.settings-nav-item:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--sc, var(--primary)) 70%, transparent);
+  outline-offset: 2px;
+}
+.settings-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: calc(var(--type-control) * 1.2);
+  line-height: 1;
+}
+.settings-nav-label { min-width: 0; }
+@media (max-width: 1020px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-rail { position: static; }
+  .settings-rail-body {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0.65rem 0.7rem;
+    gap: 1rem;
+    scrollbar-width: none;
+  }
+  .settings-rail-body::-webkit-scrollbar { display: none; }
+  .settings-nav-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+    padding-inline-end: 1rem;
+    border-inline-end: 1px solid color-mix(in srgb, var(--sc, var(--primary)) 16%, transparent);
+  }
+  .settings-nav-group:last-child { border-inline-end: 0; padding-inline-end: 0; }
+  .settings-nav-group-title { display: none; }
+  .settings-nav-item { width: auto; white-space: nowrap; }
+}
+
+/* ── شريط أدوات مركز التحكم (بدل الترويسة القديمة المكررة) ── */
+.cc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.2rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid color-mix(in srgb, var(--ct-border, #e2e8f0) 75%, transparent);
+  border-radius: 1rem;
+  background: var(--ct-bg-surface, #ffffff);
+}
+.cc-toolbar-title { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.cc-toolbar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 16%, transparent);
+  color: var(--sc, var(--primary));
+}
+.cc-toolbar-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.cc-toolbar-name { font-size: var(--type-control); font-weight: 800; color: var(--ct-text, inherit); line-height: 1.3; }
+.cc-toolbar-sub { font-size: var(--sys-fs-12); color: color-mix(in srgb, var(--ct-text-2, #64748b) 88%, transparent); line-height: 1.5; }
+.cc-toolbar-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap:wrap; }
+
+/* ── شبكة مواصفات المحرك: بطاقات مرتبة في عمودين بدل قائمة طويلة ── */
+.cc-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0.7rem;
+  align-items: start;
+}
+.cc-settings .cc-row {
+  border: 1px solid color-mix(in srgb, var(--ct-border, #e2e8f0) 75%, transparent);
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  background: color-mix(in srgb, var(--ct-bg-surface, #ffffff) 60%, transparent);
+  min-width: 0;
+  height: 100%;
+}
+.cc-settings .cc-row:hover {
+  border-color: color-mix(in srgb, var(--ct-accent, var(--primary)) 45%, transparent);
+}
