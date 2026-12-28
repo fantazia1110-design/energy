@@ -1539,11 +1539,15 @@ html body .page-header .page-header-actions {
   align-items: center !important;
   align-self: center !important;
 }
+/* جولة ٥٣: حواف موحدة كبسولة 999px لكل تحكمات الهيدر (أزرار، بحث،
+   مبدّل ومقاطعه، جرس) من نفس عقد الارتفاع الواحد — كانت 999/14/10. */
 html body .page-header :is(
   .hdr-action-btn, .bravo-hdr-io-btn, .notification-bell-btn, .hdr-search-input,
-  .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn
+  .header-search-inp, .view-mode-toggle, .page-header-search, .page-header-actions > .btn,
+  .page-header-search input, .view-mode-toggle button
 ) {
   height: var(--hdr-control-h) !important;
+  border-radius: 999px !important;
   min-height: var(--hdr-control-h) !important;
   max-height: var(--hdr-control-h) !important;
   box-sizing: border-box !important;
@@ -45538,6 +45542,9 @@ html body #bravo-workspace.app-shell .main-content :is(input,select,textarea) {
   box-sizing: border-box !important;
   max-width: 100% !important;
 }
+/* جولة ٥٣: حقل بحث الهيدر كبسولة 999px مثل كل تحكمات الهيدر (كان يأخذ
+   12px من قاعدة حقول النماذج العامة أعلاه) */
+html body #bravo-workspace.app-shell .main-content .page-header .page-header-search input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) { border-radius: 999px !important; }
 html body #bravo-workspace.app-shell .main-content textarea {
   min-height: 84px !important; resize: vertical !important;
 }
@@ -52378,15 +52385,15 @@ html body #bravo-workspace.app-shell .main-content .form-card-head .form-card-he
 }
 /* ── بلاطة أيقونة رأس الصفحة ── */
 html body #bravo-workspace.app-shell .main-content .page-header .page-header-icon.page-header-icon {
-  width: 60px !important;
-  height: 60px !important;
-  min-width: 60px !important;
-  min-height: 60px !important;
-  flex: 0 0 60px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  flex: 0 0 48px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 30% !important;
+  border-radius: 999px !important;
   background: rgba(255, 255, 255, 0.24) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
   box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.45) !important;
@@ -53678,7 +53685,7 @@ html:is([data-reduce='on'], [data-design-hover='off']) body :is(.view-mode-toggl
 html:is([data-reduce='on'], [data-design-hover='off']) body :is(.view-mode-toggle button, .notification-bell-btn)::after { display: none !important; animation: none !important; }
 
 /* ═══ جولة ٤٣ — عقد الشكل الواحد: بعد توحيد التأثيرات (٤٠–٤٢) كان الشكل لسه بيختلف من سطح لسطح: أزرار الهيدر ٤٨px بحواف حبوب (999px)، وباقي الأزرار ٤٢px بحواف ١٠px — فباين إن مفيش نظام واحد. دلوقتي عيلة أزرار الأفعال كلها (btn/btn-back/hdr/cc-btn/form-card-action/...) ليها مقاس واحد من توكنات النظام (--btn-h-md + --btn-radius) وحشوة وخط واحد في كل الشاشات بما فيها الهيدر والنوافذ، وجرس الإشعارات مربع بنفس المقاس والحواف، وحاوية مبدّل العرض بنفس الارتفاع فالصف كله على خط واحد. أحجام btn-sm/btn-lg الصريحة مستثناة (سلّم مقاسات مقصود)، وأزرار الأرصفة والقوالب المتخصصة (hw/posv/pp-bar) محتفظة بهندستها — توحيدها في التأثيرات حصل في الجولات اللي فاتت. ═══ */
-html body #bravo-workspace.app-shell .main-content :is(.btn, .btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg),
+html body #bravo-workspace.app-shell .main-content :is(.btn, .btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn),
 html body .modal :is(.btn, .btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg) {
   height: auto !important;
   min-height: var(--btn-h-md) !important;
@@ -53696,7 +53703,8 @@ html body #bravo-workspace.app-shell .main-content .notification-bell-btn {
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
   padding: 0 !important;
-  border-radius: var(--btn-radius) !important;
+  /* جولة ٥٣: الجرس كبسولة دائرية 999px مثل كل تحكمات الهيدر */
+  border-radius: 999px !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(.view-mode-toggle, .dt-view-controls) {
   height: var(--btn-h-md) !important;
