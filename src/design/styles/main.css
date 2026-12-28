@@ -27270,7 +27270,7 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   --fdd-c-ddd6fe: var(--p-ddd6fe);
   --fdd-c-64748b: var(--p-64748b);
   --fdd-rgba-99-102-241-0-15: var(--p-rgba-99-102-241-0-15);
-  --fdd-c-4f46e5: var(--p-4f46e5);
+  --fdd-c-4f46e5: var(--p-2563eb);
   --fdd-c-f8fafc: var(--p-f8fafc);
   --fdd-rgba-15-23-42-0-08: var(--p-rgba-15-23-42-0-08);
   --fdd-c-94a3b8: var(--p-94a3b8);
@@ -27661,7 +27661,7 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
   /* src/app/globals/02-typography-buttons-cards.css */
   --02typographybuttonscards-c-ffffff: var(--p-ffffff);
   --02typographybuttonscards-rgba-255-255-255-0-45: var(--p-rgba-255-255-255-0-45);
-  --02typographybuttonscards-c-4f46e5: var(--p-4f46e5);
+  --02typographybuttonscards-c-4f46e5: var(--p-2563eb);
   --02typographybuttonscards-rgba-15-23-42-0-18: var(--p-rgba-15-23-42-0-18);
   --02typographybuttonscards-rgba-255-255-255-0-5: var(--p-rgba-255-255-255-0-5);
   --02typographybuttonscards-c-059669: var(--p-059669);
@@ -39081,7 +39081,7 @@ html body :is(.btn-primary, .btn-secondary, .btn-outline, .btn-success, .btn-dan
   --ct-engine-security: var(--p-ef4444);
 
   /* قيم افتراضية للثيم قبل أول تطبيق للسياسة */
-  --ct-accent: var(--p-d4af37);
+  --ct-accent: var(--p-2563eb);
   --ct-accent-2: var(--p-38bdf8);
   --ct-bg-base: var(--p-080a10);
   --ct-bg-surface: var(--p-10141f);
