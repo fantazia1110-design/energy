@@ -53656,3 +53656,47 @@ html body .formula-lab-workspace .currency-badge.currency-badge--text {
   color: var(--ds-color-white) !important;
   -webkit-text-fill-color: var(--ds-color-white) !important;
 }
+
+/* ═══ جولة ٣٨ — بطاقة «وضع العرض على الهاتف»: بناء نظيف نهائي بعد إزالة الستايلات الداخلية المتنافسة من العنصر: بلاطة أيقونة بصورة ثابتة المقاس (لا تفيض من البلاطة مهما كبر خط الواجهة) + حالة نشطة واضحة. تفعيل وضع «شكل الهاتف» نفسه يتم في JS عبر useCompactTable على كل المقاسات. ═══ */
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-options {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important;
+  gap: 0.8rem !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-card {
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+  justify-content: flex-start !important; gap: 1rem !important;
+  width: 100% !important; min-width: 0 !important; height: auto !important;
+  padding: 1rem 1.1rem !important; border-radius: 1rem !important;
+  border: 1.5px solid color-mix(in srgb, var(--sc, var(--primary)) 22%, transparent) !important;
+  background: var(--sys-surface, var(--bravo-surface)) !important;
+  color: var(--sys-text, var(--bravo-ink)) !important;
+  -webkit-text-fill-color: var(--sys-text, var(--bravo-ink)) !important;
+  text-align: right !important; cursor: pointer !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-card[aria-checked="true"] {
+  border-color: var(--sc, var(--primary)) !important;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 14%, var(--sys-surface, var(--bravo-surface))) !important;
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--sc, var(--primary)) 55%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-icon {
+  flex: none !important; width: 3.25rem !important; height: 3.25rem !important;
+  border-radius: 0.9rem !important;
+  background: color-mix(in srgb, var(--sc, var(--primary)) 16%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-icon .icon-3d-img {
+  width: 2rem !important; height: 2rem !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-texts {
+  display: flex !important; flex-direction: column !important; gap: 0.2rem !important;
+  min-width: 0 !important; flex: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-title {
+  font-weight: 800 !important; line-height: 1.35 !important; white-space: normal !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-desc {
+  white-space: normal !important;
+}
+html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-check {
+  flex: none !important; width: 1.5rem !important; height: 1.5rem !important;
+}

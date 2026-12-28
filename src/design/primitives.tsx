@@ -8614,17 +8614,16 @@ function DefaultTableRow<T>({ children, onRowClick, className }: { children: Rea
 }
 
 /* وضع العرض من الإعدادات: شكل الهاتف = أعمدة أساسية + تفاصيل،
-   شكل الكمبيوتر بمقاسات الهاتف = كل الأعمدة بنفس الترتيب. */
+   شكل الكمبيوتر بمقاسات الهاتف = كل الأعمدة بنفس الترتيب.
+   يُطبَّق على كل المقاسات فور التبديل (بلا بوابة عرض) حتى يظهر أثره
+   فورًا في أي معاينة — كما يعد نص البطاقة: على كل البرنامج. */
 function useCompactTable() {
   return useSyncExternalStore(
     (onChange) => {
-      const mq = window.matchMedia('(max-width: 767px)');
-      mq.addEventListener('change', onChange);
       window.addEventListener('bravo:display-mode', onChange);
-      return () => { mq.removeEventListener('change', onChange); window.removeEventListener('bravo:display-mode', onChange); };
+      return () => { window.removeEventListener('bravo:display-mode', onChange); };
     },
-    () => window.matchMedia('(max-width: 767px)').matches
-      && document.documentElement.dataset.bravoDisplayMode !== 'desktop-phone',
+    () => document.documentElement.dataset.bravoDisplayMode === 'phone',
     () => false,
   );
 }
