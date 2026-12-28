@@ -37062,9 +37062,10 @@ html body .currency-badge.currency-badge--text {
   width: auto !important;
   height: auto !important;
   color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
   font-weight: 700 !important;
 }
-html body .currency-badge.currency-badge--text .currency-badge-label { color: inherit !important; }
+html body .currency-badge.currency-badge--text .currency-badge-label { color: inherit !important; -webkit-text-fill-color: inherit !important; }
 
 /* أزرار تذييل النماذج (حفظ/إلغاء/رجوع متجاورة) — كلها lg بنفس الارتفاع */
 html body .form-actions :is(.btn, .rm-action-btn) {
@@ -53638,3 +53639,20 @@ html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-card 
 html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-icon { flex: none !important; }
 html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-texts { min-width: 0 !important; }
 html body #bravo-workspace.app-shell .main-content .cc-shell .display-mode-check { flex: none !important; }
+
+/* ═══ جولة ٣٤ — العملات ظاهرة ومتمركزة في كل الجداول (بما فيها جداول النوافذ المنبثقة الخارجة عن المحتوى الرئيسي) ═══ */
+html body .modal table :is(th, td) {
+  text-align: center !important;
+}
+html body .modal table :is(th, td) :is(.money, .rm-money) {
+  justify-content: center !important;
+}
+/* العملة النصية بلون نص الخلية الصريح (المصغر يسقط قيم inherit من هذه القاعدة تحديدًا) — عدا مساحة مختبر الصيغ الداكنة حيث الأبيض مقصود */
+html body .currency-badge.currency-badge--text {
+  color: var(--text-primary, #0f172a) !important;
+  -webkit-text-fill-color: var(--text-primary, #0f172a) !important;
+}
+html body .formula-lab-workspace .currency-badge.currency-badge--text {
+  color: var(--ds-color-white) !important;
+  -webkit-text-fill-color: var(--ds-color-white) !important;
+}
