@@ -7272,6 +7272,15 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
   bool__specs('visual_effects', 'glassmorphism', 'البطاقات الزجاجية', 'Glass blur', true),
   bool__specs('visual_effects', 'elevationShadows', 'ظلال العمق الفاخرة', 'Elevation shadows', true),
   num__specs('visual_effects', 'borderRadiusPx', 'استدارة الزوايا', 'Corner radius', 14, 4, 28, 'px'),
+  select('visual_effects', 'iconStyle', 'نمط الأيقونات', 'Icon style', '3d', [
+    { value: '3d', labelAr: 'ثلاثية الأبعاد' },
+    { value: 'emoji', labelAr: 'إيموجي ملوّن' },
+  ]),
+  select('visual_effects', 'scrollbarStyle', 'شكل أشرطة التمرير', 'Scrollbar style', 'colored', [
+    { value: 'colored', labelAr: 'عريض ملوّن بلون القسم' },
+    { value: 'thin', labelAr: 'رفيع' },
+    { value: 'hidden', labelAr: 'مخفي' },
+  ]),
 
   /* ── 5) الجداول والشبكات (4) ── */
   select('table_grid', 'defaultViewMode', 'وضع العرض الافتراضي', 'Default view mode', 'table', [
@@ -7279,6 +7288,14 @@ export const DEFAULT_SETTINGS_SPECS: SettingSpec[] = [
     { value: 'grid', labelAr: 'شبكة بطاقات' },
   ]),
   bool__specs('table_grid', 'stickyHeaders', 'تثبيت رؤوس الأعمدة', 'Sticky headers', true),
+  select('table_grid', 'tableText', 'التفاف نصوص الجداول', 'Table text wrapping', 'nowrap', [
+    { value: 'nowrap', labelAr: 'سطر واحد مع تمرير أفقي' },
+    { value: 'wrap', labelAr: 'التفاف الكلمات داخل الخلية' },
+  ]),
+  select('table_grid', 'headerFill', 'تعبئة الرؤوس', 'Header fill', 'solid', [
+    { value: 'solid', labelAr: 'لون القسم الكامل' },
+    { value: 'soft', labelAr: 'لون خفيف فاتح' },
+  ]),
   select('table_grid', 'pageSize', 'عدد الصفوف في الصفحة', 'Rows per page', '20', [
     { value: '10', labelAr: '10 صفوف' },
     { value: '20', labelAr: '20 صفًا' },
@@ -7811,6 +7828,8 @@ export function applyPolicy(policy: UiPolicy): void {
   /* المؤثرات البصرية */
   root.dataset.glass = bool(policy, 'visual_effects', 'glassmorphism', true) ? 'on' : 'off';
   root.dataset.shadows = bool(policy, 'visual_effects', 'elevationShadows', true) ? 'on' : 'off';
+  root.dataset.iconStyle = String(readValue(policy, 'visual_effects', 'iconStyle', '3d'));
+  root.dataset.scrollbarStyle = String(readValue(policy, 'visual_effects', 'scrollbarStyle', 'colored'));
   /* `data-ambient` اتشال مع الخلفيات: النظام بقى أسطحًا مسطّحة بلا هالات. */
   const radius = Number(readValue(policy, 'visual_effects', 'borderRadiusPx', 14));
   set('--radius-card', `${Number.isFinite(radius) ? radius : 14}px`);
@@ -7818,6 +7837,8 @@ export function applyPolicy(policy: UiPolicy): void {
   /* الجداول */
   root.dataset.viewMode = String(readValue(policy, 'table_grid', 'defaultViewMode', 'table'));
   root.dataset.stickyHead = bool(policy, 'table_grid', 'stickyHeaders', true) ? 'on' : 'off';
+  root.dataset.tableText = String(readValue(policy, 'table_grid', 'tableText', 'nowrap'));
+  root.dataset.headerFill = String(readValue(policy, 'table_grid', 'headerFill', 'solid'));
   root.dataset.multiSelect = bool(policy, 'table_grid', 'enableMultiSelect', true) ? 'on' : 'off';
   set('--ct-page-size', String(readValue(policy, 'table_grid', 'pageSize', '20')));
 

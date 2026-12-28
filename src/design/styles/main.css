@@ -53028,3 +53028,130 @@ html body #bravo-workspace.app-shell .main-content .icon-emoji {
   align-items: center !important;
   justify-content: center !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   جولة ٢٢ — نظام التحكم المركزي الموحّد: كل شيء يُضبط من مكان واحد
+   (لوحة التحكم ← المواصفات ← applyPolicy ← سمات html ← هنا).
+   أي مفتاح «إيقاف» في أي نظام يوقف التأثير مهما كان الآخر، والميزات
+   الجديدة (نمط الأيقونات، التفاف النصوص، تعبئة الرؤوس، شكل السكرول)
+   مربوطة بسمات مركزية واحدة
+   ══════════════════════════════════════════════════════════════════ */
+/* ── نمط الأيقونات: 3D (افتراضي) أو إيموجي — من لوحة التحكم ── */
+html[data-icon-style="emoji"] .icon-3d-img { display: none !important; }
+html:not([data-icon-style="emoji"]) .icon-3d-img + .icon-3d-char { display: none !important; }
+
+/* ── مفاتيح الإيقاف الموحّدة: سياسات التحكم تطفئ التأثيرات فعليًا ── */
+/* التحويم (hoverEffects): يلغي تلوين/رفع الصفوف والبطاقات والبلاطات */
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) tbody tr:hover td,
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) tbody tr:focus-within td,
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) tbody tr:hover td:first-child,
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) tbody tr:hover td:last-child {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content :is(.bravo-stat-card:hover, .bravo-form-surface:hover, .bravo-quick-action:hover) {
+  transform: none !important;
+}
+html[data-hover="off"] body #bravo-workspace.app-shell.app-shell .main-content .bravo-quick-action:hover .bravo-quick-action-icon {
+  background: rgba(255, 255, 255, 0.28) !important;
+  transform: none !important;
+  filter: none !important;
+}
+/* اللمعان (shineEffects): يخفي طبقات اللمعان ويوقف انزلاقها */
+html[data-shine="off"] body #bravo-workspace.app-shell .main-content :is(.bravo-stat-card, .form-card-head, .bravo-quick-action, .bravo-form-surface)::after,
+html[data-shine="off"] body #bravo-workspace.app-shell .main-content .bravo-stat-card::before {
+  display: none !important;
+  animation: none !important;
+}
+html[data-shine="off"] body #bravo-workspace.app-shell .main-content :is(.btn-primary, .hdr-action-btn--solid):hover {
+  background-position: 0 0 !important;
+}
+html[data-shine="off"] body #bravo-workspace.app-shell .main-content table tbody tr td :is(a, button)::before {
+  animation: none !important;
+  display: none !important;
+}
+/* تقليل الحركة / إيقاف الحركة: إنهاء فوري لكل الحركات والانتقالات */
+html[data-reduce="on"] body *,
+html[data-design-motion="off"] body * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-page-anim="off"] body :is(.animate-slide-up, .animate-slide-in-right, .animate-fade-in, .animate-scale-in, .hw-banner) {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+/* الظلال والزجاج: إطفاء كامل من المفتاح المركزي */
+html[data-shadows="off"] body #bravo-workspace.app-shell.app-shell .main-content * {
+  box-shadow: none !important;
+}
+html[data-glass="off"] body #bravo-workspace.app-shell.app-shell .main-content * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* تثبيت الرؤوس: الإيقاف المركزي يلغي اللصق في كل الطبقات */
+html[data-sticky-head="off"] body #bravo-workspace.app-shell .main-content table thead th {
+  position: static !important;
+}
+
+/* ── التفاف نصوص الجداول (tableText): الافتراضي سطر واحد + تمرير أفقي ── */
+html[data-table-text="wrap"] body #bravo-workspace.app-shell.app-shell .main-content :is(table.bravo-data-table, table.table.table, table.data-table, table) :is(th, td) {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  min-width: 0 !important;
+}
+html[data-bravo-display-mode][data-table-text="wrap"] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table {
+  min-width: 0 !important;
+}
+html[data-bravo-display-mode][data-table-text="wrap"] body #bravo-workspace.app-shell .main-content .dt-scroll-region > table.table.bravo-data-table.bravo-smart-table.bravo-smart-table :is(th, td) {
+  white-space: normal !important;
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+
+/* ── تعبئة الرؤوس (headerFill): الافتراضي لون القسم الكامل ── */
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content table.bravo-data-table.bravo-data-table thead tr th,
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content table.table.table thead tr th {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 16%, #ffffff) !important;
+  color: color-mix(in srgb, var(--sc, var(--primary)) 62%, #0f172a) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sc, var(--primary)) 62%, #0f172a) !important;
+}
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 14%, #ffffff) !important;
+}
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content .form-card-head.form-card-head .form-card-head-title {
+  color: color-mix(in srgb, var(--sc, var(--primary)) 62%, #0f172a) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--sc, var(--primary)) 62%, #0f172a) !important;
+}
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content .page-header.page-header {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 16%, #ffffff) !important;
+}
+html[data-header-fill="soft"] body #bravo-workspace.app-shell .main-content :is(.form-card-head .form-card-head-icon, .page-header .page-header-icon) {
+  background: color-mix(in srgb, var(--sc, var(--primary)) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 35%, transparent) !important;
+}
+
+/* ── شكل السكرول (scrollbarStyle): ملوّن (افتراضي) / رفيع / مخفي ── */
+html[data-scrollbar-style="thin"] {
+  --u-scroll-size: 10px;
+  --u-scroll-inset: 2px;
+  --u-scroll-inset-hover: 2px;
+}
+html[data-scrollbar-style="thin"] body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar {
+  width: 10px !important;
+  height: 10px !important;
+}
+html[data-scrollbar-style="thin"] body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar-thumb {
+  border-width: 2px !important;
+}
+html[data-scrollbar-style="hidden"] body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container) {
+  scrollbar-width: none !important;
+}
+html[data-scrollbar-style="hidden"] body #bravo-workspace.app-shell .main-content :is(.dt-scroll-region, .table-container)::-webkit-scrollbar,
+html[data-scrollbar-style="hidden"] body *::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}

@@ -1489,30 +1489,29 @@ const ICON_3D_PNG_MAP = new Map<unknown, string>([
   [PlayCircle, 'play-button'],
   [RotateCcw, 'left-arrow-curving-right'],
 ]);
-export type ResolvedIcon = { kind: 'img'; src: string } | { kind: 'emoji'; char: string };
+export type ResolvedIcon = { kind: 'img'; src: string; char: string } | { kind: 'emoji'; char: string };
 export function resolve3DIcon(icon: unknown): ResolvedIcon | null {
+  const fromComponent = (comp: unknown): ResolvedIcon | null => {
+    const slug = ICON_3D_PNG_MAP.get(comp);
+    const char = ICON_3D_MAP.get(comp) ?? '';
+    if (slug) return { kind: 'img', src: `/images/3d-emoji/${slug}.png`, char };
+    return char ? { kind: 'emoji', char } : null;
+  };
   if (!icon) return null;
   if (React.isValidElement(icon)) {
     const el = icon as React.ReactElement<{ def?: { icon?: unknown }; icon?: unknown }>;
-    const png = ICON_3D_PNG_MAP.get(el.type);
-    if (png) return { kind: 'img', src: `/images/3d-emoji/${png}.png` };
-    const directEmoji = ICON_3D_MAP.get(el.type);
-    if (directEmoji) return { kind: 'emoji', char: directEmoji };
+    const direct = fromComponent(el.type);
+    if (direct) return direct;
     /* غلافات مثل <StatIcon def={...} /> و<... icon={Truck} />: نفكّكها للمكوّن الأصلي */
     const defIcon = el.props?.def?.icon;
     if (defIcon) {
-      const defPng = ICON_3D_PNG_MAP.get(defIcon);
-      if (defPng) return { kind: 'img', src: `/images/3d-emoji/${defPng}.png` };
-      const defEmoji = ICON_3D_MAP.get(defIcon);
-      if (defEmoji) return { kind: 'emoji', char: defEmoji };
+      const mapped = fromComponent(defIcon);
+      if (mapped) return mapped;
     }
     if (el.props?.icon) return resolve3DIcon(el.props.icon);
     return null;
   }
-  const png = ICON_3D_PNG_MAP.get(icon);
-  if (png) return { kind: 'img', src: `/images/3d-emoji/${png}.png` };
-  const emoji = ICON_3D_MAP.get(icon);
-  return emoji ? { kind: 'emoji', char: emoji } : null;
+  return fromComponent(icon);
 }
 
 /** رسم الأيقونة المحلولة: صورة 3D أو إيموجي احتياطي — بحجم الحرف داخل أي سياق */
@@ -1521,9 +1520,12 @@ export function Icon3DGlyph({ icon }: { icon: unknown }) {
   if (!r) return null;
   return (
     <span className="icon-emoji" aria-hidden="true">
-      {r.kind === 'img'
-        ? <img className="icon-3d-img" src={r.src} alt="" loading="lazy" decoding="async" />
-        : r.char}
+      {r.kind === 'img' ? (
+        <>
+          <img className="icon-3d-img" src={r.src} alt="" loading="lazy" decoding="async" />
+          {r.char ? <span className="icon-3d-char">{r.char}</span> : null}
+        </>
+      ) : r.char}
     </span>
   );
 }
