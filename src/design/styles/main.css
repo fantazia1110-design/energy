@@ -54722,3 +54722,26 @@ html body #bravo-workspace .quality-btn::after {
 html body #bravo-workspace .quality-btn:hover::after {
   animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards !important;
 }
+
+/* ===== جولة ٨٦ — تربيع زر إدارة درجات الجودة بجانب عنوان «درجة الجودة» =====
+   كان الزر كبسولة عمودية ضيقة (٢٧×٤١ بصريًّا) لأن طبقة الأزرار العامة
+   تفرض ارتفاع ٤٨px وحشوة ٧/١٤ على أي زر، فبدا مستطيلًا ممدودًا وعلامة
+   الزائد ضائعة فيه. الآن مربع مقصود بحجم الأزرار المربعة الصغيرة في
+   القسم وحواف ١٢px مثل كل أزرار النظام، وأيقونة أكبر وواضحة، ورفع
+   موحد -٢px عند الوقوف مثل أزرار الشريط في الجولة ٨٤. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-33 button[title="إدارة درجات الجودة"][title="إدارة درجات الجودة"] {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-33 button[title="إدارة درجات الجودة"][title="إدارة درجات الجودة"]:hover {
+  transform: translateY(-2px) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-33 button[title="إدارة درجات الجودة"] svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 auto !important;
+}
