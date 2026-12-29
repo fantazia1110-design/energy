@@ -46150,8 +46150,8 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 /* جولة ٦٢: صورة القسم خلفية مدمجة في بانر الترحيب — هيدر واحد بصورة وترحيب */
 .hw-banner .hw-banner-media{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-.hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 66%,transparent),color-mix(in srgb,var(--sp-cl,#60a5fa) 40%,transparent) 58%,color-mix(in srgb,var(--sp-c,#1d4ed8) 52%,transparent))}
-.hw-banner--media{aspect-ratio:1408/515;max-height:340px;min-height:150px;align-items:center}
+.hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at center,color-mix(in srgb,var(--sp-c,#2563eb) 34%,transparent),transparent 72%),linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 20%,transparent),transparent 45%,color-mix(in srgb,var(--sp-c,#1d4ed8) 20%,transparent))}
+.hw-banner--media{height:clamp(150px,30vw,340px);align-items:center}
 .hw-banner .hw-desc{margin:4px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);max-width:560px}
 
 /* الأفاتار */
@@ -53858,8 +53858,7 @@ html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(b
 
 /* ═══ جولة ٦٣: صورة القسم تظهر كاملة بلا قص + إحصائيات اللوحة وأيقوناتها في المنتصف ═══ */
 html body #bravo-workspace.app-shell .main-content .hw-banner--media {
-  aspect-ratio: 1408 / 515 !important;
-  max-height: 340px !important;
+  height: clamp(150px, 30vw, 340px) !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner .hw-banner-media img {
   object-fit: contain !important;
@@ -53905,5 +53904,25 @@ html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashbo
     grid-column: auto !important;
     justify-self: center !important;
     min-width: 0 !important;
+  }
+}
+
+/* ═══ جولة ٦٧: العرض كامل والوضوح — الصورة أوضح ونصوص الترحيب واضحة فوقها ═══ */
+html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome :is(small, strong, .hw-section, .hw-desc) {
+  text-shadow: 0 1px 10px rgba(15, 23, 42, 0.55), 0 0 3px rgba(15, 23, 42, 0.45);
+}
+/* جولة ٦٧: خلفية زجاجية خلف نص الترحيب في النص حتى يبقى واضحًا فوق أي زجاجة */
+html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome {
+  background: linear-gradient(rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.32)) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 22px !important;
+  padding: 12px 26px !important;
+}
+@media (max-width: 640px) {
+  html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome {
+    padding: 8px 14px !important;
+    border-radius: 16px !important;
   }
 }
