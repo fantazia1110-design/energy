@@ -28840,8 +28840,8 @@ textarea.warn-textarea::placeholder, textarea.tip-textarea::placeholder { color:
         [data-section="formula-lab"] .lab-step:not(.is-integrated) .lab-step-card:hover { border-color: var(--flab-c-fbbf24) !important; box-shadow: 0 18px 36px -24px var(--flab-rgba-217-119-6-45) !important; }
         [data-section="formula-lab"] .formula-lab-info-card .lab-box { box-shadow: 0 8px 18px -10px var(--flab-rgba-217-119-6-4), inset 0 1px 0 var(--flab-rgba-255-255-255-25) !important; }
         [data-section="formula-lab"] .formula-lab-info-card .lab-box:hover { border-color: var(--flab-c-ffb36b) !important; box-shadow: 0 14px 26px -12px var(--flab-rgba-217-119-6-55), inset 0 1px 0 var(--flab-rgba-255-255-255-35) !important; }
-        [data-section="formula-lab"] .formula-lab-info-card button { box-shadow: 0 6px 16px -8px var(--flab-rgba-217-119-6-6) !important; }
-        [data-section="formula-lab"] .formula-lab-info-card button:hover:not(:disabled) { box-shadow: 0 12px 22px -9px var(--flab-rgba-217-119-6-72) !important; }
+        [data-section="formula-lab"] .formula-lab-info-card button:not(.quality-btn) { box-shadow: 0 6px 16px -8px var(--flab-rgba-217-119-6-6) !important; }
+        [data-section="formula-lab"] .formula-lab-info-card button:not(.quality-btn):hover:not(:disabled) { box-shadow: 0 12px 22px -9px var(--flab-rgba-217-119-6-72) !important; }
         [data-section="formula-lab"] .ingredients-card { border: 2px solid var(--flab-c-e9d5ff) !important; border-top: 4px solid var(--flab-c-7c3aed) !important; box-shadow: 0 10px 28px -12px var(--flab-rgba-124-58-237-35) !important; }
         [data-section="formula-lab"] .ingredients-card:not(.warn-card):not(.tip-card):hover { border-color: var(--flab-c-7c3aed) !important; box-shadow: 0 26px 55px -18px var(--flab-rgba-124-58-237-45) !important; }
         [data-section="formula-lab"] .ingredients-card .lab-step-form-actions { align-items: center; gap: var(--gap-r45); }
@@ -42409,9 +42409,6 @@ html body :is(.nav-item-icon,.bottom-nav-icon) svg {
   color: currentColor !important;
 }
 /* Quality selection must not jump out of its aligned row on hover/selection. */
-html body .quality-family-grid .quality-btn {
-  transform: none !important;
-}
 /* Shared headers: titles can shrink/wrap without squeezing action controls. */
 html body .page-header-identity {
   min-width: 0 !important;
@@ -47228,10 +47225,6 @@ body .modal .unit-select-trigger .unit-select-chevron.open {
   background: linear-gradient(135deg, var(--p-8b5cf6), var(--p-7c3aed)) !important;
   color: var(--ds-color-white) !important; border-color: var(--p-6d28d9) !important;
 }
-.formula-lab-workspace .quality-btn {
-  box-shadow: inset 0 0 0 999px var(--p-rgba-0-0-0-16), 0 10px 20px -14px var(--p-rgba-15-23-42-45) !important;
-  box-shadow: 0 10px 20px -14px var(--p-rgba-15-23-42-45) !important;
-}
 .formula-lab-workspace .quality-btn:hover { transform: translateY(-2px) !important; }
 .formula-lab-workspace .quality-btn-pct { background: color-mix(in srgb,var(--ds-color-black) 38%,transparent) !important; color:var(--ds-color-white) !important; border-radius:999px !important; padding:1px 7px !important; }
 
@@ -47798,7 +47791,7 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pi
   padding: .8rem .7rem !important; overflow: visible !important; text-align: center !important;
 }
 .formula-lab-workspace .quality-btn > * {
-  position: static !important; transform: none !important; min-width: 0 !important; max-width: 100% !important;
+  position: static !important; min-width: 0 !important; max-width: 100% !important;
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
   overflow-wrap: normal !important; word-break: normal !important; line-height: 1.4 !important;
   color: var(--ds-color-white) !important; -webkit-text-fill-color: var(--ds-color-white) !important; opacity: 1 !important;
@@ -47863,7 +47856,7 @@ html body .formula-lab-workspace .quality-btn {
   gap: .3rem .55rem !important; padding: .8rem .7rem !important; overflow: visible !important;
 }
 html body .formula-lab-workspace .quality-btn > * {
-  position: static !important; inset: auto !important; transform: none !important;
+  position: static !important; inset: auto !important;
   width: auto !important; height: auto !important; min-width: 0 !important; max-width: 100% !important;
   flex: none !important; white-space: normal !important; overflow: visible !important;
   text-overflow: clip !important; line-height: 1.4 !important;
@@ -48119,7 +48112,7 @@ html body #bravo-workspace .formula-lab-workspace .quality-btn {
   box-sizing: border-box !important; min-width: 0 !important; max-width: 100% !important;
 }
 html body #bravo-workspace .formula-lab-workspace .quality-btn > * {
-  position: static !important; inset: auto !important; transform: none !important;
+  position: static !important; inset: auto !important;
   flex: none !important; min-width: 0 !important; max-width: 100% !important;
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
   overflow-wrap: normal !important; word-break: normal !important; line-height: 1.45 !important;
@@ -48313,7 +48306,6 @@ html body .formula-lab-workspace #lab-step-3 :is(.op-label,.op-share,.si-cost-en
 html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill :is(.si-cost-entry-2,.ce-auto-3){
   white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.3 !important;
 }
-html body .formula-lab-workspace .quality-btn{box-shadow:inset 0 0 0 999px var(--p-rgba-0-0-0-22),0 10px 20px -14px var(--p-rgba-15-23-42-45) !important}
 html body .formula-lab-workspace :is(.unit-badge,.currency-badge){
   background:var(--p-rgba-255-255-255-22) !important;color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;
   border:1px solid var(--p-rgba-255-255-255-65) !important;white-space:nowrap !important;overflow:visible !important;
@@ -48327,7 +48319,6 @@ html body [data-section="formula-lab"] :is(.page-subtitle,.form-tab-label,.lab-w
 }
 html body [data-section="formula-lab"] .form-card-head-sub{color:var(--ds-color-white) !important;-webkit-text-fill-color:var(--ds-color-white) !important;opacity:1 !important}
 html body [data-section="formula-lab"] .lab-wizard-step-dot{background:linear-gradient(135deg,var(--p-b45309),var(--p-92400e)) !important;color:var(--ds-color-white) !important}
-html body [data-section="formula-lab"] .quality-btn{box-shadow:inset 0 0 0 999px var(--p-rgba-0-0-0-3),0 10px 20px -14px var(--p-rgba-15-23-42-45) !important}
 html body [data-section="formula-lab"] .select-trigger{padding-inline-end:48px !important}
 html body [data-section="formula-lab"] .select-value{max-width:calc(100% - 40px) !important;margin-inline:auto !important}
 
@@ -53824,7 +53815,7 @@ html body #bravo-workspace.app-shell .main-content .status-choice {
   min-height: 40px !important;
   border-radius: var(--rad-full) !important;
 }
-html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .quality-btn, .form-card-action, .dt-view-mode):hover {
+html[data-design-hover='on']:not([data-reduce='on']) body #bravo-workspace.app-shell .main-content :is(.rm-action-btn, .ing-action-btn, .dt-columns-btn, .sq-add-btn, .status-btn, .form-card-action, .dt-view-mode):hover {
   transform: var(--ds-hover-lift) !important;
   box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
 }
@@ -53840,7 +53831,7 @@ html:is([data-reduce='on'], [data-design-hover='off']) body #bravo-workspace.app
 
 /* جولة ٤٧ — هوفر النوافذ المنبثقة: نفس رفع وظل أزرار المحتوى بالضبط
    (النوافذ بوابات body فلا تصلها قواعد .main-content). */
-html[data-design-hover='on']:not([data-reduce='on']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover {
+html[data-design-hover='on']:not([data-reduce='on']) body .modal-overlay :is(button,.btn,a.btn,[role='button']):not(.quality-btn):hover {
   transform: var(--ds-hover-lift) !important;
   box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.28) !important;
 }
