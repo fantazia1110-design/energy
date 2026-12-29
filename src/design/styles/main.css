@@ -54561,3 +54561,24 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
   flex: 0 0 auto !important;
   max-width: none !important;
 }
+
+/* ===== جولة ٨٢ — تنسيق تباعد حالة فراغ الخطوة الثانية (لا توجد مكونات) =====
+   الإيقاع كان ٣٤ بين الأيقونة والعنوان و١٠ بين العنوان والوصف و٢٧ قبل الزر،
+   فبدا عشوائيًا والكارت أجوف من أسفل. إيقاع واحد على سلم النظام:
+   ٢٠ بعد الأيقونة، ٨ بين العنوان ووصفه (زوج نصي واحد)، ٢٠ قبل الزر،
+   وحشوة كتلة متوازنة أعلى وأسفل. */
+html body #bravo-workspace [data-section="formula-lab"] .empty-state {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  padding-block: calc(var(--gap-r100) * 1.5) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .empty-state .empty-state-icon {
+  margin-bottom: var(--gap-r125) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .empty-state .empty-state-title {
+  margin-bottom: var(--gap-r50) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .empty-state .empty-state-description {
+  margin-bottom: var(--gap-r125) !important;
+}
