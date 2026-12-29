@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦١</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٢</p>
         </div>
       )}
     </>
@@ -1382,13 +1382,15 @@ export interface HomeWelcomeBannerProps {
   booksHref: string;
   sectionName?: string;
   sectionDescription?: string;
+  /** صورة القسم — خلفية مدمجة في البانر (جولة ٦٢) */
+  image?: string;
 }
 
 /**
  * بانر الترحيب بالصفحة الرئيسية للقسم: خلفية تدرّج بلون القسم الحالي، أفاتار، وثلاثة أزرار زجاجية
  * (الإشعارات والخروج). الإشعارات والخروج بيستخدموا نفس المكوّنات الحالية.
  */
-export function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelcomeBannerProps) {
+export function HomeWelcomeBanner({ sectionName, sectionDescription, image }: HomeWelcomeBannerProps) {
   const [roleLabel, setRoleLabel] = useState(ROLE_LABELS.user);
 
   useEffect(() => {
@@ -1404,7 +1406,12 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelco
   }, []);
 
   return (
-    <div className="hw-banner" data-home-welcome="">
+    <div className={`hw-banner${image ? ' hw-banner--media' : ''}`} data-home-welcome="">
+      {image && (
+        <div className="hw-banner-media" aria-hidden="true">
+          <Img src={image} alt="" draggable={false} width={1408} height={768} loading="eager" fetchPriority="high" />
+        </div>
+      )}
       <div className="hw-avatar">
         <Img src="/images/3d/avatar.png" alt="" draggable={false} width={270} height={320} loading="eager" fetchPriority="high" />
         <span className="hw-avatar-fallback" aria-hidden="true"><UserRound size={34} strokeWidth={2.2} /></span>
@@ -1413,6 +1420,7 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelco
         <small>أهلا بك في BRAVO</small>
         <strong>{roleLabel}</strong>
         {sectionName && <span className="hw-section">{sectionName}</span>}
+        {sectionDescription && <p className="hw-desc">{sectionDescription}</p>}
       </div>
       {/* جولة ٦١: أزرار الإشعارات/الحساب/الإعدادات/الخروج حُذفت من بانر اللوحة (مكررة مع الشريط الجانبي والهيدر) — البانر صار سطر ترحيب مضغوط */}
     </div>
@@ -2635,7 +2643,7 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
       )}
       {(activeTab === 'overview' || activeTab === 'dashboard') && (
         <>
-          <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} />
+          <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} image={section.image} />
 
           <SectionDashboardInsights
             sectionId={section.id}
@@ -3129,7 +3137,7 @@ export function SectionDashboard({ sectionId }: { sectionId: SectionId }) {
     return (
       <div className="space-y-8 sp-page form-tinted" data-section={sectionId}
         style={{ ['--sp-c' as string]: failedSection.color, ['--sp-cl' as string]: failedSection.colorLight } as React.CSSProperties}>
-        <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} />
+        <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} image={failedSection.image} />
         <div className="sp-auto-5">
           <Img src={failedSection.image} alt={failedSection.name} className="sp-auto-6" width={1408} height={768} loading="eager" fetchPriority="high" />
           <div className="sp-auto-7" />

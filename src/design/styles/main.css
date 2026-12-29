@@ -46147,6 +46147,13 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 /* جولة ٦٠: hw-shine كانت تحرك background-position بلا نهاية (رسم مستمر) — صارت لمعة ثابتة */
 .hw-banner>*{position:relative;z-index:2}
 
+/* جولة ٦٢: صورة القسم خلفية مدمجة في بانر الترحيب — هيدر واحد بصورة وترحيب */
+.hw-banner .hw-banner-media{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:cover;display:block}
+.hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 66%,transparent),color-mix(in srgb,var(--sp-cl,#60a5fa) 40%,transparent) 58%,color-mix(in srgb,var(--sp-c,#1d4ed8) 52%,transparent))}
+.hw-banner--media{min-height:200px;align-items:center}
+.hw-banner .hw-desc{margin:4px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);max-width:560px}
+
 /* الأفاتار */
 .hw-avatar{
   width:88px;height:88px;border-radius:26px;flex:none;
