@@ -54582,3 +54582,37 @@ html body #bravo-workspace [data-section="formula-lab"] .empty-state .empty-stat
 html body #bravo-workspace [data-section="formula-lab"] .empty-state .empty-state-description {
   margin-bottom: var(--gap-r125) !important;
 }
+
+/* ===== جولة ٨٣ — إصلاح اللون الموف والظل والهافر في الخطوة الثانية =====
+   الشريط البنفسجي كان فاقعًا بدرجتين، وظل أزراره في السكون كهرماني
+   (rgba(217,119,6)- تسرب من طبقة الأزرار العامة) على زر بنفسجي،
+   وأيقونة الفراغ تطفو وتتمايل بلا توقف (حركة دائمة) وظلها كحلي غريب.
+   تدرج بنفسجي أعمق بثلاث درجات كشريط الخطوة الأولى الذهبي، وظلال
+   بنفسجية العائلة في السكون والهافر، وإيقاف حركة الأيقونة الدائمة
+   مع هافر رفع خفيف مقصود. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header {
+  background: linear-gradient(135deg, rgb(139, 92, 246), rgb(109, 40, 217) 55%, rgb(76, 29, 149)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -14px rgba(76, 29, 149, 0.65) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .empty-state-icon {
+  background: linear-gradient(145deg, rgb(139, 92, 246), rgb(109, 40, 217)) !important;
+  box-shadow: 0 10px 20px -10px rgba(109, 40, 217, 0.45) !important;
+  animation: none !important;
+  transform: none !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .empty-state-icon:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 24px -10px rgba(109, 40, 217, 0.55) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .form-card-action {
+  background: linear-gradient(135deg, rgb(139, 92, 246), rgb(109, 40, 217) 55%, rgb(76, 29, 149)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -6px rgba(109, 40, 217, 0.45) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .form-card-action:hover {
+  background: linear-gradient(135deg, rgb(167, 139, 250), rgb(124, 58, 237) 55%, rgb(91, 33, 182)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 22px -10px rgba(76, 29, 149, 0.5) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .hdr-action-btn:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px rgba(46, 16, 101, 0.5) !important;
+}
