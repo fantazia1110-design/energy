@@ -4531,11 +4531,7 @@ a.btn:hover:not(:disabled) {
   100% { transform: scale(1.3); opacity: 0; }
 }
 
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
+/* جولة ٦٠: keyframes gradient-shift محذوفة — الطبقة ثابتة */
 
 @keyframes bounce-in {
   0% { transform: scale(0.3); opacity: 0; }
@@ -23167,7 +23163,7 @@ a.bravo-add-btn:focus-visible {
 .fd-auto-42 { color: var(--fd-sc); border: 1.5px solid color-mix(in srgb, var(--fd-sc) 45%, var(--fd-white)); box-shadow: 0 5px 14px -7px color-mix(in srgb, var(--fd-sc) 40%, var(--ds-color-transparent));  }
 .fd-auto-43 { border-color: color-mix(in srgb, var(--fd-sc) 38%, var(--ds-color-transparent)); transition: border-color var(--ds-t-0p3) var(--ds-ease-default), border-style var(--ds-t-0p3) var(--ds-ease-default); }
 .fd-auto-44 { transition: color var(--ds-t-0p3) var(--ds-ease-default), border-color var(--ds-t-0p3) var(--ds-ease-default); }
-.fd-auto-45 { background: linear-gradient(100deg, var(--ds-color-transparent) 20%, var(--fd-white-14) 45%, var(--fd-white-28) 50%, var(--fd-white-14) 55%, var(--ds-color-transparent) 80%); background-size: 250% 100%; animation: gradient-shift var(--ds-t-5) var(--ds-ease-in-out) infinite; }
+.fd-auto-45 { background: linear-gradient(100deg, var(--ds-color-transparent) 20%, var(--fd-white-14) 45%, var(--fd-white-28) 50%, var(--fd-white-14) 55%, var(--ds-color-transparent) 80%); background-size: 250% 100%; background-position:50% 50%; }
 .fd-auto-46 { background: var(--ds-shine-gradient); animation: shineSweep var(--ds-shine-dur) var(--ds-ease-linear) infinite; }
 .fd-auto-47 { background: linear-gradient(135deg, var(--fd-violet-500), var(--fd-violet-700)); border: 2px solid var(--fd-white-90); box-shadow: 0 5px 16px -4px var(--fd-violet-800-80); transition: box-shadow var(--ds-t-0p35) var(--ds-ease-default); cursor: pointer; }
 .fd-auto-48 { animation: iconFloat var(--ds-t-1p6) var(--ds-ease-in-out) infinite; }
@@ -23806,7 +23802,7 @@ html body .matpick .matpick-popup .select-option.selected { background: var(--mp
 /* أنماط src/components/formula/MethodStepsCard.tsx — مصدرها الوحيد هنا. */
 .msc-auto-1 { border: var(--msc-dyn-1); box-shadow: var(--msc-dyn-2); }
 .msc-auto-2 { background: var(--msc-dyn-3); padding: calc(1.6rem * var(--density)) calc(1rem * var(--density)) calc(1.4rem * var(--density)); }
-.msc-auto-3 { background: linear-gradient(100deg, var(--ds-color-transparent) 20%, var(--msc-white-14) 45%, var(--msc-white-28) 50%, var(--msc-white-14) 55%, var(--ds-color-transparent) 80%); background-size: 250% 100%; animation: gradient-shift var(--ds-t-5) var(--ds-ease-in-out) infinite; }
+.msc-auto-3 { background: linear-gradient(100deg, var(--ds-color-transparent) 20%, var(--msc-white-14) 45%, var(--msc-white-28) 50%, var(--msc-white-14) 55%, var(--ds-color-transparent) 80%); background-size: 250% 100%; background-position:50% 50%; }
 .msc-auto-4 { background: var(--ds-shine-gradient); animation: shineSweep var(--ds-shine-dur) var(--ds-ease-linear) infinite; }
 .msc-auto-5 { background: var(--msc-dyn-4); border: 3px solid var(--msc-white-85); box-shadow: 0 12px 30px -6px var(--msc-black-45), 0 0 0 4px var(--msc-violet-400-35); }
 .msc-auto-6 { text-shadow: 0 3px 12px var(--msc-black-50); }
@@ -33769,41 +33765,14 @@ html body #bravo-workspace .main-content :is(td, th) .rm-status-pill > * {
   opacity: 0;
   transform: translate3d(-220%, 0, 0) skewX(-14deg);
   backface-visibility: hidden;
-  animation-name: bravo-currency-gleam;
-  animation-duration: var(--curr-gleam-dur, 5.6s);
-  animation-timing-function: var(--ds-ease-in-out);
-  animation-delay: var(--curr-gleam-delay, 2.6s);
-  animation-iteration-count: infinite;
-  animation-fill-mode: both;
+  /* جولة ٦٠: لا أنيميشن لانهائي على كل شارة عملة — كانت ٣٢ نسخة شغالة باستمرار على الرئيسية */
 }
 
-@keyframes bravo-currency-gleam {
-  0%,
-  10% {
-    opacity: 0;
-    transform: translate3d(-220%, 0, 0) skewX(-14deg);
-  }
-  18% {
-    opacity: var(--curr-a);
-  }
-  44% {
-    opacity: var(--curr-a);
-  }
-  52% {
-    opacity: 0;
-    transform: translate3d(220%, 0, 0) skewX(-14deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(220%, 0, 0) skewX(-14deg);
-  }
-}
+/* جولة ٦٠: keyframes لمعة الشارات محذوفة — الشارة ثابتة بلا حركة مستمرة */
 
 /* ---------- (2) الشارة النصية (رمز صغير جنب المبلغ) ---------- */
 .currency-badge--text .currency-badge-label::after {
   --curr-a: var(--curr-chip-alpha, 0.5);
-  animation-duration: var(--curr-chip-dur, 6.8s);
-  animation-delay: var(--curr-gleam-delay, 3.4s);
 }
 
 /* ---------- (3) المفاتيح: تشغيل/إيقاف بدون إعادة تشغيل ---------- */
@@ -46166,8 +46135,7 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 .hw-banner::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
   background:linear-gradient(115deg,transparent 32%,var(--p-rgba-255-255-255-0-26) 49%,transparent 64%);
-  background-size:240% 100%;background-position:120% 0;
-  animation:hw-shine 5.5s ease-in-out infinite;
+  background-size:240% 100%;background-position:35% 0;
 }
 .hw-banner::after{
   content:"BRAVO";position:absolute;z-index:0;pointer-events:none;
@@ -46176,7 +46144,7 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
   color:var(--p-rgba-255-255-255-0-07);white-space:nowrap;
 }
 @keyframes hw-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes hw-shine{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+/* جولة ٦٠: hw-shine كانت تحرك background-position بلا نهاية (رسم مستمر) — صارت لمعة ثابتة */
 .hw-banner>*{position:relative;z-index:2}
 
 /* الأفاتار */
@@ -46223,8 +46191,7 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 .hw-actions::before{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(115deg,transparent 30%,var(--p-rgba-255-255-255-0-34) 49%,transparent 65%);
-  background-size:240% 100%;background-position:130% 0;
-  animation:hw-shine 4.8s 1s ease-in-out infinite;
+  background-size:240% 100%;background-position:45% 0;
 }
 @keyframes hw-dock-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 .hw-action .hw-btn,.hw-action .notification-bell-btn{animation:hw-icon-bob 3.6s ease-in-out infinite}

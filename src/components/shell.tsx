@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٥٩</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٠</p>
         </div>
       )}
     </>
@@ -748,13 +748,18 @@ export function ScrollButtons() {
     window.addEventListener('resize', invalidate, { passive: true });
     const { el, win } = getScroller();
     if (!win) el.addEventListener('scroll', update, { passive: true });
-    // تحديث دوري خفيف يعمل كمان كـ cache invalidation لو اتغير التخطيط
-    const t = setInterval(invalidate, 600);
+    // إبطال الكاش عند تغيّر أبعاد الصفحة (نمو محتوى/طي قائمة) بـ ResizeObserver
+    // بدل polling كل ٦٠٠ms كان يقرأ التخطيط باستمرار ويسبب تكتكة — جولة ٦٠
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { cached.current = null; update(); }) : null;
+    if (ro) {
+      ro.observe(document.documentElement);
+      if (document.body) ro.observe(document.body);
+    }
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', invalidate);
       if (!win) el.removeEventListener('scroll', update);
-      clearInterval(t);
+      ro?.disconnect();
       if (raf.current) cancelAnimationFrame(raf.current);
     };
   }, [update, getScroller]);
