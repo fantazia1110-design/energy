@@ -54745,3 +54745,30 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
   height: 20px !important;
   flex: 0 0 auto !important;
 }
+
+/* ===== جولة ٨٧ — توحيد شريط معلومة الخطوة الأولى في شريط واحد =====
+   كان الشريط حاوية كهرمانية فاتحة جواها كبسولة أغمق للنص وأيقونة
+   ⓘ صغيرة بره الكبسولة على الحافة — فبدا كزرٍّ داخل شريط لا كملاحظة
+   واحدة، وكان يرتفع -٤px ويلمع عند الوقوف رغم إنه عنصر معلوماتي
+   غير تفاعلي. الآن الشريط نفسه هو الكهرماني الداكن (نفس تدرّج
+   الكبسولة القديم) والنص والأيقونة مباشرة عليه كمجموعة واحدة
+   متمركزة، والأيقونة أكبر، والوقوف ثابت بلا رفع ولا لمعان. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-34 {
+  background: linear-gradient(135deg, rgb(180, 83, 9), rgb(146, 64, 14)) !important;
+  padding: 12px 18px !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-34:hover {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: rgba(217, 119, 6, 0.4) 0px 8px 18px -10px, rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-34 .si-formula-lab-35 {
+  background: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-34 svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 auto !important;
+}
