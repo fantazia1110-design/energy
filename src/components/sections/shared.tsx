@@ -6,12 +6,11 @@ import Link from 'next/link';
 import { ArrowLeftRight, Boxes, Calendar, ClipboardList, Download, FileCheck2, FileEdit, FileSpreadsheet, FileText, FlaskConical, Layers, Package, Printer, ShoppingCart, Tags, Warehouse } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EtaDocumentsView, FormulaLabView, InventoryView, InvoicesView, LotsView, type PosProduct, PriceListsView, PricingDraftsView, RawMaterialPricesListView, RawMaterialsView, SalesView, SavedOperatingFormulasView, WarehousesView } from '@/components/sections/views';
+import { EtaDocumentsView, FormulaLabView, InventoryView, InvoicesView, LotsView, type PosProduct, PriceListsView, PricingDraftsView, RawMaterialPricesListView, RawMaterialsView, SalesView, WarehousesView } from '@/components/sections/views';
 import { type SectionId, moduleCssVars } from '@/config/sections';
 import { Button, Checkbox, Img, Modal, PageTabs, Select } from '@/design/primitives';
 import { type ReportColumn, buildReportWorkbook } from '@/lib/accounting';
 import { downloadBlob } from '@/lib/core';
-import type { Formula } from '@/lib/formula';
 import { getLocalizedName } from '@/lib/core';
 
 /* ═════════ src/components/sections/AccountingModeGate.tsx (مدمج) ═════════ */
@@ -247,7 +246,7 @@ export function ExportButtons({
 
 
 
-export type FormulaLabTab = 'lab' | 'drafts' | 'saved';
+export type FormulaLabTab = 'lab' | 'drafts';
 
 export function FormulaLabTabs({
   sectionId,
@@ -256,9 +255,8 @@ export function FormulaLabTabs({
   sectionId?: SectionId;
   initialTab?: FormulaLabTab;
 }) {
-  const [openFormula,setOpenFormula]=useState<Formula|null>(null);
   const [tab, setTab] = useState<FormulaLabTab>(initialTab);
-  const [visited, setVisited] = useState<Record<FormulaLabTab, boolean>>({ lab: initialTab === 'lab', drafts: initialTab === 'drafts',saved:initialTab==='saved' });
+  const [visited, setVisited] = useState<Record<FormulaLabTab, boolean>>({ lab: initialTab === 'lab', drafts: initialTab === 'drafts' });
   const selectTab = (key: string) => {
     const next = key as FormulaLabTab;
     setVisited((previous) => ({ ...previous, [next]: true }));
@@ -266,7 +264,6 @@ export function FormulaLabTabs({
   };
   const tabs: Array<{ key: FormulaLabTab; label: string; icon: React.ReactNode }> = [
     { key: 'lab', label: 'تسعير الطلبية', icon: <FlaskConical size={18} /> },
-    {key:'saved',label:'التركيبات بالتشغيل',icon:<FlaskConical size={18}/>},
     { key: 'drafts', label: 'مسودات التسعير', icon: <FileEdit size={18} /> },
   ];
   const navigation = (
@@ -277,9 +274,8 @@ export function FormulaLabTabs({
   return (
     <div className="formula-lab-workspace">
       {visited.lab && <div className="pricing-tab-panel" hidden={tab !== 'lab'} inert={tab !== 'lab'}>
-        <FormulaLabView openFormula={openFormula} sectionId={sectionId} navigation={navigation} active={tab === 'lab'} />
+        <FormulaLabView sectionId={sectionId} navigation={navigation} active={tab === 'lab'} />
       </div>}
-      {visited.saved && <div className="pricing-tab-panel" hidden={tab!=='saved'} inert={tab!=='saved'}><SavedOperatingFormulasView sectionId={sectionId} navigation={navigation} onOpen={formula=>{setOpenFormula(formula);selectTab('lab');}}/></div>}
       {visited.drafts && <div className="pricing-tab-panel" hidden={tab !== 'drafts'} inert={tab !== 'drafts'}>
         <PricingDraftsView sectionId={sectionId} navigation={navigation} active={tab === 'drafts'} />
       </div>}
