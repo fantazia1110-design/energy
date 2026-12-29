@@ -45045,7 +45045,7 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
   /* المبلغ وشارة العملة في سطر واحد دائماً */
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.money,.rm-money) {
     display: inline-flex !important;
-    flex-direction: row !important;
+    flex-direction: column !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 6px !important;
@@ -45060,7 +45060,7 @@ html body #bravo-workspace.app-shell .main-content .bravo-data-table .rm-action-
 /* المبلغ والعملة سطر واحد على الكمبيوتر كمان */
 html body #bravo-workspace.app-shell .main-content .bravo-data-table :is(.money,.rm-money) {
   display: inline-flex !important;
-  flex-direction: row !important;
+  flex-direction: column !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
   gap: 6px !important;
@@ -45656,8 +45656,8 @@ html body :is(.scroll-top-btn,.scroll-btn,.back-to-top) {
   }
   /* الرقم وشاراته سطر واحد من جهة البداية */
   html body #bravo-workspace.app-shell .main-content .dt-fit-viewport[data-table-view='records'] .bravo-data-table :is(.rm-measure-cell,.rm-measure-tags,.money,.rm-money) {
-    display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
-    align-items: center !important; justify-content: flex-start !important;
+    display: inline-flex !important; flex-direction: column !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: center !important;
     gap: 6px !important; white-space: nowrap !important; max-width: 100% !important;
   }
   /* إحصائيات: عمودان متساويان */
@@ -51589,7 +51589,7 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
 
 /* ════════════════════════════════════════════════════════════════
    إصلاحات تصميمية مركزية (2026-12-27) — تُحمَّل أخيراً فتتقدّم على قواعد أقدم
-   1) المال في الجداول: رقم + رمز عملة في سطر واحد (لا كبسولة تحت الرقم)
+   1) المال في الجداول: الرقم فوق وشارة العملة تحته ممركزة (جولة ٦٩ — عكس قرار السطر الواحد)
    2) أزرار إجراءات الجداول: لا تنكمش ولا يلتفّ نصّها + عمود بعرض كافٍ
    3) كبسولات الحالة: لا تتمدد بعرض العمود
    4) بلاطات الصور البديلة: مظهر موحّد (جداول / POS / عناصر الإنتاج)
@@ -51597,8 +51597,8 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
    6) جوال: حدّ أدنى لعرض الجدول داخل منطقة التمرير (ما لم يعمل وضع البطاقات)
    ════════════════════════════════════════════════════════════════ */
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money,.rm-money,.rm-measure-cell) {
-  flex-direction: row !important;
-  align-items: baseline !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 html body .bravo-data-table .currency-badge--text {
   padding: 0 !important;
@@ -51654,12 +51654,12 @@ html body .dt-scroll-region {
 
 /* ═══ إصلاحات مركزية — جولة ٢ (تجاوز قواعد الجداول الشاملة القديمة ذات الأولوية الأعلى) ═══ */
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) :is(.money,.rm-money,.rm-measure-cell) {
-  flex-direction: row !important;
-  align-items: baseline !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 html body #bravo-workspace.app-shell .main-content .bravo-smart-table :is(.money,.rm-money,.rm-measure-cell) {
-  flex-direction: row !important;
-  align-items: baseline !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 html body #bravo-workspace.app-shell .main-content :is(table.table,.bravo-data-table) td[data-cell-kind="actions"] :is(.rm-action-btn,[data-table-action]):not(.bravo-badge):not(.rm-status-pill):not(.currency-badge) {
   flex: 0 0 auto !important;
@@ -53876,4 +53876,38 @@ html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashbo
 }
 html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card .bravo-stat-card-value {
   width: 100% !important;
+}
+
+/* ═══ جولة ٦٩: في الجداول العملة تحت الرقم وممركزة ومحسّنة ═══ */
+html body #bravo-workspace.app-shell .main-content table tbody td :is(.money, .rm-money),
+html body .modal-overlay table tbody td :is(.money, .rm-money) {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  text-align: center !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+html body #bravo-workspace.app-shell .main-content table tbody td:has(:is(.money, .rm-money)),
+html body .modal-overlay table tbody td:has(:is(.money, .rm-money)) {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+html body #bravo-workspace.app-shell .main-content table tbody td .dt-cell-value:has(> :is(.money, .rm-money)),
+html body .modal-overlay table tbody td .dt-cell-value:has(> :is(.money, .rm-money)) {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+html body #bravo-workspace.app-shell .main-content table tbody td :is(.money, .rm-money) .currency-badge,
+html body .modal-overlay table tbody td :is(.money, .rm-money) .currency-badge {
+  margin: 0 !important;
+  align-self: center !important;
+}
+html body #bravo-workspace.app-shell .main-content table tbody td :is(.money, .rm-money) :is(.money-number, .num-text),
+html body .modal-overlay table tbody td :is(.money, .rm-money) :is(.money-number, .num-text) {
+  text-align: center !important;
+  line-height: 1.35 !important;
 }
