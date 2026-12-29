@@ -54430,3 +54430,93 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
 html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] .formula-workspace-tabs .form-tabs .form-tab .form-tab-label {
   white-space: nowrap !important;
 }
+
+/* ===== جولة ٨٠ — تنسيق التباعد في قسم معمل التركيبات على مقياس موحد =====
+   كل القيم على سلم --gap-r* الخاص بالنظام (يحترم الكثافة): حشوات كروت
+   موحدة، فجوات شبكات موحدة، وهوامش الصفحات بإيقاع واحد من الهيدر لآخر بانل. */
+html body #bravo-workspace [data-section="formula-lab"] .page-header {
+  margin-bottom: var(--gap-r150) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .formula-workspace-tabs .form-tabs {
+  margin-bottom: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .lab-wizard-stepper {
+  padding: var(--gap-r125) !important;
+  margin-bottom: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .lab-wizard-steps {
+  margin-top: var(--gap-r100) !important;
+  padding-top: 0 !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .card-body {
+  padding: var(--gap-r125) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-1 .si-formula-lab-2 {
+  gap: var(--gap-r100) !important;
+  padding-bottom: 0 !important;
+  margin-bottom: var(--gap-r150) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-1 .pp-formula-info-grid {
+  gap: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-1 .input-label {
+  margin-bottom: var(--gap-r35) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-1 .si-formula-lab-34 {
+  margin-top: var(--gap-r100) !important;
+  margin-bottom: var(--gap-r125) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .quality-family-grid {
+  gap: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .op-items-grid {
+  padding: 0 !important;
+  gap: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .lab-box {
+  padding: var(--gap-r85) !important;
+  gap: var(--gap-r60) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pp-fields-grid {
+  gap: var(--gap-r100) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pp-field-label {
+  margin-bottom: var(--gap-r35) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pp-facts-bar {
+  margin-top: var(--gap-r35) !important;
+  margin-bottom: 0 !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box {
+  padding: var(--gap-r75) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-group {
+  padding: var(--gap-r75) var(--gap-r85) !important;
+  gap: var(--gap-r60) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-auto-1 {
+  gap: var(--gap-r65) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pp-stack {
+  gap: var(--gap-r125) !important;
+}
+
+/* ===== جولة ٨٠ (تتمة) — حسم تعارضات التباعد المتبقية بسلسلة أقوى ===== */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] .page-header {
+  margin-bottom: var(--gap-r150) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-2 {
+  margin-bottom: var(--gap-r150) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-4 .card-body,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-5 .card-body {
+  padding: var(--gap-r125) !important;
+}
+
+/* ===== جولة ٨٠ (تتمة ٢) — الهامش الكبير بمعامل من r100 بدل r150 غير المعرفة ===== */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] .page-header {
+  margin-bottom: calc(var(--gap-r100) * 1.5) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-2 {
+  margin-bottom: calc(var(--gap-r100) * 1.5) !important;
+}
