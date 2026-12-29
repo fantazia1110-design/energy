@@ -54184,3 +54184,13 @@ html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-
   text-shadow: 0 1px 0 var(--p-rgba-0-0-0-0-35), 0 2px 4px var(--p-rgba-0-0-0-0-35) !important;
   box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-0-45), inset 0 -6px 12px -6px var(--p-rgba-0-0-0-0-5) !important;
 }
+
+/* ===== جولة ٧٤ — إكمال شريط هيدر كروت «درجة الجودة» حتى الحافتين =====
+   قاعدة أبناء الكارت العامة في المعمل (‎> *‎) تفرض max-width:100% على كل عنصر،
+   فكان الشريط الممدّد بالهامش السالب يُقصّ عند عرض صندوق المحتوى ويقف ناقصًا
+   من الحافة المقابلة. هنا يُرفع الحد عن الهيدر وحده فيمتدّ بعرض الكارت كاملًا. */
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-head {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
