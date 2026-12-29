@@ -54616,3 +54616,73 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
 html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .hdr-action-btn:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px rgba(46, 16, 101, 0.5) !important;
 }
+
+/* ===== جولة ٨٤ — توحيد عناصر شريط الخطوة الثانية على شكل وتأثير واحد =====
+   كان في الشريط أربع عناصر بأشكال مختلفة: شارتان صغيرتان (٢٦px،
+   حواف دائرية كاملة، خط ٩٠٠) لا تساويان ارتفاع الأزرار (٤١px،
+   حواف ١٢px)، والشارة غير التفاعلية «الخطوة الحالية» ترتفع عند
+   الوقوف عليها، والحشوات مختلفة بين كل عنصر. توحيد كامل على
+   هندسة الأزرار الموحدة (٤١px × حافة ١٢px × حشوة ١٦) ووزن خط
+   واحد، مع بقاء تدرج الحالات اللونية (شارات داكنة، شرح زجاجي،
+   إضافة مصمتة) — ورفع موحد -٢px للأزرار فقط عند الوقوف. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .lab-step-card-status,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count {
+  height: 41px !important;
+  min-height: 41px !important;
+  border-radius: 12px !important;
+  padding-inline: 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .lab-step-card-status:hover,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .hdr-action-btn {
+  padding-inline: 16px !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .hdr-action-btn:hover {
+  transform: translateY(-2px) !important;
+  background-color: rgba(255, 255, 255, 0.24) !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-action {
+  padding-inline: 16px !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-action:hover {
+  transform: translateY(-2px) !important;
+}
+
+/* ===== جولة ٨٤ (تتمة) — فك قيد ارتفاع الشارات وإطفاء لمعة عدّاد المكونات =====
+   نظام الشارات العام يفرض max-height: var(--ds-badge-height) على الشارتين
+   فبقيتا ٣٥px رغم height:41px. نلغي القيد في نطاق شريط الخطوة الثانية،
+   ونطفئ تأثير وقوف عدّاد المكونات (رفع + لمعة ::after متحركة) لأنه شارة
+   غير تفاعلية كبقية الشارات الموحّدة. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .lab-step-card-status,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count {
+  max-height: none !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count:hover {
+  background-color: rgba(76, 29, 149, 0.26) !important;
+  filter: none !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count::after,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .lab-step-card-status::after {
+  content: none !important;
+  animation: none !important;
+}
+
+/* ===== جولة ٨٤ (تتمة ٢) — ارتفاع الشارتين بتوكن الأزرار نفسه =====
+   أزرار الشريط ارتفاعها الفعلي ٤٨px (توكن --btn-h-md) ثم تُصغّرها
+   واجهة البرنامج بصريًّا إلى ٤١. الشارتان بـ ٤١px مطلقة ظهرتا ٣٥px
+   بصريًّا. نوحّد الارتفاع على التوكن نفسه فتتساوى الأربعة بصريًّا. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .lab-step-card-status,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-2 .card-header .form-card-count {
+  height: var(--btn-h-md) !important;
+  min-height: var(--btn-h-md) !important;
+}
