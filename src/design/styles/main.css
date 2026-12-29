@@ -54772,3 +54772,261 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
   height: 20px !important;
   flex: 0 0 auto !important;
 }
+
+/* ===== جولة ٨٨ — مراجعة شاملة: إيقاف الحركات الدائمة على العناصر السلبية وإصلاح الأزرار المسحوقة والمقصوصة =====
+   جولة فحص قسمًا قسمًا (قياس حي + لقطات لكل صفحة) أظهرت عيوبًا متكررة:
+   أيقونات الحالة الفارغة تطفو للأبد، وهج نابض في هيدر الشريط الجانبي،
+   شارة «مختارة» ونصوص فارغة نابضة، أيقونات تحذير ترقص، وشرائط لمعة
+   ميتة ما زالت متحركة؛ وكروت إحصائية معلوماتية ترتفع وتكبر أيقوناتها
+   عند الوقوف؛ وزر «الأعمدة» يقاس ٢٣px في بعض الصفحات بدل مقاس
+   النظام؛ وأيقونات توسيع شجرة الحسابات مسحوقة لعرض صفر لأن عقد
+   الأزرار العام يفرض حشوة ١٤px على زر ٢٨px؛ وأسهم شريط تصفية
+   المنتجات مسحوقة لنفس السبب؛ وأزرار إجراءات المستودعات والعملاء
+   تنقصّ في سطرين أو تفيض عن العمود؛ وقوائم شيكات حمراء ثقيلة
+   بعرضين مختلفين بجوار حقل بحث أبيض؛ وصورة بطاقة اختيار القسم
+   في الرئيسية مقصوصة الجوانب. الكل ثابت الآن أو مضبوط على النظام. */
+.empty-state-icon {
+  animation: none !important;
+}
+.empty-state-icon:hover {
+  scale: 1 !important;
+  transform: none !important;
+}
+.sidebar-header::before {
+  animation: none !important;
+}
+.quality-btn-selected {
+  animation: none !important;
+}
+.wm-empty-text {
+  animation: none !important;
+}
+.animate-warn,
+.animate-tip {
+  animation: none !important;
+}
+.fd-auto-45,
+.fd-auto-46,
+.msc-auto-3,
+.msc-auto-4 {
+  display: none !important;
+}
+.fd-auto-48 {
+  animation: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover {
+  transform: none !important;
+  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--sc) 70%, transparent), 0 2px 6px -4px color-mix(in srgb, var(--sc) 45%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card:active {
+  transform: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover .bravo-stat-card-icon {
+  transform: none !important;
+  box-shadow: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card:hover .bravo-stat-card-value {
+  transform: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .dt-columns-btn {
+  min-height: var(--btn-h-md) !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 8px 14px !important;
+}
+.dt-cell-value button[class~="h-7"] {
+  padding: 0 !important;
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-height: 1.75rem !important;
+}
+.dt-cell-value button[class~="h-7"] > svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+.category-strip-tools button {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+.category-strip-tools button svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+.rm-action-btn {
+  white-space: nowrap !important;
+}
+.rm-action-btn[class*="wh-auto"] {
+  padding: 6px 9px !important;
+  font-size: 13px !important;
+}
+.customer-action {
+  padding: 6px 9px !important;
+  font-size: 13px !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+}
+td:has(.customer-action) {
+  padding-inline: 8px !important;
+}
+[data-section="debts"] .select-trigger {
+  background: #ffffff !important;
+  border: 1.5px solid #fecdd3 !important;
+  color: #9f1239 !important;
+  box-shadow: 0 2px 8px -4px rgba(159, 18, 57, 0.25) !important;
+}
+[data-section="debts"] .select-trigger :is(.select-value, .select-placeholder) {
+  color: #9f1239 !important;
+  -webkit-text-fill-color: #9f1239 !important;
+}
+[data-section="dashboard"] img {
+  object-fit: contain !important;
+  background: #fff7ed !important;
+}
+
+/* ===== جولة ٨٨ (تتمة) — رفع خصوصية إصلاحات الجولة على القواعد الفائزة فعليًّا =====
+   القياس بعد الجولة أظهر أن قواعد العقد المركزي (هوية أعلى) كانت
+   تتغلب على قواعد الجولة: رفع كروت الإحصائية، وارتفاع زر «الأعمدة»
+   داخل نوافذ المشتريات (خارج .main-content أصلًا)، وحشوة عقد الأزرار
+   على زر توسيع شجرة الحسابات، وارتفاع أسهم شريط تصفية المنتجات،
+   وأزرار مستودعات عمودية مقصوصة النص، وقوائم الشيكات الحمراء.
+   هنا نفس الإصلاحات بخصوصية تعادل الفائز أو تتفوق عليه. */
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card.bravo-stat-card:hover {
+  transform: none !important;
+  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--sc) 70%, transparent), 0 2px 6px -4px color-mix(in srgb, var(--sc) 45%, transparent) !important;
+}
+html body #bravo-workspace.app-shell .main-content .bravo-stat-card.bravo-stat-card:active {
+  transform: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .dt-columns-btn,
+html body #bravo-workspace .dt-columns-btn {
+  min-height: var(--btn-h-md) !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 8px 14px !important;
+}
+html body #bravo-workspace.app-shell .main-content .dt-cell-value button[class~="h-7"] {
+  padding: 0 !important;
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-height: 1.75rem !important;
+}
+html body #bravo-workspace.app-shell .main-content .dt-cell-value button[class~="h-7"] > svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .category-strip-tools button {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+html body #bravo-workspace.app-shell .main-content .category-strip-tools button svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+html body #bravo-workspace.app-shell .main-content .rm-action-btn[class*="wh-auto"] {
+  flex-direction: row !important;
+  height: auto !important;
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-tinted[data-section="debts"] .card-body .select-trigger.select-trigger {
+  background: #ffffff !important;
+  border: 1.5px solid #fecdd3 !important;
+  color: #9f1239 !important;
+  box-shadow: 0 2px 8px -4px rgba(159, 18, 57, 0.25) !important;
+}
+html body #bravo-workspace.app-shell .main-content .form-tinted[data-section="debts"] .card-body .select-trigger.select-trigger :is(.select-value, .select-placeholder) {
+  color: #9f1239 !important;
+  -webkit-text-fill-color: #9f1239 !important;
+}
+
+/* ===== جولة ٨٨ (تتمة ٢) — نفس الإصلاحات داخل @layer base =====
+   القياس أثبت أن قواعد العقد المركزي الفائزة تعيش داخل طبقة
+   (layered !important يتغلب على unlayered !important مهما علت
+   الخصوصية)، وأن زر «الأعمدة» في نوافذ المشتريات مرسوم خارج
+   مساحة العمل أصلًا. الحل: وضع الإصلاحات الأربعة المتبقية في
+   أسبق طبقة (base) ليتغلبوا على العقد في كل الأماكن، وبصيغتين
+   (عامة + داخل المحتوى) لتغطية النوافذ المنبثقة أيضًا. */
+@layer base {
+.dt-columns-btn,
+html body #bravo-workspace.app-shell .main-content .dt-columns-btn {
+  min-height: var(--btn-h-md) !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 8px 14px !important;
+}
+.dt-cell-value button[class~="h-7"],
+html body #bravo-workspace.app-shell .main-content .dt-cell-value button[class~="h-7"] {
+  padding: 0 !important;
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-height: 1.75rem !important;
+}
+.dt-cell-value button[class~="h-7"] > svg,
+html body #bravo-workspace.app-shell .main-content .dt-cell-value button[class~="h-7"] > svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+.category-strip-tools button,
+html body #bravo-workspace.app-shell .main-content .category-strip-tools button {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+.category-strip-tools button svg,
+html body #bravo-workspace.app-shell .main-content .category-strip-tools button svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+}
+.rm-action-btn[class*="wh-auto"],
+html body #bravo-workspace.app-shell .main-content .rm-action-btn[class*="wh-auto"] {
+  flex-direction: row !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+.rm-action-btn[class*="wh-auto"] > *,
+html body #bravo-workspace.app-shell .main-content .rm-action-btn[class*="wh-auto"] > * {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+}
+
+/* ===== جولة ٨٨ (تتمة ٣) — التفاف صف أزرار بطاقات المستودعات وموضع صورة الرئيسية =====
+   صف أزرار المستودع كان مضبوطًا على التفاف في الكلاس لكن قاعدة
+   أقوى فرضت nowrap ففاض الزر الرابع خارج البطاقة؛ نعيد الالتفاف
+   لهذا الصف تحديدًا. وصورة بطاقة اختيار القسم تُرفع قليلًا لأن
+   الشريط العلوي الفارغ كبُر بعد إظهار الصورة كاملة. */
+@layer base {
+  .flex:has(> .rm-action-btn[class*="wh-auto"]) {
+    flex-wrap: wrap !important;
+  }
+}
+[data-section="dashboard"] img {
+  object-position: 50% 32% !important;
+}
