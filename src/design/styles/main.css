@@ -54097,3 +54097,70 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
 .formula-lab-workspace .unit-select-trigger {
   min-height: 42px !important;
 }
+
+/* ===== جولة ٧٢ — إعادة شكل كروت «درجة الجودة» لأبعاد التصميم الأصلي داخل المعمل =====
+   كانت قواعد المعمل تصغّر كل شيء (ميدالية ٣٢px، خطوط .65-.8rem، هيدر حبّة،
+   نصف قطر ١٣px) وتلغي تموضع شارة «مختارة» فكان ارتفاع الكارت يقفز عند الاختيار.
+   هنا ترجع النسب الأصلية: شريط هيدر ممتد الحافة، ميدالية ٣.٤rem، خطوط كاملة،
+   وشارة مختارة مطلقة التموضع — والتوزيع العمودي الحالي كما هو. */
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn {
+  padding: 0 calc(.8rem * var(--density)) calc(.95rem * var(--density)) !important;
+  border-radius: calc(1.35rem * var(--ds-radius-scale, 1)) !important;
+  gap: var(--gap-r50) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-head {
+  align-self: stretch !important;
+  margin: 0 calc(-.8rem * var(--density)) !important;
+  padding: calc(.42rem * var(--density)) calc(.9rem * var(--density)) !important;
+  border-radius: 0 !important;
+  font-size: var(--fs-r84) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-medal {
+  width: 3.4rem !important;
+  height: 3.4rem !important;
+  min-width: 3.4rem !important;
+  min-height: 3.4rem !important;
+  margin: calc(.55rem * var(--density)) 0 0 !important;
+  padding: 0 !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-medal svg {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-name {
+  font-size: var(--fs-r100) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-tagline {
+  font-size: var(--fs-r80) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-stars {
+  gap: var(--gap-r15) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-stars svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-progress {
+  height: 1rem !important;
+  margin-top: calc(.2rem * var(--density)) !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-pct {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: var(--fs-r60) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn > * {
+  position: relative !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-selected {
+  position: absolute !important;
+  top: .4rem !important;
+  inset-inline-end: .5rem !important;
+}
