@@ -41810,7 +41810,7 @@ html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box input::p
 html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box .select-wrapper { width:100% !important; min-width:0 !important; height:100% !important; }
 html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box :is(.select-trigger,.unit-select-trigger) { width:100% !important; min-width:0 !important; height:50px !important; min-height:50px !important; padding:0.5rem !important; border:0 !important; border-radius:0 !important; background:var(--c-amber-50) !important; color:var(--ds-color-amber-ink) !important; box-shadow:none !important; transform:none !important; text-shadow:none !important; }
 html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box :is(.select-value,.select-placeholder,.select-chevron,.unit-select-value,.unit-select-chevron) { color:var(--ds-color-amber-ink) !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; font-size:0.9rem !important; white-space:normal !important; }
-html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box .unit-select { flex:0 0 4rem !important; width:4rem !important; min-width:0 !important; height:50px !important; border-inline-start:1px solid var(--border) !important; }
+html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box .unit-select { flex:0 1 auto !important; width:auto !important; min-width:0 !important; height:50px !important; border-inline-start:1px solid var(--border) !important; }
 html body #bravo-workspace .main-content .pp-formula-info-grid .input-label { display:block !important; font-size:0.9rem !important; line-height:1.6 !important; margin-bottom:0.4rem !important; color:var(--ds-color-amber-ink) !important; text-shadow:none !important; }
 html body #bravo-workspace .main-content .pp-formula-info-grid .input-label::before { content:none !important; display:none !important; }
 html body #bravo-workspace .main-content .pp-formula-info-grid .lab-box:focus-within { border-color:var(--sc,var(--primary)) !important; outline:2px solid color-mix(in srgb,var(--sc,var(--primary)) 25%,transparent) !important; outline-offset:1px !important; }
@@ -54519,4 +54519,45 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
 }
 html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] #lab-step-1 .si-formula-lab-2 {
   margin-bottom: calc(var(--gap-r100) * 1.5) !important;
+}
+
+/* ===== جولة ٨١ — إصلاح عنصرين مكسورين في بطاقة معلومات الخطوة الأولى =====
+   زر «إدارة درجات الجودة» (أيقونة زائد فقط) كان يظهر كبسولة كهرمانية فارغة
+   لأن أيقونته انضغطت لعرض صفر داخل حشوة زر عامة عريضة — حشوة مناسبة للأيقونة
+   فقط ومنع انضغاطها. وحقل الكمية داخل صفوف lab-box كان يفرض عرضًا أدنى
+   فيبرز زناد الوحدة (كجم) خارج الحقل — إتاحة الانكماش. */
+html body #bravo-workspace [data-section="formula-lab"] button[title="إدارة درجات الجودة"] {
+  padding-inline: 8px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] button[title="إدارة درجات الجودة"] svg {
+  flex: 0 0 auto !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .flv-qty-field {
+  min-width: 0 !important;
+}
+
+/* ===== جولة ٨١ (تتمة) — حسم تعارضات أيقونات الأزرار المنفردة وبروز زناد الوحدة =====
+   طبقة الأزرار العامة تفرض max-width:100% على أيقونات الأزرار وحشوة عريضة،
+   فتنضغط أيقونة-فقط الأزرار إلى صفر. نلغي الانضغاط لكل أيقونات أزرار القسم،
+   ونعطي زر إدارة الجودة حشوة وارتفاعًا يناسب الأيقونة وحدها. و container
+   الوحدة في حقل حجم الطلبية مقيد بـ max-width أصغر من أساسه فكان الزناد
+   يبرز خارج الحقل — نحرره لعرضه الأساسي ٦٤px. */
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] button[title="إدارة درجات الجودة"] {
+  padding-inline: 8px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] button[title="إدارة درجات الجودة"] svg {
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] button svg {
+  flex: 0 0 auto !important;
+  max-width: none !important;
 }
