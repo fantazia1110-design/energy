@@ -8978,7 +8978,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
     5: pricingDone,
   };
   const firstIncompleteStep = (LAB_STEPS.find((step) => !stepDone[step.id])?.id ?? 5) as LabStepId;
-  const isStepUnlocked = (id: LabStepId) => LAB_STEPS.every((step) => step.id >= id || stepDone[step.id]);
+  const isStepUnlocked = (_id: LabStepId) => true; // جولة ٧٦: التنقل بين تويبات الخطوات حرّ بدون قفل — كل الخطوات متاحة في أي وقت وبأي ترتيب
   const activeStep = isStepUnlocked(currentStep) ? currentStep : firstIncompleteStep;
   const scrollToLabStep = useCallback((id: LabStepId) => {
     const target = document.getElementById(`lab-step-${id}`);
