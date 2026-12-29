@@ -54164,3 +54164,23 @@ html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-
   top: .4rem !important;
   inset-inline-end: .5rem !important;
 }
+
+/* ===== جولة ٧٣ — قصّ لمعة الميدالية وشريط التقدم داخل حدودهما + إعادة خلفية الهيدر =====
+   قاعدة «> *» في المعمل تفرض overflow:visible على الأبناء، فكانت لمعة الميدالية
+   (شريط مائل ٢٢٠٪) تنساح عبر الكارت كله، ولمعة شريط النسبة تنساح تحته،
+   وخلفية الهيدر كانت بيضاء مسطّحة بدل التدرّج الأغمق المصمم. */
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-medal {
+  overflow: hidden !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-progress {
+  overflow: hidden !important;
+}
+html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-btn-head {
+  background:
+    linear-gradient(180deg, var(--p-rgba-255-255-255-0-22), var(--p-rgba-255-255-255-0) 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--qc, var(--ds-primary-light)) 62%, var(--ds-text-primary)), color-mix(in srgb, var(--qc, var(--ds-primary-light)) 82%, var(--ds-text-primary))) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--p-rgba-255-255-255-0-28) !important;
+  text-shadow: 0 1px 0 var(--p-rgba-0-0-0-0-35), 0 2px 4px var(--p-rgba-0-0-0-0-35) !important;
+  box-shadow: inset 0 1px 0 var(--p-rgba-255-255-255-0-45), inset 0 -6px 12px -6px var(--p-rgba-0-0-0-0-5) !important;
+}
