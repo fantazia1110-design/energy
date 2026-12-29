@@ -54686,3 +54686,39 @@ html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] 
   height: var(--btn-h-md) !important;
   min-height: var(--btn-h-md) !important;
 }
+
+/* ===== جولة ٨٥ — الحل المركزي للمعان في البرنامج كله =====
+   كل لمعات البرنامج (٩٥ قاعدة) مبنية على توكن واحد
+   --ds-shine-gradient؛ تعطيله مركزيًّا يقتلها كلها دفعة واحدة،
+   وتوكنا الأنيميشن --ds-fx-shine / --ds-fx-pill-shine بـ none.
+   اللمعات في قائمة صريحة مكتوبة بتدرجات يدوية لا تمر بالتوكن
+   (رؤوس كروت النماذج، كروت الإحصاءات، البلاطات السريعة، خطوات
+   المصنع، بلاطات النتائج) تُقتل بـ content:none، وعناصر اللمعة
+   المنفردة (شرائح span) تختفي بـ display:none.
+   الاستثناء الوحيد المقصود والشغال سليمًا: لمعة كروت الجودة عند
+   الوقوف — تُستعاد بتدرجها الخاص هنا لأن التوكن تعطّل. */
+:root {
+  --ds-shine-gradient: linear-gradient(105deg, transparent 45%, transparent 55%) !important;
+  --ds-fx-shine: none !important;
+  --ds-fx-pill-shine: none !important;
+}
+html body #bravo-workspace .bravo-form-surface > .form-card-head::after,
+html body #bravo-workspace .bravo-stat-card::after,
+html body #bravo-workspace .bravo-quick-action::after,
+html body #bravo-workspace .factory-step::after,
+html body #bravo-workspace .factory-power-track > span::after,
+html body #bravo-workspace .pp-res-hero::after,
+html body #bravo-workspace .pp-res-tile::after,
+html body #bravo-workspace .lab-step.is-locked .lab-step-content::after {
+  content: none !important;
+  animation: none !important;
+}
+html body #bravo-workspace :is(.hdr-shine, .warn-stat-shine, .warehouse-hub-shine, .bravo-contact-shine, [data-bravo-shine]) {
+  display: none !important;
+}
+html body #bravo-workspace .quality-btn::after {
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.18) 38%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.18) 62%, transparent 75%) !important;
+}
+html body #bravo-workspace .quality-btn:hover::after {
+  animation: shineSweep var(--ds-shine-dur) var(--ds-ease-out) forwards !important;
+}
