@@ -46151,7 +46151,7 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 .hw-banner .hw-banner-media{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 66%,transparent),color-mix(in srgb,var(--sp-cl,#60a5fa) 40%,transparent) 58%,color-mix(in srgb,var(--sp-c,#1d4ed8) 52%,transparent))}
-.hw-banner--media{aspect-ratio:1408/768;max-height:540px;min-height:200px;align-items:center}
+.hw-banner--media{aspect-ratio:1408/768;min-height:200px;align-items:center}
 .hw-banner .hw-desc{margin:4px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);max-width:560px}
 
 /* الأفاتار */
@@ -53859,7 +53859,7 @@ html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(b
 /* ═══ جولة ٦٣: صورة القسم تظهر كاملة بلا قص + إحصائيات اللوحة وأيقوناتها في المنتصف ═══ */
 html body #bravo-workspace.app-shell .main-content .hw-banner--media {
   aspect-ratio: 1408 / 768 !important;
-  max-height: 540px !important;
+  max-height: none !important;
 }
 html body #bravo-workspace.app-shell .main-content .hw-banner .hw-banner-media img {
   object-fit: contain !important;
