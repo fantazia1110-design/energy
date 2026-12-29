@@ -54201,3 +54201,133 @@ html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-
 [data-section="formula-lab"] .lab-step[hidden] {
   display: none !important;
 }
+
+/* ===== جولة ٧٧ — تحسين شامل لقسم معمل التركيبات: أسطح وظلال وهوفر وتنظيم =====
+   كروت التشغيل بتدرّج أفتح وظل أعمق، حقول التسعير بسطح فاتح بدل اللوح المصمت،
+   مخرجات التسعير بمجموعات ملوّنة ناعمة وصفوف بيضاء مضغوطة، توحيد نصف قطر
+   كارت المعلومات، حلقات تركيز موحدة، وتهدئة حالة فراغ المكونات. */
+html body #bravo-workspace [data-section="formula-lab"] .formula-lab-info-card {
+  border-radius: 32px !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .lab-box:focus-within {
+  border-color: var(--p-f59e0b) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-f59e0b) 38%, transparent), 0 8px 18px -10px rgba(217, 119, 6, 0.35) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .lab-box {
+  background: linear-gradient(165deg, var(--p-d97706), var(--p-b45309) 55%, var(--p-92400e)) !important;
+  border: 1.5px solid color-mix(in srgb, var(--p-f59e0b) 60%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -16px 26px -20px rgba(69, 26, 3, 0.55), 0 12px 26px -14px rgba(146, 64, 14, 0.5) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .lab-box:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -16px 26px -20px rgba(69, 26, 3, 0.5), 0 20px 36px -16px rgba(146, 64, 14, 0.55) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .lab-box:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-f59e0b) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -16px 26px -20px rgba(69, 26, 3, 0.55), 0 12px 26px -14px rgba(146, 64, 14, 0.5) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .bravo-mode-pill {
+  padding: 10px 14px !important;
+  font-weight: 800 !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pill--active) {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--p-f59e0b) 9%, var(--ds-surface-solid)), color-mix(in srgb, var(--p-f59e0b) 17%, var(--ds-surface-solid))) !important;
+  border: 1.5px solid color-mix(in srgb, var(--p-f59e0b) 45%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px -10px rgba(217, 119, 6, 0.4) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box input {
+  color: var(--p-7c2d12) !important;
+  -webkit-text-fill-color: var(--p-7c2d12) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box button[aria-pressed="false"] {
+  background: rgba(255, 255, 255, 0.55) !important;
+  color: var(--p-92400e) !important;
+  border: 1px solid color-mix(in srgb, var(--p-f59e0b) 40%, transparent) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box button[aria-pressed="true"] {
+  background: #ffffff !important;
+  color: var(--p-92400e) !important;
+  box-shadow: 0 2px 8px -2px rgba(146, 64, 14, 0.35) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-group.pps-group-amber {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--p-f59e0b) 14%, var(--ds-surface-solid)), color-mix(in srgb, var(--p-f59e0b) 23%, var(--ds-surface-solid))) !important;
+  border: 1.5px solid color-mix(in srgb, var(--p-f59e0b) 42%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 12px 26px -16px rgba(217, 119, 6, 0.45) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-group.pps-group-green {
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(22 163 74) 12%, var(--ds-surface-solid)), color-mix(in srgb, rgb(22 163 74) 20%, var(--ds-surface-solid))) !important;
+  border: 1.5px solid color-mix(in srgb, rgb(22 163 74) 42%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 12px 26px -16px rgba(22, 163, 74, 0.4) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-out {
+  background: var(--ds-surface-solid) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 2px 8px -3px rgba(15, 23, 42, 0.12) !important;
+  padding: 9px 14px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-out:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.18) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-label {
+  color: color-mix(in srgb, var(--ds-text-primary) 58%, transparent) !important;
+  font-size: 14px !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-value {
+  color: var(--p-92400e) !important;
+  -webkit-text-fill-color: var(--p-92400e) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-group-green .pps-out-value {
+  color: var(--p-14532d) !important;
+  -webkit-text-fill-color: var(--p-14532d) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-deepRed .pps-out-value {
+  color: var(--p-991b1b) !important;
+  -webkit-text-fill-color: var(--p-991b1b) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-value .money-number {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-strip {
+  background: var(--p-f59e0b) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-group-green .pps-out-strip {
+  background: rgb(22 163 74) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out-deepRed .pps-out-strip {
+  background: var(--p-991b1b) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-out svg {
+  color: var(--p-d97706) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-group-green .pps-out svg {
+  color: rgb(22 163 74) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .bravo-pp-group [class*="pps-auto-"]:not(.pp-scope) {
+  color: var(--p-92400e) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-5 .pps-group-green [class*="pps-auto-"]:not(.pp-scope) {
+  color: var(--p-14532d) !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-2 .empty-state {
+  padding-block: 26px !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .lab-wizard-step-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+html body #bravo-workspace [data-section="formula-lab"] .lab-wizard-step-btn:hover {
+  box-shadow: 0 12px 24px -12px rgba(217, 119, 6, 0.5) !important;
+}
+
+/* ===== جولة ٧٧ (تتمة) — وحدات وعلامات حقول التسعير الفاتحة ===== */
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box .box-suffix,
+html body #bravo-workspace [data-section="formula-lab"] #lab-step-4 .pps-lab-box .pps-percent-mark {
+  color: var(--p-92400e) !important;
+  -webkit-text-fill-color: var(--p-92400e) !important;
+}
