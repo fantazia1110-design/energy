@@ -46,7 +46,7 @@ export const SECTIONS: Record<SectionId, SectionDef> = {
     name: 'المنظفات',
     description: 'منظفات فعالة بتركيبات آمنة ومبتكرة',
     basePath: '/detergents',
-    image: '/icons/real-detergents.jpg',
+    image: '/icons/real-detergents-wide.jpg',
     color: SECTION_PALETTE.sections.detergents.color,
     colorLight: SECTION_PALETTE.sections.detergents.colorLight,
     icon: Droplets,

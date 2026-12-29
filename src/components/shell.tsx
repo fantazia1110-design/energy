@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٤</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٥</p>
         </div>
       )}
     </>
@@ -1409,7 +1409,7 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription, image }: Ho
     <div className={`hw-banner${image ? ' hw-banner--media' : ''}`} data-home-welcome="">
       {image && (
         <div className="hw-banner-media" aria-hidden="true">
-          <Img src={image} alt="" draggable={false} width={1408} height={768} loading="eager" fetchPriority="high" />
+          <Img src={image} alt="" draggable={false} width={1408} height={515} loading="eager" fetchPriority="high" />
         </div>
       )}
       <div className="hw-avatar">
@@ -3139,7 +3139,7 @@ export function SectionDashboard({ sectionId }: { sectionId: SectionId }) {
         style={{ ['--sp-c' as string]: failedSection.color, ['--sp-cl' as string]: failedSection.colorLight } as React.CSSProperties}>
         <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} image={failedSection.image} />
         <div className="sp-auto-5">
-          <Img src={failedSection.image} alt={failedSection.name} className="sp-auto-6" width={1408} height={768} loading="eager" fetchPriority="high" />
+          <Img src={failedSection.image} alt={failedSection.name} className="sp-auto-6" width={1408} height={515} loading="eager" fetchPriority="high" />
           <div className="sp-auto-7" />
           <div className="sp-auto-8">
             <h2 className="sp-auto-9">{failedSection.name}</h2>

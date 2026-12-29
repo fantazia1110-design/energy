@@ -11,7 +11,7 @@ const sections = [
     id: 'detergents',
     name: 'المنظفات',
     description: 'منظفات فعالة بتركيبات آمنة ومبتكرة',
-    image: '/icons/real-detergents.jpg',
+    image: '/icons/real-detergents-wide.jpg',
     color: PG_COLORS.blue600,
     colorLight: PG_COLORS.blue500,
     details: 'منظفات للأسطح، الأطباق، الملابس، الأرضيات والحمامات. تركيبات فعالة بصيغ آمنة للبيئة.',
