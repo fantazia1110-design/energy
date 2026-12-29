@@ -2825,6 +2825,7 @@ export function LabStepShell({
   requirements,
   lockedRequirements,
   integrated = false,
+  panelHidden = false,
   children,
 }: {
   id: string;
@@ -2835,6 +2836,7 @@ export function LabStepShell({
   requirements: LabRequirement[];
   lockedRequirements: LabRequirement[];
   integrated?: boolean;
+  panelHidden?: boolean;
   children: ReactNode | ((parts: { actions: ReactNode; guide: ReactNode }) => ReactNode);
 }) {
   const [guideOverride, setGuideOverride] = useState<{ step: LabStepId; open: boolean } | null>(null);
@@ -2929,7 +2931,7 @@ export function LabStepShell({
   );
 
   return (
-    <section id={id} className={`lab-step is-${status}${integrated ? ' is-integrated' : ''}`} aria-label={`${meta.title} — الخطوة ${meta.id}`}>
+    <section id={id} hidden={panelHidden} className={`lab-step is-${status}${integrated ? ' is-integrated' : ''}`} aria-label={`${meta.title} — الخطوة ${meta.id}`}>
       <div className="lab-step-card">
         {!integrated && <header className="lab-step-card-head">
           <span className="lab-step-card-index" aria-hidden="true">

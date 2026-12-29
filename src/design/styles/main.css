@@ -54194,3 +54194,10 @@ html body #bravo-workspace .formula-lab-workspace .quality-family-grid .quality-
   max-width: none !important;
   min-width: 0 !important;
 }
+
+/* ===== جولة ٧٥ — تويبات خطوات معمل التركيبات: خطوة واحدة ظاهرة في كل مرة =====
+   بدل عرض الخطوات الخمس متراكبة، يظهر بانل الخطوة النشطة فقط (activeStep)،
+   وباقي البانلز مخفية بـ hidden — مع ضمان أن قواعد العرض الموروثة لا تلغي الإخفاء. */
+[data-section="formula-lab"] .lab-step[hidden] {
+  display: none !important;
+}

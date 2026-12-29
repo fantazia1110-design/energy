@@ -9669,6 +9669,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
             current={activeStep === 1}
             done={stepDone[1]}
             unlocked={isStepUnlocked(1)}
+            panelHidden={activeStep !== 1}
             requirements={stepRequirements[1]}
             lockedRequirements={[]}
             integrated
@@ -9987,6 +9988,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
             current={activeStep === 2}
             done={stepDone[2]}
             unlocked={isStepUnlocked(2)}
+            panelHidden={activeStep !== 2}
             requirements={stepRequirements[2]}
             lockedRequirements={lockedGateRequirements(2)}
             integrated
@@ -10154,6 +10156,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
             current={activeStep === 3}
             done={stepDone[3]}
             unlocked={isStepUnlocked(3)}
+            panelHidden={activeStep !== 3}
             requirements={stepRequirements[3]}
             lockedRequirements={lockedGateRequirements(3)}
             integrated
@@ -10185,6 +10188,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
             current={activeStep === 4}
             done={stepDone[4]}
             unlocked={isStepUnlocked(4)}
+            panelHidden={activeStep !== 4}
             requirements={stepRequirements[4]}
             lockedRequirements={lockedGateRequirements(4)}
             integrated
@@ -10256,6 +10260,7 @@ export function FormulaLabView({ sectionId, navigation, active = true,openFormul
             current={activeStep === 5}
             done={stepDone[5]}
             unlocked={isStepUnlocked(5)}
+            panelHidden={activeStep !== 5}
             requirements={stepRequirements[5]}
             lockedRequirements={lockedGateRequirements(5)}
             integrated
