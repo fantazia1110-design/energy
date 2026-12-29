@@ -47788,7 +47788,7 @@ html body .formula-lab-workspace #lab-step-3 .bravo-mode-pill:not(.bravo-mode-pi
   grid-template-areas: "head head" "medal name" "tagline tagline" "stars stars" "progress progress" !important;
   align-items: center !important; align-content: center !important; justify-items: center !important;
   gap: .3rem .55rem !important; height: auto !important; min-height: 8.5rem !important;
-  padding: .8rem .7rem !important; overflow: visible !important; text-align: center !important;
+  padding: .8rem .7rem !important; overflow: hidden !important; text-align: center !important;
 }
 .formula-lab-workspace .quality-btn > * {
   position: static !important; min-width: 0 !important; max-width: 100% !important;
@@ -47853,7 +47853,7 @@ html body .formula-lab-workspace .quality-btn {
   grid-template-areas: "head head" "medal name" "tagline tagline" "stars stars" "progress progress" !important;
   height: auto !important; min-height: 8.5rem !important; max-height: none !important;
   align-items: center !important; align-content: center !important; justify-items: center !important;
-  gap: .3rem .55rem !important; padding: .8rem .7rem !important; overflow: visible !important;
+  gap: .3rem .55rem !important; padding: .8rem .7rem !important; overflow: hidden !important;
 }
 html body .formula-lab-workspace .quality-btn > * {
   position: static !important; inset: auto !important;
@@ -48108,7 +48108,7 @@ html body #bravo-workspace .formula-lab-workspace .quality-btn {
   display: flex !important; flex-direction: column !important;
   align-items: center !important; justify-content: flex-start !important;
   gap: .35rem !important; height: 100% !important; min-height: 0 !important; max-height: none !important;
-  padding: .7rem .5rem !important; overflow: visible !important; text-align: center !important;
+  padding: .7rem .5rem !important; overflow: hidden !important; text-align: center !important;
   box-sizing: border-box !important; min-width: 0 !important; max-width: 100% !important;
 }
 html body #bravo-workspace .formula-lab-workspace .quality-btn > * {
@@ -53901,4 +53901,199 @@ html body #bravo-workspace.app-shell .main-content table tbody td :is(.money, .r
 html body .modal-overlay table tbody td :is(.money, .rm-money) :is(.money-number, .num-text) {
   text-align: center !important;
   line-height: 1.35 !important;
+}
+
+/* ===== جولة ٧١ — توحيد أزرار «معمل التركيبات» + تأثيرات جداول القسم وتنظيمه =====
+   منظومة واحدة داخل القسم: ارتفاع 41px، نصف قطر 12px، خط .9rem/700،
+   تدرّج كهرماني للأساسي، أحمر موحّد للخطر، وهوفر موحّد (رفع + ظل التصميم) —
+   بلا لمعة مسح على الأزرار العادية (قرار جولة ٤٩)، وبلا مساس بأزرار
+   «شرح الخطوة» الشفافة على هيدرات الخطوات (تصميمها يبقى) مع توحيد مقاساتها وهوفرها.
+   اللمعة الوحيدة في القسم: كروت الجودة (مقصوصة الآن بـ overflow:hidden في المصدر). */
+
+/* (أ) الهيكل الموحّد — خصوصية تفوق طبقة التوحيد المركزية R43 داخل هذا القسم فقط */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.btn-primary, .hdr-action-btn:not(.hdr-action-btn--compact), .form-card-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn) {
+  min-height: 41px !important;
+  padding: .55rem 1.15rem !important;
+  border-radius: 12px !important;
+  font-size: .9rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .45rem !important;
+  border: 1px solid transparent !important;
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  box-shadow: 0 3px 6px rgba(217, 119, 6, .22), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+/* الأساسي: نفس التدرّج الكهرماني (عدا أزرار «شرح الخطوة» المضغوطة الشفافة) */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.btn-primary, .hdr-action-btn:not(.hdr-action-btn--compact), .form-card-action:not(.is-danger)):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn) {
+  background: linear-gradient(145deg, #fbbf24, #d97706) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+/* أزرار رأس الكارت (حذف المحتويات/إضافة مكون في الهيدر): شفافة على الهيدر الملوّن بالتصميم
+   (طبقة .form-card-head-actions) — توحّدت مقاساتها وهوفرها أعلاه دون فرض لون صلب عليها. */
+/* المعطّل */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.btn-primary, .hdr-action-btn:not(.hdr-action-btn--compact), .form-card-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn):is(:disabled, [disabled]) {
+  opacity: .55 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  filter: grayscale(.2) !important;
+  cursor: not-allowed !important;
+}
+/* الهوفر الموحّد: رفع + ظل التصميم */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.btn-primary, .hdr-action-btn:not(.hdr-action-btn--compact), .form-card-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn):hover:not(:disabled):not([disabled]) {
+  transform: var(--ds-hover-lift) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, .28), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  filter: brightness(1.05) !important;
+}
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.btn-primary, .hdr-action-btn:not(.hdr-action-btn--compact), .form-card-action):not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn):active:not(:disabled):not([disabled]) {
+  transform: translateY(0) scale(.98) !important;
+}
+
+/* (ب) أزرار «شرح الخطوة»: شفافة على الهيدر الملوّن كما هي، لكن بمقاسات المنظومة وهوفر كامل */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace .lab-guide-control .hdr-action-btn:not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn) {
+  min-height: 41px !important;
+  padding: .55rem 1.15rem !important;
+  border-radius: 12px !important;
+  font-size: .9rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace .lab-guide-control .hdr-action-btn:not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn):hover:not(:disabled) {
+  transform: var(--ds-hover-lift) !important;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, .35), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  filter: brightness(1.08) !important;
+}
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace .lab-guide-control .hdr-action-btn:not(.rm-action-btn):not([data-table-action]):not(.modal-close):not(.loading-spinner):not(.btn-sm):not(.btn-lg):not(.notification-bell-btn):active:not(:disabled) {
+  transform: translateY(0) scale(.98) !important;
+}
+
+/* (ج) تبويبات القسم: نفس المقاسات، وهوفر خفيف داخل المسار */
+.formula-lab-workspace .form-tab {
+  min-height: 41px !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.formula-lab-workspace .form-tab:not(.active):hover {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.05) !important;
+  box-shadow: 0 6px 14px -8px rgba(15, 23, 42, .25) !important;
+}
+
+/* (د) أزرار صفوف الجداول: نفس المنظومة (نصف قطر موحّد يفوق طبقة المقاسات المضغوطة) */
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.ing-action-btn, .bravo-cost-row .cost-del-btn) {
+  min-height: 40px !important;
+  padding: .45rem .8rem !important;
+  border-radius: 12px !important;
+  font-size: .92rem !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .35rem !important;
+  border: 1px solid transparent !important;
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 0 3px 8px -4px rgba(15, 23, 42, .35), inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.formula-lab-workspace .ing-copy-btn {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important;
+}
+.formula-lab-workspace :is(.ing-delete-btn, .bravo-cost-row .cost-del-btn) {
+  background: linear-gradient(145deg, #f87171, #dc2626) !important;
+}
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.ing-action-btn, .bravo-cost-row .cost-del-btn):hover {
+  transform: var(--ds-hover-lift) !important;
+  box-shadow: 0 10px 20px -10px rgba(15, 23, 42, .35), inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+  filter: brightness(1.06) !important;
+}
+html body #bravo-workspace.app-shell .main-content .formula-lab-workspace :is(.ing-action-btn, .bravo-cost-row .cost-del-btn):active {
+  transform: translateY(0) scale(.96) !important;
+}
+
+/* (هـ) تأثيرات الجداول */
+/* صفوف مودال اختيار المكونات: رفع + ظل ملوّن + حدّ واضح عند المرور */
+.matpick-modal .matpick-scroll > div {
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease !important;
+}
+.matpick-modal .matpick-scroll > div:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--mp-main, #d97706) !important;
+  box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--mp-main, #d97706) 45%, transparent) !important;
+}
+/* صفوف محرر المكونات */
+.formula-lab-workspace .ing-edit-row {
+  transition: box-shadow .3s ease, border-color .3s ease !important;
+}
+.formula-lab-workspace .ing-edit-row:not(.is-stock-issue):hover {
+  border-color: #c4b5fd !important;
+  box-shadow: 0 16px 36px -14px rgba(124, 58, 237, .5) !important;
+}
+/* ترويسات الجدول */
+.formula-lab-workspace .ing-head-pill {
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
+}
+.formula-lab-workspace .ing-head-pill:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  filter: brightness(1.1) !important;
+  box-shadow: 0 10px 22px -8px rgba(124, 58, 237, .55) !important;
+}
+
+/* (و) قوائم الشروط: شبكة منتظمة بعمودين وشارات بعرض كامل ممركزة النص */
+[data-section="formula-lab"] .lab-step-locked-gate-list,
+[data-section="formula-lab"] .lab-step-guide-body ul {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: .45rem .8rem !important;
+  justify-items: stretch !important;
+  align-items: stretch !important;
+}
+[data-section="formula-lab"] .lab-step-locked-gate-list li,
+[data-section="formula-lab"] .lab-step-guide-body li {
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+[data-section="formula-lab"] .lab-step-locked-gate-list,
+[data-section="formula-lab"] .lab-step-guide-body ul {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] .lab-step-locked-gate-list li > .bravo-badge,
+html body #bravo-workspace.app-shell .main-content [data-section="formula-lab"] .lab-step-guide-body li > .bravo-badge {
+  width: 100% !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+}
+@media (max-width: 640px) {
+  [data-section="formula-lab"] .lab-step-locked-gate-list,
+  [data-section="formula-lab"] .lab-step-guide-body ul {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* (ز) محفّزات الاختيار بنفس ارتفاع الحقول */
+.formula-lab-workspace .select-trigger,
+.formula-lab-workspace .unit-select-trigger {
+  min-height: 42px !important;
 }
