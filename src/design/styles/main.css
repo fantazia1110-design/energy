@@ -46147,12 +46147,6 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 /* جولة ٦٠: hw-shine كانت تحرك background-position بلا نهاية (رسم مستمر) — صارت لمعة ثابتة */
 .hw-banner>*{position:relative;z-index:2}
 
-/* جولة ٦٢: صورة القسم خلفية مدمجة في بانر الترحيب — هيدر واحد بصورة وترحيب */
-.hw-banner .hw-banner-media{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-.hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at center,color-mix(in srgb,var(--sp-c,#2563eb) 34%,transparent),transparent 72%),linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 20%,transparent),transparent 45%,color-mix(in srgb,var(--sp-c,#1d4ed8) 20%,transparent))}
-.hw-banner--media{height:clamp(150px,30vw,340px);align-items:center}
-.hw-banner .hw-desc{margin:4px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);max-width:560px}
 
 /* الأفاتار */
 .hw-avatar{
@@ -46421,13 +46415,13 @@ img.bravo-img-fallback{min-height:1px}
 .hw-section{align-self:flex-start}
 .hw-actions{margin-top:2px}
 /* صورة القسم: المنتجات ظاهرة، التدرج ما يغطيهاش */
-.sp-auto-5{height:280px}
-.sp-auto-5 .sp-auto-6{object-position:center 72%}
+.sp-auto-5{height:auto}
+.sp-auto-5 .sp-auto-6{height:auto;object-fit:contain;object-position:center}
 .sp-auto-5 .sp-auto-7{height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--sp-c) 82%,transparent),color-mix(in srgb,var(--sp-c) 28%,transparent),transparent)}
 @media (max-width:640px){
   .hw-banner{gap:14px;padding:16px 14px}
-  .sp-auto-5{height:224px}
-  .sp-auto-5 .sp-auto-6{object-position:center 78%}
+  .sp-auto-5{height:auto}
+  .sp-auto-5 .sp-auto-6{height:auto;object-fit:contain;object-position:center}
 }
 /* لو الإشعارات مخفية (غير مسجل) الخروج يفضل صغير على الطرف */
 .hw-actions:not(:has(.notification-bell-btn)){grid-template-columns:1fr 1fr 84px}
@@ -53857,13 +53851,6 @@ html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(b
 }
 
 /* ═══ جولة ٦٣: صورة القسم تظهر كاملة بلا قص + إحصائيات اللوحة وأيقوناتها في المنتصف ═══ */
-html body #bravo-workspace.app-shell .main-content .hw-banner--media {
-  height: clamp(150px, 30vw, 340px) !important;
-}
-html body #bravo-workspace.app-shell .main-content .hw-banner .hw-banner-media img {
-  object-fit: contain !important;
-  object-position: center !important;
-}
 html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card {
   flex-direction: column !important;
   align-items: center !important;
@@ -53889,40 +53876,4 @@ html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashbo
 }
 html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card .bravo-stat-card-value {
   width: 100% !important;
-}
-
-/* جولة ٦٣: على الهاتف الأفاتار بجانب النص داخل البانر بدل قصّه عند الحافة */
-@media (max-width: 640px) {
-  html body #bravo-workspace.app-shell .main-content .hw-banner--media {
-    grid-template-columns: auto minmax(0, 1fr) !important;
-  }
-  html body #bravo-workspace.app-shell .main-content .hw-banner .hw-avatar {
-    grid-column: auto !important;
-    justify-self: center !important;
-  }
-  html body #bravo-workspace.app-shell .main-content .hw-banner .hw-welcome {
-    grid-column: auto !important;
-    justify-self: center !important;
-    min-width: 0 !important;
-  }
-}
-
-/* ═══ جولة ٦٧: العرض كامل والوضوح — الصورة أوضح ونصوص الترحيب واضحة فوقها ═══ */
-html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome :is(small, strong, .hw-section, .hw-desc) {
-  text-shadow: 0 1px 10px rgba(15, 23, 42, 0.55), 0 0 3px rgba(15, 23, 42, 0.45);
-}
-/* جولة ٦٧: خلفية زجاجية خلف نص الترحيب في النص حتى يبقى واضحًا فوق أي زجاجة */
-html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome {
-  background: linear-gradient(rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.32)) !important;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  border-radius: 22px !important;
-  padding: 12px 26px !important;
-}
-@media (max-width: 640px) {
-  html body #bravo-workspace.app-shell .main-content .hw-banner--media .hw-welcome {
-    padding: 8px 14px !important;
-    border-radius: 16px !important;
-  }
 }

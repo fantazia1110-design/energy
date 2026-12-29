@@ -113,7 +113,7 @@ export function Brand({
         <div className={copyClassName}>
           <h1 className={titleClassName} lang={lang}>{title}</h1>
           {subtitle && <p className={subtitleClassName} lang={lang}>{subtitle}</p>}
-          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٧</p>
+          <p style={{ fontSize: 10, opacity: 0.6, margin: 0, lineHeight: 1.3 }} lang="ar">نسخة 28-12-2026 — جولة ٦٨</p>
         </div>
       )}
     </>
@@ -1382,15 +1382,13 @@ export interface HomeWelcomeBannerProps {
   booksHref: string;
   sectionName?: string;
   sectionDescription?: string;
-  /** صورة القسم — خلفية مدمجة في البانر (جولة ٦٢) */
-  image?: string;
 }
 
 /**
  * بانر الترحيب بالصفحة الرئيسية للقسم: خلفية تدرّج بلون القسم الحالي، أفاتار، وثلاثة أزرار زجاجية
  * (الإشعارات والخروج). الإشعارات والخروج بيستخدموا نفس المكوّنات الحالية.
  */
-export function HomeWelcomeBanner({ sectionName, sectionDescription, image }: HomeWelcomeBannerProps) {
+export function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelcomeBannerProps) {
   const [roleLabel, setRoleLabel] = useState(ROLE_LABELS.user);
 
   useEffect(() => {
@@ -1406,12 +1404,7 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription, image }: Ho
   }, []);
 
   return (
-    <div className={`hw-banner${image ? ' hw-banner--media' : ''}`} data-home-welcome="">
-      {image && (
-        <div className="hw-banner-media" aria-hidden="true">
-          <Img src={image} alt="" draggable={false} width={1408} height={515} loading="eager" fetchPriority="high" />
-        </div>
-      )}
+    <div className="hw-banner" data-home-welcome="">
       <div className="hw-avatar">
         <Img src="/images/3d/avatar.png" alt="" draggable={false} width={270} height={320} loading="eager" fetchPriority="high" />
         <span className="hw-avatar-fallback" aria-hidden="true"><UserRound size={34} strokeWidth={2.2} /></span>
@@ -1420,9 +1413,38 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription, image }: Ho
         <small>أهلا بك في BRAVO</small>
         <strong>{roleLabel}</strong>
         {sectionName && <span className="hw-section">{sectionName}</span>}
-        {sectionDescription && <p className="hw-desc">{sectionDescription}</p>}
       </div>
-      {/* جولة ٦١: أزرار الإشعارات/الحساب/الإعدادات/الخروج حُذفت من بانر اللوحة (مكررة مع الشريط الجانبي والهيدر) — البانر صار سطر ترحيب مضغوط */}
+      <div className="hw-actions" aria-label="إجراءات الحساب">
+        <span
+          className="hw-action hw-action-bell"
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest('button, a, [role="dialog"]')) {
+              e.currentTarget.querySelector<HTMLButtonElement>('.notification-bell-btn')?.click();
+            }
+          }}
+        >
+          <NotificationBell />
+          <small>الإشعارات</small>
+        </span>
+        <Link className="hw-action" href="/settings?section=users" aria-label="حسابي">
+          <span className="hw-btn" aria-hidden="true"><UserRound size={18} strokeWidth={2.4} /></span>
+          <small>حسابي</small>
+        </Link>
+        <Link className="hw-action" href="/settings" aria-label="الإعدادات">
+          <span className="hw-btn" aria-hidden="true"><Settings size={18} strokeWidth={2.4} /></span>
+          <small>الإعدادات</small>
+        </Link>
+        <span className="hw-action hw-action-logout" title="تسجيل الخروج">
+          <SidebarLogoutButton
+            collapsed
+            className="hw-btn hw-logout-btn"
+            wrappedIcon={false}
+            label=""
+            icon={<LogOut size={17} strokeWidth={2.4} />}
+          />
+          <small>خروج</small>
+        </span>
+      </div>
     </div>
   );
 }
@@ -2107,6 +2129,13 @@ export function SectionDashboardInsights({
     { label: 'قيمة المخزون التقديرية', value: insights?.inventory.value == null ? 'غير متاحة' : <MoneyAmount plain value={insights.inventory.value} />, hint: <><CountText value={insights?.inventory.items ?? 0} /> صنف بأسعار التكلفة المسجلة</>, icon: <Boxes size={20} /> },
   ];
 
+  const inventoryStats = [
+    { title: 'المنتجات', value: counts.products, subtitle: 'منتج نهائي', icon: <Package size={20} />, color, colorLight },
+    { title: 'التركيبات', value: counts.formulas, subtitle: 'تركيبة', icon: <Beaker size={20} />, color: 'var(--sp-violet-600)', colorLight: 'var(--sp-violet-400)' },
+    { title: 'المواد الخام', value: counts.rawMaterials, subtitle: 'مادة', icon: <FlaskConical size={20} />, color: 'var(--sp-cyan-600)', colorLight: 'var(--sp-cyan-400)' },
+    { title: 'الموردون', value: counts.suppliers, subtitle: 'مورد', icon: <Truck size={20} />, color: 'var(--sp-amber-600)', colorLight: 'var(--sp-amber-400)' },
+  ];
+
   /** مستوى العمود 1..10 — بلا أنماط inline، القيم من بيانات حقيقية. */
   const levelOf = (value: number, max: number) => Math.max(1, Math.min(10, Math.round((value / Math.max(1, max)) * 10)));
   const monthly = sales?.monthly ?? [];
@@ -2242,9 +2271,31 @@ export function SectionDashboardInsights({
                 <SectionLink key={link.label} label={link.label} color="var(--sp-emerald-500)" href={link.href} />
               ))}
             </nav>
-            <p className="bravo-analytics-note">في القسم: <b><CountText value={counts.products} /></b> منتج • <b><CountText value={counts.formulas} /></b> تركيبة • <b><CountText value={counts.rawMaterials} /></b> مادة خام • <b><CountText value={counts.suppliers} /></b> مورد — <SectionLink label="إدارة المخزون" color="var(--sp-orange-600)" href={inventoryHref} /></p>
           </>
         )}
+      </FormCard>
+
+      <FormCard
+        title={`المخزون - ${sectionName}`}
+        subtitle="نظرة سريعة على الأصناف والأرصدة"
+        icon={Boxes}
+        accent="var(--sp-orange-600)"
+        actions={<SectionLink label="إدارة المخزون" color="var(--sp-orange-600)" href={inventoryHref} />}
+      >
+        <div className="dashboard-stat-grid grid grid-cols-2 md:grid-cols-4 gap-3">
+          {inventoryStats.map((stat, index) => (
+            <StatCard
+              key={stat.title}
+              title={stat.title}
+              value={<CountText value={stat.value} />}
+              subtitle={stat.subtitle}
+              icon={stat.icon}
+              delay={index + 9}
+             
+             
+            />
+          ))}
+        </div>
       </FormCard>
     </div>
   );
@@ -2568,35 +2619,13 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
     }
   };
 
-  // جولة ٦١: تنبيهات ومهام اللوحة + تاب نشاط القسم — من بيانات الصفحة المعروضة نفسها
-  const [activityTab, setActivityTab] = useState<'formulas' | 'products' | 'production'>('formulas');
-  const lowStockMaterials = rawMaterials.filter((r) => r.status === 'منخفض');
-  const lowStockProducts = products.filter((p) => p.stock != null && p.stock <= 5);
-  const draftFormulasCount = formulas.filter((f) => f.status === 'مسودة').length;
-  const plannedBatchesCount = recentProduction.filter((b) => b.status === 'مخطط').length;
-  const overdueDebtsCount = insights?.debts?.overdue ?? 0;
-  const monthlySalesSeries = insights?.sales?.monthly ?? [];
-  const curMonthSales = monthlySalesSeries.length ? monthlySalesSeries[monthlySalesSeries.length - 1].sales : 0;
-  const prevMonthSales = monthlySalesSeries.length > 1 ? monthlySalesSeries[monthlySalesSeries.length - 2].sales : 0;
-  const bestMonthSales = monthlySalesSeries.reduce((m, r) => Math.max(m, r.sales), 0);
-  const momChangePct = prevMonthSales > 0 ? ((curMonthSales - prevMonthSales) / prevMonthSales) * 100 : null;
-  const dashboardAlerts: React.ReactNode[] = [
-    ...(lowStockMaterials.length > 0 ? [<Link key="lowmat" href={inventoryHref} className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--c-red-300)] px-3 py-2 text-sm font-semibold no-underline" style={{ color: 'var(--text-primary)', background: 'color-mix(in srgb, var(--sp-red-600) 7%, transparent)' }}><AlertTriangle size={18} color="var(--sp-red-600)" /><span>مخزون منخفض في <b><CountText value={lowStockMaterials.length} /></b> خامة: {lowStockMaterials.slice(0, 3).map((r) => r.name).join('، ')}{lowStockMaterials.length > 3 ? '…' : ''}</span></Link>] : []),
-    ...(lowStockProducts.length > 0 ? [<Link key="lowprod" href={inventoryHref} className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--c-red-300)] px-3 py-2 text-sm font-semibold no-underline" style={{ color: 'var(--text-primary)', background: 'color-mix(in srgb, var(--sp-red-600) 7%, transparent)' }}><Package size={18} color="var(--sp-red-600)" /><span>منتجات على وشك النفاد: <b><CountText value={lowStockProducts.length} /></b> ({lowStockProducts.slice(0, 3).map((p) => p.name).join('، ')}{lowStockProducts.length > 3 ? '…' : ''})</span></Link>] : []),
-    ...(overdueDebtsCount > 0 ? [<Link key="debts" href={`${pathname}?tab=debts`} className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--c-amber-300)] px-3 py-2 text-sm font-semibold no-underline" style={{ color: 'var(--text-primary)', background: 'color-mix(in srgb, var(--sp-amber-600) 8%, transparent)' }}><Wallet size={18} color="var(--sp-amber-600)" /><span>ديون متأخرة لدى <b><CountText value={overdueDebtsCount} /></b> عميل — إجمالي المستحقات <MoneyAmount plain value={insights?.debts?.total ?? 0} /></span></Link>] : []),
-    ...(draftFormulasCount > 0 ? [<Link key="drafts" href={`${pathname}?tab=formulas`} className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--c-violet-300)] px-3 py-2 text-sm font-semibold no-underline" style={{ color: 'var(--text-primary)', background: 'color-mix(in srgb, var(--sp-violet-600) 7%, transparent)' }}><Beaker size={18} color="var(--sp-violet-600)" /><span>تركيبات مسودة بانتظار الاكتمال: <b><CountText value={draftFormulasCount} /></b></span></Link>] : []),
-    ...(plannedBatchesCount > 0 ? [<Link key="planned" href={`${pathname}?tab=production`} className="flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--c-cyan-300)] px-3 py-2 text-sm font-semibold no-underline" style={{ color: 'var(--text-primary)', background: 'color-mix(in srgb, var(--sp-cyan-600) 7%, transparent)' }}><Factory size={18} color="var(--sp-cyan-600)" /><span>دفعات تصنيع مخططة لم تبدأ بعد: <b><CountText value={plannedBatchesCount} /></b></span></Link>] : []),
-  ];
-  const hasDashboardAlerts = dashboardAlerts.length > 0 || monthlySalesSeries.length > 1;
-
   const quickActions = [
     { label: 'إضافة مادة خام', href: `?tab=raw`, icon: <FlaskConical size={24} /> },
     { label: 'تركيبة جديدة', href: `?tab=formula-lab`, icon: <Beaker size={24} /> },
     { label: 'بدء تصنيع', href: `?tab=production`, icon: <Factory size={24} /> },
     { label: 'فاتورة جديدة', href: `?tab=invoices`, icon: <FileText size={24} /> },
-    { label: 'بيع POS', href: `${base}/pos`, icon: <ShoppingCart size={24} /> },
-    { label: 'تسجيل مصروف', href: `?tab=expenses`, icon: <Wallet size={24} /> },
-    { label: 'أمر شراء', href: `${base}/purchases/new`, icon: <Truck size={24} /> },
+    { label: 'التقارير', href: `${base}/reports`, icon: <BarChart3 size={24} /> },
+    { label: 'المخزون', href: inventoryHref, icon: <Warehouse size={24} /> },
   ];
   const tabColors: Record<string, { color: string; colorLight: string }> = {
     overview: { color: c, colorLight: cl },
@@ -2643,7 +2672,18 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
       )}
       {(activeTab === 'overview' || activeTab === 'dashboard') && (
         <>
-          <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} image={section.image} />
+          <HomeWelcomeBanner booksHref={booksHref} sectionName={section.name} sectionDescription={section.description} />
+          {/* صورة القسم — نفس الغلاف الموحّد في components.css (sp-auto-5..10) */}
+          <div className="sp-auto-5">
+            <Img src={section.image} alt={section.name} className="sp-auto-6" width={1408} height={515} loading="eager" fetchPriority="high" />
+            <div className="sp-auto-7" />
+            <div className="sp-auto-8">
+              <h2 className="sp-auto-9">{section.name}</h2>
+              <p className="sp-auto-10">{section.description}</p>
+            </div>
+          </div>
+
+          <SectionAreasGrid sectionId={section.id as SectionId} />
 
           <SectionDashboardInsights
             sectionId={section.id}
@@ -2658,46 +2698,63 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
             counts={totals}
           />
 
-          {hasDashboardAlerts && (
-            <FormCard className="animate-slide-up" title="تنبيهات ومهام" subtitle="ما يحتاج تدخلًا الآن" icon={AlertTriangle} accent="var(--sp-red-600)">
-              <div className="space-y-2">
-                {dashboardAlerts}
-                {monthlySalesSeries.length > 1 && (
-                  <div className="rounded-xl border border-[color:var(--ds-border)] px-3 py-2 text-sm">
-                    <div className="flex flex-wrap items-center gap-2 font-semibold">
-                      <TrendingUp size={18} color={c} />
-                      <span>مبيعات {monthlySalesSeries[monthlySalesSeries.length - 1].month}: <MoneyAmount plain value={curMonthSales} /></span>
-                      <span className="text-[var(--text-secondary)]">مقابل الشهر السابق <MoneyAmount plain value={prevMonthSales} />{momChangePct != null && <> (<b><PercentText value={momChangePct} /></b> عن الشهر السابق)</>}</span>
-                    </div>
-                    <div className="mt-2"><ProgressBar progress={bestMonthSales > 0 ? (curMonthSales / bestMonthSales) * 100 : 0} color={c} colorLight={cl} /></div>
-                    <p className="m-0 mt-1 text-[var(--text-secondary)]">نسبة مبيعات الشهر الحالي من أفضل شهر مسجل ({monthlySalesSeries.reduce((m, r) => (r.sales >= m.sales ? r : m), monthlySalesSeries[0]).month})</p>
-                  </div>
-                )}
-              </div>
-            </FormCard>
-          )}
-
           <FormCard
             className="animate-slide-up sp-auto-11"
             title="إجراءات سريعة"
             subtitle="أقصر طريق لأهم العمليات"
             icon={ShoppingCart}
           ><div className="qa-strip-grid">{quickActions.map((action, index) => (<QuickActionLink key={action.label} action={action} index={index} sectionColor={c} />))}</div></FormCard>
-          <FormCard className="animate-slide-up" title={`نشاط القسم - ${section.name}`} subtitle="أحدث التركيبات والمنتجات ودفعات التصنيع" icon={Beaker} accent="var(--sp-violet-600)" bodyClassName="p-0"
-            actions={<SectionLink label="عرض الكل" color="var(--sp-violet-600)" href={activityTab === 'formulas' ? `${pathname}?tab=formulas` : activityTab === 'products' ? `${pathname}?tab=products` : `${pathname}?tab=production`} />}>
-            <div className="flex flex-wrap gap-2 px-4 pt-3 pb-1" role="tablist" aria-label="نشاط القسم">
-              {([['formulas', 'التركيبات', Beaker], ['products', 'المنتجات', Package], ['production', 'التصنيع', Factory]] as const).map(([key, label, Icon]) => (
-                <button key={key} type="button" role="tab" aria-selected={activityTab === key} onClick={() => setActivityTab(key)} className="dsr-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-bold cursor-pointer" style={activityTab === key ? { background: 'var(--sp-violet-600)', color: '#fff' } : undefined}>
-                  <Icon size={16} /> {label}
-                </button>
-              ))}
-            </div>
-            <div className="space-y-1 pb-2">
-              {activityTab === 'formulas' && <>{formulas.slice(0, 4).map((f, i) => (<Link key={f.id || i} href={f.id ? `${base}/formulas/${encodeURIComponent(f.id)}` : `${base}/formulas`}><ListItem name={f.name} subtitle={<><span>{f.category}</span> • {f.ingredients == null ? 'عدد المكونات غير متاح' : <><CountText value={f.ingredients} /> مكون</>}</>} badge={f.status} emoji={formulaEmojis[f.name] || '🧪'} color="var(--sp-violet-600)" /></Link>))}{formulas.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد تركيبات بعد.</p>}</>}
-              {activityTab === 'products' && <>{products.slice(0, 4).map((p, i) => (<ListItem key={i} name={p.name} subtitle={<><span>{p.category}</span> • مخزون: {p.stock == null ? '—' : <NumberText value={p.stock} />}</>} value={p.price == null ? '—' : <MoneyAmount plain value={p.price} />} emoji="📦" color="var(--sp-orange-500)" />))}{products.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد منتجات بعد.</p>}</>}
-              {activityTab === 'production' && <>{recentProduction.slice(0,4).map((b,i)=>(<ListItem key={b.id || i} name={b.product} subtitle={<>{b.qty == null ? 'الكمية غير متاحة' : <NumberText value={b.qty} />}{b.progress !== null && <> • كمية منتجة: <PercentText value={b.progress} /></>}</>} badge={b.status} emoji={<CountText value={i + 1} />} color="var(--sp-cyan-600)" />))}{recentProduction.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد دفعات تصنيع بعد.</p>}</>}
-            </div>
-          </FormCard>
+          <div className="two-col-layout dash-equal-grid">
+            <FormCard className="animate-slide-up" title={`آخر التركيبات - ${section.name}`} icon={Beaker} accent="var(--sp-violet-600)" bodyClassName="p-0"
+              actions={<SectionLink label="عرض الكل" color="var(--sp-violet-600)" href={`${pathname}?tab=formulas`} />}>
+              <div className="space-y-1">{formulas.slice(0, 4).map((f, i) => (<Link key={f.id || i} href={f.id ? `${base}/formulas/${encodeURIComponent(f.id)}` : `${base}/formulas`}><ListItem name={f.name} subtitle={<><span>{f.category}</span> • {f.ingredients == null ? 'عدد المكونات غير متاح' : <><CountText value={f.ingredients} /> مكون</>}</>} badge={f.status} emoji={formulaEmojis[f.name] || '🧪'} color="var(--sp-violet-600)" /></Link>))}{formulas.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد تركيبات بعد.</p>}</div>
+            </FormCard>
+            <FormCard className="animate-slide-up" title={`منتجات القسم - ${section.name}`} icon={Package} accent="var(--sp-orange-500)" bodyClassName="p-0"
+              actions={<SectionLink label="عرض الكل" color="var(--sp-orange-500)" href={`${pathname}?tab=products`} />}>
+              <div className="space-y-1">{products.slice(0, 4).map((p, i) => (<ListItem key={i} name={p.name} subtitle={<><span>{p.category}</span> • مخزون: {p.stock == null ? '—' : <NumberText value={p.stock} />}</>} value={p.price == null ? '—' : <MoneyAmount plain value={p.price} />} emoji="📦" color="var(--sp-orange-500)" />))}{products.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد منتجات بعد.</p>}</div>
+            </FormCard>
+            <FormCard className="animate-slide-up" title={`آخر دفعات التصنيع - ${section.name}`} icon={Factory} accent="var(--sp-cyan-600)" bodyClassName="p-0"
+              actions={<SectionLink label="عرض الكل" color="var(--sp-cyan-600)" href={`${pathname}?tab=production`} />}>
+              <div className="space-y-1">
+                {recentProduction.slice(0,4).map((b,i)=>(
+                  <ListItem key={b.id || i} name={b.product} subtitle={<>{b.qty == null ? 'الكمية غير متاحة' : <NumberText value={b.qty} />}{b.progress !== null && <> • كمية منتجة: <PercentText value={b.progress} /></>}</>} badge={b.status} emoji={<CountText value={i + 1} />} color="var(--sp-cyan-600)" />
+                ))}
+              {recentProduction.length === 0 && <p className="px-4 py-3 text-sm text-[var(--text-secondary)] m-0">لا توجد دفعات تصنيع بعد.</p>}</div>
+            </FormCard>
+          </div>
+          {rawMaterials.filter(r => r.status === 'منخفض').length > 0 && (
+            <FormCard className="animate-slide-up section-color-red" title="⚠️ تنبيه: مخزون منخفض" subtitle={`من ${rawMaterials.length} خامة معروضة من أصل ${totals.rawMaterials}؛ راجع قائمة المخزون لباقي الأصناف`} icon={AlertTriangle} accent="var(--sp-red-600)"
+              actions={<SectionLink label="إدارة المخازن" color="var(--sp-red-600)" href={inventoryHref} />}>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {rawMaterials.filter(r => r.status === 'منخفض').map((item, index) => (
+                    <div
+                      key={index}
+                      className="relative p-5 dsr-control border-2 border-[color:var(--c-red-500)] hover:border-[color:var(--c-red-700)] hover:shadow-xl hover:shadow-red-500/25 transition-all duration-[var(--ds-t-0p3)] overflow-hidden group animate-slide-up secp-auto-1"
+
+                     style={{ ['--secp-dyn-1' as string]: `${1.2 + index * 0.1}s`, ['--secp-dyn-2' as string]: 'var(--sp-red-100)' }}>
+                      <div className="absolute -top-10 -right-10 w-20 h-20 dsr-pill opacity-25 sp-auto-32" />
+                      <div className="relative">
+                        <div className="flex items-center justify-between mb-3">
+                          <h3 className="sp-auto-33">{item.name}</h3>
+                          <StatusBadge status="منخفض" />
+                        </div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <ArrowDownRight className="sp-auto-34" size={22} />
+                          <span className="sp-auto-35">{item.stock == null ? '—' : <NumberText value={item.stock} />}</span>
+                          <span className="sp-auto-36">{item.unit}</span>
+                        </div>
+                        <div className="sp-auto-37">
+                          الحد الأدنى: {item.min == null ? '—' : <NumberText value={item.min} />} {item.unit}
+                        </div>
+                        <div className="sp-auto-38">
+                          <div   className="secp-auto-2" style={{ ['--secp-dyn-3' as string]: `${item.stock != null && item.min != null && item.min > 0 ? Math.max(0, Math.min((item.stock / item.min) * 100, 100)) : 0}%`, ['--secp-dyn-4' as string]: 'var(--sp-red-600)' }} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+            </FormCard>
+          )}
         </>
       )}
 
@@ -3137,7 +3194,7 @@ export function SectionDashboard({ sectionId }: { sectionId: SectionId }) {
     return (
       <div className="space-y-8 sp-page form-tinted" data-section={sectionId}
         style={{ ['--sp-c' as string]: failedSection.color, ['--sp-cl' as string]: failedSection.colorLight } as React.CSSProperties}>
-        <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} image={failedSection.image} />
+        <HomeWelcomeBanner booksHref={booksHref} sectionName={failedSection.name} sectionDescription={failedSection.description} />
         <div className="sp-auto-5">
           <Img src={failedSection.image} alt={failedSection.name} className="sp-auto-6" width={1408} height={515} loading="eager" fetchPriority="high" />
           <div className="sp-auto-7" />
