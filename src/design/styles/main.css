@@ -46149,9 +46149,9 @@ html body #bravo-workspace.app-shell .main-content .dt-columns-reset { color:var
 
 /* جولة ٦٢: صورة القسم خلفية مدمجة في بانر الترحيب — هيدر واحد بصورة وترحيب */
 .hw-banner .hw-banner-media{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:cover;display:block}
+.hw-banner .hw-banner-media img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .hw-banner .hw-banner-media::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--sp-c,#2563eb) 66%,transparent),color-mix(in srgb,var(--sp-cl,#60a5fa) 40%,transparent) 58%,color-mix(in srgb,var(--sp-c,#1d4ed8) 52%,transparent))}
-.hw-banner--media{min-height:200px;align-items:center}
+.hw-banner--media{aspect-ratio:1408/768;max-height:540px;min-height:200px;align-items:center}
 .hw-banner .hw-desc{margin:4px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.85);max-width:560px}
 
 /* الأفاتار */
@@ -50897,9 +50897,9 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-gri
 }
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card {
   flex-direction: column !important;
-  align-items: stretch !important;
-  justify-content: flex-start !important;
-  text-align: start !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
   gap: 12px !important;
   padding: 18px !important;
   min-height: 0 !important;
@@ -50915,16 +50915,16 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
     0 22px 38px -18px color-mix(in srgb, var(--sc) 55%, transparent) !important;
 }
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-icon {
-  align-self: flex-start !important;
-  margin: 0 !important;
+  align-self: center !important;
+  margin-inline: auto !important;
   background: linear-gradient(145deg, color-mix(in srgb, var(--sc) 68%, var(--ds-color-white)), var(--sc)) !important;
   border: 1px solid color-mix(in srgb, var(--ds-color-white) 45%, transparent) !important;
   color: var(--ds-color-white) !important;
 }
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .bravo-stat-card .bravo-stat-card-body {
-  align-items: flex-start !important;
-  text-align: start !important;
-  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: center !important;
+  justify-content: center !important;
   flex: 1 1 auto !important;
   gap: 0 !important;
 }
@@ -50945,7 +50945,7 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics .br
   margin-top: auto !important;
   padding-top: 10px;
   border-top: 1px solid color-mix(in srgb, var(--sc) 18%, transparent);
-  text-align: start;
+  text-align: center;
 }
 /* العملة النصية (--text) مستثناة: رمز صغير نثري بجانب الرقم بلا أي خلفية أو حشو */
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics :is(.money,.rm-money) .currency-badge:not(.currency-badge--text) {
@@ -53854,4 +53854,56 @@ html:is([data-reduce='on'], [data-design-hover='off']) body .modal-overlay :is(b
 @media (prefers-reduced-motion: reduce) {
   html body .modal-overlay :is(button,.btn,a.btn,[role='button']) { transition: none !important; }
   html body .modal-overlay :is(button,.btn,a.btn,[role='button']):hover { transform: none !important; }
+}
+
+/* ═══ جولة ٦٣: صورة القسم تظهر كاملة بلا قص + إحصائيات اللوحة وأيقوناتها في المنتصف ═══ */
+html body #bravo-workspace.app-shell .main-content .hw-banner--media {
+  aspect-ratio: 1408 / 768 !important;
+  max-height: 540px !important;
+}
+html body #bravo-workspace.app-shell .main-content .hw-banner .hw-banner-media img {
+  object-fit: contain !important;
+  object-position: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card .bravo-stat-card-icon {
+  order: -1 !important;
+  align-self: center !important;
+  margin-inline: auto !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card .bravo-stat-card-body {
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card :is(.bravo-stat-card-value, .bravo-stat-card-heading, .bravo-stat-card-subtitle) {
+  align-self: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin-inline: auto !important;
+}
+html body #bravo-workspace.app-shell .main-content :is(.bravo-analytics, .dashboard-stat-grid) .bravo-stat-card .bravo-stat-card-value {
+  width: 100% !important;
+}
+
+/* جولة ٦٣: على الهاتف الأفاتار بجانب النص داخل البانر بدل قصّه عند الحافة */
+@media (max-width: 640px) {
+  html body #bravo-workspace.app-shell .main-content .hw-banner--media {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .hw-banner .hw-avatar {
+    grid-column: auto !important;
+    justify-self: center !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .hw-banner .hw-welcome {
+    grid-column: auto !important;
+    justify-self: center !important;
+    min-width: 0 !important;
+  }
 }
