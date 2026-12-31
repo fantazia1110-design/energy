@@ -71,6 +71,10 @@ const baseConfig: NextConfig = {
     }
     return config;
   },
+async redirects() {
+    const mods = ['academy', 'accounting', 'books', 'cheques', 'customers', 'debts', 'expenses', 'formula-lab', 'formulas', 'inventory', 'invoices', 'packaging', 'pos', 'production', 'products', 'purchases', 'raw-materials', 'reports', 'sales', 'settings', 'suppliers', 'warehouses'];
+    return mods.map((m) => ({ source: `/${m}/:path*`, destination: `/detergents/${m}/:path*`, permanent: false }));
+  },
   async headers() {
     const isDev = process.env.NODE_ENV !== 'production';
     // ?? ????? ????????? ?????? ??? ?? ??? ??????? ??????? ??? ???? ????
@@ -126,6 +130,10 @@ const nextConfig: NextConfig = isStaticExport
       env: { NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || '' },
       basePath: process.env.BASE_PATH || "",
       trailingSlash: true,
+      async redirects() {
+    const mods = ['academy', 'accounting', 'books', 'cheques', 'customers', 'debts', 'expenses', 'formula-lab', 'formulas', 'inventory', 'invoices', 'packaging', 'pos', 'production', 'products', 'purchases', 'raw-materials', 'reports', 'sales', 'settings', 'suppliers', 'warehouses'];
+    return mods.map((m) => ({ source: `/${m}/:path*`, destination: `/detergents/${m}/:path*`, permanent: false }));
+  },
     }
   : baseConfig;
 

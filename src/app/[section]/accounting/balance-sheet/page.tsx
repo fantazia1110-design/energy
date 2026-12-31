@@ -1,1 +1,7 @@
-export { default } from '@/app/accounting/balance-sheet/page';
+'use client';
+
+import { BalanceSheetView } from '@/components/sections/views';
+
+export default function Page() {
+  return <BalanceSheetView />;
+}

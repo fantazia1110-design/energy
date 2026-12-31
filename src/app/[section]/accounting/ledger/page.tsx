@@ -1,1 +1,7 @@
-export { default } from '@/app/accounting/ledger/page';
+'use client';
+
+import { LedgerView } from '@/components/sections/views';
+
+export default function Page() {
+  return <LedgerView />;
+}

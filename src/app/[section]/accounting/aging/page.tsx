@@ -1,1 +1,7 @@
-export { default } from '@/app/accounting/aging/page';
+'use client';
+
+import { AgingView } from '@/components/sections/views';
+
+export default function Page() {
+  return <AgingView />;
+}

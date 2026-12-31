@@ -1426,11 +1426,11 @@ export function HomeWelcomeBanner({ sectionName, sectionDescription }: HomeWelco
           <NotificationBell />
           <small>الإشعارات</small>
         </span>
-        <Link className="hw-action" href="/settings?section=users" aria-label="حسابي">
+        <Link className="hw-action" href="/detergents/settings?section=users" aria-label="حسابي">
           <span className="hw-btn" aria-hidden="true"><UserRound size={18} strokeWidth={2.4} /></span>
           <small>حسابي</small>
         </Link>
-        <Link className="hw-action" href="/settings" aria-label="الإعدادات">
+        <Link className="hw-action" href="/detergents/settings" aria-label="الإعدادات">
           <span className="hw-btn" aria-hidden="true"><Settings size={18} strokeWidth={2.4} /></span>
           <small>الإعدادات</small>
         </Link>
@@ -3142,7 +3142,7 @@ export function SectionPage({ section, rawMaterials, formulas, products, supplie
         <FormCard title={`إعدادات قسم ${section.name}`} icon={Settings} accent={c}>
           <p>تخصيص اسم القسم وتنبيهات المخزون والأمان لكل قسم غير مفعّل بعد. لم نغيّر أي إعدادات محفوظة سابقًا.</p>
           <p>للإعدادات العامة المتاحة حاليًا افتح صفحة الإعدادات.</p>
-          <AddButton label="الإعدادات العامة" href="/settings" color={c} colorLight={cl} />
+          <AddButton label="الإعدادات العامة" href="/detergents/settings" color={c} colorLight={cl} />
         </FormCard>
       )}
       {/* نافذة تفاصيل المادة الخام — تعرض كل بيانات العنصر بدل صفحة جديدة */}

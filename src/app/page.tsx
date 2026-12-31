@@ -132,7 +132,7 @@ export default function LandingPage() {
         </Link>
         
         <div className="si-hpg-16">
-          <Link href="/settings" className="si-hpg-17 bravo-landing-settings" aria-label="الإعدادات">
+          <Link href="/detergents/settings" className="si-hpg-17 bravo-landing-settings" aria-label="الإعدادات">
             <Settings size={22} />
           </Link>
         </div>

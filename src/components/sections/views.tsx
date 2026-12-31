@@ -489,7 +489,7 @@ export function AccountsTreeView() {
           </p>
           <div className="mt-5 flex items-center justify-center gap-3">
             <a
-              href="/settings"
+              href="/detergents/settings"
               className="inline-flex h-12 items-center gap-2 rounded-[var(--p-px-10)] bg-[color:var(--sys-text-2)] px-5 text-sm font-semibold text-[color:var(--sys-surface)]"
             >
               <BookOpen size={18} />

@@ -1,1 +1,7 @@
-export { default } from '@/app/accounting/income-statement/page';
+'use client';
+
+import { IncomeStatementView } from '@/components/sections/views';
+
+export default function Page() {
+  return <IncomeStatementView />;
+}
