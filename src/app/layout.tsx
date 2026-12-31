@@ -19,13 +19,13 @@ import type { Metadata, Viewport } from 'next';
 /* ملف CSS مركزي واحد فقط: src/design/styles/main.css (ترتيب الشلال داخل الملف محفوظ ببانرات: 01…10 + views). */
 /* طبقة النظام الواحدة — آخر ملف دائمًا: بترسم شكل كل مكوّن من tokens.css،
    فكل صفحة قديمة أو جديدة بتاخد نفس الشكل تلقائيًا. */
-import '../design/styles/main.css';
-import { AppShell } from '@/components/shell';
-import { SettingsProvider } from '@/components/providers';
-import { DesignProvider } from '@/components/providers';
-import { ControlProvider } from '@/design/control';
-import { ToastProvider } from '@/design/primitives';
-import { ClientVersionSync } from '@/components/providers';
+import '../main.css';
+import { AppShell } from '@/program';
+import { SettingsProvider } from '@/program';
+import { DesignProvider } from '@/program';
+import { ControlProvider } from '@/program';
+import { ToastProvider } from '@/program';
+import { ClientVersionSync } from '@/program';
 
 export const metadata: Metadata = {
   title: 'BRAVO FORMULA & FACTORY | نظام إدارة التركيبات والتصنيع',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // Do not present the read-only GitHub Pages mock as an installed company app.
   ...(process.env.STATIC_EXPORT === 'true' ? {} : {
     manifest: '/bravo.webmanifest',
-    icons: { apple: '/pwa-icons/bravo-180.png' },
+    icons: { icon: '/pwa-icons/bravo-192.png', apple: '/pwa-icons/bravo-192.png' },
   }),
   appleWebApp: {
     capable: true,

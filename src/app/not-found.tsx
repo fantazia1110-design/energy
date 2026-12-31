@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { SearchX } from 'lucide-react';
-import { EmptyState } from '@/design/primitives';
-import { CardShell } from '@/design/primitives';
-import { SECTION_IDS, SECTIONS } from '@/settings';
+import { EmptyState } from '@/program';
+import { CardShell } from '@/program';
+import { SECTION_IDS, SECTIONS } from '@/core';
 
 /**
  * صفحة غير موجودة — تظهر عند قسم غير صالح في المسار الديناميكي

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { DEFAULT_POLICY_VALUES } from '@/design/system';
+import { DEFAULT_POLICY_VALUES } from '@/core';
 
 /* (مدمج من saas/local-client-policy.mjs) */
 // Explicit, experimental single-company mode. This does not establish production readiness.

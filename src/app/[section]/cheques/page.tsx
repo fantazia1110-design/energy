@@ -1,8 +1,0 @@
-import type { SectionId } from '@/settings';
-import { ChequesView } from '@/components/sections/views';
-
-/** صفحة الشيكات داخل القسم */
-export default async function SectionChequesPage({ params }: { params: Promise<{ section: SectionId }> }) {
-  const { section: sectionId } = await params;
-  return <ChequesView sectionId={sectionId} />;
-}

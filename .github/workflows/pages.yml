@@ -6,7 +6,7 @@ name: pages
 
 on:
   push:
-    branches: [main, arena/088a0f68-energy]
+    branches: [main, arena/5972a81e-energy]
   workflow_dispatch:
 
 permissions:
@@ -37,8 +37,8 @@ jobs:
       - name: Drop server-only parts (not valid in a static export)
         run: |
           rm -rf src/app/api
-          if [ -d src/app/print ]; then find src/app/print -type d -name '\[*\]' -prune -exec rm -rf {} +; fi
           rm -f src/proxy.ts
+          sed -i "/export const dynamic = 'force-dynamic';/d" 'src/app/[[...slug]]/page.tsx'
           sed -i 's|output: "export",|output: "export", typescript: { ignoreBuildErrors: true },|' next.config.ts
           # Next 16 يرفض dynamicParams:true مع output:export ⇒ نُعيدها false في نسخة البناء فقط
           node scripts/export.mjs prepare

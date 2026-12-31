@@ -1,7 +1,0 @@
-import type { SectionId } from '@/settings';
-import { InventoryLotsViewPage } from '@/sections/pages';
-
-export default async function SectionInventoryLotsPage({ params }: { params: Promise<{ section: SectionId }> }) {
-  const { section: sectionId } = await params;
-  return <InventoryLotsViewPage sectionId={sectionId} />;
-}
