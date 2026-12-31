@@ -55030,3 +55030,44 @@ html body #bravo-workspace.app-shell .main-content .rm-action-btn[class*="wh-aut
 [data-section="dashboard"] img {
   object-position: 50% 32% !important;
 }
+
+/* ===== جولة ٨٩ — توحيد ارتفاع كروت صف تحليلات لوحة التحكم =====
+   شبكة «أداء المبيعات / الأكثر مبيعاً» كانت مضبوطة على
+   align-items:start فظهر الكارت الأطول (٦ شهور + إجمالي) أطول
+   من الأقصر (٥ منتجات + إجمالي) بفارق صف كامل. الآن الصف
+   stretch والكارتان flex عمودي: الجدول والقائمة يتمددان
+   (الصفوف والعناصر flex:1) وشريط الملاحظة السفلي مثبت بأسفل
+   الكارتين على نفس الخط. */
+@layer base {
+  html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid {
+    align-items: stretch !important;
+  }
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid > .card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .card-body {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-clean {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-clean-row:not(.is-head) {
+  flex: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-rank {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-rank li {
+  flex: 1 !important;
+}
+html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-note {
+  margin-top: auto !important;
+}
