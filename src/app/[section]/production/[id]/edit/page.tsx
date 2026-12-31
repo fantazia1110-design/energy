@@ -1,5 +1,5 @@
 import type { SectionId } from '@/settings';
-import { demoParams } from '@/lib/server';
+import { demoParams } from '@/server';
 import { SECTION_IDS } from '@/settings';
 
 /**

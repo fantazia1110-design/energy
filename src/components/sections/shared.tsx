@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EtaDocumentsView, FormulaLabView, InventoryView, InvoicesView, LotsView, type PosProduct, PriceListsView, PricingDraftsView, RawMaterialPricesListView, RawMaterialsView, SalesView, WarehousesView } from '@/components/sections/views';
 import { type SectionId, moduleCssVars } from '@/settings';
 import { Button, Checkbox, Img, Modal, PageTabs, Select } from '@/design/primitives';
-import { type ReportColumn, buildReportWorkbook } from '@/lib/accounting';
+import { type ReportColumn, buildReportWorkbook } from '@/lib/core';
 import { downloadBlob } from '@/lib/core';
 import { getLocalizedName } from '@/lib/core';
 

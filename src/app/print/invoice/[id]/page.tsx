@@ -9,12 +9,12 @@ export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
 }
 
-import { getOrganizationProfile } from '@/lib/server';
+import { getOrganizationProfile } from '@/server';
 import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/server';
+import { getSessionFromRequest } from '@/server';
 import { notFound } from 'next/navigation';
-import { db } from '@/db';
-import { invoices, invoiceItems, customers, products, organizations, settings } from '@/db/schema';
+import { db } from '@/server';
+import { invoices, invoiceItems, customers, products, organizations, settings } from '@/server';
 import { INVOICE_PRINT_SETTING_KEY, normalizeInvoicePrintSettings } from '@/lib/core';
 import { eq, and, or, isNull } from 'drizzle-orm';
 import { formatMoneyLean, formatNumber } from '@/lib/core';

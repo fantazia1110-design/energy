@@ -102,7 +102,7 @@ import { lineAmount } from '@/domain/costing/amounts';
 import { marginPct } from '@/domain/costing/margins';
 import { resolveMaterialLine } from '@/domain/costing/material-line';
 import { roundMoney } from '@/domain/costing/rounding';
-import { ACCOUNT_SEED } from '@/lib/accounting';
+import { ACCOUNT_SEED } from '@/lib/core';
 import { CATEGORY_IMAGE_CHOICES, type CategoryDef, DEFAULT_CATEGORY_IMAGE, categoriesForSection, categoryImage, deleteCategory, getCategory, loadCategories, upsertCategory, useCategoriesVersion } from '@/lib/core';
 import { getCsrfToken, putSetting } from '@/lib/core';
 import { customerCreatePayload } from '@/lib/customer-create.mjs';

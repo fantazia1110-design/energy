@@ -9,14 +9,14 @@ export function generateStaticParams() {
   return [{ id: 'demo-1' }, { id: 'demo-2' }];
 }
 
-import { getOrganizationProfile } from '@/lib/server';
+import { getOrganizationProfile } from '@/server';
 import { headers } from 'next/headers';
-import { getSessionFromRequest } from '@/lib/server';
+import { getSessionFromRequest } from '@/server';
 import { notFound } from 'next/navigation';
-import { db } from '@/db';
-import { organizations } from '@/db/schema';
+import { db } from '@/server';
+import { organizations } from '@/server';
 import { eq } from 'drizzle-orm';
-import { getPurchaseOrder } from '@/lib/server';
+import { getPurchaseOrder } from '@/server';
 import { PurchaseOrderDocument } from '@/components/purchases';
 import PrintActions from '@/app/print/PrintActions';
 

@@ -1,6 +1,6 @@
 import type { SectionId } from '@/settings';
 import View from './view';
-import { demoParams } from '@/lib/server';
+import { demoParams } from '@/server';
 import { SECTION_IDS } from '@/settings';
 
 /**

@@ -13,7 +13,7 @@ import { useToast } from '@/design/primitives';
 import { MODULE_COLORS } from '@/settings';
 import { formatMoneyLean } from '@/lib/core';
 import { downloadBarcodeSvg, renderBarcodeSvg } from '@/lib/core';
-import type { BarcodeType } from '@/lib/server';
+import type { BarcodeType } from '@/server';
 import { PBP_COLORS } from '@/design/palette/screens/core';
 
 interface BarcodeRow {
