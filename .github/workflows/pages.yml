@@ -41,7 +41,7 @@ jobs:
           rm -f src/proxy.ts
           sed -i 's|output: "export",|output: "export", typescript: { ignoreBuildErrors: true },|' next.config.ts
           # Next 16 يرفض dynamicParams:true مع output:export ⇒ نُعيدها false في نسخة البناء فقط
-          node scripts/static-export-prepare.mjs
+          node scripts/export.mjs prepare
       - name: Static export
         env:
           STATIC_EXPORT: "true"
@@ -49,7 +49,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=5000
         run: |
           npx next build --webpack
-          node scripts/static-export-fix-fonts.mjs
+          node scripts/export.mjs fixfonts
           cp public/demo-mock.js out/demo-mock.js
           touch out/.nojekyll
       - uses: actions/configure-pages@v5

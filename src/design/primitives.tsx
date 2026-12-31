@@ -1383,7 +1383,6 @@ const ICON_3D_PNG_MAP = new Map<unknown, string>([
   [Truck, 'delivery-truck'],
   [Tag, 'label'],
   [Tags, 'label'],
-  [Users, 'busts-in-silhouette'],
   [Factory, 'factory'],
   [FlaskConical, 'alembic'],
   [FileText, 'page-facing-up'],
