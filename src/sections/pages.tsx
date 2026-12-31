@@ -6,7 +6,7 @@ import { AcademyView } from '@/components/settings';
 import { BooksView } from '@/components/settings';
 import { SettingsView } from '@/components/settings';
 import { AcademyBooksTabs } from '@/components/shell';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 /* ═════════ src/sections/academy/pages/academy-list-page.tsx (مدمج في pages.tsx) ═════════ */
 /** Thin section-owned page wrapper for the academy list. */
 export function AcademyListPage() {

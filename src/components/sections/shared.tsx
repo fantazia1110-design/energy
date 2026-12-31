@@ -7,7 +7,7 @@ import { ArrowLeftRight, Boxes, Calendar, ClipboardList, Download, FileCheck2, F
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EtaDocumentsView, FormulaLabView, InventoryView, InvoicesView, LotsView, type PosProduct, PriceListsView, PricingDraftsView, RawMaterialPricesListView, RawMaterialsView, SalesView, WarehousesView } from '@/components/sections/views';
-import { type SectionId, moduleCssVars } from '@/config/sections';
+import { type SectionId, moduleCssVars } from '@/settings';
 import { Button, Checkbox, Img, Modal, PageTabs, Select } from '@/design/primitives';
 import { type ReportColumn, buildReportWorkbook } from '@/lib/accounting';
 import { downloadBlob } from '@/lib/core';

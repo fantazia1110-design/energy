@@ -5,7 +5,7 @@ import type { BarcodeType } from '@/lib/server';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { SECTIONS, type SectionId } from '@/config/sections';
+import { SECTIONS, type SectionId } from '@/settings';
 import { BCD_COLORS, CST_COLORS, DEFAULT_COLORS, DEFAULT_MODULES, DT_COLORS, type DesignColors, type ModuleOverride, QS_COLORS, THEME_PALETTES, VC_COLORS } from '@/design/palette/screens/core';
 import { P } from '@/design/palette/shared';
 import type { UiPolicy, EngineId, SettingState, SettingSpec, ThemePreset, UiLanguage, FontOption } from '@/design/system';

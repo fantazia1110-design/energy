@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { SalesInvoicesTabs } from '@/components/sections/shared';
 
 /** الفواتير والمبيعات في صفحة واحدة بتابين — نفس الشاشتين بنفس الوظائف */

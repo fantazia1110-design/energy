@@ -11,10 +11,10 @@ import { MaterialCreatorModal, MaterialPickerModal } from '@/components/formula'
 import { MethodStepsCard } from '@/components/formula';
 import { FormulaFormView, RawMaterialForm } from '@/components/sections/views';
 import { SectionHeaderBar } from '@/components/shell';
-import { DEFAULT_TABLE, DEMO_TABLES, type DemoRow } from '@/config/demoTables';
-import { SECTION_STATS, StatIcon } from '@/config/section-stats';
-import { MODULE_COLORS, SECTIONS, SECTION_IDS, type SectionId, sectionColor, sectionStyleVars } from '@/config/sections';
-import type { SectionTemplate, TemplateBlock } from '@/config/templates';
+import { DEFAULT_TABLE, DEMO_TABLES, type DemoRow } from '@/settings';
+import { SECTION_STATS, StatIcon } from '@/settings';
+import { MODULE_COLORS, SECTIONS, SECTION_IDS, type SectionId, sectionColor, sectionStyleVars } from '@/settings';
+import type { SectionTemplate, TemplateBlock } from '@/settings';
 import { formatPercent } from '@/lib/core';
 import { formatNumber } from '@/lib/core';
 import type { QualityDef } from '@/lib/core';

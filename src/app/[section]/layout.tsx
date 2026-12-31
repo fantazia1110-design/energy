@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { SECTION_IDS, isSectionId } from '@/config/sections';
+import { SECTION_IDS, isSectionId } from '@/settings';
 
 /**
  * مسار قسم واحد لكل الأقسام الثلاثة — بدل ثلاث نسخ من كل صفحة.

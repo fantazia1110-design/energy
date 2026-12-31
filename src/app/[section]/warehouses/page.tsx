@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { InventoryWarehousesTabs } from '@/components/sections/shared';
 
 /** المخازن والمستودعات في صفحة واحدة بتابات — نفس الشاشات بنفس الوظائف */

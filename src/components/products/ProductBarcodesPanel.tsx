@@ -10,7 +10,7 @@ import { Button } from '@/design/primitives';
 import { Modal } from '@/design/primitives';
 import { HeaderActionButton } from '@/design/primitives';
 import { useToast } from '@/design/primitives';
-import { MODULE_COLORS } from '@/config/sections';
+import { MODULE_COLORS } from '@/settings';
 import { formatMoneyLean } from '@/lib/core';
 import { downloadBarcodeSvg, renderBarcodeSvg } from '@/lib/core';
 import type { BarcodeType } from '@/lib/server';

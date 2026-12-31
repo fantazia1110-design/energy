@@ -5,7 +5,7 @@ import React from 'react';
 import { AlertTriangle, ArrowLeft, Banknote, Building2, Calculator, CheckCircle, ChevronDown, Coins, Download, Droplets, Ellipsis, Factory, FileSpreadsheet, FlaskConical, Hash, Info, Layers, LoaderCircle, Package, PackageSearch, Percent, Printer, RefreshCw, Scale, Search, ShoppingBag, Tags, TrendingDown, TrendingUp, Truck, Users, X, Zap } from 'lucide-react';
 import { PricingOutput, ProductPricingSection } from '@/components/formula';
 import { useEffect, useMemo, useState } from 'react';
-import { MODULE_COLORS, type SectionId, moduleCssVars } from '@/config/sections';
+import { MODULE_COLORS, type SectionId, moduleCssVars } from '@/settings';
 import { Button, Field, FormCard, Img, MeasureField, Modal, MoneyAmount, Select, StatCard, TBody, TD, TH, THead, TR, Table, TextField } from '@/design/primitives';
 import { formatDate, formatNumber } from '@/lib/core';
 import { getFormula, loadFormulas } from '@/lib/formula';

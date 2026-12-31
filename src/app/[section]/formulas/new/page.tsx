@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { FormulaFormPage } from '@/sections/pages';
 
 /** إضافة تركيبة جديدة - القسم */

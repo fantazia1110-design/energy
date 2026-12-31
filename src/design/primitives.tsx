@@ -11,7 +11,7 @@ import React, { type RefObject, type TextareaHTMLAttributes, createContext, useC
 import { createPortal } from 'react-dom';
 import { headerGradient } from '@/components/shell';
 import { TabsDock } from '@/components/shell';
-import { MODULE_COLORS, type SectionId, moduleCssVars } from '@/config/sections';
+import { MODULE_COLORS, type SectionId, moduleCssVars } from '@/settings';
 import { QM_COLORS } from '@/design/palette/screens/core';
 import { DEFAULT_CURRENCY_SYMBOL, currencyFlagCountry, getProgramCurrencyCode, refresh as refreshCurrencies } from '@/lib/core';
 import { detailSurface } from '@/lib/core';

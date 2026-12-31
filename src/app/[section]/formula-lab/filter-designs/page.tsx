@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { ButtonLink } from '@/design/primitives';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
 import { SectionFilterGallery } from '@/components/formula';

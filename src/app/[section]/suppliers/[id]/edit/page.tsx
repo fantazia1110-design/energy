@@ -1,6 +1,6 @@
 import View from './view';
 import { demoParams } from '@/lib/server';
-import { SECTION_IDS } from '@/config/sections';
+import { SECTION_IDS } from '@/settings';
 
 /**
  * معرّفات السجلات الحقيقية تأتي من قاعدة البيانات (UUID) ولا يمكن حصرها وقت البناء،

@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { CustomerFormPage } from '@/sections/pages';
 
 export default async function NewCustomerPage({ params }: { params: Promise<{ section: SectionId }> }) {

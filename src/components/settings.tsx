@@ -8,7 +8,7 @@ import { useDesign, useSettings } from '@/components/providers';
 import { PageHeader } from '@/components/shell';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getSectionFromPathname, moduleCssVars } from '@/config/sections';
+import { getSectionFromPathname, moduleCssVars } from '@/settings';
 import { BackupVerifyPanel, CentralAuditPanel, ControlCenter, FxStudio, OfflineConflictsPanel, RoleComposer, SeatCapPanel, SettingsChangeLog } from '@/design/control';
 import { BKV_COLORS } from '@/design/palette/screens/core';
 import { Button, CardShell, Checkbox, ColorInput, ColorPickerField, CountryFlag, DateTimePicker, DeleteConfirm, EmptyState, FileInput, HeaderActionButton, Img, Modal, MoneyAmount, NumberField, RangeInput, SearchField, Select, StatCard, StatRow, StatusBadge, Switch, TBody, TD, TH, THead, TR, Table, TablePagination, TextField, Textarea, Icon3DGlyph, useFocusTrap, useToast } from '@/design/primitives';

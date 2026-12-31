@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { FormulaLabTabs } from '@/components/sections/shared';
 
 /** تسعير الطلبية ومسوداته في صفحة واحدة بتابين — نفس الشاشتين بنفس الوظائف */

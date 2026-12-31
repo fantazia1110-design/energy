@@ -1,6 +1,6 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { demoParams } from '@/lib/server';
-import { SECTION_IDS } from '@/config/sections';
+import { SECTION_IDS } from '@/settings';
 
 /**
  * معرّفات السجلات الحقيقية تأتي من قاعدة البيانات (UUID) ولا يمكن حصرها وقت البناء،

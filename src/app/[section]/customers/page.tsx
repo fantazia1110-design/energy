@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { CustomersListPage } from '@/sections/pages';
 
 /** صفحة العملاء داخل القسم */

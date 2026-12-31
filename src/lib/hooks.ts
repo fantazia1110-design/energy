@@ -3,7 +3,7 @@ import { getUnits, syncUnitsToDb } from '@/lib/core';
 import { fetchApiList } from '@/lib/core';
 import { orderUnitsBySettings } from '@/lib/units';
 import { useSettings } from '@/components/providers';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { currencySymbol, formatDate, formatDateTime, formatMoney, formatMoneyLean, formatPercent, formatQty, formatTime, unitSymbol } from '@/lib/core';
 import { getLocalizedName } from '@/lib/core';
 import { formatDigits, formatNumber, formatWeight, getProgramCurrencyName, getProgramCurrencySymbol } from '@/lib/core';

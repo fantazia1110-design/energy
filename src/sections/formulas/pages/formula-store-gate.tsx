@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getFormula, hydrateOneFromDb } from '@/lib/formula';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 
 /**
  * يضمن وجود التركيبة في المخزن المحلي قبل عرض الصفحة.

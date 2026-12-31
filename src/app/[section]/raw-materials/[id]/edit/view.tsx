@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { RawMaterialFormPage } from '@/sections/pages';
 
 export default function SectionEditRawMaterialPage() {

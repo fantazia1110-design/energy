@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { CategoryManagerPage } from '@/sections/pages';
 
 /** صفحة إدارة التصنيفات (أقسام التركيبات) داخل القسم */

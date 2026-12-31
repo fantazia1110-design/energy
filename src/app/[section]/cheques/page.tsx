@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { ChequesView } from '@/components/sections/views';
 
 /** صفحة الشيكات داخل القسم */

@@ -42,10 +42,10 @@ import { FinancialPageTemplate, InventoryPageTemplate } from '@/components/templ
 import { StandardTemplate } from '@/components/templates';
 import { ListPageTemplate } from '@/components/templates';
 import { DetailPageTemplate, FormPageTemplate } from '@/components/templates';
-import { FILTER_CATEGORIES } from '@/config/category-filter';
-import { PAGE_SETTINGS } from '@/config/page-settings';
-import { SECTION_STATS, StatIcon } from '@/config/section-stats';
-import { MODULE_COLORS, SECTIONS, SECTION_IDS, type SectionId, getSectionFromPathname, isSectionId, moduleCssVars } from '@/config/sections';
+import { FILTER_CATEGORIES } from '@/settings';
+import { PAGE_SETTINGS } from '@/settings';
+import { SECTION_STATS, StatIcon } from '@/settings';
+import { MODULE_COLORS, SECTIONS, SECTION_IDS, type SectionId, getSectionFromPathname, isSectionId, moduleCssVars } from '@/settings';
 import { BlockRenderer } from '@/design/blocks';
 import { usePolicyViewMode } from '@/design/control';
 import { FormRenderer } from '@/design/primitives';

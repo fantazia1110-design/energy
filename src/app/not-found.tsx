@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { SearchX } from 'lucide-react';
 import { EmptyState } from '@/design/primitives';
 import { CardShell } from '@/design/primitives';
-import { SECTION_IDS, SECTIONS } from '@/config/sections';
+import { SECTION_IDS, SECTIONS } from '@/settings';
 
 /**
  * صفحة غير موجودة — تظهر عند قسم غير صالح في المسار الديناميكي

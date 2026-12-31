@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { ProductionListPage } from '@/sections/pages';
 
 /** صفحة التصنيع داخل القسم */

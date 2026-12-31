@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { PackagingPage } from '@/sections/pages';
 
 export default async function SectionPackagingPage({ params }: { params: Promise<{ section: SectionId }> }) {

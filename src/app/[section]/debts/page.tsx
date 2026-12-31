@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { DebtsListPage } from '@/sections/pages';
 
 /** صفحة الديون داخل القسم */

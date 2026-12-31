@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { InvoicesTabsClient } from './InvoicesTabsClient';
 
 /** الفواتير والمبيعات وقوائم الأسعار والفاتورة الإلكترونية في صفحة واحدة بتابات */

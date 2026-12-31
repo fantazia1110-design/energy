@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { SalesInvoicesTabs, type SalesInvoicesTab } from '@/components/sections/shared';
 
 /**

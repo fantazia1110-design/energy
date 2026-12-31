@@ -1,6 +1,6 @@
 'use client';
 
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 
 import { use } from 'react';
 import { DebtsCollectDetailPage } from '@/sections/pages';

@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { QualityManagerPage } from '@/sections/pages';
 
 /** صفحة إدارة الجودات داخل القسم */

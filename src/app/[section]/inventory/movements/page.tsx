@@ -1,4 +1,4 @@
-import type { SectionId } from '@/config/sections';
+import type { SectionId } from '@/settings';
 import { InventoryMovementsViewPage } from '@/sections/pages';
 
 export default async function SectionInventoryMovementsPage({ params }: { params: Promise<{ section: SectionId }> }) {

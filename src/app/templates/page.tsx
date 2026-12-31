@@ -5,8 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { LayoutGrid } from 'lucide-react';
 import { PageHeader } from '@/components/shell';
 import { TemplateBlockView } from '@/design/blocks';
-import { SECTION_TEMPLATES, SHARED_COMPONENTS } from '@/config/templates';
-import { sectionColor, sectionStyleVars } from '@/config/sections';
+import { SECTION_TEMPLATES, SHARED_COMPONENTS } from '@/settings';
+import { sectionColor, sectionStyleVars } from '@/settings';
 
 /** كارت بلوك واحد — عنوانه + المكوّنات اللي بيستخدمها + العرض */
 function Block({ section, block }: { section: (typeof SECTION_TEMPLATES)[number]; block: (typeof SECTION_TEMPLATES)[number]['blocks'][number] }) {
