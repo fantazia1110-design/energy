@@ -7463,11 +7463,6 @@ export const UI_FONTS: FontOption[] = [
   { id: 'el_messiri', labelAr: 'المسيري', labelEn: 'El Messiri', stack: '"El Messiri", var(--font-ar), sans-serif', tracking: '0', google: 'El+Messiri:wght@400;500;700' },
   { id: 'amiri', labelAr: 'أميري', labelEn: 'Amiri', stack: 'Amiri, var(--font-ar), serif', tracking: '0', google: 'Amiri:wght@400;700' },
   { id: 'harmattan', labelAr: 'هرمطان', labelEn: 'Harmattan', stack: 'Harmattan, var(--font-ar), sans-serif', tracking: '0', google: 'Harmattan:wght@400;500;700' },
-  { id: 'readex_pro', labelAr: 'ريديكس برو', labelEn: 'Readex Pro', stack: '"Readex Pro", var(--font-ar), sans-serif', tracking: '0', google: '' },
-  { id: 'noto_sans_arabic', labelAr: 'نوتو سانز عربي', labelEn: 'Noto Sans Arabic', stack: '"Noto Sans Arabic", var(--font-ar), sans-serif', tracking: '0', google: '' },
-  { id: 'baloo_bhaijaan', labelAr: 'بالو بهيجان', labelEn: 'Baloo Bhaijaan 2', stack: '"Baloo Bhaijaan 2", var(--font-ar), sans-serif', tracking: '0', google: '' },
-  { id: 'aref_ruqaa', labelAr: 'عارف رقعة', labelEn: 'Aref Ruqaa', stack: '"Aref Ruqaa", var(--font-ar), serif', tracking: '0', google: '' },
-  { id: 'markazi_text', labelAr: 'مركزي تكست', labelEn: 'Markazi Text', stack: '"Markazi Text", var(--font-ar), serif', tracking: '0', google: '' },
 ];
 export const AR_FONTS = UI_FONTS;
 export const EN_FONTS: FontOption[] = [
@@ -7477,9 +7472,6 @@ export const EN_FONTS: FontOption[] = [
   { id:'lato',labelAr:'Lato',labelEn:'Lato',stack:'Lato, system-ui, sans-serif',tracking:'0',google:'Lato:wght@400;700;900' },
   { id:'montserrat',labelAr:'Montserrat',labelEn:'Montserrat',stack:'Montserrat, system-ui, sans-serif',tracking:'0',google:'Montserrat:wght@400;600;700;800' },
   { id:'poppins',labelAr:'Poppins',labelEn:'Poppins',stack:'Poppins, system-ui, sans-serif',tracking:'0',google:'Poppins:wght@400;500;600;700' },
-  { id:'outfit',labelAr:'Outfit',labelEn:'Outfit',stack:'Outfit, system-ui, sans-serif',tracking:'0',google:'' },
-  { id:'manrope',labelAr:'Manrope',labelEn:'Manrope',stack:'Manrope, system-ui, sans-serif',tracking:'0',google:'' },
-  { id:'sora',labelAr:'Sora',labelEn:'Sora',stack:'Sora, system-ui, sans-serif',tracking:'0',google:'' },
 ];
 export const FR_FONTS: FontOption[] = [
   { id:'inter',labelAr:'Inter (فرنسي)',labelEn:'Inter',stack:'Inter, system-ui, sans-serif',tracking:'0',google:'Inter:wght@400;500;600;700;800' },
@@ -7499,8 +7491,6 @@ export const NUM_FONTS: FontOption[] = [
   { id: 'rubik', labelAr: 'Rubik', labelEn: 'Rubik', stack: 'Rubik, Inter, sans-serif', tracking: '0em', google: 'Rubik:wght@400;500;600' },
   { id: 'inherit', labelAr: 'نفس خط النظام', labelEn: 'Inherit UI font', stack: 'var(--font-ui, var(--font-ar))', tracking: '0em', google: '' },
   { id: 'mono', labelAr: 'JetBrains Mono', labelEn: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace', tracking: '-0.02em', google: 'JetBrains+Mono:wght@400;500;600' },
-  { id: 'space_grotesk', labelAr: 'Space Grotesk', labelEn: 'Space Grotesk', stack: '"Space Grotesk", Inter, sans-serif', tracking: '-0.01em', google: '' },
-  { id: 'outfit', labelAr: 'Outfit رقمي', labelEn: 'Outfit', stack: 'Outfit, Inter, sans-serif', tracking: '-0.01em', google: '' },
 ];
 
 /** أسماء المواصفة الرسمية للاستوديو: 6 إعدادات لخط الواجهة و7 لخط الأرقام. */
