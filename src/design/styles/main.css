@@ -55071,3 +55071,121 @@ html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-gri
 html body #bravo-workspace.app-shell .main-content .sp-page .bravo-analytics-grid .bravo-analytics-note {
   margin-top: auto !important;
 }
+
+/* ===== جولة ٩٠ — توحيد أشكال الأزرار على نظام واحد =====
+   قياس ٤٢ توقيع ستايل أظهر نفس الزر الوظيفي بأشكال مختلفة:
+   تنقّل جانبي أطول (٥٦px) بحواف ١٥، أزرار كاشير بارتفاعات
+   ٥٣–٥٨، مبدّل عرض ٤٠px، حواف ٩–١٥ و٢٤ و٩٩٩ مختلطة، وزر خروج
+   بلا حواف. التوحيد: ثلاث طبقات مقاس فقط — قياسي بارتفاع توكن
+   النظام (--btn-h-md) للهيدر والتنقل والأفعال، و٤٠px لأزرار
+   صفوف الجداول (عقد الصفوف)، و٣٦px للمربعات الأيقونية الصغيرة —
+   والحواف ١٢px للكل. تبويبات المعمل الكبسولة (قرار جولة ٧٩)
+   والكروت التنقلية (بلاطات الكاشير والجودة وخطوات المعمل)
+   ليست أزرارًا وتبقى كما هي. */
+@layer base {
+  :is(.btn-back, .hdr-action-btn, .hdr-io-btn, .cc-btn, .form-card-action, .lab-step-guide-toggle, .rm-action-btn, .ing-action-btn, .dt-columns-btn, .posv-tool, .posv-primary, .posv-text-button, .expv-category-chip, .settings-nav-item, .nav-item, .nav-caret, .sidebar-collapse, .dt-expand-btn) {
+    border-radius: 12px !important;
+  }
+  [data-section="purchases"] .form-tab,
+  [data-section="invoices"] .form-tab,
+  [data-section="sales"] .form-tab {
+    border-radius: 12px !important;
+  }
+  :is(.nav-item, .sidebar-collapse) {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+  }
+  aside.sidebar .ssb-auto-10 {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+    border-radius: 12px !important;
+  }
+  .posv-tool,
+  .posv-primary {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+  }
+  .dt-view-mode {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+    padding: 8px 14px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .rm-action-btn[class*="wh-auto"] {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    font-size: var(--fs-r90) !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .dt-cell-value button[class~="h-7"] {
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 12px !important;
+  }
+  html body #bravo-workspace.app-shell .main-content .category-strip-tools button {
+    border-radius: 12px !important;
+  }
+  button[title*="لأسفل الصفحة"],
+  button[title*="لأعلى الصفحة"],
+  button.dsr-pill {
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 12px !important;
+  }
+  [data-section="formula-lab"] .form-card-action {
+    padding: 8px 14px !important;
+  }
+}
+
+/* ===== جولة ٩٠ (تتمة) — إغلاق بقية الشواذ بعد إعادة القياس =====
+   إعادة قياس التوقيعات بعد التوحيد الأول أظهرت ٢٩ توقيعًا
+   (من ٤٢): تبويبات المواد الخام والمستودعات والمعمل ما زالت
+   بـ١٠px وكبسولة ٩٩٩px لزر «تسعير الطلبية» لأن قاعدة الحواف
+   السابقة حُصرت بثلاثة أقسام؛ ومبدّل العرض (شبكة/جدول) بقي
+   ٣٤px لأن الفائز `.dt-view-controls .dt-view-mode` أخصّ من
+   القاعدة العامة فخسرت داخل الطبقة نفسها؛ وأزرار التقارير
+   الأيقونية `.dtp-iconbtn` بحواف ١٠px. التتمة: تعميم حواف
+   التبويبات على الكل، ومطابقة خصوصية الفائز، وتثبيت ارتفاع
+   أزرار إجراءات المعمل على توكن النظام. */
+@layer base {
+  :is(.form-tab, .form-tab.active) {
+    border-radius: 12px !important;
+  }
+  .dtp-iconbtn {
+    border-radius: 12px !important;
+  }
+  .dt-view-controls .dt-view-mode {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+    padding: 8px 14px !important;
+  }
+  [data-section="formula-lab"] .form-card-action {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+  }
+}
+
+/* ===== جولة ٩٠ (تتمة ٢) — بقايا الكاشير والمعمل =====
+   القياس الأخير أبقى ثلاث عائلات خارج النظام: خطوات الكاشير
+   `.posv-step` وزر إضافته `.posv-secondary` بحواف ١٠px وارتفاع
+   ٤٦px لزر الإضافة، ومشغّل وحدة الوزن `.unit-select-trigger`
+   بحواف صفرية، وزر «شرح الخطوة» المضغوط بارتفاع ٣١px داخل
+   المعمل. الكل ينضم لنفس الحواف ١٢px والارتفاع القياسي. */
+@layer base {
+  :is(.posv-step, .posv-step.is-active) {
+    border-radius: 12px !important;
+  }
+  .posv-secondary {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+    border-radius: 12px !important;
+  }
+  .unit-select-trigger {
+    border-radius: 12px !important;
+  }
+  [data-section="formula-lab"] .hdr-action-btn--compact {
+    height: var(--btn-h-md) !important;
+    min-height: var(--btn-h-md) !important;
+  }
+}
